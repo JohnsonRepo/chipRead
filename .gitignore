@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+# PlatformIO / Arduino (geplante Firmware)
+.pio/
+.vscode/
+build/

@@ -1,0 +1,55 @@
+# CLAUDE.md – Projektkontext ChipRead
+
+## Worum es geht
+
+Ein **Tierschutzverein** fängt Streunerkatzen mit einer elektrischen Lebendfalle, um sie zu vermitteln. Ziel dieses Repos: ein **Chip-Lesegerät** nachrüsten, das die **Mikrochipnummer** einer gefangenen Katze automatisch ausliest. Die Falle gehört dem Verein, die bestehende Fallenelektronik wird **nicht verändert**.
+
+Ausführlich in `docs/01`–`06`. Diese Datei ist die Kurzfassung.
+
+## Über den Entwickler
+
+- Spricht **Deutsch**. Doku, Kommentare und Antworten auf Deutsch, metrische Einheiten.
+- Hauptberuflich iOS-Entwickler (Swift/SwiftUI). Eine eventuelle Begleit-App wäre also nativ in Swift.
+- CAD per **Python-Skript in Autodesk Fusion**, 3D-Druck auf **Bambu Lab A1**. Für Außenteile PETG oder ASA, nicht PLA.
+- Hat Multimeter und Lötwerkzeug und misst selbst. Messwerte immer in `docs/06-testplan.md` eintragen.
+
+## Die Falle (Fakten)
+
+- **82 × 37 × 37 cm** (L × B × H), Holzrahmen, **Stahlgitter**, Alu-Leisten.
+- Auslösung durch **Hubmagnet**, der die Falltür freigibt.
+- **Modus 1:** Funk (DieseRC 12 V / 10 A, 1 Kanal, Relaisausgang), funktioniert.
+- **Modus 2:** **Einweg-IR-Lichtschranke.** Sender (IR-LED) und Empfänger (NPN-Fototransistor, schwarze Linse) mit je 2 Adern, in Chrom-LED-Fassungen M8. Auswertung auf eigener Platine mit 2 Trimmern (100 kΩ).
+- Versorgung 2 × 9-V-Block. Spannung am Hubmagneten **noch nicht gemessen**.
+- **20.10.2026:** Lichtschranke war dauerhaft „belegt“. Ursache war eine gebrochene Lötstelle am Empfänger, nachgelötet, Falle funktioniert wieder. Isolierung, Zugentlastung und Sicherung der Mutter sind noch offen (Checkliste in `docs/02`).
+
+## Chip-Leser: Festgelegte Eckpunkte
+
+- **Nur 134,2 kHz FDX-B (ISO 11784/11785).** Keine 125-kHz-Module (RDM6300), kein 13,56 MHz (RC522), **kein UHF**. Diese lesen keine Tierchips.
+- Chip sitzt bei Katzen **links im Nacken** (wandert Richtung linke Schulter) und liegt **längs**. Größen 2 × 12 mm und 1,4 × 8 mm.
+- **Antenne: Ring um den Futternapf** (Innen-Ø 18–20 cm, senkrecht, Ringebene 5–8 cm vor der Napfmitte, offener Rahmen, PETG, Kunststoffschrauben). Simulation in `sim/` und `docs/05`. Decke und Seitenwände fallen in der Simulation klar durch.
+- Windungen für 580 µH (WL-134): Ø 20 cm ≈ 34, Ø 16 cm ≈ 39. Immer mit LCR-Meter abgleichen, eingebaut nachstimmen.
+- **Architektur:** LF-Lesemodul (UART) + **ESP32** + **eigener Akku 2S Li-Ion**. Das Modul wird direkt versorgt, **ohne Schaltregler** (der kostet Reichweite). Wecken per **Optokoppler am Hubmagneten**, dann einige Minuten lesen, danach Deep Sleep.
+- Mehrere Lesemodule **nie gleichzeitig** senden lassen, sondern abwechselnd (ca. 300 ms).
+
+## Offene Entscheidungen (nicht eigenmächtig festlegen, nachfragen)
+
+1. **Lesemodul:** WL-134 (Reichweite, ca. 120 mA @ 9 V, Referenz der Simulation) oder Priority 1 Design RFIDRW-E-TTL (38 mA, aber laut Listing 0 °C Untergrenze).
+2. **Ausgabe:** E-Paper an der Falle, BLE an eine iPhone-App, oder LTE-M/LoRaWAN für unbeaufsichtigte Fallen.
+3. **Lesen vor dem Auslösen** (registrierte Katzen nicht fangen): Entscheidung des Vereins, braucht Dauerbetrieb.
+
+## Nächste Schritte
+
+1. Lesemodul und **Test-Transponder** (beide Größen) besorgen.
+2. Tischtest: UART-Ausgabe lesen, Nummernformat gegen den Aufdruck prüfen.
+3. Freifeld-Reichweite messen und das Modell kalibrieren (Händlerangabe 18 cm).
+4. Ring wickeln, abgleichen, provisorisch in der Falle testen (Transponder am Holzstab, waagerecht in Laufrichtung).
+5. Erst danach: Ringhalter als Fusion-Skript (Drahtnut, Bodenbefestigung) und Firmware (geplant: `firmware/`, ESP32).
+
+## Arbeitsregeln für dieses Repo
+
+- **Erst messen, dann drucken.** Die Simulation vergleicht Varianten, absolute Reichweiten kommen aus Messungen.
+- Händlerangaben (Reichweite, Strom) sind **ungeprüft**. Als solche kennzeichnen, bis sie gemessen sind.
+- Neue Messergebnisse in `docs/06-testplan.md` eintragen. Weicht die Messung von der Simulation ab, `sim/` anpassen und `docs/05` aktualisieren.
+- Die Fallenelektronik des Vereins nicht umbauen. Das Chip-Modul muss sich rückstandslos entfernen lassen.
+- Sicherheit der Tiere geht vor: keine erreichbaren Kabel, keine Kanten, keine Teile, die eine Katze verletzen oder die Falltür blockieren können.
+- Simulation: `cd sim && python3 feldmodell.py && python3 vergleich.py` (nur numpy). `feldmodell.py` enthält einen Selbsttest.
