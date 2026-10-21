@@ -8,6 +8,9 @@ python3 feldmodell.py      # Selbsttest + Windungszahlen für 580 µH
 python3 vergleich.py       # Vergleichstabellen aller Varianten
 python3 vergleich.py --decke
 python3 vergleich.py --ring
+python3 kalibrierung.py                      # gemessene Reichweite -> Ringreserve (Übersicht)
+python3 kalibrierung.py --reichweite 4.5     # Messwert aus der Testbox in cm
+python3 kalibrierung.py --induktivitaet 350  # Windungen für den Ring bei gemessener Induktivität
 ```
 
 ## Begriffe
@@ -16,6 +19,7 @@ python3 vergleich.py --ring
 - **k:** Wirkung des Stahlgitters hinter der Antenne als Spiegelstrom. k = 1 ist der ungünstigste Fall (ideal leitende Platte), k = 0 heißt kein Gitter.
 - **Fress-Zone:** Nacken beim Fressen, 15–22 cm vor der Rückwand, 9–16 cm hoch, ±5 cm um die Mitte, Kopf 30° gesenkt.
 - **Lauf-Zone:** Nacken beim Durchlaufen, 17–24 cm hoch, Chip waagerecht längs.
+- **Kalibrierung:** `kalibrierung.py` ersetzt die Händlerangabe durch die in der Testbox gemessene Reichweite eines Moduls ([`docs/07-testbox.md`](../docs/07-testbox.md)). Weil der Ring auf dieselbe Induktivität gewickelt wird wie die Originalantenne, skalieren alle Reserven mit einem Faktor.
 
 ## Was das Modell nicht abbildet
 

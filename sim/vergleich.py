@@ -74,10 +74,7 @@ def varianten(s=0.05, k=1.0):
     a = Antenne(rechteck([LX - s, YC, 0.14], [0, 1, 0], [0, 0, 1], 0.30, 0.25),
                 windungen_rechteck(0.30, 0.25), (0, LX), k)
     out.append(bewerten("Rückwand 30x25 selbst gewickelt", [a]))
-    ring = Antenne(kreis([0.68, YC, 0.10], [0, 1, 0], [0, 0, 1], 0.16),
-                   windungen_kreis(0.16), (0, LX), k)
-    ringzone = raster((0.62, 0.70), (YC - 0.04, YC + 0.04), (0.07, 0.14))
-    out.append(bewerten("Ring d=16 cm um Napf", [ring], ringzone))
+    out.append(ring_napf(k))
     links = Antenne(rechteck([0.63, s, 0.15], [1, 0, 0], [0, 0, 1], 0.097, 0.097), N97, (1, 0.0), k)
     rechts = Antenne(rechteck([0.63, LY - s, 0.15], [1, 0, 0], [0, 0, 1], 0.097, 0.097), N97, (1, LY), k)
     out.append(bewerten("Seitenwand einseitig 97x97", [links]))
@@ -107,18 +104,27 @@ def decke_abstand():
         print(f"Abstand {s*100:4.0f} cm | " + " | ".join(teile))
 
 
+def ring_napf(k=1.0):
+    """Ring d=16 cm um den Napf, Nacken beim Fressen in der Ringzone."""
+    ring = Antenne(kreis([0.68, YC, 0.10], [0, 1, 0], [0, 0, 1], 0.16),
+                   windungen_kreis(0.16), (0, LX), k)
+    ringzone = raster((0.62, 0.70), (YC - 0.04, YC + 0.04), (0.07, 0.14))
+    return bewerten("Ring d=16 cm um Napf", [ring], ringzone)
+
+
+def ring_vor(d, vor, k=1.0):
+    """Minimale Feldreserve, wenn der Chip vor [m] vor der Ringebene liegt (Ring-Ø d)."""
+    ring = Antenne(kreis([0.68, YC, d/2 + 0.02], [0, 1, 0], [0, 0, 1], d), windungen_kreis(d), (0, LX), k)
+    P, _ = raster((0.68 - vor - 0.02, 0.68 - vor + 0.02),
+                  (YC - d/2*0.6, YC + d/2*0.6), (0.02 + d*0.2, 0.02 + d*0.8), (3, 5, 5))
+    return np.maximum(reserve([ring], P, E_T), reserve([ring], P, E_H)).min()
+
+
 def ring_varianten(k=1.0):
     print("\n== Ring: minimale Feldreserve, wenn der Chip x cm vor der Ringebene liegt ==")
     for d in (0.16, 0.20, 0.24):
-        N = windungen_kreis(d)
-        ring = Antenne(kreis([0.68, YC, d/2 + 0.02], [0, 1, 0], [0, 0, 1], d), N, (0, LX), k)
-        teile = []
-        for vor in (0.0, 0.05, 0.10, 0.15):
-            P, _ = raster((0.68 - vor - 0.02, 0.68 - vor + 0.02),
-                          (YC - d/2*0.6, YC + d/2*0.6), (0.02 + d*0.2, 0.02 + d*0.8), (3, 5, 5))
-            r = np.maximum(reserve([ring], P, E_T), reserve([ring], P, E_H))
-            teile.append(f"{vor*100:.0f} cm: {r.min():.1f}")
-        print(f"Ring d={d*100:.0f} cm, N={N:.0f}: " + " | ".join(teile))
+        teile = [f"{vor*100:.0f} cm: {ring_vor(d, vor, k):.1f}" for vor in (0.0, 0.05, 0.10, 0.15)]
+        print(f"Ring d={d*100:.0f} cm, N={windungen_kreis(d):.0f}: " + " | ".join(teile))
 
 
 if __name__ == "__main__":

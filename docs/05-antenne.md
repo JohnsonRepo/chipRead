@@ -68,6 +68,8 @@ Grobe Startwerte aus [`sim/feldmodell.py`](../sim/feldmodell.py), Kupferlackdrah
 
 Vorgehen: ein paar Windungen mehr wickeln, mit dem **LCR-Meter** messen, Windungen abnehmen bis ca. 580 µH, dann **im eingebauten Zustand** mit den Resonanzkondensatoren des Moduls abstimmen.
 
+**Anderes Modul:** Die Tabelle gilt für 580 µH. Für ein anderes Modul die Induktivität seiner Originalantenne messen und die Windungen mit `python3 kalibrierung.py --induktivitaet <µH>` bestimmen. Der Ring braucht mehr Draht als die Originalantenne, daher etwas dickeren Draht nehmen, damit der Gleichstromwiderstand nicht höher wird.
+
 ## Falls doch an Decke, Rückwand oder Seite
 
 - **Abstand zum Gitter** mindestens 3–4 cm, mehr ist besser. Alternativ **Ferritfolie** für 125/134 kHz zwischen Antenne und Gitter.
@@ -81,5 +83,6 @@ Vorgehen: ein paar Windungen mehr wickeln, mit dem **LCR-Meter** messen, Windung
 - Chip liegt längs im Nacken.
 - Alle Spulen auf 580 µH abgestimmt.
 - Gitter als leitende Fläche mit k = 0,5–1,0.
+- Lesegrenze (Feldreserve 1) aus der WL-134-Händlerangabe. Für ein anderes Modul gelten alle Reserven mal dem Faktor, den [`sim/kalibrierung.py`](../sim/kalibrierung.py) aus der gemessenen Freifeld-Reichweite berechnet, siehe [07](07-testbox.md).
 
 **Diese Annahmen müssen mit Test-Transpondern überprüft werden**, siehe [06](06-testplan.md).

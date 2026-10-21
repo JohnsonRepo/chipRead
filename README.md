@@ -2,12 +2,14 @@
 
 Chip-Lesegerät für eine Lebendfalle eines Tierschutzvereins. Wenn eine Streunerkatze in die Falle geht, soll ihre **Mikrochipnummer** (ISO 11784/11785, FDX-B, 134,2 kHz) automatisch ausgelesen und angezeigt oder verschickt werden.
 
-## Stand (20.10.2026)
+## Stand (21.10.2026)
 
 - ✅ **Lichtschranke der Falle repariert:** gebrochene Lötstelle am Empfänger nachgelötet, die Falle funktioniert wieder. Isolierung und Zugentlastung sind noch offen.
 - ✅ **Konzept Chip-Leser:** LF-Lesemodul + ESP32 + eigener Akku, angebunden per Optokoppler am Hubmagneten.
 - ✅ **Antennenposition simuliert:** Ein **Ring um den Futternapf** ist klar die beste Lösung, die Decke scheidet aus.
-- ⏳ **Nächster Schritt:** Lesemodul und Test-Transponder besorgen, Tischtest, Ring wickeln, Reichweite in der Falle messen.
+- ✅ **Testmodul bestellt (21.10.2026):** DONGKER, 26 × 26 mm, Antenne 74 × 54 mm. Laut Händlerangabe vermutlich zu schwach für den Ring, das klärt die Messung.
+- ✅ **Testbox geplant:** Messschiene für reproduzierbare Reichweitenmessungen, Kalibrierung des Modells per `sim/kalibrierung.py`.
+- ⏳ **Nächster Schritt:** Test-Transponder besorgen, Tischtest, Testbox bauen und messen, danach Ring wickeln und in der Falle testen.
 - ❓ **Offen:** Ausgabe (E-Paper, BLE-App, LTE-M/LoRaWAN), Modulwahl.
 
 ## Inhalt
@@ -21,8 +23,9 @@ Chip-Lesegerät für eine Lebendfalle eines Tierschutzvereins. Wenn eine Streune
 | [`docs/04-hardware-konzept.md`](docs/04-hardware-konzept.md) | Lesemodule, Strom, Anbindung, Ausgabe |
 | [`docs/05-antenne.md`](docs/05-antenne.md) | Simulationsergebnisse, Ring-Bauvorschlag, Windungszahlen |
 | [`docs/06-testplan.md`](docs/06-testplan.md) | Testschritte und Messprotokoll |
+| [`docs/07-testbox.md`](docs/07-testbox.md) | Testbox: Bauplan, Verdrahtung, Messablauf, Auswertung |
 | [`docs/quellen.md`](docs/quellen.md) | Datenblätter und Quellen |
-| [`sim/`](sim/) | Feldmodell (Python/numpy) zum Vergleich von Antennenpositionen |
+| [`sim/`](sim/) | Feldmodell (Python/numpy) zum Vergleich von Antennenpositionen, Kalibrierung mit Messwerten |
 | `docs/fotos/` | Fotos der Falle und der Sensoren |
 
 ## Simulation ausführen

@@ -12,9 +12,14 @@
 - [eBay – WL-134 (ca. 29 €)](https://www.ebay.de/itm/153965483456)
 - [everythingRF – Priority 1 Design RFIDRW-E-TTL](https://www.everythingrf.com/products/rfid-modules/priority-1-design/827-2521-rfidrw-e-ttl)
 - [Arduino-Forum – Erfahrungen RFIDRW-E-TTL (Ausgabeformat)](https://forum.arduino.cc/t/priority-1-design-rfid/244737)
-- [Arduino-Forum – FDX-B-Reichweite, Antennenabstimmung](https://forum.arduino.cc/t/fdx-b-134-2-khz-rfid-reader/912859)
+- [Arduino-Forum – FDX-B-Reichweite, Antennenabstimmung, Pinbelegung und Rahmenformat ähnlicher Module](https://forum.arduino.cc/t/fdx-b-134-2-khz-rfid-reader/912859)
 - [Promag RF310 Datenblatt (30 mm)](https://www.quad.de/media/48/33/a2/1746711602/1242C_1_UK.pdf)
 - [eBay – Test-Transponder 1,4 × 8 mm FDX-B](https://www.ebay.de/itm/255477703067)
+- [ibspot – DONGKER Lesemodul 134,2 kHz (Händlerangaben: 5 V, < 50 mA, 9600 Baud, Ohrmarke 6 cm, Fußring 4 cm)](https://ibspot.com/products/dongker-reading-module-134-2khz-rfid-card-reader-sensor-module-contactless-controller-with-antenna-suit-iso-11784-85-or-compatible-card)
+- [Amazon – ähnliches Modul „RFID Reader Module 134.2KHz FDX-B EM4305“ (Pinbelegung)](https://www.amazon.de/-/en/Wireless-Contactless-Controller-Antenna-Markers/dp/B07YF84VB2)
+- [eBay – ähnliches Modul „5V Animal Tag Reading Module EM4305“ (2 × 12-mm-Glas 4 cm, 1,5 × 8,5 mm 3 cm)](https://www.ebay.com/itm/394150412310)
+- [Leobot – RFID Reader Wireless Module 134.2kHz (Antenne 74 × 54 × 1,5 mm, < 4 cm)](https://leobot.net/product/12768)
+- [Arduino-Forum – 134,2-kHz-Modul am Arduino (TX mit 5 V)](https://forum.arduino.cc/t/connect-and-read-a-134-2-khz-rfid-reader/680069)
 
 ## Lichtschranke
 - [DigiKey – Everlight PT334-6B](https://punchouttest.digikey.es/en/products/detail/everlight-electronics-co-ltd/PT334-6B/2675649)
