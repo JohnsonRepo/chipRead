@@ -230,6 +230,6 @@ Erwartet wird also: Längs bei 45 mm Versatz (außerhalb der Spule) liest das Mo
 
 ## Später auf derselben Schiene
 
-- **WL-134 oder RFIDRW:** eigener Antennenrahmen, gleicher Ablauf.
+- **WL-134 (Empfehlung, siehe [04](04-hardware-konzept.md)) oder RFIDRW:** eigener Antennenrahmen, gleicher Ablauf. Mit der 97 × 97-mm-Antenne reicht der Ring, wenn d_max ≥ 10 cm ist (`python3 kalibrierung.py --antenne 97x97 --reichweite <cm>`).
 - **Ring:** Ringhalter mit eigenem Fuß am Nullpunkt, längerer Mast (Chipmitte = Ringmitte). Messen bei 0/5/10/15 cm vor der Ringebene und mit Versatz, siehe [06](06-testplan.md) Schritt 5.
 - **ESP32 statt Laptop:** TX über Spannungsteiler an den ESP32, das Modul per High-Side-MOSFET zyklisch einschalten wie später in der Falle, Lesequote und Zeit bis zur ersten Lesung automatisch zählen. Das ist zugleich der erste Baustein für `firmware/`.

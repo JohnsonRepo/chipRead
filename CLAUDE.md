@@ -33,7 +33,7 @@ Ausführlich in `docs/01`–`07`. Diese Datei ist die Kurzfassung.
 
 ## Offene Entscheidungen (nicht eigenmächtig festlegen, nachfragen)
 
-1. **Lesemodul:** WL-134 (Reichweite, ca. 120 mA @ 9 V, Referenz der Simulation) oder Priority 1 Design RFIDRW-E-TTL (38 mA, aber laut Listing 0 °C Untergrenze). Zum Testen bestellt (21.10.2026): **DONGKER-Modul** 26 × 26 mm, Antenne 74 × 54 mm, 5 V, Händler: Ohrmarke 6 cm. Laut Modell für den Ring erst ab ca. 6 cm Freifeld-Reichweite (2 × 12 mm) brauchbar, siehe `docs/07`.
+1. **Lesemodul:** WL-134 (Reichweite, ca. 120 mA @ 9 V, Referenz der Simulation) oder Priority 1 Design RFIDRW-E-TTL (38 mA, aber laut Listing 0 °C Untergrenze). Zum Testen bestellt (21.10.2026): **DONGKER-Modul** 26 × 26 mm, Antenne 74 × 54 mm, 5 V, Händler: Ohrmarke 6 cm. Laut Modell für den Ring erst ab ca. 6 cm Freifeld-Reichweite (2 × 12 mm) brauchbar, siehe `docs/07`. **Empfehlung (30.10.2026): WL-134** mit 97 × 97-mm-Antenne (Nutzerbericht 16–18 cm, Ring braucht ≥ 10 cm), Abnahme in der Testbox, siehe `docs/04`.
 2. **Ausgabe:** E-Paper an der Falle, BLE an eine iPhone-App, oder LTE-M/LoRaWAN für unbeaufsichtigte Fallen.
 3. **Lesen vor dem Auslösen** (registrierte Katzen nicht fangen): Entscheidung des Vereins, braucht Dauerbetrieb.
 
