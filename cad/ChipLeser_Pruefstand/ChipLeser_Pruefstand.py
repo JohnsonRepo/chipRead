@@ -26,7 +26,9 @@
 import adsk.core, adsk.fusion, traceback, math
 
 SKRIPT_NAME = 'ChipLeser_Pruefstand'   # = Dateiname des Skripts
-REVISION = 1                           # bei jeder Änderung hochzählen
+REVISION = 2                           # bei jeder Änderung hochzählen
+# r2: ESP32-Lochbild als eigene Mittenabstände; r1 (27,0 x 54,0) war laut
+#     Bohrlehre ca. 0,2 mm zu groß, die Platine wurde verspannt.
 
 BAURAUM_MM = 256.0                     # Bambu Lab A1
 EPS = 1e-6                             # cm
@@ -52,7 +54,8 @@ PARAMETER = [
     ('esp_l',         '58.4 mm', 'mm', 'ESP32-Platine lang (liegt quer zur Schiene)'),
     ('esp_b',         '31.4 mm', 'mm', 'ESP32-Platine breit'),
     ('esp_loch_d',    '3 mm',    'mm', 'ESP32 Bohrungs-Ø'),
-    ('esp_loch_rand', '0.7 mm',  'mm', 'Steg zwischen Lochrand und Platinenkante (Annahme)'),
+    ('esp_abst_l',    '53.8 mm', 'mm', 'Lochmitte–Lochmitte lange Seite (r1: 54,0 war ~0,2 zu groß)'),
+    ('esp_abst_b',    '26.8 mm', 'mm', 'Lochmitte–Lochmitte kurze Seite (r1: 27,0 war ~0,2 zu groß)'),
     ('esp_hoehe',     '20 mm',   'mm', 'Plattenoberseite bis Unterseite ESP32 (Platz für Dupont-Buchsen)'),
     ('esp_dom_d',     '5.5 mm',  'mm', 'Dom-Ø'),
     ('esp_kernloch',  '2.2 mm',  'mm', 'Kernloch M2,5 selbstschneidend (M3: 2,6 mm)'),
@@ -99,7 +102,7 @@ ABGELEITET = [
     ('mod_y',       '(mod_b + spiel_locker) / 2',       'halbe Modultasche (y)'),
     ('esp_x1',      'mod_x0 - mod_wand - abst_esp',     'ESP32-Kante, antennenseitig (x)'),
     ('esp_x0',      'esp_x1 - esp_b',                   'ESP32-Kante, hinten (x)'),
-    ('esp_r',       'esp_loch_rand + esp_loch_d / 2',   'Lochmitte bis Platinenkante'),
+    ('esp_xm',      'esp_x1 - esp_b / 2',               'ESP32-Mitte (x), Lochbild symmetrisch dazu'),
     ('x_min',       'esp_x0 - rand_hinten',             'Plattenende hinten (x)'),
     ('x_max',       'x_min + gesamt_l',                 'Plattenende vorne (x)'),
     ('x_uebergang', 'halter_t / 2 + 6 mm',              'Übergang breite/schmale Platte (x)'),
@@ -380,8 +383,8 @@ def pruefstand_bauen(b):
              'platte_d + modul_hoehe', 'platte_d + modul_hoehe + mod_kragen + 1 mm', WEG, B)
 
     # ESP32: vier Dome mit Kernloch
-    esp_x = ['esp_x0 + esp_r', 'esp_x1 - esp_r']
-    esp_y = ['-(esp_l / 2 - esp_r)', 'esp_l / 2 - esp_r']
+    esp_x = ['esp_xm - esp_abst_b / 2', 'esp_xm + esp_abst_b / 2']
+    esp_y = ['-esp_abst_l / 2', 'esp_abst_l / 2']
     n = 0
     for cx in esp_x:
         for cy in esp_y:
@@ -538,10 +541,9 @@ def run(context):
                 b.mm('ant_mitte - platte_d')),
             'Skala {}–{} mm (Chipmitte bis Antennenebene), '
             'ablesen an der Hinterkante des Zeigers'.format(start, ende),
-            'ESP32-Lochbild Mitte–Mitte: {:.1f} x {:.1f} mm, Lochmitte {:.1f} mm von '
-            'der Kante (Annahme: 0,7 mm = Steg Lochrand–Kante)'.format(
-                b.mm('esp_b - 2 * esp_r'), b.mm('esp_l - 2 * esp_r'), b.mm('esp_r')),
-            '  -> zuerst Bohrlehre_ESP32 einblenden, drucken, Platine auflegen.',
+            'ESP32-Lochbild Mitte–Mitte: {:.2f} x {:.2f} mm (r1: 27,0 x 54,0 war ~0,2 '
+            'zu groß)'.format(b.mm('esp_abst_b'), b.mm('esp_abst_l')),
+            '  -> Bohrlehre_ESP32 erneut drucken und gegenprüfen.',
             'Dome: Kernloch Ø {:.1f} für M2,5 selbstschneidend, Höhe {:.0f} mm'.format(
                 b.mm('esp_kernloch'), b.mm('esp_hoehe')),
             'Antennennut {:.1f} mm breit, Modultasche {:.1f} x {:.1f} mm'.format(

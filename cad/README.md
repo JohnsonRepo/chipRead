@@ -25,7 +25,7 @@ Tischaufbau für das bestellte FDX-B-Lesemodul (Testplan Schritt 1 und 2, [`docs
 
 **Annahmen, vor dem Druck am Teil prüfen** (alle als Parameter unter *Ändern → Parameter*):
 
-- `esp_loch_rand` = 0,7 mm ist der Steg zwischen Lochrand und Platinenkante. Damit liegen die Lochmitten 2,2 mm von der Kante, das Lochbild beträgt 27,0 × 54,0 mm.
+- ESP32-Lochbild Mitte zu Mitte: `esp_abst_b` × `esp_abst_l` = **26,8 × 53,8 mm** (Rev. 2). Rev. 1 hatte 27,0 × 54,0 mm, das war laut Bohrlehre ca. 0,2 mm zu groß und hat die Platine verspannt. Genau messen mit dem Messschieber: Abstand der äußeren Lochkanten minus Lochdurchmesser.
 - `esp_hoehe` und `modul_hoehe` = 20 mm: Platz unter den Platinen für Stiftleisten mit aufgesteckten Dupont-Buchsen. Ohne Stiftleisten nach unten reichen etwa 5 mm.
 - `esp_kernloch` = 2,2 mm für M2,5 selbstschneidend (4 Schrauben, ca. 6 mm lang). Für M3 auf 2,6 mm stellen.
 - `ant_d` = 1,5 mm (Händler). Wenn die Spule mit Klebeband dicker ist, nachmessen und anpassen.
