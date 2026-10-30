@@ -1,6 +1,6 @@
 # Antennen-Simulation
 
-Grobes Feldmodell (Biot-Savart), um Antennenpositionen in der Falle (82 × 37 × 37 cm) **miteinander zu vergleichen**. Absolute Reichweiten liefert erst die Messung mit Test-Transpondern (siehe [`docs/06-testplan.md`](../docs/06-testplan.md)).
+Grobes Feldmodell (Biot-Savart), um Antennenpositionen in der Falle (82 × 37 × 37 cm) **miteinander zu vergleichen**, für die Vereinsfalle mit Stahlgitter und eine Eigenbau-Falle ohne Gitter. Absolute Reichweiten liefert erst die Messung mit Test-Transpondern (siehe [`docs/06-testplan.md`](../docs/06-testplan.md)).
 
 ```bash
 pip install numpy          # einzige Abhängigkeit
@@ -11,6 +11,9 @@ python3 vergleich.py --ring
 python3 kalibrierung.py                      # gemessene Reichweite -> Ringreserve (Übersicht)
 python3 kalibrierung.py --reichweite 4.5     # Messwert aus der Testbox in cm
 python3 kalibrierung.py --induktivitaet 350  # Windungen für den Ring bei gemessener Induktivität
+python3 eigenbau.py                          # Eigenbau-Falle ohne Gitter: Ring, Rahmen, Zylinderspule, Seitenpaar
+python3 eigenbau.py --falle 82x30x30         # andere Innenmaße in cm
+python3 eigenbau.py --antenne 97x97 --reichweite 15   # mit Testbox-Messung kalibriert
 ```
 
 ## Begriffe
@@ -19,6 +22,9 @@ python3 kalibrierung.py --induktivitaet 350  # Windungen für den Ring bei gemes
 - **k:** Wirkung des Stahlgitters hinter der Antenne als Spiegelstrom. k = 1 ist der ungünstigste Fall (ideal leitende Platte), k = 0 heißt kein Gitter.
 - **Fress-Zone:** Nacken beim Fressen, 15–22 cm vor der Rückwand, 9–16 cm hoch, ±5 cm um die Mitte, Kopf 30° gesenkt.
 - **Lauf-Zone:** Nacken beim Durchlaufen, 17–24 cm hoch, Chip waagerecht längs.
+- **Sitz-Zone** (`eigenbau.py`): Nacken irgendwo in der geschlossenen Falle, 10 cm hinter der Tür bis 10 cm vor der Rückwand, 8–22 cm hoch.
+- **Zylinderspule:** Windungen gleichmäßig über eine Länge um den Fallenkörper verteilt. Induktivität nach Wheeler, gegen das Neumann-Integral geprüft.
+- **Kippwinkel:** größte Neigung des Chips gegen die Längsachse, bei der beim Fressen überall noch gelesen wird.
 - **Kalibrierung:** `kalibrierung.py` ersetzt die Händlerangabe durch die in der Testbox gemessene Reichweite eines Moduls ([`docs/07-testbox.md`](../docs/07-testbox.md)). Weil der Ring auf dieselbe Induktivität gewickelt wird wie die Originalantenne, skalieren alle Reserven mit einem Faktor.
 
 ## Was das Modell nicht abbildet

@@ -60,6 +60,8 @@
 
 Falls doch mehrere Antennen nötig sind (z. B. eine pro Seite): pro Antenne ein Modul, vom ESP32 **abwechselnd** einschalten (ca. 300 ms), **nie gleichzeitig**.
 
+In der Eigenbau-Falle ohne Gitter reicht eine Zylinderspule um den Fallenkörper. Ein Seitenpaar für quer liegende Chips wäre die zweite Antenne mit eigenem Modul, siehe [05](05-antenne.md).
+
 ## Hinweise für den Verein
 
 - **Kein Chip gelesen heißt nicht kein Chip.** Jede gefangene Katze trotzdem mit dem Handlesegerät nachscannen.

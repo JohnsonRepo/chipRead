@@ -204,7 +204,7 @@ Erwartet wird also: Längs bei 45 mm Versatz (außerhalb der Spule) liest das Mo
    python3 kalibrierung.py --reichweite 4.5        # d_max aus M1 in cm
    python3 kalibrierung.py --reichweite 3.2        # dasselbe mit d_max aus M2
    ```
-   Das Skript gibt die Feldreserve des Rings beim Fressen und vor der Ringebene aus, dazu die Modellwerte für M4 und M6.
+   Das Skript gibt die Feldreserve des Rings beim Fressen und vor der Ringebene aus, dazu die Modellwerte für M4 und M6. Für die Eigenbau-Falle: `python3 eigenbau.py --antenne 97x97 --reichweite <cm>` (siehe [05](05-antenne.md)).
 3. **Ziel: Feldreserve ≥ 2 beim Fressen** (siehe [05](05-antenne.md)), mindestens im Median, besser an allen Positionen. Liegt sie darunter, reicht das Modul für den Ring nicht. Die Modulwahl ist eine offene Entscheidung, siehe [04](04-hardware-konzept.md).
 4. Weichen M4 oder M6 deutlich vom Modell ab, `sim/` anpassen und [05](05-antenne.md) aktualisieren.
 5. Kommt das Modul in Frage, die Windungen für den Ring aus der gemessenen Induktivität bestimmen:
