@@ -1,0 +1,10 @@
+{
+    "autodeskProduct": "Fusion360",
+    "type": "script",
+    "author": "Johnson",
+    "description": {
+        "": "Prüfstand für das 134,2-kHz-FDX-B-Lesemodul: stehender Antennenhalter (74 x 54 mm), Messschiene mit mm-Skala und Transponder-Schlitten, Halter für Lesemodul (26 x 26 mm) und ESP32 ideaspark (58,4 x 31,4 mm)"
+    },
+    "supportedOS": "windows|mac",
+    "editEnabled": true
+}

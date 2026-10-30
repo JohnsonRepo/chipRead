@@ -39,7 +39,7 @@ Ausführlich in `docs/01`–`06`. Diese Datei ist die Kurzfassung.
 
 ## Nächste Schritte
 
-1. Lesemodul und **Test-Transponder** (beide Größen) besorgen.
+1. Lesemodul und **Test-Transponder** (beide Größen) besorgen. **30.10.2026:** Ein Testmodul ist bestellt (26 × 26 mm, Antenne 74 × 54 mm, 5 V, Typ unbekannt). Dazu gibt es einen Prüfstand in `cad/ChipLeser_Pruefstand` (Fusion-Skript, ESP32 ideaspark mit Display).
 2. Tischtest: UART-Ausgabe lesen, Nummernformat gegen den Aufdruck prüfen.
 3. Freifeld-Reichweite messen und das Modell kalibrieren (Händlerangabe 18 cm).
 4. Ring wickeln, abgleichen, provisorisch in der Falle testen (Transponder am Holzstab, waagerecht in Laufrichtung).
