@@ -4,7 +4,8 @@
 #   - Pruefstand: Grundplatte mit
 #       * stehendem Antennenhalter (Antenne 74 x 54 x 1,5 mm, Händlermaße),
 #       * Messschiene mit eingravierter mm-Skala,
-#       * Halter für das Lesemodul (Platine 26 x 26 mm, liegt auf Eckauflagen),
+#       * Halter für das Lesemodul (Platine 26 x 26 mm): Eckauflagen und zwei
+#         Rastarme, Stiftleisten nach oben,
 #       * vier Domen für den ESP32 von ideaspark (58,4 x 31,4 mm, Löcher Ø 3).
 #   - Schlitten: läuft in der Schiene und trägt den Test-Transponder in einer
 #     Kreuznut (längs oder quer zur Antennenachse) auf Höhe der Antennenmitte.
@@ -26,9 +27,12 @@
 import adsk.core, adsk.fusion, traceback, math
 
 SKRIPT_NAME = 'ChipLeser_Pruefstand'   # = Dateiname des Skripts
-REVISION = 2                           # bei jeder Änderung hochzählen
+REVISION = 3                           # bei jeder Änderung hochzählen
 # r2: ESP32-Lochbild als eigene Mittenabstände; r1 (27,0 x 54,0) war laut
 #     Bohrlehre ca. 0,2 mm zu groß, die Platine wurde verspannt.
+# r3: Lesemodul rastet ein. Stiftleisten J1 (8-polig) und J3 (2-polig) zeigen
+#     nach oben und liegen an den Kanten ±x, die Rastarme an den freien
+#     Kanten ±y. Modul tiefer (12 mm), Eckauflagen 1,5 mm.
 
 BAURAUM_MM = 256.0                     # Bambu Lab A1
 EPS = 1e-6                             # cm
@@ -46,16 +50,23 @@ PARAMETER = [
     ('ant_d', '1.5 mm', 'mm', 'Antenne Dicke (Händler)'),
     # Lesemodul (Händlerangabe)
     ('mod_b',       '26 mm',  'mm', 'Lesemodul Platine, quadratisch (Händler)'),
-    ('modul_hoehe', '20 mm',  'mm', 'Plattenoberseite bis Unterseite Modulplatine'),
+    ('mod_dicke',   '1.6 mm', 'mm', 'Leiterplattendicke Modul (Annahme, nachmessen)'),
+    ('modul_hoehe', '12 mm',  'mm', 'Plattenoberseite bis Unterseite Modulplatine (= Federlänge der Rastarme)'),
     ('mod_wand',    '2 mm',   'mm', 'Wand der Eckauflagen außen um die Platine'),
-    ('mod_auflage', '2 mm',   'mm', 'Eckauflage unter der Platine'),
+    ('mod_auflage', '1.5 mm', 'mm', 'Eckauflage unter der Platine (Bauteilseite liegt unten)'),
     ('mod_kragen',  '2.5 mm', 'mm', 'Eckwand über der Auflage (Platine 1,6 mm)'),
+    ('rast_b',      '8 mm',   'mm', 'Breite der Rastarme'),
+    ('rast_d',      '1.2 mm', 'mm', 'Dicke der Rastarme (federn quer)'),
+    ('rast_ueber',  '0.6 mm', 'mm', 'Nase ragt so weit über die Taschenkante'),
+    ('rast_h',      '1.5 mm', 'mm', 'Höhe der Rastnase'),
+    ('rast_fase',   '0.5 mm', 'mm', 'Einführschräge oben an der Nase'),
+    ('rast_luft',   '0.2 mm', 'mm', 'Luft zwischen Platinenoberseite und Nase'),
     # ESP32 ideaspark (Nutzerangabe)
     ('esp_l',         '58.4 mm', 'mm', 'ESP32-Platine lang (liegt quer zur Schiene)'),
     ('esp_b',         '31.4 mm', 'mm', 'ESP32-Platine breit'),
     ('esp_loch_d',    '3 mm',    'mm', 'ESP32 Bohrungs-Ø'),
-    ('esp_abst_l',    '53.8 mm', 'mm', 'Lochmitte–Lochmitte lange Seite (r1: 54,0 war ~0,2 zu groß)'),
-    ('esp_abst_b',    '26.8 mm', 'mm', 'Lochmitte–Lochmitte kurze Seite (r1: 27,0 war ~0,2 zu groß)'),
+    ('esp_abst_l',    '53.8 mm', 'mm', 'Lochmitte–Lochmitte lange Seite (per Bohrlehre bestätigt)'),
+    ('esp_abst_b',    '26.8 mm', 'mm', 'Lochmitte–Lochmitte kurze Seite (per Bohrlehre bestätigt)'),
     ('esp_hoehe',     '20 mm',   'mm', 'Plattenoberseite bis Unterseite ESP32 (Platz für Dupont-Buchsen)'),
     ('esp_dom_d',     '5.5 mm',  'mm', 'Dom-Ø'),
     ('esp_kernloch',  '2.2 mm',  'mm', 'Kernloch M2,5 selbstschneidend (M3: 2,6 mm)'),
@@ -100,6 +111,8 @@ ABGELEITET = [
     ('mod_x1',      '-(halter_t / 2 + abst_modul + mod_wand)', 'Modultasche, antennenseitig (x)'),
     ('mod_x0',      'mod_x1 - (mod_b + spiel_locker)',  'Modultasche, hinten (x)'),
     ('mod_y',       '(mod_b + spiel_locker) / 2',       'halbe Modultasche (y)'),
+    ('mod_xm',      '(mod_x0 + mod_x1) / 2',            'Modulmitte (x)'),
+    ('rast_z0',     'platte_d + modul_hoehe + mod_dicke + rast_luft', 'Unterkante Rastnase (z)'),
     ('esp_x1',      'mod_x0 - mod_wand - abst_esp',     'ESP32-Kante, antennenseitig (x)'),
     ('esp_x0',      'esp_x1 - esp_b',                   'ESP32-Kante, hinten (x)'),
     ('esp_xm',      'esp_x1 - esp_b / 2',               'ESP32-Mitte (x), Lochbild symmetrisch dazu'),
@@ -370,7 +383,8 @@ def pruefstand_bauen(b):
              'platte_d', 'wand_oben', DAZU, B)
 
     # Modulhalter: vier Eckpfosten, oben die Tasche für die Platine ausgespart.
-    # Unter der Platine bleibt alles frei (Stiftleisten, Lötstellen).
+    # Die Platine liegt mit der Bauteilseite (QFN) nach unten nur auf den
+    # Ecken, die Stiftleisten zeigen nach oben.
     x_seiten = [('mod_x0 - mod_wand', 'mod_x0 + mod_auflage'),
                 ('mod_x1 - mod_auflage', 'mod_x1 + mod_wand')]
     y_seiten = [('-mod_y - mod_wand', '-mod_y + mod_auflage'),
@@ -381,6 +395,15 @@ def pruefstand_bauen(b):
                      'platte_d', 'platte_d + modul_hoehe + mod_kragen', DAZU, B)
     b.quader('Modul_Tasche', 'mod_x0', 'mod_x1', '-mod_y', 'mod_y',
              'platte_d + modul_hoehe', 'platte_d + modul_hoehe + mod_kragen + 1 mm', WEG, B)
+    # Rastarme an den freien Kanten ±y, J1 und J3 liegen an den Kanten ±x.
+    # Die Arme stehen frei auf der Platte und federn über ihre ganze Höhe.
+    for seite, arm_y, nase_y in (
+            ('vorne', ('-(mod_y + rast_d)', '-mod_y'), ('-mod_y', '-(mod_y - rast_ueber)')),
+            ('hinten', ('mod_y', 'mod_y + rast_d'), ('mod_y - rast_ueber', 'mod_y'))):
+        b.quader('Modul_Rastarm_' + seite, 'mod_xm - rast_b / 2', 'mod_xm + rast_b / 2',
+                 arm_y[0], arm_y[1], 'platte_d', 'rast_z0 + rast_h', DAZU, B)
+        b.quader('Modul_Rastnase_' + seite, 'mod_xm - rast_b / 2', 'mod_xm + rast_b / 2',
+                 nase_y[0], nase_y[1], 'rast_z0', 'rast_z0 + rast_h', DAZU, B)
 
     # ESP32: vier Dome mit Kernloch
     esp_x = ['esp_xm - esp_abst_b / 2', 'esp_xm + esp_abst_b / 2']
@@ -482,6 +505,29 @@ def frontfase(b, koerper, x_cm, fase):
     return False
 
 
+def rastnasen_anfasen(b):
+    """Einführschräge oben innen an beiden Rastnasen, damit die Platine beim
+    Hineindrücken die Arme selbst aufbiegt."""
+    basis = b.koerper(KOERPER_BASIS)
+    z_oben = b.wert('rast_z0 + rast_h')
+    y_innen = b.wert('mod_y - rast_ueber')
+    xm = b.wert('mod_xm')
+    kanten = adsk.core.ObjectCollection.create()
+    for i in range(basis.edges.count):
+        k = basis.edges.item(i)
+        a, e = k.startVertex.geometry, k.endVertex.geometry
+        if (abs(a.z - z_oben) < 1e-4 and abs(e.z - z_oben) < 1e-4
+                and abs(abs(a.y) - y_innen) < 1e-4 and abs(abs(e.y) - y_innen) < 1e-4
+                and abs((a.x + e.x) / 2 - xm) < 1e-3):
+            kanten.add(k)
+    if kanten.count != 2:
+        return False
+    ci = b.root.features.chamferFeatures.createInput2()
+    ci.chamferEdgeSets.addEqualDistanceChamferEdgeSet(kanten, VI('rast_fase'), False)
+    b.root.features.chamferFeatures.add(ci)
+    return True
+
+
 def run(context):
     ui = None
     try:
@@ -511,6 +557,13 @@ def run(context):
         b = Bauer(design, root)
         hinweise = []
         esp_punkte = pruefstand_bauen(b)
+        try:
+            if not rastnasen_anfasen(b):
+                hinweise.append('! Rastnasen ohne Einführschräge: beim Einlegen die Arme '
+                                'leicht nach außen drücken.')
+        except:
+            hinweise.append('! Einführschräge an den Rastnasen fehlgeschlagen: beim '
+                            'Einlegen die Arme leicht nach außen drücken.')
         start, ende = skala_gravieren(b, hinweise)
         schlitten_bauen(b)
         try:
@@ -541,14 +594,16 @@ def run(context):
                 b.mm('ant_mitte - platte_d')),
             'Skala {}–{} mm (Chipmitte bis Antennenebene), '
             'ablesen an der Hinterkante des Zeigers'.format(start, ende),
-            'ESP32-Lochbild Mitte–Mitte: {:.2f} x {:.2f} mm (r1: 27,0 x 54,0 war ~0,2 '
-            'zu groß)'.format(b.mm('esp_abst_b'), b.mm('esp_abst_l')),
-            '  -> Bohrlehre_ESP32 erneut drucken und gegenprüfen.',
+            'ESP32-Lochbild Mitte–Mitte: {:.2f} x {:.2f} mm (per Bohrlehre bestätigt)'.format(
+                b.mm('esp_abst_b'), b.mm('esp_abst_l')),
             'Dome: Kernloch Ø {:.1f} für M2,5 selbstschneidend, Höhe {:.0f} mm'.format(
                 b.mm('esp_kernloch'), b.mm('esp_hoehe')),
             'Antennennut {:.1f} mm breit, Modultasche {:.1f} x {:.1f} mm'.format(
                 b.mm('ant_d + spiel_locker'), b.mm('mod_b + spiel_locker'),
                 b.mm('mod_b + spiel_locker')),
+            'Lesemodul: Stifte nach oben, J1/J3 an die Kanten ohne Rastarm; Platine '
+            '{:.1f} mm angenommen, Nase greift {:.1f} mm über'.format(
+                b.mm('mod_dicke'), b.mm('rast_ueber - spiel_locker / 2')),
             'Platte {:.0f} x {:.0f} mm{}'.format(
                 gesamt, b.mm('platte_b'),
                 ' – passt auf den A1' if gesamt <= BAURAUM_MM - 4

@@ -25,11 +25,13 @@ Tischaufbau für das bestellte FDX-B-Lesemodul (Testplan Schritt 1 und 2, [`docs
 
 **Annahmen, vor dem Druck am Teil prüfen** (alle als Parameter unter *Ändern → Parameter*):
 
-- ESP32-Lochbild Mitte zu Mitte: `esp_abst_b` × `esp_abst_l` = **26,8 × 53,8 mm** (Rev. 2). Rev. 1 hatte 27,0 × 54,0 mm, das war laut Bohrlehre ca. 0,2 mm zu groß und hat die Platine verspannt. Genau messen mit dem Messschieber: Abstand der äußeren Lochkanten minus Lochdurchmesser.
-- `esp_hoehe` und `modul_hoehe` = 20 mm: Platz unter den Platinen für Stiftleisten mit aufgesteckten Dupont-Buchsen. Ohne Stiftleisten nach unten reichen etwa 5 mm.
+- ESP32-Lochbild Mitte zu Mitte: `esp_abst_b` × `esp_abst_l` = **26,8 × 53,8 mm**, mit der Bohrlehre (Rev. 2) am echten Board bestätigt. Rev. 1 hatte 27,0 × 54,0 mm, das war ca. 0,2 mm zu groß.
+- `esp_hoehe` = 20 mm: Platz unter dem ESP32 für Stiftleisten mit aufgesteckten Dupont-Buchsen. Ohne Stiftleisten nach unten reichen etwa 5 mm.
 - `esp_kernloch` = 2,2 mm für M2,5 selbstschneidend (4 Schrauben, ca. 6 mm lang). Für M3 auf 2,6 mm stellen.
 - `ant_d` = 1,5 mm (Händler). Wenn die Spule mit Klebeband dicker ist, nachmessen und anpassen.
-- Das Lesemodul liegt lose auf vier Eckauflagen. Mit einem Punkt Heißkleber oder einem Gummiring sichern.
+- `mod_dicke` = 1,6 mm (Leiterplatte, Annahme). Ist die Platine dicker, sitzt sie unter den Rastnasen zu stramm. Dann den Wert erhöhen.
+
+**Lesemodul einsetzen (ab Rev. 3):** Die Platine liegt mit den Stiftleisten **nach oben** und der Bauteilseite (großer Chip) nach unten auf vier kleinen Eckauflagen. Darunter bleiben 12 mm frei. Die 8-polige Leiste J1 und die 2-polige J3 kommen an die beiden Kanten **ohne** Rastarm. Ob J1 zur Antenne oder zum ESP32 zeigt, ist egal: Die Antenne hängt an J1 Pin 7 und 8. Die Platine von oben hineindrücken, bis sie unter den Nasen einrastet. Zum Herausnehmen einen Arm mit dem Fingernagel nach außen drücken.
 
 **Messen:**
 
