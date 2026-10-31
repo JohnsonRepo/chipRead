@@ -23,6 +23,7 @@ Chip-Lesegerät für eine Lebendfalle eines Tierschutzvereins. Wenn eine Streune
 | [`docs/06-testplan.md`](docs/06-testplan.md) | Testschritte und Messprotokoll |
 | [`docs/quellen.md`](docs/quellen.md) | Datenblätter und Quellen |
 | [`cad/`](cad/README.md) | Fusion-Skripte, derzeit der Prüfstand für das Lesemodul |
+| [`firmware/tischtest/`](firmware/tischtest/README.md) | ESP32-Firmware für den Tischtest: Chipnummer live aufs Display |
 | [`sim/`](sim/) | Feldmodell (Python/numpy) zum Vergleich von Antennenpositionen |
 | `docs/fotos/` | Fotos der Falle und der Sensoren |
 

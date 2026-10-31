@@ -15,6 +15,7 @@
 - [Arduino-Forum – FDX-B-Reichweite, Antennenabstimmung](https://forum.arduino.cc/t/fdx-b-134-2-khz-rfid-reader/912859)
 - [Promag RF310 Datenblatt (30 mm)](https://www.quad.de/media/48/33/a2/1746711602/1242C_1_UK.pdf)
 - [eBay – Test-Transponder 1,4 × 8 mm FDX-B](https://www.ebay.de/itm/255477703067)
+- [GitHub – Makuna/Rfid134, Paketaufbau WL-134 (30 Byte, Prüfsumme), Grundlage für `firmware/tischtest/lib/fdxb`](https://github.com/Makuna/Rfid134)
 
 ## Lichtschranke
 - [DigiKey – Everlight PT334-6B](https://punchouttest.digikey.es/en/products/detail/everlight-electronics-co-ltd/PT334-6B/2675649)
