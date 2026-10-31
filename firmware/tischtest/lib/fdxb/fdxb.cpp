@@ -46,6 +46,21 @@ void textSetzen(Nummer& n) {
            static_cast<unsigned long long>(n.id % 1000000000000ULL));
 }
 
+void paketBauen(uint16_t land, uint64_t id, bool tier, uint8_t* p) {
+  static const char ZIFFERN[] = "0123456789ABCDEF";
+  p[0] = 0x02;
+  for (size_t i = 0; i < ID_LAENGE; i++) p[ID_START + i] = ZIFFERN[(id >> (4 * i)) & 0xF];
+  for (size_t i = 0; i < LAND_LAENGE; i++) p[LAND_START + i] = ZIFFERN[(land >> (4 * i)) & 0xF];
+  p[DATEN_FLAG] = '0';
+  p[TIER_FLAG] = tier ? '1' : '0';
+  memset(p + RESERVIERT_START, '0', RESERVIERT_LAENGE);
+  uint8_t summe = 0;
+  for (size_t i = ID_START; i < PRUEFSUMME; i++) summe ^= p[i];
+  p[PRUEFSUMME] = summe;
+  p[PRUEFSUMME_INV] = static_cast<uint8_t>(~summe);
+  p[ENDE] = 0x03;
+}
+
 void Parser::zuruecksetzen() {
   gefuellt_ = 0;
   zeilen_laenge_ = 0;

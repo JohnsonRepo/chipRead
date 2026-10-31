@@ -65,4 +65,7 @@ class Parser {
 // Setzt n.text aus n.land und n.id ("276098100123456").
 void textSetzen(Nummer& n);
 
+// Baut ein WL-134-Paket, z. B. für den Selbsttest. puffer fasst PAKET_LAENGE Byte.
+void paketBauen(uint16_t land, uint64_t id, bool tier, uint8_t* puffer);
+
 }  // namespace fdxb

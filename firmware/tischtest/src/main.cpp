@@ -8,6 +8,9 @@
 // Über USB (115200 Baud) kommt ein Protokoll mit Zeitstempel, allen Rohbytes
 // und jeder gelesenen Nummer. Damit lässt sich ein unbekanntes Ausgabeformat
 // erkennen und das Nummernformat gegen den Aufdruck prüfen (Testplan Schritt 1).
+//
+// Selbsttest ohne Modul und ohne Chip: Brücke GPIO 25 -> GPIO 26, dann "test"
+// über USB oder beim Einschalten den Taster halten. Siehe README.
 
 #include <Arduino.h>
 #include <ctype.h>
@@ -23,6 +26,12 @@ Anzeige anzeige;
 fdxb::Parser parser;
 Zustand z;
 uint32_t fenster_ende_ms = 0;
+uint32_t modul_baud = MODUL_BAUD;
+
+constexpr uint16_t TEST_LAND = 999;  // 999 = Testchip nach ISO 11784
+constexpr uint64_t TEST_ID = 123456;
+bool test_laeuft = false;
+bool test_empfangen = false;
 
 // --- USB-Protokoll -------------------------------------------------------------
 
@@ -81,6 +90,7 @@ void fensterBeenden(uint32_t jetzt, const char* grund) {
 }
 
 void nummerGelesen(const fdxb::Nummer& n, uint32_t jetzt) {
+  if (test_laeuft && n.land == TEST_LAND && n.id == TEST_ID) test_empfangen = true;
   z.lesungen++;
   z.letzte_lesung_ms = jetzt;
 
@@ -104,6 +114,83 @@ void nummerGelesen(const fdxb::Nummer& n, uint32_t jetzt) {
   Serial.printf("CHIP %.3s %s  Tier-Flag %d, Daten-Flag %d  (Lesung %lu, diese Nummer %lux)\n",
                 n.text, n.text + 3, n.tier, n.zusatzdaten, static_cast<unsigned long>(z.lesungen),
                 static_cast<unsigned long>(e.anzahl));
+}
+
+// --- Modul-UART -----------------------------------------------------------------
+
+// end() löst alle Pins und setzt die Zuordnung im Kern zurück, begin() hängt
+// sie neu an. tx_pin = -1: nur Empfang, so wie das Modul angeschlossen ist.
+void uartStarten(int8_t tx_pin) {
+  Serial2.end();
+  Serial2.begin(modul_baud, SERIAL_8N1, MODUL_RX_PIN, tx_pin);
+}
+
+void uartVerarbeiten(uint32_t jetzt) {
+  while (Serial2.available()) {
+    uint8_t b = Serial2.read();
+    if (!z.lesen) continue;  // außerhalb des Lesefensters verwerfen
+    z.rohbytes++;
+    if (z.roh_n == Zustand::ROH_MAX) {
+      memmove(z.roh, z.roh + 1, Zustand::ROH_MAX - 1);
+      z.roh_n--;
+    }
+    z.roh[z.roh_n++] = b;
+    rohLog(b, jetzt);
+
+    fdxb::Ergebnis e = parser.verarbeite(b);
+    if (e == fdxb::Ergebnis::Nummer) {
+      nummerGelesen(parser.nummer(), jetzt);
+    } else if (e == fdxb::Ergebnis::Pruefsummenfehler) {
+      z.fehler++;
+      rohLogAusgeben();
+      zeitstempel(jetzt);
+      Serial.println("Prüfsummenfehler");
+    }
+  }
+}
+
+// --- Selbsttest ----------------------------------------------------------------
+// Das Testpaket geht über TEST_TX_PIN hinaus und über die Drahtbrücke an
+// MODUL_RX_PIN wieder herein. So werden Empfang, Parser und Anzeige ohne Modul
+// geprüft. Der Sendepin ist nur für die Dauer des Tests (unter 0,1 s) aktiv.
+
+void hinweisSetzen(const char* text, uint32_t jetzt) {
+  snprintf(z.hinweis, sizeof(z.hinweis), "%s", text);
+  z.hinweis_bis_ms = jetzt + 5000;
+}
+
+void selbsttest(uint32_t jetzt) {
+  if (!z.lesen) fensterStarten(jetzt);
+  uint8_t paket[fdxb::PAKET_LAENGE];
+  fdxb::paketBauen(TEST_LAND, TEST_ID, true, paket);
+  zeitstempel(jetzt);
+  Serial.printf("Selbsttest: sende Testpaket 999 000000123456 auf GPIO %d, erwartet an GPIO %d\n",
+                TEST_TX_PIN, MODUL_RX_PIN);
+
+  test_laeuft = true;
+  test_empfangen = false;
+  uartStarten(TEST_TX_PIN);
+  Serial2.write(paket, sizeof(paket));
+  Serial2.flush();  // wartet, bis das Paket gesendet ist (ca. 31 ms bei 9600 Baud)
+  delay(50);        // bis die Bytes im Empfangspuffer liegen
+  uartVerarbeiten(millis());
+  uartStarten(-1);  // Sendepin wieder lösen
+  test_laeuft = false;
+
+  jetzt = millis();
+  zeitstempel(jetzt);
+  if (test_empfangen) {
+    Serial.printf("Selbsttest OK: GPIO %d empfängt, Parser und Anzeige arbeiten.\n", MODUL_RX_PIN);
+    hinweisSetzen("TEST OK", jetzt);
+    return;
+  }
+  Serial.printf("Selbsttest: nichts empfangen. Brücke GPIO %d -> GPIO %d gesteckt? "
+                "Zeige das Testpaket jetzt ohne UART an.\n",
+                TEST_TX_PIN, MODUL_RX_PIN);
+  hinweisSetzen("TEST: KEIN RX", jetzt);
+  fdxb::Parser direkt;
+  for (uint8_t b : paket)
+    if (direkt.verarbeite(b) == fdxb::Ergebnis::Nummer) nummerGelesen(direkt.nummer(), jetzt);
 }
 
 // --- Taster --------------------------------------------------------------------
@@ -142,11 +229,12 @@ void tasterPruefen(uint32_t jetzt) {
 
 // --- USB-Konsole ---------------------------------------------------------------
 
-void hilfe() { Serial.println("Befehle: start | stop | fenster <s> | baud <n>"); }
+void hilfe() { Serial.println("Befehle: start | stop | test | fenster <s> | baud <n>"); }
 
 void befehl(const char* s, uint32_t jetzt) {
   unsigned long wert;
   if (sscanf(s, "baud %lu", &wert) == 1 && wert >= 1200) {
+    modul_baud = wert;
     Serial2.updateBaudRate(wert);
     Serial.printf("Modul-Baudrate jetzt %lu\n", wert);
   } else if (sscanf(s, "fenster %lu", &wert) == 1 && wert > 0) {
@@ -154,6 +242,8 @@ void befehl(const char* s, uint32_t jetzt) {
     Serial.printf("Lesefenster jetzt %lu s\n", wert);
   } else if (strcmp(s, "start") == 0) {
     fensterStarten(jetzt);
+  } else if (strcmp(s, "test") == 0) {
+    selbsttest(jetzt);
   } else if (strcmp(s, "stop") == 0) {
     if (z.lesen) fensterBeenden(jetzt, "Konsole");
   } else {
@@ -187,17 +277,26 @@ void setup() {
 
   pinMode(TASTER_PIN, INPUT_PULLUP);
   pinMode(BOOT_PIN, INPUT_PULLUP);
+  delay(5);
+  // Taster beim Einschalten gehalten: Selbsttest. Der gehaltene Taster zählt
+  // nicht als Druck, erst nach dem Loslassen wieder.
+  bool selbsttest_beim_start = digitalRead(TASTER_PIN) == LOW;
+  for (Taster& t : taster) {
+    t.roh = t.stabil = digitalRead(t.pin) == LOW;
+    t.lang_erledigt = true;
+  }
   if (MODUL_EIN_PIN >= 0) {
     pinMode(MODUL_EIN_PIN, OUTPUT);
     digitalWrite(MODUL_EIN_PIN, LOW);
   }
-  Serial2.begin(MODUL_BAUD, SERIAL_8N1, MODUL_RX_PIN, -1);
+  uartStarten(-1);
   z.fenster_s = LESEFENSTER_S;
 
   anzeige.begin();
   Serial.printf("Modul-TXD an GPIO %d, %lu Baud. Taster an GPIO %d oder BOOT.\n", MODUL_RX_PIN,
                 static_cast<unsigned long>(MODUL_BAUD), TASTER_PIN);
   hilfe();
+  if (selbsttest_beim_start) selbsttest(millis());
 }
 
 void loop() {
@@ -205,27 +304,7 @@ void loop() {
   tasterPruefen(jetzt);
   konsolePruefen(jetzt);
 
-  while (Serial2.available()) {
-    uint8_t b = Serial2.read();
-    if (!z.lesen) continue;  // außerhalb des Lesefensters verwerfen
-    z.rohbytes++;
-    if (z.roh_n == Zustand::ROH_MAX) {
-      memmove(z.roh, z.roh + 1, Zustand::ROH_MAX - 1);
-      z.roh_n--;
-    }
-    z.roh[z.roh_n++] = b;
-    rohLog(b, jetzt);
-
-    fdxb::Ergebnis e = parser.verarbeite(b);
-    if (e == fdxb::Ergebnis::Nummer) {
-      nummerGelesen(parser.nummer(), jetzt);
-    } else if (e == fdxb::Ergebnis::Pruefsummenfehler) {
-      z.fehler++;
-      rohLogAusgeben();
-      zeitstempel(jetzt);
-      Serial.println("Prüfsummenfehler");
-    }
-  }
+  uartVerarbeiten(jetzt);
   if (log_n > 0 && jetzt - log_letztes_ms > 20) rohLogAusgeben();
 
   if (z.lesen) {

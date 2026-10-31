@@ -33,8 +33,10 @@ bool live(const Zustand& z, uint32_t jetzt) {
   return z.lesungen > 0 && jetzt - z.letzte_lesung_ms < 700;
 }
 
-void status(const Zustand& z, char* text, size_t n) {
-  if (z.lesen)
+void status(const Zustand& z, uint32_t jetzt, char* text, size_t n) {
+  if (z.hinweis[0] && static_cast<int32_t>(z.hinweis_bis_ms - jetzt) > 0)
+    snprintf(text, n, "%s", z.hinweis);
+  else if (z.lesen)
     snprintf(text, n, "LESEN %lus", static_cast<unsigned long>(z.rest_s));
   else
     snprintf(text, n, "BEREIT");
@@ -69,7 +71,7 @@ void layoutKlein(GFXcanvas1& c, const Zustand& z, uint32_t jetzt) {
 
   c.setTextSize(1);
   c.setCursor(0, 4);
-  status(z, text, sizeof(text));
+  status(z, jetzt, text, sizeof(text));
   c.print(text);
   if (z.lesungen > 0) {
     snprintf(text, sizeof(text), "#%lu", static_cast<unsigned long>(z.lesungen));
@@ -127,7 +129,7 @@ void layoutGross(GFXcanvas1& c, const Zustand& z, uint32_t jetzt) {
 
   c.setTextSize(2);
   c.setCursor(4, 3);
-  status(z, text, sizeof(text));
+  status(z, jetzt, text, sizeof(text));
   c.print(text);
   if (z.lesungen > 0) {
     snprintf(text, sizeof(text), "#%lu", static_cast<unsigned long>(z.lesungen));
