@@ -152,29 +152,55 @@ void uartVerarbeiten(uint32_t jetzt) {
 // --- Selbsttest ----------------------------------------------------------------
 // Das Testpaket geht über TEST_TX_PIN hinaus und über die Drahtbrücke an
 // MODUL_RX_PIN wieder herein. So werden Empfang, Parser und Anzeige ohne Modul
-// geprüft. Der Sendepin ist nur für die Dauer des Tests (unter 0,1 s) aktiv.
+// geprüft. Der Sendepin ist nur für die Dauer des Tests (unter 0,3 s) aktiv.
 
 void hinweisSetzen(const char* text, uint32_t jetzt) {
   snprintf(z.hinweis, sizeof(z.hinweis), "%s", text);
   z.hinweis_bis_ms = jetzt + 5000;
 }
 
+// Pegeltest: GPIO 25 als einfacher Ausgang, GPIO 26 per digitalRead. Prüft nur
+// die Verbindung, unabhängig von der UART. Die Störbytes, die die UART dabei
+// sieht, verschwinden beim Neustart der UART im nächsten Schritt.
+bool pegelFolgt() {
+  const uint8_t PEGEL[] = {LOW, HIGH, LOW, HIGH};
+  bool ok = true;
+  pinMode(TEST_TX_PIN, OUTPUT);
+  for (uint8_t pegel : PEGEL) {
+    digitalWrite(TEST_TX_PIN, pegel);
+    delay(2);
+    if (digitalRead(MODUL_RX_PIN) != pegel) ok = false;
+  }
+  pinMode(TEST_TX_PIN, INPUT);
+  return ok;
+}
+
 void selbsttest(uint32_t jetzt) {
   if (!z.lesen) fensterStarten(jetzt);
   uint8_t paket[fdxb::PAKET_LAENGE];
   fdxb::paketBauen(TEST_LAND, TEST_ID, true, paket);
-  zeitstempel(jetzt);
-  Serial.printf("Selbsttest: sende Testpaket 999 000000123456 auf GPIO %d, erwartet an GPIO %d\n",
-                TEST_TX_PIN, MODUL_RX_PIN);
 
+  bool pegel_ok = pegelFolgt();
+  zeitstempel(millis());
+  Serial.printf("Selbsttest 1/2, Pegel: GPIO %d %s GPIO %d\n", MODUL_RX_PIN,
+                pegel_ok ? "folgt" : "folgt NICHT", TEST_TX_PIN);
+
+  zeitstempel(millis());
+  Serial.printf("Selbsttest 2/2, UART: sende Testpaket 999 000000123456 auf GPIO %d (%lu Baud)\n",
+                TEST_TX_PIN, static_cast<unsigned long>(modul_baud));
   test_laeuft = true;
   test_empfangen = false;
+  uint32_t bytes_vorher = z.rohbytes;
   uartStarten(TEST_TX_PIN);
   Serial2.write(paket, sizeof(paket));
   Serial2.flush();  // wartet, bis das Paket gesendet ist (ca. 31 ms bei 9600 Baud)
-  delay(50);        // bis die Bytes im Empfangspuffer liegen
-  uartVerarbeiten(millis());
+  for (uint32_t t0 = millis(); !test_empfangen && millis() - t0 < 200;) {
+    uartVerarbeiten(millis());
+    delay(5);
+  }
+  uint32_t empfangen = z.rohbytes - bytes_vorher;
   uartStarten(-1);  // Sendepin wieder lösen
+  pinMode(TEST_TX_PIN, INPUT);
   test_laeuft = false;
 
   jetzt = millis();
@@ -184,10 +210,19 @@ void selbsttest(uint32_t jetzt) {
     hinweisSetzen("TEST OK", jetzt);
     return;
   }
-  Serial.printf("Selbsttest: nichts empfangen. Brücke GPIO %d -> GPIO %d gesteckt? "
-                "Zeige das Testpaket jetzt ohne UART an.\n",
-                TEST_TX_PIN, MODUL_RX_PIN);
-  hinweisSetzen("TEST: KEIN RX", jetzt);
+  if (!pegel_ok) {
+    Serial.printf("Selbsttest: keine Verbindung von GPIO %d nach GPIO %d. Brücke D%d-D%d und "
+                  "ihren Kontakt prüfen, Modul-TXD von GPIO %d abziehen.\n",
+                  TEST_TX_PIN, MODUL_RX_PIN, TEST_TX_PIN, MODUL_RX_PIN, MODUL_RX_PIN);
+    hinweisSetzen("TEST: BR\x9A" "CKE?", jetzt);  // CP437: Ü
+  } else {
+    Serial.printf("Selbsttest: Verbindung in Ordnung, über die UART kamen aber %lu Byte und keine "
+                  "Nummer an. Diese Ausgabe bitte sichern.\n",
+                  static_cast<unsigned long>(empfangen));
+    hinweisSetzen("TEST: UART", jetzt);
+  }
+  zeitstempel(jetzt);
+  Serial.println("Zeige das Testpaket jetzt ohne UART an.");
   fdxb::Parser direkt;
   for (uint8_t b : paket)
     if (direkt.verarbeite(b) == fdxb::Ergebnis::Nummer) nummerGelesen(direkt.nummer(), jetzt);
