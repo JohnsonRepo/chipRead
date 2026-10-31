@@ -39,3 +39,36 @@ Tischaufbau für das bestellte FDX-B-Lesemodul (Testplan Schritt 1 und 2, [`docs
 2. Transponder in die Kreuznut legen: **längs** (in Achsrichtung, wie der Chip im Katzennacken) oder **quer**.
 3. Schlitten von weit weg langsam heranschieben, bis die Nummer kommt. Der Wert an der **Hinterkante des Zeigers** ist der Abstand Chipmitte bis Antennenebene.
 4. Ergebnis in `docs/06-testplan.md` eintragen. Metall (Schraubendreher, Handy, Messleitungen) beim Messen von der Antenne fernhalten.
+
+## Kastenfalle
+
+Erstes Mechanik-Modell der **eigenen Kastenfalle**, innen 750 × 250 × 250 mm. Konzept, Zuschnittliste und offene Punkte stehen in [`docs/07`](../docs/07-kastenfalle.md).
+
+```
+  Hubmagnet  Halter   Tür  Stirnbrett
+   ┌────┐    ┌─┐       ║    ┃
+   │    ├────┼─┼───────╫────┨  gespannt: Stift durch die Tür ins Sackloch
+   └────┘    └─┘       ║    ┃  zu: Stift liegt 2,5 mm über der Türoberkante
+```
+
+| Körper | Material | Hinweis |
+|---|---|---|
+| `Boden`, `Dach`, `Stirnbrett`, `Rueckwand` | Spanplatte 19 mm | Gerüst, selbst sägen |
+| `Seitenwand_*`, `Tuer`, `Deckleiste_*`, `Schwelle` | Polycarbonat 4 mm | Zuschnitt, im Modell durchsichtig |
+| `Distanzleiste_*`, `Magnethalter` | PETG | Distanzleisten 490 mm lang: je Seite 2 Stück drucken oder aus 5-mm-Platte |
+| `Riegelstift` | Stahl Ø 5 | |
+| `REF_Hubmagnet`, `REF_Napf`, `REF_Ring_Antenne` | | nur Platzhalter zum Prüfen der Lage |
+| `Bohrlehre_Magnethalter` (ausgeblendet) | PLA | Schraublöcher und Stiftmitte zum Anzeichnen |
+
+**Mechanik bewegen** (*Ändern → Parameter*):
+
+- `tuer_unten` = `0 mm` schließt die Tür, `tuer_offen_unten` spannt sie wieder.
+- `riegel_zug` = `riegel_hub` zieht den Stift zurück (Magnet bestromt).
+
+Alle Maße sind Parameter und bauen das Modell live um. Die Türhöhe wird so berechnet, dass die geschlossene Tür `sperr_spalt` unter dem Stift endet. Ausnahme: Die Lüftungslöcher werden beim Skriptlauf verteilt, nach Änderungen das Skript neu ausführen.
+
+**Annahmen, vor dem Bau prüfen:**
+
+- `mag_l`, `mag_b`, `mag_h`, `riegel_hub`: Der Hubmagnet ist noch nicht gewählt, die Werte sind Platzhalter. Nötig sind mindestens `riegel_hub_min` = 9,5 mm Hub (steht im Validierungsbericht).
+- `span_d` = 19 mm, `pg_d` = 4 mm: an die tatsächlich gekauften Platten anpassen.
+- `napf_d` = 120 mm: an den echten Napf anpassen. Ring und Napf stehen nur zur Kontrolle der Lage im Modell, der Ringhalter kommt später als eigenes Skript.

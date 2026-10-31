@@ -1,0 +1,783 @@
+# Kastenfalle.py – erstes Mechanik-Modell der eigenen Kastenfalle
+#
+# Erzeugt ein neues Dokument (ein Bauteil mit mehreren Körpern):
+#   - Gerüst aus Spanplatte: Boden, Dach, Rückwand und Stirnbrett. Das
+#     Stirnbrett hat unten die Türöffnung und reicht nach oben weiter. Dort
+#     führt es die gespannte Tür.
+#   - Polymerglas (Polycarbonat empfohlen): zwei Seitenwände, die das Gerüst
+#     verbinden, die Falltür, zwei Deckleisten und die Schwelle.
+#   - Druckteile (PETG): zwei Distanzleisten (bilden mit den Deckleisten den
+#     Führungsschlitz der Tür) und der Magnethalter.
+#   - Kaufteile: Riegelstift (Stahl), Hubmagnet nur als Platzhalter.
+#   - REF_-Körper für den Chip-Leser: Futternapf und Ring-Antenne (docs/05).
+#   - Bohrlehre_Magnethalter (ausgeblendet).
+#
+# Mechanik: Fallschieber mit Riegel am Hubmagneten.
+#   Gespannt hängt die Tür am Riegelstift. Der Stift steckt durch ein Loch
+#   nahe der Türunterkante und greift hinten in ein Sackloch im Stirnbrett.
+#   Der Hubmagnet (Zugmagnet, stromlos von seiner Feder ausgefahren) zieht den
+#   Stift kurz zurück, die Tür fällt. Danach fährt der Stift wieder aus und
+#   liegt knapp über der Oberkante der geschlossenen Tür. Das ist die
+#   Aushebelsicherung, ohne weiteres Teil. Strom fließt nur beim Auslösen.
+#
+# Koordinaten: x = Länge (Innenseite Stirnbrett bei 0, Rückwand bei +x),
+# y = Breite (Mitte 0, +y = links, von der Tür aus gesehen), z = Höhe
+# (Bodenoberseite = 0).
+#
+# Mechanik bewegen, unter Ändern -> Parameter:
+#   tuer_unten  Türunterkante über Boden: 0 mm = zu, tuer_offen_unten = gespannt
+#   riegel_zug  0 mm = Stift ausgefahren, riegel_hub = vom Magneten gezogen
+# Alle Maße sind User-Parameter und bauen das Modell live um. Ausnahme: Die
+# Lüftungslöcher werden beim Skriptlauf verteilt, nach Änderungen neu ausführen.
+#
+# Daneben gehört die gleichnamige .manifest-Datei.
+
+import adsk.core, adsk.fusion, traceback, math
+
+SKRIPT_NAME = 'Kastenfalle'   # = Dateiname des Skripts
+REVISION = 1                  # bei jeder Änderung hochzählen
+
+BAURAUM_MM = 256.0            # Bambu Lab A1
+EPS = 1e-6                    # cm
+G = 9.81                      # m/s²
+
+# (Name, Ausdruck, Einheit, Kommentar). Kaufteilmaße sind Annahmen, bis das
+# Teil gewählt und gemessen ist.
+PARAMETER = [
+    ('spiel_gleit', '0.2 mm', 'mm', 'Gleitpassung, diametral (Riegelstift im Magnethalter)'),
+    # Innenraum (Vorgabe)
+    ('innen_l', '750 mm', 'mm', 'Innenlänge, Stirnbrett bis Rückwand'),
+    ('innen_b', '250 mm', 'mm', 'Innenbreite zwischen den Seitenwänden'),
+    ('innen_h', '250 mm', 'mm', 'Innenhöhe, Boden bis Dach'),
+    # Plattenmaterial
+    ('span_d', '19 mm', 'mm', 'Spanplatte (16 oder 19 mm; für Schrauben in die Kante besser 19)'),
+    ('pg_d',   '4 mm',  'mm', 'Polymerglas Seitenwände (Polycarbonat empfohlen)'),
+    # Öffnung, Tür und Führung
+    ('oeffnung_b',      '190 mm', 'mm', 'Türöffnung breit'),
+    ('oeffnung_h',      '220 mm', 'mm', 'Türöffnung hoch'),
+    ('tuer_d',          '4 mm',   'mm', 'Tür (Polymerglas)'),
+    ('tuer_spiel',      '1 mm',   'mm', 'Luft der Tür im Führungsschlitz (in Dickenrichtung)'),
+    ('tuer_ueberlapp',  '12 mm',  'mm', 'Tür überdeckt die Öffnung seitlich je'),
+    ('tuer_seitenluft', '2 mm',   'mm', 'Luft Türkante bis Distanzleiste je Seite'),
+    ('tuer_freiraum',   '10 mm',  'mm', 'gespannt: Türunterkante über der Öffnung'),
+    ('deck_d',          '4 mm',   'mm', 'Deckleisten und Schwelle (Polymerglas)'),
+    ('deck_ueberlapp',  '12 mm',  'mm', 'Deckleiste greift über die Türkante'),
+    ('schwelle_h',      '12 mm',  'mm', 'Schwelle vor der Tür über Boden: Tür kann unten nicht nach außen'),
+    ('portal_reserve',  '20 mm',  'mm', 'Führung reicht so weit über die gespannte Tür'),
+    # Riegel und Hubmagnet
+    ('stift_d',          '5 mm',   'mm', 'Riegelstift Ø (Stahl)'),
+    ('loch_h',           '15 mm',  'mm', 'Lochmitte über Türunterkante'),
+    ('sperr_spalt',      '2.5 mm', 'mm', 'Tür zu: Luft Türoberkante bis Riegelstift (Aushebelsicherung)'),
+    ('riegel_eintauch',  '4 mm',   'mm', 'Stift greift so tief ins Stirnbrett (Sackloch)'),
+    ('riegel_hub',       '10 mm',  'mm', 'Hub des Magneten (Annahme, Kaufteil noch offen)'),
+    ('riegel_zug',       '0 mm',   'mm', 'STELLUNG Riegel: 0 = ausgefahren (stromlos), riegel_hub = gezogen'),
+    ('halter_d',         '10 mm',  'mm', 'Magnethalter Dicke (PETG, flach gedruckt)'),
+    ('halter_h',         '30 mm',  'mm', 'Magnethalter Höhe'),
+    ('halter_rand',      '8 mm',   'mm', 'Magnethalter steht über die Schraubenmitte hinaus'),
+    ('schraube_loch',    '4.5 mm', 'mm', 'Durchgang Holzschraube 4 mm'),
+    ('mag_l',            '30 mm',  'mm', 'Hubmagnet Länge in Stiftrichtung (Platzhalter)'),
+    ('mag_b',            '20 mm',  'mm', 'Hubmagnet Breite (Platzhalter)'),
+    ('mag_h',            '16 mm',  'mm', 'Hubmagnet Höhe (Platzhalter)'),
+    # Chip-Leser, nur Referenz (docs/05)
+    ('napf_d',        '120 mm', 'mm', 'Futternapf Ø (Kunststoff oder Keramik, kein Metall)'),
+    ('napf_h',        '45 mm',  'mm', 'Futternapf Höhe'),
+    ('napf_abst',     '70 mm',  'mm', 'Napfmitte vor der Rückwand (Annahme der Simulation)'),
+    ('ring_di',       '190 mm', 'mm', 'Ring-Antenne innen Ø (18–20 cm)'),
+    ('ring_w',        '12 mm',  'mm', 'Ringrahmen radial'),
+    ('ring_t',        '15 mm',  'mm', 'Ringrahmen in Laufrichtung'),
+    ('ring_vor_napf', '75 mm',  'mm', 'Ringebene vor der Napfmitte (5–8 cm)'),
+    ('ring_boden',    '5 mm',   'mm', 'Ring-Unterkante über Boden'),
+    # Lichtschranke
+    ('ls_abst', '100 mm', 'mm', 'Lichtschranke vor der Rückwand'),
+    ('ls_z',    '100 mm', 'mm', 'Lichtschranke über Boden'),
+    ('ls_loch', '8.5 mm', 'mm', 'Bohrung für die M8-Fassung'),
+    # Lüftung (beim Skriptlauf verteilt)
+    ('lueft_d',      '8 mm',   'mm', 'Lüftungsloch Ø, klein halten (keine Pfote einklemmen)'),
+    ('lueft_raster', '50 mm',  'mm', 'Lochabstand in den Seitenwänden'),
+    ('lueft_z1',     '30 mm',  'mm', 'untere Lochreihe über Boden'),
+    ('lueft_z2',     '215 mm', 'mm', 'obere Lochreihe über Boden'),
+    ('rueck_raster', '40 mm',  'mm', 'Lochraster in der Rückwand'),
+]
+
+# Abgeleitete Größen – nicht direkt ändern, sie folgen den Parametern oben.
+ABGELEITET = [
+    ('spalt_d',          'tuer_d + tuer_spiel',             'Führungsschlitz = Dicke der Distanzleisten'),
+    ('x_schlitz',        '-(span_d + spalt_d)',             'Vorderkante Schlitz = Vorderkante Boden (x)'),
+    ('x_deck',           'x_schlitz - deck_d',              'Vorderseite Deckleisten (x)'),
+    ('x_halter',         'x_deck - halter_d',               'Vorderseite Magnethalter (x)'),
+    ('tuer_x1',          '-(span_d + tuer_spiel / 2)',      'Tür hinten (x)'),
+    ('tuer_x0',          'tuer_x1 - tuer_d',                'Tür vorne (x)'),
+    ('tuer_b',           'oeffnung_b + 2 * tuer_ueberlapp', 'Türbreite'),
+    ('tuer_offen_unten', 'oeffnung_h + tuer_freiraum',      'gespannt: Türunterkante (z)'),
+    ('stift_z',          'tuer_offen_unten + loch_h',       'Riegelachse (z)'),
+    ('tuer_h',           'stift_z - stift_d / 2 - sperr_spalt',
+                         'Türhöhe: zu liegt die Oberkante sperr_spalt unter dem Stift'),
+    ('portal_h',         'tuer_offen_unten + tuer_h + portal_reserve', 'Oberkante Stirnbrett und Führung (z)'),
+    ('aussen_y',         'innen_b / 2 + pg_d',              'Außenseite Seitenwand (y)'),
+    ('dist_y0',          'tuer_b / 2 + tuer_seitenluft',    'Innenkante Distanzleiste (y)'),
+    ('deck_y0',          'tuer_b / 2 - deck_ueberlapp',     'Innenkante Deckleiste (y)'),
+    ('schraube_y',       '(dist_y0 + innen_b / 2) / 2',     'Schrauben Führung und Magnethalter (y), mittig zwischen Schlitz und Stirnbrettkante'),
+    ('halter_y',         'schraube_y + halter_rand',        'halbe Länge Magnethalter (y)'),
+    ('stift_spitze',     '-span_d + riegel_eintauch - riegel_zug', 'Stiftspitze (x), folgt riegel_zug'),
+    ('stift_hinten',     'x_halter - mag_l / 2 - riegel_zug', 'Stiftende im Magneten (x), folgt riegel_zug'),
+    ('riegel_hub_min',   'riegel_eintauch + tuer_spiel / 2 + tuer_d + 1 mm', 'nötiger Magnethub (1 mm Reserve)'),
+    ('napf_x',           'innen_l - napf_abst',             'Napfmitte (x)'),
+    ('ring_x',           'napf_x - ring_vor_napf',          'Ringebene (x)'),
+    ('ring_z',           'ring_boden + ring_di / 2 + ring_w', 'Ringmitte (z)'),
+    ('ls_x',             'innen_l - ls_abst',               'Lichtschranke (x)'),
+]
+
+# Stellungen, die von abgeleiteten Größen abhängen (werden zuletzt angelegt).
+STELLUNG = [
+    ('tuer_unten', 'tuer_offen_unten',
+     'STELLUNG Tür: Unterkante über Boden. 0 mm = zu, tuer_offen_unten = gespannt'),
+]
+
+NEU = adsk.fusion.FeatureOperations.NewBodyFeatureOperation
+DAZU = adsk.fusion.FeatureOperations.JoinFeatureOperation
+WEG = adsk.fusion.FeatureOperations.CutFeatureOperation
+
+# Material je Körper. Spanplatte und Polycarbonat fehlen in der Bibliothek,
+# sie werden wie PLA/PETG als Kopie von "ABS Plastic" mit eigener Dichte angelegt.
+MATERIAL_GRUPPEN = [
+    ('Spanplatte',   ['Boden', 'Dach', 'Stirnbrett', 'Rueckwand']),
+    ('Polycarbonat', ['Seitenwand_links', 'Seitenwand_rechts', 'Tuer',
+                      'Deckleiste_links', 'Deckleiste_rechts', 'Schwelle']),
+    ('PETG',         ['Distanzleiste_links', 'Distanzleiste_rechts', 'Magnethalter',
+                      'REF_Ring_Antenne']),
+    ('Steel',        ['Riegelstift', 'REF_Hubmagnet']),
+    ('ABS Plastic',  ['REF_Napf']),
+]
+# Durchsicht für das Polymerglas (0 = unsichtbar, 1 = deckend)
+DURCHSICHT = {
+    'Seitenwand_links': 0.25, 'Seitenwand_rechts': 0.25,
+    'Tuer': 0.5, 'Deckleiste_links': 0.5, 'Deckleiste_rechts': 0.5, 'Schwelle': 0.5,
+}
+# Holzoptik für die Spanplatte: erste Bibliotheks-Appearance, deren Name
+# einen dieser Begriffe enthält. Nichts gefunden = Optik bleibt, kein Fehler.
+HOLZ_OPTIK = ['Particle', 'Chipboard', 'OSB', 'Pine', 'Oak', 'Wood',
+              'Eiche', 'Kiefer', 'Holz']
+
+
+def P(x_cm, y_cm):
+    return adsk.core.Point3D.create(x_cm, y_cm, 0)
+
+
+def VI(ausdruck):
+    return adsk.core.ValueInput.createByString(ausdruck)
+
+
+def raster(von, bis, schritt):
+    """Gleichmäßig verteilte Positionen mit Abstand `schritt`, mittig in [von, bis]."""
+    n = int(math.floor((bis - von) / schritt + 1e-9)) + 1
+    mitte = (von + bis) / 2.0
+    return [mitte + (i - (n - 1) / 2.0) * schritt for i in range(n)]
+
+
+def seiten(y_innen, y_aussen):
+    """(Seite, y0, y1) für links (+y) und rechts (-y)."""
+    return (('links', y_innen, y_aussen),
+            ('rechts', '-({})'.format(y_aussen), '-({})'.format(y_innen)))
+
+
+# --- Materialien (Standardblock, in jedem Skript identisch) ------------------
+# Eigene Materialien: Name -> (Basis in Bibliothek, Basis-Dichte, Ziel-Dichte) in g/cm³
+EIGENE_MATERIALIEN = {
+    'PLA':  ('ABS Plastic', 1.06, 1.24),
+    'PETG': ('ABS Plastic', 1.06, 1.27),
+    # nur in diesem Skript:
+    'Spanplatte':   ('ABS Plastic', 1.06, 0.65),
+    'Polycarbonat': ('ABS Plastic', 1.06, 1.20),
+}
+
+def material_zuweisen(app, design, ziel, name):
+    """Setzt das physikalische Material auf `ziel` (BRepBody oder Component)."""
+    mat = design.materials.itemByName(name)
+    if not mat and name in EIGENE_MATERIALIEN:
+        basis_name, d_basis, d_ziel = EIGENE_MATERIALIEN[name]
+        basis = _bibliotheksmaterial(app, basis_name)
+        if basis:
+            mat = design.materials.addByCopy(basis, name)
+            prop = adsk.core.FloatProperty.cast(
+                mat.materialProperties.itemByName('Density'))
+            prop.value *= d_ziel / d_basis      # relativ skalieren, einheitenfrei
+    if not mat:
+        gefunden = _bibliotheksmaterial(app, name)
+        mat = design.materials.addByCopy(gefunden, name) if gefunden else None
+    if mat:
+        ziel.material = mat
+    return mat        # None = nicht gefunden -> Fusion-Default bleibt, kein Abbruch
+
+def _bibliotheksmaterial(app, name):
+    """Alle Materialbibliotheken durchsuchen: erst exakter Name, dann Teilstring."""
+    libs = app.materialLibraries
+    for k in range(libs.count):
+        m = libs.item(k).materials.itemByName(name)
+        if m:
+            return m
+    nl = name.lower()
+    for k in range(libs.count):
+        mats = libs.item(k).materials
+        for i in range(mats.count):
+            if nl in mats.item(i).name.lower():
+                return mats.item(i)
+    return None
+# -----------------------------------------------------------------------------
+
+# --- Validierung (Standardblock, in jedem Skript identisch) -------------------
+def validierungs_bericht(app, design, ui, hinweise=None):
+    """Meldet am Skriptende alle Körper mit Masse und Abmessungen per
+    messageBox. Scheitert nie – Validierung darf das Skript nicht abbrechen."""
+    try:
+        zeilen = ['{} (Rev. {})'.format(SKRIPT_NAME, REVISION), '']
+        comps = design.allComponents
+        for k in range(comps.count):
+            comp = comps.item(k)
+            for i in range(comp.bRepBodies.count):
+                b = comp.bRepBodies.item(i)
+                bb = b.boundingBox
+                gr = ((bb.maxPoint.x - bb.minPoint.x) * 10,
+                      (bb.maxPoint.y - bb.minPoint.y) * 10,
+                      (bb.maxPoint.z - bb.minPoint.z) * 10)
+                praefix = '' if comps.count == 1 else comp.name + ' > '
+                status = '' if b.isLightBulbOn else '  [ausgeblendet]'
+                zeilen.append('{}{}: {:.1f} g, {:.0f} x {:.0f} x {:.0f} mm{}'.format(
+                    praefix, b.name, b.physicalProperties.mass * 1000,
+                    gr[0], gr[1], gr[2], status))
+        if hinweise:
+            zeilen += [''] + list(hinweise)
+        ui.messageBox('\n'.join(zeilen), 'Validierung')
+    except:
+        pass
+# -----------------------------------------------------------------------------
+
+
+def holzoptik_suchen(app, design):
+    """Appearance mit Holzoptik aus der Bibliothek ins Design kopieren."""
+    kandidaten = []
+    libs = app.materialLibraries
+    for k in range(libs.count):
+        aps = libs.item(k).appearances
+        for i in range(aps.count):
+            a = aps.item(i)
+            kandidaten.append((a.name.lower(), a))
+    for begriff in HOLZ_OPTIK:
+        for name, a in kandidaten:
+            if begriff.lower() in name:
+                vorhanden = design.appearances.itemByName(a.name)
+                return vorhanden if vorhanden else design.appearances.addByCopy(a, a.name)
+    return None
+
+
+class Bauer:
+    """Baut achsparallele Quader und Zylinder aus Parameter-Ausdrücken.
+    Quader und senkrechte Zylinder: Skizze auf XY, Lage und Größe über
+    Bemaßungen an den Ausdrücken, Höhe über Startversatz und Tiefe.
+    Waagerechte Zylinder: Skizze auf YZ (Achse x) oder XZ (Achse y), die
+    Zuordnung Skizze <-> Modell wird beim Lauf ermittelt."""
+
+    def __init__(self, design, root):
+        self.root = root
+        self.um = design.unitsManager
+        self.ungebunden = []        # Skizzen, deren Bemaßung nicht gesetzt werden konnte
+
+    def wert(self, ausdruck):
+        """Ausdruck -> interner Wert in cm."""
+        return self.um.evaluateExpression(ausdruck, 'mm')
+
+    def mm(self, ausdruck):
+        return self.wert(ausdruck) * 10.0
+
+    def koerper(self, name):
+        return self.root.bRepBodies.itemByName(name)
+
+    def _koerper_liste(self, koerper):
+        namen = [koerper] if isinstance(koerper, str) else list(koerper)
+        return [self.koerper(n) for n in namen]
+
+    # --- Quader und senkrechte Zylinder (Skizze auf XY) ----------------------
+
+    def quader(self, name, x0, x1, y0, y1, z0, z1, op, koerper):
+        """op NEU: neuer Körper namens `koerper`; DAZU/WEG: wirkt nur auf `koerper`."""
+        sk = self.root.sketches.add(self.root.xYConstructionPlane)
+        sk.name = name
+        x = [(x0, self.wert(x0)), (x1, self.wert(x1))]
+        y = [(y0, self.wert(y0)), (y1, self.wert(y1))]
+        linien = sk.sketchCurves.sketchLines.addTwoPointRectangle(
+            P(x[0][1], y[0][1]), P(x[1][1], y[1][1]))
+        try:
+            self._rechteck_binden(sk, linien, x, y)
+        except:
+            self.ungebunden.append(name)
+        return self.extrudieren(sk.profiles.item(0), name, z0, z1, op, koerper)
+
+    def zylinder(self, name, cx, cy, d, z0, z1, op, koerper):
+        sk = self.root.sketches.add(self.root.xYConstructionPlane)
+        sk.name = name
+        wx, wy, wd = self.wert(cx), self.wert(cy), self.wert(d)
+        kreis = sk.sketchCurves.sketchCircles.addByCenterRadius(P(wx, wy), wd / 2)
+        try:
+            dd = sk.sketchDimensions.addDiameterDimension(
+                kreis, P(wx + wd, wy + wd))
+            dd.parameter.expression = d
+            self._lage_binden(sk, kreis.centerSketchPoint, (cx, wx), (cy, wy))
+        except:
+            self.ungebunden.append(name)
+        return self.extrudieren(sk.profiles.item(0), name, z0, z1, op, koerper)
+
+    def extrudieren(self, profil, name, z0, z1, op, koerper):
+        """profil: Profile oder ObjectCollection von Profilen."""
+        ext = self.root.features.extrudeFeatures
+        ei = ext.createInput(profil, op)
+        if abs(self.wert(z0)) > EPS:
+            ei.startExtent = adsk.fusion.OffsetStartDefinition.create(VI(z0))
+        ei.setDistanceExtent(False, VI('({}) - ({})'.format(z1, z0)))
+        if op != NEU:
+            ei.participantBodies = self._koerper_liste(koerper)
+        feature = ext.add(ei)
+        try:
+            feature.name = name
+        except:
+            pass
+        if op == NEU:
+            feature.bodies.item(0).name = koerper
+        return feature
+
+    # --- Waagerechte Zylinder und Lochfelder ---------------------------------
+
+    def _ebene(self, achse):
+        return {'x': self.root.yZConstructionPlane,
+                'y': self.root.xZConstructionPlane,
+                'z': self.root.xYConstructionPlane}[achse]
+
+    def _abbildung(self, sk, achse):
+        """Welche Modellachse liegt auf Skizzen-u bzw. -v (mit Vorzeichen), und
+        zeigt die Skizzennormale in +achse (1) oder -achse (-1)?"""
+        einheit = {'x': (1, 0, 0), 'y': (0, 1, 0), 'z': (0, 0, 1)}
+        o = sk.modelToSketchSpace(adsk.core.Point3D.create(0, 0, 0))
+        abb, n_vz = {}, 1
+        for m in 'xyz':
+            p = sk.modelToSketchSpace(adsk.core.Point3D.create(*einheit[m]))
+            du, dv, dn = p.x - o.x, p.y - o.y, p.z - o.z
+            if m == achse:
+                n_vz = 1 if dn > 0 else -1
+            elif abs(du) > 0.5:
+                abb['u'] = (m, 1 if du > 0 else -1)
+            else:
+                abb['v'] = (m, 1 if dv > 0 else -1)
+        return abb, n_vz
+
+    def zylinder_achse(self, name, achse, mitte, d, a0, a1, op, koerper,
+                       d_innen=None, durch=False):
+        """Zylinder (oder Ring, wenn d_innen) entlang `achse` ('x' oder 'y').
+        mitte: Modellachse -> Ausdruck für die beiden anderen Achsen.
+        a0/a1: Ausdehnung entlang der Achse. durch=True: symmetrisch durch
+        alles (nur sinnvoll mit WEG), a0/a1 werden dann nicht gebraucht."""
+        sk = self.root.sketches.add(self._ebene(achse))
+        sk.name = name
+        abb, n_vz = self._abbildung(sk, achse)
+        lage = []
+        for k in ('u', 'v'):
+            m, vz = abb[k]
+            ausdruck = mitte[m] if vz > 0 else '-({})'.format(mitte[m])
+            lage.append((ausdruck, self.wert(ausdruck)))
+        (_, wu), (_, wv) = lage
+        kreise = sk.sketchCurves.sketchCircles
+        wd = self.wert(d)
+        aussen = kreise.addByCenterRadius(P(wu, wv), wd / 2)
+        innen = None
+        if d_innen:
+            innen = kreise.addByCenterRadius(P(wu, wv), self.wert(d_innen) / 2)
+        try:
+            dims = sk.sketchDimensions
+            dd = dims.addDiameterDimension(aussen, P(wu + wd, wv + wd))
+            dd.parameter.expression = d
+            if innen:
+                sk.geometricConstraints.addConcentric(aussen, innen)
+                di = dims.addDiameterDimension(innen, P(wu + wd / 3, wv - wd / 3))
+                di.parameter.expression = d_innen
+            self._lage_binden(sk, aussen.centerSketchPoint, lage[0], lage[1])
+        except:
+            self.ungebunden.append(name)
+        if innen:
+            profil = None
+            for i in range(sk.profiles.count):
+                if sk.profiles.item(i).profileLoops.count == 2:
+                    profil = sk.profiles.item(i)
+        else:
+            profil = sk.profiles.item(0)
+        return self._achs_extrusion(profil, name, n_vz, a0, a1, op, koerper, durch)
+
+    def loecher(self, name, achse, punkte, d, koerper):
+        """Viele Durchgangslöcher entlang `achse`, Lage fest beim Skriptlauf.
+        punkte: Liste von Dicts Modellachse -> Wert in cm."""
+        sk = self.root.sketches.add(self._ebene(achse))
+        sk.name = name
+        abb, n_vz = self._abbildung(sk, achse)
+        r = self.wert(d) / 2
+        kreise = sk.sketchCurves.sketchCircles
+        (mu, vu), (mv, vv) = abb['u'], abb['v']
+        for pkt in punkte:
+            kreise.addByCenterRadius(P(vu * pkt[mu], vv * pkt[mv]), r)
+        profile = adsk.core.ObjectCollection.create()
+        for i in range(sk.profiles.count):
+            profile.add(sk.profiles.item(i))
+        return self._achs_extrusion(profile, name, n_vz, None, None, WEG, koerper, True)
+
+    def _achs_extrusion(self, profil, name, n_vz, a0, a1, op, koerper, durch):
+        ext = self.root.features.extrudeFeatures
+        ei = ext.createInput(profil, op)
+        if durch:
+            ei.setSymmetricExtent(VI('3000 mm'), True)
+        else:
+            # Normale in +achse: Start bei a0; in -achse: Start bei a1
+            start = a0 if n_vz > 0 else '-({})'.format(a1)
+            if abs(self.wert(start)) > EPS:
+                ei.startExtent = adsk.fusion.OffsetStartDefinition.create(VI(start))
+            ei.setDistanceExtent(False, VI('({}) - ({})'.format(a1, a0)))
+        if op != NEU:
+            ei.participantBodies = self._koerper_liste(koerper)
+        feature = ext.add(ei)
+        try:
+            feature.name = name
+        except:
+            pass
+        if op == NEU:
+            feature.bodies.item(0).name = koerper
+        return feature
+
+    # --- Bemaßungen -----------------------------------------------------------
+
+    def _rechteck_binden(self, sk, linien, x, y):
+        H = adsk.fusion.DimensionOrientations.HorizontalDimensionOrientation
+        V = adsk.fusion.DimensionOrientations.VerticalDimensionOrientation
+        dims = sk.sketchDimensions
+        waag = senk = None
+        for i in range(linien.count):
+            l = linien.item(i)
+            a, b = l.startSketchPoint.geometry, l.endSketchPoint.geometry
+            if waag is None and abs(a.y - b.y) < EPS:
+                waag = l
+            elif senk is None and abs(a.x - b.x) < EPS:
+                senk = l
+        (x0, wx0), (x1, wx1) = x
+        (y0, wy0), (y1, wy1) = y
+        d = dims.addDistanceDimension(waag.startSketchPoint, waag.endSketchPoint,
+                                      H, P((wx0 + wx1) / 2, wy0 - 0.5))
+        d.parameter.expression = '({}) - ({})'.format(x1, x0)
+        d = dims.addDistanceDimension(senk.startSketchPoint, senk.endSketchPoint,
+                                      V, P(wx1 + 0.5, (wy0 + wy1) / 2))
+        d.parameter.expression = '({}) - ({})'.format(y1, y0)
+        # Eine Ecke, die auf keiner Achse liegt, gegen den Ursprung bemaßen
+        ex = x[0] if abs(wx0) > EPS else x[1]
+        ey = y[0] if abs(wy0) > EPS else y[1]
+        ecke = None
+        for i in range(linien.count):
+            p = linien.item(i).startSketchPoint
+            if abs(p.geometry.x - ex[1]) < EPS and abs(p.geometry.y - ey[1]) < EPS:
+                ecke = p
+        self._lage_binden(sk, ecke, ex, ey)
+
+    def _lage_binden(self, sk, punkt, x, y):
+        """Abstand Ursprung -> Punkt waagerecht und senkrecht an Ausdrücke binden.
+        Bemaßungen sind immer positiv, negative Lagen bekommen ein Minus davor."""
+        H = adsk.fusion.DimensionOrientations.HorizontalDimensionOrientation
+        V = adsk.fusion.DimensionOrientations.VerticalDimensionOrientation
+        dims = sk.sketchDimensions
+        for (ausdruck, w), richtung, text in (
+                (x, H, P(x[1] / 2, y[1] + 0.3)),
+                (y, V, P(x[1] + 0.3, y[1] / 2))):
+            if abs(w) < EPS:
+                continue
+            d = dims.addDistanceDimension(sk.originPoint, punkt, richtung, text)
+            d.parameter.expression = ausdruck if w > 0 else '-({})'.format(ausdruck)
+
+
+# --- Baugruppen des Modells (alle Körper im Bauteil) ---------------------------
+
+def geruest_bauen(b):
+    """Spanplatten-Gerüst und die Seitenwände aus Polymerglas, die es verbinden.
+    Die Seitenwände decken außen die Kanten von Boden, Dach, Stirnbrett und
+    Rückwand ab und werden dort verschraubt."""
+    b.quader('Boden', 'x_schlitz', 'innen_l + span_d', '-innen_b / 2', 'innen_b / 2',
+             '-span_d', '0 mm', NEU, 'Boden')
+    b.quader('Dach', '0 mm', 'innen_l + span_d', '-innen_b / 2', 'innen_b / 2',
+             'innen_h', 'innen_h + span_d', NEU, 'Dach')
+    b.quader('Rueckwand', 'innen_l', 'innen_l + span_d', '-innen_b / 2', 'innen_b / 2',
+             '0 mm', 'innen_h', NEU, 'Rueckwand')
+    b.quader('Stirnbrett', '-span_d', '0 mm', '-innen_b / 2', 'innen_b / 2',
+             '0 mm', 'portal_h', NEU, 'Stirnbrett')
+    b.quader('Stirnbrett_Oeffnung', '-span_d - 1 mm', '1 mm',
+             '-oeffnung_b / 2', 'oeffnung_b / 2', '-1 mm', 'oeffnung_h', WEG, 'Stirnbrett')
+    for seite, y0, y1 in seiten('innen_b / 2', 'aussen_y'):
+        b.quader('Seitenwand_' + seite, '-span_d', 'innen_l + span_d', y0, y1,
+                 '-span_d', 'innen_h + span_d', NEU, 'Seitenwand_' + seite)
+
+
+def tuer_bauen(b):
+    """Führungsschlitz vor dem Stirnbrett (Distanz- und Deckleisten), Schwelle
+    und die Tür in der Stellung `tuer_unten`."""
+    for seite, y0, y1 in seiten('dist_y0', 'aussen_y'):
+        b.quader('Distanzleiste_' + seite, 'x_schlitz', '-span_d', y0, y1,
+                 '0 mm', 'portal_h', NEU, 'Distanzleiste_' + seite)
+    for seite, y0, y1 in seiten('deck_y0', 'aussen_y'):
+        b.quader('Deckleiste_' + seite, 'x_deck', 'x_schlitz', y0, y1,
+                 '-span_d', 'portal_h', NEU, 'Deckleiste_' + seite)
+    b.quader('Schwelle', 'x_deck', 'x_schlitz', '-deck_y0', 'deck_y0',
+             '-span_d', 'schwelle_h', NEU, 'Schwelle')
+    b.quader('Tuer', 'tuer_x0', 'tuer_x1', '-tuer_b / 2', 'tuer_b / 2',
+             'tuer_unten', 'tuer_unten + tuer_h', NEU, 'Tuer')
+    b.zylinder_achse('Tuer_Riegelloch', 'x', {'y': '0 mm', 'z': 'tuer_unten + loch_h'},
+                     'stift_d + 1 mm', 'tuer_x0 - 1 mm', 'tuer_x1 + 1 mm', WEG, 'Tuer')
+
+
+def riegel_bauen(b):
+    """Sackloch im Stirnbrett, Magnethalter mit Stiftführung und Schrauben,
+    Hubmagnet (Platzhalter) und Riegelstift in der Stellung `riegel_zug`."""
+    b.zylinder_achse('Stirnbrett_Sackloch', 'x', {'y': '0 mm', 'z': 'stift_z'},
+                     'stift_d + 0.5 mm', '-span_d - 1 mm', '-span_d + riegel_eintauch + 1 mm',
+                     WEG, 'Stirnbrett')
+    b.quader('Magnethalter', 'x_halter', 'x_deck', '-halter_y', 'halter_y',
+             'stift_z - halter_h / 2', 'stift_z + halter_h / 2', NEU, 'Magnethalter')
+    b.zylinder_achse('Magnethalter_Stiftfuehrung', 'x', {'y': '0 mm', 'z': 'stift_z'},
+                     'stift_d + spiel_gleit', 'x_halter - 1 mm', 'x_deck + 1 mm',
+                     WEG, 'Magnethalter')
+    # Schrauben durch Magnethalter, Deck- und Distanzleiste ins Stirnbrett,
+    # außerhalb des Türschlitzes
+    for seite, y in (('links', 'schraube_y'), ('rechts', '-schraube_y')):
+        b.zylinder_achse('Schraube_Magnethalter_' + seite, 'x', {'y': y, 'z': 'stift_z'},
+                         'schraube_loch', 'x_halter - 1 mm', '-span_d',
+                         WEG, ['Magnethalter', 'Deckleiste_' + seite, 'Distanzleiste_' + seite])
+    b.quader('REF_Hubmagnet', 'x_halter - mag_l', 'x_halter', '-mag_b / 2', 'mag_b / 2',
+             'stift_z - mag_h / 2', 'stift_z + mag_h / 2', NEU, 'REF_Hubmagnet')
+    b.zylinder_achse('Riegelstift', 'x', {'y': '0 mm', 'z': 'stift_z'}, 'stift_d',
+                     'stift_hinten', 'stift_spitze', NEU, 'Riegelstift')
+
+
+def lueftung_bauen(b):
+    """Lüftungslöcher in beiden Seitenwänden (zwei Reihen) und in der Rückwand.
+    Gibt die Anzahl der Löcher zurück."""
+    s = b.wert('lueft_raster')
+    xs = raster(s, b.wert('innen_l') - s, s)
+    seite = [{'x': x, 'z': z} for z in (b.wert('lueft_z1'), b.wert('lueft_z2')) for x in xs]
+    b.loecher('Lueftung_Seitenwaende', 'y', seite, 'lueft_d',
+              ['Seitenwand_links', 'Seitenwand_rechts'])
+    r = b.wert('rueck_raster')
+    halb_b = b.wert('innen_b') / 2
+    ys = raster(-halb_b + r, halb_b - r, r)
+    zs = raster(r, b.wert('innen_h') - r, r)
+    rueck = [{'y': y, 'z': z} for z in zs for y in ys]
+    b.loecher('Lueftung_Rueckwand', 'x', rueck, 'lueft_d', ['Rueckwand'])
+    return 2 * len(seite) + len(rueck)
+
+
+def lichtschranke_bauen(b):
+    b.zylinder_achse('Lichtschranke', 'y', {'x': 'ls_x', 'z': 'ls_z'}, 'ls_loch',
+                     None, None, WEG, ['Seitenwand_links', 'Seitenwand_rechts'], durch=True)
+
+
+def chipleser_referenz_bauen(b):
+    """Napf und Ring-Antenne als Platzhalter, um die Lage im Innenraum zu prüfen.
+    Der eigentliche Ringhalter folgt später als eigenes Skript."""
+    b.zylinder('REF_Napf', 'napf_x', '0 mm', 'napf_d', '0 mm', 'napf_h', NEU, 'REF_Napf')
+    b.zylinder('REF_Napf_Mulde', 'napf_x', '0 mm', 'napf_d - 12 mm', '8 mm', 'napf_h + 1 mm',
+               WEG, 'REF_Napf')
+    b.zylinder_achse('REF_Ring_Antenne', 'x', {'y': '0 mm', 'z': 'ring_z'},
+                     'ring_di + 2 * ring_w', 'ring_x - ring_t / 2', 'ring_x + ring_t / 2',
+                     NEU, 'REF_Ring_Antenne', d_innen='ring_di')
+
+
+def bohrlehre_magnethalter(app, design, b):
+    """Lochbild des Magnethalters (2 Schrauben + Mitte Riegelstift) als dünne
+    Platte mit dem Umriss des Halters. Ausgeblendet, vor dem Halter liegend."""
+    root = b.root
+    ebenen = root.constructionPlanes
+    e_in = ebenen.createInput()
+    e_in.setByOffset(root.yZConstructionPlane, VI('-120 mm'))
+    ebene = ebenen.add(e_in)
+    ebene.name = 'Ebene_Bohrlehre'
+    ebene.isLightBulbOn = False
+    sk = root.sketches.add(ebene)
+    sk.name = 'Skizze_Bohrlehre_Magnethalter'
+    x_e = ebene.geometry.origin.x
+
+    def s(y, z):
+        q = sk.modelToSketchSpace(adsk.core.Point3D.create(x_e, y, z))
+        return P(q.x, q.y)
+
+    z = b.wert('stift_z')
+    ys = b.wert('schraube_y')
+    kreise = sk.sketchCurves.sketchCircles
+    for y in (-ys, ys):
+        kreise.addByCenterRadius(s(y, z), b.wert('schraube_loch') / 2)
+    kreise.addByCenterRadius(s(0, z), 0.15)    # Ø 3 mm: Mitte Riegelstift anzeichnen
+    hy, hh = b.wert('halter_y'), b.wert('halter_h') / 2
+    sk.sketchCurves.sketchLines.addTwoPointRectangle(s(-hy, z - hh), s(hy, z + hh))
+    prof = max((sk.profiles.item(i) for i in range(sk.profiles.count)),
+               key=lambda p: p.areaProperties().area)
+    ext = root.features.extrudeFeatures.addSimple(prof, VI('3 mm'), NEU)
+    lehre = ext.bodies.item(0)
+    lehre.name = 'Bohrlehre_Magnethalter'
+    material_zuweisen(app, design, lehre, 'PLA')
+    lehre.isLightBulbOn = False
+    return lehre
+
+
+def materialien_und_optik(app, design, root):
+    """Material je Körper, Holzoptik für die Spanplatte, Durchsicht fürs Glas.
+    Gibt die nicht gefundenen Materialnamen zurück."""
+    fehlend = set()
+    for mat, namen in MATERIAL_GRUPPEN:
+        for n in namen:
+            k = root.bRepBodies.itemByName(n)
+            if k and not material_zuweisen(app, design, k, mat):
+                fehlend.add(mat)
+    try:
+        holz = holzoptik_suchen(app, design)
+        if holz:
+            for n in MATERIAL_GRUPPEN[0][1]:
+                root.bRepBodies.itemByName(n).appearance = holz
+    except:
+        pass
+    for n, deckkraft in DURCHSICHT.items():
+        try:
+            root.bRepBodies.itemByName(n).opacity = deckkraft
+        except:
+            pass
+    return sorted(fehlend)
+
+
+def hinweise_sammeln(b, root, anzahl_loecher):
+    mm = b.mm
+    ok = lambda bedingung: '' if bedingung else '! '
+    h = []
+
+    # Außenmaße über alle sichtbaren Körper, Gewicht ohne REF_-Körper
+    lo, hi, masse = [1e9] * 3, [-1e9] * 3, 0.0
+    for i in range(root.bRepBodies.count):
+        k = root.bRepBodies.item(i)
+        if not k.isLightBulbOn:
+            continue
+        bb = k.boundingBox
+        for j, (a, e) in enumerate(((bb.minPoint.x, bb.maxPoint.x),
+                                    (bb.minPoint.y, bb.maxPoint.y),
+                                    (bb.minPoint.z, bb.maxPoint.z))):
+            lo[j], hi[j] = min(lo[j], a), max(hi[j], e)
+        if not k.name.startswith('REF_'):
+            masse += k.physicalProperties.mass
+    h.append('Innenraum {:.0f} x {:.0f} x {:.0f} mm (L x B x H)'.format(
+        mm('innen_l'), mm('innen_b'), mm('innen_h')))
+    h.append('Außen ca. {:.0f} x {:.0f} x {:.0f} mm mit Magnet und Führung, '
+             'ca. {:.1f} kg ohne Napf, Ring und Elektronik'.format(
+                 (hi[0] - lo[0]) * 10, (hi[1] - lo[1]) * 10, (hi[2] - lo[2]) * 10, masse))
+
+    # Tür
+    h.append('Öffnung {:.0f} x {:.0f} mm, Tür {:.0f} x {:.0f} x {:.0f} mm, überdeckt '
+             'seitlich je {:.0f} und oben {:.0f} mm'.format(
+                 mm('oeffnung_b'), mm('oeffnung_h'), mm('tuer_b'), mm('tuer_h'),
+                 mm('tuer_d'), mm('tuer_ueberlapp'), mm('tuer_h - oeffnung_h')))
+    fall = mm('tuer_offen_unten')
+    h.append('Fallhöhe der Tür {:.0f} mm, freier Fall ca. {:.2f} s: Magnet mind. 0,5 s '
+             'bestromen, damit der Stift erst nach der Tür zurückkommt'.format(
+                 fall, math.sqrt(2 * fall / 1000.0 / G)))
+
+    # Riegel
+    sperr = mm('stift_z - stift_d / 2 - tuer_h')
+    h.append('{}Aushebelsicherung: Tür zu, Luft Türoberkante bis Riegelstift {:.1f} mm'.format(
+        ok(0.5 <= sperr <= 5.0), sperr))
+    hub, hub_min = mm('riegel_hub'), mm('riegel_hub_min')
+    h.append('{}Hubmagnet (Zugmagnet, stromlos ausgefahren): Hub {:.1f} mm, nötig {:.1f} mm{}'.format(
+        ok(hub >= hub_min), hub, hub_min, '' if hub >= hub_min else ' – ZU KURZ'))
+    rand_brett = mm('innen_b / 2 - schraube_y')
+    rand_schlitz = mm('schraube_y - dist_y0')
+    h.append('{}Schrauben Führung/Magnethalter bei y = ±{:.0f} mm: {:.0f} mm zur Stirnbrettkante, '
+             '{:.0f} mm zum Türschlitz (Achse)'.format(
+                 ok(min(rand_brett, rand_schlitz) >= mm('schraube_loch')),
+                 mm('schraube_y'), rand_brett, rand_schlitz))
+
+    # Chip-Leser
+    luft_seite = mm('innen_b / 2 - ring_di / 2 - ring_w')
+    luft_oben = mm('innen_h - ring_z - ring_di / 2 - ring_w')
+    luft_napf = mm('napf_x - napf_d / 2 - ring_x - ring_t / 2')
+    luft_rueck = mm('innen_l - napf_x - napf_d / 2')
+    h.append('{}Ring-Antenne außen Ø {:.0f}: Luft seitlich je {:.0f}, oben {:.0f}, '
+             'zum Napf {:.1f} mm; Napf bis Rückwand {:.0f} mm'.format(
+                 ok(min(luft_seite, luft_oben, luft_napf, luft_rueck) > 0),
+                 mm('ring_di + 2 * ring_w'), luft_seite, luft_oben, luft_napf, luft_rueck))
+    ls_frei = mm('ls_x - ring_x - ring_t / 2 - ls_loch / 2')
+    h.append('{}Lichtschranke {:.0f} mm hinter dem Stirnbrett, {:.0f} mm hoch, '
+             '{:.0f} mm hinter dem Ring'.format(
+                 ok(ls_frei > 0 and mm('ls_z') > mm('napf_h')), mm('ls_x'), mm('ls_z'), ls_frei))
+
+    # Druckteile
+    halter = mm('2 * halter_y')
+    h.append('Magnethalter {:.0f} mm lang{}, flach drucken (Bohrungen senkrecht)'.format(
+        halter, ' – passt auf den A1' if halter <= BAURAUM_MM - 4 else ' – ZU LANG für den A1!'))
+    leiste = mm('portal_h')
+    h.append('Distanzleisten {:.0f} x {:.0f} x {:.0f} mm{}'.format(
+        leiste, mm('aussen_y - dist_y0'), mm('spalt_d'),
+        ': je Seite 2 Stück drucken oder aus {:.0f}-mm-Platte'.format(mm('spalt_d'))
+        if leiste > BAURAUM_MM - 4 else ''))
+
+    h.append('Mechanik bewegen (Ändern -> Parameter): tuer_unten = 0 mm schließt die Tür, '
+             'riegel_zug = riegel_hub zieht den Stift.')
+    h.append('Hubmagnet ist nur ein Platzhalter {:.0f} x {:.0f} x {:.0f} mm: Kaufteil wählen, '
+             'dann mag_* und riegel_hub anpassen.'.format(mm('mag_l'), mm('mag_b'), mm('mag_h')))
+    h.append('{} Lüftungslöcher Ø {:.0f} hängen nicht an Parametern: nach Änderung neu ausführen.'.format(
+        anzahl_loecher, mm('lueft_d')))
+    return h
+
+
+def run(context):
+    ui = None
+    try:
+        app = adsk.core.Application.get()
+        ui = app.userInterface
+
+        # 1) Neues Dokument — nie ins aktive Dokument bauen
+        doc = app.documents.add(
+            adsk.core.DocumentTypes.FusionDesignDocumentType)
+        try:
+            doc.name = '{}_r{}'.format(SKRIPT_NAME, REVISION)   # rein kosmetisch
+        except RuntimeError:
+            pass
+
+        design = adsk.fusion.Design.cast(app.activeProduct)
+        design.designType = adsk.fusion.DesignTypes.ParametricDesignType
+        root = design.rootComponent
+
+        # 2) User-Parameter
+        up = design.userParameters
+        for name, ausdruck, einheit, kommentar in PARAMETER:
+            up.add(name, VI(ausdruck), einheit, kommentar)
+        for name, ausdruck, kommentar in ABGELEITET:
+            up.add(name, VI(ausdruck), 'mm', 'abgeleitet: ' + kommentar)
+        for name, ausdruck, kommentar in STELLUNG:
+            up.add(name, VI(ausdruck), 'mm', kommentar)
+
+        # 3) Geometrie
+        b = Bauer(design, root)
+        geruest_bauen(b)
+        tuer_bauen(b)
+        riegel_bauen(b)
+        anzahl_loecher = lueftung_bauen(b)
+        lichtschranke_bauen(b)
+        chipleser_referenz_bauen(b)
+        bohrlehre_magnethalter(app, design, b)
+
+        # 4) Material und Optik
+        fehlend = materialien_und_optik(app, design, root)
+
+        # 5) Ergebnis einpassen und Bericht ausgeben
+        app.activeViewport.fit()
+        hinweise = hinweise_sammeln(b, root, anzahl_loecher)
+        if fehlend:
+            hinweise.append('! Material nicht gefunden (Fusion-Default bleibt): ' + ', '.join(fehlend))
+        if b.ungebunden:
+            hinweise.append('! Nicht parametrisch gebunden: ' + ', '.join(b.ungebunden))
+        validierungs_bericht(app, design, ui, hinweise=hinweise)
+
+    except:
+        if ui:
+            ui.messageBox('Skript fehlgeschlagen:\n{}'.format(
+                traceback.format_exc()))

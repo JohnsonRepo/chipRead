@@ -7,6 +7,7 @@ Chip-Lesegerät für eine Lebendfalle eines Tierschutzvereins. Wenn eine Streune
 - ✅ **Lichtschranke der Falle repariert:** gebrochene Lötstelle am Empfänger nachgelötet, die Falle funktioniert wieder. Isolierung und Zugentlastung sind noch offen.
 - ✅ **Konzept Chip-Leser:** LF-Lesemodul + ESP32 + eigener Akku, angebunden per Optokoppler am Hubmagneten.
 - ✅ **Antennenposition simuliert:** Ein **Ring um den Futternapf** ist klar die beste Lösung, die Decke scheidet aus.
+- 🛠️ **Eigene Kastenfalle (31.10.2026):** innen 75 × 25 × 25 cm, Gerüst aus Spanplatte, Seiten aus Polycarbonat, Falltür mit Riegel am Hubmagneten. Erstes CAD-Modell, noch nicht gebaut.
 - ⏳ **Nächster Schritt:** Lesemodul und Test-Transponder besorgen, Tischtest, Ring wickeln, Reichweite in der Falle messen.
 - ❓ **Offen:** Ausgabe (E-Paper, BLE-App, LTE-M/LoRaWAN), Modulwahl.
 
@@ -21,8 +22,9 @@ Chip-Lesegerät für eine Lebendfalle eines Tierschutzvereins. Wenn eine Streune
 | [`docs/04-hardware-konzept.md`](docs/04-hardware-konzept.md) | Lesemodule, Strom, Anbindung, Ausgabe |
 | [`docs/05-antenne.md`](docs/05-antenne.md) | Simulationsergebnisse, Ring-Bauvorschlag, Windungszahlen |
 | [`docs/06-testplan.md`](docs/06-testplan.md) | Testschritte und Messprotokoll |
+| [`docs/07-kastenfalle.md`](docs/07-kastenfalle.md) | Eigene Kastenfalle: Gerüst, Tür, Riegel am Hubmagneten, Zuschnittliste |
 | [`docs/quellen.md`](docs/quellen.md) | Datenblätter und Quellen |
-| [`cad/`](cad/README.md) | Fusion-Skripte, derzeit der Prüfstand für das Lesemodul |
+| [`cad/`](cad/README.md) | Fusion-Skripte: Prüfstand für das Lesemodul, Kastenfalle |
 | [`firmware/tischtest/`](firmware/tischtest/README.md) | ESP32-Firmware für den Tischtest: Chipnummer live aufs Display |
 | [`sim/`](sim/) | Feldmodell (Python/numpy) zum Vergleich von Antennenpositionen |
 | `docs/fotos/` | Fotos der Falle und der Sensoren |
