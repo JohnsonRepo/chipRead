@@ -6,7 +6,8 @@
 #     reicht nach oben weiter. Dort führt es die gespannte Tür.
 #   - Polymerglas (Polycarbonat): Dach und zwei Seitenwände, die das Gerüst
 #     verbinden, beide mit kleinen Lüftungslöchern. Dazu die Falltür, zwei
-#     Deckleisten und die Schwelle.
+#     Deckleisten und die Schwelle. Alle mit Schraublöchern für Spax in die
+#     Kanten des Gerüsts (Bohrplan in docs/07).
 #   - Druckteile (PETG): zwei Distanzleisten (bilden mit den Deckleisten den
 #     Führungsschlitz der Tür) und der Magnethalter.
 #   - Kaufteile: Riegelstift (Stahl), Hubmagnet nur als Platzhalter.
@@ -39,17 +40,20 @@
 import adsk.core, adsk.fusion, traceback, math
 
 SKRIPT_NAME = 'Kastenfalle'   # = Dateiname des Skripts
-REVISION = 3                  # bei jeder Änderung hochzählen
+REVISION = 4                  # bei jeder Änderung hochzählen
 # r2: Dach aus Polycarbonat statt Spanplatte, getragen von zwei Dachleisten
 #     (Spanplatte) oben innen. Lüftungslöcher nur noch in Polycarbonat
 #     (Seitenwände und Dach), Ø 10 statt 8, höchstens 30 mm. Rückwand ohne Löcher.
 # r3: Chip-Leser außen (docs/08): Dach- und Seitenantenne, Lichtschranke A am
 #     Eingang (Bohrung wie B), Röhrchen der Lichtschranken, Rahmenspule (Stufe 2)
 #     ausgeblendet. Ring-Antenne innen ausgeblendet.
+# r4: Schraublöcher für Spax 4 mm: Seitenwände, Dach, Deckleisten, Schwelle
+#     (Ø 7 wegen der Wärmedehnung) und Distanzleisten (Ø 4,5).
 
 BAURAUM_MM = 256.0            # Bambu Lab A1
 EPS = 1e-6                    # cm
 G = 9.81                      # m/s²
+ALPHA_PC = 65e-6              # Wärmedehnung Polycarbonat, 1/K
 
 # (Name, Ausdruck, Einheit, Kommentar). Kaufteilmaße sind Annahmen, bis das
 # Teil gewählt und gemessen ist.
@@ -88,6 +92,14 @@ PARAMETER = [
     ('halter_h',         '30 mm',  'mm', 'Magnethalter Höhe'),
     ('halter_rand',      '8 mm',   'mm', 'Magnethalter steht über die Schraubenmitte hinaus'),
     ('schraube_loch',    '4.5 mm', 'mm', 'Durchgang Holzschraube 4 mm'),
+    # Verschraubung Polycarbonat mit dem Gerüst (Spax in die Plattenkanten)
+    ('spax_d',       '4 mm',   'mm', 'Spax Ø (Halbrund- oder Linsenkopf mit Unterlegscheibe)'),
+    ('spax_l',       '25 mm',  'mm', 'Spax-Länge in Plattenkanten und Stirnbrett'),
+    ('spax_l_dach',  '20 mm',  'mm', 'Spax-Länge Dach in die Dachleisten (nur leiste_h dick)'),
+    ('pg_loch',      '7 mm',   'mm', 'Schraubloch im Polycarbonat, Luft für die Wärmedehnung (Stufenbohrer)'),
+    ('scheibe_d',    '15 mm',  'mm', 'Karosseriescheibe 4,3 x 15 unter dem Kopf'),
+    ('schraub_abst', '150 mm', 'mm', 'größter Schraubenabstand'),
+    ('schraub_rand', '30 mm',  'mm', 'erste Schraube vom Ende des Trägers'),
     ('mag_l',            '30 mm',  'mm', 'Hubmagnet Länge in Stiftrichtung (Platzhalter)'),
     ('mag_b',            '20 mm',  'mm', 'Hubmagnet Breite (Platzhalter)'),
     ('mag_h',            '16 mm',  'mm', 'Hubmagnet Höhe (Platzhalter)'),
@@ -207,6 +219,14 @@ def raster(von, bis, schritt):
     n = int(math.floor((bis - von) / schritt + 1e-9)) + 1
     mitte = (von + bis) / 2.0
     return [mitte + (i - (n - 1) / 2.0) * schritt for i in range(n)]
+
+
+def verteilt(von, bis, abst):
+    """Positionen von `von` bis `bis` gleichmäßig verteilt, Abstand höchstens `abst`."""
+    if bis <= von:
+        return [von]
+    n = int(math.ceil((bis - von) / abst - 1e-9))
+    return [von + i * (bis - von) / n for i in range(n + 1)]
 
 
 def seiten(y_innen, y_aussen):
@@ -618,6 +638,69 @@ def lueftung_bauen(b):
     return 2 * len(seite), len(dach)
 
 
+def schraubbild(b):
+    """Lage aller Spax-Schrauben durch das Polycarbonat, in cm. Eine Quelle für
+    Bohrungen, Bericht und Bohrplan (docs/07). Die Schrauben sitzen mittig in
+    den Plattenkanten von Boden, Stirnbrett, Rückwand und Dachleisten, so
+    zeigt keine Spitze in den Innenraum."""
+    w = b.wert
+    abst, rand = w('schraub_abst'), w('schraub_rand')
+    s = {}
+    # Seitenwände (x, z): unten in die Bodenkante, oben in die Dachleisten,
+    # vorn und hinten in die Kanten von Stirnbrett und Rückwand. Oben mehr
+    # Rand, dort sitzen die Stirnschrauben der Dachleisten.
+    s['seite_boden'] = [(x, w('-span_d / 2')) for x in verteilt(rand, w('innen_l') - rand, abst)]
+    leiste_x = verteilt(2 * rand, w('innen_l') - 2 * rand, abst)
+    s['seite_leiste'] = [(x, w('innen_h - leiste_h / 2')) for x in leiste_x]
+    kante_z = verteilt(rand, w('innen_h - leiste_h') - rand, abst)
+    s['seite_vorn'] = [(w('-span_d / 2'), z) for z in kante_z]
+    s['seite_hinten'] = [(w('innen_l + span_d / 2'), z) for z in kante_z]
+    # Dach (x, y): in die Dachleisten, versetzt zu den Seitenschrauben (sonst
+    # kreuzen sie sich in der Leiste), hinten in die Kante der Rückwand
+    yl = w('innen_b / 2 - leiste_b / 2')
+    mitten = [(a + c) / 2 for a, c in zip(leiste_x, leiste_x[1:])]
+    s['dach_leiste'] = [(x, y) for y in (yl, -yl) for x in mitten]
+    yr = w('innen_b / 2 - leiste_b - schraub_rand')
+    s['dach_hinten'] = [(w('innen_l + span_d / 2'), y) for y in (yr, 0.0, -yr)]
+    # Türführung bei y = ±schraube_y: Höhen ins Stirnbrett (durch Deck- und
+    # Distanzleiste). Neben der Öffnung versetzt zu den Seitenschrauben, sonst
+    # kreuzen sie sich im Stirnbrett. Über dem Magnethalter weiter bis oben.
+    unten = [(a + c) / 2 for a, c in zip(kante_z, kante_z[1:])]
+    oben = verteilt(w('stift_z + halter_h / 2') + rand, w('portal_h') - rand, abst)
+    s['fuehrung_z'] = unten + oben
+    s['fuehrung_boden_z'] = w('-span_d / 2')        # nur Deckleiste, in die Bodenkante
+    ys = w('deck_y0') - rand
+    s['schwelle'] = [(y, w('-span_d / 2')) for y in (ys, 0.0, -ys)]   # (y, z) in die Bodenkante
+    return s
+
+
+def verschraubung_bauen(b):
+    """Schraublöcher Ø pg_loch in Seitenwänden, Dach, Deckleisten und Schwelle,
+    Ø schraube_loch in den Distanzleisten. Lage beim Skriptlauf fest."""
+    s = schraubbild(b)
+    seite = [{'x': x, 'z': z} for k in ('seite_boden', 'seite_leiste', 'seite_vorn', 'seite_hinten')
+             for x, z in s[k]]
+    b.loecher('Schrauben_Seitenwaende', 'y', seite, 'pg_loch',
+              ['Seitenwand_links', 'Seitenwand_rechts'])
+    dach = [{'x': x, 'y': y} for k in ('dach_leiste', 'dach_hinten') for x, y in s[k]]
+    b.loecher('Schrauben_Dach', 'z', dach, 'pg_loch', ['Dach'])
+    y = b.wert('schraube_y')
+    fuehrung = [{'y': v, 'z': z} for v in (y, -y) for z in s['fuehrung_z']]
+    deck = (fuehrung + [{'y': v, 'z': s['fuehrung_boden_z']} for v in (y, -y)]
+            + [{'y': v, 'z': z} for v, z in s['schwelle']])
+    b.loecher('Schrauben_Deckleisten_Schwelle', 'x', deck, 'pg_loch',
+              ['Deckleiste_links', 'Deckleiste_rechts', 'Schwelle'])
+    b.loecher('Schrauben_Distanzleisten', 'x', fuehrung, 'schraube_loch',
+              ['Distanzleiste_links', 'Distanzleiste_rechts'])
+
+
+def abstand_rechteck(u, v, u0, u1, v0, v1):
+    """Abstand eines Punkts (u, v) zu einem achsparallelen Rechteck, 0 = darin."""
+    du = max(u0 - u, 0, u - u1)
+    dv = max(v0 - v, 0, v - v1)
+    return math.hypot(du, dv)
+
+
 def lichtschranke_bauen(b):
     """Bohrungen für die M8-Fassungen: A am Eingang, B am Napf."""
     for name, x in (('Lichtschranke_A', 'ls_a_x'), ('Lichtschranke_B', 'ls_x')):
@@ -853,7 +936,56 @@ def hinweise_sammeln(b, root, anzahl_loecher):
         ok(d <= 30 and n_dach > 0), n_seite, d, n_dach,
         (n_seite + n_dach) * math.pi * (d / 20.0) ** 2,
         ' – Ø über 30 mm!' if d > 30 else ''))
-    h.append('Lüftungslöcher hängen nicht an Parametern: nach Änderung neu ausführen.')
+
+    # Verschraubung (Spax)
+    s = schraubbild(b)
+    n_seite = sum(len(s[k]) for k in ('seite_boden', 'seite_leiste', 'seite_vorn', 'seite_hinten'))
+    h.append('Schraublöcher Ø {:.0f} im Polycarbonat: je Seitenwand {}, Dach {}, je Deckleiste {}, '
+             'Schwelle {}; je Distanzleiste {} x Ø {:.1f}. Bohrplan in docs/07'.format(
+                 mm('pg_loch'), n_seite, len(s['dach_leiste']) + len(s['dach_hinten']),
+                 len(s['fuehrung_z']) + 1, len(s['schwelle']), len(s['fuehrung_z']),
+                 mm('schraube_loch')))
+    tief = mm('spax_l - pg_d')
+    rest = min(mm('leiste_b'), mm('innen_b / 2 - oeffnung_b / 2')) - tief
+    tief_f = mm('spax_l - deck_d - spalt_d')
+    rest_f = mm('span_d') - tief_f
+    tief_d = mm('spax_l_dach - dach_d')
+    rest_d = mm('leiste_h') - tief_d
+    h.append('{}Spax {:.0f} x {:.0f}: {:.0f} mm in die Kanten (Spitze {:.0f} mm vor der Innenseite '
+             'von Dachleiste bzw. Stirnbrett neben der Öffnung), Türführung {:.0f} mm ins Stirnbrett, '
+             'Spitze {:.0f} mm vor der Innenseite'.format(
+                 ok(min(rest, rest_f) >= 2 and min(tief, tief_f) >= 12),
+                 mm('spax_d'), mm('spax_l'), tief, rest, tief_f, rest_f))
+    h.append('{}Spax {:.0f} x {:.0f} im Dach: {:.0f} mm in die Dachleisten, Spitze {:.0f} mm vor '
+             'der Unterseite'.format(ok(rest_d >= 2 and tief_d >= 12), mm('spax_d'),
+                                     mm('spax_l_dach'), tief_d, rest_d))
+    spiel = mm('(pg_loch - spax_d) / 2')
+    dehnung = mm('innen_l + 2 * span_d') * ALPHA_PC * 40 / 2
+    h.append('{}Luft im Loch je Seite {:.1f} mm, Wärmedehnung der Seitenwand bei 40 K je Ende '
+             'ca. {:.1f} mm. Lochmitte bis Plattenkante mind. {:.1f} mm'.format(
+                 ok(spiel >= dehnung), spiel, dehnung, mm('span_d / 2')))
+    fz = s['fuehrung_z']
+    sperr0, sperr1 = b.wert('innen_h - leiste_h') - 0.5, b.wert('stift_z + halter_h / 2') + 0.5
+    h.append('{}Türführung: Schrauben in {} mm Höhe, frei von Magnethalter und Stirnschrauben '
+             'der Dachleisten ({:.0f}–{:.0f} mm)'.format(
+                 ok(all(z < sperr0 or z > sperr1 for z in fz)),
+                 ', '.join('{:.0f}'.format(z * 10) for z in [s['fuehrung_boden_z']] + fz),
+                 sperr0 * 10, sperr1 * 10))
+    # Stahlschrauben nah an den Antennen verstimmen sie, Köpfe dürfen die
+    # Drahtführung der Rahmenspule nicht berühren
+    ax0, ax1, ah = mm('ant_x - ant_a / 2'), mm('ant_x + ant_a / 2'), mm('ant_a / 2')
+    sz0, sz1 = mm('ant_seite_z - ant_a / 2'), mm('ant_seite_z + ant_a / 2')
+    zu_ant = min([abstand_rechteck(x * 10, y * 10, ax0, ax1, -ah, ah)
+                  for x, y in s['dach_leiste'] + s['dach_hinten']]
+                 + [abstand_rechteck(x * 10, z * 10, ax0, ax1, sz0, sz1)
+                    for k in ('seite_boden', 'seite_leiste') for x, z in s[k]])
+    rx = mm('rahmen_x')
+    zu_rahmen = min(abs(x * 10 - rx) for k in ('seite_boden', 'seite_leiste', 'dach_leiste')
+                    for x, _ in s[k]) - mm('scheibe_d / 2 + rahmen_t / 2')
+    h.append('{}Schrauben mind. {:.0f} mm von den Antennen (nach dem Anbau abstimmen), '
+             'Unterlegscheiben {:.0f} mm von der Rahmenspule'.format(
+                 ok(zu_ant >= 30 and zu_rahmen >= 0), zu_ant, zu_rahmen))
+    h.append('Lüftungs- und Schraublöcher hängen nicht an Parametern: nach Änderung neu ausführen.')
     return h
 
 
@@ -891,6 +1023,7 @@ def run(context):
         riegel_bauen(b)
         anzahl_loecher = lueftung_bauen(b)
         lichtschranke_bauen(b)
+        verschraubung_bauen(b)
         chipleser_referenz_bauen(b)
         chipleser_aussen_bauen(b)
         bohrlehre_magnethalter(app, design, b)

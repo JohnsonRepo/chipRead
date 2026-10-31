@@ -50,7 +50,7 @@ Mit `python3 vergleich.py --kasten` in [`sim/`](../sim/). Feldreserve 1 = Lesegr
 
 ### Bauvorschlag Stufe 1: Dach und linke Seitenwand
 
-Im CAD-Modell der Kastenfalle ([`cad/Kastenfalle`](../cad/README.md#kastenfalle), Rev. 3) stehen beide Antennen und die Lichtschranken als Platzhalter (`REF_…`) an diesen Stellen. Lage und Maße sind Parameter (`ant_*`, `ls_*`, `rahmen_*`).
+Im CAD-Modell der Kastenfalle ([`cad/Kastenfalle`](../cad/README.md#kastenfalle), ab Rev. 3) stehen beide Antennen und die Lichtschranken als Platzhalter (`REF_…`) an diesen Stellen. Lage und Maße sind Parameter (`ant_*`, `ls_*`, `rahmen_*`).
 
 - **Dachantenne** mittig auf dem Dach, Mitte 50 cm hinter dem Stirnbrett. **Auf Abstandshaltern (≥ 5 mm)**, damit die Lüftungslöcher im Dach frei bleiben. Ist die Antenne innen offen (nur Wicklung), verdeckt sie kaum Löcher. Ist sie eine geschlossene Platte, die Löcher darunter nicht als Lüftung mitzählen.
 - **Seitenantenne** an der linken Seitenwand, Mitte 50 cm hinter dem Stirnbrett, von 7 bis 17 cm Höhe. Sie liegt zwischen den beiden Lochreihen (3 cm und knapp 22 cm hoch) und verdeckt kein Loch.
@@ -140,7 +140,7 @@ Bei der Kastenfalle schaltet der ESP32 den Hubmagneten direkt ([07](07-kastenfal
 Beide liegen zwischen den Lochreihen der Seitenwände. Es gibt zwei Wege:
 
 - **Durch das Polycarbonat**, ohne Bohrung. Dann ist im Kasten nichts. **Prüfen:** Klares Polycarbonat sollte 940 nm durchlassen, auch mit UV-Schutzschicht. Das ist nicht gemessen. Kamera-Test wie in [02](02-lichtschranke-reparatur.md): Die Handykamera muss die LED durch beide Platten leuchten sehen.
-- **Durch eine Bohrung Ø 8,5 mm** mit M8-Fassung wie bei der Vereinsfalle. So ist es im CAD-Modell (Rev. 3) vorgesehen, das funktioniert auch ohne Kamera-Test. Innen ist dann nur die Front der Fassung.
+- **Durch eine Bohrung Ø 8,5 mm** mit M8-Fassung wie bei der Vereinsfalle. So ist es im CAD-Modell (ab Rev. 3) vorgesehen, das funktioniert auch ohne Kamera-Test. Innen ist dann nur die Front der Fassung.
 
 **Bauteile** (je Schranke):
 

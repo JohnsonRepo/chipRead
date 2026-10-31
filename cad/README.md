@@ -42,7 +42,7 @@ Tischaufbau für das bestellte FDX-B-Lesemodul (Testplan Schritt 1 und 2, [`docs
 
 ## Kastenfalle
 
-Mechanik-Modell der **eigenen Kastenfalle** (Rev. 3), innen 750 × 250 × 250 mm. Konzept, Zuschnittliste und offene Punkte stehen in [`docs/07`](../docs/07-kastenfalle.md), der Chip-Leser außen am Kasten in [`docs/08`](../docs/08-erkennung-und-chippruefung.md).
+Mechanik-Modell der **eigenen Kastenfalle** (Rev. 4), innen 750 × 250 × 250 mm. Konzept, Zuschnittliste und offene Punkte stehen in [`docs/07`](../docs/07-kastenfalle.md), der Chip-Leser außen am Kasten in [`docs/08`](../docs/08-erkennung-und-chippruefung.md).
 
 ```
   Hubmagnet  Halter   Tür  Stirnbrett
@@ -54,7 +54,7 @@ Mechanik-Modell der **eigenen Kastenfalle** (Rev. 3), innen 750 × 250 × 250 mm
 | Körper | Material | Hinweis |
 |---|---|---|
 | `Boden`, `Stirnbrett`, `Rueckwand`, `Dachleiste_*` | Spanplatte 19 mm | Gerüst, selbst sägen |
-| `Dach`, `Seitenwand_*`, `Tuer`, `Deckleiste_*`, `Schwelle` | Polycarbonat 4 mm | Zuschnitt, im Modell durchsichtig; Dach und Seitenwände mit Lüftungslöchern |
+| `Dach`, `Seitenwand_*`, `Tuer`, `Deckleiste_*`, `Schwelle` | Polycarbonat 4 mm | Zuschnitt, im Modell durchsichtig; Dach und Seitenwände mit Lüftungslöchern; Schraublöcher Ø 7 für Spax (Bohrplan in [`docs/07`](../docs/07-kastenfalle.md#bohrplan)) |
 | `Distanzleiste_*`, `Magnethalter` | PETG | Distanzleisten 490 mm lang: je Seite 2 Stück drucken oder aus 5-mm-Platte |
 | `Riegelstift` | Stahl Ø 5 | |
 | `REF_Hubmagnet`, `REF_Napf` | | nur Platzhalter zum Prüfen der Lage |
@@ -69,7 +69,7 @@ Mechanik-Modell der **eigenen Kastenfalle** (Rev. 3), innen 750 × 250 × 250 mm
 - `tuer_unten` = `0 mm` schließt die Tür, `tuer_offen_unten` spannt sie wieder.
 - `riegel_zug` = `riegel_hub` zieht den Stift zurück (Magnet bestromt).
 
-Alle Maße sind Parameter und bauen das Modell live um. Die Türhöhe wird so berechnet, dass die geschlossene Tür `sperr_spalt` unter dem Stift endet. Ausnahme: Die Lüftungslöcher werden beim Skriptlauf verteilt, nach Änderungen das Skript neu ausführen.
+Alle Maße sind Parameter und bauen das Modell live um. Die Türhöhe wird so berechnet, dass die geschlossene Tür `sperr_spalt` unter dem Stift endet. Ausnahme: Lüftungs- und Schraublöcher werden beim Skriptlauf verteilt, nach Änderungen das Skript neu ausführen.
 
 **Lüftung:** `lueft_d` = 10 mm (Vorgabe: höchstens 30 mm, der Bericht warnt darüber). Die Löcher liegen in Reihen im Abstand `lueft_raster` (längs) und `lueft_raster_quer` (Dach, quer) und halten `lueft_rand` Abstand zu den Dachleisten. Die obere Reihe der Seitenwände rückt bei größeren Löchern automatisch nach unten.
 
@@ -81,4 +81,5 @@ Alle Maße sind Parameter und bauen das Modell live um. Die Türhöhe wird so be
 - `ant_w` = 6 mm, `ant_d` = 3 mm: Wickelbreite und Dicke der 100-mm-Antennen geschätzt, nachmessen. Die Halter kommen erst nach den Messungen am Kasten (Testplan Schritt 11) als eigenes Skript.
 - `ant_x` = 500 mm, `ant_seite_z` = 120 mm: Lage aus der Simulation, nach der Messung anpassen. Die Seitenantenne muss zwischen den Lochreihen bleiben, die Dachantenne liegt auf `ant_dach_abst` = 5 mm Abstandshaltern über den Dachlöchern (der Bericht zählt sie).
 - `ls_a_x` = 175 mm (A), `ls_abst` = 100 mm vor der Rückwand (B): Bohrungen Ø 8,5 für M8-Fassungen. Lässt das Polycarbonat 940 nm gut durch (Kamera-Test), können die Bohrungen entfallen.
+- `spax_l` = 25 mm, `spax_l_dach` = 20 mm, `pg_loch` = 7 mm: Spax 4 mm in die Plattenkanten. Das Dach in die Dachleisten nur mit 20 mm Länge, die Leiste ist nur 19 mm dick. Der Bericht rechnet Einschraubtiefe und Rest bis zur Innenseite nach. `schraub_abst` = 150 mm ist der größte Abstand, `schraub_rand` = 30 mm der Abstand vom Ende.
 - `rahmen_x` = 525 mm: Rahmenspule zwischen zwei Lochspalten der Seitenwände, der Bericht meldet die Luft zum nächsten Loch.

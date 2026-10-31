@@ -39,6 +39,56 @@ Die Falle des Vereins ([01](01-falle-bestand.md)) bleibt unverändert. Hier wird
 
 **Dachleisten befestigen:** von hinten durch die Rückwand, vorn durch das Stirnbrett. Vorn je eine Schraube bei 117 mm neben der Mitte und ca. 237 mm Höhe, also unter der Distanzleiste und etwas unterhalb der Schrauben des Magnethalters. Weiter innen als 109 mm läuft die Tür. Diese Schrauben vor der Türführung setzen und den Senkkopf bündig versenken.
 
+## Verschraubung mit Spax
+
+Alle Polycarbonatteile werden mit **Spax 4 mm** in die Kanten des Gerüsts geschraubt, jeweils mittig in die 19-mm-Platte. Die Löcher im Polycarbonat sind **Ø 7 mm**. So bleiben je Seite 1,5 mm Luft, die Seitenwand dehnt sich bei 40 K Erwärmung um ca. 1 mm je Ende. Im CAD-Modell ab Rev. 4 sind alle Löcher gebohrt, der Validierungsbericht prüft Einschraubtiefe, Kreuzungen und Abstände.
+
+| Wo | Stück | Spax | Einschraubtiefe | Spitze bleibt vor der Innenseite |
+|---|---|---|---|---|
+| Seitenwände in Boden, Stirnbrett, Rückwand und Dachleisten | 36 | 4 × 25 | 21 mm in die Kante | ≥ 9 mm (Dachleiste, Stirnbrett neben der Öffnung) |
+| Dach in die Dachleisten | 10 | **4 × 20** | 16 mm | 3 mm (Leiste nur 19 mm dick) |
+| Dach hinten in die Rückwandkante | 3 | 4 × 25 | 21 mm | – |
+| Deckleisten durch die Distanzleisten ins Stirnbrett | 10 | 4 × 25 | 16 mm | 3 mm |
+| Deckleisten unten und Schwelle in die Bodenkante | 5 | 4 × 25 | 21 mm | – |
+
+Einkauf: **54 × Spax 4 × 25, 10 × Spax 4 × 20, 64 Karosseriescheiben 4,3 × 15**, jeweils ein paar mehr. Dazu kommen die Schrauben für Magnethalter und Dachleisten (siehe oben).
+
+- **Halbrund- oder Linsenkopf mit Karosseriescheibe.** Keinen Senkkopf direkt auf das Polycarbonat und die Löcher nicht ansenken: Der Kegel drückt die Platte auseinander, sie kann bei Wärme reißen.
+- **Nicht zu fest anziehen.** Die Platte soll sich unter der Scheibe noch bewegen können.
+- Die Lochmitte liegt nur 9,5 mm von der Plattenkante (halbe Spanplatte). Löcher sauber bohren und entgraten, dann reicht das für Polycarbonat.
+- In Antennennähe sind die Schrauben mindestens 60 mm entfernt. Nach dem Anbau die Antennen abstimmen ([08](08-erkennung-und-chippruefung.md)).
+
+### Bohrplan
+
+Maße in mm, Lochmitte. Die Muster der Seitenwände und des Daches sind vorn und hinten symmetrisch, nur die Lichtschranken- und Lüftungslöcher legen fest, wo vorn ist.
+
+| Teil | Reihe | geht in | ab Vorderkante (Tür) | ab Unterkante |
+|---|---|---|---|---|
+| Seitenwand (2 ×, 788 × 269) | unten | Bodenkante | 49, 187, 325, 463, 601, 739 | 9,5 |
+| | oben | Dachleiste | 79, 205, 331, 457, 583, 709 | 259,5 (9,5 unter der Oberkante) |
+| | vorn | Stirnbrettkante | 9,5 | 49, 134,5, 220 |
+| | hinten | Rückwandkante | 778,5 (9,5 vor der Hinterkante) | 49, 134,5, 220 |
+
+| Teil | Reihe | geht in | ab Vorderkante | ab Mittellinie (quer) |
+|---|---|---|---|---|
+| Dach (769 × 258) | links und rechts | Dachleisten | 123, 249, 375, 501, 627 | je 110 (19 vom Rand) |
+| | hinten | Rückwandkante | 759,5 (9,5 vor der Hinterkante) | 0 und je 65 |
+
+| Teil | Löcher | ab Unterkante | quer |
+|---|---|---|---|
+| Deckleiste (2 ×, 509 × 34) | Ø 7 | 9,5 (Bodenkante), 92, 177, 309, 394, 479 | 12 von der Außenkante |
+| Distanzleiste (2 ×, 490 × 20) | Ø 4,5 | 73, 158, 290, 375, 460 | 12 von der Außenkante |
+| Schwelle (190 × 31) | Ø 7 | 9,5 | Mitte und je 65 daneben |
+
+Dazu kommt in Deckleiste und Distanzleiste das Loch Ø 4,5 für den Magnethalter (245 mm über dem Boden, in der Deckleiste also 264 ab Unterkante). Bei 220–265 mm Höhe sitzt keine Führungsschraube: Dort liegen Magnethalter und die Stirnschrauben der Dachleisten.
+
+**Vorgehen:**
+
+1. Löcher ins Polycarbonat bohren (Stufenbohrer, langsam, Platte unterlegen) und beidseitig entgraten.
+2. Erst die Dachleisten an Stirnbrett und Rückwand schrauben, dann die Seitenwände, das Dach, die Distanz- und Deckleisten und die Schwelle.
+3. Jedes Teil ausrichten und mit Zwingen halten. Durch jedes Loch **mittig Ø 2,5 mm** ins Holz vorbohren. Kanten von Spanplatte reißen ohne Vorbohrung leicht aus, und mittig bleibt die Luft zum Dehnen in alle Richtungen.
+4. Spax mit Karosseriescheibe eindrehen, nur handfest.
+
 **Tür (Fallschieber):** Sie läuft vor dem Stirnbrett in einem Schlitz. Den Schlitz bilden je Seite eine Distanzleiste (5 mm) und eine Deckleiste (4 mm). Unten steht die Tür auf dem Boden, davor liegt eine 12 mm hohe Schwelle, damit die Katze die Tür unten nicht nach außen drücken kann.
 
 ## Auslösemechanik: Riegel am Hubmagneten
@@ -80,12 +130,12 @@ Die Maße folgen den Parametern im Fusion-Skript. Ändert sich etwas, steht die 
 | Stirnbrett | 1 | 490 hoch × 250 | Spanplatte 19 | Ausschnitt 190 × 220 unten mittig, Sackloch Ø 5,5 × 5 tief in 245 mm Höhe |
 | Rückwand | 1 | 250 × 250 | Spanplatte 19 | ohne Löcher |
 | Dachleiste | 2 | 750 × 30 | Spanplatte 19 | oben innen in den Ecken, Kantholz 30 × 20 geht auch |
-| Dach | 1 | 769 × 258 | Polycarbonat 4 | 70 Lüftungslöcher Ø 10 (5 Reihen, Raster 50 × 40) |
-| Seitenwand | 2 | 788 × 269 | Polycarbonat 4 | je 28 Lüftungslöcher Ø 10 (2 Reihen), Lichtschranken A und B je Ø 8,5 |
+| Dach | 1 | 769 × 258 | Polycarbonat 4 | 70 Lüftungslöcher Ø 10 (5 Reihen, Raster 50 × 40), 13 Schraublöcher Ø 7 |
+| Seitenwand | 2 | 788 × 269 | Polycarbonat 4 | je 28 Lüftungslöcher Ø 10 (2 Reihen), Lichtschranken A und B je Ø 8,5, 18 Schraublöcher Ø 7 |
 | Tür | 1 | 214 breit × 240 hoch | Polycarbonat 4 | Loch Ø 6 mittig, 15 mm über der Unterkante |
-| Deckleiste | 2 | 509 × 34 | Polycarbonat 4 | |
-| Schwelle | 1 | 190 × 31 | Polycarbonat 4 | |
-| Distanzleiste | 2 | 490 × 20 × 5 | PETG-Druck (je 2 Stück) oder 5-mm-Platte | |
+| Deckleiste | 2 | 509 × 34 | Polycarbonat 4 | je 6 Schraublöcher Ø 7, Magnethalter Ø 4,5 |
+| Schwelle | 1 | 190 × 31 | Polycarbonat 4 | 3 Schraublöcher Ø 7 |
+| Distanzleiste | 2 | 490 × 20 × 5 | PETG-Druck (je 2 Stück) oder 5-mm-Platte | je 5 Schraublöcher Ø 4,5, Magnethalter Ø 4,5 |
 | Magnethalter | 1 | 250 × 30 × 10 | PETG-Druck, flach | Stiftführung Ø 5,2, Schraublöcher Ø 4,5 |
 
 **Außenmaße** ca. 837 × 258 × 509 mm (mit Magnet und Führung). **Gewicht** ca. 8,4 kg, davon ca. 4,8 kg Spanplatte und 3,4 kg Polycarbonat. Mit 16-mm-Platte ca. 0,7 kg weniger, dann halten Schrauben in der Plattenkante aber schlechter.
@@ -107,14 +157,14 @@ Die Maße folgen den Parametern im Fusion-Skript. Ändert sich etwas, steht die 
 - **Schwanz:** Die Lichtschranke liegt 650 mm hinter der Tür. Eine Katze misst ohne Schwanz ca. 45–50 cm, der Schwanz ca. 25–30 cm. Ausgestreckt kann er also unter der Tür liegen. Deshalb an die Türunterkante einen weichen **Kantenschutz** (Gummi-U-Profil) und die Lichtschranke möglichst weit hinten lassen.
 - **Kanten:** Alle Polycarbonatkanten entgraten, die Türunterkante runden.
 - **Schrauben:** Schrauben nur von außen in die Plattenkanten setzen, sie dürfen nirgends in den Innenraum oder in den Türschlitz ragen. Senkköpfe im Bereich der Tür bündig versenken.
-- **Polycarbonat dehnt sich** bei Wärme (ca. 2 mm auf 788 mm bei 40 K). Löcher Ø 6 für 4-mm-Schrauben, mit Unterlegscheiben und nicht zu fest anziehen.
+- **Polycarbonat dehnt sich** bei Wärme (ca. 2 mm auf 788 mm bei 40 K). Löcher Ø 7 für Spax 4 mm, mit Karosseriescheiben und nicht zu fest anziehen (siehe [Verschraubung](#verschraubung-mit-spax)).
 - **Lüftungslöcher** mit einem scharfen Bohrer (Kunststoff- oder Stufenbohrer) bohren, langsam, Platte unterlegen. Beide Seiten entgraten, damit sich keine Kralle an einem Grat verfängt.
 - **Nässe und Urin:** Spanplatte quillt. Beschichtete (melaminharzbeschichtete) Platte verwenden oder alles lackieren, die Schnittkanten besonders gut versiegeln. Auf den Boden eine herausnehmbare Unterlage legen. Langfristig wäre Siebdruckplatte robuster.
 - **Tür auf Maß bohren:** Das Riegelloch in der Tür und das Sackloch im Stirnbrett erst nach dem Einbau bohren, und zwar **durch die Stiftführung des Magnethalters**. Die Tür dafür in der gespannten Stellung unterlegen (Unterkante 230 mm über dem Boden). So fluchten alle drei Bohrungen.
 
 ## Chip-Leser in dieser Falle
 
-**Neu (31.10.2026): Die Antennen sollen außen sitzen,** der Ring im Innenraum entfällt damit. Konzept mit Simulation, Lichtschranken und Auslösung in [08](08-erkennung-und-chippruefung.md). Im CAD-Modell (Rev. 3) sitzen Dach- und Seitenantenne sowie die Lichtschranken A und B als Platzhalter außen, Ring und Rahmenspule sind ausgeblendet. Die Punkte unten gelten für den Ring und bleiben als Vergleich stehen.
+**Neu (31.10.2026): Die Antennen sollen außen sitzen,** der Ring im Innenraum entfällt damit. Konzept mit Simulation, Lichtschranken und Auslösung in [08](08-erkennung-und-chippruefung.md). Im CAD-Modell (ab Rev. 3) sitzen Dach- und Seitenantenne sowie die Lichtschranken A und B als Platzhalter außen, Ring und Rahmenspule sind ausgeblendet. Die Punkte unten gelten für den Ring und bleiben als Vergleich stehen.
 
 - **Kein Stahlgitter:** Die Simulation ([05](05-antenne.md)) rechnet mit Gitterdämpfung k = 0,5–1. Hier gibt es kein Gitter, der Ring um den Napf hat also eher mehr Reserve. Prüfen per Messung (Testplan [06](06-testplan.md)).
 - **Ring passt:** Innen Ø 190 mm, außen ca. 214 mm. Seitlich bleiben je 18 mm, oben 31 mm Luft. Die Dachleisten stören nicht, der Ring ist dort, wo sie beginnen (95 mm von der Mitte), nur 161 mm hoch. Ringebene 75 mm vor der Napfmitte, dazwischen 7,5 mm Luft zum Napf.
