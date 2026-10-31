@@ -48,6 +48,12 @@ pio device monitor -e esp32
 
 Der serielle Monitor (115200 Baud) zeigt jede Lesung mit Zeitstempel, dazu alle Rohbytes des Moduls als Hex und Text. Befehle im Monitor: `start`, `stop`, `test` (Selbsttest), `fenster 120` (Fensterlänge in s), `baud 19200` (Baudrate des Moduls).
 
+Die Parser-Tests laufen ohne Hardware:
+
+```bash
+pio test -e native
+```
+
 ## Selbsttest ohne Modul und Chip
 
 Prüft Empfangspin, Auswertung und Display, bevor ein Test-Transponder da ist. Der ESP32 schickt sich dabei selbst ein Testpaket im WL-134-Format.
@@ -59,15 +65,12 @@ Prüft Empfangspin, Auswertung und Display, bevor ein Test-Transponder da ist. D
 | Anzeige | Bedeutung |
 |---|---|
 | `TEST OK` und `999 Testchip` / `000000` / `123456` | Testpaket ist über GPIO 26 angekommen. Empfang, Auswertung und Display funktionieren |
-| `TEST: KEIN RX` und dieselbe Nummer | Über GPIO 26 kam nichts an, die Nummer wurde intern eingespeist. Display und Auswertung funktionieren, aber Brücke, Pin oder Baudrate stimmen nicht |
+| `TEST: BRÜCKE?` | Schon der einfache Pegeltest scheitert: GPIO 26 folgt GPIO 25 nicht. Brücke sitzt nicht auf D25/D26, hat keinen Kontakt, oder der Modul-TXD hängt noch an GPIO 26 |
+| `TEST: UART` | Die Verbindung steht, aber über die UART kam keine Nummer an. Dann liegt es an der Firmware: Ausgabe des seriellen Monitors sichern |
 
-Der Sendepin GPIO 25 ist nur während des Tests (unter 0,1 s) aktiv, sonst ein Eingang. Eine vergessene Brücke stört den normalen Betrieb also nicht. Danach Brücke ziehen und Modul-TXD wieder an GPIO 26.
+Bei `BRÜCKE?` und `UART` zeigt die Firmware die Testnummer trotzdem an, intern eingespeist. Damit ist zumindest belegt, dass Display und Auswertung funktionieren.
 
-Die Parser-Tests laufen ohne Hardware:
-
-```bash
-pio test -e native
-```
+Der Sendepin GPIO 25 ist nur während des Tests (unter 0,3 s) aktiv, sonst ein Eingang. Eine vergessene Brücke stört den normalen Betrieb also nicht. Danach Brücke ziehen und Modul-TXD wieder an GPIO 26.
 
 ## Was die Anzeige bedeutet
 
