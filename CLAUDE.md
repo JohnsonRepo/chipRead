@@ -31,11 +31,21 @@ Ausführlich in `docs/01`–`06`. Diese Datei ist die Kurzfassung.
 - **Architektur:** LF-Lesemodul (UART) + **ESP32** + **eigener Akku 2S Li-Ion**. Das Modul wird direkt versorgt, **ohne Schaltregler** (der kostet Reichweite). Wecken per **Optokoppler am Hubmagneten**, dann einige Minuten lesen, danach Deep Sleep.
 - Mehrere Lesemodule **nie gleichzeitig** senden lassen, sondern abwechselnd (ca. 300 ms).
 
+## Eigene Kastenfalle (Planung seit 31.10.2026)
+
+- Eine neue, eigene Falle, getrennt von der Vereinsfalle. Details stehen in `docs/07`, das CAD-Modell in `cad/Kastenfalle`.
+- Innen **75 × 25 × 25 cm** (Vorgabe). Gerüst aus **Spanplatte** (Boden, Stirnbrett, Rückwand, zwei Dachleisten oben innen). **Dach und Seitenwände aus Polycarbonat** (Vorgabe), außen auf das Gerüst geschraubt.
+- **Lüftung:** kleine Löcher nur in den Polycarbonatteilen, **höchstens Ø 30 mm** (Vorgabe). Im Modell Ø 10 mm, damit keine Pfote durchpasst.
+- **Fallschieber** vor dem Stirnbrett. Ein Riegelstift am **Zughubmagneten** (stromlos ausgefahren) hält die gespannte Tür und liegt bei geschlossener Tür über ihr, das ist die Aushebelsicherung. Strom fließt nur beim Auslösen.
+- Vorläufig angenommen, noch nicht bestätigt: Öffnung 19 × 22 cm, Spanplatte 19 mm, Polycarbonat 4 mm, Lüftungslöcher Ø 10 mm. Der Hubmagnet ist noch nicht gewählt.
+- Kein Stahlgitter: Für den Ring um den Napf ist das günstig. Napf aus Kunststoff oder Keramik.
+
 ## Offene Entscheidungen (nicht eigenmächtig festlegen, nachfragen)
 
 1. **Lesemodul:** WL-134 (Reichweite, ca. 120 mA @ 9 V, Referenz der Simulation) oder Priority 1 Design RFIDRW-E-TTL (38 mA, aber laut Listing 0 °C Untergrenze).
 2. **Ausgabe:** E-Paper an der Falle, BLE an eine iPhone-App, oder LTE-M/LoRaWAN für unbeaufsichtigte Fallen.
 3. **Lesen vor dem Auslösen** (registrierte Katzen nicht fangen): Entscheidung des Vereins, braucht Dauerbetrieb.
+4. **Kastenfalle:** Annahmen aus `docs/07` (Öffnung, Plattenstärke, Lochgröße), Wahl des Hubmagneten, wer auslöst (Funk, Lichtschranke, ESP32).
 
 ## Nächste Schritte
 
