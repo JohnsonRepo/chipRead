@@ -30,7 +30,7 @@ SKRIPT_NAME = 'ChipLeser_Pruefstand'   # = Dateiname des Skripts
 REVISION = 3                           # bei jeder Änderung hochzählen
 # r2: ESP32-Lochbild als eigene Mittenabstände; r1 (27,0 x 54,0) war laut
 #     Bohrlehre ca. 0,2 mm zu groß, die Platine wurde verspannt.
-# r3: Lesemodul rastet ein. Stiftleisten J1 (8-polig) und J3 (2-polig) zeigen
+# r3: Lesemodul rastet ein. Stiftleisten J1 (6-polig) und J3 (2-polig) zeigen
 #     nach oben und liegen an den Kanten ±x, die Rastarme an den freien
 #     Kanten ±y. Modul tiefer (12 mm), Eckauflagen 1,5 mm.
 

@@ -31,7 +31,7 @@ Tischaufbau für das bestellte FDX-B-Lesemodul (Testplan Schritt 1 und 2, [`docs
 - `ant_d` = 1,5 mm (Händler). Wenn die Spule mit Klebeband dicker ist, nachmessen und anpassen.
 - `mod_dicke` = 1,6 mm (Leiterplatte, Annahme). Ist die Platine dicker, sitzt sie unter den Rastnasen zu stramm. Dann den Wert erhöhen.
 
-**Lesemodul einsetzen (ab Rev. 3):** Die Platine liegt mit den Stiftleisten **nach oben** und der Bauteilseite (großer Chip) nach unten auf vier kleinen Eckauflagen. Darunter bleiben 12 mm frei. Die 8-polige Leiste J1 und die 2-polige J3 kommen an die beiden Kanten **ohne** Rastarm. Ob J1 zur Antenne oder zum ESP32 zeigt, ist egal: Die Antenne hängt an J1 Pin 7 und 8. Die Platine von oben hineindrücken, bis sie unter den Nasen einrastet. Zum Herausnehmen einen Arm mit dem Fingernagel nach außen drücken.
+**Lesemodul einsetzen (ab Rev. 3):** Die Platine liegt mit den Stiftleisten **nach oben** und der Bauteilseite (großer Chip) nach unten auf vier kleinen Eckauflagen. Darunter bleiben 12 mm frei. Die 6-polige Leiste J1 und die 2-polige J3 kommen an die beiden Kanten **ohne** Rastarm, am besten J3 (Antenne) zur Antenne und J1 (GND, VCC, TXD) zum ESP32. So bleiben beide Zuleitungen kurz. Die Platine von oben hineindrücken, bis sie unter den Nasen einrastet. Zum Herausnehmen einen Arm mit dem Fingernagel nach außen drücken.
 
 **Messen:**
 
