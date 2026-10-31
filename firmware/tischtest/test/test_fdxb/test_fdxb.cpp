@@ -154,8 +154,26 @@ void test_zuruecksetzen_verwirft_halbes_paket() {
   TEST_ASSERT_EQUAL(1, fuettere(parser, p).size());
 }
 
+void test_paketBauen_gleich_referenz() {
+  uint8_t p[fdxb::PAKET_LAENGE];
+  fdxb::paketBauen(276, 98100123456ULL, true, p);
+  TEST_ASSERT_EQUAL_UINT8_ARRAY(PAKET_276, p, sizeof(p));
+}
+
+void test_paketBauen_selbsttest_rundlauf() {
+  uint8_t p[fdxb::PAKET_LAENGE];
+  fdxb::paketBauen(999, 123456ULL, true, p);
+  fdxb::Parser parser;
+  auto n = fuettere(parser, std::vector<uint8_t>(p, p + sizeof(p)));
+  TEST_ASSERT_EQUAL(1, n.size());
+  TEST_ASSERT_EQUAL_STRING("999000000123456", n[0].c_str());
+  TEST_ASSERT_TRUE(parser.nummer().tier);
+}
+
 int main() {
   UNITY_BEGIN();
+  RUN_TEST(test_paketBauen_gleich_referenz);
+  RUN_TEST(test_paketBauen_selbsttest_rundlauf);
   RUN_TEST(test_referenzpaket);
   RUN_TEST(test_paketbauer_stimmt_mit_referenz);
   RUN_TEST(test_muell_davor_und_dahinter);

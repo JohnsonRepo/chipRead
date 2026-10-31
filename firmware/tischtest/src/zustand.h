@@ -26,4 +26,7 @@ struct Zustand {
 
   uint8_t roh[ROH_MAX];          // die letzten Rohbytes, falls das Format unbekannt ist
   uint8_t roh_n = 0;
+
+  char hinweis[16] = {0};        // ersetzt kurz die Statuszeile, z. B. "TEST OK"
+  uint32_t hinweis_bis_ms = 0;
 };

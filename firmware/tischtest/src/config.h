@@ -4,9 +4,13 @@
 #include <stdint.h>
 
 // Lesemodul: TXD (J1 Pin 4) über Spannungsteiler an diesen Pin, siehe README.
-// Das Modul hat kein RXD, der ESP32 sendet also nichts.
+// Das Modul hat kein RXD. Der ESP32 sendet nur im Selbsttest (TEST_TX_PIN).
 constexpr int MODUL_RX_PIN = 26;
 constexpr uint32_t MODUL_BAUD = 9600;        // per USB-Konsole änderbar: "baud 19200"
+
+// Selbsttest: Der ESP32 sendet ein Testpaket auf diesem Pin, nur während des
+// Tests. Dafür eine Drahtbrücke zu MODUL_RX_PIN stecken und Modul-TXD abziehen.
+constexpr int TEST_TX_PIN = 25;
 
 // Taster zwischen Pin und GND (interner Pull-up). Die BOOT-Taste löst ebenfalls aus.
 constexpr int TASTER_PIN = 27;

@@ -46,7 +46,22 @@ pio run -e esp32 -t upload
 pio device monitor -e esp32
 ```
 
-Der serielle Monitor (115200 Baud) zeigt jede Lesung mit Zeitstempel, dazu alle Rohbytes des Moduls als Hex und Text. Befehle im Monitor: `start`, `stop`, `fenster 120` (Fensterlänge in s), `baud 19200` (Baudrate des Moduls).
+Der serielle Monitor (115200 Baud) zeigt jede Lesung mit Zeitstempel, dazu alle Rohbytes des Moduls als Hex und Text. Befehle im Monitor: `start`, `stop`, `test` (Selbsttest), `fenster 120` (Fensterlänge in s), `baud 19200` (Baudrate des Moduls).
+
+## Selbsttest ohne Modul und Chip
+
+Prüft Empfangspin, Auswertung und Display, bevor ein Test-Transponder da ist. Der ESP32 schickt sich dabei selbst ein Testpaket im WL-134-Format.
+
+1. **Modul-TXD von GPIO 26 abziehen** (GND und VCC dürfen dranbleiben).
+2. Eine **Drahtbrücke von D25 nach D26** stecken (GPIO 25 → GPIO 26, auf dem Board nebeneinander).
+3. Selbsttest starten: im seriellen Monitor `test` eingeben, oder **beim Einstecken bzw. Drücken von EN/Reset den Taster an GPIO 27 halten**. Die BOOT-Taste geht dafür nicht, sie schaltet den ESP32 beim Start in den Flash-Modus.
+
+| Anzeige | Bedeutung |
+|---|---|
+| `TEST OK` und `999 Testchip` / `000000` / `123456` | Testpaket ist über GPIO 26 angekommen. Empfang, Auswertung und Display funktionieren |
+| `TEST: KEIN RX` und dieselbe Nummer | Über GPIO 26 kam nichts an, die Nummer wurde intern eingespeist. Display und Auswertung funktionieren, aber Brücke, Pin oder Baudrate stimmen nicht |
+
+Der Sendepin GPIO 25 ist nur während des Tests (unter 0,1 s) aktiv, sonst ein Eingang. Eine vergessene Brücke stört den normalen Betrieb also nicht. Danach Brücke ziehen und Modul-TXD wieder an GPIO 26.
 
 Die Parser-Tests laufen ohne Hardware:
 
