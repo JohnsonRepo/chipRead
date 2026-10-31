@@ -15,7 +15,7 @@ Koordinaten wie im CAD-Modell: x ab Innenseite Stirnbrett (Tür) nach hinten, R�
 ## Ergebnis vorweg
 
 1. **Erkennen mit zwei IR-Lichtschranken**, 940 nm, mit 38 kHz moduliert. Sender und Empfänger sitzen außen und **strahlen durch die Polycarbonat-Seitenwände**. **A** liegt hinter der Tür („Katze kommt rein“), **B** ist die im CAD-Modell schon vorgesehene Lichtschranke am Napf (65 cm, 10 cm hoch).
-2. **Antennen: eine auf dem Dach, eine an der linken Seitenwand**, beide mittig bei 50 cm. Unter dem nur 25 cm hohen Dach läuft die Katze geduckt, ihr Nacken ist dann nur wenige Zentimeter von der Dachantenne entfernt. **Die Dachantenne liest also schon beim Hereinlaufen.** Die Seitenantenne hilft beim Fressen und bei Katzen, die tief schleichen. Laut Simulation erreichen alle Laufbahnen Reserve ≥ 1, beim Fressen 86 % der Nackenpositionen.
+2. **Antennen: eine auf dem Dach, eine an der linken Seitenwand**, beide mittig bei 50 cm. Unter dem nur 25 cm hohen Dach läuft die Katze geduckt, ihr Nacken ist dann nur wenige Zentimeter von der Dachantenne entfernt. **Die Dachantenne liest also schon beim Hereinlaufen.** Die Seitenantenne hilft beim Fressen und bei Katzen, die tief schleichen. Laut Simulation erreichen alle Laufbahnen Reserve ≥ 1, beim Fressen 86 % der Nackenpositionen. Sitzt der Chip wie üblich links, liest die Seitenantenne am Napf jede gerechnete Position (siehe [Chip links](#chip-links-warum-eine-antenne-an-die-linke-seite-gehört)).
 3. **Rückwand und Boden** lesen von außen fast nichts.
 4. **Stufe 2: eine Rahmenspule außen um den Kasten**, wie bei einer Chip-Katzenklappe. Die Katze läuft durch die Spule hindurch. Laut Simulation überall Reserve ≥ 2, beim Fressen etwa viermal so viel wie Dach plus Seite. Dafür reicht ein Modul.
 5. **Auslösen:** Der ESP32 schaltet den Hubmagneten der Kastenfalle direkt. Betriebsart A fängt jede Katze und meldet die Nummer, Betriebsart B fängt nur Katzen ohne Chip. Was gilt, entscheidet der Verein (offene Entscheidung 3).
@@ -47,6 +47,23 @@ Mit `python3 vergleich.py --kasten` in [`sim/`](../sim/). Feldreserve 1 = Lesegr
 - **Rückwand:** 19 mm Spanplatte und der Napf liegen dazwischen, der Nacken ist 17–24 cm entfernt.
 - **Boden:** Das Feld steht senkrecht, der Chip liegt waagerecht.
 - **Rahmenspule:** Im ganzen Querschnitt läuft das Feld längs zur Falle. Kopfhaltung und Laufweg spielen kaum eine Rolle.
+
+### Chip links: Warum eine Antenne an die linke Seite gehört
+
+Der Chip sitzt links im Nacken und wandert oft Richtung linke Schulter ([03](03-chip-grundlagen.md)). Die Tabelle oben rechnet mit der Nackenmitte. Hier liegt der Chip 3–6 cm links der Körpermitte, sonst gelten dieselben Zonen. Neben der normalen Lage längs ist auch ein gewanderter Chip gerechnet, der quer oder senkrecht liegt. Angegeben ist der Anteil der Laufbahnen bzw. Fresspositionen mit Reserve ≥ 1 (`python3 vergleich.py --kasten`, zweite Tabelle).
+
+| Variante | Laufen längs | quer | senkrecht | Fressen längs | quer | senkrecht |
+|---|---|---|---|---|---|---|
+| nur Dach | 100 % | 100 % | 100 % | 65 % | 16 % | 50 % |
+| nur Seite links | 90 % | 100 % | 100 % | **100 %** | 83 % | 33 % |
+| **Dach + Seite links (Plan)** | **100 %** | **100 %** | **100 %** | **100 %** | 83 % | 61 % |
+| 2 × Seite links | 90 % | 100 % | 100 % | 92 % | 100 % | 47 % |
+| 2 × Dach | 100 % | 100 % | 100 % | 65 % | 25 % | 74 % |
+
+- **Beim Hereinlaufen** liest die Dachantenne fast alles, auch einen links sitzenden Chip.
+- **Am Napf entscheidet die linke Seite:** Mit ihr steigt der Anteil für den längs liegenden Chip von 65 auf 100 %.
+- **Beide Antennen links** bringen weniger. In der Mitte der Spule läuft das Feld quer durch die Katze, gelesen wird ein längs liegender Chip vor allem nahe den Spulenkanten. Außerdem fehlt dann das Dach für Katzen mit mittig gesetztem Chip: In vielen Ländern wird zwischen den Schulterblättern implantiert, und ein Chip kann wandern.
+- **Dach plus linke Seitenwand** ist die einzige Variante, die längs überall 100 % erreicht. Die Rahmenspule (Stufe 2) liest unabhängig von der Seite.
 
 ### Bauvorschlag Stufe 1: Dach und linke Seitenwand
 

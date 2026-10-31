@@ -8,7 +8,7 @@ python3 feldmodell.py      # Selbsttest + Windungszahlen für 580 µH
 python3 vergleich.py       # Vergleichstabellen aller Varianten
 python3 vergleich.py --decke
 python3 vergleich.py --ring
-python3 vergleich.py --kasten  # Kastenfalle: Antennen außen (docs/08)
+python3 vergleich.py --kasten  # Kastenfalle: Antennen außen, dazu Chip links (docs/08)
 ```
 
 ## Begriffe
