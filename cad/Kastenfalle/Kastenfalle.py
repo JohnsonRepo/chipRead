@@ -10,7 +10,10 @@
 #   - Druckteile (PETG): zwei Distanzleisten (bilden mit den Deckleisten den
 #     Führungsschlitz der Tür) und der Magnethalter.
 #   - Kaufteile: Riegelstift (Stahl), Hubmagnet nur als Platzhalter.
-#   - REF_-Körper für den Chip-Leser: Futternapf und Ring-Antenne (docs/05).
+#   - REF_-Körper für den Chip-Leser (docs/08): Futternapf, Dachantenne und
+#     Seitenantenne links (je 100 x 100 mm, außen), Röhrchen der Lichtschranken
+#     A (Eingang) und B (Napf) außen an beiden Seitenwänden. Ausgeblendet: die
+#     Rahmenspule um den Kasten (Stufe 2) und die Ring-Antenne innen (entfällt).
 #   - Bohrlehre_Magnethalter (ausgeblendet).
 #
 # Mechanik: Fallschieber mit Riegel am Hubmagneten.
@@ -36,10 +39,13 @@
 import adsk.core, adsk.fusion, traceback, math
 
 SKRIPT_NAME = 'Kastenfalle'   # = Dateiname des Skripts
-REVISION = 2                  # bei jeder Änderung hochzählen
+REVISION = 3                  # bei jeder Änderung hochzählen
 # r2: Dach aus Polycarbonat statt Spanplatte, getragen von zwei Dachleisten
 #     (Spanplatte) oben innen. Lüftungslöcher nur noch in Polycarbonat
 #     (Seitenwände und Dach), Ø 10 statt 8, höchstens 30 mm. Rückwand ohne Löcher.
+# r3: Chip-Leser außen (docs/08): Dach- und Seitenantenne, Lichtschranke A am
+#     Eingang (Bohrung wie B), Röhrchen der Lichtschranken, Rahmenspule (Stufe 2)
+#     ausgeblendet. Ring-Antenne innen ausgeblendet.
 
 BAURAUM_MM = 256.0            # Bambu Lab A1
 EPS = 1e-6                    # cm
@@ -85,7 +91,7 @@ PARAMETER = [
     ('mag_l',            '30 mm',  'mm', 'Hubmagnet Länge in Stiftrichtung (Platzhalter)'),
     ('mag_b',            '20 mm',  'mm', 'Hubmagnet Breite (Platzhalter)'),
     ('mag_h',            '16 mm',  'mm', 'Hubmagnet Höhe (Platzhalter)'),
-    # Chip-Leser, nur Referenz (docs/05)
+    # Chip-Leser, nur Referenz. Napf und Ring wie docs/05, der Ring entfällt (docs/08)
     ('napf_d',        '120 mm', 'mm', 'Futternapf Ø (Kunststoff oder Keramik, kein Metall)'),
     ('napf_h',        '45 mm',  'mm', 'Futternapf Höhe'),
     ('napf_abst',     '70 mm',  'mm', 'Napfmitte vor der Rückwand (Annahme der Simulation)'),
@@ -94,10 +100,25 @@ PARAMETER = [
     ('ring_t',        '15 mm',  'mm', 'Ringrahmen in Laufrichtung'),
     ('ring_vor_napf', '75 mm',  'mm', 'Ringebene vor der Napfmitte (5–8 cm)'),
     ('ring_boden',    '5 mm',   'mm', 'Ring-Unterkante über Boden'),
-    # Lichtschranke
-    ('ls_abst', '100 mm', 'mm', 'Lichtschranke vor der Rückwand'),
-    ('ls_z',    '100 mm', 'mm', 'Lichtschranke über Boden'),
-    ('ls_loch', '8.5 mm', 'mm', 'Bohrung für die M8-Fassung'),
+    # Antennen außen (docs/08), Lage aus der Simulation
+    ('ant_a',          '100 mm', 'mm', 'Antenne Kantenlänge (vorhandene Antennen 100 x 100)'),
+    ('ant_w',          '6 mm',   'mm', 'Antenne Wickelbreite (Platzhalter, messen)'),
+    ('ant_d',          '3 mm',   'mm', 'Antenne Dicke (Platzhalter, messen)'),
+    ('ant_x',          '500 mm', 'mm', 'Mitte Dach- und Seitenantenne hinter dem Stirnbrett'),
+    ('ant_dach_abst',  '5 mm',   'mm', 'Dachantenne auf Abstandshaltern: Lüftungslöcher bleiben frei'),
+    ('ant_seite_z',    '120 mm', 'mm', 'Mitte Seitenantenne über Boden (zwischen den Lochreihen)'),
+    ('ant_seite_abst', '2 mm',   'mm', 'Luft Seitenantenne bis Seitenwand'),
+    ('rahmen_x',       '525 mm', 'mm', 'Stufe 2: Rahmenspule um den Kasten, zwischen zwei Lochspalten'),
+    ('rahmen_t',       '6 mm',   'mm', 'Stufe 2: Drahtführung der Rahmenspule, Breite längs'),
+    ('rahmen_w',       '4 mm',   'mm', 'Stufe 2: Drahtführung, Stärke'),
+    ('rahmen_abst',    '2 mm',   'mm', 'Stufe 2: Luft Drahtführung bis Kasten'),
+    # Lichtschranken A (Eingang) und B (Napf), Sender und Empfänger außen
+    ('ls_abst',   '100 mm', 'mm', 'Lichtschranke B vor der Rückwand'),
+    ('ls_a_x',    '175 mm', 'mm', 'Lichtschranke A hinter dem Stirnbrett'),
+    ('ls_z',      '100 mm', 'mm', 'Lichtschranken über Boden'),
+    ('ls_loch',   '8.5 mm', 'mm', 'Bohrung für die M8-Fassung'),
+    ('ls_rohr_d', '12 mm',  'mm', 'Röhrchen um Sender bzw. Empfänger außen (Platzhalter)'),
+    ('ls_rohr_l', '30 mm',  'mm', 'Röhrchen Länge'),
     # Lüftung in Seitenwänden und Dach (beim Skriptlauf verteilt)
     ('lueft_d',           '10 mm', 'mm', 'Lüftungsloch Ø, höchstens 30 mm; bei ca. 10 mm passt keine Pfote durch'),
     ('lueft_raster',      '50 mm', 'mm', 'Lochabstand längs (Seitenwände und Dach)'),
@@ -131,7 +152,7 @@ ABGELEITET = [
     ('napf_x',           'innen_l - napf_abst',             'Napfmitte (x)'),
     ('ring_x',           'napf_x - ring_vor_napf',          'Ringebene (x)'),
     ('ring_z',           'ring_boden + ring_di / 2 + ring_w', 'Ringmitte (z)'),
-    ('ls_x',             'innen_l - ls_abst',               'Lichtschranke (x)'),
+    ('ls_x',             'innen_l - ls_abst',               'Lichtschranke B (x)'),
     ('lueft_z2',         'innen_h - leiste_h - lueft_rand - lueft_d / 2',
                          'obere Lochreihe der Seitenwände (z), unter den Dachleisten'),
     ('lueft_y',          'innen_b / 2 - leiste_b - lueft_rand - lueft_d / 2',
@@ -156,7 +177,9 @@ MATERIAL_GRUPPEN = [
     ('Polycarbonat', ['Dach', 'Seitenwand_links', 'Seitenwand_rechts', 'Tuer',
                       'Deckleiste_links', 'Deckleiste_rechts', 'Schwelle']),
     ('PETG',         ['Distanzleiste_links', 'Distanzleiste_rechts', 'Magnethalter',
-                      'REF_Ring_Antenne']),
+                      'REF_Ring_Antenne', 'REF_Antenne_Dach', 'REF_Antenne_Seite_links',
+                      'REF_Rahmenspule', 'REF_LS_A_links', 'REF_LS_A_rechts',
+                      'REF_LS_B_links', 'REF_LS_B_rechts']),
     ('Steel',        ['Riegelstift', 'REF_Hubmagnet']),
     ('ABS Plastic',  ['REF_Napf']),
 ]
@@ -572,17 +595,23 @@ def riegel_bauen(b):
                      'stift_hinten', 'stift_spitze', NEU, 'Riegelstift')
 
 
+def lueft_raster(b):
+    """Lage der Lüftungslöcher in cm: (Spalten x, Dachreihen y)."""
+    s = b.wert('lueft_raster')
+    xs = raster(s, b.wert('innen_l') - s, s)
+    ym = b.wert('lueft_y')
+    ys = raster(-ym, ym, b.wert('lueft_raster_quer')) if ym > 0 else []
+    return xs, ys
+
+
 def lueftung_bauen(b):
     """Lüftungslöcher nur im Polycarbonat: zwei Reihen in jeder Seitenwand
     (unten und knapp unter den Dachleisten) und ein Feld im Dach zwischen den
     Dachleisten. Gibt (Löcher Seitenwände gesamt, Löcher Dach) zurück."""
-    s = b.wert('lueft_raster')
-    xs = raster(s, b.wert('innen_l') - s, s)
+    xs, ys = lueft_raster(b)
     seite = [{'x': x, 'z': z} for z in (b.wert('lueft_z1'), b.wert('lueft_z2')) for x in xs]
     b.loecher('Lueftung_Seitenwaende', 'y', seite, 'lueft_d',
               ['Seitenwand_links', 'Seitenwand_rechts'])
-    ym = b.wert('lueft_y')
-    ys = raster(-ym, ym, b.wert('lueft_raster_quer')) if ym > 0 else []
     dach = [{'x': x, 'y': y} for y in ys for x in xs]
     if dach:
         b.loecher('Lueftung_Dach', 'z', dach, 'lueft_d', ['Dach'])
@@ -590,8 +619,10 @@ def lueftung_bauen(b):
 
 
 def lichtschranke_bauen(b):
-    b.zylinder_achse('Lichtschranke', 'y', {'x': 'ls_x', 'z': 'ls_z'}, 'ls_loch',
-                     None, None, WEG, ['Seitenwand_links', 'Seitenwand_rechts'], durch=True)
+    """Bohrungen für die M8-Fassungen: A am Eingang, B am Napf."""
+    for name, x in (('Lichtschranke_A', 'ls_a_x'), ('Lichtschranke_B', 'ls_x')):
+        b.zylinder_achse(name, 'y', {'x': x, 'z': 'ls_z'}, 'ls_loch',
+                         None, None, WEG, ['Seitenwand_links', 'Seitenwand_rechts'], durch=True)
 
 
 def chipleser_referenz_bauen(b):
@@ -603,6 +634,63 @@ def chipleser_referenz_bauen(b):
     b.zylinder_achse('REF_Ring_Antenne', 'x', {'y': '0 mm', 'z': 'ring_z'},
                      'ring_di + 2 * ring_w', 'ring_x - ring_t / 2', 'ring_x + ring_t / 2',
                      NEU, 'REF_Ring_Antenne', d_innen='ring_di')
+    # Die Antennen sitzen außen (docs/08), der Ring bleibt nur zum Vergleich
+    b.koerper('REF_Ring_Antenne').isLightBulbOn = False
+
+
+def chipleser_aussen_bauen(b):
+    """Chip-Leser außen am Kasten (docs/08), alles Platzhalter: Dachantenne,
+    Seitenantenne links, Röhrchen der Lichtschranken auf beiden Seiten und
+    ausgeblendet die Rahmenspule (Stufe 2). Wickelbreite und Dicke der
+    Antennen sind geschätzt."""
+    # Dachantenne auf Abstandshaltern, damit die Lüftungslöcher frei bleiben
+    z0 = 'innen_h + dach_d + ant_dach_abst'
+    b.quader('REF_Antenne_Dach', 'ant_x - ant_a / 2', 'ant_x + ant_a / 2',
+             '-ant_a / 2', 'ant_a / 2', z0, z0 + ' + ant_d', NEU, 'REF_Antenne_Dach')
+    b.quader('REF_Antenne_Dach_Mitte', 'ant_x - ant_a / 2 + ant_w', 'ant_x + ant_a / 2 - ant_w',
+             '-ant_a / 2 + ant_w', 'ant_a / 2 - ant_w', z0 + ' - 1 mm', z0 + ' + ant_d + 1 mm',
+             WEG, 'REF_Antenne_Dach')
+    # Seitenantenne links (+y), der Chip sitzt links im Nacken
+    y0 = 'aussen_y + ant_seite_abst'
+    b.quader('REF_Antenne_Seite_links', 'ant_x - ant_a / 2', 'ant_x + ant_a / 2',
+             y0, y0 + ' + ant_d', 'ant_seite_z - ant_a / 2', 'ant_seite_z + ant_a / 2',
+             NEU, 'REF_Antenne_Seite_links')
+    b.quader('REF_Antenne_Seite_links_Mitte', 'ant_x - ant_a / 2 + ant_w', 'ant_x + ant_a / 2 - ant_w',
+             y0 + ' - 1 mm', y0 + ' + ant_d + 1 mm',
+             'ant_seite_z - ant_a / 2 + ant_w', 'ant_seite_z + ant_a / 2 - ant_w',
+             WEG, 'REF_Antenne_Seite_links')
+    # Lichtschranken: Röhrchen mit Sender bzw. Empfänger vor den Bohrungen
+    for name, x in (('A', 'ls_a_x'), ('B', 'ls_x')):
+        for seite, a0, a1 in (('links', 'aussen_y', 'aussen_y + ls_rohr_l'),
+                              ('rechts', '-(aussen_y + ls_rohr_l)', '-aussen_y')):
+            koerper = 'REF_LS_{}_{}'.format(name, seite)
+            b.zylinder_achse(koerper, 'y', {'x': x, 'z': 'ls_z'}, 'ls_rohr_d',
+                             a0, a1, NEU, koerper)
+    # Stufe 2: Drahtführung der Rahmenspule außen um Seitenwände, Dach und Boden
+    ya = 'aussen_y + rahmen_abst'
+    zu, zo = '-span_d - rahmen_abst', 'innen_h + dach_d + rahmen_abst'
+    b.quader('REF_Rahmenspule', 'rahmen_x - rahmen_t / 2', 'rahmen_x + rahmen_t / 2',
+             '-({} + rahmen_w)'.format(ya), ya + ' + rahmen_w',
+             zu + ' - rahmen_w', zo + ' + rahmen_w', NEU, 'REF_Rahmenspule')
+    b.quader('REF_Rahmenspule_Mitte', 'rahmen_x - rahmen_t / 2 - 1 mm', 'rahmen_x + rahmen_t / 2 + 1 mm',
+             '-({})'.format(ya), ya, zu, zo, WEG, 'REF_Rahmenspule')
+    b.koerper('REF_Rahmenspule').isLightBulbOn = False
+
+
+def dachloecher_unter_antenne(b):
+    """Dachlöcher unter der Dachantenne: (alle, davon unter der Wicklung)."""
+    xs, ys = lueft_raster(b)
+    r = b.wert('lueft_d') / 2
+    ax, aussen, innen = b.wert('ant_x'), b.wert('ant_a / 2'), b.wert('ant_a / 2 - ant_w')
+    unter = wicklung = 0
+    for x in xs:
+        for y in ys:
+            dx, dy = abs(x - ax), abs(y)
+            if dx < aussen + r and dy < aussen + r:
+                unter += 1
+                if not (dx + r <= innen and dy + r <= innen):
+                    wicklung += 1
+    return unter, wicklung
 
 
 def bohrlehre_magnethalter(app, design, b):
@@ -685,8 +773,8 @@ def hinweise_sammeln(b, root, anzahl_loecher):
             masse += k.physicalProperties.mass
     h.append('Innenraum {:.0f} x {:.0f} x {:.0f} mm (L x B x H)'.format(
         mm('innen_l'), mm('innen_b'), mm('innen_h')))
-    h.append('Außen ca. {:.0f} x {:.0f} x {:.0f} mm mit Magnet und Führung, '
-             'ca. {:.1f} kg ohne Napf, Ring und Elektronik'.format(
+    h.append('Außen ca. {:.0f} x {:.0f} x {:.0f} mm mit Magnet, Führung, Antennen und '
+             'Lichtschranken, ca. {:.1f} kg ohne REF-Teile und Elektronik'.format(
                  (hi[0] - lo[0]) * 10, (hi[1] - lo[1]) * 10, (hi[2] - lo[2]) * 10, masse))
 
     # Tür
@@ -713,19 +801,37 @@ def hinweise_sammeln(b, root, anzahl_loecher):
                  ok(min(rand_brett, rand_schlitz) >= mm('schraube_loch')),
                  mm('schraube_y'), rand_brett, rand_schlitz))
 
-    # Chip-Leser
-    luft_seite = mm('innen_b / 2 - ring_di / 2 - ring_w')
-    luft_oben = mm('innen_h - ring_z - ring_di / 2 - ring_w')
-    luft_napf = mm('napf_x - napf_d / 2 - ring_x - ring_t / 2')
+    # Chip-Leser außen (docs/08)
+    a0, a1 = mm('ant_x - ant_a / 2'), mm('ant_x + ant_a / 2')
+    stahl = a0 - mm('stift_spitze')
+    h.append('{}Dach- und Seitenantenne {:.0f} x {:.0f} mm von {:.0f} bis {:.0f} mm hinter dem '
+             'Stirnbrett, {:.0f} mm vom Riegelstift (Stahl, mind. 150)'.format(
+                 ok(stahl >= 150), mm('ant_a'), mm('ant_a'), a0, a1, stahl))
+    unter, wicklung = dachloecher_unter_antenne(b)
+    h.append('Dachantenne auf {:.0f} mm Abstandshaltern über {} Dachlöchern, {} davon teils unter '
+             'der Wicklung'.format(mm('ant_dach_abst'), unter, wicklung))
+    h.append('Rahmenspule und Dach-/Seitenantenne schließen sich aus (Stufe 2 statt Stufe 1), '
+             'sie überschneiden sich im Modell.')
+    s0, s1 = mm('ant_seite_z - ant_a / 2'), mm('ant_seite_z + ant_a / 2')
+    reihe1, reihe2 = mm('lueft_z1 + lueft_d / 2'), mm('lueft_z2 - lueft_d / 2')
+    h.append('{}Seitenantenne links von {:.0f} bis {:.0f} mm Höhe, zwischen den Lochreihen '
+             '(bis {:.0f} und ab {:.0f} mm)'.format(
+                 ok(reihe1 < s0 and s1 < reihe2), s0, s1, reihe1, reihe2))
+    zur_a = a0 - mm('ls_a_x + ls_rohr_d / 2')
+    zur_b = mm('ls_x - ls_rohr_d / 2') - a1
     luft_rueck = mm('innen_l - napf_x - napf_d / 2')
-    h.append('{}Ring-Antenne außen Ø {:.0f}: Luft seitlich je {:.0f}, oben {:.0f}, '
-             'zum Napf {:.1f} mm; Napf bis Rückwand {:.0f} mm'.format(
-                 ok(min(luft_seite, luft_oben, luft_napf, luft_rueck) > 0),
-                 mm('ring_di + 2 * ring_w'), luft_seite, luft_oben, luft_napf, luft_rueck))
-    ls_frei = mm('ls_x - ring_x - ring_t / 2 - ls_loch / 2')
-    h.append('{}Lichtschranke {:.0f} mm hinter dem Stirnbrett, {:.0f} mm hoch, '
-             '{:.0f} mm hinter dem Ring'.format(
-                 ok(ls_frei > 0 and mm('ls_z') > mm('napf_h')), mm('ls_x'), mm('ls_z'), ls_frei))
+    h.append('{}Lichtschranke A {:.0f} und B {:.0f} mm hinter dem Stirnbrett, {:.0f} mm hoch, '
+             '{:.0f} bzw. {:.0f} mm Abstand zu den Antennen; Napf bis Rückwand {:.0f} mm'.format(
+                 ok(min(zur_a, zur_b, luft_rueck) > 0 and mm('ls_z') > mm('napf_h')),
+                 mm('ls_a_x'), mm('ls_x'), mm('ls_z'), zur_a, zur_b, luft_rueck))
+    xs, _ = lueft_raster(b)
+    rx = mm('rahmen_x')
+    rahmen_frei = min(abs(rx - x * 10) for x in xs) - mm('lueft_d / 2 + rahmen_t / 2')
+    h.append('{}Rahmenspule (Stufe 2, ausgeblendet) bei {:.0f} mm, {:.1f} mm Luft zum nächsten '
+             'Seitenloch, Querschnitt innen {:.0f} x {:.0f} mm'.format(
+                 ok(rahmen_frei >= 0), rx, rahmen_frei, mm('2 * (aussen_y + rahmen_abst)'),
+                 mm('innen_h + dach_d + span_d + 2 * rahmen_abst')))
+    h.append('Ring-Antenne innen ist ausgeblendet: Sie entfällt, die Antennen sitzen außen (docs/08).')
 
     # Druckteile
     halter = mm('2 * halter_y')
@@ -786,6 +892,7 @@ def run(context):
         anzahl_loecher = lueftung_bauen(b)
         lichtschranke_bauen(b)
         chipleser_referenz_bauen(b)
+        chipleser_aussen_bauen(b)
         bohrlehre_magnethalter(app, design, b)
 
         # 4) Material und Optik

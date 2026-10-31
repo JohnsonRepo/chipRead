@@ -13,6 +13,7 @@ Händlerangabe optimistisch ist.
 Aufruf:  python3 vergleich.py            (Standardtabellen)
          python3 vergleich.py --decke    (Decke: Abstand zum Gitter variieren)
          python3 vergleich.py --ring     (Ring: Größe und Kopfposition variieren)
+         python3 vergleich.py --kasten   (Kastenfalle: Antennen außen)
 """
 import sys
 import numpy as np
@@ -121,11 +122,65 @@ def ring_varianten(k=1.0):
         print(f"Ring d={d*100:.0f} cm, N={N:.0f}: " + " | ".join(teile))
 
 
+# Eigene Kastenfalle (docs/07): innen 75 x 25 x 25 cm, Spanplatte und Polycarbonat, kein Metall (k = 0)
+KX, KY, KZ = 0.75, 0.25, 0.25
+KYC = KY / 2
+K_FRESS = raster((0.53, 0.60), (KYC - 0.05, KYC + 0.05), (0.09, 0.16))       # Napfmitte 7 cm vor der Rückwand
+K_LAUF_X = (0.05, 0.60)
+K_LAUF = raster(K_LAUF_X, (KYC - 0.05, KYC + 0.05), (0.15, 0.21), (56, 7, 5))  # Katze duckt sich unter dem Dach
+K_TIEF = raster(K_LAUF_X, (KYC - 0.05, KYC + 0.05), (0.10, 0.15), (56, 7, 5))  # Katze schleicht tief
+
+
+def kasten_varianten():
+    """Antennen außen an der Kastenfalle (docs/08): Polycarbonat 4 mm, Spanplatte 19 mm, 3 mm bis zur Spulenmitte."""
+    a, N = 0.10, windungen_quadrat(0.10)
+    z_dach = KZ + 0.004 + 0.003
+    y_links = KY + 0.004 + 0.003     # Katze läuft in +x, ihre linke Seite ist +y
+
+    def dach(xc):
+        return Antenne(rechteck([xc, KYC, z_dach], [1, 0, 0], [0, 1, 0], a, a), N)
+
+    def seite(xc, y):
+        return Antenne(rechteck([xc, y, 0.12], [1, 0, 0], [0, 0, 1], a, a), N)
+
+    rb, rh = KY + 0.014, z_dach + 0.022   # Rahmenspule außen um Seitenwände, Dach und Boden
+    rahmen = Antenne(rechteck([0.55, KYC, (z_dach - 0.022) / 2], [0, 1, 0], [0, 0, 1], rb, rh),
+                     windungen_rechteck(rb, rh))
+    varianten = [
+        ("Dach, 1 Antenne x=50", [dach(0.50)]),
+        ("Dach, 2 hintereinander x=38/52", [dach(0.38), dach(0.52)]),
+        ("Dach x=50 + Seite links x=50", [dach(0.50), seite(0.50, y_links)]),
+        ("Seiten beidseitig x=50", [seite(0.50, y_links), seite(0.50, -0.007)]),
+        ("Rückwand", [Antenne(rechteck([KX + 0.022, KYC, 0.12], [0, 1, 0], [0, 0, 1], a, a), N)]),
+        ("Boden, unter der Platte x=55", [Antenne(rechteck([0.55, KYC, -0.022], [1, 0, 0], [0, 1, 0], a, a), N)]),
+        (f"Rahmenspule um Kasten x=55, N={windungen_rechteck(rb, rh):.0f}", [rahmen]),
+        ("Ring innen d=20 cm (zum Vergleich)",
+         [Antenne(kreis([0.605, KYC, 0.112], [0, 1, 0], [0, 0, 1], 0.20), windungen_kreis(0.20))]),
+    ]
+    dx = (K_LAUF_X[1] - K_LAUF_X[0]) / (K_LAUF[1][0] - 1)
+    print("\n== Kastenfalle 75 x 25 x 25 cm, Antennen außen, kein Metall (k = 0) ==")
+    print("Lauf: Nacken 15-21 cm hoch, Strecke = Weg mit Reserve >= 1 (Median, cm); "
+          "tief: Nacken 10-15 cm hoch")
+    print(f"{'Variante':38s} {'Fress Med':>9s} {'>=1':>5s} {'>=2':>5s} | {'Lauf >=1':>8s} {'>=2':>5s} "
+          f"{'Strecke':>7s} | {'tief >=1':>8s}")
+    for name, antennen in varianten:
+        rf = np.max([np.maximum(reserve([x], K_FRESS[0], E_T), reserve([x], K_FRESS[0], E_H))
+                     for x in antennen], axis=0)
+        rl = np.max([reserve([x], K_LAUF[0], E_H) for x in antennen], axis=0).reshape(K_LAUF[1])
+        rt = np.max([reserve([x], K_TIEF[0], E_H) for x in antennen], axis=0).reshape(K_TIEF[1])
+        strecke = (rl >= 1).sum(axis=0) * dx * 100
+        print(f"{name:38s} {np.median(rf):9.2f} {(rf >= 1).mean()*100:4.0f}% {(rf >= 2).mean()*100:4.0f}% | "
+              f"{(rl.max(axis=0) >= 1).mean()*100:7.0f}% {(rl.max(axis=0) >= 2).mean()*100:4.0f}% "
+              f"{np.median(strecke):6.0f}  | {(rt.max(axis=0) >= 1).mean()*100:7.0f}%")
+
+
 if __name__ == "__main__":
     if "--decke" in sys.argv:
         decke_abstand()
     elif "--ring" in sys.argv:
         ring_varianten()
+    elif "--kasten" in sys.argv:
+        kasten_varianten()
     else:
         for s in (0.03, 0.05):
             for k in (1.0, 0.5):

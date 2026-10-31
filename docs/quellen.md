@@ -17,6 +17,10 @@
 - [eBay – Test-Transponder 1,4 × 8 mm FDX-B](https://www.ebay.de/itm/255477703067)
 - [GitHub – Makuna/Rfid134, Paketaufbau WL-134 (30 Byte, Prüfsumme), Grundlage für `firmware/tischtest/lib/fdxb`](https://github.com/Makuna/Rfid134)
 
+## Erkennung vor dem Auslösen ([08](08-erkennung-und-chippruefung.md))
+- [RS – Vishay TSSP4038, IR-Empfänger 38 kHz, 2,5–5,5 V, 0,35 mA (Händlerangabe)](https://uk.rs-online.com/web/p/ir-receivers/7730367)
+- [PubMed – Heffner & Heffner 1985, Hörbereich der Katze 48 Hz bis 85 kHz](https://pubmed.ncbi.nlm.nih.gov/4066516/)
+
 ## Lichtschranke
 - [DigiKey – Everlight PT334-6B](https://punchouttest.digikey.es/en/products/detail/everlight-electronics-co-ltd/PT334-6B/2675649)
 - [Everlight PT334-6C Datenblatt (klares Gehäuse)](https://www.radiolocman.com/datasheet/pdf.html?di=185213)

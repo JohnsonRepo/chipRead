@@ -1,0 +1,218 @@
+# 08 – Konzept: Katze erkennen und Chip prüfen, bevor die Falle auslöst
+
+**Stand 31.10.2026: Konzept für die eigene Kastenfalle ([07](07-kastenfalle.md)), nichts davon ist gebaut oder gemessen.** Zahlen aus der Simulation sind Vergleichswerte (siehe [05](05-antenne.md)), Händlerangaben sind ungeprüft.
+
+## Aufgabe
+
+Eine Katze soll beim Hereinkommen erkannt werden, danach prüfen die Antennen, ob sie gechipt ist.
+
+- **Falle:** eigene Kastenfalle, innen 75 × 25 × 25 cm. Dach und Seitenwände aus Polycarbonat (4 mm), Boden, Stirnbrett und Rückwand aus Spanplatte (19 mm). Metall gibt es nur vorn an der Tür (Riegelstift, Hubmagnet).
+- **Vorgabe: Die Antennen sitzen außerhalb des Kastens.** Im Innenraum steht nur der Napf.
+- **Vorhanden:** 2 Lesemodule 134,2 kHz mit je einer Antenne 100 × 100 mm (Typ, Versorgungsspannung, Ausgabeformat und Induktivität noch unbekannt) und der ESP32 ideaspark vom Prüfstand.
+
+Koordinaten wie im CAD-Modell: x ab Innenseite Stirnbrett (Tür) nach hinten, Rückwand bei 75 cm, Höhe ab Bodenoberseite. „Links“ heißt von der Tür aus in die Falle gesehen, also die linke Körperseite der hereinlaufenden Katze.
+
+## Ergebnis vorweg
+
+1. **Erkennen mit zwei IR-Lichtschranken**, 940 nm, mit 38 kHz moduliert. Sender und Empfänger sitzen außen und **strahlen durch die Polycarbonat-Seitenwände**. **A** liegt hinter der Tür („Katze kommt rein“), **B** ist die im CAD-Modell schon vorgesehene Lichtschranke am Napf (65 cm, 10 cm hoch).
+2. **Antennen: eine auf dem Dach, eine an der linken Seitenwand**, beide mittig bei 50 cm. Unter dem nur 25 cm hohen Dach läuft die Katze geduckt, ihr Nacken ist dann nur wenige Zentimeter von der Dachantenne entfernt. **Die Dachantenne liest also schon beim Hereinlaufen.** Die Seitenantenne hilft beim Fressen und bei Katzen, die tief schleichen. Laut Simulation erreichen alle Laufbahnen Reserve ≥ 1, beim Fressen 86 % der Nackenpositionen.
+3. **Rückwand und Boden** lesen von außen fast nichts.
+4. **Stufe 2: eine Rahmenspule außen um den Kasten**, wie bei einer Chip-Katzenklappe. Die Katze läuft durch die Spule hindurch. Laut Simulation überall Reserve ≥ 2, beim Fressen etwa viermal so viel wie Dach plus Seite. Dafür reicht ein Modul.
+5. **Auslösen:** Der ESP32 schaltet den Hubmagneten der Kastenfalle direkt. Betriebsart A fängt jede Katze und meldet die Nummer, Betriebsart B fängt nur Katzen ohne Chip. Was gilt, entscheidet der Verein (offene Entscheidung 3).
+
+## Antennen außen: Simulation
+
+Mit `python3 vergleich.py --kasten` in [`sim/`](../sim/). Feldreserve 1 = Lesegrenze des 2 × 12-mm-Chips laut Händler, Ziel ≥ 2. Kein Metall in der Nähe, also k = 0. Die Antennen sind wie die WL-134-Originalantenne auf 580 µH angenommen. Zwei Antennen arbeiten abwechselnd, gezählt wird pro Position die bessere.
+
+| Variante | Fressen Median | ≥ 1 | ≥ 2 | Laufen ≥ 1 | ≥ 2 | Lesestrecke | tief schleichend ≥ 1 |
+|---|---|---|---|---|---|---|---|
+| Dach, 1 Antenne | 1,3 | 72 % | 21 % | 100 % | 74 % | 22 cm | 49 % |
+| Dach, 2 hintereinander (38 und 52 cm) | 1,4 | 73 % | 25 % | 100 % | 74 % | 35 cm | 49 % |
+| **Dach + Seite links (je 50 cm)** | **1,7** | **86 %** | **38 %** | **100 %** | **80 %** | 22 cm | **77 %** |
+| Seiten beidseitig | 1,7 | 87 % | 36 % | 69 % | 17 % | 13 cm | 97 % |
+| Rückwand | 0,6 | 8 % | 0 % | 9 % | 0 % | – | 66 % |
+| Boden, unter der Platte | 0,7 | 23 % | 1 % | 0 % | 0 % | – | 20 % |
+| **Rahmenspule um den Kasten** (Stufe 2) | **7,6** | **100 %** | **100 %** | **100 %** | **100 %** | 30 cm | **100 %** |
+| Ring innen Ø 20 cm (nur zum Vergleich) | 12,7 | 100 % | 100 % | 100 % | 100 % | 21 cm | 100 % |
+
+- **Fressen:** Nacken 53–60 cm hinter der Tür (15–22 cm vor der Rückwand), 9–16 cm hoch, Kopf gesenkt, wie in [05](05-antenne.md).
+- **Laufen:** Nacken 15–21 cm hoch. **Annahme:** In einem 25 cm hohen Kasten duckt sich eine erwachsene Katze, ihre Schulterhöhe liegt bei etwa 25 cm. Ungeprüft.
+- **Lesestrecke:** Wegstück der Laufbahn mit Reserve ≥ 1 (Median). Bei 0,3 m/s sind 22 cm etwa 0,7 s.
+- **Tief schleichend:** Nacken 10–15 cm hoch, auf dem ganzen Weg.
+
+**Warum:**
+
+- **Dach:** Unter den quer laufenden Kanten der Spule zeigt das Feld längs zur Falle, also in Chiprichtung. Die Katze läuft 4–10 cm darunter durch. Beim Fressen ist der Nacken 9–16 cm tief, dort ist das Feld schwächer.
+- **Seitenwand:** Der Kasten ist nur 25 cm breit und hat kein Gitter, der Nacken ist also nur rund 13 cm von der Wand entfernt. In der Vereinsfalle (37 cm, Stahlgitter) fiel die Seitenwand deshalb durch, hier nicht.
+- **Rückwand:** 19 mm Spanplatte und der Napf liegen dazwischen, der Nacken ist 17–24 cm entfernt.
+- **Boden:** Das Feld steht senkrecht, der Chip liegt waagerecht.
+- **Rahmenspule:** Im ganzen Querschnitt läuft das Feld längs zur Falle. Kopfhaltung und Laufweg spielen kaum eine Rolle.
+
+### Bauvorschlag Stufe 1: Dach und linke Seitenwand
+
+Im CAD-Modell der Kastenfalle ([`cad/Kastenfalle`](../cad/README.md#kastenfalle), Rev. 3) stehen beide Antennen und die Lichtschranken als Platzhalter (`REF_…`) an diesen Stellen. Lage und Maße sind Parameter (`ant_*`, `ls_*`, `rahmen_*`).
+
+- **Dachantenne** mittig auf dem Dach, Mitte 50 cm hinter dem Stirnbrett. **Auf Abstandshaltern (≥ 5 mm)**, damit die Lüftungslöcher im Dach frei bleiben. Ist die Antenne innen offen (nur Wicklung), verdeckt sie kaum Löcher. Ist sie eine geschlossene Platte, die Löcher darunter nicht als Lüftung mitzählen.
+- **Seitenantenne** an der linken Seitenwand, Mitte 50 cm hinter dem Stirnbrett, von 7 bis 17 cm Höhe. Sie liegt zwischen den beiden Lochreihen (3 cm und knapp 22 cm hoch) und verdeckt kein Loch.
+- **Halter** aus PETG oder ASA, **Kunststoffschrauben**, kein Metall in Spulennähe. In die vorhandenen Schraubstellen des Polycarbonats oder mit Klemmen, damit sie sich rückstandslos abnehmen lassen.
+- **Undurchsichtig verkleiden:** Polycarbonat ist durchsichtig, die Katze soll keine Antenne und kein Kabel sehen. Wie geplant die Falle abdecken (siehe [07](07-kastenfalle.md)).
+- **Module nah an den Antennen,** Zuleitungen kurz und verdrillt. **Akku** (Zellen mit Stahlbecher) und **Hubmagnet** mindestens 15 cm von den Antennen entfernt.
+- **Nach dem Anbau abstimmen.** Die Stahlschrauben in den Dachleisten liegen nah an der Dachantenne.
+- **Kopplung prüfen:** Die abgeschaltete Antenne bleibt ein Schwingkreis auf 134 kHz und kann der aktiven Feld entziehen. Reichweite jeder Antenne einmal mit und einmal ohne die zweite messen.
+- **Wechselbetrieb:** Solange die Katze hereinläuft (A unterbrochen, B frei), nur die **Dachantenne** durchgehend betreiben, die Lesestrecke ist kurz. Erst am Napf (B unterbrochen) beide abwechselnd, je 300 ms.
+
+### Stufe 2: Rahmenspule um den Kasten
+
+- **Rechteckspule außen um Seitenwände, Dach und Boden**, Querschnitt ca. 26 × 28 cm. Startwert **25 Windungen** für 580 µH, Kupferlackdraht 0,3 mm, ca. 30 m. Mit dem LCR-Meter abgleichen, eingebaut nachstimmen.
+- **Lage 52,5 oder 57,5 cm hinter dem Stirnbrett**, also zwischen zwei Lochspalten der Seitenwände (Raster 5 cm).
+- In einer gedruckten Drahtführung. **Unter dem Boden** in einer Nut oder zwischen zwei Kufen, damit der Draht nicht gequetscht wird, wenn die Falle auf dem Boden steht.
+- Ein Modul, kein Wechselbetrieb. Das zweite Modul bleibt Ersatz.
+
+## Ablauf
+
+```
+                A unterbrochen
+  BEREIT ─────────────────────────► KATZE KOMMT
+  Lichtschranken an,                Dachantenne liest durchgehend
+  Lesemodule aus                       │
+     ▲                                 │ B unterbrochen
+     │                                 ▼
+     │                             AM NAPF ── beide Antennen abwechselnd
+     │                                 │
+     │                                 ├── Chip gelesen ─────────► GECHIPT
+     │                                 │                           Nummer speichern und anzeigen.
+     │                                 │                           Betriebsart B: nicht auslösen
+     │                                 │                           (außer Nummer auf der Fangliste)
+     │                                 │
+     │                                 └── Auslösebedingungen erfüllt (siehe unten)
+     │                                          │
+     │                                          ▼
+     │                                     AUSLÖSEN: Hubmagnet ≥ 0,5 s
+     │   A und B 60 s frei,                     │
+     └── oder nach 5 min ◄──────────────── GEFANGEN: weiter lesen und melden
+```
+
+Ein Chip, der schon beim Hereinlaufen gelesen wurde, zählt auch am Napf. Alle Zeiten sind Startwerte für den Probebetrieb.
+
+## Betriebsarten
+
+| | **A: Fangen und melden** | **B: Nur ohne Chip fangen** |
+|---|---|---|
+| Kein Chip gelesen | auslösen | auslösen |
+| Chip gelesen | auslösen, Nummer anzeigen bzw. melden | **nicht auslösen**, Nummer protokollieren. Ausnahme: Nummer steht auf einer Fangliste (z. B. vermisst gemeldet) |
+| Mindestzeit am Napf vor dem Auslösen | 1 s | 10 s ohne Lesung |
+| Entscheidung nötig | nein | **ja, Verein** (offene Entscheidung 3) |
+
+**Empfehlung:** Mit Betriebsart A anfangen und protokollieren: Wird beim Hereinlaufen gelesen? Wie lange bleibt die Katze am Napf? Mit diesen Zahlen kann der Verein über B entscheiden.
+
+**Kein Chip gelesen heißt nicht kein Chip.** Jede gefangene Katze weiter mit dem Handlesegerät nachscannen. In Betriebsart B frisst eine gechipte Katze den Köder und geht wieder. Den Köder deshalb so anbieten, dass nicht alles auf einmal weg ist.
+
+## Auslösen
+
+Bei der Kastenfalle schaltet der ESP32 den Hubmagneten direkt ([07](07-kastenfalle.md), offener Punkt 3). Ein Optokoppler oder Funk ist nicht nötig.
+
+- **Logic-Level-N-MOSFET** in der Masseleitung des Magneten, **Freilaufdiode** über dem Magneten. Das Gate bekommt **10 kΩ nach GND**, damit der Magnet beim Einschalten und beim Neustart des ESP32 nicht zuckt.
+- Puls **mindestens 0,5 s**, damit der Riegelstift erst zurückkommt, wenn die Tür unten ist.
+- Lesemodule während des Pulses aus, großer Elko an der Versorgung. Der Magnet zieht kurz viel Strom, der ESP32 darf dabei nicht neu starten.
+- Fällt der Akku aus, bleibt die Tür offen.
+
+**Ausgelöst wird nur, wenn alles erfüllt ist:**
+
+1. B ist unterbrochen, die Katze ist am Napf.
+2. Die Mindestzeit am Napf ist erreicht (Tabelle oben).
+3. **A ist seit mindestens 2 s frei**, die Katze ist also ganz im Kasten. **Achtung:** Ein Strahl in 10 cm Höhe sieht einen flach am Boden liegenden Schwanz nicht sicher. Mit einer Schwanzattrappe testen, eventuell einen zweiten Strahl in ca. 3 cm Höhe ergänzen. Den Kantenschutz an der Tür ([07](07-kastenfalle.md)) gibt es trotzdem.
+4. Betriebsart B: kein Chip gelesen, oder die Nummer steht auf der Fangliste.
+5. Höchstens ein Auslösepuls pro Ereignis.
+
+**Im Zweifel nicht auslösen.** Schlimmstenfalls wird eine Katze dann nicht gefangen, verletzt wird sie nie.
+
+## Lichtschranken
+
+**Prinzip:** Die IR-LED sendet kurze Pakete mit 38 kHz. Der Empfänger ist ein IR-Empfängermodul für Lichtschranken und meldet nur dieses Muster. Gleichlicht von Sonne und Lampen filtert er weitgehend heraus. Das ist wichtig, weil durch das Polycarbonat viel Licht in den Kasten fällt.
+
+| | **A: Eingang** | **B: Napf** |
+|---|---|---|
+| Position | 15–20 cm hinter dem Stirnbrett | 65 cm hinter dem Stirnbrett, wie im CAD-Modell (`ls_abst`, `ls_z`) |
+| Höhe | ca. 10 cm, trifft auch eine flach hereinschleichende Katze | 10 cm |
+| Montage | außen an beiden Seitenwänden, quer durch den Kasten (25 cm) | ebenso |
+| Aufgabe | Lesemodule einschalten, prüfen, ob die Katze ganz drin ist | Katze am Napf, löst aus |
+
+Beide liegen zwischen den Lochreihen der Seitenwände. Es gibt zwei Wege:
+
+- **Durch das Polycarbonat**, ohne Bohrung. Dann ist im Kasten nichts. **Prüfen:** Klares Polycarbonat sollte 940 nm durchlassen, auch mit UV-Schutzschicht. Das ist nicht gemessen. Kamera-Test wie in [02](02-lichtschranke-reparatur.md): Die Handykamera muss die LED durch beide Platten leuchten sehen.
+- **Durch eine Bohrung Ø 8,5 mm** mit M8-Fassung wie bei der Vereinsfalle. So ist es im CAD-Modell (Rev. 3) vorgesehen, das funktioniert auch ohne Kamera-Test. Innen ist dann nur die Front der Fassung.
+
+**Bauteile** (je Schranke):
+
+| Bauteil | Vorschlag | Hinweis |
+|---|---|---|
+| IR-LED 940 nm, 5 mm, schmal abstrahlend | z. B. Vishay TSAL6100 (±10°) oder TSAL6200 (±17°) | 940 nm, nicht 850 nm: 850-nm-LEDs glimmen sichtbar rot |
+| Empfänger 38 kHz für Lichtschranken | z. B. Vishay TSSP4038, 2,5–5,5 V, laut Händler ca. 0,35 mA | Versorgung über Siebglied 100 Ω / 4,7 µF, Ausgang mit 10 kΩ an 3,3 V |
+| LED-Treiber | NPN-Transistor (z. B. BC337), 1 kΩ an der Basis, LED-Vorwiderstand für ca. 20 mA Spitzenstrom als Startwert | 38 kHz kommen von der LEDC-Einheit des ESP32 |
+
+**Auswertung:** Startwert alle 10 ms ein Paket von 0,6 ms (ca. 23 Schwingungen). **Burstlänge und Pausen gegen das Datenblatt des Empfängers prüfen**, das ist noch nicht geschehen. Fehlen 3 Pakete in Folge, gilt die Schranke als unterbrochen (30 ms, ein Katzenbein braucht länger). Kommen 5 in Folge an, gilt sie als frei.
+
+**Montage:** LED und Empfänger in kurzen schwarzen Röhrchen, außen an die Seitenwand geklemmt oder geschraubt. Das Röhrchen schirmt Streulicht und Spiegelungen an der Platte ab. Der breite Empfangswinkel des Empfängers macht die Ausrichtung unkritisch.
+
+**LED-Strom nur so hoch wie nötig.** Zu viel Licht kommt über Reflexionen an den Platten und am Fell um die Katze herum, die Schranke meldet dann nie „unterbrochen“.
+
+## Hardware
+
+```
+ Akku 2S Li-Ion mit Schutzschaltung
+   │
+   ├──► ESP32 ideaspark (VIN, Regler auf dem Board)
+   │      │ 3,3 V ──► Empfänger A, B
+   │      ├─ LEDC 38 kHz ──► Treiber ──► IR-LED A, B
+   │      ├─ UART1 ◄── Teiler ◄── TXD Modul 1
+   │      ├─ UART2 ◄── Teiler ◄── TXD Modul 2
+   │      └─ GPIO 33 ──► MOSFET ──► Hubmagnet (direkt am Akku, Freilaufdiode)
+   │
+   └──► 5-V-Linearregler (falls 5-V-Module) ──┬─► Schalter 1 ──► Modul 1 ── Dachantenne
+                                              └─► Schalter 2 ──► Modul 2 ── Seitenantenne
+```
+
+**Pins (Vorschlag)**, frei bei OLED- und TFT-Variante, passend zur Tischtest-Firmware:
+
+| GPIO | Funktion |
+|---|---|
+| 26 | RX Modul 1 (Dach), über Spannungsteiler (wie Tischtest) |
+| 16 | RX Modul 2 (Seite), über Spannungsteiler |
+| 17 | Modul 1 ein (Highside-Schalter) |
+| 19 | Modul 2 ein (Highside-Schalter) |
+| 13 | IR-LED A (38 kHz) |
+| 14 | IR-LED B (38 kHz) |
+| 34 | Empfänger A (nur Eingang, RTC-fähig, später zum Wecken) |
+| 35 | Empfänger B (nur Eingang) |
+| 33 | Hubmagnet über MOSFET, Gate mit 10 kΩ nach GND |
+| 27 | Taster (wie Tischtest) |
+
+**Versorgung:**
+
+- **Achtung:** Am Prüfstand hängt das Modul an VIN (5 V vom USB). Im Akkubetrieb liegen an VIN bis 8,4 V. Ein 5-V-Modul wie das Testmodul dann **nicht mehr an VIN** anschließen, sondern an einen eigenen 5-V-Linearregler mit kleinem Spannungsabfall (z. B. LM2940-5.0). Kein Schaltregler, er kostet Reichweite.
+- Regler auf dem ESP32-Board ablesen und dessen maximale Eingangsspannung prüfen.
+- Je Modul ein Highside-Schalter (P-MOSFET), damit nie beide gleichzeitig senden.
+- TXD-Pegel der neuen Module messen wie beim Testmodul ([Firmware-README](../firmware/tischtest/README.md)), Teiler entsprechend wählen.
+- Elektronik und Akku in ein eigenes Gehäuse außen an der Rückwand oder auf dem Dach ([07](07-kastenfalle.md), offener Punkt 5). Abstand zu den Antennen siehe oben.
+
+**Strombedarf (Schätzung, messen):** In Stufe 1 schläft der ESP32 nicht. Mit OLED und Lichtschranken sind ca. 40–60 mA zu erwarten. Ein 2S-Akku mit 3000 mAh reicht damit 2 bis 3 Tage, also bequem von einer Kontrolle zur nächsten. Die Lesemodule ziehen nur während eines Ereignisses Strom (WL-134 laut Händler ca. 120 mA). Später: Light Sleep, die LEDC-Einheit sendet weiter, die Empfänger wecken per GPIO. Ziel wenige mA, dann reicht der Akku Wochen.
+
+## Unauffällig für die Katze
+
+- **Im Kasten ist nichts außer dem Napf.** Antennen, Lichtschranken und Kabel sitzen außen, die Katze kann nichts erreichen.
+- **940 nm** ist für Menschen unsichtbar. Katzen sehen Rot schlechter als Menschen, das IR-Licht bemerken sie also erst recht nicht.
+- **Keine sichtbaren Lichter:** Lese-LED der Module, Power-LED des ESP32 und OLED abdecken oder im Fallenbetrieb abschalten. Durch das Polycarbonat wäre jedes Blinken zu sehen.
+- **Geräusche:** Katzen hören bis ca. 85 kHz (Heffner & Heffner 1985, siehe [Quellen](quellen.md)). 134,2 kHz liegt darüber, die 38 kHz der Lichtschranke sind Licht, kein Schall. Das Ein- und Ausschalten der Module kann aber über die Spule leise ticken. **Hörtest** im ruhigen Raum, Ohr an die Antenne. Tickt es hörbar, längere Wechselzeiten oder nur ein Modul.
+- Die Falle ein paar Tage vorher offen und ungespannt mit Futter aufstellen, damit sich die Katzen daran gewöhnen.
+
+## Tests
+
+In [06](06-testplan.md) als Schritte 8–13 eingetragen: Lichtschranken auf dem Tisch und durch das Polycarbonat, Einschaltzeit und Hörtest der Module, Antennen außen mit Transponder, Auslösen ohne Katze, Probebetrieb A.
+
+## Offene Punkte
+
+- Typ, Spannung, Ausgabeformat und Antenneninduktivität der zwei Module
+- Nackenhöhe einer laufenden Katze im 25 cm hohen Kasten (Annahme 15–21 cm)
+- Durchlässigkeit des gekauften Polycarbonats bei 940 nm
+- **Verein:** Betriebsart B ja oder nein, Inhalt der Fangliste
+- Ausgabe der Nummer (offene Entscheidung 2). Für den Probebetrieb reichen OLED und Protokoll im Flash des ESP32.

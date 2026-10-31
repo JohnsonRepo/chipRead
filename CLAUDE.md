@@ -4,7 +4,7 @@
 
 Ein **Tierschutzverein** fängt Streunerkatzen mit einer elektrischen Lebendfalle, um sie zu vermitteln. Ziel dieses Repos: ein **Chip-Lesegerät** nachrüsten, das die **Mikrochipnummer** einer gefangenen Katze automatisch ausliest. Die Falle gehört dem Verein, die bestehende Fallenelektronik wird **nicht verändert**.
 
-Ausführlich in `docs/01`–`06`. Diese Datei ist die Kurzfassung.
+Ausführlich in `docs/01`–`08`. Diese Datei ist die Kurzfassung.
 
 ## Über den Entwickler
 
@@ -39,17 +39,18 @@ Ausführlich in `docs/01`–`06`. Diese Datei ist die Kurzfassung.
 - **Fallschieber** vor dem Stirnbrett. Ein Riegelstift am **Zughubmagneten** (stromlos ausgefahren) hält die gespannte Tür und liegt bei geschlossener Tür über ihr, das ist die Aushebelsicherung. Strom fließt nur beim Auslösen.
 - Vorläufig angenommen, noch nicht bestätigt: Öffnung 19 × 22 cm, Spanplatte 19 mm, Polycarbonat 4 mm, Lüftungslöcher Ø 10 mm. Der Hubmagnet ist noch nicht gewählt.
 - Kein Stahlgitter: Für den Ring um den Napf ist das günstig. Napf aus Kunststoff oder Keramik.
+- **Antennen außen am Kasten** (Vorgabe 31.10.2026), im Innenraum nur der Napf. Laut Simulation (`python3 vergleich.py --kasten`) mit den zwei 100 × 100-mm-Antennen am besten: eine auf dem Dach, eine an der linken Seitenwand, je 50 cm hinter dem Stirnbrett. Das Dach liest schon beim Hereinlaufen, weil die Katze sich unter dem 25-cm-Dach duckt. Stufe 2: Rahmenspule außen um den Kasten (ca. 25 Windungen, ein Modul). Rückwand und Boden fallen durch. Details in `docs/08`. Im CAD-Modell (Rev. 3) als `REF_`-Platzhalter, dazu Lichtschranke A am Eingang (Bohrung wie B). Ring innen und Rahmenspule sind dort ausgeblendet.
 
 ## Offene Entscheidungen (nicht eigenmächtig festlegen, nachfragen)
 
 1. **Lesemodul:** WL-134 (Reichweite, ca. 120 mA @ 9 V, Referenz der Simulation) oder Priority 1 Design RFIDRW-E-TTL (38 mA, aber laut Listing 0 °C Untergrenze).
 2. **Ausgabe:** E-Paper an der Falle, BLE an eine iPhone-App, oder LTE-M/LoRaWAN für unbeaufsichtigte Fallen.
-3. **Lesen vor dem Auslösen** (registrierte Katzen nicht fangen): Entscheidung des Vereins, braucht Dauerbetrieb.
+3. **Lesen vor dem Auslösen** (registrierte Katzen nicht fangen): Entscheidung des Vereins. Konzept für die Kastenfalle in `docs/08`: zwei eigene IR-Lichtschranken (940 nm, 38 kHz moduliert) strahlen von außen durch das Polycarbonat, A am Eingang, B am Napf. Der ESP32 schaltet den Hubmagneten selbst. Betriebsart A fängt jede Katze und meldet die Nummer, Betriebsart B fängt nur ohne Chip. Noch nichts gebaut.
 4. **Kastenfalle:** Annahmen aus `docs/07` (Öffnung, Plattenstärke, Lochgröße), Wahl des Hubmagneten, wer auslöst (Funk, Lichtschranke, ESP32).
 
 ## Nächste Schritte
 
-1. Lesemodul und **Test-Transponder** (beide Größen) besorgen. **30.10.2026:** Ein Testmodul ist bestellt (26 × 26 mm, Antenne 74 × 54 mm, 5 V, Typ unbekannt). Dazu gibt es einen Prüfstand in `cad/ChipLeser_Pruefstand` (Fusion-Skript, ESP32 ideaspark mit Display).
+1. Lesemodul und **Test-Transponder** (beide Größen) besorgen. **30.10.2026:** Ein Testmodul ist bestellt (26 × 26 mm, Antenne 74 × 54 mm, 5 V, Typ unbekannt). Dazu gibt es einen Prüfstand in `cad/ChipLeser_Pruefstand` (Fusion-Skript, ESP32 ideaspark mit Display). **31.10.2026:** Zusätzlich vorhanden: 2 Lesemodule mit je einer Antenne 100 × 100 mm (Typ, Spannung, Induktivität unbekannt).
 2. Tischtest: UART-Ausgabe lesen, Nummernformat gegen den Aufdruck prüfen. Firmware dafür: `firmware/tischtest` (PlatformIO; Taster öffnet ein Lesefenster, Nummer live aufs Display, Rohbytes über USB).
 3. Freifeld-Reichweite messen und das Modell kalibrieren (Händlerangabe 18 cm).
 4. Ring wickeln, abgleichen, provisorisch in der Falle testen (Transponder am Holzstab, waagerecht in Laufrichtung).

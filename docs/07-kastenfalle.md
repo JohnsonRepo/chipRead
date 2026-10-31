@@ -81,7 +81,7 @@ Die Maße folgen den Parametern im Fusion-Skript. Ändert sich etwas, steht die 
 | Rückwand | 1 | 250 × 250 | Spanplatte 19 | ohne Löcher |
 | Dachleiste | 2 | 750 × 30 | Spanplatte 19 | oben innen in den Ecken, Kantholz 30 × 20 geht auch |
 | Dach | 1 | 769 × 258 | Polycarbonat 4 | 70 Lüftungslöcher Ø 10 (5 Reihen, Raster 50 × 40) |
-| Seitenwand | 2 | 788 × 269 | Polycarbonat 4 | je 28 Lüftungslöcher Ø 10 (2 Reihen), Lichtschranke Ø 8,5 |
+| Seitenwand | 2 | 788 × 269 | Polycarbonat 4 | je 28 Lüftungslöcher Ø 10 (2 Reihen), Lichtschranken A und B je Ø 8,5 |
 | Tür | 1 | 214 breit × 240 hoch | Polycarbonat 4 | Loch Ø 6 mittig, 15 mm über der Unterkante |
 | Deckleiste | 2 | 509 × 34 | Polycarbonat 4 | |
 | Schwelle | 1 | 190 × 31 | Polycarbonat 4 | |
@@ -113,6 +113,8 @@ Die Maße folgen den Parametern im Fusion-Skript. Ändert sich etwas, steht die 
 - **Tür auf Maß bohren:** Das Riegelloch in der Tür und das Sackloch im Stirnbrett erst nach dem Einbau bohren, und zwar **durch die Stiftführung des Magnethalters**. Die Tür dafür in der gespannten Stellung unterlegen (Unterkante 230 mm über dem Boden). So fluchten alle drei Bohrungen.
 
 ## Chip-Leser in dieser Falle
+
+**Neu (31.10.2026): Die Antennen sollen außen sitzen,** der Ring im Innenraum entfällt damit. Konzept mit Simulation, Lichtschranken und Auslösung in [08](08-erkennung-und-chippruefung.md). Im CAD-Modell (Rev. 3) sitzen Dach- und Seitenantenne sowie die Lichtschranken A und B als Platzhalter außen, Ring und Rahmenspule sind ausgeblendet. Die Punkte unten gelten für den Ring und bleiben als Vergleich stehen.
 
 - **Kein Stahlgitter:** Die Simulation ([05](05-antenne.md)) rechnet mit Gitterdämpfung k = 0,5–1. Hier gibt es kein Gitter, der Ring um den Napf hat also eher mehr Reserve. Prüfen per Messung (Testplan [06](06-testplan.md)).
 - **Ring passt:** Innen Ø 190 mm, außen ca. 214 mm. Seitlich bleiben je 18 mm, oben 31 mm Luft. Die Dachleisten stören nicht, der Ring ist dort, wo sie beginnen (95 mm von der Mitte), nur 161 mm hoch. Ringebene 75 mm vor der Napfmitte, dazwischen 7,5 mm Luft zum Napf.
