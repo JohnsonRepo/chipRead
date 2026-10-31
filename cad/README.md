@@ -53,8 +53,8 @@ Erstes Mechanik-Modell der **eigenen Kastenfalle**, innen 750 × 250 × 250 mm. 
 
 | Körper | Material | Hinweis |
 |---|---|---|
-| `Boden`, `Dach`, `Stirnbrett`, `Rueckwand` | Spanplatte 19 mm | Gerüst, selbst sägen |
-| `Seitenwand_*`, `Tuer`, `Deckleiste_*`, `Schwelle` | Polycarbonat 4 mm | Zuschnitt, im Modell durchsichtig |
+| `Boden`, `Stirnbrett`, `Rueckwand`, `Dachleiste_*` | Spanplatte 19 mm | Gerüst, selbst sägen |
+| `Dach`, `Seitenwand_*`, `Tuer`, `Deckleiste_*`, `Schwelle` | Polycarbonat 4 mm | Zuschnitt, im Modell durchsichtig; Dach und Seitenwände mit Lüftungslöchern |
 | `Distanzleiste_*`, `Magnethalter` | PETG | Distanzleisten 490 mm lang: je Seite 2 Stück drucken oder aus 5-mm-Platte |
 | `Riegelstift` | Stahl Ø 5 | |
 | `REF_Hubmagnet`, `REF_Napf`, `REF_Ring_Antenne` | | nur Platzhalter zum Prüfen der Lage |
@@ -66,6 +66,8 @@ Erstes Mechanik-Modell der **eigenen Kastenfalle**, innen 750 × 250 × 250 mm. 
 - `riegel_zug` = `riegel_hub` zieht den Stift zurück (Magnet bestromt).
 
 Alle Maße sind Parameter und bauen das Modell live um. Die Türhöhe wird so berechnet, dass die geschlossene Tür `sperr_spalt` unter dem Stift endet. Ausnahme: Die Lüftungslöcher werden beim Skriptlauf verteilt, nach Änderungen das Skript neu ausführen.
+
+**Lüftung:** `lueft_d` = 10 mm (Vorgabe: höchstens 30 mm, der Bericht warnt darüber). Die Löcher liegen in Reihen im Abstand `lueft_raster` (längs) und `lueft_raster_quer` (Dach, quer) und halten `lueft_rand` Abstand zu den Dachleisten. Die obere Reihe der Seitenwände rückt bei größeren Löchern automatisch nach unten.
 
 **Annahmen, vor dem Bau prüfen:**
 

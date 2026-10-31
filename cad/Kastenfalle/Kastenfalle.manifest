@@ -3,7 +3,7 @@
     "type": "script",
     "author": "Johnson",
     "description": {
-        "": "Kastenfalle innen 750 x 250 x 250 mm: Gerüst aus Spanplatte, Seitenwände aus Polycarbonat, Fallschieber mit Riegel am Hubmagneten (Aushebelsicherung), Napf und Ring-Antenne als Referenz. Tür und Riegel über Parameter beweglich"
+        "": "Kastenfalle innen 750 x 250 x 250 mm: Gerüst aus Spanplatte, Dach und Seitenwände aus Polycarbonat mit Lüftungslöchern, Fallschieber mit Riegel am Hubmagneten (Aushebelsicherung), Napf und Ring-Antenne als Referenz. Tür und Riegel über Parameter beweglich"
     },
     "supportedOS": "windows|mac",
     "editEnabled": true

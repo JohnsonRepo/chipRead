@@ -1,11 +1,12 @@
 # Kastenfalle.py – erstes Mechanik-Modell der eigenen Kastenfalle
 #
 # Erzeugt ein neues Dokument (ein Bauteil mit mehreren Körpern):
-#   - Gerüst aus Spanplatte: Boden, Dach, Rückwand und Stirnbrett. Das
-#     Stirnbrett hat unten die Türöffnung und reicht nach oben weiter. Dort
-#     führt es die gespannte Tür.
-#   - Polymerglas (Polycarbonat empfohlen): zwei Seitenwände, die das Gerüst
-#     verbinden, die Falltür, zwei Deckleisten und die Schwelle.
+#   - Gerüst aus Spanplatte: Boden, Rückwand, Stirnbrett und zwei Dachleisten
+#     oben innen in den Ecken. Das Stirnbrett hat unten die Türöffnung und
+#     reicht nach oben weiter. Dort führt es die gespannte Tür.
+#   - Polymerglas (Polycarbonat): Dach und zwei Seitenwände, die das Gerüst
+#     verbinden, beide mit kleinen Lüftungslöchern. Dazu die Falltür, zwei
+#     Deckleisten und die Schwelle.
 #   - Druckteile (PETG): zwei Distanzleisten (bilden mit den Deckleisten den
 #     Führungsschlitz der Tür) und der Magnethalter.
 #   - Kaufteile: Riegelstift (Stahl), Hubmagnet nur als Platzhalter.
@@ -35,7 +36,10 @@
 import adsk.core, adsk.fusion, traceback, math
 
 SKRIPT_NAME = 'Kastenfalle'   # = Dateiname des Skripts
-REVISION = 1                  # bei jeder Änderung hochzählen
+REVISION = 2                  # bei jeder Änderung hochzählen
+# r2: Dach aus Polycarbonat statt Spanplatte, getragen von zwei Dachleisten
+#     (Spanplatte) oben innen. Lüftungslöcher nur noch in Polycarbonat
+#     (Seitenwände und Dach), Ø 10 statt 8, höchstens 30 mm. Rückwand ohne Löcher.
 
 BAURAUM_MM = 256.0            # Bambu Lab A1
 EPS = 1e-6                    # cm
@@ -51,7 +55,10 @@ PARAMETER = [
     ('innen_h', '250 mm', 'mm', 'Innenhöhe, Boden bis Dach'),
     # Plattenmaterial
     ('span_d', '19 mm', 'mm', 'Spanplatte (16 oder 19 mm; für Schrauben in die Kante besser 19)'),
-    ('pg_d',   '4 mm',  'mm', 'Polymerglas Seitenwände (Polycarbonat empfohlen)'),
+    ('pg_d',   '4 mm',  'mm', 'Polymerglas Seitenwände (Polycarbonat)'),
+    ('dach_d', 'pg_d',  'mm', 'Dach (Polycarbonat)'),
+    ('leiste_b', '30 mm',  'mm', 'Dachleiste quer, oben innen in der Ecke'),
+    ('leiste_h', 'span_d', 'mm', 'Dachleiste hoch (aus der Spanplatte gesägt, Kantholz geht auch)'),
     # Öffnung, Tür und Führung
     ('oeffnung_b',      '190 mm', 'mm', 'Türöffnung breit'),
     ('oeffnung_h',      '220 mm', 'mm', 'Türöffnung hoch'),
@@ -91,12 +98,12 @@ PARAMETER = [
     ('ls_abst', '100 mm', 'mm', 'Lichtschranke vor der Rückwand'),
     ('ls_z',    '100 mm', 'mm', 'Lichtschranke über Boden'),
     ('ls_loch', '8.5 mm', 'mm', 'Bohrung für die M8-Fassung'),
-    # Lüftung (beim Skriptlauf verteilt)
-    ('lueft_d',      '8 mm',   'mm', 'Lüftungsloch Ø, klein halten (keine Pfote einklemmen)'),
-    ('lueft_raster', '50 mm',  'mm', 'Lochabstand in den Seitenwänden'),
-    ('lueft_z1',     '30 mm',  'mm', 'untere Lochreihe über Boden'),
-    ('lueft_z2',     '215 mm', 'mm', 'obere Lochreihe über Boden'),
-    ('rueck_raster', '40 mm',  'mm', 'Lochraster in der Rückwand'),
+    # Lüftung in Seitenwänden und Dach (beim Skriptlauf verteilt)
+    ('lueft_d',           '10 mm', 'mm', 'Lüftungsloch Ø, höchstens 30 mm; bei ca. 10 mm passt keine Pfote durch'),
+    ('lueft_raster',      '50 mm', 'mm', 'Lochabstand längs (Seitenwände und Dach)'),
+    ('lueft_raster_quer', '40 mm', 'mm', 'Lochabstand quer im Dach'),
+    ('lueft_rand',        '8 mm',  'mm', 'Lochrand mindestens so weit von den Dachleisten'),
+    ('lueft_z1',          '30 mm', 'mm', 'untere Lochreihe in den Seitenwänden über Boden'),
 ]
 
 # Abgeleitete Größen – nicht direkt ändern, sie folgen den Parametern oben.
@@ -125,6 +132,10 @@ ABGELEITET = [
     ('ring_x',           'napf_x - ring_vor_napf',          'Ringebene (x)'),
     ('ring_z',           'ring_boden + ring_di / 2 + ring_w', 'Ringmitte (z)'),
     ('ls_x',             'innen_l - ls_abst',               'Lichtschranke (x)'),
+    ('lueft_z2',         'innen_h - leiste_h - lueft_rand - lueft_d / 2',
+                         'obere Lochreihe der Seitenwände (z), unter den Dachleisten'),
+    ('lueft_y',          'innen_b / 2 - leiste_b - lueft_rand - lueft_d / 2',
+                         'Dachlöcher höchstens bis ±lueft_y (zwischen den Dachleisten)'),
 ]
 
 # Stellungen, die von abgeleiteten Größen abhängen (werden zuletzt angelegt).
@@ -140,8 +151,9 @@ WEG = adsk.fusion.FeatureOperations.CutFeatureOperation
 # Material je Körper. Spanplatte und Polycarbonat fehlen in der Bibliothek,
 # sie werden wie PLA/PETG als Kopie von "ABS Plastic" mit eigener Dichte angelegt.
 MATERIAL_GRUPPEN = [
-    ('Spanplatte',   ['Boden', 'Dach', 'Stirnbrett', 'Rueckwand']),
-    ('Polycarbonat', ['Seitenwand_links', 'Seitenwand_rechts', 'Tuer',
+    ('Spanplatte',   ['Boden', 'Stirnbrett', 'Rueckwand',
+                      'Dachleiste_links', 'Dachleiste_rechts']),
+    ('Polycarbonat', ['Dach', 'Seitenwand_links', 'Seitenwand_rechts', 'Tuer',
                       'Deckleiste_links', 'Deckleiste_rechts', 'Schwelle']),
     ('PETG',         ['Distanzleiste_links', 'Distanzleiste_rechts', 'Magnethalter',
                       'REF_Ring_Antenne']),
@@ -150,7 +162,7 @@ MATERIAL_GRUPPEN = [
 ]
 # Durchsicht für das Polymerglas (0 = unsichtbar, 1 = deckend)
 DURCHSICHT = {
-    'Seitenwand_links': 0.25, 'Seitenwand_rechts': 0.25,
+    'Dach': 0.25, 'Seitenwand_links': 0.25, 'Seitenwand_rechts': 0.25,
     'Tuer': 0.5, 'Deckleiste_links': 0.5, 'Deckleiste_rechts': 0.5, 'Schwelle': 0.5,
 }
 # Holzoptik für die Spanplatte: erste Bibliotheks-Appearance, deren Name
@@ -496,22 +508,28 @@ class Bauer:
 # --- Baugruppen des Modells (alle Körper im Bauteil) ---------------------------
 
 def geruest_bauen(b):
-    """Spanplatten-Gerüst und die Seitenwände aus Polymerglas, die es verbinden.
-    Die Seitenwände decken außen die Kanten von Boden, Dach, Stirnbrett und
-    Rückwand ab und werden dort verschraubt."""
+    """Spanplatten-Gerüst, verbunden durch Dach und Seitenwände aus Polycarbonat.
+    Boden, Stirnbrett und Rückwand tragen unten und an den Enden, die zwei
+    Dachleisten oben innen in den Ecken. Die Seitenwände decken außen die
+    Kanten ab und werden dort verschraubt. Das Dach liegt auf Seitenwänden,
+    Dachleisten und Rückwand und wird von oben in Leisten und Rückwand
+    geschraubt."""
     b.quader('Boden', 'x_schlitz', 'innen_l + span_d', '-innen_b / 2', 'innen_b / 2',
              '-span_d', '0 mm', NEU, 'Boden')
-    b.quader('Dach', '0 mm', 'innen_l + span_d', '-innen_b / 2', 'innen_b / 2',
-             'innen_h', 'innen_h + span_d', NEU, 'Dach')
     b.quader('Rueckwand', 'innen_l', 'innen_l + span_d', '-innen_b / 2', 'innen_b / 2',
              '0 mm', 'innen_h', NEU, 'Rueckwand')
     b.quader('Stirnbrett', '-span_d', '0 mm', '-innen_b / 2', 'innen_b / 2',
              '0 mm', 'portal_h', NEU, 'Stirnbrett')
     b.quader('Stirnbrett_Oeffnung', '-span_d - 1 mm', '1 mm',
              '-oeffnung_b / 2', 'oeffnung_b / 2', '-1 mm', 'oeffnung_h', WEG, 'Stirnbrett')
+    for seite, y0, y1 in seiten('innen_b / 2 - leiste_b', 'innen_b / 2'):
+        b.quader('Dachleiste_' + seite, '0 mm', 'innen_l', y0, y1,
+                 'innen_h - leiste_h', 'innen_h', NEU, 'Dachleiste_' + seite)
     for seite, y0, y1 in seiten('innen_b / 2', 'aussen_y'):
         b.quader('Seitenwand_' + seite, '-span_d', 'innen_l + span_d', y0, y1,
-                 '-span_d', 'innen_h + span_d', NEU, 'Seitenwand_' + seite)
+                 '-span_d', 'innen_h', NEU, 'Seitenwand_' + seite)
+    b.quader('Dach', '0 mm', 'innen_l + span_d', '-aussen_y', 'aussen_y',
+             'innen_h', 'innen_h + dach_d', NEU, 'Dach')
 
 
 def tuer_bauen(b):
@@ -555,20 +573,20 @@ def riegel_bauen(b):
 
 
 def lueftung_bauen(b):
-    """Lüftungslöcher in beiden Seitenwänden (zwei Reihen) und in der Rückwand.
-    Gibt die Anzahl der Löcher zurück."""
+    """Lüftungslöcher nur im Polycarbonat: zwei Reihen in jeder Seitenwand
+    (unten und knapp unter den Dachleisten) und ein Feld im Dach zwischen den
+    Dachleisten. Gibt (Löcher Seitenwände gesamt, Löcher Dach) zurück."""
     s = b.wert('lueft_raster')
     xs = raster(s, b.wert('innen_l') - s, s)
     seite = [{'x': x, 'z': z} for z in (b.wert('lueft_z1'), b.wert('lueft_z2')) for x in xs]
     b.loecher('Lueftung_Seitenwaende', 'y', seite, 'lueft_d',
               ['Seitenwand_links', 'Seitenwand_rechts'])
-    r = b.wert('rueck_raster')
-    halb_b = b.wert('innen_b') / 2
-    ys = raster(-halb_b + r, halb_b - r, r)
-    zs = raster(r, b.wert('innen_h') - r, r)
-    rueck = [{'y': y, 'z': z} for z in zs for y in ys]
-    b.loecher('Lueftung_Rueckwand', 'x', rueck, 'lueft_d', ['Rueckwand'])
-    return 2 * len(seite) + len(rueck)
+    ym = b.wert('lueft_y')
+    ys = raster(-ym, ym, b.wert('lueft_raster_quer')) if ym > 0 else []
+    dach = [{'x': x, 'y': y} for y in ys for x in xs]
+    if dach:
+        b.loecher('Lueftung_Dach', 'z', dach, 'lueft_d', ['Dach'])
+    return 2 * len(seite), len(dach)
 
 
 def lichtschranke_bauen(b):
@@ -723,8 +741,13 @@ def hinweise_sammeln(b, root, anzahl_loecher):
              'riegel_zug = riegel_hub zieht den Stift.')
     h.append('Hubmagnet ist nur ein Platzhalter {:.0f} x {:.0f} x {:.0f} mm: Kaufteil wählen, '
              'dann mag_* und riegel_hub anpassen.'.format(mm('mag_l'), mm('mag_b'), mm('mag_h')))
-    h.append('{} Lüftungslöcher Ø {:.0f} hängen nicht an Parametern: nach Änderung neu ausführen.'.format(
-        anzahl_loecher, mm('lueft_d')))
+    n_seite, n_dach = anzahl_loecher
+    d = mm('lueft_d')
+    h.append('{}Lüftung: {} Löcher Ø {:.0f} in den Seitenwänden, {} im Dach, offen ca. {:.0f} cm²{}'.format(
+        ok(d <= 30 and n_dach > 0), n_seite, d, n_dach,
+        (n_seite + n_dach) * math.pi * (d / 20.0) ** 2,
+        ' – Ø über 30 mm!' if d > 30 else ''))
+    h.append('Lüftungslöcher hängen nicht an Parametern: nach Änderung neu ausführen.')
     return h
 
 
