@@ -29,10 +29,13 @@ Das Modul hat zwei Stiftleisten: J1 mit 6 Stiften und gegenüber J3 mit 2 Stifte
 | Kontakt 1 | GPIO 27 |
 | Kontakt 2 | GND |
 
-**TXD-Pegel zuerst messen.** Das Modul läuft mit 5 V, die ESP32-Eingänge vertragen höchstens 3,3 V. Modul an 5 V und GND anschließen, TXD noch offen lassen und die Spannung zwischen TXD und GND messen (in Ruhe liegt eine UART-Leitung auf High):
+**TXD-Pegel zuerst messen.** Das Modul läuft mit 5 V, die ESP32-Eingänge vertragen höchstens 3,6 V (VDD + 0,3 V) und erkennen High erst ab etwa 2,5 V (0,75 × VDD). Modul an 5 V und GND anschließen, TXD noch offen lassen und die Spannung zwischen TXD und GND messen (in Ruhe liegt eine UART-Leitung auf High):
 
-- **Über 3,6 V:** Spannungsteiler. TXD → 1 kΩ → GPIO 26, und GPIO 26 → 2 kΩ → GND. Aus 5 V werden so 3,3 V.
-- **3,3 V oder weniger:** TXD direkt an GPIO 26.
+- **Über 4,3 V:** Spannungsteiler. TXD → 1 kΩ → GPIO 26, und GPIO 26 → 2 kΩ → GND. Aus 5 V werden so 3,3 V.
+- **3,6–4,3 V:** Spannungsteiler 1 kΩ / 4,7 kΩ (oder 2,2 kΩ / 10 kΩ), gleich verschaltet. Aus 3,7 V werden so 3,05 V. Der 1-kΩ/2-kΩ-Teiler käme hier nur auf 2,5 V, genau auf die Schaltschwelle, und der Empfang wäre unzuverlässig.
+- **3,6 V oder weniger:** TXD direkt an GPIO 26.
+
+Am Testmodul gemessen (31.10.2026): **4,7 V**, also der Teiler 1 kΩ / 2 kΩ. Das ergibt etwa 3,1 V an GPIO 26.
 
 ## Flashen
 
@@ -92,9 +95,16 @@ Der Parser (`lib/fdxb`) erkennt zwei Formate:
 
 Welches Format das bestellte Modul nutzt, ist **nicht bestätigt**. Zeigt das Display „Daten, Format?“, bitte die `roh`-Zeilen aus dem seriellen Monitor sichern, dann lässt sich der Parser anpassen. Kommt nur Zeichensalat, mit `baud 19200` oder `baud 115200` probieren.
 
+## Am Prüfstand bestätigt (31.10.2026)
+
+- **Display:** Das Board am Prüfstand ist die OLED-Variante. Gefunden wird ein SSD1306 an SDA 21, SCL 22, Adresse 0x3C.
+- **USB:** Seriell-Wandler CH340 (USB-ID 1A86:7523). macOS bringt den Treiber mit, der Port heißt `/dev/cu.usbserial-…`. PlatformIO findet ihn beim Flashen selbst.
+- Flashen, Start und die Konsolenbefehle `start`/`stop`/`test` funktionieren.
+- **Selbsttest** mit Brücke D25–D26: `TEST OK`. Alle 30 Byte des Testpakets kamen bei 9600 Baud über GPIO 26 an, ohne Prüfsummenfehler. Empfangspin, UART, Parser und Display sind damit geprüft.
+
 ## Ungeprüfte Annahmen
 
-- **OLED-Pins:** gesucht wird an SDA/SCL 21/22, 4/15 (Reset 16) und 5/4, Adresse 0x3C oder 0x3D. Der serielle Monitor meldet beim Start, was gefunden wurde.
+- **OLED-Pins** anderer Boards: gesucht wird an SDA/SCL 21/22, 4/15 (Reset 16) und 5/4, Adresse 0x3C oder 0x3D. Der serielle Monitor meldet beim Start, was gefunden wurde.
 - **TFT-Pins** (ideaspark 1,14"): SCLK 18, CS 15, DC 2, RST 4, Hintergrundlicht 32 stammen aus dem Herstellerhandbuch. MOSI 23 ist der ESP32-Standard und nicht bestätigt.
 - Steht das Bild auf dem Kopf: `OLED_DREHUNG` bzw. `TFT_DREHUNG` in `src/config.h` ändern.
 - GPIO 26 und 27 sind bei beiden Display-Varianten frei. Falls das Board sie nicht herausführt, in `src/config.h` andere Pins eintragen.
