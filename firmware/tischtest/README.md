@@ -8,13 +8,21 @@ Liest das bestellte FDX-B-Lesemodul über UART und zeigt die Chipnummer live auf
 
 ## Verdrahtung
 
-| Lesemodul J1 | ESP32 | Hinweis |
+Das Modul hat zwei Stiftleisten: J1 mit 6 Stiften und gegenüber J3 mit 2 Stiften. Beschriftet ist keiner, die Zuordnung unten folgt aus der Händler-Pinliste (1 GND, 2 VCC, 3 NC, 4 TXD, 5 NC, 6 NC, 7 L1, 8 L2).
+
+| Lesemodul | ESP32 | Hinweis |
 |---|---|---|
-| Pin 1 GND | GND | |
-| Pin 2 VCC | 5V (bei manchen Boards VIN) | 5 V aus dem USB-Anschluss |
-| Pin 4 TXD | **GPIO 26 über Spannungsteiler** | siehe unten |
-| Pin 7 L1, Pin 8 L2 | Antenne | Polung egal, Zuleitung kurz und verdrillt |
-| Pin 3, 5, 6 (NC) und J3 | frei lassen | |
+| J1 Pin 1 GND | GND | welches Ende Pin 1 ist, erst messen (unten) |
+| J1 Pin 2 VCC | VIN | 5 V aus dem USB-Anschluss |
+| J1 Pin 4 TXD | **GPIO 26 über Spannungsteiler** | siehe unten |
+| J3 Pin 7 L1, Pin 8 L2 | Antenne | Polung egal, Zuleitung kurz und verdrillt |
+| J1 Pin 3, 5, 6 (NC) | frei lassen | |
+
+**Pin 1 finden, Modul dabei stromlos.** Verpolte 5 V können das Modul zerstören.
+
+1. Auf der Lötseite hat Pin 1 oft ein eckiges Pad. Das ist ein Hinweis, keine Garantie.
+2. Mit dem Durchgangsprüfer gegen den 8-beinigen Chip IC1 messen. Ist er ein LM358 oder ein anderer Doppel-Operationsverstärker (Aufschrift lesen), ist dessen Pin 4 GND und Pin 8 VCC. Der J1-Stift, der gegen IC-Pin 4 piept, ist GND.
+3. GND und VCC sollten nebeneinander am Ende von J1 liegen. Keiner der beiden J3-Stifte darf Durchgang zu GND oder VCC haben.
 
 | Taster | ESP32 |
 |---|---|
