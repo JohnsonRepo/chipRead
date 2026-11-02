@@ -6,7 +6,7 @@
 
 Eine Katze soll beim Hereinkommen erkannt werden, danach prüfen die Antennen, ob sie gechipt ist.
 
-- **Falle:** eigene Kastenfalle, innen 75 × 25 × 25 cm. Dach und Seitenwände aus Polycarbonat (4 mm), Boden, Stirnbrett und Rückwand aus Spanplatte (19 mm). Metall gibt es nur vorn an der Tür (Riegelstift, Hubmagnet).
+- **Falle:** eigene Kastenfalle, innen 75 × 25 × 25 cm. Dach und Seitenwände aus Polycarbonat (4 mm), Boden, Stirnbrett und Rückwand aus Spanplatte (19 mm). Metall gibt es nur vorn: Riegelstift und Hubmagnet sitzen auf dem Dach direkt hinter dem Stirnbrett, gut 40 cm vor den Antennen.
 - **Vorgabe: Die Antennen sitzen außerhalb des Kastens.** Im Innenraum steht nur der Napf.
 - **Vorhanden:** 2 Lesemodule 134,2 kHz mit je einer Antenne 100 × 100 mm (Typ, Versorgungsspannung, Ausgabeformat und Induktivität noch unbekannt) und der ESP32 ideaspark vom Prüfstand.
 

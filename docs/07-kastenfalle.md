@@ -1,6 +1,6 @@
 # 07 – Eigene Kastenfalle: Gerüst und Auslösemechanik
 
-**Stand 02.11.2026: Planung, Rev. 5 des Modells (Polycarbonat ins Holz eingenutet).** CAD-Modell: [`cad/Kastenfalle`](../cad/README.md#kastenfalle). Noch nichts gebaut oder gemessen.
+**Stand 02.11.2026: Planung, Rev. 6 des Modells (Tür in gedruckten Führungsschienen, Hubmagnet auf dem Dach).** CAD-Modell: [`cad/Kastenfalle`](../cad/README.md#kastenfalle). Noch nichts gebaut oder gemessen.
 
 Die Falle des Vereins ([01](01-falle-bestand.md)) bleibt unverändert. Hier wird eine **eigene Kastenfalle** geplant.
 
@@ -10,27 +10,28 @@ Die Falle des Vereins ([01](01-falle-bestand.md)) bleibt unverändert. Hier wird
 - Gerüst aus **Spanplatte**, selbst gesägt
 - **Dach und Seitenwände aus Polycarbonat** (Zuschnitt bestellen), **ins Holz eingenutet** statt außen aufgeschraubt, damit Stöße beim Tragen das Holz treffen und nicht das Polycarbonat
 - **Kleine Lüftungslöcher in den Polycarbonatteilen**, höchstens Ø 30 mm
-- Auslösung mit einem **Elektromagneten**
+- Auslösung mit einem **Elektromagneten**, der **oben auf der Falle** sitzt und nicht nach vorn übersteht
+- **Tür: eine einzelne Polycarbonatplatte** in einer Führung aus 3D-Druck- oder Aluminiumteilen
 
 ## Aufbau
 
 ```
  Seitenansicht, Tür links
 
-        Hubmagnet + Halter
-              │     Tür, gespannt: hängt am Stift
-              │     │ Stirnbrett: reicht über das Dach und führt die Tür
-              ▼     ▼ ▼
-         ┌────┐┌┐   ║ ┃
-         │    ├┼┼───╫─┨ ← Riegelstift
-         └────┘└┘   ║ ┃
-                    ║ ┣━━━━━━━━━━━━ Dach (Polycarbonat, gelocht) ━━━━━━━━┓
-                      ┃▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ Oberholme ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀┃
-                     Seitenwände aus Polycarbonat, gelocht               ┃ Rück-
-          Öffnung 190 × 220                                              ┃ wand
-                                                       Ring   Napf       ┃
-                    Schwelle                            ◯     ▄▄▄        ┃
-                    ▌ ━━━━━━━━━━━━━━━━ Boden (Spanplatte) ━━━━━━━━━━━━━━━┛
+         Tür in der Führung (gespannt)
+             │ Stirnbrett: reicht über das Dach
+             │ │   Hubmagnet + Halter auf dem Dach
+             ▼ ▼   ▼
+             ║ ┃
+           ──╫─╂─┬┬──────┐ ← Riegelstift durch das Stirnbrett
+             ║ ┃ └┴──────┘
+             ║ ┣━━━━━━━━━━ Dach (Polycarbonat, gelocht) ━━━━━━━━━━┓
+               ┃▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ Oberholme ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀┃
+                     Seitenwände aus Polycarbonat, gelocht        ┃ Rück-
+ Öffnung 190 × 220                                                ┃ wand
+                                                      Napf        ┃
+         Schwelle                                     ▄▄▄         ┃
+           ▌ ━━━━━━━━━━━━━━━━ Boden (Spanplatte) ━━━━━━━━━━━━━━━━┛
 ```
 
 **Gerüst aus Spanplatte:** Boden, Stirnbrett, Rückwand und zwei **Oberholme** (750 × 44 × 19 mm) an den oberen Längskanten. Alle Holzteile sind 283 mm breit bzw. außen bündig, also breiter als der Kasten aus Polycarbonat.
@@ -62,20 +63,22 @@ Die Falle des Vereins ([01](01-falle-bestand.md)) bleibt unverändert. Hier wird
 ## Verschraubung
 
 - **Die Seitenwände brauchen keine Schrauben.** Sie sind auf allen vier Seiten gefangen und können weder nach innen noch nach außen. Löcher wären nur im 6,5 mm schmalen Rand in der Nut möglich, dort würde das Polycarbonat ausreißen. Gegen Klappern einen Streifen dünnes Dichtband (Moosgummi, 1 mm) oder ein paar Tupfer Silikon in die Nut geben.
-- **Polycarbonat mit Spax:** Dach, Deckleisten und Schwelle, Löcher **Ø 7 mm** (1,5 mm Luft je Seite gegen ca. 1 mm Wärmedehnung), Halbrund- oder Linsenkopf mit **Karosseriescheibe 4,3 × 15**. Kein Senkkopf direkt auf das Polycarbonat und die Löcher nicht ansenken, der Kegel drückt die Platte auseinander. Nur handfest anziehen.
-- **Das Holz wird untereinander verschraubt** und hält damit alles zusammen: Boden von unten in Stirnbrett und Rückwand, Oberholme hinten von außen durch die Rückwand. Vorn halten die zwei Schrauben des Magnethalters die Oberholme. Sie gehen als lange Schrauben (4 × 70) durch Magnethalter, Deckleiste, Distanzleiste und Stirnbrett bis in den Holm, bei 117 mm neben der Mitte. Alle Schrauben von außen vorbohren (Ø 2,5 mm), keine Spitze darf in den Innenraum ragen.
+- **Dach mit Spax:** Löcher **Ø 7 mm** (1,5 mm Luft je Seite gegen ca. 1 mm Wärmedehnung), Halbrund- oder Linsenkopf mit **Karosseriescheibe 4,3 × 15**. Kein Senkkopf direkt auf das Polycarbonat und die Löcher nicht ansenken, der Kegel drückt die Platte auseinander. Nur handfest anziehen.
+- **Druckteile** (Führungsschienen, Schwelle, Magnethalter): Löcher Ø 4,5, Spax mit Linsen- oder Senkkopf.
+- **Das Holz wird untereinander verschraubt** und hält damit alles zusammen: Boden von unten in Stirnbrett und Rückwand, Oberholme hinten von außen durch die Rückwand. Vorn hält je Seite eine lange Schraube (4 × 50) durch Führungsschiene und Stirnbrett den Oberholm, in 240 mm Höhe und 117 mm neben der Mitte. Alle Schrauben von außen vorbohren (Ø 2,5 mm), keine Spitze darf in den Innenraum ragen.
 
 | Wo | Stück | Spax | Einschraubtiefe | Spitze bleibt vor der Innenseite |
 |---|---|---|---|---|
 | Dach in die Oberholme, 20,5 mm vom Dachrand | 12 | **4 × 20** | 16 mm | 3 mm (Holm nur 19 mm dick) |
-| Deckleisten durch die Distanzleisten ins Stirnbrett | 12 | 4 × 25 | 16 mm | 3 mm |
-| Deckleisten unten und Schwelle in die Bodenkante | 5 | 4 × 25 | 21 mm | – |
-| Magnethalter durch die Führung bis in die Oberholme | 2 | 4 × 70 | ca. 30 mm in den Holm | – |
+| Führungsschienen ins Stirnbrett | 12 | 4 × 25 | 14 mm | 5 mm |
+| Führungsschienen durchs Stirnbrett in die Oberholme | 2 | 4 × 50 | ca. 20 mm in den Holm | – |
+| Schwelle senkrecht in den Boden | 3 | 4 × 25 | 13 mm | 6 mm |
+| Magnethalter von hinten ins Stirnbrett | 2 | **4 × 20** | 14 mm | 5 mm |
 | Boden in Stirnbrett und Rückwand, Oberholme hinten | ca. 10 | 4 × 50 | ca. 30 mm | – |
 
-Einkauf: **17 × Spax 4 × 25, 12 × Spax 4 × 20, 10 × Spax 4 × 50, 2 × Spax 4 × 70, ca. 30 Karosseriescheiben 4,3 × 15**, jeweils ein paar mehr.
+Einkauf: **15 × Spax 4 × 25, 14 × Spax 4 × 20, 12 × Spax 4 × 50, 12 Karosseriescheiben 4,3 × 15**, jeweils ein paar mehr.
 
-Die Dachschrauben liegen mindestens 61 mm neben der Dachantenne. Nach dem Anbau die Antennen trotzdem abstimmen ([08](08-erkennung-und-chippruefung.md)).
+Die Dachschrauben liegen mindestens 61 mm neben der Dachantenne, der Hubmagnet 41 cm davor. Nach dem Anbau die Antennen trotzdem abstimmen ([08](08-erkennung-und-chippruefung.md)).
 
 ### Bohrplan
 
@@ -85,13 +88,14 @@ Maße in mm, Lochmitte.
 |---|---|---|---|
 | Dach (765,5 × 263) | 2 Reihen à 6, Ø 7 | 36,5, 174,5, 312,5, 450,5, 588,5, 726,5 | je 20,5 vom Rand (111 von der Mitte) |
 
-| Teil | Löcher | ab Unterkante | quer |
+| Teil | Löcher | ab Unterkante des Teils | quer |
 |---|---|---|---|
-| Deckleiste (2 ×, 509 × 46,5) | Ø 7 | 9,5 (Bodenkante), 49, 134,5, 220, 309, 394, 479 | 24,75 von der Außenkante |
-| Distanzleiste (2 ×, 490 × 32,5) | Ø 4,5 | 30, 115,5, 201, 290, 375, 460 | 24,75 von der Außenkante |
-| Schwelle (190 × 31) | Ø 7 | 9,5 | Mitte und je 65 daneben |
+| Führungsschiene, Abschnitt 1 und 3 (je 2 ×, 170,3 × 46,5 × 11) | Ø 4,5 | 20 und 150,3 | 24,75 von der Außenkante |
+| Führungsschiene, Abschnitt 2 (2 ×) | Ø 4,5 | 20, **70,2** (lange Schraube in den Oberholm), 150,3 | 24,75 von der Außenkante |
+| Schwelle (190 × 10 × 12) | Ø 4,5, senkrecht | mittig in der Tiefe | Mitte und je 65 daneben |
+| Magnethalter, Wand am Stirnbrett | Ø 4,5 Schrauben, Ø 5,2 Stiftführung | 11 über der Unterseite | Stift mittig, Schrauben je 16 daneben |
 
-Dazu kommt in Deckleiste und Distanzleiste das Loch Ø 4,5 für den Magnethalter (245 mm über dem Boden, in der Deckleiste also 264 ab Unterkante). Zwischen ca. 226 und 265 mm Höhe sitzt keine Führungsschraube, dort liegen Oberholm und Magnethalter.
+Die Abschnitte stehen von unten nach oben auf dem Boden: Abschnitt 1 von 0 bis 170 mm, 2 bis 341 mm, 3 bis 511 mm Höhe. Zwischen ca. 246 und 258 mm Höhe sitzt keine Schraube, dort liegt hinten im Stirnbrett die Nut für das Dach.
 
 ## Montage
 
@@ -101,35 +105,60 @@ Dazu kommt in Deckleiste und Distanzleiste das Loch Ø 4,5 für den Magnethalter
 4. Oberholme von oben auf die Seitenwände setzen, die Nut über die Oberkante, und hinten durch die Rückwand verschrauben.
 5. Stirnbrett vorn ansetzen, die Nuten über die Seitenwände, und von unten mit dem Boden verschrauben.
 6. Dach von hinten in die Nut im Stirnbrett schieben und in die Oberholme schrauben.
-7. Distanz- und Deckleisten, Schwelle und Magnethalter montieren. Die Schrauben des Magnethalters greifen in die Oberholme.
+7. Führungsschienen (je Seite 3 Abschnitte) und Schwelle anschrauben. Im mittleren Abschnitt sitzt die lange Schraube in den Oberholm.
+8. Tür von oben in die Schlitze schieben.
+9. Magnethalter hinten auf dem Dach an das Stirnbrett schrauben. Durch seine Stiftführung die **Riegelbohrung Ø 5,5 durch das Stirnbrett** bohren. Dann die Tür auf 230 mm unterlegen und durch dieselbe Bohrung das **Riegelloch Ø 6 in die Tür** bohren. So fluchten alle Bohrungen.
+10. Magnet einsetzen und den Stift einfädeln.
 
-**Eine Platte tauschen:** Magnethalter und Stirnbrett abschrauben, Dach nach vorn herausziehen, Seitenwand nach vorn herausschieben.
+**Eine Platte tauschen:** Magnethalter, Bodenschrauben und die zwei langen Holmschrauben lösen, Stirnbrett samt Führung abnehmen, Dach nach vorn herausziehen, Seitenwand nach vorn herausschieben.
 
-**Tür (Fallschieber):** Sie läuft vor dem Stirnbrett in einem Schlitz. Den Schlitz bilden je Seite eine Distanzleiste (5 mm) und eine Deckleiste (4 mm). Unten steht die Tür auf dem Boden, davor liegt eine 12 mm hohe Schwelle, damit die Katze die Tür unten nicht nach außen drücken kann.
+## Tür und Führung
+
+```
+ Draufsicht-Schnitt, linke Führung                Wand vorn 4 mm
+                                                  │
+        Führungsschiene (PETG)  ┌─────────────────┴──────┐
+                    Tür 4 mm  ══╪═══════════ Schlitz    │  ← Schraube ins Stirnbrett
+   Mitte ◄────                  └─────────────────┬──────┘
+                                                  │ Wand hinten 2 mm
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  Stirnbrett
+```
+
+- **Tür:** eine einzelne Polycarbonatplatte, 214 × 261 × 4 mm. Gespannt hängt sie am Riegelstift, geschlossen steht sie auf dem Boden.
+- **Führungsschienen:** je Seite eine gedruckte Schiene (PETG) mit Schlitz 5 mm breit und 14 mm tief, vorn 4 mm Wand, hinten 2 mm Wand zum Stirnbrett. Die Tür gleitet auf PETG statt auf Spanplatte. Je Seite 3 Abschnitte à 170 mm, damit sie auf den A1 passen. Flach auf der Rückseite drucken, die vordere Wand überbrückt den Schlitz. Die Abschnitte stumpf stoßen und die Stoßkanten im Schlitz leicht anfasen, damit die Tür nicht hängen bleibt.
+- **Aluminium** geht auch: ein U-Profil mit 5–6 mm lichter Weite je Seite, auf das Stirnbrett geschraubt (über eine Leiste oder einen gedruckten Halter). Dann die Parameter `fuehr_*` an das Profil anpassen. Gedruckt ist der Schlitz genauer, und es gibt kein Metall nahe der Tür.
+- **Schwelle:** gedruckter Steg 190 × 10 × 12 mm vor der Türunterkante, senkrecht in den Boden geschraubt. Die Katze kann die Tür unten nicht nach außen drücken.
+- **Vorderste Stelle der Falle** sind Boden und Schwelle, 36 mm vor dem Stirnbrett. Nach vorn ragt kein Magnet mehr.
+
+
 
 ## Auslösemechanik: Riegel am Hubmagneten
 
 ```
-  gespannt                                   zu und verriegelt
+  gespannt                                      zu und verriegelt
 
-  Magnet  Halter     Tür  Stirnbrett          Magnet  Halter     Tür  Stirnbrett
-  ┌────┐   ┌─┐        ║    ┃                  ┌────┐   ┌─┐             ┃
-  │    ├───┼─┼────────╫────┨ ← Stift im       │    ├───┼─┼─────────────┨ ← Stift 2,5 mm
-  └────┘   └─┘        ║    ┃   Sackloch       └────┘   └─┘        ║    ┃   über der Tür
-                      ║    ┃                                      ║    ┃
-          Tür hängt am Stift, Öffnung frei            Tür unten, lässt sich nicht hochschieben
+  Tür  Stirnbrett  Halter  Magnet               Tür  Stirnbrett  Halter  Magnet
+   ║    ┃          ┌─┐ ┌──────┐                       ┃          ┌─┐ ┌──────┐
+ ──╫────┨──────────┼─┼─┤      │ ← Stift         ──────┨──────────┼─┼─┤      │ ← Stift über
+   ║    ┃          └─┴─┴──────┘                  ║    ┃          └─┴─┴──────┘   der Tür
+   ║    ┣━━━━━━━━━━━━━━━━━━━━━━━ Dach            ║    ┣━━━━━━━━━━━━━━━━━━━━━━━ Dach
+   ║    ┃                                        ║    ┃
+   Tür hängt am Stift, Öffnung frei              Tür unten, lässt sich nicht hochschieben
 ```
 
-1. **Gespannt:** Ein Stahlstift (Ø 5 mm) steckt durch ein Loch nahe der Türunterkante und greift 4 mm in ein Sackloch im Stirnbrett. Er trägt die Tür an zwei Stellen.
-2. **Auslösen:** Der Hubmagnet zieht den Stift um mindestens 9,5 mm zurück, die Tür fällt 230 mm (frei ca. 0,22 s).
+1. **Gespannt:** Der Hubmagnet liegt auf dem Dach direkt hinter dem Stirnbrett. Sein Stahlstift (Ø 5 mm) läuft waagerecht durch eine Bohrung im Stirnbrett (19 mm lange Führung) und steckt im Loch der Tür, 36 mm über ihrer Unterkante. Die Riegelachse liegt 266 mm hoch, also über dem Dach.
+2. **Auslösen:** Der Hubmagnet zieht den Stift um mindestens 7 mm zurück, bis hinter die Tür. Die Tür fällt 230 mm (frei ca. 0,22 s).
 3. **Verriegelt:** Der Magnet wird stromlos, seine Feder schiebt den Stift wieder vor. Weil die Tür so hoch ist, dass ihre Oberkante 2,5 mm unter dem Stift liegt, sitzt der Stift jetzt über der Tür. Die Katze kann die Tür nicht hochschieben. Das ist die Aushebelsicherung, ohne weiteres Teil.
 
 **Strom fließt nur beim Auslösen** (mindestens 0,5 s, damit der Stift erst zurückkommt, wenn die Tür unten ist). Fällt der Akku aus, bleibt die Tür offen.
 
+**Spannen:** Stift hinten am Magneten zurückziehen (oder den Magneten kurz bestromen), Tür hochschieben, bis der Stift ins Loch schnappt. Die Stiftspitze dafür leicht runden.
+
 **Hubmagnet (Kaufteil, noch offen):**
 
 - Typ **Zugmagnet mit Rückstellfeder** (stromlos ausgefahren)
-- Hub **≥ 9,5 mm**. Bei weniger Hub den Wert `riegel_eintauch` (Tiefe des Sacklochs) verkleinern, aber nicht unter 2–3 mm.
+- Hub **≥ 7 mm**. Bei weniger Hub `stift_vor` (Überstand vor der Tür, 2 mm) verkleinern, aber nicht unter 1 mm.
+- Baugröße im Modell 30 × 20 × 16 mm (Platzhalter). Der Magnet liegt oben im Freien: später eine kleine **Haube** gegen Regen drucken.
 - **Kraft am Hubanfang** (voller Hub, dort ist ein Zugmagnet am schwächsten) laut Kennlinie **≥ ca. 3 N**: Federkraft plus Reibung des Stifts unter der ca. 250 g schweren Tür. Annahme, ungeprüft.
 - **Spannung** passend zur Versorgung wählen. Am 2S-Akku des Chip-Lesers (6,0–8,4 V) bringt ein 12-V-Magnet nur einen Teil seiner Kraft, besser ein 6-V-Typ.
 - Wie Stift und Anker verbunden werden, hängt vom gewählten Magneten ab (Gewinde im Anker, Klemmhülse, oder der Anker ist selbst der Stift).
@@ -142,27 +171,27 @@ Die Maße folgen den Parametern im Fusion-Skript. Ändert sich etwas, steht die 
 
 | Teil | Stück | Maß in mm | Material | Bearbeitung |
 |---|---|---|---|---|
-| Boden | 1 | 793 × 283 | Spanplatte 19 | ragt 24 mm vor das Stirnbrett, die Tür steht darauf. Oben 2 Nuten längs, durchgehend |
-| Stirnbrett | 1 | 490 hoch × 283 | Spanplatte 19 | Ausschnitt 190 × 220 unten mittig, Sackloch Ø 5,5 × 5 tief in 245 mm Höhe. Hinten 2 Nuten senkrecht bis 239 mm Höhe, 1 Nut waagerecht für das Dach (249,5–254,5 mm hoch, 266 mm lang, mittig) |
+| Boden | 1 | 805 × 283 | Spanplatte 19 | ragt 36 mm vor das Stirnbrett, Führung, Tür und Schwelle stehen darauf. Oben 2 Nuten längs, durchgehend |
+| Stirnbrett | 1 | 511 hoch × 283 | Spanplatte 19 | Ausschnitt 190 × 220 unten mittig, Riegelbohrung Ø 5,5 durch, mittig in 266 mm Höhe. Hinten 2 Nuten senkrecht bis 239 mm Höhe, 1 Nut waagerecht für das Dach (249,5–254,5 mm hoch, 266 mm lang, mittig) |
 | Rückwand | 1 | 250 hoch × 283 | Spanplatte 19 | innen 2 Nuten senkrecht, durchgehend, ohne Löcher |
 | Oberholm | 2 | 750 × 44 | Spanplatte 19 | unten 1 Nut längs, durchgehend |
 | Seitenwand | 2 | 763 × 244 | Polycarbonat 4 | je 28 Lüftungslöcher Ø 10 (2 Reihen), Lichtschranken A und B je Ø 8,5, keine Schraublöcher |
 | Dach | 1 | 765,5 × 263 | Polycarbonat 4 | 70 Lüftungslöcher Ø 10 (5 Reihen, Raster 50 × 40), 12 Schraublöcher Ø 7 |
-| Tür | 1 | 214 breit × 240 hoch | Polycarbonat 4 | Loch Ø 6 mittig, 15 mm über der Unterkante |
-| Deckleiste | 2 | 509 × 46,5 | Polycarbonat 4 | je 7 Schraublöcher Ø 7, Magnethalter Ø 4,5 |
-| Schwelle | 1 | 190 × 31 | Polycarbonat 4 | 3 Schraublöcher Ø 7 |
-| Distanzleiste | 2 | 490 × 32,5 × 5 | PETG-Druck (je 2 Stück) oder 5-mm-Platte | je 6 Schraublöcher Ø 4,5, Magnethalter Ø 4,5 |
-| Magnethalter | 1 | 249,5 × 30 × 10 | PETG-Druck, flach | Stiftführung Ø 5,2, Schraublöcher Ø 4,5 |
+| Tür | 1 | 214 breit × 261 hoch | Polycarbonat 4 | Loch Ø 6 mittig, 36 mm über der Unterkante (beim Einbau bohren) |
+| Führungsschiene | 6 | 170,3 × 46,5 × 11 | PETG-Druck | je Seite 3 Abschnitte, Schlitz 5 × 14 mm, Schraublöcher Ø 4,5 (Bohrplan) |
+| Schwelle | 1 | 190 × 10 × 12 | PETG-Druck | 3 Schraublöcher Ø 4,5 senkrecht |
+| Magnethalter | 1 | 42 × 44 × 23 | PETG-Druck | Stiftführung Ø 5,2, 2 Schraublöcher Ø 4,5 |
+| Riegelstift | 1 | Ø 5 × ca. 51 | Stahl | Spitze leicht gerundet, Verbindung zum Magnetanker je nach Magnet |
 
 Alle Nuten: 5 mm breit, 8 mm tief, Außenkante der Nut 12 mm von der Außenkante des Holzteils.
 
-**Außenmaße** des Kastens ca. 837 × 283 × 509 mm (mit Magnet und Führung). Die Röhrchen der Lichtschranken stehen seitlich noch je ca. 18 mm über das Holz. **Gewicht** ca. 9,2 kg, davon ca. 5,7 kg Spanplatte und 3,3 kg Polycarbonat. Mit 16-mm-Platte wird sie leichter, dann werden aber die Nutwangen dünner.
+**Außenmaße** des Kastens ca. 805 × 283 × 530 mm (Führung und Magnet liegen innerhalb). Die Röhrchen der Lichtschranken stehen seitlich noch je ca. 18 mm über das Holz. **Gewicht** ca. 8,9 kg, davon ca. 5,8 kg Spanplatte und 3,0 kg Polycarbonat. Mit 16-mm-Platte wird sie leichter, dann werden aber die Nutwangen dünner.
 
 ## Getroffene Annahmen, bitte bestätigen oder ändern
 
 | Annahme | Grund | Alternative |
 |---|---|---|
-| **Öffnung 190 × 220 mm** statt voller Querschnitt | Neben der Öffnung brauchen Türüberdeckung, Führung und Schrauben je ca. 30 mm. Die Schrauben liegen bei ±117 mm, je knapp 8 mm vom Türschlitz und von der Seitenwandnut. | Stirnbrett breiter als der Kasten, dann ist eine breitere Öffnung möglich |
+| **Öffnung 190 × 220 mm** statt voller Querschnitt | Neben der Öffnung brauchen Türüberdeckung, Führung und Schrauben je ca. 30 mm. Die Schrauben der Führungsschienen liegen bei ±117 mm, je knapp 8 mm vom Schlitz und von der Seitenwandnut. | Stirnbrett breiter als der Kasten, dann ist eine breitere Öffnung möglich |
 | **Spanplatte 19 mm** | Bei 8 mm tiefen Nuten bleiben 11 mm Holz unter der Nut | 16 mm, leichter, dann Nuten höchstens 6–7 mm tief |
 | **Nuten 5 × 8 mm**, 12 mm Holz außen | Übliche Werte aus dem Möbelbau für 19-mm-Spanplatte, genug Überstand als Stoßschutz | Parameter `nut_t`, `nut_spiel`, `nut_luft`, `nut_wand` |
 | **Seitenwände ohne Schrauben** | In der Nut gefangen, Bohrungen am Rand würden ausreißen | Wenn doch verschraubt werden soll: Platte in einen Falz legen und mit einer aufgeschraubten Holzleiste halten (wie eine Glasleiste am Fenster). Dann gehen die Schrauben durch die Leiste, nicht durch das Polycarbonat |
@@ -181,7 +210,7 @@ Alle Nuten: 5 mm breit, 8 mm tief, Außenkante der Nut 12 mm von der Außenkante
 - **Lichtschranken:** Die Röhrchen stehen außen etwa 18 mm über das Holz. Beim Tragen darauf achten oder eine kleine Schutzkappe vorsehen.
 - **Lüftungslöcher** mit einem scharfen Bohrer (Kunststoff- oder Stufenbohrer) bohren, langsam, Platte unterlegen. Beide Seiten entgraten, damit sich keine Kralle an einem Grat verfängt.
 - **Nässe und Urin:** Spanplatte quillt. Beschichtete (melaminharzbeschichtete) Platte verwenden oder alles lackieren, die Schnittkanten besonders gut versiegeln. Auf den Boden eine herausnehmbare Unterlage legen. Langfristig wäre Siebdruckplatte robuster.
-- **Tür auf Maß bohren:** Das Riegelloch in der Tür und das Sackloch im Stirnbrett erst nach dem Einbau bohren, und zwar **durch die Stiftführung des Magnethalters**. Die Tür dafür in der gespannten Stellung unterlegen (Unterkante 230 mm über dem Boden). So fluchten alle drei Bohrungen.
+- **Tür auf Maß bohren:** Die Riegelbohrung im Stirnbrett und das Riegelloch in der Tür erst nach dem Einbau bohren, von hinten **durch die Stiftführung des Magnethalters**. Die Tür dafür in der gespannten Stellung unterlegen (Unterkante 230 mm über dem Boden). So fluchten alle drei Bohrungen.
 
 ## Chip-Leser in dieser Falle
 
@@ -190,13 +219,13 @@ Alle Nuten: 5 mm breit, 8 mm tief, Außenkante der Nut 12 mm von der Außenkante
 - **Kein Stahlgitter:** Die Simulation ([05](05-antenne.md)) rechnet mit Gitterdämpfung k = 0,5–1. Hier gibt es kein Gitter, der Ring um den Napf hat also eher mehr Reserve. Prüfen per Messung (Testplan [06](06-testplan.md)).
 - **Ring passt:** Innen Ø 190 mm, außen ca. 214 mm. Seitlich bleiben je 18 mm, oben 31 mm Luft. Die Oberholme stören nicht: Wo sie beginnen (97,5 mm von der Mitte), ist der Ring nur 156 mm hoch, der Holm beginnt bei 231 mm. Ringebene 75 mm vor der Napfmitte, dazwischen 7,5 mm Luft zum Napf.
 - **Napf aus Kunststoff oder Keramik**, kein Edelstahl, der verstimmt die Antenne.
-- **Magnet und Stift** (Stahl) sitzen 60 cm vom Ring entfernt an der Tür, das stört nicht.
+- **Magnet und Stift** (Stahl) sitzen vorn auf dem Dach, gut 55 cm vom Ring entfernt, das stört nicht.
 - **Lichtschranke** 650 mm hinter dem Stirnbrett in 100 mm Höhe. Sie liegt gut 3 cm hinter dem Ring und über dem Napf, wird also nicht verdeckt.
 
 ## Offene Punkte
 
 1. Annahmen oben bestätigen (Öffnung, Plattenstärke, Nutmaße, Lochgröße).
-2. **Hubmagnet auswählen** (Spannung, Hub, Kraftkennlinie), dann `mag_*` und `riegel_hub` im Skript anpassen und den Magnethalter passend zum Lochbild machen.
+2. **Hubmagnet auswählen** (Spannung, Hub ≥ 7 mm, Kraftkennlinie), dann `mag_*` und `riegel_hub` im Skript anpassen und den Magnethalter passend zum Lochbild machen. Haube gegen Regen.
 3. **Wer löst aus?** Funk, Lichtschranke oder der ESP32 des Chip-Lesers. Weil die Falle neu ist, kann der ESP32 den Magneten direkt schalten (MOSFET mit Freilaufdiode), ein Optokoppler wie bei der Vereinsfalle ist dann nicht nötig. Damit wäre auch „Lesen vor dem Auslösen“ möglich. Das entscheidet der Verein ([04](04-hardware-konzept.md)).
 4. **Entnahme der Katze:** Bisher nur über die Fronttür (Transportbox davorhalten, Riegel ziehen, Tür heben). Eventuell eine zweite Schiebetür in der Rückwand vorsehen.
 5. Griff zum Anheben der Tür. **Akku und Elektronik:** in ein eigenes Gehäuse, das auf dem Dach in die Oberholme geschraubt wird oder außen an der Rückwand sitzt. Die Dachlöcher dürfen dabei nicht zugedeckt werden.
