@@ -74,7 +74,7 @@ Im CAD-Modell der Kastenfalle ([`cad/Kastenfalle`](../cad/README.md#kastenfalle)
 - **Halter** aus PETG oder ASA, **Kunststoffschrauben**, kein Metall in Spulennähe. In die vorhandenen Schraubstellen des Polycarbonats oder mit Klemmen, damit sie sich rückstandslos abnehmen lassen.
 - **Undurchsichtig verkleiden:** Polycarbonat ist durchsichtig, die Katze soll keine Antenne und kein Kabel sehen. Wie geplant die Falle abdecken (siehe [07](07-kastenfalle.md)).
 - **Module nah an den Antennen,** Zuleitungen kurz und verdrillt. **Akku** (Zellen mit Stahlbecher) und **Hubmagnet** mindestens 15 cm von den Antennen entfernt.
-- **Nach dem Anbau abstimmen.** Die Stahlschrauben in den Dachleisten liegen nah an der Dachantenne.
+- **Nach dem Anbau abstimmen.** Die Stahlschrauben des Daches in den Oberholmen liegen mindestens 61 mm neben der Dachantenne. Die Seitenwände haben keine Schrauben mehr (Rev. 5, in Nuten), die Seitenantenne sitzt in der Vertiefung zwischen den Holzteilen.
 - **Kopplung prüfen:** Die abgeschaltete Antenne bleibt ein Schwingkreis auf 134 kHz und kann der aktiven Feld entziehen. Reichweite jeder Antenne einmal mit und einmal ohne die zweite messen.
 - **Wechselbetrieb:** Solange die Katze hereinläuft (A unterbrochen, B frei), nur die **Dachantenne** durchgehend betreiben, die Lesestrecke ist kurz. Erst am Napf (B unterbrochen) beide abwechselnd, je 300 ms.
 

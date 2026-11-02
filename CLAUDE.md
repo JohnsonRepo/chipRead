@@ -34,12 +34,13 @@ Ausführlich in `docs/01`–`08`. Diese Datei ist die Kurzfassung.
 ## Eigene Kastenfalle (Planung seit 31.10.2026)
 
 - Eine neue, eigene Falle, getrennt von der Vereinsfalle. Details stehen in `docs/07`, das CAD-Modell in `cad/Kastenfalle`.
-- Innen **75 × 25 × 25 cm** (Vorgabe). Gerüst aus **Spanplatte** (Boden, Stirnbrett, Rückwand, zwei Dachleisten oben innen). **Dach und Seitenwände aus Polycarbonat** (Vorgabe), außen auf das Gerüst geschraubt.
+- Innen **75 × 25 × 25 cm** (Vorgabe). Gerüst aus **Spanplatte** (Boden, Stirnbrett, Rückwand, zwei Oberholme). **Dach und Seitenwände aus Polycarbonat** (Vorgabe).
+- **Polycarbonat ins Holz eingenutet** (Vorgabe 02.11.2026, Stoßschutz beim Tragen): Seitenwände ringsum in Nuten 5 × 8 mm, ohne Schrauben. Das Holz steht 12,5 mm über. Das Dach liegt 10 mm eingerückt auf den Oberholmen, steckt vorn in einer Nut im Stirnbrett und ist verschraubt. Nuten nur in Plattenflächen, nie in Spanplattenkanten.
 - **Lüftung:** kleine Löcher nur in den Polycarbonatteilen, **höchstens Ø 30 mm** (Vorgabe). Im Modell Ø 10 mm, damit keine Pfote durchpasst.
 - **Fallschieber** vor dem Stirnbrett. Ein Riegelstift am **Zughubmagneten** (stromlos ausgefahren) hält die gespannte Tür und liegt bei geschlossener Tür über ihr, das ist die Aushebelsicherung. Strom fließt nur beim Auslösen.
-- Vorläufig angenommen, noch nicht bestätigt: Öffnung 19 × 22 cm, Spanplatte 19 mm, Polycarbonat 4 mm, Lüftungslöcher Ø 10 mm. Der Hubmagnet ist noch nicht gewählt.
+- Vorläufig angenommen, noch nicht bestätigt: Öffnung 19 × 22 cm, Spanplatte 19 mm, Polycarbonat 4 mm, Nuten 5 × 8 mm, Lüftungslöcher Ø 10 mm. Der Hubmagnet ist noch nicht gewählt.
 - Kein Stahlgitter: Für den Ring um den Napf ist das günstig. Napf aus Kunststoff oder Keramik.
-- **Verschraubung (Rev. 4):** Polycarbonat mit Spax 4 mm in die Plattenkanten, Löcher Ø 7 (Wärmedehnung), Karosseriescheiben, Halbrund- oder Linsenkopf. Spax 4 × 25, nur Dach in die Dachleisten 4 × 20 (Leiste 19 mm). Bohrplan in `docs/07`.
+- **Verschraubung (Rev. 5):** Dach, Deckleisten und Schwelle mit Spax 4 mm, Löcher Ø 7 (Wärmedehnung), Karosseriescheiben, Halbrund- oder Linsenkopf. Dach in die Oberholme 4 × 20 (Holm 19 mm), sonst 4 × 25. Die Schrauben des Magnethalters (4 × 70) halten vorn die Oberholme. Bohrplan in `docs/07`.
 - **Antennen außen am Kasten** (Vorgabe 31.10.2026), im Innenraum nur der Napf. Laut Simulation (`python3 vergleich.py --kasten`) mit den zwei 100 × 100-mm-Antennen am besten: eine auf dem Dach, eine an der linken Seitenwand, je 50 cm hinter dem Stirnbrett. Das Dach liest schon beim Hereinlaufen, weil die Katze sich unter dem 25-cm-Dach duckt. Stufe 2: Rahmenspule außen um den Kasten (ca. 25 Windungen, ein Modul). Rückwand und Boden fallen durch. Details in `docs/08`. Im CAD-Modell (ab Rev. 3) als `REF_`-Platzhalter, dazu Lichtschranke A am Eingang (Bohrung wie B). Ring innen und Rahmenspule sind dort ausgeblendet.
 
 ## Offene Entscheidungen (nicht eigenmächtig festlegen, nachfragen)
@@ -47,7 +48,7 @@ Ausführlich in `docs/01`–`08`. Diese Datei ist die Kurzfassung.
 1. **Lesemodul:** WL-134 (Reichweite, ca. 120 mA @ 9 V, Referenz der Simulation) oder Priority 1 Design RFIDRW-E-TTL (38 mA, aber laut Listing 0 °C Untergrenze).
 2. **Ausgabe:** E-Paper an der Falle, BLE an eine iPhone-App, oder LTE-M/LoRaWAN für unbeaufsichtigte Fallen.
 3. **Lesen vor dem Auslösen** (registrierte Katzen nicht fangen): Entscheidung des Vereins. Konzept für die Kastenfalle in `docs/08`: zwei eigene IR-Lichtschranken (940 nm, 38 kHz moduliert) strahlen von außen durch das Polycarbonat, A am Eingang, B am Napf. Der ESP32 schaltet den Hubmagneten selbst. Betriebsart A fängt jede Katze und meldet die Nummer, Betriebsart B fängt nur ohne Chip. Noch nichts gebaut.
-4. **Kastenfalle:** Annahmen aus `docs/07` (Öffnung, Plattenstärke, Lochgröße), Wahl des Hubmagneten, wer auslöst (Funk, Lichtschranke, ESP32).
+4. **Kastenfalle:** Annahmen aus `docs/07` (Öffnung, Plattenstärke, Nutmaße, Lochgröße), Wahl des Hubmagneten, wer auslöst (Funk, Lichtschranke, ESP32).
 
 ## Nächste Schritte
 

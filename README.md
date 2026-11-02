@@ -7,7 +7,7 @@ Chip-Lesegerät für eine Lebendfalle eines Tierschutzvereins. Wenn eine Streune
 - ✅ **Lichtschranke der Falle repariert:** gebrochene Lötstelle am Empfänger nachgelötet, die Falle funktioniert wieder. Isolierung und Zugentlastung sind noch offen.
 - ✅ **Konzept Chip-Leser:** LF-Lesemodul + ESP32 + eigener Akku, angebunden per Optokoppler am Hubmagneten.
 - ✅ **Antennenposition simuliert:** Ein **Ring um den Futternapf** ist klar die beste Lösung, die Decke scheidet aus.
-- 🛠️ **Eigene Kastenfalle (31.10.2026):** innen 75 × 25 × 25 cm, Gerüst aus Spanplatte, Dach und Seiten aus Polycarbonat mit Lüftungslöchern, Falltür mit Riegel am Hubmagneten. Erstes CAD-Modell, noch nicht gebaut.
+- 🛠️ **Eigene Kastenfalle (31.10.2026):** innen 75 × 25 × 25 cm, Gerüst aus Spanplatte, Dach und Seiten aus Polycarbonat mit Lüftungslöchern und ins Holz eingenutet, Falltür mit Riegel am Hubmagneten. Erstes CAD-Modell, noch nicht gebaut.
 - ⏳ **Nächster Schritt:** Lesemodul und Test-Transponder besorgen, Tischtest, Ring wickeln, Reichweite in der Falle messen.
 - 📝 **Konzept Erkennung vor dem Auslösen (31.10.2026):** für die Kastenfalle. Zwei IR-Lichtschranken und die zwei 100-mm-Antennen sitzen außen (Dach und linke Seitenwand), der ESP32 löst den Hubmagneten selbst aus. Noch nichts gebaut.
 - ❓ **Offen:** Ausgabe (E-Paper, BLE-App, LTE-M/LoRaWAN), Modulwahl, Lesen vor dem Auslösen (Verein).
