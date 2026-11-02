@@ -42,7 +42,7 @@ Tischaufbau für das bestellte FDX-B-Lesemodul (Testplan Schritt 1 und 2, [`docs
 
 ## Kastenfalle
 
-Mechanik-Modell der **eigenen Kastenfalle** (Rev. 8), innen 750 × 250 × 250 mm. Konzept, Zuschnittliste und offene Punkte stehen in [`docs/07`](../docs/07-kastenfalle.md), der Chip-Leser außen am Kasten in [`docs/08`](../docs/08-erkennung-und-chippruefung.md).
+Mechanik-Modell der **eigenen Kastenfalle** (Rev. 9), innen 750 × 250 × 250 mm. Konzept, Zuschnittliste und offene Punkte stehen in [`docs/07`](../docs/07-kastenfalle.md), der Chip-Leser außen am Kasten in [`docs/08`](../docs/08-erkennung-und-chippruefung.md).
 
 ```
   Tür  Stirnbrett  Halter  Magnet (auf dem Dach)
@@ -55,10 +55,9 @@ Mechanik-Modell der **eigenen Kastenfalle** (Rev. 8), innen 750 × 250 × 250 mm
 | Körper | Material | Hinweis |
 |---|---|---|
 | `Boden`, `Stirnbrett`, `Rueckwand`, `Oberholm_*` | Spanplatte 19 mm | Gerüst, selbst sägen, mit Nuten für das Polycarbonat |
-| `Dach`, `Seitenwand_*`, `Tuer` | Polycarbonat 4 mm | Zuschnitt, im Modell durchsichtig. Seitenwände ringsum in Nuten, ohne Schrauben; Dach eingerückt aufgelegt, Schraublöcher Ø 7 (Bohrplan in [`docs/07`](../docs/07-kastenfalle.md#bohrplan)); beide mit Lüftungslöchern. Die Tür ist eine einzelne Platte |
+| `Dach`, `Seitenwand_*`, `Tuer` | Polycarbonat 4 mm | Zuschnitt, im Modell durchsichtig. Seitenwände ringsum in Nuten, ohne Schrauben; Dach eingerückt aufgelegt, Schraublöcher Ø 7 (Bohrplan in [`docs/07`](../docs/07-kastenfalle.md#bohrplan)); beide mit Lüftungslöchern. Die Tür ist eine einzelne Platte. Geschlossen steht sie auf dem Anschlag in den Führungen, 25 mm über dem Boden, ohne Schwelle davor ([`docs/07`](../docs/07-kastenfalle.md#schwanzschutz-nachrechnung)) |
 | `Fuehrung_links_1` … `Fuehrung_rechts_3` | PETG | Führungsschienen mit Schlitz für die Tür, je Seite in Abschnitte geteilt, die auf den A1 passen (Anzahl beim Skriptlauf). Flach auf der Rückseite drucken |
 | `Magnethalter` | PETG | auf dem Dach hinter dem Stirnbrett |
-| `Schliesskante` | TPU | weiches Profil mit Hohlkammer unter der Tür, bewegt sich mit `tuer_unten`. Keine Schwelle vor der Tür, sie wäre eine Scherstelle für den Schwanz. Geschlossen steht die Tür auf dem Anschlag in den Führungen, 25 mm über dem Boden ([`docs/07`](../docs/07-kastenfalle.md#schwanzschutz-nachrechnung)) |
 | `Riegelstift` | Stahl Ø 5 | |
 | `REF_Hubmagnet`, `REF_Napf` | | nur Platzhalter zum Prüfen der Lage |
 | `REF_Antenne_Dach`, `REF_Antenne_Seite_links` | | Chip-Leser Stufe 1: die zwei 100 × 100-mm-Antennen außen, Mitte 500 mm hinter dem Stirnbrett (Simulation `--kasten`) |
@@ -86,8 +85,7 @@ Alle Maße sind Parameter und bauen das Modell live um. Die Türhöhe wird so be
 - `ant_w` = 6 mm, `ant_d` = 3 mm: Wickelbreite und Dicke der 100-mm-Antennen geschätzt, nachmessen. Die Halter kommen erst nach den Messungen am Kasten (Testplan Schritt 11) als eigenes Skript.
 - `ant_x` = 500 mm, `ant_seite_z` = 120 mm: Lage aus der Simulation, nach der Messung anpassen. Die Seitenantenne muss zwischen den Lochreihen bleiben, die Dachantenne liegt auf `ant_dach_abst` = 5 mm Abstandshaltern über den Dachlöchern (der Bericht zählt sie).
 - `ls_a_x` = 175 mm (A), `ls_abst` = 100 mm vor der Rückwand (B): Bohrungen Ø 8,5 für M8-Fassungen. Lässt das Polycarbonat 940 nm gut durch (Kamera-Test), können die Bohrungen entfallen.
-- `fuehr_wand_h` = 3 mm, `fuehr_wand_v` = 4 mm, `fuehr_ueberlapp` = 12 mm: Führungsschiene.
-- `kante_unter` = 8 mm, `kante_h` = 20 mm, `kante_w` = 1,5 mm: Schließkante aus TPU. Die Tür wird um `kante_unter` und `spalt_unten` kürzer, damit der Riegel geschlossen weiter `sperr_spalt` über ihr liegt. `tuer_unten` meint die Unterkante der Schließkante.
-- `spalt_unten` = 25 mm: So viel bleibt unter der geschlossenen Tür frei. Der Schlitz der Führung endet bei `anschlag_z` = `spalt_unten` + `kante_unter`. Nicht kleiner machen, sonst wird der Schwanz eingeklemmt (`sim/schwanz.py`). Für ein Alu-U-Profil die Wandstärken und den Schlitz an das Profil anpassen.
+- `fuehr_wand_h` = 3 mm, `fuehr_wand_v` = 4 mm, `fuehr_ueberlapp` = 12 mm: Führungsschiene. Für ein Alu-U-Profil die Wandstärken und den Schlitz an das Profil anpassen.
+- `spalt_unten` = 25 mm: So viel bleibt unter der geschlossenen Tür frei, dort endet der Schlitz der Führung (`anschlag_z`). Die Tür wird um diesen Wert kürzer, damit der Riegel geschlossen weiter `sperr_spalt` über ihr liegt. Nicht kleiner machen, sonst wird der Schwanz eingeklemmt (`sim/schwanz.py`).
 - `spax_l` = 25 mm, `spax_l_dach` = 20 mm, `pg_loch` = 7 mm: Spax 4 mm für Dach und Führungsschienen. Das Dach in die Oberholme nur mit 20 mm Länge, der Holm ist nur 19 mm dick. Die Dachschrauben liegen zwischen Holminnenkante und Nut. Der Bericht rechnet Einschraubtiefe und Rest bis zur Innenseite nach. `schraub_abst` = 150 mm ist der größte Abstand, `schraub_rand` = 30 mm der Abstand vom Ende.
 - `rahmen_x` = 525 mm: Rahmenspule zwischen zwei Lochspalten der Seitenwände, der Bericht meldet die Luft zum nächsten Loch.

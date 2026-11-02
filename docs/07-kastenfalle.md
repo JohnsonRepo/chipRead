@@ -1,6 +1,6 @@
 # 07 – Eigene Kastenfalle: Gerüst und Auslösemechanik
 
-**Stand 02.11.2026: Planung, Rev. 8 des Modells (Schwanzschutz mechanisch: Tür bleibt 25 mm über dem Boden stehen).** CAD-Modell: [`cad/Kastenfalle`](../cad/README.md#kastenfalle). Noch nichts gebaut oder gemessen.
+**Stand 02.11.2026: Planung, Rev. 9 des Modells (Schwanzschutz mechanisch: Tür bleibt 25 mm über dem Boden stehen, ohne Schließkante).** CAD-Modell: [`cad/Kastenfalle`](../cad/README.md#kastenfalle). Noch nichts gebaut oder gemessen.
 
 Die Falle des Vereins ([01](01-falle-bestand.md)) bleibt unverändert. Hier wird eine **eigene Kastenfalle** geplant.
 
@@ -31,7 +31,7 @@ Die Falle des Vereins ([01](01-falle-bestand.md)) bleibt unverändert. Hier wird
                      Seitenwände aus Polycarbonat, gelocht        ┃ Rück-
  Öffnung 190 × 220                                                ┃ wand
                                                       Napf        ┃
-         Schließkante                                 ▄▄▄         ┃
+         Spalt 25 mm                                  ▄▄▄         ┃
              ━━━━━━━━━━━━━━━━ Boden (Spanplatte) ━━━━━━━━━━━━━━━━┛
 ```
 
@@ -90,7 +90,7 @@ Maße in mm, Lochmitte.
 
 | Teil | Löcher | ab Unterkante des Teils | quer |
 |---|---|---|---|
-| Führungsschiene, Abschnitt 1 (2 ×, 243 × 46,5 × 12, unten 33 mm ohne Schlitz = Anschlag) | Ø 4,5 | 20, 121,5, 223, **240,5** (lange Schraube in den Oberholm) | 24,75 von der Außenkante |
+| Führungsschiene, Abschnitt 1 (2 ×, 243 × 46,5 × 12, unten 25 mm ohne Schlitz = Anschlag) | Ø 4,5 | 20, 121,5, 223, **240,5** (lange Schraube in den Oberholm) | 24,75 von der Außenkante |
 | Führungsschiene, Abschnitt 2 (2 ×, 243 × 46,5 × 12) | Ø 4,5 | 20, 121,5, 223 | 24,75 von der Außenkante |
 | Magnethalter, Wand am Stirnbrett | Ø 4,5 Schrauben, Ø 5,2 Stiftführung | 11 über der Unterseite | Stift mittig, Schrauben je 16 daneben |
 
@@ -105,8 +105,8 @@ Die Abschnitte stehen von unten nach oben auf dem Boden: Abschnitt 1 von 0 bis 2
 5. Stirnbrett vorn ansetzen, die Nuten über die Seitenwände, und von unten mit dem Boden verschrauben.
 6. Dach von hinten in die Nut im Stirnbrett schieben und in die Oberholme schrauben.
 7. Führungsschienen (je Seite 2 Abschnitte) anschrauben, der Abschnitt mit dem Anschlag unten. Dort sitzt auch die lange Schraube in den Oberholm.
-8. Schließkante auf die Unterkante der Tür stecken, Tür von oben in die Schlitze schieben.
-9. Magnethalter hinten auf dem Dach an das Stirnbrett schrauben. Durch seine Stiftführung die **Riegelbohrung Ø 5,5 durch das Stirnbrett** bohren. Dann die Tür so unterlegen, dass die Unterkante der Schließkante 230 mm über dem Boden liegt, und durch dieselbe Bohrung das **Riegelloch Ø 6 in die Tür** bohren. So fluchten alle Bohrungen.
+8. Türunterkante runden und entgraten, Tür von oben in die Schlitze schieben.
+9. Magnethalter hinten auf dem Dach an das Stirnbrett schrauben. Durch seine Stiftführung die **Riegelbohrung Ø 5,5 durch das Stirnbrett** bohren. Dann die Tür so unterlegen, dass ihre Unterkante 230 mm über dem Boden liegt, und durch dieselbe Bohrung das **Riegelloch Ø 6 in die Tür** bohren. So fluchten alle Bohrungen.
 10. Magnet einsetzen und den Stift einfädeln.
 
 **Eine Platte tauschen:** Magnethalter, Bodenschrauben und die zwei langen Holmschrauben lösen, Stirnbrett samt Führung abnehmen, Dach nach vorn herausziehen, Seitenwand nach vorn herausschieben.
@@ -123,12 +123,12 @@ Die Abschnitte stehen von unten nach oben auf dem Boden: Abschnitt 1 von 0 bis 2
    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  Stirnbrett
 ```
 
-- **Tür:** eine einzelne Polycarbonatplatte, 214 × 228 × 4 mm. Gespannt hängt sie am Riegelstift, geschlossen steht sie auf dem Anschlag in den Führungen.
+- **Tür:** eine einzelne Polycarbonatplatte, 214 × 236 × 4 mm, Unterkante gerundet und entgratet. Gespannt hängt sie am Riegelstift, geschlossen steht sie auf dem Anschlag in den Führungen.
 - **Führungsschienen:** je Seite eine gedruckte Schiene (PETG) mit Schlitz 5 mm breit und 14 mm tief, vorn 4 mm Wand, hinten 3 mm Wand zum Stirnbrett. Die Tür gleitet auf PETG statt auf Spanplatte. Je Seite 2 Abschnitte à 243 mm, damit sie auf den A1 passen. Flach auf der Rückseite drucken, die vordere Wand überbrückt den Schlitz. Die Abschnitte stumpf stoßen und die Stoßkanten im Schlitz leicht anfasen, damit die Tür nicht hängen bleibt.
 - **Aluminium** geht auch: ein U-Profil mit 5–6 mm lichter Weite je Seite, auf das Stirnbrett geschraubt (über eine Leiste oder einen gedruckten Halter). Dann die Parameter `fuehr_*` an das Profil anpassen. Gedruckt ist der Schlitz genauer, und es gibt kein Metall nahe der Tür.
-- **Anschlag statt Boden:** Der Schlitz endet 33 mm über dem Boden. Die Tür bleibt darauf stehen, unter ihr bleiben 25 mm frei ([Schwanzschutz](#schwanzschutz-nachrechnung)).
+- **Anschlag statt Boden:** Der Schlitz endet 25 mm über dem Boden. Die Tür bleibt darauf stehen, unter ihr bleiben 25 mm frei ([Schwanzschutz](#schwanzschutz-nachrechnung)).
 - **Keine Schwelle.** Der Boden geht flach durch die Türebene, eine Schwelle wäre eine Scherstelle. Die Tür hält unten nur in den Führungen. Drückt die Katze dagegen, biegt sich die Unterkante in der Mitte grob 5 mm nach außen. Eine Öffnung, durch die sie passt, entsteht dabei nicht.
-- **Schließkante:** ein gedrucktes Profil aus **TPU** (A1, 95A), 188 × 7 × 20 mm, auf die Unterkante der Tür gesteckt. Es hat unten eine Hohlkammer (5 mm), die nachgibt, wenn die Tür doch etwas trifft. Die Tür ist um die Schließkante und den Spalt kürzer, damit der Riegel geschlossen weiter 2,5 mm über der Tür liegt.
+- **Keine Schließkante:** Die Tür setzt auf nichts auf, eine weiche Kante bringt nichts mehr (bis Rev. 8 gab es eine aus TPU). Die Tür ist um den Spalt kürzer, damit der Riegel geschlossen weiter 2,5 mm über ihr liegt.
 - **Vorderste Stelle der Falle** ist der Boden, 37 mm vor dem Stirnbrett. Nach vorn ragt kein Magnet mehr.
 
 
@@ -147,7 +147,7 @@ Die Abschnitte stehen von unten nach oben auf dem Boden: Abschnitt 1 von 0 bis 2
    Tür hängt am Stift, Öffnung frei              Tür unten, lässt sich nicht hochschieben
 ```
 
-1. **Gespannt:** Der Hubmagnet liegt auf dem Dach direkt hinter dem Stirnbrett. Sein Stahlstift (Ø 5 mm) läuft waagerecht durch eine Bohrung im Stirnbrett (19 mm lange Führung) und steckt im Loch der Tür, 28 mm über ihrer Unterkante. Die Riegelachse liegt 266 mm hoch, also über dem Dach.
+1. **Gespannt:** Der Hubmagnet liegt auf dem Dach direkt hinter dem Stirnbrett. Sein Stahlstift (Ø 5 mm) läuft waagerecht durch eine Bohrung im Stirnbrett (19 mm lange Führung) und steckt im Loch der Tür, 36 mm über ihrer Unterkante. Die Riegelachse liegt 266 mm hoch, also über dem Dach.
 2. **Auslösen:** Der Hubmagnet zieht den Stift um mindestens 7 mm zurück, bis hinter die Tür. Die Tür fällt 230 mm (frei ca. 0,22 s).
 3. **Verriegelt:** Der Magnet wird stromlos, seine Feder schiebt den Stift wieder vor. Weil die Tür so hoch ist, dass ihre Oberkante 2,5 mm unter dem Stift liegt, sitzt der Stift jetzt über der Tür. Die Katze kann die Tür nicht hochschieben. Das ist die Aushebelsicherung, ohne weiteres Teil.
 
@@ -172,13 +172,13 @@ Die Abschnitte stehen von unten nach oben auf dem Boden: Abschnitt 1 von 0 bis 2
 
 ### Lösung: Die Tür bleibt 25 mm über dem Boden stehen (Rev. 8)
 
-Der Schlitz der Führungsschienen endet unten 33 mm über dem Boden. Darauf setzt die Tür mit ihren Ecken auf. Unter der Schließkante bleiben **25 mm frei**, auch wenn die Katze die Tür bis an den Riegel anhebt (27,5 mm). Das ist rein mechanisch, ohne Lichtschranke und ohne Elektronik:
+Der Schlitz der Führungsschienen endet unten 25 mm über dem Boden. Darauf setzt die Tür mit ihren Ecken auf. Unter der Tür bleiben **25 mm frei**, auch wenn die Katze die Tür bis an den Riegel anhebt (27,5 mm). Das ist rein mechanisch, ohne Lichtschranke und ohne Elektronik:
 
 - **Schwanz** (ca. 10–25 mm dick mit Fell) und **Pfote** (flach am Boden ca. 15–25 mm hoch) passen unter die Tür. Die Tür erreicht sie nicht.
 - **25 mm** entspricht dem Mindestspalt, den der Maschinenbau gegen das Quetschen eines Fingers fordert (ISO 13854). Wer auf Nummer sicher gehen will, nimmt 30 mm (Parameter `spalt_unten`).
 - **Der Riegel rastet immer ein**, weil die Tür nie auf etwas aufliegt. Vorher (Rev. 7) hätte eine Tür, die auf dem Schwanz liegt, den Riegel blockiert.
 - **Keine Schwelle**, der Boden geht flach durch die Türebene. Unter der Tür gibt es also keine feste Kante, an der etwas abgeschert werden könnte.
-- Die Tür fällt nur noch 205 mm und ist leichter (234 g). Die Führungen passen dadurch in **zwei Abschnitten** auf den A1, und die Falle wird 2,5 cm niedriger.
+- Die Tür fällt nur noch 205 mm (242 g). Die Führungen passen dadurch in **zwei Abschnitten** auf den A1, und die Falle wird 2,5 cm niedriger.
 
 ### Was dazu gerechnet wurde
 
@@ -194,16 +194,16 @@ Der Schlitz der Führungsschienen endet unten 33 mm über dem Boden. Darauf setz
 
 Schon eine mittelgroße Katze erreicht mit ausgestrecktem Schwanz die Tür. Mit 75 cm Innenlänge lässt sich das geometrisch nicht verhindern, dafür bräuchte die Falle ca. 89–92 cm. Deshalb der Spalt unter der Tür.
 
-**3. Wucht.** Die Tür (234 g) fällt 205 mm: 0,47 J, 2 m/s. Am Boden trifft sie nichts mehr. Ragt ein Schwanz **in der Luft** durch die Türebene, wird er getroffen und nach unten in den Spalt gedrückt. Eingeklemmt wird er nicht. Er weicht aus, deshalb ist die Kraft klein, und die Schließkante aus TPU dämpft zusätzlich.
+**3. Wucht.** Die Tür (242 g) fällt 205 mm: 0,49 J, 2 m/s. Am Boden trifft sie nichts mehr. Ragt ein Schwanz **in der Luft** durch die Türebene, wird er getroffen und nach unten in den Spalt gedrückt. Eingeklemmt wird er nicht, er weicht aus, deshalb ist die Kraft klein. Eine weiche Schließkante ist dafür nicht nötig, die Türunterkante wird nur gerundet.
 
-**4. Sturz der Öffnung.** Zwischen Tür und Stirnbrett bleiben 3,5 mm (an der Schließkante 2 mm). Die Tür passiert den Sturz in 220 mm Höhe schon nach 10 mm Fall mit 0,44 m/s, also kaum Wucht. Ein Schwanz liegt dort, 22 cm hoch in der Türebene, praktisch nie. Die Kante trotzdem runden.
+**4. Sturz der Öffnung.** Zwischen Tür und Stirnbrett bleiben 3,5 mm. Die Tür passiert den Sturz in 220 mm Höhe schon nach 10 mm Fall mit 0,44 m/s, also kaum Wucht. Ein Schwanz liegt dort, 22 cm hoch in der Türebene, praktisch nie. Die Kante trotzdem runden.
 
 ### Worauf man achten muss
 
 - **Nichts Dickes in den Spalt legen.** Eine Unterlage im Kasten darf höchstens 2–3 mm dick sein. Kein Futter und keine Decke an die Tür.
 - **Sehr junge Kätzchen:** Ein Kopf passt nicht durch 25–28 mm. Für Kätzchen unter ca. 8 Wochen trotzdem mit dem kleinsten Tier prüfen, das gefangen werden soll.
 - **Pfote draußen:** Die Katze kann durch den Spalt nach draußen greifen. Die Falle deshalb wie üblich abdecken und nicht unbeaufsichtigt dort stehen lassen, wo Hunde oder Füchse hinkommen.
-- **Anschlag dämpfen (optional):** Ein Streifen Moosgummi (1–2 mm) auf dem Anschlag im Schlitz macht das Aufsetzen leiser. `spalt_unten` dann um die Dicke verkleinern.
+- **Anschlag dämpfen (optional):** Ein Streifen Moosgummi (1–2 mm) auf dem Anschlag im Schlitz macht das Aufsetzen leiser. Die Tür steht dann um diese Dicke höher. Damit der Riegel weiter einrastet, `sperr_spalt` um dieselbe Dicke vergrößern.
 - **Auslösen nur, wenn A seit 2 s frei ist** ([08](08-erkennung-und-chippruefung.md#auslösen)), damit die Katze ganz drin ist. Eine Lichtschranke nur für den Schwanz ist nicht mehr nötig.
 
 ## Zuschnittliste (Standardparameter)
@@ -218,9 +218,8 @@ Die Maße folgen den Parametern im Fusion-Skript. Ändert sich etwas, steht die 
 | Oberholm | 2 | 750 × 44 | Spanplatte 19 | unten 1 Nut längs, durchgehend |
 | Seitenwand | 2 | 763 × 244 | Polycarbonat 4 | je 28 Lüftungslöcher Ø 10 (2 Reihen), Lichtschranken A und B je Ø 8,5, keine Schraublöcher |
 | Dach | 1 | 765,5 × 263 | Polycarbonat 4 | 70 Lüftungslöcher Ø 10 (5 Reihen, Raster 50 × 40), 12 Schraublöcher Ø 7 |
-| Tür | 1 | 214 breit × 228 hoch | Polycarbonat 4 | Loch Ø 6 mittig, 28 mm über der Unterkante (beim Einbau bohren) |
-| Schließkante | 1 | 188 × 7 × 20 | TPU-Druck | U-Profil, steckt 12 mm auf der Tür, unten Hohlkammer 4 × 5 mm |
-| Führungsschiene | 4 | 243 × 46,5 × 12 | PETG-Druck | je Seite 2 Abschnitte, Schlitz 5 × 14 mm, im unteren Abschnitt endet der Schlitz 33 mm über dem Boden (Anschlag). Schraublöcher Ø 4,5 (Bohrplan) |
+| Tür | 1 | 214 breit × 236 hoch | Polycarbonat 4 | Loch Ø 6 mittig, 36 mm über der Unterkante (beim Einbau bohren). Unterkante runden |
+| Führungsschiene | 4 | 243 × 46,5 × 12 | PETG-Druck | je Seite 2 Abschnitte, Schlitz 5 × 14 mm, im unteren Abschnitt endet der Schlitz 25 mm über dem Boden (Anschlag). Schraublöcher Ø 4,5 (Bohrplan) |
 | Magnethalter | 1 | 42 × 44 × 23 | PETG-Druck | Stiftführung Ø 5,2, 2 Schraublöcher Ø 4,5 |
 | Riegelstift | 1 | Ø 5 × ca. 51 | Stahl | Spitze leicht gerundet, Verbindung zum Magnetanker je nach Magnet |
 
@@ -251,7 +250,7 @@ Alle Nuten: 5 mm breit, 8 mm tief, Außenkante der Nut 12 mm von der Außenkante
 - **Lichtschranken:** Die Röhrchen stehen außen etwa 18 mm über das Holz. Beim Tragen darauf achten oder eine kleine Schutzkappe vorsehen.
 - **Lüftungslöcher** mit einem scharfen Bohrer (Kunststoff- oder Stufenbohrer) bohren, langsam, Platte unterlegen. Beide Seiten entgraten, damit sich keine Kralle an einem Grat verfängt.
 - **Nässe und Urin:** Spanplatte quillt. Beschichtete (melaminharzbeschichtete) Platte verwenden oder alles lackieren, die Schnittkanten besonders gut versiegeln. Auf den Boden eine herausnehmbare Unterlage legen. Langfristig wäre Siebdruckplatte robuster.
-- **Tür auf Maß bohren:** Die Riegelbohrung im Stirnbrett und das Riegelloch in der Tür erst nach dem Einbau bohren, von hinten **durch die Stiftführung des Magnethalters**. Die Tür dafür in der gespannten Stellung unterlegen (Unterkante der Schließkante 230 mm über dem Boden). So fluchten alle drei Bohrungen.
+- **Tür auf Maß bohren:** Die Riegelbohrung im Stirnbrett und das Riegelloch in der Tür erst nach dem Einbau bohren, von hinten **durch die Stiftführung des Magnethalters**. Die Tür dafür in der gespannten Stellung unterlegen (Unterkante 230 mm über dem Boden). So fluchten alle drei Bohrungen.
 
 ## Chip-Leser in dieser Falle
 

@@ -1,6 +1,6 @@
 """Schwanzschutz an der Kastenfalle: Kann die fallende Tür den Schwanz treffen?
 
-Rechnet nach (Maße wie im CAD-Modell cad/Kastenfalle, Rev. 8):
+Rechnet nach (Maße wie im CAD-Modell cad/Kastenfalle, Rev. 9):
 
 1. Spalte an der Tür: Wo bildet die fallende Tür mit einer festen Kante eine
    Scherstelle, und wie viel bleibt unter der geschlossenen Tür frei?
@@ -18,19 +18,18 @@ import math
 
 G = 9.81
 
-# --- Kastenfalle (CAD Rev. 8, Standardparameter), Maße in mm ------------------
+# --- Kastenfalle (CAD Rev. 9, Standardparameter), Maße in mm ------------------
 # x = 0 ist die Innenseite des Stirnbretts, die Tür liegt davor (x < 0).
 STIRNBRETT_VORN = -19.0       # Vorderseite Stirnbrett
 TUER_HINTEN = -22.5           # Rückseite der Tür
 TUER_VORN = -26.5             # Vorderseite der Tür
 OEFFNUNG_H = 220.0            # Sturz der Türöffnung (z)
-GESPANNT = 230.0              # Unterkante Schließkante gespannt über Boden
-SPALT_UNTEN = 25.0            # Tür zu: frei unter der Schließkante (Anschlag in der Führung)
+GESPANNT = 230.0              # Türunterkante gespannt über Boden
+SPALT_UNTEN = 25.0            # Tür zu: frei unter der Tür (Anschlag in der Führung)
 SPERR_SPALT = 2.5             # so weit lässt sich die geschlossene Tür bis zum Riegel anheben
 FALLHOEHE = GESPANNT - SPALT_UNTEN
-TUER = (214.0, 228.0, 4.0)    # Breite, Höhe, Dicke der Polycarbonattür
+TUER = (214.0, 236.0, 4.0)    # Breite, Höhe, Dicke der Polycarbonattür
 DICHTE_PC = 1.2e-6            # kg/mm³
-KAMMER = 5.0                  # Höhe der Hohlkammer in der Schließkante
 LS_B_X = 650.0                # Lichtschranke B am Napf
 NAPF_X = 680.0                # Napfmitte
 NAPF_ABST = 70.0              # Napfmitte vor der Rückwand
@@ -78,10 +77,9 @@ def wucht():
     print('   Türebene ragt. Dann drückt sie ihn nach unten in den Spalt, eingeklemmt wird er nicht.')
     print(f'   Tür {m * 1000:.0f} g, Fallhöhe {FALLHOEHE:.0f} mm: {e:.2f} J, {v:.2f} m/s beim Aufsetzen, '
           f'{m * G:.1f} N Ruhelast')
-    for weg, was in ((BREMSWEG_HART, 'harte Kante'), (BREMSWEG_HART + KAMMER, 'Schließkante mit Hohlkammer')):
-        print(f'   mittlere Kraft auf ein Hindernis, {was:28s} ({weg:.0f} mm Bremsweg): {e / (weg / 1000):4.0f} N')
+    print(f'   mittlere Kraft, wenn ein Schwanz fest aufläge ({BREMSWEG_HART:.0f} mm Bremsweg): {e / (BREMSWEG_HART / 1000):.0f} N')
     print('   Grobe Energiebilanz für den Fall, dass ein Schwanz fest aufliegt. In der Luft weicht er aus,')
-    print('   dann ist die Kraft viel kleiner. Die Hohlkammer der Schließkante dämpft zusätzlich.')
+    print('   dann ist die Kraft viel kleiner. Eine weiche Schließkante ist nicht nötig, Unterkante runden.')
     print()
 
 
