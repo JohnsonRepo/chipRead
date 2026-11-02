@@ -10,10 +10,10 @@
 #     vorn in einer Nut im Stirnbrett und ist in die Oberholme geschraubt. Das
 #     Holz steht überall über das Polycarbonat, Stöße beim Tragen treffen
 #     zuerst das Holz. Dach und Seitenwände haben kleine Lüftungslöcher. Dazu
-#     die Falltür, zwei Deckleisten und die Schwelle, mit Schraublöchern für
-#     Spax (Bohrplan in docs/07).
-#   - Druckteile (PETG): zwei Distanzleisten (bilden mit den Deckleisten den
-#     Führungsschlitz der Tür) und der Magnethalter.
+#     die Falltür, eine einzelne Polycarbonatplatte.
+#   - Druckteile (PETG): zwei Führungsschienen mit Schlitz für die Tür, je
+#     Seite in Abschnitte geteilt, die auf den A1 passen; die Schwelle vor der
+#     Tür und der Magnethalter auf dem Dach.
 #   - Kaufteile: Riegelstift (Stahl), Hubmagnet nur als Platzhalter.
 #   - REF_-Körper für den Chip-Leser (docs/08): Futternapf, Dachantenne und
 #     Seitenantenne links (je 100 x 100 mm, außen; die Seitenantenne liegt in
@@ -23,12 +23,13 @@
 #   - Bohrlehre_Magnethalter (ausgeblendet).
 #
 # Mechanik: Fallschieber mit Riegel am Hubmagneten.
-#   Gespannt hängt die Tür am Riegelstift. Der Stift steckt durch ein Loch
-#   nahe der Türunterkante und greift hinten in ein Sackloch im Stirnbrett.
-#   Der Hubmagnet (Zugmagnet, stromlos von seiner Feder ausgefahren) zieht den
-#   Stift kurz zurück, die Tür fällt. Danach fährt der Stift wieder aus und
-#   liegt knapp über der Oberkante der geschlossenen Tür. Das ist die
-#   Aushebelsicherung, ohne weiteres Teil. Strom fließt nur beim Auslösen.
+#   Der Hubmagnet liegt auf dem Dach direkt hinter dem Stirnbrett, nach vorn
+#   ragt nichts über die Falle. Sein Stift läuft waagerecht durch eine Bohrung
+#   im Stirnbrett. Gespannt steckt er im Loch der Tür und trägt sie. Der Magnet
+#   (Zugmagnet, stromlos von seiner Feder ausgefahren) zieht den Stift kurz
+#   zurück, die Tür fällt. Danach fährt der Stift wieder aus und liegt knapp
+#   über der Oberkante der geschlossenen Tür. Das ist die Aushebelsicherung,
+#   ohne weiteres Teil. Strom fließt nur beim Auslösen.
 #
 # Koordinaten: x = Länge (Innenseite Stirnbrett bei 0, Rückwand bei +x),
 # y = Breite (Mitte 0, +y = links, von der Tür aus gesehen), z = Höhe
@@ -45,7 +46,7 @@
 import adsk.core, adsk.fusion, traceback, math
 
 SKRIPT_NAME = 'Kastenfalle'   # = Dateiname des Skripts
-REVISION = 5                  # bei jeder Änderung hochzählen
+REVISION = 6                  # bei jeder Änderung hochzählen
 # r2: Dach aus Polycarbonat statt Spanplatte, getragen von zwei Dachleisten
 #     (Spanplatte) oben innen. Lüftungslöcher nur noch in Polycarbonat
 #     (Seitenwände und Dach), Ø 10 statt 8, höchstens 30 mm. Rückwand ohne Löcher.
@@ -60,6 +61,10 @@ REVISION = 5                  # bei jeder Änderung hochzählen
 #     Seitenwand). Dach eingerückt um dach_einzug, vorn in einer Nut. Keine
 #     Schrauben mehr durch die Seitenwände, Dachschrauben neben der Holmnut.
 #     Seitenantenne und Lichtschranken-Röhrchen sitzen auf dem Polycarbonat.
+# r6: Tür läuft in zwei gedruckten Führungsschienen (Schlitz, Abschnitte für
+#     den A1) statt zwischen Distanz- und Deckleisten. Hubmagnet auf dem Dach
+#     hinter dem Stirnbrett, Stift durch das Stirnbrett. Riegelachse über dem
+#     Dach, Tür dafür höher. Schwelle gedruckt, Boden vorn bis vor die Führung.
 
 BAURAUM_MM = 256.0            # Bambu Lab A1
 EPS = 1e-6                    # cm
@@ -92,26 +97,34 @@ PARAMETER = [
     ('tuer_d',          '4 mm',   'mm', 'Tür (Polymerglas)'),
     ('tuer_spiel',      '1 mm',   'mm', 'Luft der Tür im Führungsschlitz (in Dickenrichtung)'),
     ('tuer_ueberlapp',  '12 mm',  'mm', 'Tür überdeckt die Öffnung seitlich je'),
-    ('tuer_seitenluft', '2 mm',   'mm', 'Luft Türkante bis Distanzleiste je Seite'),
+    ('tuer_seitenluft', '2 mm',   'mm', 'Luft Türkante bis Schlitzgrund je Seite'),
     ('tuer_freiraum',   '10 mm',  'mm', 'gespannt: Türunterkante über der Öffnung'),
-    ('deck_d',          '4 mm',   'mm', 'Deckleisten und Schwelle (Polymerglas)'),
-    ('deck_ueberlapp',  '12 mm',  'mm', 'Deckleiste greift über die Türkante'),
+    # Führungsschienen (PETG, gedruckt) mit Schlitz für die Tür
+    ('fuehr_wand_h',     '2 mm',  'mm', 'Führungsschiene: Wand zwischen Tür und Stirnbrett'),
+    ('fuehr_wand_v',     '4 mm',  'mm', 'Führungsschiene: Wand vor der Tür, hält sie, wenn die Katze drückt'),
+    ('fuehr_ueberlapp',  '12 mm', 'mm', 'Führungsschiene greift über die Türkante'),
+    ('fuehr_schraub_rand', '20 mm', 'mm', 'erste Schraube vom Ende eines Abschnitts'),
     ('schwelle_h',      '12 mm',  'mm', 'Schwelle vor der Tür über Boden: Tür kann unten nicht nach außen'),
+    ('schwelle_vor',    '6 mm',   'mm', 'Boden und Schwelle ragen so weit vor die Führung'),
     ('portal_reserve',  '20 mm',  'mm', 'Führung reicht so weit über die gespannte Tür'),
     # Riegel und Hubmagnet
     ('stift_d',          '5 mm',   'mm', 'Riegelstift Ø (Stahl)'),
-    ('loch_h',           '15 mm',  'mm', 'Lochmitte über Türunterkante'),
     ('sperr_spalt',      '2.5 mm', 'mm', 'Tür zu: Luft Türoberkante bis Riegelstift (Aushebelsicherung)'),
-    ('riegel_eintauch',  '4 mm',   'mm', 'Stift greift so tief ins Stirnbrett (Sackloch)'),
+    ('stift_vor',        '2 mm',   'mm', 'Stiftspitze steht gespannt so weit vor der Tür'),
     ('riegel_hub',       '10 mm',  'mm', 'Hub des Magneten (Annahme, Kaufteil noch offen)'),
     ('riegel_zug',       '0 mm',   'mm', 'STELLUNG Riegel: 0 = ausgefahren (stromlos), riegel_hub = gezogen'),
-    ('halter_d',         '10 mm',  'mm', 'Magnethalter Dicke (PETG, flach gedruckt)'),
-    ('halter_h',         '30 mm',  'mm', 'Magnethalter Höhe'),
-    ('halter_rand',      '8 mm',   'mm', 'Magnethalter steht über die Schraubenmitte hinaus'),
+    # Magnethalter (PETG) auf dem Dach, an die Rückseite des Stirnbretts geschraubt
+    ('halter_d',         '6 mm',   'mm', 'Magnethalter: Wand am Stirnbrett'),
+    ('halter_boden',     '3 mm',   'mm', 'Magnethalter: Boden unter dem Magneten'),
+    ('halter_luft',      '1 mm',   'mm', 'Magnethalter schwebt so weit über dem Dach'),
+    ('halter_rand',      '12 mm',  'mm', 'Magnethalter seitlich neben dem Magneten (dort die Schrauben)'),
+    ('halter_oben',      '4 mm',   'mm', 'Wand am Stirnbrett reicht so weit über den Magneten'),
+    ('halter_hinten',    '4 mm',   'mm', 'Boden reicht so weit hinter den Magneten'),
+    ('mag_luft',         '2 mm',   'mm', 'Luft Magnet bis Halterwand'),
     ('schraube_loch',    '4.5 mm', 'mm', 'Durchgang Holzschraube 4 mm'),
-    # Verschraubung Dach, Deckleisten und Schwelle (Spax; Seitenwände stecken in Nuten)
+    # Verschraubung (Spax; Seitenwände stecken in Nuten)
     ('spax_d',       '4 mm',   'mm', 'Spax Ø (Halbrund- oder Linsenkopf mit Unterlegscheibe)'),
-    ('spax_l',       '25 mm',  'mm', 'Spax-Länge Türführung, Schwelle und Deckleisten'),
+    ('spax_l',       '25 mm',  'mm', 'Spax-Länge Führungsschienen und Schwelle'),
     ('spax_l_dach',  '20 mm',  'mm', 'Spax-Länge Dach in die Oberholme (nur holm_h dick)'),
     ('pg_loch',      '7 mm',   'mm', 'Schraubloch im Polycarbonat, Luft für die Wärmedehnung (Stufenbohrer)'),
     ('scheibe_d',    '15 mm',  'mm', 'Karosseriescheibe 4,3 x 15 unter dem Kopf'),
@@ -158,15 +171,19 @@ PARAMETER = [
 
 # Abgeleitete Größen – nicht direkt ändern, sie folgen den Parametern oben.
 ABGELEITET = [
-    ('spalt_d',          'tuer_d + tuer_spiel',             'Führungsschlitz = Dicke der Distanzleisten'),
-    ('x_schlitz',        '-(span_d + spalt_d)',             'Vorderkante Schlitz = Vorderkante Boden (x)'),
-    ('x_deck',           'x_schlitz - deck_d',              'Vorderseite Deckleisten (x)'),
-    ('x_halter',         'x_deck - halter_d',               'Vorderseite Magnethalter (x)'),
-    ('tuer_x1',          '-(span_d + tuer_spiel / 2)',      'Tür hinten (x)'),
+    ('spalt_d',          'tuer_d + tuer_spiel',             'Breite des Schlitzes in den Führungsschienen'),
+    ('x_schlitz_h',      '-span_d - fuehr_wand_h',          'Schlitz hinten (x)'),
+    ('tuer_x1',          'x_schlitz_h - tuer_spiel / 2',    'Tür hinten (x)'),
     ('tuer_x0',          'tuer_x1 - tuer_d',                'Tür vorne (x)'),
+    ('x_schlitz_v',      'tuer_x0 - tuer_spiel / 2',        'Schlitz vorn (x)'),
+    ('x_fuehr',          'x_schlitz_v - fuehr_wand_v',      'Vorderseite Führungsschienen (x)'),
+    ('x_vorn',           'x_fuehr - schwelle_vor',          'Vorderkante Boden und Schwelle = vorderste Stelle (x)'),
     ('tuer_b',           'oeffnung_b + 2 * tuer_ueberlapp', 'Türbreite'),
     ('tuer_offen_unten', 'oeffnung_h + tuer_freiraum',      'gespannt: Türunterkante (z)'),
-    ('stift_z',          'tuer_offen_unten + loch_h',       'Riegelachse (z)'),
+    ('dach_oben',        'innen_h + dach_d',                'Oberseite Dach (z)'),
+    ('halter_z0',        'dach_oben + halter_luft',         'Unterseite Magnethalter (z)'),
+    ('stift_z',          'halter_z0 + halter_boden + mag_h / 2', 'Riegelachse (z), über dem Dach'),
+    ('loch_h',           'stift_z - tuer_offen_unten',      'Riegelloch über der Türunterkante'),
     ('tuer_h',           'stift_z - stift_d / 2 - sperr_spalt',
                          'Türhöhe: zu liegt die Oberkante sperr_spalt unter dem Stift'),
     ('portal_h',         'tuer_offen_unten + tuer_h + portal_reserve', 'Oberkante Stirnbrett und Führung (z)'),
@@ -180,13 +197,16 @@ ABGELEITET = [
     ('sw_z1',            'holm_z0 + sw_rand',               'Oberkante Seitenwand (z), in der Nut des Oberholms'),
     ('dach_y',           'aussen_y - dach_einzug',          'halbe Dachbreite (y)'),
     ('dach_x1',          'innen_l + span_d - dach_einzug',  'Hinterkante Dach (x)'),
-    ('dist_y0',          'tuer_b / 2 + tuer_seitenluft',    'Innenkante Distanzleiste (y)'),
-    ('deck_y0',          'tuer_b / 2 - deck_ueberlapp',     'Innenkante Deckleiste (y)'),
-    ('schraube_y',       '(dist_y0 + nut_y0) / 2',          'Schrauben Führung und Magnethalter (y), mittig zwischen Türschlitz und Seitenwandnut'),
-    ('halter_y',         'schraube_y + halter_rand',        'halbe Länge Magnethalter (y)'),
-    ('stift_spitze',     '-span_d + riegel_eintauch - riegel_zug', 'Stiftspitze (x), folgt riegel_zug'),
-    ('stift_hinten',     'x_halter - mag_l / 2 - riegel_zug', 'Stiftende im Magneten (x), folgt riegel_zug'),
-    ('riegel_hub_min',   'riegel_eintauch + tuer_spiel / 2 + tuer_d + 1 mm', 'nötiger Magnethub (1 mm Reserve)'),
+    ('schlitz_y',        'tuer_b / 2 + tuer_seitenluft',    'Schlitzgrund in der Führungsschiene (y)'),
+    ('fuehr_y0',         'tuer_b / 2 - fuehr_ueberlapp',    'Innenkante Führungsschiene (y)'),
+    ('schraube_y',       '(schlitz_y + nut_y0) / 2',        'Schrauben der Führungsschienen (y), mittig zwischen Schlitz und Seitenwandnut'),
+    ('mag_x0',           'halter_d + mag_luft',             'Magnet vorn (x), hinter dem Stirnbrett'),
+    ('halter_x1',        'mag_x0 + mag_l + halter_hinten',  'Hinterkante Magnethalter (x)'),
+    ('halter_y',         'mag_b / 2 + halter_rand',         'halbe Breite Magnethalter (y)'),
+    ('halter_schraube_y', 'mag_b / 2 + halter_rand / 2',    'Schrauben Magnethalter ins Stirnbrett (y)'),
+    ('stift_spitze',     'tuer_x0 - stift_vor + riegel_zug', 'Stiftspitze (x), folgt riegel_zug'),
+    ('stift_hinten',     'mag_x0 + mag_l / 2 + riegel_zug', 'Stiftende im Magneten (x), folgt riegel_zug'),
+    ('riegel_hub_min',   'stift_vor + tuer_d + 1 mm',       'nötiger Magnethub: Spitze hinter die Tür (1 mm Reserve)'),
     ('napf_x',           'innen_l - napf_abst',             'Napfmitte (x)'),
     ('ring_x',           'napf_x - ring_vor_napf',          'Ringebene (x)'),
     ('ring_z',           'ring_boden + ring_di / 2 + ring_w', 'Ringmitte (z)'),
@@ -212,9 +232,8 @@ WEG = adsk.fusion.FeatureOperations.CutFeatureOperation
 MATERIAL_GRUPPEN = [
     ('Spanplatte',   ['Boden', 'Stirnbrett', 'Rueckwand',
                       'Oberholm_links', 'Oberholm_rechts']),
-    ('Polycarbonat', ['Dach', 'Seitenwand_links', 'Seitenwand_rechts', 'Tuer',
-                      'Deckleiste_links', 'Deckleiste_rechts', 'Schwelle']),
-    ('PETG',         ['Distanzleiste_links', 'Distanzleiste_rechts', 'Magnethalter',
+    ('Polycarbonat', ['Dach', 'Seitenwand_links', 'Seitenwand_rechts', 'Tuer']),
+    ('PETG',         ['Schwelle', 'Magnethalter',
                       'REF_Ring_Antenne', 'REF_Antenne_Dach', 'REF_Antenne_Seite_links',
                       'REF_Rahmenspule', 'REF_LS_A_links', 'REF_LS_A_rechts',
                       'REF_LS_B_links', 'REF_LS_B_rechts']),
@@ -224,8 +243,10 @@ MATERIAL_GRUPPEN = [
 # Durchsicht für das Polymerglas (0 = unsichtbar, 1 = deckend)
 DURCHSICHT = {
     'Dach': 0.25, 'Seitenwand_links': 0.25, 'Seitenwand_rechts': 0.25,
-    'Tuer': 0.5, 'Deckleiste_links': 0.5, 'Deckleiste_rechts': 0.5, 'Schwelle': 0.5,
+    'Tuer': 0.5,
 }
+# Körper, deren Name so beginnt, bekommen dieses Material (Abschnitte der Führung)
+MATERIAL_PRAEFIX = [('Fuehrung_', 'PETG')]
 # Holzoptik für die Spanplatte: erste Bibliotheks-Appearance, deren Name
 # einen dieser Begriffe enthält. Nichts gefunden = Optik bleibt, kein Fehler.
 HOLZ_OPTIK = ['Particle', 'Chipboard', 'OSB', 'Pine', 'Oak', 'Wood',
@@ -584,7 +605,7 @@ def geruest_bauen(b):
     Oberholm. Das Dach liegt um dach_einzug eingerückt auf Oberholmen und
     Rückwand und steckt vorn in einer Nut im Stirnbrett. Alle Nuten liegen in
     Plattenflächen, keine in einer Spanplattenkante."""
-    b.quader('Boden', 'x_schlitz', 'innen_l + span_d', '-aussen_y', 'aussen_y',
+    b.quader('Boden', 'x_vorn', 'innen_l + span_d', '-aussen_y', 'aussen_y',
              '-span_d', '0 mm', NEU, 'Boden')
     b.quader('Rueckwand', 'innen_l', 'innen_l + span_d', '-aussen_y', 'aussen_y',
              '0 mm', 'innen_h', NEU, 'Rueckwand')
@@ -599,7 +620,7 @@ def geruest_bauen(b):
     # Nuten für die Seitenwände
     for seite, y0, y1 in seiten('nut_y0', 'nut_y1'):
         # Boden: durchgehend über die ganze Länge (mit der Säge am einfachsten)
-        b.quader('Nut_Boden_' + seite, 'x_schlitz - 1 mm', 'innen_l + span_d + 1 mm', y0, y1,
+        b.quader('Nut_Boden_' + seite, 'x_vorn - 1 mm', 'innen_l + span_d + 1 mm', y0, y1,
                  '-nut_t', '1 mm', WEG, 'Boden')
         # Rückwand: durchgehend über die Höhe (oben liegt das Dach darauf)
         b.quader('Nut_Rueckwand_' + seite, 'innen_l - 1 mm', 'innen_l + nut_t', y0, y1,
@@ -621,17 +642,33 @@ def geruest_bauen(b):
              'innen_h', 'innen_h + dach_d', NEU, 'Dach')
 
 
+def fuehrung_abschnitte(b):
+    """Abschnitte einer Führungsschiene: so viele gleich lange, dass jeder auf
+    den A1 passt. Gibt (Anzahl, Grenzen als Ausdrücke in z) zurück. Die Anzahl
+    steht beim Skriptlauf fest, die Grenzen folgen portal_h live."""
+    n = max(1, int(math.ceil(b.mm('portal_h') / (BAURAUM_MM - 6))))
+    return n, ['portal_h * {} / {}'.format(k, n) for k in range(n + 1)]
+
+
+def fuehrung_namen(b):
+    n, _ = fuehrung_abschnitte(b)
+    return {seite: ['Fuehrung_{}_{}'.format(seite, k + 1) for k in range(n)]
+            for seite in ('links', 'rechts')}
+
+
 def tuer_bauen(b):
-    """Führungsschlitz vor dem Stirnbrett (Distanz- und Deckleisten), Schwelle
-    und die Tür in der Stellung `tuer_unten`."""
-    for seite, y0, y1 in seiten('dist_y0', 'aussen_y'):
-        b.quader('Distanzleiste_' + seite, 'x_schlitz', '-span_d', y0, y1,
-                 '0 mm', 'portal_h', NEU, 'Distanzleiste_' + seite)
-    for seite, y0, y1 in seiten('deck_y0', 'aussen_y'):
-        b.quader('Deckleiste_' + seite, 'x_deck', 'x_schlitz', y0, y1,
-                 '-span_d', 'portal_h', NEU, 'Deckleiste_' + seite)
-    b.quader('Schwelle', 'x_deck', 'x_schlitz', '-deck_y0', 'deck_y0',
-             '-span_d', 'schwelle_h', NEU, 'Schwelle')
+    """Zwei Führungsschienen vor dem Stirnbrett mit Schlitz für die Tür, die
+    Schwelle vor der Türunterkante und die Tür in der Stellung `tuer_unten`."""
+    n, grenzen = fuehrung_abschnitte(b)
+    namen = fuehrung_namen(b)
+    for seite, y0, y1 in seiten('fuehr_y0', 'aussen_y'):
+        for k, name in enumerate(namen[seite]):
+            b.quader(name, 'x_fuehr', '-span_d', y0, y1, grenzen[k], grenzen[k + 1], NEU, name)
+    for seite, y0, y1 in seiten('fuehr_y0 - 1 mm', 'schlitz_y'):
+        b.quader('Schlitz_' + seite, 'x_schlitz_v', 'x_schlitz_h', y0, y1,
+                 '-1 mm', 'portal_h + 1 mm', WEG, namen[seite])
+    b.quader('Schwelle', 'x_vorn', 'x_schlitz_v', '-fuehr_y0', 'fuehr_y0',
+             '0 mm', 'schwelle_h', NEU, 'Schwelle')
     b.quader('Tuer', 'tuer_x0', 'tuer_x1', '-tuer_b / 2', 'tuer_b / 2',
              'tuer_unten', 'tuer_unten + tuer_h', NEU, 'Tuer')
     b.zylinder_achse('Tuer_Riegelloch', 'x', {'y': '0 mm', 'z': 'tuer_unten + loch_h'},
@@ -639,26 +676,25 @@ def tuer_bauen(b):
 
 
 def riegel_bauen(b):
-    """Sackloch im Stirnbrett, Magnethalter mit Stiftführung und Schrauben,
-    Hubmagnet (Platzhalter) und Riegelstift in der Stellung `riegel_zug`."""
-    b.zylinder_achse('Stirnbrett_Sackloch', 'x', {'y': '0 mm', 'z': 'stift_z'},
-                     'stift_d + 0.5 mm', '-span_d - 1 mm', '-span_d + riegel_eintauch + 1 mm',
-                     WEG, 'Stirnbrett')
-    b.quader('Magnethalter', 'x_halter', 'x_deck', '-halter_y', 'halter_y',
-             'stift_z - halter_h / 2', 'stift_z + halter_h / 2', NEU, 'Magnethalter')
+    """Magnethalter auf dem Dach hinter dem Stirnbrett, Bohrung durch das
+    Stirnbrett, Hubmagnet (Platzhalter) und Riegelstift in der Stellung
+    `riegel_zug`. Nach vorn ragt nur die Stiftspitze vor die Tür."""
+    b.zylinder_achse('Stirnbrett_Riegelbohrung', 'x', {'y': '0 mm', 'z': 'stift_z'},
+                     'stift_d + 0.5 mm', '-span_d - 1 mm', '1 mm', WEG, 'Stirnbrett')
+    b.quader('Magnethalter', '0 mm', 'halter_d', '-halter_y', 'halter_y',
+             'halter_z0', 'stift_z + mag_h / 2 + halter_oben', NEU, 'Magnethalter')
+    b.quader('Magnethalter_Boden', 'halter_d', 'halter_x1', '-halter_y', 'halter_y',
+             'halter_z0', 'halter_z0 + halter_boden', DAZU, 'Magnethalter')
     b.zylinder_achse('Magnethalter_Stiftfuehrung', 'x', {'y': '0 mm', 'z': 'stift_z'},
-                     'stift_d + spiel_gleit', 'x_halter - 1 mm', 'x_deck + 1 mm',
-                     WEG, 'Magnethalter')
-    # Schrauben durch Magnethalter, Deck- und Distanzleiste ins Stirnbrett,
-    # außerhalb des Türschlitzes
-    for seite, y in (('links', 'schraube_y'), ('rechts', '-schraube_y')):
+                     'stift_d + spiel_gleit', '-1 mm', 'halter_d + 1 mm', WEG, 'Magnethalter')
+    # Schrauben von hinten durch die Halterwand ins Stirnbrett, neben dem Magneten
+    for seite, y in (('links', 'halter_schraube_y'), ('rechts', '-halter_schraube_y')):
         b.zylinder_achse('Schraube_Magnethalter_' + seite, 'x', {'y': y, 'z': 'stift_z'},
-                         'schraube_loch', 'x_halter - 1 mm', '-span_d',
-                         WEG, ['Magnethalter', 'Deckleiste_' + seite, 'Distanzleiste_' + seite])
-    b.quader('REF_Hubmagnet', 'x_halter - mag_l', 'x_halter', '-mag_b / 2', 'mag_b / 2',
+                         'schraube_loch', '-1 mm', 'halter_d + 1 mm', WEG, 'Magnethalter')
+    b.quader('REF_Hubmagnet', 'mag_x0', 'mag_x0 + mag_l', '-mag_b / 2', 'mag_b / 2',
              'stift_z - mag_h / 2', 'stift_z + mag_h / 2', NEU, 'REF_Hubmagnet')
     b.zylinder_achse('Riegelstift', 'x', {'y': '0 mm', 'z': 'stift_z'}, 'stift_d',
-                     'stift_hinten', 'stift_spitze', NEU, 'Riegelstift')
+                     'stift_spitze', 'stift_hinten', NEU, 'Riegelstift')
 
 
 def lueft_raster(b):
@@ -695,32 +731,42 @@ def schraubbild(b):
     # Hinten liegt das Dach nur dach_einzug-knapp auf der Rückwand, dort nicht.
     yd = w('(holm_y0 + nut_y0) / 2')
     s['dach_holm'] = [(x, y) for y in (yd, -yd) for x in verteilt(rand, w('innen_l') - rand, abst)]
-    # Türführung bei y = ±schraube_y: Höhen ins Stirnbrett (durch Deck- und
-    # Distanzleiste), unter dem Oberholm und über dem Magnethalter. Dazwischen
-    # sitzen die Schrauben des Magnethalters, sie greifen in die Oberholme.
-    unten = verteilt(rand, w('holm_z0') - rand, abst)
-    oben = verteilt(w('stift_z + halter_h / 2') + rand, w('portal_h') - rand, abst)
-    s['fuehrung_z'] = unten + oben
-    s['fuehrung_boden_z'] = w('-span_d / 2')        # nur Deckleiste, in die Bodenkante
-    ys = w('deck_y0') - rand
-    s['schwelle'] = [(y, w('-span_d / 2')) for y in (ys, 0.0, -ys)]   # (y, z) in die Bodenkante
+    # Führungsschienen bei y = ±schraube_y ins Stirnbrett, je Abschnitt verteilt.
+    # Eine lange Schraube je Seite geht durch Schiene und Stirnbrett bis in den
+    # Oberholm und hält ihn vorn. Die übrigen meiden die Dachnut im Stirnbrett.
+    n, grenzen = fuehrung_abschnitte(b)
+    r = w('fuehr_schraub_rand')
+    holm = w('holm_z0 + holm_h / 2')
+    nut0 = w('innen_h - nut_spiel / 2 - spax_d / 2') - 0.1
+    nut1 = w('dach_oben + nut_spiel / 2 + spax_d / 2') + 0.1
+    s['fuehrung_holm_z'] = holm
+    s['fuehrung_abschnitte'] = []
+    for k in range(n):
+        z0, z1 = w(grenzen[k]), w(grenzen[k + 1])
+        zs = [z for z in verteilt(z0 + r, z1 - r, abst)
+              if not (nut0 <= z <= nut1) and abs(z - holm) >= 1.5]
+        s['fuehrung_abschnitte'].append(zs + ([holm] if z0 <= holm < z1 else []))
+    s['fuehrung_z'] = sorted(z for zs in s['fuehrung_abschnitte'] for z in zs)
+    # Schwelle: senkrecht in den Boden, mittig in der Schwelle
+    xs = w('(x_vorn + x_schlitz_v) / 2')
+    ys = w('fuehr_y0') - rand
+    s['schwelle'] = [(xs, y) for y in (ys, 0.0, -ys)]
     return s
 
 
 def verschraubung_bauen(b):
-    """Schraublöcher Ø pg_loch in Dach, Deckleisten und Schwelle, Ø
-    schraube_loch in den Distanzleisten. Lage beim Skriptlauf fest."""
+    """Schraublöcher Ø pg_loch im Dach, Ø schraube_loch in Führungsschienen und
+    Schwelle. Lage beim Skriptlauf fest."""
     s = schraubbild(b)
     dach = [{'x': x, 'y': y} for x, y in s['dach_holm']]
     b.loecher('Schrauben_Dach', 'z', dach, 'pg_loch', ['Dach'])
     y = b.wert('schraube_y')
     fuehrung = [{'y': v, 'z': z} for v in (y, -y) for z in s['fuehrung_z']]
-    deck = (fuehrung + [{'y': v, 'z': s['fuehrung_boden_z']} for v in (y, -y)]
-            + [{'y': v, 'z': z} for v, z in s['schwelle']])
-    b.loecher('Schrauben_Deckleisten_Schwelle', 'x', deck, 'pg_loch',
-              ['Deckleiste_links', 'Deckleiste_rechts', 'Schwelle'])
-    b.loecher('Schrauben_Distanzleisten', 'x', fuehrung, 'schraube_loch',
-              ['Distanzleiste_links', 'Distanzleiste_rechts'])
+    namen = fuehrung_namen(b)
+    b.loecher('Schrauben_Fuehrung', 'x', fuehrung, 'schraube_loch',
+              namen['links'] + namen['rechts'])
+    b.loecher('Schrauben_Schwelle', 'z', [{'x': x, 'y': v} for x, v in s['schwelle']],
+              'schraube_loch', ['Schwelle'])
 
 
 def abstand_rechteck(u, v, u0, u1, v0, v1):
@@ -806,8 +852,9 @@ def dachloecher_unter_antenne(b):
 
 
 def bohrlehre_magnethalter(app, design, b):
-    """Lochbild des Magnethalters (2 Schrauben + Mitte Riegelstift) als dünne
-    Platte mit dem Umriss des Halters. Ausgeblendet, vor dem Halter liegend."""
+    """Lochbild des Magnethalters an der Rückseite des Stirnbretts (2 Schrauben
+    + Mitte Riegelstift) als dünne Platte mit dem Umriss der Halterwand. Die
+    Unterkante liegt auf dem Dach (halter_luft darüber). Ausgeblendet."""
     root = b.root
     ebenen = root.constructionPlanes
     e_in = ebenen.createInput()
@@ -824,13 +871,14 @@ def bohrlehre_magnethalter(app, design, b):
         return P(q.x, q.y)
 
     z = b.wert('stift_z')
-    ys = b.wert('schraube_y')
+    ys = b.wert('halter_schraube_y')
     kreise = sk.sketchCurves.sketchCircles
     for y in (-ys, ys):
         kreise.addByCenterRadius(s(y, z), b.wert('schraube_loch') / 2)
     kreise.addByCenterRadius(s(0, z), 0.15)    # Ø 3 mm: Mitte Riegelstift anzeichnen
-    hy, hh = b.wert('halter_y'), b.wert('halter_h') / 2
-    sk.sketchCurves.sketchLines.addTwoPointRectangle(s(-hy, z - hh), s(hy, z + hh))
+    hy = b.wert('halter_y')
+    sk.sketchCurves.sketchLines.addTwoPointRectangle(
+        s(-hy, b.wert('halter_z0')), s(hy, b.wert('stift_z + mag_h / 2 + halter_oben')))
     prof = max((sk.profiles.item(i) for i in range(sk.profiles.count)),
                key=lambda p: p.areaProperties().area)
     ext = root.features.extrudeFeatures.addSimple(prof, VI('3 mm'), NEU)
@@ -849,6 +897,11 @@ def materialien_und_optik(app, design, root):
         for n in namen:
             k = root.bRepBodies.itemByName(n)
             if k and not material_zuweisen(app, design, k, mat):
+                fehlend.add(mat)
+    for i in range(root.bRepBodies.count):
+        k = root.bRepBodies.item(i)
+        for praefix, mat in MATERIAL_PRAEFIX:
+            if k.name.startswith(praefix) and not material_zuweisen(app, design, k, mat):
                 fehlend.add(mat)
     try:
         holz = holzoptik_suchen(app, design)
@@ -906,10 +959,21 @@ def hinweise_sammeln(b, root, anzahl_loecher):
     hub, hub_min = mm('riegel_hub'), mm('riegel_hub_min')
     h.append('{}Hubmagnet (Zugmagnet, stromlos ausgefahren): Hub {:.1f} mm, nötig {:.1f} mm{}'.format(
         ok(hub >= hub_min), hub, hub_min, '' if hub >= hub_min else ' – ZU KURZ'))
+    h.append('{}Riegelloch {:.0f} mm über der Türunterkante, Riegelachse {:.0f} mm über dem Boden, '
+             '{:.1f} mm über der Dachnut im Stirnbrett'.format(
+                 ok(mm('loch_h') >= mm('2 * (stift_d + 1 mm)')
+                    and mm('stift_z - stift_d / 2 - dach_oben - nut_spiel / 2') >= 3),
+                 mm('loch_h'), mm('stift_z'),
+                 mm('stift_z - stift_d / 2 - dach_oben - nut_spiel / 2')))
+    h.append('{}Hubmagnet liegt auf dem Dach hinter dem Stirnbrett (Halter {:.0f} bis {:.0f} mm), '
+             'vorn ragt nur die Stiftspitze {:.0f} mm vor die Tür. Vorderste Stelle der Falle: '
+             'Boden und Schwelle bei {:.0f} mm'.format(
+                 ok(mm('stift_spitze') >= mm('x_vorn')), 0, mm('halter_x1'), mm('stift_vor'),
+                 mm('x_vorn')))
     rand_nut = mm('nut_y0 - schraube_y')
-    rand_schlitz = mm('schraube_y - dist_y0')
-    h.append('{}Schrauben Führung/Magnethalter bei y = ±{:.1f} mm: {:.1f} mm zur Seitenwandnut, '
-             '{:.1f} mm zum Türschlitz (Achse)'.format(
+    rand_schlitz = mm('schraube_y - schlitz_y')
+    h.append('{}Schrauben der Führungsschienen bei y = ±{:.1f} mm: {:.1f} mm zur Seitenwandnut, '
+             '{:.1f} mm zum Schlitz (Achse)'.format(
                  ok(min(rand_nut, rand_schlitz) >= mm('schraube_loch')),
                  mm('schraube_y'), rand_nut, rand_schlitz))
 
@@ -926,9 +990,9 @@ def hinweise_sammeln(b, root, anzahl_loecher):
 
     # Chip-Leser außen (docs/08)
     a0, a1 = mm('ant_x - ant_a / 2'), mm('ant_x + ant_a / 2')
-    stahl = a0 - mm('stift_spitze')
+    stahl = a0 - mm('mag_x0 + mag_l')
     h.append('{}Dach- und Seitenantenne {:.0f} x {:.0f} mm von {:.0f} bis {:.0f} mm hinter dem '
-             'Stirnbrett, {:.0f} mm vom Riegelstift (Stahl, mind. 150)'.format(
+             'Stirnbrett, {:.0f} mm vom Hubmagneten (Stahl, mind. 150)'.format(
                  ok(stahl >= 150), mm('ant_a'), mm('ant_a'), a0, a1, stahl))
     unter, wicklung = dachloecher_unter_antenne(b)
     h.append('Dachantenne auf {:.0f} mm Abstandshaltern über {} Dachlöchern, {} davon teils unter '
@@ -960,14 +1024,21 @@ def hinweise_sammeln(b, root, anzahl_loecher):
     h.append('Ring-Antenne innen ist ausgeblendet: Sie entfällt, die Antennen sitzen außen (docs/08).')
 
     # Druckteile
-    halter = mm('2 * halter_y')
-    h.append('Magnethalter {:.0f} mm lang{}, flach drucken (Bohrungen senkrecht)'.format(
-        halter, ' – passt auf den A1' if halter <= BAURAUM_MM - 4 else ' – ZU LANG für den A1!'))
-    leiste = mm('portal_h')
-    h.append('Distanzleisten {:.0f} x {:.0f} x {:.0f} mm{}'.format(
-        leiste, mm('aussen_y - dist_y0'), mm('spalt_d'),
-        ': je Seite 2 Stück drucken oder aus {:.0f}-mm-Platte'.format(mm('spalt_d'))
-        if leiste > BAURAUM_MM - 4 else ''))
+    n, _ = fuehrung_abschnitte(b)
+    abschnitt = mm('portal_h') / n
+    h.append('{}Führungsschiene je Seite {} Abschnitte à {:.0f} x {:.1f} x {:.1f} mm{}, Schlitz '
+             '{:.0f} mm breit, {:.0f} mm tief; flach auf der Rückseite drucken'.format(
+                 ok(abschnitt <= BAURAUM_MM - 4), n, abschnitt, mm('aussen_y - fuehr_y0'),
+                 mm('-span_d - x_fuehr'),
+                 ' – passt auf den A1' if abschnitt <= BAURAUM_MM - 4 else ' – ZU LANG für den A1!',
+                 mm('spalt_d'), mm('schlitz_y - fuehr_y0')))
+    h.append('Magnethalter {:.0f} x {:.0f} x {:.0f} mm, Schwelle {:.0f} x {:.0f} x {:.0f} mm '
+             '(beide PETG)'.format(mm('halter_x1'), mm('2 * halter_y'),
+                                   mm('stift_z + mag_h / 2 + halter_oben - halter_z0'),
+                                   mm('2 * fuehr_y0'), mm('x_schlitz_v - x_vorn'), mm('schwelle_h')))
+    xs, _ = lueft_raster(b)
+    frei = min(x * 10 for x in xs) - mm('lueft_d / 2') - mm('halter_x1')
+    h.append('{}Magnethalter endet {:.1f} mm vor der ersten Lochspalte im Dach'.format(ok(frei >= 0), frei))
 
     h.append('Mechanik bewegen (Ändern -> Parameter): tuer_unten = 0 mm schließt die Tür, '
              'riegel_zug = riegel_hub zieht den Stift.')
@@ -982,18 +1053,21 @@ def hinweise_sammeln(b, root, anzahl_loecher):
 
     # Verschraubung (Spax)
     s = schraubbild(b)
-    h.append('Schraublöcher Ø {:.0f} im Polycarbonat: Dach {} (in die Oberholme), je Deckleiste {}, '
-             'Schwelle {}; je Distanzleiste {} x Ø {:.1f}. Seitenwände keine. Bohrplan in docs/07'.format(
-                 mm('pg_loch'), len(s['dach_holm']), len(s['fuehrung_z']) + 1, len(s['schwelle']),
-                 len(s['fuehrung_z']), mm('schraube_loch')))
-    tief_f = mm('spax_l - deck_d - spalt_d')
+    h.append('Schraublöcher: Dach {} x Ø {:.0f} (in die Oberholme), je Führungsschiene {} x Ø {:.1f} '
+             '(je Abschnitt {}), Schwelle {} x Ø {:.1f}, Magnethalter 2 x Ø {:.1f}. Seitenwände keine. '
+             'Bohrplan in docs/07'.format(
+                 len(s['dach_holm']), mm('pg_loch'), len(s['fuehrung_z']), mm('schraube_loch'),
+                 '/'.join(str(len(zs)) for zs in s['fuehrung_abschnitte']),
+                 len(s['schwelle']), mm('schraube_loch'), mm('schraube_loch')))
+    tief_f = mm('spax_l + span_d + x_fuehr')
     rest_f = mm('span_d') - tief_f
     tief_d = mm('spax_l_dach - dach_d')
     rest_d = mm('holm_h') - tief_d
     yd = mm('(holm_y0 + nut_y0) / 2')
-    h.append('{}Spax {:.0f} x {:.0f} Türführung: {:.0f} mm ins Stirnbrett, Spitze {:.0f} mm vor der '
-             'Innenseite'.format(ok(rest_f >= 2 and tief_f >= 12), mm('spax_d'), mm('spax_l'),
-                                 tief_f, rest_f))
+    h.append('{}Spax {:.0f} x {:.0f} Führungsschienen: {:.0f} mm ins Stirnbrett, Spitze {:.0f} mm vor '
+             'der Rückseite; je Seite eine 4 x 50 bei {:.0f} mm Höhe bis in den Oberholm'.format(
+                 ok(rest_f >= 2 and tief_f >= 12 and min(len(zs) for zs in s['fuehrung_abschnitte']) >= 2),
+                 mm('spax_d'), mm('spax_l'), tief_f, rest_f, s['fuehrung_holm_z'] * 10))
     h.append('{}Spax {:.0f} x {:.0f} im Dach bei y = ±{:.0f} mm: {:.0f} mm in die Oberholme, Spitze '
              '{:.0f} mm vor der Unterseite, je {:.1f} mm neben Holminnenkante und Nut'.format(
                  ok(rest_d >= 2 and tief_d >= 12 and yd - mm('holm_y0') >= mm('pg_loch')),
@@ -1002,13 +1076,8 @@ def hinweise_sammeln(b, root, anzahl_loecher):
     dehnung = mm('dach_x1 + sw_rand') * ALPHA_PC * 40 / 2
     h.append('{}Luft im Loch je Seite {:.1f} mm, Wärmedehnung des Daches bei 40 K je Ende '
              'ca. {:.1f} mm'.format(ok(spiel >= dehnung), spiel, dehnung))
-    fz = s['fuehrung_z']
-    sperr0, sperr1 = b.wert('holm_z0') - 0.5, b.wert('stift_z + halter_h / 2') + 0.5
-    h.append('{}Türführung: Schrauben in {} mm Höhe, frei vom Bereich Oberholm/Magnethalter '
-             '({:.0f}–{:.0f} mm). Die Schrauben des Magnethalters (4 x 70) halten vorn die Oberholme'.format(
-                 ok(all(z < sperr0 or z > sperr1 for z in fz)),
-                 ', '.join('{:.0f}'.format(z * 10) for z in [s['fuehrung_boden_z']] + fz),
-                 sperr0 * 10, sperr1 * 10))
+    h.append('Führungsschrauben in {} mm Höhe, keine im Bereich der Dachnut des Stirnbretts'.format(
+        ', '.join('{:.0f}'.format(z * 10) for z in s['fuehrung_z'])))
     # Stahlschrauben nah an den Antennen verstimmen sie, Köpfe dürfen die
     # Drahtführung der Rahmenspule nicht berühren
     ax0, ax1, ah = mm('ant_x - ant_a / 2'), mm('ant_x + ant_a / 2'), mm('ant_a / 2')
