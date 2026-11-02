@@ -1,13 +1,13 @@
 """Schwanzschutz an der Kastenfalle: Kann die fallende Tür den Schwanz treffen?
 
-Rechnet drei Dinge nach (Maße wie im CAD-Modell cad/Kastenfalle, Rev. 7):
+Rechnet nach (Maße wie im CAD-Modell cad/Kastenfalle, Rev. 8):
 
 1. Spalte an der Tür: Wo bildet die fallende Tür mit einer festen Kante eine
-   Scherstelle?
+   Scherstelle, und wie viel bleibt unter der geschlossenen Tür frei?
 2. Reichweite: Wo liegt die Schwanzspitze im Moment des Auslösens, wenn der
    Schwanz ganz ausgestreckt nach hinten am Boden liegt?
-3. Wucht: Wie viel Energie bringt die Tür mit, und welche Kraft wirkt grob auf
-   ein Hindernis unter ihr?
+3. Wucht: Wie viel Energie bringt die Tür mit, und welche Kraft wirkt grob,
+   wenn sie trotzdem etwas trifft?
 
 Katzenmaße sind Schätz- bzw. Literaturwerte, keine Messungen. Mit Tieren des
 Vereins nachmessen und unten eintragen.
@@ -18,14 +18,17 @@ import math
 
 G = 9.81
 
-# --- Kastenfalle (CAD Rev. 7, Standardparameter), Maße in mm ------------------
+# --- Kastenfalle (CAD Rev. 8, Standardparameter), Maße in mm ------------------
 # x = 0 ist die Innenseite des Stirnbretts, die Tür liegt davor (x < 0).
 STIRNBRETT_VORN = -19.0       # Vorderseite Stirnbrett
 TUER_HINTEN = -22.5           # Rückseite der Tür
 TUER_VORN = -26.5             # Vorderseite der Tür
 OEFFNUNG_H = 220.0            # Sturz der Türöffnung (z)
-FALLHOEHE = 230.0             # Unterkante Schließkante gespannt über Boden
-TUER = (214.0, 253.0, 4.0)    # Breite, Höhe, Dicke der Polycarbonattür
+GESPANNT = 230.0              # Unterkante Schließkante gespannt über Boden
+SPALT_UNTEN = 25.0            # Tür zu: frei unter der Schließkante (Anschlag in der Führung)
+SPERR_SPALT = 2.5             # so weit lässt sich die geschlossene Tür bis zum Riegel anheben
+FALLHOEHE = GESPANNT - SPALT_UNTEN
+TUER = (214.0, 228.0, 4.0)    # Breite, Höhe, Dicke der Polycarbonattür
 DICHTE_PC = 1.2e-6            # kg/mm³
 KAMMER = 5.0                  # Höhe der Hohlkammer in der Schließkante
 LS_B_X = 650.0                # Lichtschranke B am Napf
@@ -40,6 +43,7 @@ SCHWELLE_R6 = {'hinten': -26.0, 'hoehe': 12.0, 'tuer_vorn': -25.5}
 KOERPER = (400.0, 460.0, 500.0)    # Nase bis Schwanzansatz: klein, mittel, groß
 SCHWANZ = (250.0, 300.0)           # Schwanzlänge
 SCHWANZ_D = (10.0, 25.0)           # Schwanzdicke mit Fell, Spitze bis Ansatz
+PFOTE_H = (15.0, 25.0)             # Pfote flach am Boden, Höhe (Schätzung)
 BREMSWEG_HART = 3.0                # so weit gibt ein Schwanz unter einer harten Kante nach
 
 
@@ -51,11 +55,16 @@ def spalte():
     print(f'      Ein Schwanz ({SCHWANZ_D[0]:.0f}–{SCHWANZ_D[1]:.0f} mm dick), der über der Schwelle liegt, '
           'gerät zwischen Türkante und Schwellenkante: Scherstelle.')
     print('      Zum Vergleich ISO 13854: Ein Finger braucht mindestens 25 mm, um nicht gequetscht zu werden.')
-    print('   Rev. 7: keine Schwelle, der Boden geht flach durch die Türebene. Die Tür setzt nur noch auf.')
+    print('   Seit Rev. 7: keine Schwelle, der Boden geht flach durch die Türebene.')
+    print(f'   Rev. 8: Die Tür bleibt auf einem Anschlag in den Führungen {SPALT_UNTEN:.0f} mm über dem Boden stehen,')
+    print(f'      angehoben bis zum Riegel {SPALT_UNTEN + SPERR_SPALT:.1f} mm. Schwanz {SCHWANZ_D[0]:.0f}–{SCHWANZ_D[1]:.0f} mm '
+          f'und Pfote {PFOTE_H[0]:.0f}–{PFOTE_H[1]:.0f} mm passen darunter,')
+    print('      die Tür erreicht sie nicht. Ein Kopf passt nicht durch (bei sehr jungen Kätzchen prüfen).')
+    print('      Weil die Tür nie auf etwas aufliegt, rastet der Riegel immer ein.')
     sturz = STIRNBRETT_VORN - TUER_HINTEN
-    v = math.sqrt(2 * G * (FALLHOEHE - OEFFNUNG_H) / 1000)
+    v = math.sqrt(2 * G * (GESPANNT - OEFFNUNG_H) / 1000)
     print(f'   Sturz der Öffnung ({OEFFNUNG_H:.0f} mm hoch): Spalt zur Tür {sturz:.1f} mm. Die Unterkante '
-          f'passiert ihn nach {FALLHOEHE - OEFFNUNG_H:.0f} mm Fall mit {v:.2f} m/s, kaum Wucht.')
+          f'passiert ihn nach {GESPANNT - OEFFNUNG_H:.0f} mm Fall mit {v:.2f} m/s, kaum Wucht.')
     print('      Ein Schwanz liegt dort, 22 cm hoch in der Türebene, praktisch nie. Kante trotzdem runden.')
     print()
 
@@ -65,12 +74,14 @@ def wucht():
     e = m * G * FALLHOEHE / 1000
     v = math.sqrt(2 * G * FALLHOEHE / 1000)
     print('3. Wucht der fallenden Tür (ohne Reibung, also ungünstigster Fall)')
+    print('   Am Boden trifft die Tür nichts mehr. Das gilt nur, wenn ein Schwanz in der Luft durch die')
+    print('   Türebene ragt. Dann drückt sie ihn nach unten in den Spalt, eingeklemmt wird er nicht.')
     print(f'   Tür {m * 1000:.0f} g, Fallhöhe {FALLHOEHE:.0f} mm: {e:.2f} J, {v:.2f} m/s beim Aufsetzen, '
           f'{m * G:.1f} N Ruhelast')
     for weg, was in ((BREMSWEG_HART, 'harte Kante'), (BREMSWEG_HART + KAMMER, 'Schließkante mit Hohlkammer')):
         print(f'   mittlere Kraft auf ein Hindernis, {was:28s} ({weg:.0f} mm Bremsweg): {e / (weg / 1000):4.0f} N')
-    print('   Das ist eine grobe Energiebilanz. Auch weich ist das zu viel für einen Schwanz:')
-    print('   Die Tür darf gar nicht erst auf ihn fallen.')
+    print('   Grobe Energiebilanz für den Fall, dass ein Schwanz fest aufliegt. In der Luft weicht er aus,')
+    print('   dann ist die Kraft viel kleiner. Die Hohlkammer der Schließkante dämpft zusätzlich.')
     print()
 
 
@@ -90,7 +101,7 @@ def reichweite():
         print(f'   Innenlänge, damit {k:.0f} + {s:.0f} mm nie bis zur Tür reichen ({wann}, 20 mm Reserve): '
               f'{abst + k + s + 20:.0f} mm')
     print('   Mit 750 mm Innenlänge reicht ein ausgestreckter Schwanz bei einer mittelgroßen Katze bis')
-    print('   unter die Tür. Das lässt sich nur über die Auslösebedingung verhindern (Lichtschranke S).')
+    print(f'   unter die Tür. Deshalb bleibt sie {SPALT_UNTEN:.0f} mm über dem Boden stehen (Rev. 8).')
     print()
 
 

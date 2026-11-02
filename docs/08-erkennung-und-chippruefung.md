@@ -14,7 +14,7 @@ Koordinaten wie im CAD-Modell: x ab Innenseite Stirnbrett (Tür) nach hinten, R�
 
 ## Ergebnis vorweg
 
-1. **Erkennen mit drei IR-Lichtschranken**, 940 nm, mit 38 kHz moduliert. Sender und Empfänger sitzen außen und **strahlen durch die Polycarbonat-Seitenwände**. **A** liegt hinter der Tür („Katze kommt rein“), **B** ist die im CAD-Modell schon vorgesehene Lichtschranke am Napf (65 cm, 10 cm hoch). **S** (Schwanz, seit CAD Rev. 7) liegt direkt hinter der Tür, nur 8 mm über dem Boden. Sie sieht einen Schwanz, der bis unter die Tür reicht ([07](07-kastenfalle.md#schwanzschutz-nachrechnung)).
+1. **Erkennen mit zwei IR-Lichtschranken**, 940 nm, mit 38 kHz moduliert. Sender und Empfänger sitzen außen und **strahlen durch die Polycarbonat-Seitenwände**. **A** liegt hinter der Tür („Katze kommt rein“), **B** ist die im CAD-Modell schon vorgesehene Lichtschranke am Napf (65 cm, 10 cm hoch). Den Schwanz schützt keine Lichtschranke, sondern die Mechanik: Die Tür bleibt 25 mm über dem Boden stehen ([07](07-kastenfalle.md#schwanzschutz-nachrechnung)).
 2. **Antennen: eine auf dem Dach, eine an der linken Seitenwand**, beide mittig bei 50 cm. Unter dem nur 25 cm hohen Dach läuft die Katze geduckt, ihr Nacken ist dann nur wenige Zentimeter von der Dachantenne entfernt. **Die Dachantenne liest also schon beim Hereinlaufen.** Die Seitenantenne hilft beim Fressen und bei Katzen, die tief schleichen. Laut Simulation erreichen alle Laufbahnen Reserve ≥ 1, beim Fressen 86 % der Nackenpositionen. Sitzt der Chip wie üblich links, liest die Seitenantenne am Napf jede gerechnete Position (siehe [Chip links](#chip-links-warum-eine-antenne-an-die-linke-seite-gehört)).
 3. **Rückwand und Boden** lesen von außen fast nichts.
 4. **Stufe 2: eine Rahmenspule außen um den Kasten**, wie bei einer Chip-Katzenklappe. Die Katze läuft durch die Spule hindurch. Laut Simulation überall Reserve ≥ 2, beim Fressen etwa viermal so viel wie Dach plus Seite. Dafür reicht ein Modul.
@@ -137,12 +137,12 @@ Bei der Kastenfalle schaltet der ESP32 den Hubmagneten direkt ([07](07-kastenfal
 
 1. B ist unterbrochen, die Katze ist am Napf.
 2. Die Mindestzeit am Napf ist erreicht (Tabelle oben).
-3. **A und S sind seit mindestens 2 s frei.** Die Katze ist also ganz im Kasten, und im Bereich der Tür liegt kein Schwanz. A (10 cm hoch) allein sieht einen flach am Boden liegenden Schwanz nicht, deshalb gibt es S (8 mm über dem Boden, 3 cm hinter der Tür). Die Rechnung in [07](07-kastenfalle.md#schwanzschutz-nachrechnung) zeigt: Mit 75 cm Innenlänge kann der ausgestreckte Schwanz einer mittelgroßen Katze bis unter die Tür reichen, auch wenn die Nase schon am Napf ist. **Nicht sicher erkannt** wird ein Schwanz, der waagerecht zwischen ca. 1 und 10 cm Höhe durch die Türebene ragt. Mit einer Schwanzattrappe testen und gegebenenfalls weitere Strahlen direkt hinter der Tür ergänzen (offener Punkt 7 in [07](07-kastenfalle.md#offene-punkte)).
+3. **A ist seit mindestens 2 s frei**, die Katze ist also ganz im Kasten. Ein flach liegender Schwanz kann trotzdem bis unter die Tür reichen. Bei 75 cm Innenlänge reicht er bei einer mittelgroßen Katze dorthin, auch wenn die Nase schon am Napf ist ([07](07-kastenfalle.md#schwanzschutz-nachrechnung)). Dagegen hilft die Mechanik: Die Tür bleibt auf einem Anschlag 25 mm über dem Boden stehen, der Schwanz wird nicht eingeklemmt.
 4. Betriebsart B: kein Chip gelesen, oder die Nummer steht auf der Fangliste.
 5. Höchstens ein Auslösepuls pro Ereignis.
-6. **Gilt für jede Auslösung**, auch per Funk oder Taster: Der Magnet hängt immer am ESP32, und der prüft S und A, bevor er schaltet.
+6. **Gilt für jede Auslösung**, auch per Funk oder Taster: Der Magnet hängt immer am ESP32, und der prüft A, bevor er schaltet.
 
-**Nach dem Auslösen:** Ein Türkontakt (Reed-Schalter an der Führung, Magnet in der Tür) sollte melden, ob die Tür ganz unten ist. Steht sie nach 1 s noch höher, liegt etwas darunter, und der Riegel ist nicht eingerastet. Dann sofort melden („Tür nicht zu, nachsehen“). Noch nicht im Modell.
+**Nach dem Auslösen (Empfehlung):** Ein Türkontakt (Reed-Schalter an der Führung, Magnet in der Tür) meldet, ob die Tür auf dem Anschlag steht. Steht sie nach 1 s noch höher, klemmt sie in der Führung, und der Riegel ist nicht eingerastet. Dann sofort melden („Tür nicht zu, nachsehen“). Noch nicht im Modell.
 
 **Im Zweifel nicht auslösen.** Schlimmstenfalls wird eine Katze dann nicht gefangen, verletzt wird sie nie.
 
@@ -150,14 +150,14 @@ Bei der Kastenfalle schaltet der ESP32 den Hubmagneten direkt ([07](07-kastenfal
 
 **Prinzip:** Die IR-LED sendet kurze Pakete mit 38 kHz. Der Empfänger ist ein IR-Empfängermodul für Lichtschranken und meldet nur dieses Muster. Gleichlicht von Sonne und Lampen filtert er weitgehend heraus. Das ist wichtig, weil durch das Polycarbonat viel Licht in den Kasten fällt.
 
-| | **A: Eingang** | **B: Napf** | **S: Schwanz** |
-|---|---|---|---|
-| Position | 15–20 cm hinter dem Stirnbrett | 65 cm hinter dem Stirnbrett, wie im CAD-Modell (`ls_abst`, `ls_z`) | 3 cm hinter dem Stirnbrett, direkt hinter der Tür (`ls_s_x`) |
-| Höhe | ca. 10 cm, trifft auch eine flach hereinschleichende Katze | 10 cm | **8 mm** (`ls_s_z`), sieht einen flach liegenden Schwanz |
-| Montage | außen an beiden Seitenwänden, quer durch den Kasten (25 cm) | ebenso | ebenso, Röhrchen knapp über der Bodenkante |
-| Aufgabe | Lesemodule einschalten, prüfen, ob die Katze ganz drin ist | Katze am Napf, löst aus | Auslösen sperren, solange im Bereich der Tür etwas liegt |
+| | **A: Eingang** | **B: Napf** |
+|---|---|---|
+| Position | 15–20 cm hinter dem Stirnbrett | 65 cm hinter dem Stirnbrett, wie im CAD-Modell (`ls_abst`, `ls_z`) |
+| Höhe | ca. 10 cm, trifft auch eine flach hereinschleichende Katze | 10 cm |
+| Montage | außen an beiden Seitenwänden, quer durch den Kasten (25 cm) | ebenso |
+| Aufgabe | Lesemodule einschalten, prüfen, ob die Katze ganz drin ist | Katze am Napf, löst aus |
 
-A und B liegen zwischen den Lochreihen der Seitenwände, S liegt darunter. **Eine Unterlage im Kasten** (Zeitung, Matte) darf höchstens 2–3 mm dick sein, sonst verdeckt sie S. Dann löst die Falle nie aus, das ist die sichere Seite. Die drei Sender nacheinander takten, damit sich die Strahlen nicht stören. Es gibt zwei Wege:
+Beide liegen zwischen den Lochreihen der Seitenwände. Es gibt zwei Wege:
 
 - **Durch das Polycarbonat**, ohne Bohrung. Dann ist im Kasten nichts. **Prüfen:** Klares Polycarbonat sollte 940 nm durchlassen, auch mit UV-Schutzschicht. Das ist nicht gemessen. Kamera-Test wie in [02](02-lichtschranke-reparatur.md): Die Handykamera muss die LED durch beide Platten leuchten sehen.
 - **Durch eine Bohrung Ø 8,5 mm** mit M8-Fassung wie bei der Vereinsfalle. So ist es im CAD-Modell (ab Rev. 3) vorgesehen, das funktioniert auch ohne Kamera-Test. Innen ist dann nur die Front der Fassung.
@@ -182,8 +182,8 @@ A und B liegen zwischen den Lochreihen der Seitenwände, S liegt darunter. **Ein
  Akku 2S Li-Ion mit Schutzschaltung
    │
    ├──► ESP32 ideaspark (VIN, Regler auf dem Board)
-   │      │ 3,3 V ──► Empfänger A, B, S
-   │      ├─ LEDC 38 kHz ──► Treiber ──► IR-LED A, B, S
+   │      │ 3,3 V ──► Empfänger A, B
+   │      ├─ LEDC 38 kHz ──► Treiber ──► IR-LED A, B
    │      ├─ UART1 ◄── Teiler ◄── TXD Modul 1
    │      ├─ UART2 ◄── Teiler ◄── TXD Modul 2
    │      └─ GPIO 33 ──► MOSFET ──► Hubmagnet (direkt am Akku, Freilaufdiode)
@@ -204,8 +204,6 @@ A und B liegen zwischen den Lochreihen der Seitenwände, S liegt darunter. **Ein
 | 14 | IR-LED B (38 kHz) |
 | 34 | Empfänger A (nur Eingang, RTC-fähig, später zum Wecken) |
 | 35 | Empfänger B (nur Eingang) |
-| 25 | IR-LED S (38 kHz), Vorschlag, gegen die Display-Variante prüfen |
-| 39 | Empfänger S (nur Eingang), Vorschlag |
 | 33 | Hubmagnet über MOSFET, Gate mit 10 kΩ nach GND |
 | 27 | Taster (wie Tischtest) |
 
