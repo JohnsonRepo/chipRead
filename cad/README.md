@@ -42,7 +42,7 @@ Tischaufbau für das bestellte FDX-B-Lesemodul (Testplan Schritt 1 und 2, [`docs
 
 ## Kastenfalle
 
-Mechanik-Modell der **eigenen Kastenfalle** (Rev. 9), innen 750 × 250 × 250 mm. Konzept, Zuschnittliste und offene Punkte stehen in [`docs/07`](../docs/07-kastenfalle.md), der Chip-Leser außen am Kasten in [`docs/08`](../docs/08-erkennung-und-chippruefung.md).
+Mechanik-Modell der **eigenen Kastenfalle** (Rev. 10), innen 750 × 250 × 250 mm. Konzept, Zuschnittliste und offene Punkte stehen in [`docs/07`](../docs/07-kastenfalle.md), der Chip-Leser außen am Kasten in [`docs/08`](../docs/08-erkennung-und-chippruefung.md).
 
 ```
   Tür  Stirnbrett  Halter  Magnet (auf dem Dach)
@@ -54,11 +54,12 @@ Mechanik-Modell der **eigenen Kastenfalle** (Rev. 9), innen 750 × 250 × 250 mm
 
 | Körper | Material | Hinweis |
 |---|---|---|
-| `Boden`, `Stirnbrett`, `Rueckwand`, `Oberholm_*` | Spanplatte 19 mm | Gerüst, selbst sägen, mit Nuten für das Polycarbonat |
-| `Dach`, `Seitenwand_*`, `Tuer` | Polycarbonat 4 mm | Zuschnitt, im Modell durchsichtig. Seitenwände ringsum in Nuten, ohne Schrauben; Dach eingerückt aufgelegt, Schraublöcher Ø 7 (Bohrplan in [`docs/07`](../docs/07-kastenfalle.md#bohrplan)); beide mit Lüftungslöchern. Die Tür ist eine einzelne Platte. Geschlossen steht sie auf dem Anschlag in den Führungen, 25 mm über dem Boden, ohne Schwelle davor ([`docs/07`](../docs/07-kastenfalle.md#schwanzschutz-nachrechnung)) |
-| `Fuehrung_links_1` … `Fuehrung_rechts_3` | PETG | Führungsschienen mit Schlitz für die Tür, je Seite in Abschnitte geteilt, die auf den A1 passen (Anzahl beim Skriptlauf). Flach auf der Rückseite drucken |
+| `Boden`, `Stirnbrett`, `Heckbrett`, `Oberholm_*` | Spanplatte 19 mm | Gerüst, selbst sägen, mit Nuten für das Polycarbonat |
+| `Dach`, `Seitenwand_*`, `Tuer`, `Tuer_hinten` | Polycarbonat 4 mm | Zuschnitt, im Modell durchsichtig. Seitenwände ringsum in Nuten, ohne Schrauben; Dach eingerückt aufgelegt, Schraublöcher Ø 7 (Bohrplan in [`docs/07`](../docs/07-kastenfalle.md#bohrplan)); beide mit Lüftungslöchern. Jede Tür ist eine einzelne Platte, hinten ohne Riegelloch. Geschlossen steht sie auf dem Anschlag in den Führungen, 25 mm über dem Boden, ohne Schwelle davor ([`docs/07`](../docs/07-kastenfalle.md#schwanzschutz-nachrechnung)) |
+| `Fuehrung_vorn_links_1` … `Fuehrung_hinten_rechts_2` | PETG | Führungsschienen mit Schlitz für die Türen, je Seite in Abschnitte geteilt, die auf den A1 passen (Anzahl beim Skriptlauf). Hinten mit Löchern für die Steckbolzen. Flach auf der Rückseite drucken |
 | `Magnethalter` | PETG | auf dem Dach hinter dem Stirnbrett |
 | `Riegelstift` | Stahl Ø 5 | |
+| `Steckbolzen_links`, `Steckbolzen_rechts` | Stahl Ø 5 | Riegel der hinteren Tür per Hand, Stellung `steck_z` |
 | `REF_Hubmagnet`, `REF_Napf` | | nur Platzhalter zum Prüfen der Lage |
 | `REF_Antenne_Dach`, `REF_Antenne_Seite_links` | | Chip-Leser Stufe 1: die zwei 100 × 100-mm-Antennen außen, Mitte 500 mm hinter dem Stirnbrett (Simulation `--kasten`) |
 | `REF_LS_A_*`, `REF_LS_B_*` | | Röhrchen der Lichtschranken außen vor den Bohrungen: A am Eingang, B am Napf |
@@ -69,6 +70,7 @@ Mechanik-Modell der **eigenen Kastenfalle** (Rev. 9), innen 750 × 250 × 250 mm
 **Mechanik bewegen** (*Ändern → Parameter*):
 
 - `tuer_unten` = `spalt_unten` schließt die Tür (sie steht dann auf dem Anschlag), `tuer_offen_unten` spannt sie wieder.
+- Hintere Tür öffnen: `tuer_hinten_unten` = `tuer_offen_unten` und `steck_z` = `steck_offen_z` (Bolzen halten die Tür offen). Zu: `spalt_unten` und `stift_z`.
 - `riegel_zug` = `riegel_hub` zieht den Stift zurück (Magnet bestromt).
 
 Alle Maße sind Parameter und bauen das Modell live um. Die Türhöhe wird so berechnet, dass die geschlossene Tür `sperr_spalt` unter dem Stift endet. Ausnahme: Lüftungs- und Schraublöcher werden beim Skriptlauf verteilt, nach Änderungen das Skript neu ausführen.
@@ -84,8 +86,9 @@ Alle Maße sind Parameter und bauen das Modell live um. Die Türhöhe wird so be
 - `napf_d` = 120 mm: an den echten Napf anpassen.
 - `ant_w` = 6 mm, `ant_d` = 3 mm: Wickelbreite und Dicke der 100-mm-Antennen geschätzt, nachmessen. Die Halter kommen erst nach den Messungen am Kasten (Testplan Schritt 11) als eigenes Skript.
 - `ant_x` = 500 mm, `ant_seite_z` = 120 mm: Lage aus der Simulation, nach der Messung anpassen. Die Seitenantenne muss zwischen den Lochreihen bleiben, die Dachantenne liegt auf `ant_dach_abst` = 5 mm Abstandshaltern über den Dachlöchern (der Bericht zählt sie).
-- `ls_a_x` = 175 mm (A), `ls_abst` = 100 mm vor der Rückwand (B): Bohrungen Ø 8,5 für M8-Fassungen. Lässt das Polycarbonat 940 nm gut durch (Kamera-Test), können die Bohrungen entfallen.
+- `ls_a_x` = 175 mm (A), `ls_abst` = 100 mm vor dem Heckbrett (B): Bohrungen Ø 8,5 für M8-Fassungen. Lässt das Polycarbonat 940 nm gut durch (Kamera-Test), können die Bohrungen entfallen.
 - `fuehr_wand_h` = 3 mm, `fuehr_wand_v` = 4 mm, `fuehr_ueberlapp` = 12 mm: Führungsschiene. Für ein Alu-U-Profil die Wandstärken und den Schlitz an das Profil anpassen.
 - `spalt_unten` = 25 mm: So viel bleibt unter der geschlossenen Tür frei, dort endet der Schlitz der Führung (`anschlag_z`). Die Tür wird um diesen Wert kürzer, damit der Riegel geschlossen weiter `sperr_spalt` über ihr liegt. Nicht kleiner machen, sonst wird der Schwanz eingeklemmt (`sim/schwanz.py`).
+- `steck_d` = 5 mm, `steck_tief` = 8 mm: Steckbolzen der hinteren Tür, `steck_y` und `steck_offen_z` folgen daraus. Der Bericht prüft den Abstand zur Türecke und zu den Schrauben.
 - `spax_l` = 25 mm, `spax_l_dach` = 20 mm, `pg_loch` = 7 mm: Spax 4 mm für Dach und Führungsschienen. Das Dach in die Oberholme nur mit 20 mm Länge, der Holm ist nur 19 mm dick. Die Dachschrauben liegen zwischen Holminnenkante und Nut. Der Bericht rechnet Einschraubtiefe und Rest bis zur Innenseite nach. `schraub_abst` = 150 mm ist der größte Abstand, `schraub_rand` = 30 mm der Abstand vom Ende.
 - `rahmen_x` = 525 mm: Rahmenspule zwischen zwei Lochspalten der Seitenwände, der Bericht meldet die Luft zum nächsten Loch.

@@ -1,6 +1,6 @@
 # 07 – Eigene Kastenfalle: Gerüst und Auslösemechanik
 
-**Stand 02.11.2026: Planung, Rev. 9 des Modells (Schwanzschutz mechanisch: Tür bleibt 25 mm über dem Boden stehen, ohne Schließkante).** CAD-Modell: [`cad/Kastenfalle`](../cad/README.md#kastenfalle). Noch nichts gebaut oder gemessen.
+**Stand 02.11.2026: Planung, Rev. 10 des Modells (zweite Tür hinten statt Rückwand, Riegel per Hand).** CAD-Modell: [`cad/Kastenfalle`](../cad/README.md#kastenfalle). Noch nichts gebaut oder gemessen.
 
 Die Falle des Vereins ([01](01-falle-bestand.md)) bleibt unverändert. Hier wird eine **eigene Kastenfalle** geplant.
 
@@ -12,30 +12,30 @@ Die Falle des Vereins ([01](01-falle-bestand.md)) bleibt unverändert. Hier wird
 - **Kleine Lüftungslöcher in den Polycarbonatteilen**, höchstens Ø 30 mm
 - Auslösung mit einem **Elektromagneten**, der **oben auf der Falle** sitzt und nicht nach vorn übersteht
 - **Tür: eine einzelne Polycarbonatplatte** in einer Führung aus 3D-Druck- oder Aluminiumteilen
+- **Hinten eine zweite Tür statt der Rückwand**, um die Katze von beiden Seiten herauszuholen. Ohne automatischen Mechanismus, ein Riegel per Hand reicht
 - **Beim Schließen darf der Schwanz auf keinen Fall eingeklemmt werden** (siehe [Schwanzschutz](#schwanzschutz-nachrechnung))
 
 ## Aufbau
 
 ```
- Seitenansicht, Tür links
+ Seitenansicht, vorn links, hinten rechts
 
-         Tür in der Führung (gespannt)
-             │ Stirnbrett: reicht über das Dach
-             │ │   Hubmagnet + Halter auf dem Dach
-             ▼ ▼   ▼
-             ║ ┃
-           ──╫─╂─┬┬──────┐ ← Riegelstift durch das Stirnbrett
-             ║ ┃ └┴──────┘
-             ║ ┣━━━━━━━━━━ Dach (Polycarbonat, gelocht) ━━━━━━━━━━┓
-               ┃▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ Oberholme ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀┃
-                     Seitenwände aus Polycarbonat, gelocht        ┃ Rück-
- Öffnung 190 × 220                                                ┃ wand
-                                                      Napf        ┃
-         Spalt 25 mm                                  ▄▄▄         ┃
-             ━━━━━━━━━━━━━━━━ Boden (Spanplatte) ━━━━━━━━━━━━━━━━┛
+         Tür vorn (gespannt)                                  Heckbrett
+             │ Stirnbrett                                         │ Tür hinten (zu)
+             │ │   Hubmagnet + Halter                             │ │
+             ▼ ▼   ▼                                              ▼ ▼
+             ║ ┃                                                  ┃
+           ──╫─╂─┬┬──────┐       ← Riegelstift                    ┃ ● ← Steckbolzen (zu)
+             ║ ┃ └┴──────┘                                        ┃ ║
+             ║ ┣━━━━━━━━━━ Dach (Polycarbonat, gelocht) ━━━━━━━━━━┫ ║
+               ┃▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ Oberholme ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀┃ ║
+                     Seitenwände aus Polycarbonat, gelocht          ║
+ Öffnung 190 × 220                                   Napf           ║  Öffnung 190 × 220
+         Spalt 25 mm                                 ▄▄▄            ║  Spalt 25 mm
+           ━━━━━━━━━━━━━━━━━━━━ Boden (Spanplatte) ━━━━━━━━━━━━━━━━━━━━
 ```
 
-**Gerüst aus Spanplatte:** Boden, Stirnbrett, Rückwand und zwei **Oberholme** (750 × 44 × 19 mm) an den oberen Längskanten. Alle Holzteile sind 283 mm breit bzw. außen bündig, also breiter als der Kasten aus Polycarbonat.
+**Gerüst aus Spanplatte:** Boden, Stirnbrett, **Heckbrett** und zwei **Oberholme** (750 × 44 × 19 mm) an den oberen Längskanten. Stirn- und Heckbrett sind gleich: unten die Türöffnung, oben führen sie die angehobene Tür. Alle Holzteile sind 283 mm breit bzw. außen bündig, also breiter als der Kasten aus Polycarbonat.
 
 ## Polycarbonat in Nuten
 
@@ -56,27 +56,27 @@ Die Falle des Vereins ([01](01-falle-bestand.md)) bleibt unverändert. Hier wird
                                    ◄12►  Holz außen neben der Nut, steht 12,5 mm über
 ```
 
-- **Seitenwände** stecken ringsum in Nuten: unten im Boden, oben im Oberholm, vorn im Stirnbrett, hinten in der Rückwand. Außen bleiben 12 mm Holz stehen, das Holz steht also 12,5 mm über die Platte. Eine Wand oder ein Türrahmen trifft zuerst das Holz. Die Seitenantenne und die Lichtschranken sitzen in dieser Vertiefung auf dem Polycarbonat.
-- **Dach** liegt auf den Oberholmen und der Rückwand und ist ringsum 10 mm von den Außenkanten eingerückt. Vorn steckt es in einer Nut im Stirnbrett. Es liegt bewusst nicht in einer Nut zwischen den Holmen, sonst entstünde oben eine Wanne, in der Regen steht und durch die Lüftungslöcher in die Falle läuft.
+- **Seitenwände** stecken ringsum in Nuten: unten im Boden, oben im Oberholm, vorn im Stirnbrett, hinten im Heckbrett. Außen bleiben 12 mm Holz stehen, das Holz steht also 12,5 mm über die Platte. Eine Wand oder ein Türrahmen trifft zuerst das Holz. Die Seitenantenne und die Lichtschranken sitzen in dieser Vertiefung auf dem Polycarbonat.
+- **Dach** liegt auf den Oberholmen und ist seitlich 10 mm von den Außenkanten eingerückt. Vorn und hinten steckt es in einer Nut in Stirn- und Heckbrett. Es liegt bewusst nicht in einer Nut zwischen den Holmen, sonst entstünde oben eine Wanne, in der Regen steht und durch die Lüftungslöcher in die Falle läuft.
 - **Nuten:** 5 mm breit (Plattendicke + 1 mm), 8 mm tief, 12 mm von der Außenkante. Sie liegen alle in Plattenflächen, keine in einer Spanplattenkante, dort würde die Spanplatte ausbrechen. Am Nutgrund bleiben je Seite 1,5 mm Luft. Polycarbonat dehnt sich bei 40 K Temperaturunterschied auf dieser Länge um ca. 1 mm je Seite.
-- **Werkzeug:** Oberfräse mit 5-mm-Nutfräser oder Tischkreissäge (zwei Schnitte nebeneinander). Durchgehende Nuten (Boden, Oberholme, Rückwand) gehen auch mit der Säge. Am Stirnbrett enden die Nuten über der Seitenwand (bei 239 mm Höhe) bzw. neben dem Dach. Das geht am einfachsten mit der Oberfräse. Mit der Säge durchgehend nuten und den sichtbaren Rest oben mit einer Leiste füllen.
+- **Werkzeug:** Oberfräse mit 5-mm-Nutfräser oder Tischkreissäge (zwei Schnitte nebeneinander). Durchgehende Nuten (Boden, Oberholme) gehen auch mit der Säge. An Stirn- und Heckbrett enden die Nuten über der Seitenwand (bei 239 mm Höhe) bzw. neben dem Dach. Das geht am einfachsten mit der Oberfräse. Mit der Säge durchgehend nuten und den sichtbaren Rest oben mit einer Leiste füllen.
 
 ## Verschraubung
 
 - **Die Seitenwände brauchen keine Schrauben.** Sie sind auf allen vier Seiten gefangen und können weder nach innen noch nach außen. Löcher wären nur im 6,5 mm schmalen Rand in der Nut möglich, dort würde das Polycarbonat ausreißen. Gegen Klappern einen Streifen dünnes Dichtband (Moosgummi, 1 mm) oder ein paar Tupfer Silikon in die Nut geben.
 - **Dach mit Spax:** Löcher **Ø 7 mm** (1,5 mm Luft je Seite gegen ca. 1 mm Wärmedehnung), Halbrund- oder Linsenkopf mit **Karosseriescheibe 4,3 × 15**. Kein Senkkopf direkt auf das Polycarbonat und die Löcher nicht ansenken, der Kegel drückt die Platte auseinander. Nur handfest anziehen.
 - **Druckteile** (Führungsschienen, Magnethalter): Löcher Ø 4,5, Spax mit Linsen- oder Senkkopf.
-- **Das Holz wird untereinander verschraubt** und hält damit alles zusammen: Boden von unten in Stirnbrett und Rückwand, Oberholme hinten von außen durch die Rückwand. Vorn hält je Seite eine lange Schraube (4 × 50) durch Führungsschiene und Stirnbrett den Oberholm, in 240 mm Höhe und 117 mm neben der Mitte. Alle Schrauben von außen vorbohren (Ø 2,5 mm), keine Spitze darf in den Innenraum ragen.
+- **Das Holz wird untereinander verschraubt** und hält damit alles zusammen: Boden von unten in Stirn- und Heckbrett. Vorn und hinten hält je Seite eine lange Schraube (4 × 50) durch Führungsschiene und Brett den Oberholm, in 240 mm Höhe und 117 mm neben der Mitte. Alle Schrauben von außen vorbohren (Ø 2,5 mm), keine Spitze darf in den Innenraum ragen.
 
 | Wo | Stück | Spax | Einschraubtiefe | Spitze bleibt vor der Innenseite |
 |---|---|---|---|---|
 | Dach in die Oberholme, 20,5 mm vom Dachrand | 12 | **4 × 20** | 16 mm | 3 mm (Holm nur 19 mm dick) |
-| Führungsschienen ins Stirnbrett | 12 | 4 × 25 | 13 mm | 6 mm |
-| Führungsschienen durchs Stirnbrett in die Oberholme | 2 | 4 × 50 | ca. 19 mm in den Holm | – |
+| Führungsschienen in Stirn- und Heckbrett | 24 | 4 × 25 | 13 mm | 6 mm |
+| Führungsschienen durch Stirn- bzw. Heckbrett in die Oberholme | 4 | 4 × 50 | ca. 19 mm in den Holm | – |
 | Magnethalter von hinten ins Stirnbrett | 2 | **4 × 20** | 14 mm | 5 mm |
-| Boden in Stirnbrett und Rückwand, Oberholme hinten | ca. 10 | 4 × 50 | ca. 30 mm | – |
+| Boden in Stirn- und Heckbrett | ca. 8 | 4 × 50 | ca. 30 mm | – |
 
-Einkauf: **12 × Spax 4 × 25, 14 × Spax 4 × 20, 12 × Spax 4 × 50, 12 Karosseriescheiben 4,3 × 15**, jeweils ein paar mehr.
+Einkauf: **24 × Spax 4 × 25, 14 × Spax 4 × 20, 12 × Spax 4 × 50, 12 Karosseriescheiben 4,3 × 15, 2 Steckbolzen Ø 5** (siehe [Hintere Tür](#hintere-tür-und-herausholen-der-katze)), jeweils ein paar mehr.
 
 Die Dachschrauben liegen mindestens 61 mm neben der Dachantenne, der Hubmagnet 41 cm davor. Nach dem Anbau die Antennen trotzdem abstimmen ([08](08-erkennung-und-chippruefung.md)).
 
@@ -90,8 +90,10 @@ Maße in mm, Lochmitte.
 
 | Teil | Löcher | ab Unterkante des Teils | quer |
 |---|---|---|---|
-| Führungsschiene, Abschnitt 1 (2 ×, 243 × 46,5 × 12, unten 25 mm ohne Schlitz = Anschlag) | Ø 4,5 | 20, 121,5, 223, **240,5** (lange Schraube in den Oberholm) | 24,75 von der Außenkante |
-| Führungsschiene, Abschnitt 2 (2 ×, 243 × 46,5 × 12) | Ø 4,5 | 20, 121,5, 223 | 24,75 von der Außenkante |
+| Führungsschiene, Abschnitt 1 (vorn und hinten je 2 ×, 243 × 46,5 × 12, unten 25 mm ohne Schlitz = Anschlag) | Ø 4,5 | 20, 121,5, 223, **240,5** (lange Schraube in den Oberholm) | 24,75 von der Außenkante |
+| Führungsschiene, Abschnitt 2 (vorn und hinten je 2 ×, 243 × 46,5 × 12) | Ø 4,5 | 20, 121,5, 223 | 24,75 von der Außenkante |
+| Führungsschiene hinten, zusätzlich für die Steckbolzen | Ø 5,5 | Abschnitt 1: 227,5 (offen halten), Abschnitt 2: 23 (= 266 über dem Boden, verriegelt) | 6 von der Innenkante (101 von der Mitte) |
+| Heckbrett, Sacklöcher für die Steckbolzen | Ø 5,5 × 8 tief, von außen | 227,5 und 266 über dem Boden | je 101 neben der Mitte |
 | Magnethalter, Wand am Stirnbrett | Ø 4,5 Schrauben, Ø 5,2 Stiftführung | 11 über der Unterseite | Stift mittig, Schrauben je 16 daneben |
 
 Die Abschnitte stehen von unten nach oben auf dem Boden: Abschnitt 1 von 0 bis 243 mm, Abschnitt 2 bis 486 mm Höhe. Zwischen ca. 246 und 258 mm Höhe sitzt keine Schraube, dort liegt hinten im Stirnbrett die Nut für das Dach.
@@ -99,17 +101,17 @@ Die Abschnitte stehen von unten nach oben auf dem Boden: Abschnitt 1 von 0 bis 2
 ## Montage
 
 1. Löcher ins Polycarbonat bohren (Stufenbohrer, langsam, Platte unterlegen) und beidseitig entgraten.
-2. Rückwand auf den Boden schrauben.
-3. Seitenwände von vorn in die Nuten von Boden und Rückwand schieben.
-4. Oberholme von oben auf die Seitenwände setzen, die Nut über die Oberkante, und hinten durch die Rückwand verschrauben.
-5. Stirnbrett vorn ansetzen, die Nuten über die Seitenwände, und von unten mit dem Boden verschrauben.
-6. Dach von hinten in die Nut im Stirnbrett schieben und in die Oberholme schrauben.
-7. Führungsschienen (je Seite 2 Abschnitte) anschrauben, der Abschnitt mit dem Anschlag unten. Dort sitzt auch die lange Schraube in den Oberholm.
-8. Türunterkante runden und entgraten, Tür von oben in die Schlitze schieben.
-9. Magnethalter hinten auf dem Dach an das Stirnbrett schrauben. Durch seine Stiftführung die **Riegelbohrung Ø 5,5 durch das Stirnbrett** bohren. Dann die Tür so unterlegen, dass ihre Unterkante 230 mm über dem Boden liegt, und durch dieselbe Bohrung das **Riegelloch Ø 6 in die Tür** bohren. So fluchten alle Bohrungen.
+2. Heckbrett auf den Boden schrauben.
+3. Seitenwände von vorn in die Nuten von Boden und Heckbrett schieben.
+4. Oberholme von oben auf die Seitenwände setzen, die Nut über die Oberkante. Hintere Führungsschienen anschrauben. Die langen Schrauben (4 × 50) gehen durch Führung und Heckbrett und halten die Oberholme hinten.
+5. Dach von vorn in die Nut im Heckbrett schieben und in die Oberholme schrauben.
+6. Stirnbrett vorn ansetzen, die Nuten über Seitenwände und Dachvorderkante, und von unten mit dem Boden verschrauben.
+7. Vordere Führungsschienen (je Seite 2 Abschnitte) anschrauben, der Abschnitt mit dem Anschlag unten. Dort sitzt auch die lange Schraube in den Oberholm.
+8. Türunterkanten runden und entgraten, beide Türen von oben in die Schlitze schieben. Steckbolzen hinten in die oberen Löcher.
+9. Magnethalter hinten auf dem Dach an das Stirnbrett schrauben. Durch seine Stiftführung die **Riegelbohrung Ø 5,5 durch das Stirnbrett** bohren. Dann die vordere Tür so unterlegen, dass ihre Unterkante 230 mm über dem Boden liegt, und durch dieselbe Bohrung das **Riegelloch Ø 6 in die Tür** bohren. So fluchten alle Bohrungen.
 10. Magnet einsetzen und den Stift einfädeln.
 
-**Eine Platte tauschen:** Magnethalter, Bodenschrauben und die zwei langen Holmschrauben lösen, Stirnbrett samt Führung abnehmen, Dach nach vorn herausziehen, Seitenwand nach vorn herausschieben.
+**Eine Platte tauschen:** Magnethalter, Dachschrauben, vordere Bodenschrauben und die zwei langen Holmschrauben vorn lösen, Stirnbrett samt Führung abnehmen, Dach nach vorn herausziehen, Seitenwand nach vorn herausschieben.
 
 ## Tür und Führung
 
@@ -132,6 +134,34 @@ Die Abschnitte stehen von unten nach oben auf dem Boden: Abschnitt 1 von 0 bis 2
 - **Vorderste Stelle der Falle** ist der Boden, 37 mm vor dem Stirnbrett. Nach vorn ragt kein Magnet mehr.
 
 
+
+## Hintere Tür und Herausholen der Katze
+
+Statt der Rückwand sitzt hinten ein **Heckbrett** mit derselben Öffnung (190 × 220 mm) wie vorn und davor eine **zweite Tür**. Tür und Führungsschienen sind dieselben Teile wie vorn, nur ohne Magnet und ohne Riegelloch. Geschlossen steht auch sie auf dem Anschlag, 25 mm über dem Boden.
+
+**Warum eine Schiebetür und keine Klappe:** Beim Umsetzen wird eine Transportbox dicht vor die Öffnung gehalten, dann geht die Tür nach oben. Eine Klappe würde zwischen Falle und Box im Weg sein.
+
+**Riegel per Hand:** je Seite ein **Steckbolzen Ø 5 mm** (Stahl, mit Ring oder Kopf, an einer Schnur an der Falle gesichert). Er geht von außen durch die Führungsschiene in ein Sackloch im Heckbrett, mitten über der Türecke im Schlitz. Es gibt zwei Löcher je Seite:
+
+| Loch | Höhe | Wirkung |
+|---|---|---|
+| oben | 266 mm | **verriegelt:** Der Bolzen liegt 2,5 mm über der geschlossenen Tür, sie lässt sich nicht hochschieben (wie vorn der Riegelstift) |
+| unten | 227,5 mm | **offen halten:** Die angehobene Tür steht auf den Bolzen. Beim Umsetzen hat man beide Hände frei |
+
+Die Bolzenköpfe bleiben innerhalb der Bodenkante, hinten ragt nichts über.
+
+**Katze herausholen, hinten:**
+
+1. Transportbox mit offener Tür dicht vor die hintere Öffnung halten oder mit Spanngurten an der Falle festmachen.
+2. Beide Steckbolzen ziehen, Tür hochschieben, Bolzen in die unteren Löcher stecken. Die Tür bleibt offen.
+3. Die Katze läuft meist von selbst in die dunkle Box. Falle vorn abdecken, Box nicht.
+4. Bolzen ziehen, Tür langsam absenken (sie steht auf dem Anschlag, 25 mm Spalt), Bolzen oben einstecken. Box schließen.
+
+Der Napf steht direkt vor der hinteren Öffnung. Einen flachen Napf nehmen, über den die Katze steigen kann.
+
+**Katze herausholen, vorn:** Transportbox vor die Fronttür halten, Riegelstift zurückziehen (Magnet bestromen oder hinten am Stift ziehen), Tür hochschieben, bis der Stift im Loch einrastet. Danach Stift ziehen, die Tür fällt auf den Anschlag.
+
+**Beim Fangen** bleibt die hintere Tür zu und verriegelt.
 
 ## Auslösemechanik: Riegel am Hubmagneten
 
@@ -212,20 +242,22 @@ Die Maße folgen den Parametern im Fusion-Skript. Ändert sich etwas, steht die 
 
 | Teil | Stück | Maß in mm | Material | Bearbeitung |
 |---|---|---|---|---|
-| Boden | 1 | 806 × 283 | Spanplatte 19 | ragt 37 mm vor das Stirnbrett, Führung und Tür stehen darauf, flach durch die Türebene. Vorderkante runden. Oben 2 Nuten längs, durchgehend |
+| Boden | 1 | 824 × 283 | Spanplatte 19 | ragt vorn und hinten je 37 mm über Stirn- bzw. Heckbrett, Führungen und Türen stehen darauf, flach durch die Türebenen. Kanten runden. Oben 2 Nuten längs, durchgehend |
 | Stirnbrett | 1 | 486 hoch × 283 | Spanplatte 19 | Ausschnitt 190 × 220 unten mittig, Riegelbohrung Ø 5,5 durch, mittig in 266 mm Höhe. Hinten 2 Nuten senkrecht bis 239 mm Höhe, 1 Nut waagerecht für das Dach (249,5–254,5 mm hoch, 266 mm lang, mittig) |
-| Rückwand | 1 | 250 hoch × 283 | Spanplatte 19 | innen 2 Nuten senkrecht, durchgehend, ohne Löcher |
+| Heckbrett | 1 | 486 hoch × 283 | Spanplatte 19 | wie das Stirnbrett: Ausschnitt 190 × 220 unten mittig, innen 2 Nuten senkrecht bis 239 mm Höhe und 1 Nut für das Dach. Statt der Riegelbohrung 4 Sacklöcher Ø 5,5 × 8 für die Steckbolzen (Bohrplan) |
 | Oberholm | 2 | 750 × 44 | Spanplatte 19 | unten 1 Nut längs, durchgehend |
 | Seitenwand | 2 | 763 × 244 | Polycarbonat 4 | je 28 Lüftungslöcher Ø 10 (2 Reihen), Lichtschranken A und B je Ø 8,5, keine Schraublöcher |
-| Dach | 1 | 765,5 × 263 | Polycarbonat 4 | 70 Lüftungslöcher Ø 10 (5 Reihen, Raster 50 × 40), 12 Schraublöcher Ø 7 |
-| Tür | 1 | 214 breit × 236 hoch | Polycarbonat 4 | Loch Ø 6 mittig, 36 mm über der Unterkante (beim Einbau bohren). Unterkante runden |
-| Führungsschiene | 4 | 243 × 46,5 × 12 | PETG-Druck | je Seite 2 Abschnitte, Schlitz 5 × 14 mm, im unteren Abschnitt endet der Schlitz 25 mm über dem Boden (Anschlag). Schraublöcher Ø 4,5 (Bohrplan) |
+| Dach | 1 | 763 × 263 | Polycarbonat 4 | 70 Lüftungslöcher Ø 10 (5 Reihen, Raster 50 × 40), 12 Schraublöcher Ø 7 |
+| Tür vorn | 1 | 214 breit × 236 hoch | Polycarbonat 4 | Loch Ø 6 mittig, 36 mm über der Unterkante (beim Einbau bohren). Unterkante runden |
+| Tür hinten | 1 | 214 breit × 236 hoch | Polycarbonat 4 | ohne Loch. Unterkante runden |
+| Führungsschiene | 8 | 243 × 46,5 × 12 | PETG-Druck | vorn und hinten je Seite 2 Abschnitte, hinten zusätzlich 2 Löcher Ø 5,5 für die Steckbolzen, Schlitz 5 × 14 mm, im unteren Abschnitt endet der Schlitz 25 mm über dem Boden (Anschlag). Schraublöcher Ø 4,5 (Bohrplan) |
 | Magnethalter | 1 | 42 × 44 × 23 | PETG-Druck | Stiftführung Ø 5,2, 2 Schraublöcher Ø 4,5 |
 | Riegelstift | 1 | Ø 5 × ca. 51 | Stahl | Spitze leicht gerundet, Verbindung zum Magnetanker je nach Magnet |
+| Steckbolzen | 2 | Ø 5, ca. 20 mm Schaft + Kopf/Ring | Stahl | z. B. Steckbolzen mit Ring oder 5-mm-Stahlstift mit umgebogenem Griff, an einer Schnur sichern |
 
 Alle Nuten: 5 mm breit, 8 mm tief, Außenkante der Nut 12 mm von der Außenkante des Holzteils.
 
-**Außenmaße** des Kastens ca. 806 × 283 × 505 mm (Führung und Magnet liegen innerhalb). Die Röhrchen der Lichtschranken stehen seitlich noch je ca. 18 mm über das Holz. **Gewicht** ca. 8,9 kg, davon ca. 5,8 kg Spanplatte und 3,0 kg Polycarbonat. Mit 16-mm-Platte wird sie leichter, dann werden aber die Nutwangen dünner.
+**Außenmaße** des Kastens ca. 824 × 283 × 505 mm (Führung und Magnet liegen innerhalb). Die Röhrchen der Lichtschranken stehen seitlich noch je ca. 18 mm über das Holz. **Gewicht** ca. 11 kg, davon ca. 6,6 kg Spanplatte, 3,2 kg Polycarbonat und 1,2 kg gedruckte Führungen. Mit 16-mm-Platte wird sie leichter, dann werden aber die Nutwangen dünner.
 
 ## Getroffene Annahmen, bitte bestätigen oder ändern
 
@@ -240,7 +272,7 @@ Alle Nuten: 5 mm breit, 8 mm tief, Außenkante der Nut 12 mm von der Außenkante
 
 ## Tierschutz und Bau
 
-- **Lüftung:** 126 Löcher Ø 10 mm, nur im Polycarbonat: je Seitenwand eine Reihe unten und eine knapp unter den Oberholmen, im Dach fünf Reihen zwischen den Holmen. Zusammen ca. 99 cm² offen. Warme Luft zieht durchs Dach ab, frische kommt unten durch die Seiten nach. Die Rückwand bleibt geschlossen, Bohrungen in Spanplatte nehmen Nässe auf.
+- **Lüftung:** 126 Löcher Ø 10 mm, nur im Polycarbonat: je Seitenwand eine Reihe unten und eine knapp unter den Oberholmen, im Dach fünf Reihen zwischen den Holmen. Zusammen ca. 99 cm² offen. Warme Luft zieht durchs Dach ab, frische kommt unten durch die Seiten nach. Das Heckbrett bleibt ohne Lüftungslöcher, Bohrungen in Spanplatte nehmen Nässe auf.
 - **Sonne:** Mit durchsichtigem Dach heizt sich der Kasten in der Sonne schnell auf. Die Falle immer in den Schatten stellen und abdecken, das beruhigt die Katze auch. Die Abdeckung locker auflegen, sie darf die Dachlöcher nicht dicht verschließen.
 - **UV-geschütztes Polycarbonat** bestellen (UV-Schutzschicht nach außen). Ohne Schutz vergilbt es im Freien und wird spröde.
 - **Schwanz:** Ein ausgestreckter Schwanz kann bis unter die Tür reichen. Maßnahmen und Rechnung im Abschnitt [Schwanzschutz](#schwanzschutz-nachrechnung).
@@ -267,7 +299,7 @@ Alle Nuten: 5 mm breit, 8 mm tief, Außenkante der Nut 12 mm von der Außenkante
 1. Annahmen oben bestätigen (Öffnung, Plattenstärke, Nutmaße, Lochgröße).
 2. **Hubmagnet auswählen** (Spannung, Hub ≥ 7 mm, Kraftkennlinie), dann `mag_*` und `riegel_hub` im Skript anpassen und den Magnethalter passend zum Lochbild machen. Haube gegen Regen.
 3. **Wer löst aus?** Funk, Lichtschranke oder der ESP32 des Chip-Lesers. Weil die Falle neu ist, kann der ESP32 den Magneten direkt schalten (MOSFET mit Freilaufdiode), ein Optokoppler wie bei der Vereinsfalle ist dann nicht nötig. Damit wäre auch „Lesen vor dem Auslösen“ möglich. Das entscheidet der Verein ([04](04-hardware-konzept.md)).
-4. **Entnahme der Katze:** Bisher nur über die Fronttür (Transportbox davorhalten, Riegel ziehen, Tür heben). Eventuell eine zweite Schiebetür in der Rückwand vorsehen.
-5. Griff zum Anheben der Tür. **Akku und Elektronik:** in ein eigenes Gehäuse, das auf dem Dach in die Oberholme geschraubt wird oder außen an der Rückwand sitzt. Die Dachlöcher dürfen dabei nicht zugedeckt werden.
+4. **Entnahme der Katze:** vorn oder hinten, siehe [Hintere Tür](#hintere-tür-und-herausholen-der-katze). Erledigt mit Rev. 10. Die Transportbox des Vereins an der Öffnung (190 × 220 mm) ausprobieren.
+5. Griff zum Anheben der Tür. **Akku und Elektronik:** in ein eigenes Gehäuse, das auf dem Dach in die Oberholme geschraubt wird. Hinten ist jetzt die Tür. Die Dachlöcher dürfen dabei nicht zugedeckt werden.
 6. **Funktionstest** nach dem Bau: Tür 20-mal auslösen, jedes Mal prüfen, ob der Stift über der Tür einrastet. Mit einem Gegenstand von innen gegen die Tür drücken und hebeln.
 7. **Schwanzschutz:** Spalt unter der Tür (25 mm) mit dem kleinsten Tier prüfen, das gefangen werden soll, und mit Schwanzattrappen nachstellen ([06](06-testplan.md), Schritt 12).

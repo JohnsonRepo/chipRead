@@ -1,20 +1,24 @@
 # Kastenfalle.py – erstes Mechanik-Modell der eigenen Kastenfalle
 #
 # Erzeugt ein neues Dokument (ein Bauteil mit mehreren Körpern):
-#   - Gerüst aus Spanplatte: Boden, Rückwand, Stirnbrett und zwei Oberholme
-#     an den oberen Längskanten. Das Stirnbrett hat unten die Türöffnung und
-#     reicht nach oben weiter. Dort führt es die gespannte Tür.
+#   - Gerüst aus Spanplatte: Boden, Stirnbrett, Heckbrett und zwei Oberholme
+#     an den oberen Längskanten. Stirn- und Heckbrett haben unten je eine
+#     Türöffnung und reichen nach oben weiter. Dort führen sie die angehobene
+#     Tür.
 #   - Polycarbonat, ins Gerüst eingenutet: Die Seitenwände stecken ringsum in
-#     Nuten (Boden, Stirnbrett, Rückwand, Oberholm) und brauchen keine
-#     Schrauben. Das Dach liegt eingerückt auf Oberholmen und Rückwand, steckt
-#     vorn in einer Nut im Stirnbrett und ist in die Oberholme geschraubt. Das
+#     Nuten (Boden, Stirnbrett, Heckbrett, Oberholm) und brauchen keine
+#     Schrauben. Das Dach liegt eingerückt auf den Oberholmen, steckt vorn und
+#     hinten in einer Nut und ist in die Oberholme geschraubt. Das
 #     Holz steht überall über das Polycarbonat, Stöße beim Tragen treffen
 #     zuerst das Holz. Dach und Seitenwände haben kleine Lüftungslöcher. Dazu
-#     die Falltür, eine einzelne Polycarbonatplatte.
-#   - Druckteile (PETG): zwei Führungsschienen mit Schlitz für die Tür, je
-#     Seite in Abschnitte geteilt, die auf den A1 passen, und der Magnethalter
-#     auf dem Dach.
-#   - Kaufteile: Riegelstift (Stahl), Hubmagnet nur als Platzhalter.
+#     zwei Türen, je eine einzelne Polycarbonatplatte: vorn die Falltür, hinten
+#     eine gleiche Tür zum Herausholen der Katze, per Hand mit zwei
+#     Steckbolzen verriegelt.
+#   - Druckteile (PETG): je Tür zwei Führungsschienen mit Schlitz, je Seite in
+#     Abschnitte geteilt, die auf den A1 passen, und der Magnethalter auf dem
+#     Dach.
+#   - Kaufteile: Riegelstift (Stahl), zwei Steckbolzen (Stahl), Hubmagnet nur
+#     als Platzhalter.
 #   - REF_-Körper für den Chip-Leser (docs/08): Futternapf, Dachantenne und
 #     Seitenantenne links (je 100 x 100 mm, außen; die Seitenantenne liegt in
 #     der Vertiefung zwischen den Holzteilen), Röhrchen der Lichtschranken
@@ -31,13 +35,14 @@
 #   über der Oberkante der geschlossenen Tür. Das ist die Aushebelsicherung,
 #   ohne weiteres Teil. Strom fließt nur beim Auslösen.
 #
-# Koordinaten: x = Länge (Innenseite Stirnbrett bei 0, Rückwand bei +x),
+# Koordinaten: x = Länge (Innenseite Stirnbrett bei 0, Heckbrett bei +x),
 # y = Breite (Mitte 0, +y = links, von der Tür aus gesehen), z = Höhe
 # (Bodenoberseite = 0).
 #
 # Mechanik bewegen, unter Ändern -> Parameter:
 #   tuer_unten  Türunterkante über Boden: 0 mm = zu, tuer_offen_unten = gespannt
 #   riegel_zug  0 mm = Stift ausgefahren, riegel_hub = vom Magneten gezogen
+#   tuer_hinten_unten, steck_z  hintere Tür und Steckbolzen (zu / offen halten)
 # Alle Maße sind User-Parameter und bauen das Modell live um. Ausnahme: Die
 # Lüftungslöcher werden beim Skriptlauf verteilt, nach Änderungen neu ausführen.
 #
@@ -46,7 +51,7 @@
 import adsk.core, adsk.fusion, traceback, math
 
 SKRIPT_NAME = 'Kastenfalle'   # = Dateiname des Skripts
-REVISION = 9                  # bei jeder Änderung hochzählen
+REVISION = 10                 # bei jeder Änderung hochzählen
 # r2: Dach aus Polycarbonat statt Spanplatte, getragen von zwei Dachleisten
 #     (Spanplatte) oben innen. Lüftungslöcher nur noch in Polycarbonat
 #     (Seitenwände und Dach), Ø 10 statt 8, höchstens 30 mm. Rückwand ohne Löcher.
@@ -77,6 +82,11 @@ REVISION = 9                  # bei jeder Änderung hochzählen
 #     und der Riegel rastet immer ein. Lichtschranke S entfällt wieder.
 # r9: Schließkante entfällt: Mit dem Spalt setzt die Tür auf nichts mehr auf.
 #     Der Anschlag liegt bei spalt_unten, die Tür ist dafür 236 mm hoch.
+# r10: Hintere Tür statt Rückwand, um die Katze von beiden Seiten
+#     herauszuholen. Heckbrett mit Öffnung wie das Stirnbrett, gleiche Tür und
+#     Führungen wie vorn, ohne Magnet. Riegel per Hand: je Seite ein
+#     Steckbolzen durch Führung ins Heckbrett, oben = verriegelt, unten = hält
+#     die offene Tür. Dach hinten in einer Nut, Boden hinten verlängert.
 
 BAURAUM_MM = 256.0            # Bambu Lab A1
 EPS = 1e-6                    # cm
@@ -88,7 +98,7 @@ ALPHA_PC = 65e-6              # Wärmedehnung Polycarbonat, 1/K
 PARAMETER = [
     ('spiel_gleit', '0.2 mm', 'mm', 'Gleitpassung, diametral (Riegelstift im Magnethalter)'),
     # Innenraum (Vorgabe)
-    ('innen_l', '750 mm', 'mm', 'Innenlänge, Stirnbrett bis Rückwand'),
+    ('innen_l', '750 mm', 'mm', 'Innenlänge, Stirnbrett bis Heckbrett'),
     ('innen_b', '250 mm', 'mm', 'Innenbreite zwischen den Seitenwänden'),
     ('innen_h', '250 mm', 'mm', 'Innenhöhe, Boden bis Dach'),
     # Plattenmaterial
@@ -133,6 +143,11 @@ PARAMETER = [
     ('halter_oben',      '4 mm',   'mm', 'Wand am Stirnbrett reicht so weit über den Magneten'),
     ('halter_hinten',    '4 mm',   'mm', 'Boden reicht so weit hinter den Magneten'),
     ('mag_luft',         '2 mm',   'mm', 'Luft Magnet bis Halterwand'),
+    # Hintere Tür: gleiche Tür und Führung wie vorn, Riegel per Hand
+    ('steck_d',      '5 mm',  'mm', 'Steckbolzen Ø (Riegel der hinteren Tür, Stahl)'),
+    ('steck_tief',   '8 mm',  'mm', 'Steckbolzen greift so tief ins Heckbrett (Sackloch)'),
+    ('steck_kopf_d', '12 mm', 'mm', 'Kopf bzw. Ring des Steckbolzens'),
+    ('steck_kopf_l', '4 mm',  'mm', 'Kopf außen vor der Führung'),
     ('schraube_loch',    '4.5 mm', 'mm', 'Durchgang Holzschraube 4 mm'),
     # Verschraubung (Spax; Seitenwände stecken in Nuten)
     ('spax_d',       '4 mm',   'mm', 'Spax Ø (Halbrund- oder Linsenkopf mit Unterlegscheibe)'),
@@ -148,7 +163,7 @@ PARAMETER = [
     # Chip-Leser, nur Referenz. Napf und Ring wie docs/05, der Ring entfällt (docs/08)
     ('napf_d',        '120 mm', 'mm', 'Futternapf Ø (Kunststoff oder Keramik, kein Metall)'),
     ('napf_h',        '45 mm',  'mm', 'Futternapf Höhe'),
-    ('napf_abst',     '70 mm',  'mm', 'Napfmitte vor der Rückwand (Annahme der Simulation)'),
+    ('napf_abst',     '70 mm',  'mm', 'Napfmitte vor dem Heckbrett (Annahme der Simulation)'),
     ('ring_di',       '190 mm', 'mm', 'Ring-Antenne innen Ø (18–20 cm)'),
     ('ring_w',        '12 mm',  'mm', 'Ringrahmen radial'),
     ('ring_t',        '15 mm',  'mm', 'Ringrahmen in Laufrichtung'),
@@ -167,7 +182,7 @@ PARAMETER = [
     ('rahmen_w',       '4 mm',   'mm', 'Stufe 2: Drahtführung, Stärke'),
     ('rahmen_abst',    '2 mm',   'mm', 'Stufe 2: Luft Drahtführung bis Kasten'),
     # Lichtschranken A (Eingang) und B (Napf), Sender und Empfänger außen
-    ('ls_abst',   '100 mm', 'mm', 'Lichtschranke B vor der Rückwand'),
+    ('ls_abst',   '100 mm', 'mm', 'Lichtschranke B vor dem Heckbrett'),
     ('ls_a_x',    '175 mm', 'mm', 'Lichtschranke A hinter dem Stirnbrett'),
     ('ls_z',      '100 mm', 'mm', 'Lichtschranken A und B über Boden'),
     ('ls_loch',   '8.5 mm', 'mm', 'Bohrung für die M8-Fassung'),
@@ -190,6 +205,7 @@ ABGELEITET = [
     ('x_schlitz_v',      'tuer_x0 - tuer_spiel / 2',        'Schlitz vorn (x)'),
     ('x_fuehr',          'x_schlitz_v - fuehr_wand_v',      'Vorderseite Führungsschienen (x)'),
     ('x_vorn',           'x_fuehr - boden_vor',             'Vorderkante Boden = vorderste Stelle (x)'),
+    ('x_hinten',         'innen_l - x_vorn',                'Hinterkante Boden = hinterste Stelle (x), gespiegelt'),
     ('tuer_b',           'oeffnung_b + 2 * tuer_ueberlapp', 'Türbreite'),
     ('tuer_offen_unten', 'oeffnung_h + tuer_freiraum',      'gespannt: Türunterkante (z)'),
     ('dach_oben',        'innen_h + dach_d',                'Oberseite Dach (z)'),
@@ -203,13 +219,13 @@ ABGELEITET = [
     ('pg_aussen',        'innen_b / 2 + pg_d',              'Außenseite Seitenwand (y)'),
     ('nut_y0',           'innen_b / 2 - nut_spiel / 2',     'Nut für die Seitenwand, innen (y)'),
     ('nut_y1',           'pg_aussen + nut_spiel / 2',       'Nut für die Seitenwand, außen (y)'),
-    ('aussen_y',         'nut_y1 + nut_wand',               'Außenseite Boden, Stirnbrett, Rückwand, Oberholme (y)'),
+    ('aussen_y',         'nut_y1 + nut_wand',               'Außenseite Boden, Stirnbrett, Heckbrett, Oberholme (y)'),
     ('holm_y0',          'aussen_y - holm_b',               'Innenkante Oberholm (y)'),
     ('holm_z0',          'innen_h - holm_h',                'Unterseite Oberholm (z)'),
     ('sw_rand',          'nut_t - nut_luft',                'so tief steckt das Polycarbonat in der Nut'),
     ('sw_z1',            'holm_z0 + sw_rand',               'Oberkante Seitenwand (z), in der Nut des Oberholms'),
     ('dach_y',           'aussen_y - dach_einzug',          'halbe Dachbreite (y)'),
-    ('dach_x1',          'innen_l + span_d - dach_einzug',  'Hinterkante Dach (x)'),
+    ('dach_x1',          'innen_l + sw_rand',               'Hinterkante Dach (x), in der Nut des Heckbretts'),
     ('schlitz_y',        'tuer_b / 2 + tuer_seitenluft',    'Schlitzgrund in der Führungsschiene (y)'),
     ('fuehr_y0',         'tuer_b / 2 - fuehr_ueberlapp',    'Innenkante Führungsschiene (y)'),
     ('schraube_y',       '(schlitz_y + nut_y0) / 2',        'Schrauben der Führungsschienen (y), mittig zwischen Schlitz und Seitenwandnut'),
@@ -220,6 +236,8 @@ ABGELEITET = [
     ('stift_spitze',     'tuer_x0 - stift_vor + riegel_zug', 'Stiftspitze (x), folgt riegel_zug'),
     ('stift_hinten',     'mag_x0 + mag_l / 2 + riegel_zug', 'Stiftende im Magneten (x), folgt riegel_zug'),
     ('riegel_hub_min',   'stift_vor + tuer_d + 1 mm',       'nötiger Magnethub: Spitze hinter die Tür (1 mm Reserve)'),
+    ('steck_y',          '(fuehr_y0 + tuer_b / 2) / 2',     'Steckbolzen (y), mitten über der Türecke im Schlitz'),
+    ('steck_offen_z',    'tuer_offen_unten - steck_d / 2',  'Steckbolzen unter der angehobenen hinteren Tür (z)'),
     ('napf_x',           'innen_l - napf_abst',             'Napfmitte (x)'),
     ('ring_x',           'napf_x - ring_vor_napf',          'Ringebene (x)'),
     ('ring_z',           'ring_boden + ring_di / 2 + ring_w', 'Ringmitte (z)'),
@@ -232,6 +250,10 @@ ABGELEITET = [
 
 # Stellungen, die von abgeleiteten Größen abhängen (werden zuletzt angelegt).
 STELLUNG = [
+    ('tuer_hinten_unten', 'spalt_unten',
+     'STELLUNG hintere Tür: Unterkante über Boden. spalt_unten = zu, tuer_offen_unten = offen'),
+    ('steck_z', 'stift_z',
+     'STELLUNG Steckbolzen: stift_z = hintere Tür verriegelt, steck_offen_z = hält die offene Tür'),
     ('tuer_unten', 'tuer_offen_unten',
      'STELLUNG Tür: Unterkante über Boden. spalt_unten = zu (auf dem Anschlag), tuer_offen_unten = gespannt'),
 ]
@@ -246,20 +268,20 @@ WEG = adsk.fusion.FeatureOperations.CutFeatureOperation
 # Material je Körper. Spanplatte und Polycarbonat fehlen in der Bibliothek,
 # sie werden wie PLA/PETG als Kopie von "ABS Plastic" mit eigener Dichte angelegt.
 MATERIAL_GRUPPEN = [
-    ('Spanplatte',   ['Boden', 'Stirnbrett', 'Rueckwand',
+    ('Spanplatte',   ['Boden', 'Stirnbrett', 'Heckbrett',
                       'Oberholm_links', 'Oberholm_rechts']),
-    ('Polycarbonat', ['Dach', 'Seitenwand_links', 'Seitenwand_rechts', 'Tuer']),
+    ('Polycarbonat', ['Dach', 'Seitenwand_links', 'Seitenwand_rechts', 'Tuer', 'Tuer_hinten']),
     ('PETG',         ['Magnethalter',
                       'REF_Ring_Antenne', 'REF_Antenne_Dach', 'REF_Antenne_Seite_links',
                       'REF_Rahmenspule', 'REF_LS_A_links', 'REF_LS_A_rechts',
                       'REF_LS_B_links', 'REF_LS_B_rechts']),
-    ('Steel',        ['Riegelstift', 'REF_Hubmagnet']),
+    ('Steel',        ['Riegelstift', 'REF_Hubmagnet', 'Steckbolzen_links', 'Steckbolzen_rechts']),
     ('ABS Plastic',  ['REF_Napf']),
 ]
 # Durchsicht für das Polymerglas (0 = unsichtbar, 1 = deckend)
 DURCHSICHT = {
     'Dach': 0.25, 'Seitenwand_links': 0.25, 'Seitenwand_rechts': 0.25,
-    'Tuer': 0.5,
+    'Tuer': 0.5, 'Tuer_hinten': 0.5,
 }
 # Körper, deren Name so beginnt, bekommen dieses Material (Abschnitte der Führung)
 MATERIAL_PRAEFIX = [('Fuehrung_', 'PETG')]
@@ -615,41 +637,39 @@ class Bauer:
 
 def geruest_bauen(b):
     """Spanplatten-Gerüst mit eingenutetem Polycarbonat.
-    Boden, Stirnbrett, Rückwand und Oberholme sind so breit, dass außen neben
+    Boden, Stirnbrett, Heckbrett und Oberholme sind so breit, dass außen neben
     jeder Nut nut_wand Holz bleibt. Die Seitenwände stecken ringsum in Nuten:
-    unten im Boden, vorn im Stirnbrett, hinten in der Rückwand, oben im
-    Oberholm. Das Dach liegt um dach_einzug eingerückt auf Oberholmen und
-    Rückwand und steckt vorn in einer Nut im Stirnbrett. Alle Nuten liegen in
+    unten im Boden, vorn im Stirnbrett, hinten im Heckbrett, oben im Oberholm.
+    Das Dach liegt um dach_einzug eingerückt auf den Oberholmen und steckt
+    vorn und hinten in einer Nut. Stirn- und Heckbrett sind gleich: Öffnung
+    unten, oben führen sie die angehobene Tür. Alle Nuten liegen in
     Plattenflächen, keine in einer Spanplattenkante."""
-    b.quader('Boden', 'x_vorn', 'innen_l + span_d', '-aussen_y', 'aussen_y',
+    b.quader('Boden', 'x_vorn', 'x_hinten', '-aussen_y', 'aussen_y',
              '-span_d', '0 mm', NEU, 'Boden')
-    b.quader('Rueckwand', 'innen_l', 'innen_l + span_d', '-aussen_y', 'aussen_y',
-             '0 mm', 'innen_h', NEU, 'Rueckwand')
-    b.quader('Stirnbrett', '-span_d', '0 mm', '-aussen_y', 'aussen_y',
-             '0 mm', 'portal_h', NEU, 'Stirnbrett')
-    b.quader('Stirnbrett_Oeffnung', '-span_d - 1 mm', '1 mm',
-             '-oeffnung_b / 2', 'oeffnung_b / 2', '-1 mm', 'oeffnung_h', WEG, 'Stirnbrett')
+    for name, x0, x1, nut0, nut1 in (
+            ('Stirnbrett', '-span_d', '0 mm', '-nut_t', '1 mm'),
+            ('Heckbrett', 'innen_l', 'innen_l + span_d', 'innen_l - 1 mm', 'innen_l + nut_t')):
+        b.quader(name, x0, x1, '-aussen_y', 'aussen_y', '0 mm', 'portal_h', NEU, name)
+        b.quader(name + '_Oeffnung', '({}) - 1 mm'.format(x0), '({}) + 1 mm'.format(x1),
+                 '-oeffnung_b / 2', 'oeffnung_b / 2', '-1 mm', 'oeffnung_h', WEG, name)
+        # Nuten innen: Seitenwände (enden über der Seitenwand) und Dach
+        for seite, y0, y1 in seiten('nut_y0', 'nut_y1'):
+            b.quader('Nut_{}_{}'.format(name, seite), nut0, nut1, y0, y1,
+                     '-1 mm', 'sw_z1 + nut_luft', WEG, name)
+        b.quader('Nut_{}_Dach'.format(name), nut0, nut1, '-(dach_y + nut_luft)', 'dach_y + nut_luft',
+                 'innen_h - nut_spiel / 2', 'innen_h + dach_d + nut_spiel / 2', WEG, name)
     for seite, y0, y1 in seiten('holm_y0', 'aussen_y'):
         b.quader('Oberholm_' + seite, '0 mm', 'innen_l', y0, y1,
                  'holm_z0', 'innen_h', NEU, 'Oberholm_' + seite)
 
-    # Nuten für die Seitenwände
+    # Nuten für die Seitenwände in Boden und Oberholmen
     for seite, y0, y1 in seiten('nut_y0', 'nut_y1'):
         # Boden: durchgehend über die ganze Länge (mit der Säge am einfachsten)
-        b.quader('Nut_Boden_' + seite, 'x_vorn - 1 mm', 'innen_l + span_d + 1 mm', y0, y1,
+        b.quader('Nut_Boden_' + seite, 'x_vorn - 1 mm', 'x_hinten + 1 mm', y0, y1,
                  '-nut_t', '1 mm', WEG, 'Boden')
-        # Rückwand: durchgehend über die Höhe (oben liegt das Dach darauf)
-        b.quader('Nut_Rueckwand_' + seite, 'innen_l - 1 mm', 'innen_l + nut_t', y0, y1,
-                 '-1 mm', 'innen_h + 1 mm', WEG, 'Rueckwand')
-        # Stirnbrett: endet über der Seitenwand, darüber bleibt das Brett ganz
-        b.quader('Nut_Stirnbrett_' + seite, '-nut_t', '1 mm', y0, y1,
-                 '-1 mm', 'sw_z1 + nut_luft', WEG, 'Stirnbrett')
         # Oberholm: Nut in der Unterseite, über die ganze Länge
         b.quader('Nut_Oberholm_' + seite, '-1 mm', 'innen_l + 1 mm', y0, y1,
                  'holm_z0 - 1 mm', 'holm_z0 + nut_t', WEG, 'Oberholm_' + seite)
-    # Nut für die Dachvorderkante im Stirnbrett
-    b.quader('Nut_Stirnbrett_Dach', '-nut_t', '1 mm', '-(dach_y + nut_luft)', 'dach_y + nut_luft',
-             'innen_h - nut_spiel / 2', 'innen_h + dach_d + nut_spiel / 2', WEG, 'Stirnbrett')
 
     for seite, y0, y1 in seiten('innen_b / 2', 'pg_aussen'):
         b.quader('Seitenwand_' + seite, '-sw_rand', 'innen_l + sw_rand', y0, y1,
@@ -666,32 +686,78 @@ def fuehrung_abschnitte(b):
     return n, ['portal_h * {} / {}'.format(k, n) for k in range(n + 1)]
 
 
-def fuehrung_namen(b):
+def fuehrung_namen(b, ende='vorn'):
+    """Namen der Führungsabschnitte je Seite, `ende` = 'vorn' oder 'hinten'."""
     n, _ = fuehrung_abschnitte(b)
-    return {seite: ['Fuehrung_{}_{}'.format(seite, k + 1) for k in range(n)]
+    return {seite: ['Fuehrung_{}_{}_{}'.format(ende, seite, k + 1) for k in range(n)]
             for seite in ('links', 'rechts')}
 
 
+def alle_fuehrungen(b):
+    namen = []
+    for ende in ('vorn', 'hinten'):
+        for liste in fuehrung_namen(b, ende).values():
+            namen += liste
+    return namen
+
+
+def x_ende(ende, x0, x1):
+    """x-Bereich vorn wie angegeben, hinten am Kasten gespiegelt (x -> innen_l - x)."""
+    if ende == 'vorn':
+        return x0, x1
+    return 'innen_l - ({})'.format(x1), 'innen_l - ({})'.format(x0)
+
+
 def tuer_bauen(b):
-    """Zwei Führungsschienen vor dem Stirnbrett mit Schlitz für die Tür und die
-    Tür in der Stellung `tuer_unten`. Vor der Tür liegt keine
-    Schwelle, der Boden geht flach durch die Türebene. Geschlossen steht die
-    Tür auf einem Anschlag in den Führungen, darunter bleibt spalt_unten frei:
-    Ein Schwanz oder eine Pfote am Boden wird nicht eingeklemmt."""
+    """Je Tür zwei Führungsschienen mit Schlitz und die Tür. Vorn die Falltür in
+    der Stellung `tuer_unten`, hinten eine gleiche Tür in der Stellung
+    `tuer_hinten_unten`. Vor den Türen liegt keine Schwelle, der Boden geht
+    flach durch die Türebene. Geschlossen steht jede Tür auf einem Anschlag in
+    den Führungen, darunter bleibt spalt_unten frei: Ein Schwanz oder eine
+    Pfote am Boden wird nicht eingeklemmt."""
     n, grenzen = fuehrung_abschnitte(b)
-    namen = fuehrung_namen(b)
-    for seite, y0, y1 in seiten('fuehr_y0', 'aussen_y'):
-        for k, name in enumerate(namen[seite]):
-            b.quader(name, 'x_fuehr', '-span_d', y0, y1, grenzen[k], grenzen[k + 1], NEU, name)
-    for seite, y0, y1 in seiten('fuehr_y0 - 1 mm', 'schlitz_y'):
-        # Der Schlitz endet unten bei anschlag_z: Darauf setzt die Tür auf und
-        # bleibt spalt_unten über dem Boden stehen.
-        b.quader('Schlitz_' + seite, 'x_schlitz_v', 'x_schlitz_h', y0, y1,
-                 'anschlag_z', 'portal_h + 1 mm', WEG, namen[seite])
-    b.quader('Tuer', 'tuer_x0', 'tuer_x1', '-tuer_b / 2', 'tuer_b / 2',
-             'tuer_unten', 'tuer_unten + tuer_h', NEU, 'Tuer')
+    for ende, tuer, unten in (('vorn', 'Tuer', 'tuer_unten'),
+                              ('hinten', 'Tuer_hinten', 'tuer_hinten_unten')):
+        namen = fuehrung_namen(b, ende)
+        fx0, fx1 = x_ende(ende, 'x_fuehr', '-span_d')
+        sx0, sx1 = x_ende(ende, 'x_schlitz_v', 'x_schlitz_h')
+        tx0, tx1 = x_ende(ende, 'tuer_x0', 'tuer_x1')
+        for seite, y0, y1 in seiten('fuehr_y0', 'aussen_y'):
+            for k, name in enumerate(namen[seite]):
+                b.quader(name, fx0, fx1, y0, y1, grenzen[k], grenzen[k + 1], NEU, name)
+        for seite, y0, y1 in seiten('fuehr_y0 - 1 mm', 'schlitz_y'):
+            # Der Schlitz endet unten bei anschlag_z: Darauf setzt die Tür auf
+            # und bleibt spalt_unten über dem Boden stehen.
+            b.quader('Schlitz_{}_{}'.format(ende, seite), sx0, sx1, y0, y1,
+                     'anschlag_z', 'portal_h + 1 mm', WEG, namen[seite])
+        b.quader(tuer, tx0, tx1, '-tuer_b / 2', 'tuer_b / 2',
+                 unten, '{} + tuer_h'.format(unten), NEU, tuer)
     b.zylinder_achse('Tuer_Riegelloch', 'x', {'y': '0 mm', 'z': 'tuer_unten + loch_h'},
                      'stift_d + 1 mm', 'tuer_x0 - 1 mm', 'tuer_x1 + 1 mm', WEG, 'Tuer')
+
+
+def riegel_hinten_bauen(b):
+    """Riegel der hinteren Tür per Hand: je Seite ein Steckbolzen von außen
+    durch die Führung ins Heckbrett. Zwei Löcher je Seite: bei stift_z liegt
+    der Bolzen über der geschlossenen Tür (verriegelt, wie vorn der
+    Riegelstift), bei steck_offen_z unter der angehobenen Tür (hält sie offen,
+    beide Hände frei zum Umsetzen). Bolzen in der Stellung `steck_z`."""
+    namen = fuehrung_namen(b, 'hinten')
+    rand_aussen = 'innen_l - (x_fuehr)'          # Außenseite der hinteren Führung
+    for seite, y in (('links', 'steck_y'), ('rechts', '-steck_y')):
+        for wo, z in (('zu', 'stift_z'), ('offen', 'steck_offen_z')):
+            mitte = {'y': y, 'z': z}
+            b.zylinder_achse('Steckloch_{}_{}'.format(wo, seite), 'x', mitte, 'steck_d + 0.5 mm',
+                             'innen_l + span_d - 1 mm', rand_aussen + ' + 1 mm', WEG, namen[seite])
+            b.zylinder_achse('Heckbrett_Steckloch_{}_{}'.format(wo, seite), 'x', mitte,
+                             'steck_d + 0.5 mm', 'innen_l + span_d - steck_tief',
+                             'innen_l + span_d + 1 mm', WEG, 'Heckbrett')
+        koerper = 'Steckbolzen_' + seite
+        mitte = {'y': y, 'z': 'steck_z'}
+        b.zylinder_achse(koerper, 'x', mitte, 'steck_d',
+                         'innen_l + span_d - steck_tief + 0.5 mm', rand_aussen, NEU, koerper)
+        b.zylinder_achse(koerper + '_Kopf', 'x', mitte, 'steck_kopf_d',
+                         rand_aussen, rand_aussen + ' + steck_kopf_l', DAZU, koerper)
 
 
 def riegel_bauen(b):
@@ -747,7 +813,6 @@ def schraubbild(b):
     abst, rand = w('schraub_abst'), w('schraub_rand')
     s = {}
     # Dach (x, y): in die Oberholme, zwischen Holminnenkante und Seitenwandnut.
-    # Hinten liegt das Dach nur dach_einzug-knapp auf der Rückwand, dort nicht.
     yd = w('(holm_y0 + nut_y0) / 2')
     s['dach_holm'] = [(x, y) for y in (yd, -yd) for x in verteilt(rand, w('innen_l') - rand, abst)]
     # Führungsschienen bei y = ±schraube_y ins Stirnbrett, je Abschnitt verteilt.
@@ -777,9 +842,7 @@ def verschraubung_bauen(b):
     b.loecher('Schrauben_Dach', 'z', dach, 'pg_loch', ['Dach'])
     y = b.wert('schraube_y')
     fuehrung = [{'y': v, 'z': z} for v in (y, -y) for z in s['fuehrung_z']]
-    namen = fuehrung_namen(b)
-    b.loecher('Schrauben_Fuehrung', 'x', fuehrung, 'schraube_loch',
-              namen['links'] + namen['rechts'])
+    b.loecher('Schrauben_Fuehrung', 'x', fuehrung, 'schraube_loch', alle_fuehrungen(b))
 
 
 def abstand_rechteck(u, v, u0, u1, v0, v1):
@@ -979,6 +1042,17 @@ def hinweise_sammeln(b, root, anzahl_loecher):
     h.append('Keine Schwelle, Boden flach durch die Türebene. Spalt Tür zum Sturz der Öffnung {:.1f} mm. '
              'Fallenergie {:.2f} J ({:.0f} g aus {:.0f} mm), trifft nur einen Schwanz in der Luft. '
              'Türunterkante runden'.format(mm('-span_d - tuer_x1'), energie, masse * 1000, fall))
+    # Hintere Tür
+    rand_tuer = min(mm('steck_y - fuehr_y0'), mm('tuer_b / 2 - steck_y')) - mm('steck_d / 2')
+    s_bild = schraubbild(b)
+    zu_schraube = min(math.hypot(mm('schraube_y - steck_y'), mm(z) - zz * 10)
+                      for z in ('stift_z', 'steck_offen_z') for zz in s_bild['fuehrung_z'])
+    h.append('{}Hintere Tür wie vorn, Riegel per Hand: je Seite ein Steckbolzen Ø {:.0f} bei {:.0f} mm '
+             '(verriegelt, {:.1f} mm über der Tür) oder {:.1f} mm (hält die offene Tür). Bolzen {:.1f} mm '
+             'vom Rand der Türecke, {:.0f} mm von der nächsten Schraube'.format(
+                 ok(rand_tuer >= 2 and zu_schraube >= mm('(steck_d + schraube_loch) / 2 + 3 mm')),
+                 mm('steck_d'), mm('stift_z'), mm('stift_z - steck_d / 2 - anschlag_z - tuer_h'),
+                 mm('steck_offen_z'), rand_tuer, zu_schraube))
     hub, hub_min = mm('riegel_hub'), mm('riegel_hub_min')
     h.append('{}Hubmagnet (Zugmagnet, stromlos ausgefahren): Hub {:.1f} mm, nötig {:.1f} mm{}'.format(
         ok(hub >= hub_min), hub, hub_min, '' if hub >= hub_min else ' – ZU KURZ'))
@@ -1013,9 +1087,10 @@ def hinweise_sammeln(b, root, anzahl_loecher):
 
     # Chip-Leser außen (docs/08)
     a0, a1 = mm('ant_x - ant_a / 2'), mm('ant_x + ant_a / 2')
-    stahl = a0 - mm('mag_x0 + mag_l')
+    stahl = min(a0 - mm('mag_x0 + mag_l'), mm('innen_l + span_d - steck_tief') - a1)
     h.append('{}Dach- und Seitenantenne {:.0f} x {:.0f} mm von {:.0f} bis {:.0f} mm hinter dem '
-             'Stirnbrett, {:.0f} mm vom Hubmagneten (Stahl, mind. 150)'.format(
+             'Stirnbrett, {:.0f} mm vom nächsten Stahlteil (Hubmagnet vorn, Steckbolzen hinten; '
+             'mind. 150)'.format(
                  ok(stahl >= 150), mm('ant_a'), mm('ant_a'), a0, a1, stahl))
     unter, wicklung = dachloecher_unter_antenne(b)
     h.append('Dachantenne auf {:.0f} mm Abstandshaltern über {} Dachlöchern, {} davon teils unter '
@@ -1034,7 +1109,7 @@ def hinweise_sammeln(b, root, anzahl_loecher):
     zur_b = mm('ls_x - ls_rohr_d / 2') - a1
     luft_rueck = mm('innen_l - napf_x - napf_d / 2')
     h.append('{}Lichtschranke A {:.0f} und B {:.0f} mm hinter dem Stirnbrett, {:.0f} mm hoch, '
-             '{:.0f} bzw. {:.0f} mm Abstand zu den Antennen; Napf bis Rückwand {:.0f} mm'.format(
+             '{:.0f} bzw. {:.0f} mm Abstand zu den Antennen; Napf bis Heckbrett {:.0f} mm'.format(
                  ok(min(zur_a, zur_b, luft_rueck) > 0 and mm('ls_z') > mm('napf_h')),
                  mm('ls_a_x'), mm('ls_x'), mm('ls_z'), zur_a, zur_b, luft_rueck))
     xs, _ = lueft_raster(b)
@@ -1144,6 +1219,7 @@ def run(context):
         geruest_bauen(b)
         tuer_bauen(b)
         riegel_bauen(b)
+        riegel_hinten_bauen(b)
         anzahl_loecher = lueftung_bauen(b)
         lichtschranke_bauen(b)
         verschraubung_bauen(b)

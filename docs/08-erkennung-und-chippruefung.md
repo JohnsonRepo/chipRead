@@ -6,11 +6,11 @@
 
 Eine Katze soll beim Hereinkommen erkannt werden, danach prüfen die Antennen, ob sie gechipt ist.
 
-- **Falle:** eigene Kastenfalle, innen 75 × 25 × 25 cm. Dach und Seitenwände aus Polycarbonat (4 mm), Boden, Stirnbrett und Rückwand aus Spanplatte (19 mm). Metall gibt es nur vorn: Riegelstift und Hubmagnet sitzen auf dem Dach direkt hinter dem Stirnbrett, gut 40 cm vor den Antennen.
+- **Falle:** eigene Kastenfalle, innen 75 × 25 × 25 cm. Dach und Seitenwände aus Polycarbonat (4 mm), Boden, Stirnbrett und Heckbrett aus Spanplatte (19 mm), vorn die Falltür, hinten eine zweite Tür zum Herausholen. Metall gibt es nur an den Enden: vorn Riegelstift und Hubmagnet auf dem Dach direkt hinter dem Stirnbrett, gut 40 cm vor den Antennen, hinten die zwei Steckbolzen der hinteren Tür, gut 20 cm hinter den Antennen.
 - **Vorgabe: Die Antennen sitzen außerhalb des Kastens.** Im Innenraum steht nur der Napf.
 - **Vorhanden:** 2 Lesemodule 134,2 kHz mit je einer Antenne 100 × 100 mm (Typ, Versorgungsspannung, Ausgabeformat und Induktivität noch unbekannt) und der ESP32 ideaspark vom Prüfstand.
 
-Koordinaten wie im CAD-Modell: x ab Innenseite Stirnbrett (Tür) nach hinten, Rückwand bei 75 cm, Höhe ab Bodenoberseite. „Links“ heißt von der Tür aus in die Falle gesehen, also die linke Körperseite der hereinlaufenden Katze.
+Koordinaten wie im CAD-Modell: x ab Innenseite Stirnbrett (Tür) nach hinten, Heckbrett (hintere Tür) bei 75 cm, Höhe ab Bodenoberseite. „Links“ heißt von der Tür aus in die Falle gesehen, also die linke Körperseite der hereinlaufenden Katze.
 
 ## Ergebnis vorweg
 
@@ -213,7 +213,7 @@ Beide liegen zwischen den Lochreihen der Seitenwände. Es gibt zwei Wege:
 - Regler auf dem ESP32-Board ablesen und dessen maximale Eingangsspannung prüfen.
 - Je Modul ein Highside-Schalter (P-MOSFET), damit nie beide gleichzeitig senden.
 - TXD-Pegel der neuen Module messen wie beim Testmodul ([Firmware-README](../firmware/tischtest/README.md)), Teiler entsprechend wählen.
-- Elektronik und Akku in ein eigenes Gehäuse außen an der Rückwand oder auf dem Dach ([07](07-kastenfalle.md), offener Punkt 5). Abstand zu den Antennen siehe oben.
+- Elektronik und Akku in ein eigenes Gehäuse auf dem Dach, hinten ist jetzt eine Tür ([07](07-kastenfalle.md), offener Punkt 5). Abstand zu den Antennen siehe oben.
 
 **Strombedarf (Schätzung, messen):** In Stufe 1 schläft der ESP32 nicht. Mit OLED und Lichtschranken sind ca. 40–60 mA zu erwarten. Ein 2S-Akku mit 3000 mAh reicht damit 2 bis 3 Tage, also bequem von einer Kontrolle zur nächsten. Die Lesemodule ziehen nur während eines Ereignisses Strom (WL-134 laut Händler ca. 120 mA). Später: Light Sleep, die LEDC-Einheit sendet weiter, die Empfänger wecken per GPIO. Ziel wenige mA, dann reicht der Akku Wochen.
 
