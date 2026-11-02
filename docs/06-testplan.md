@@ -30,7 +30,7 @@ Die Simulation vergleicht nur Varianten. Ob das Konzept trägt, zeigen erst Mess
 9. **Durch das Polycarbonat:** Kamera-Test durch zwei Platten, dann Schritt 8 mit den Platten im Strahl wiederholen.
 10. **Module:** Zeit vom Einschalten bis zur ersten Lesung messen, sie bestimmt die Wechselzeit (Startwert 300 ms). Hörtest: Ohr an die Antenne, tickt es beim Wechseln?
 11. **Antennen außen** (Dach und linke Seitenwand, je 50 cm hinter dem Stirnbrett): Transponder am Stab, waagerecht längs, durch den Kasten führen, 10, 15 und 20 cm hoch, mittig und 5 cm links und rechts. Außerdem in Fressposition (9–16 cm hoch, 15–22 cm vor der Rückwand). Jede Antenne einmal mit und einmal ohne die zweite. Ergebnis gegen `python3 vergleich.py --kasten` halten.
-12. **Auslösen ohne Katze:** Magnet per ESP32 20-mal auslösen, dazu Neustarts und Akku ab- und anstecken: Der Magnet darf dabei nie zucken. Bedingung „A seit 2 s frei“ mit einer Schwanzattrappe prüfen.
+12. **Auslösen ohne Katze:** Magnet per ESP32 20-mal auslösen, dazu Neustarts und Akku ab- und anstecken: Der Magnet darf dabei nie zucken. Bedingung „A und S seit 2 s frei“ mit einer **Schwanzattrappe** prüfen: Schlauch 10 mm und 25 mm dick, vom Napf bis unter die Tür gelegt, flach am Boden und waagerecht in 2, 5 und 10 cm Höhe. Notieren, in welcher Lage die Falle trotzdem auslösen würde ([07](07-kastenfalle.md#schwanzschutz-nachrechnung)). Erst danach mit Tieren.
 13. **Probebetrieb A:** einige Nächte fangen und protokollieren: Lesung schon beim Hereinlaufen? Zeit am Napf (B unterbrochen), Lesungen je Besuch, Fehlauslösungen der Schranken. Daraus die Zeiten für Betriebsart B festlegen.
 
 ## Messprotokoll
