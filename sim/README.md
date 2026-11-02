@@ -8,6 +8,7 @@ python3 feldmodell.py      # Selbsttest + Windungszahlen für 580 µH
 python3 vergleich.py       # Vergleichstabellen aller Varianten
 python3 vergleich.py --decke
 python3 vergleich.py --ring
+python3 vergleich.py --kasten  # Kastenfalle: Antennen außen, dazu Chip links (docs/08)
 ```
 
 ## Begriffe
@@ -24,4 +25,4 @@ python3 vergleich.py --ring
 - **Abschirmung durch Körpergewebe:** Bei 134 kHz gering.
 - **Exakte Chiplage:** Sie streut je Tier.
 
-Die Ergebnisse stehen in [`docs/05-antenne.md`](../docs/05-antenne.md).
+Die Ergebnisse stehen in [`docs/05-antenne.md`](../docs/05-antenne.md), für die Antennen außen an der Kastenfalle in [`docs/08`](../docs/08-erkennung-und-chippruefung.md).

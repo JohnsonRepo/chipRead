@@ -57,6 +57,6 @@ Falls doch mehrere Antennen nötig sind (z. B. eine pro Seite): pro Antenne ein 
 ## Hinweise für den Verein
 
 - **Kein Chip gelesen heißt nicht kein Chip.** Jede gefangene Katze trotzdem mit dem Handlesegerät nachscannen.
-- **Lesen vor dem Auslösen** (registrierte Katzen gar nicht erst fangen) wäre technisch möglich, erfordert aber Dauerbetrieb des Lesers und ist eine Entscheidung des Vereins: Vermisste Katzen will er eventuell gerade fangen.
+- **Lesen vor dem Auslösen** (registrierte Katzen gar nicht erst fangen) wäre technisch möglich und ist eine Entscheidung des Vereins: Vermisste Katzen will er eventuell gerade fangen. Konzept für die eigene Kastenfalle in [08](08-erkennung-und-chippruefung.md): Eigene IR-Lichtschranken wecken die Leser, die Leser laufen also nur, solange eine Katze in der Falle ist. Die Antennen sitzen außen am Kasten, der ESP32 schaltet den Hubmagneten selbst.
 - Kabel und Antenne für Katzen unerreichbar verlegen, keine scharfen Kanten im Innenraum.
 - Für draußen PETG oder ASA statt PLA drucken.
