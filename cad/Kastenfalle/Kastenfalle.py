@@ -87,6 +87,9 @@ REVISION = 10                 # bei jeder Änderung hochzählen
 #     Führungen wie vorn, ohne Magnet. Riegel per Hand: je Seite ein
 #     Steckbolzen durch Führung ins Heckbrett, oben = verriegelt, unten = hält
 #     die offene Tür. Dach hinten in einer Nut, Boden hinten verlängert.
+# r11: Bohrung der Lichtschranken Ø 9 statt 8,5 mm: Der Zuschnitt-Shop nimmt nur
+#     ganze Millimeter an, Ø 9 ist die übliche Durchgangsbohrung für M8. Die
+#     übrigen Bestellmaße runden die x,5-mm-Lagen des Modells, siehe docs/07.
 
 BAURAUM_MM = 256.0            # Bambu Lab A1
 EPS = 1e-6                    # cm
@@ -185,7 +188,7 @@ PARAMETER = [
     ('ls_abst',   '100 mm', 'mm', 'Lichtschranke B vor dem Heckbrett'),
     ('ls_a_x',    '175 mm', 'mm', 'Lichtschranke A hinter dem Stirnbrett'),
     ('ls_z',      '100 mm', 'mm', 'Lichtschranken A und B über Boden'),
-    ('ls_loch',   '8.5 mm', 'mm', 'Bohrung für die M8-Fassung'),
+    ('ls_loch',   '9 mm',   'mm', 'Bohrung für die M8-Fassung (Zuschnitt-Shop bohrt nur ganze mm)'),
     ('ls_rohr_d', '12 mm',  'mm', 'Röhrchen um Sender bzw. Empfänger außen (Platzhalter)'),
     ('ls_rohr_l', '30 mm',  'mm', 'Röhrchen Länge'),
     # Lüftung in Seitenwänden und Dach (beim Skriptlauf verteilt)

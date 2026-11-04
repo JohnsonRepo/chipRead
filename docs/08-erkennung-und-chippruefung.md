@@ -160,7 +160,7 @@ Bei der Kastenfalle schaltet der ESP32 den Hubmagneten direkt ([07](07-kastenfal
 Beide liegen zwischen den Lochreihen der Seitenwände. Es gibt zwei Wege:
 
 - **Durch das Polycarbonat**, ohne Bohrung. Dann ist im Kasten nichts. **Prüfen:** Klares Polycarbonat sollte 940 nm durchlassen, auch mit UV-Schutzschicht. Das ist nicht gemessen. Kamera-Test wie in [02](02-lichtschranke-reparatur.md): Die Handykamera muss die LED durch beide Platten leuchten sehen.
-- **Durch eine Bohrung Ø 8,5 mm** mit M8-Fassung wie bei der Vereinsfalle. So ist es im CAD-Modell (ab Rev. 3) vorgesehen, das funktioniert auch ohne Kamera-Test. Innen ist dann nur die Front der Fassung.
+- **Durch eine Bohrung Ø 9 mm** mit M8-Fassung wie bei der Vereinsfalle. So ist es im CAD-Modell (ab Rev. 3) vorgesehen, das funktioniert auch ohne Kamera-Test. Innen ist dann nur die Front der Fassung.
 
 **Bauteile** (je Schranke):
 

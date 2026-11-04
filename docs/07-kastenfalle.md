@@ -1,6 +1,6 @@
 # 07 – Eigene Kastenfalle: Gerüst und Auslösemechanik
 
-**Stand 02.11.2026: Planung, Rev. 10 des Modells (zweite Tür hinten statt Rückwand, Riegel per Hand).** CAD-Modell: [`cad/Kastenfalle`](../cad/README.md#kastenfalle). Noch nichts gebaut oder gemessen.
+**Stand 04.11.2026: Planung, Rev. 11 des Modells (zweite Tür hinten statt Rückwand, Riegel per Hand, Lichtschranken-Bohrung Ø 9).** CAD-Modell: [`cad/Kastenfalle`](../cad/README.md#kastenfalle). Noch nichts gebaut oder gemessen. Das Polycarbonat liegt im Warenkorb, siehe [Bestellung](#bestellung-polycarbonat).
 
 Die Falle des Vereins ([01](01-falle-bestand.md)) bleibt unverändert. Hier wird eine **eigene Kastenfalle** geplant.
 
@@ -86,7 +86,7 @@ Maße in mm, Lochmitte.
 
 | Teil | Löcher | ab Vorderkante (Tür) | quer |
 |---|---|---|---|
-| Dach (765,5 × 263) | 2 Reihen à 6, Ø 7 | 36,5, 174,5, 312,5, 450,5, 588,5, 726,5 | je 20,5 vom Rand (111 von der Mitte) |
+| Dach (763 × 263), Maße wie [bestellt](#bestellung-polycarbonat) | 2 Reihen à 6, Ø 7 | 37, 175, 313, 450, 588, 726 | je 21 vom Rand (110,5 von der Mitte; im Modell 20,5 und 111) |
 
 | Teil | Löcher | ab Unterkante des Teils | quer |
 |---|---|---|---|
@@ -100,7 +100,7 @@ Die Abschnitte stehen von unten nach oben auf dem Boden: Abschnitt 1 von 0 bis 2
 
 ## Montage
 
-1. Löcher ins Polycarbonat bohren (Stufenbohrer, langsam, Platte unterlegen) und beidseitig entgraten.
+1. Seitenwände und Dach kommen gebohrt vom Zuschnitt ([Bestellung](#bestellung-polycarbonat)). Alle Löcher und Kanten beidseitig entgraten, die Türunterkanten runden.
 2. Heckbrett auf den Boden schrauben.
 3. Seitenwände von vorn in die Nuten von Boden und Heckbrett schieben.
 4. Oberholme von oben auf die Seitenwände setzen, die Nut über die Oberkante. Hintere Führungsschienen anschrauben. Die langen Schrauben (4 × 50) gehen durch Führung und Heckbrett und halten die Oberholme hinten.
@@ -246,7 +246,7 @@ Die Maße folgen den Parametern im Fusion-Skript. Ändert sich etwas, steht die 
 | Stirnbrett | 1 | 486 hoch × 283 | Spanplatte 19 | Ausschnitt 190 × 220 unten mittig, Riegelbohrung Ø 5,5 durch, mittig in 266 mm Höhe. Hinten 2 Nuten senkrecht bis 239 mm Höhe, 1 Nut waagerecht für das Dach (249,5–254,5 mm hoch, 266 mm lang, mittig) |
 | Heckbrett | 1 | 486 hoch × 283 | Spanplatte 19 | wie das Stirnbrett: Ausschnitt 190 × 220 unten mittig, innen 2 Nuten senkrecht bis 239 mm Höhe und 1 Nut für das Dach. Statt der Riegelbohrung 4 Sacklöcher Ø 5,5 × 8 für die Steckbolzen (Bohrplan) |
 | Oberholm | 2 | 750 × 44 | Spanplatte 19 | unten 1 Nut längs, durchgehend |
-| Seitenwand | 2 | 763 × 244 | Polycarbonat 4 | je 28 Lüftungslöcher Ø 10 (2 Reihen), Lichtschranken A und B je Ø 8,5, keine Schraublöcher |
+| Seitenwand | 2 | 763 × 244 | Polycarbonat 4 | je 28 Lüftungslöcher Ø 10 (2 Reihen), Lichtschranken A und B je Ø 9, keine Schraublöcher |
 | Dach | 1 | 763 × 263 | Polycarbonat 4 | 70 Lüftungslöcher Ø 10 (5 Reihen, Raster 50 × 40), 12 Schraublöcher Ø 7 |
 | Tür vorn | 1 | 214 breit × 236 hoch | Polycarbonat 4 | Loch Ø 6 mittig, 36 mm über der Unterkante (beim Einbau bohren). Unterkante runden |
 | Tür hinten | 1 | 214 breit × 236 hoch | Polycarbonat 4 | ohne Loch. Unterkante runden |
@@ -258,6 +258,43 @@ Die Maße folgen den Parametern im Fusion-Skript. Ändert sich etwas, steht die 
 Alle Nuten: 5 mm breit, 8 mm tief, Außenkante der Nut 12 mm von der Außenkante des Holzteils.
 
 **Außenmaße** des Kastens ca. 824 × 283 × 505 mm (Führung und Magnet liegen innerhalb). Die Röhrchen der Lichtschranken stehen seitlich noch je ca. 18 mm über das Holz. **Gewicht** ca. 11 kg, davon ca. 6,6 kg Spanplatte, 3,2 kg Polycarbonat und 1,2 kg gedruckte Führungen. Mit 16-mm-Platte wird sie leichter, dann werden aber die Nutwangen dünner.
+
+## Bestellung Polycarbonat
+
+**Stand 04.11.2026: im Warenkorb von kunststoffplattenonline.de, noch nicht bestellt.** Produkt: „Polycarbonat Platte transparent 4 mm“. Zusammen 144,01 € inkl. MwSt. und 9,91 € Versand. Damit stehen 4 mm Plattendicke und Ø 10 für die Lüftung fest, sobald bestellt ist.
+
+| Teil | Stück | Maß in mm | Kante | Preis je Stück |
+|---|---|---|---|---|
+| Seitenwand | 2 | 763 × 244 | gefräst | 37,73 € |
+| Dach | 1 | 763 × 263 | gefräst | 50,84 € |
+| Tür | 2 | 214 × 236 | gesägt | 3,90 € |
+
+Der Shop misst von der linken Kante und von der Unterkante der Platte bis zur Lochmitte. Er nimmt Lage und Durchmesser nur in 0,1 cm an, also in ganzen Millimetern. Maße in mm, die Breite von 763 liegt waagerecht:
+
+| Teil | Löcher | Ø | von links | von unten |
+|---|---|---|---|---|
+| Seitenwand | 28 Lüftung | 10 | 57, 107, 157, 207, 257, 307, 357, 406, 456, 506, 556, 606, 656, 706 | 37 und 224 |
+| Seitenwand | 2 Lichtschranken A und B | 9 | 182 und 657 | 107 |
+| Dach | 70 Lüftung | 10 | wie Seitenwand | 52, 92, 132, 171, 211 |
+| Dach | 12 Schrauben | 7 | 37, 175, 313, 450, 588, 726 | 21 und 242 |
+
+**Abweichungen vom CAD-Modell:**
+
+- Das Modell legt die Löcher auf x,5 mm, die Bestellung liegt bis zu 0,5 mm daneben. Die Spalten sind symmetrisch zur Plattenmitte gerundet, in der Mitte beträgt ihr Abstand deshalb 49 statt 50 mm. Die Lüftung und die Dachschrauben (Löcher Ø 7) brauchen diese Genauigkeit nicht.
+- Die obere Lochreihe der Seitenwand ist auf 224 abgerundet, damit mindestens die 8 mm Abstand zum Oberholm bleiben (`lueft_rand`).
+- Lichtschranken Ø 9 statt 8,5 (`ls_loch` ab Rev. 11). Ø 8 wäre für die M8-Fassung zu eng.
+- Das Riegelloch der vorderen Tür ist nicht bestellt, es wird beim Einbau gebohrt.
+
+**Einbau:**
+
+- **Seitenwände:** Beide Platten sind gleich, bei einer zeigt die andere Fläche nach außen. Die Kante, von der das Loch 182 mm entfernt ist, kommt zur Fronttür, die Lochreihe mit 37 mm nach unten. So fluchten die Lichtschranken.
+- **Dach:** Die Lochlage ist bis auf 0,5 mm symmetrisch, die Platte kann beliebig herum liegen.
+- **Türen:** Der Shop gibt für gesägte Kanten ±1 mm an (ungeprüft). Das passt, die Luft im Schlitz bleibt je Seite 1,5–2,5 mm, der Sperrspalt am Riegel 1,5–3,5 mm. Der Spalt von 25 mm unter der Tür ändert sich nicht, er hängt nur am Anschlag.
+
+**UV und Kosten:**
+
+- Der Shop nennt „UV-Beständigkeit: Ja“ und eine beidseitige Schutzfolie, aber keine bestimmte UV-Seite (ungeprüft). Ist bei der Lieferung doch eine Seite markiert, zeigt sie bei einer Seitenwand nach innen.
+- Mit Bohrungen bietet der Shop nur noch gefräste Kanten an, das kostet ca. 16 € je Platte, dazu 0,24 € je Loch. Ohne Bohrungen lägen Seitenwände und Dach bei ca. 44 € statt 126,30 €.
 
 ## Getroffene Annahmen, bitte bestätigen oder ändern
 
@@ -280,7 +317,7 @@ Alle Nuten: 5 mm breit, 8 mm tief, Außenkante der Nut 12 mm von der Außenkante
 - **Schrauben:** nur von außen setzen, sie dürfen nirgends in den Innenraum oder in den Türschlitz ragen. Senkköpfe im Bereich der Tür bündig versenken.
 - **Polycarbonat dehnt sich** bei Wärme (ca. 2 mm auf 765 mm bei 40 K). Dafür bleibt in den Nuten Luft, im Dach und in den Leisten Löcher Ø 7 mit Karosseriescheiben (siehe [Verschraubung](#verschraubung)).
 - **Lichtschranken:** Die Röhrchen stehen außen etwa 18 mm über das Holz. Beim Tragen darauf achten oder eine kleine Schutzkappe vorsehen.
-- **Lüftungslöcher** mit einem scharfen Bohrer (Kunststoff- oder Stufenbohrer) bohren, langsam, Platte unterlegen. Beide Seiten entgraten, damit sich keine Kralle an einem Grat verfängt.
+- **Lüftungslöcher** kommen gebohrt vom Zuschnitt. Beide Seiten entgraten, damit sich keine Kralle an einem Grat verfängt. Selbst bohren nur mit einem scharfen Bohrer (Kunststoff- oder Stufenbohrer), langsam, Platte unterlegen.
 - **Nässe und Urin:** Spanplatte quillt. Beschichtete (melaminharzbeschichtete) Platte verwenden oder alles lackieren, die Schnittkanten besonders gut versiegeln. Auf den Boden eine herausnehmbare Unterlage legen. Langfristig wäre Siebdruckplatte robuster.
 - **Tür auf Maß bohren:** Die Riegelbohrung im Stirnbrett und das Riegelloch in der Tür erst nach dem Einbau bohren, von hinten **durch die Stiftführung des Magnethalters**. Die Tür dafür in der gespannten Stellung unterlegen (Unterkante 230 mm über dem Boden). So fluchten alle drei Bohrungen.
 
