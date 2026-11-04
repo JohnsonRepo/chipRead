@@ -1,6 +1,6 @@
 # 07 – Eigene Kastenfalle: Gerüst und Auslösemechanik
 
-**Stand 02.11.2026: Planung, Rev. 10 des Modells (zweite Tür hinten statt Rückwand, Riegel per Hand).** CAD-Modell: [`cad/Kastenfalle`](../cad/README.md#kastenfalle). Noch nichts gebaut oder gemessen.
+**Stand 04.11.2026: Planung, Rev. 11 des Modells (zweite Tür hinten statt Rückwand, Riegel per Hand; jedes Teil eine eigene Komponente, einzeln als STEP exportierbar).** CAD-Modell: [`cad/Kastenfalle`](../cad/README.md#kastenfalle). Noch nichts gebaut oder gemessen.
 
 Die Falle des Vereins ([01](01-falle-bestand.md)) bleibt unverändert. Hier wird eine **eigene Kastenfalle** geplant.
 
@@ -86,7 +86,7 @@ Maße in mm, Lochmitte.
 
 | Teil | Löcher | ab Vorderkante (Tür) | quer |
 |---|---|---|---|
-| Dach (765,5 × 263) | 2 Reihen à 6, Ø 7 | 36,5, 174,5, 312,5, 450,5, 588,5, 726,5 | je 20,5 vom Rand (111 von der Mitte) |
+| Dach (763 × 263) | 2 Reihen à 6, Ø 7 | 36,5, 174,5, 312,5, 450,5, 588,5, 726,5 | je 20,5 vom Rand (111 von der Mitte) |
 
 | Teil | Löcher | ab Unterkante des Teils | quer |
 |---|---|---|---|
@@ -239,6 +239,8 @@ Schon eine mittelgroße Katze erreicht mit ausgestrecktem Schwanz die Tür. Mit 
 ## Zuschnittliste (Standardparameter)
 
 Die Maße folgen den Parametern im Fusion-Skript. Ändert sich etwas, steht die neue Liste im Validierungsbericht (Körper mit Abmessungen).
+
+**Polycarbonat bestellen:** Zeichnungen mit allen Bohrungen in [`cad/Kastenfalle/zuschnitt/Zuschnitt_Polycarbonat.pdf`](../cad/Kastenfalle/zuschnitt/Zuschnitt_Polycarbonat.pdf), dazu je Teil eine DXF. Zusammen 5 Platten, 0,67 m², 142 Bohrungen. Das Riegelloch der vorderen Tür nicht mitbestellen, es wird beim Einbau gebohrt (Montage, Schritt 9).
 
 | Teil | Stück | Maß in mm | Material | Bearbeitung |
 |---|---|---|---|---|
