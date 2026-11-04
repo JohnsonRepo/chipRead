@@ -1,17 +1,18 @@
-"""Zuschnitt-Zeichnungen für das Polycarbonat der Kastenfalle.
+"""Zuschnitt-Zeichnungen für die Kastenfalle: Polycarbonat und Spanplatte.
 
-Liest Maße und Bohrungen direkt aus Kastenfalle.py (ohne Fusion): Die
-Bau-Funktionen des Skripts laufen mit einem Aufzeichner statt mit Fusion,
-die Zeichnungen passen also immer zum CAD-Modell. Ergebnis in zuschnitt/:
+Liest Maße, Nuten, Ausschnitte und Bohrungen direkt aus Kastenfalle.py (ohne
+Fusion): Die Bau-Funktionen des Skripts laufen mit einem Aufzeichner statt mit
+Fusion, die Zeichnungen passen also immer zum CAD-Modell. Ergebnis in
+zuschnitt/:
 
-  Zuschnitt_Polycarbonat.html  alle Blätter (A4 quer). Im Browser öffnen und
-                               als PDF drucken, Ränder "keine", Maßstab 100 %.
-  <Teil>.dxf                   Kontur und Bohrungen 1:1 in mm, Nullpunkt wie
-                               in der Zeichnung, für Händler mit CNC.
+  Zuschnitt_Polycarbonat.html  Bestellung Polycarbonat (A4 quer)
+  Zuschnitt_Spanplatte.html    Zuschnitt, Nuten und Bohrungen der Spanplatte
+                               Beide im Browser öffnen und als PDF drucken,
+                               Ränder "keine", Maßstab 100 %.
+  <Teil>.dxf                   Polycarbonat: Kontur und Bohrungen 1:1 in mm,
+                               Nullpunkt wie in der Zeichnung, für Händler mit CNC.
 
 Aufruf:  python3 zuschnitt.py        (nur Python 3, keine Pakete)
-
-Die Spanplatte sägt man selbst, sie steht nicht in diesen Zeichnungen.
 """
 import datetime
 import importlib.util
@@ -24,24 +25,41 @@ import types
 HIER = os.path.dirname(os.path.abspath(__file__))
 AUSGABE = os.path.join(HIER, 'zuschnitt')
 
-MASSSTAB_LANG = 4          # Dach und Seitenwände, 1:4 auf A4 quer
+MASSSTAB_LANG = 4          # lange Teile, 1:4 auf A4 quer
 MASSSTAB_TUER = 3          # Tür, 1:3
 
-# Bohrungen, die nicht bestellt werden: erst beim Einbau bohren (docs/07, Montage)
-BEIM_EINBAU = {'Tuer_Riegelloch'}
+# Bohrungen, die nicht vorher gebohrt werden: erst beim Einbau (docs/07, Montage)
+BEIM_EINBAU = {'Tuer_Riegelloch', 'Stirnbrett_Riegelbohrung'}
 
-# Bedeutung der Bohrungen nach dem Namen des Schnitts im Fusion-Skript
+# Bedeutung nach dem Namen des Schnitts im Fusion-Skript (regulärer Ausdruck)
 ZWECK = [
-    ('Lueftung_',       'Lüftung'),
-    ('Schrauben_Dach',  'Schraubloch für Spax 4 mit Karosseriescheibe. Luft für die Wärmedehnung, nicht kleiner bohren'),
-    ('Lichtschranke_',  'Lichtschranke (M8-Fassung), links und rechts fluchtend'),
-    ('Tuer_Riegelloch', 'Riegelloch, nur Tür vorn. Beim Einbau durch die Stiftführung bohren, NICHT bestellen'),
+    (r'^Lueftung_',       'Lüftung'),
+    (r'^Schrauben_Dach',  'Schraubloch für Spax 4 mit Karosseriescheibe. Luft für die Wärmedehnung, nicht kleiner bohren'),
+    (r'^Lichtschranke_',  'Lichtschranke (M8-Fassung), links und rechts fluchtend'),
+    (r'^Tuer_Riegelloch', 'Riegelloch, nur Tür vorn. Beim Einbau durch die Stiftführung bohren, NICHT bestellen'),
+    (r'^Stirnbrett_Riegelbohrung', 'Riegelbohrung. Beim Einbau durch die Stiftführung des Magnethalters bohren, nicht vorher'),
+    (r'^Heckbrett_Steckloch_', 'Sackloch für die Steckbolzen: oben verriegelt, unten hält es die offene Tür. '
+                               'Am besten nach dem Anschrauben der hinteren Führung durch deren Löcher bohren'),
+    (r'_Oeffnung$',       'Türöffnung'),
+    (r'^Nut_.*_Dach$',    'für das Dach'),
+    (r'^Nut_',            'für die Seitenwand'),
 ]
 
-# Blätter: Teil, Stück, Ansicht (Zeichnungsachsen X und Y als Modellachse mit
-# Vorzeichen), Beschriftung der Kanten, Hinweise. Modell: x = Länge (Tür vorn
-# bei 0), y = Breite (+y = links), z = Höhe.
-BLAETTER = [
+
+def zweck_von(name):
+    for muster, text in ZWECK:
+        if re.search(muster, name):
+            return text
+    return name
+
+
+# --- Blätter --------------------------------------------------------------------
+# Teil, Stück, Ansicht (Zeichnungsachsen X und Y als Modellachse mit Vorzeichen),
+# Beschriftung der Kanten, Hinweise. Modell: x = Länge (Tür vorn bei 0),
+# y = Breite (+y = links), z = Höhe. Die Ansicht zeigt die Seite, zu der X × Y
+# zeigt. Hinweise dürfen Funktionen (b, ev) -> Text sein.
+
+BLAETTER_PC = [
     dict(teil='Dach', stueck=1, X='+x', Y='+y', massstab=MASSSTAB_LANG,
          blick='von oben (Außenseite)',
          kanten={'links': 'Vorderkante (Tür vorn)', 'rechts': 'Hinterkante (Tür hinten)'},
@@ -68,13 +86,99 @@ BLAETTER = [
                    'Schutzfolie bis zum Einbau drauf lassen, die Tür gleitet im Schlitz der Führung.']),
 ]
 
-ALLGEMEIN = [
+
+def _lage_bretter(b, ev):
+    """Wo Stirn- und Heckbrett auf dem Boden stehen (Boden-X ab Vorderkante)."""
+    x0 = b.grund['Boden'][1][0][0]
+    s, h = b.grund['Stirnbrett'][1][0], b.grund['Heckbrett'][1][0]
+    return ('Stirnbrett steht von X {} bis {}, Heckbrett von X {} bis {} (anreißen). '
+            'Davor bzw. dahinter stehen Führungen und Türen.'.format(
+                z(s[0] - x0), z(s[1] - x0), z(h[0] - x0), z(h[1] - x0)))
+
+
+BLAETTER_SP = [
+    dict(teil='Boden', stueck=1, X='+x', Y='+y', massstab=MASSSTAB_LANG,
+         blick='von oben', seiten={'vorn': 'oben', 'hinten': 'unten'},
+         kanten={'links': 'Vorderkante (Tür vorn)', 'rechts': 'Hinterkante (Tür hinten)'},
+         hinweise=[_lage_bretter,
+                   'Nuten durchgehend, gehen mit der Tischkreissäge.',
+                   'Schrauben zu Stirn- und Heckbrett (von unten in deren Wangen neben der Öffnung) '
+                   'sind im Modell noch nicht festgelegt. Wangenkante vorbohren.',
+                   'Kanten runden, Schnittkanten versiegeln.']),
+    dict(teil='Stirnbrett', stueck=1, X='+y', Y='+z', massstab=MASSSTAB_LANG,
+         blick='von innen (Fallenraum)', seiten={'vorn': 'innen', 'hinten': 'außen'},
+         kanten={'unten': 'Unterkante, steht auf dem Boden'},
+         hinweise=['Symmetrisch. Nuten auf der Innenseite.',
+                   'Außen werden die vorderen Führungsschienen angeschraubt. Die Schraublöcher '
+                   'durch die Schienen bohren (Bohrplan docs/07).',
+                   'Riegelbohrung E erst beim Einbau durch die Stiftführung bohren (Montage, Schritt 9).']),
+    dict(teil='Heckbrett', stueck=1, X='-y', Y='+z', massstab=MASSSTAB_LANG,
+         blick='von innen (Fallenraum)', seiten={'vorn': 'innen', 'hinten': 'außen'},
+         kanten={'unten': 'Unterkante, steht auf dem Boden'},
+         hinweise=['Symmetrisch. Nuten auf der Innenseite, Sacklöcher von außen.',
+                   'Außen werden die hinteren Führungsschienen angeschraubt. Die Schraublöcher '
+                   'durch die Schienen bohren (Bohrplan docs/07).']),
+    dict(teil='Oberholm_links', gleich=[('Oberholm_rechts', '-x', '+y')], stueck=2,
+         X='+x', Y='-y', massstab=MASSSTAB_LANG, titel='Oberholm (links und rechts)',
+         blick='von unten', seiten={'vorn': 'unten', 'hinten': 'oben'},
+         kanten={'unten': 'Außenkante', 'oben': 'Innenkante (zum Fallenraum)'},
+         hinweise=['Beide Oberholme gleich, Nut unten über die ganze Länge.',
+                   'Oben wird das Dach angeschraubt (Löcher im Dach als Schablone). Vorn und hinten '
+                   'geht je eine Spax 4 × 50 in die Stirnseite: dort vorbohren.']),
+]
+
+
+def _allgemein_sp(b, ev):
+    return [
+        'Spanplatte {} mm, möglichst melaminharzbeschichtet. Schnittkanten und Nuten versiegeln '
+        'oder lackieren, Spanplatte quillt bei Nässe.'.format(z(ev('span_d'))),
+        'Maße in mm. Lage von Nuten, Ausschnitten und Bohrungen als Koordinaten ab dem Nullpunkt ⊕ '
+        '(linke untere Ecke der Ansicht). Welche Seite die Ansicht zeigt, steht im Schriftfeld.',
+        'Alle Nuten {} breit und {} tief. Die Nuten für die Seitenwände liegen in Boden, Stirnbrett, '
+        'Heckbrett und Oberholm immer {} bis {} mm von der Außenkante: eine Anschlageinstellung für '
+        'alle Teile, immer von der Außenkante aus fräsen.'.format(
+            z(ev('pg_d + nut_spiel')), z(ev('nut_t')), z(ev('aussen_y - nut_y1')),
+            z(ev('aussen_y - nut_y0'))),
+        'Gestoppte Nuten (Oberfräse): Fräsermitte bis zum Maß fahren, das runde Ende liegt dahinter. '
+        'Durchgehende Nuten gehen mit der Tischkreissäge.',
+        'Zuschnitt ±0,5, Nutlage ±0,3. Die Seitenwände stecken ringsum in den Nuten, die Nuten '
+        'aneinanderstoßender Teile müssen fluchten.',
+        'Die Zeichnung ist nicht zum Abmessen gedacht, es gelten die Maßzahlen.',
+    ]
+
+
+ALLGEMEIN_PC = [
     'Polycarbonat massiv (keine Stegplatte), 4 mm, glasklar, UV-geschützt. Die Ansicht zeigt die '
     'Außenseite = UV-Schutzseite.',
     'Maße in mm. Lochmitten als Koordinaten ab dem Nullpunkt ⊕ (linke untere Ecke der Ansicht).',
     'Zuschnitt ±1, Lochlage ±0,5, Lochdurchmesser +0,3/−0. Alle Kanten und Bohrungen beidseitig '
     'entgraten, an Graten bleiben Krallen hängen.',
     'Die Zeichnung ist nicht zum Abmessen gedacht, es gelten die Maßzahlen. DXF 1:1 liegt bei.',
+]
+
+SAETZE = [
+    dict(datei='Zuschnitt_Polycarbonat', blaetter=BLAETTER_PC, dxf=True,
+         kopf='Kastenfalle · Zuschnitt Polycarbonat', fuellung='#eef6fb',
+         material_kurz='Polycarbonat massiv, UV-geschützt',
+         titel='Kastenfalle · Bestellung Polycarbonat-Zuschnitt',
+         material_lang='Material: Polycarbonat massiv, 4 mm, glasklar, UV-geschützt (Außenseite = '
+                       'Ansichtsseite der Zeichnungen)',
+         spalte_bearbeitung=('Bohrungen je Stück', 70), einbau_in_liste=False,
+         summe='Summe: {stueck} Platten, {flaeche:.2f} m², {loecher} Bohrungen',
+         allgemein=lambda b, ev: ALLGEMEIN_PC,
+         schriftfeld=['Bestellliste', 'Polycarbonat massiv 4 mm, UV-geschützt',
+                      'Innenmaß der Falle 750 × 250 × 250 mm', 'Maße in mm']),
+    dict(datei='Zuschnitt_Spanplatte', blaetter=BLAETTER_SP, dxf=False,
+         kopf='Kastenfalle · Zuschnitt Spanplatte', fuellung='#f4ead8',
+         material_kurz='Spanplatte, beschichtet',
+         titel='Kastenfalle · Zuschnitt Spanplatte',
+         material_lang='Material: Spanplatte 19 mm, möglichst melaminharzbeschichtet. Sägen und '
+                       'fräsen selbst, Bearbeitung wie auf den Blättern.',
+         spalte_bearbeitung=('Bearbeitung je Stück', 112), einbau_in_liste=True,
+         summe='Summe: {stueck} Teile, {flaeche:.2f} m² ohne Verschnitt',
+         allgemein=_allgemein_sp,
+         schriftfeld=['Zuschnittliste', 'Spanplatte 19 mm, beschichtet',
+                      'Innenmaß der Falle 750 × 250 × 250 mm', 'Maße in mm']),
 ]
 
 
@@ -155,11 +259,12 @@ class Aufzeichner:
             self.grund[koerper] = form
         elif op == self.kf.WEG:
             self.schnitte.append((name, ziele, form))
-        # DAZU betrifft keine Polycarbonatteile
+        # DAZU betrifft keine Plattenteile
 
 
 def modell_aufzeichnen(kf):
-    b = Aufzeichner(kf, auswerter(kf))
+    ev = auswerter(kf)
+    b = Aufzeichner(kf, ev)
     kf.geruest_bauen(b)
     kf.tuer_bauen(b)
     kf.riegel_bauen(b)
@@ -169,60 +274,117 @@ def modell_aufzeichnen(kf):
     kf.verschraubung_bauen(b)
     kf.chipleser_referenz_bauen(b)
     kf.chipleser_aussen_bauen(b)
-    return b
+    return b, ev
 
 
 # --- Platte in Zeichnungskoordinaten ----------------------------------------------
 
 class Loch:
-    def __init__(self, name, X, Y, d):
+    def __init__(self, name, X, Y, d, tiefe=None, seite=None):
         self.name, self.X, self.Y, self.d = name, X, Y, d
+        self.tiefe, self.seite = tiefe, seite        # tiefe None = durchgehend
         self.einbau = name in BEIM_EINBAU
+        self.zweck = zweck_von(name)
+
+
+class Flaeche:
+    """Ausschnitt (durch die ganze Dicke) oder Nut/Tasche (tiefe, seite)."""
+
+    def __init__(self, name, X0, X1, Y0, Y1, tiefe, seite):
+        self.name, self.X0, self.X1, self.Y0, self.Y1 = name, X0, X1, Y0, Y1
+        self.tiefe, self.seite = tiefe, seite
+        self.zweck = zweck_von(name)
 
     @property
-    def zweck(self):
-        for praefix, text in ZWECK:
-            if self.name.startswith(praefix):
-                return text
-        return self.name
+    def art(self):
+        if self.tiefe is None:
+            return 'Ausschnitt'
+        return 'Nut' if min(self.X1 - self.X0, self.Y1 - self.Y0) <= 20 else 'Tasche'
+
+
+ACHSE = {'x': 0, 'y': 1, 'z': 2}
+
+
+def _vektor(a):
+    v = [0, 0, 0]
+    v[ACHSE[a[1]]] = 1 if a[0] == '+' else -1
+    return v
 
 
 def platte(b, teil, X, Y):
-    """Größe (L, H, Dicke) und Bohrungen eines Plattenteils in der Ansicht.
-    X/Y: Zeichnungsachse als Modellachse mit Vorzeichen, z. B. '-x'."""
+    """Größe (L, H, Dicke), Bohrungen und Flächen (Nuten, Ausschnitte) eines
+    Plattenteils in der Ansicht. X/Y: Zeichnungsachse als Modellachse mit
+    Vorzeichen, z. B. '-x'. 'vorn' = Seite zum Betrachter."""
     art, box = b.grund[teil]
     assert art == 'quader', teil
-    i = {'x': 0, 'y': 1, 'z': 2}
     sx, ax = (1 if X[0] == '+' else -1), X[1]
     sy, ay = (1 if Y[0] == '+' else -1), Y[1]
     an = ({'x', 'y', 'z'} - {ax, ay}).pop()             # Plattennormale
-    t0, t1 = box[i[an]]
-    ox = min(sx * box[i[ax]][0], sx * box[i[ax]][1])
-    oy = min(sy * box[i[ay]][0], sy * box[i[ay]][1])
-    L = box[i[ax]][1] - box[i[ax]][0]
-    H = box[i[ay]][1] - box[i[ay]][0]
-    loecher = []
+    u, v = _vektor(X), _vektor(Y)
+    n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]
+    t0, t1 = box[ACHSE[an]]
+    t_vorn = t1 if n[ACHSE[an]] > 0 else t0
+    ox = min(sx * box[ACHSE[ax]][0], sx * box[ACHSE[ax]][1])
+    oy = min(sy * box[ACHSE[ay]][0], sy * box[ACHSE[ay]][1])
+    L = box[ACHSE[ax]][1] - box[ACHSE[ax]][0]
+    H = box[ACHSE[ay]][1] - box[ACHSE[ay]][0]
+
+    def seite(u0, u1):
+        if abs(u0 - t_vorn) < 1e-6 or abs(u1 - t_vorn) < 1e-6:
+            return 'vorn'
+        if abs(u0 - (t0 + t1 - t_vorn)) < 1e-6 or abs(u1 - (t0 + t1 - t_vorn)) < 1e-6:
+            return 'hinten'
+        raise NotImplementedError('{}: Bearbeitung liegt innen in der Platte'.format(teil))
+
+    loecher, flaechen = [], []
     for name, ziele, form in b.schnitte:
         if teil not in ziele:
             continue
-        if form[0] != 'zylinder' or form[1] != an:
-            raise NotImplementedError('{}: Schnitt {} ist keine Bohrung quer zur Platte'.format(teil, name))
-        _, _, mitte, d, (a0, a1) = form
-        if not (a0 <= t0 + 1e-6 and a1 >= t1 - 1e-6):
-            raise NotImplementedError('{}: Bohrung {} geht nicht ganz durch'.format(teil, name))
-        x, y = sx * mitte[ax] - ox, sy * mitte[ay] - oy
-        if -d / 2 < x < L + d / 2 and -d / 2 < y < H + d / 2:
+        if form[0] == 'zylinder':
+            _, a, mitte, d, (a0, a1) = form
+            if a != an:
+                raise NotImplementedError('{}: Bohrung {} liegt nicht quer zur Platte'.format(teil, name))
+            u0, u1 = max(a0, t0), min(a1, t1)
+            if u1 - u0 <= 1e-6:
+                continue
+            x, y = sx * mitte[ax] - ox, sy * mitte[ay] - oy
+            if not (-d / 2 < x < L + d / 2 and -d / 2 < y < H + d / 2):
+                continue
             if not (d / 2 <= x <= L - d / 2 and d / 2 <= y <= H - d / 2):
                 raise ValueError('{}: Bohrung {} schneidet die Kante'.format(teil, name))
-            loecher.append(Loch(name, round(x, 3), round(y, 3), d))
-    return L, H, t1 - t0, loecher
+            durch = u0 <= t0 + 1e-6 and u1 >= t1 - 1e-6
+            loecher.append(Loch(name, round(x, 3), round(y, 3), d,
+                                None if durch else round(u1 - u0, 3),
+                                None if durch else seite(u0, u1)))
+        else:
+            q = form[1]
+            lo = [max(q[k][0], box[k][0]) for k in range(3)]
+            hi = [min(q[k][1], box[k][1]) for k in range(3)]
+            if any(hi[k] - lo[k] <= 1e-6 for k in range(3)):
+                continue
+            u0, u1 = lo[ACHSE[an]], hi[ACHSE[an]]
+            durch = u0 <= t0 + 1e-6 and u1 >= t1 - 1e-6
+            xs = sorted((sx * lo[ACHSE[ax]] - ox, sx * hi[ACHSE[ax]] - ox))
+            ys = sorted((sy * lo[ACHSE[ay]] - oy, sy * hi[ACHSE[ay]] - oy))
+            flaechen.append(Flaeche(name, round(xs[0], 3), round(xs[1], 3), round(ys[0], 3),
+                                    round(ys[1], 3), None if durch else round(u1 - u0, 3),
+                                    None if durch else seite(u0, u1)))
+    flaechen.sort(key=lambda f: (f.tiefe is not None, f.Y0, f.X0))
+    return L, H, t1 - t0, loecher, flaechen
+
+
+def signatur(L, H, dicke, loecher, flaechen):
+    """Was gefertigt wird, zum Vergleich gleicher Teile (ohne Bohrungen beim Einbau)."""
+    return (round(L, 3), round(H, 3), round(dicke, 3),
+            sorted((h.X, h.Y, h.d, h.tiefe, h.seite) for h in loecher if not h.einbau),
+            sorted((f.X0, f.X1, f.Y0, f.Y1, f.tiefe, f.seite) for f in flaechen))
 
 
 def gruppen(loecher):
-    """Bohrungen nach (Ø, Zweck, beim Einbau) gruppiert, größte Gruppe zuerst."""
+    """Bohrungen nach (Ø, Tiefe, Seite, Zweck, beim Einbau) gruppiert, größte Gruppe zuerst."""
     g = {}
     for h in loecher:
-        g.setdefault((h.d, h.zweck, h.einbau), []).append(h)
+        g.setdefault((h.d, h.tiefe, h.seite, h.zweck, h.einbau), []).append(h)
     return sorted(g.values(), key=lambda l: (l[0].einbau, -len(l)))
 
 
@@ -261,6 +423,30 @@ def lage(loecher):
     return '; '.join(teile)
 
 
+def spanne(achse, a, b, gesamt):
+    am_anfang, am_ende = a <= 1e-6, b >= gesamt - 1e-6
+    if am_anfang and am_ende:
+        return '{} durchgehend'.format(achse)
+    if am_anfang:
+        return '{} von der Kante bis {}'.format(achse, z(b))
+    if am_ende:
+        return '{} von {} bis zur Kante'.format(achse, z(a))
+    return '{} {} bis {}'.format(achse, z(a), z(b))
+
+
+def lage_flaeche(f, L, H):
+    teile = [spanne('X', f.X0, f.X1, L), spanne('Y', f.Y0, f.Y1, H)]
+    if f.tiefe is not None:
+        # gestoppte Enden der Nut (Längsrichtung)
+        if f.X1 - f.X0 >= f.Y1 - f.Y0:
+            enden = (f.X0 > 1e-6) + (f.X1 < L - 1e-6)
+        else:
+            enden = (f.Y0 > 1e-6) + (f.Y1 < H - 1e-6)
+        if enden:
+            teile.append('{} gestoppt'.format('ein Ende' if enden == 1 else 'beide Enden'))
+    return ', '.join(teile)
+
+
 def textbreite(text, groesse):
     """Grobe Breite in mm für DejaVu Sans/Arial."""
     schmal = sum(1 for c in text if c in ',.;:|il1 ')
@@ -290,7 +476,9 @@ def esc(t):
 SCHRIFT = "font-family=\"DejaVu Sans, Arial, Helvetica, sans-serif\""
 W, H_SEITE, RAND = 297.0, 210.0, 10.0
 TH = 2.5            # Texthöhe Maßzahlen
+FETT = 1.1          # fetter Text ist so viel breiter
 DUENN, MITTEL, DICK = 0.18, 0.3, 0.5
+SCHRIFTFELD_OBEN = H_SEITE - RAND - 38
 
 
 class Svg:
@@ -307,9 +495,11 @@ class Svg:
         self.t.append('<path d="{}" fill="{}" stroke="{}" stroke-width="{}"/>'.format(
             d, fuellung, farbe, w))
 
-    def rechteck(self, x, y, b, h, w=DICK, fuellung='none', farbe='#000'):
+    def rechteck(self, x, y, b, h, w=DICK, fuellung='none', farbe='#000', strich=None):
+        s = ' stroke-dasharray="{}"'.format(strich) if strich else ''
+        rand = 'stroke="{}" stroke-width="{}"'.format(farbe, w) if w else 'stroke="none"'
         self.t.append('<rect x="{:.3f}" y="{:.3f}" width="{:.3f}" height="{:.3f}" fill="{}" '
-                      'stroke="{}" stroke-width="{}"/>'.format(x, y, b, h, fuellung, farbe, w))
+                      '{}{}/>'.format(x, y, b, h, fuellung, rand, s))
 
     def kreis(self, x, y, r, w=MITTEL, fuellung='none', strich=None, farbe='#000'):
         s = ' stroke-dasharray="{}"'.format(strich) if strich else ''
@@ -357,10 +547,10 @@ def verteilen(soll, abstand):
     return lage_
 
 
-def ordinaten(svg, werte, seite, kante, abstand_quer, zu_papier, tiefe):
-    """Koordinatenbemaßung: je Wert eine Hilfslinie vom Loch über die Kante
-    hinaus, Maßzahl am Ende. werte: Liste (Wert in mm, Querposition des
-    nächsten Lochrands auf Papier). seite: 'unten', 'oben', 'links', 'rechts'.
+def ordinaten(svg, werte, seite, kante, zu_papier):
+    """Koordinatenbemaßung: je Wert eine Hilfslinie vom Element über die Kante
+    hinaus, Maßzahl am Ende. werte: Liste (Wert in mm, Startpunkt der
+    Hilfslinie auf Papier, quer). seite: 'unten', 'oben', 'links', 'rechts'.
     kante: Papierkoordinate der Bauteilkante. Gibt die belegte Tiefe zurück."""
     werte = sorted(werte, key=lambda wr: zu_papier(wr[0]))      # nach Lage auf dem Papier
     soll = [zu_papier(w) for w, _ in werte]
@@ -405,7 +595,7 @@ def massketten_gesamt(svg, x0, y0, x1, y1, abstand, seite, text):
 
 
 def schriftfeld(svg, zeilen, blatt, n_blatt):
-    x0, y0, b, h = W - RAND - 112, H_SEITE - RAND - 38, 112, 38
+    x0, y0, b, h = W - RAND - 112, SCHRIFTFELD_OBEN, 112, 38
     svg.rechteck(x0, y0, b, h, w=DICK)
     zh = h / 6
     for k in range(1, 6):
@@ -420,70 +610,54 @@ def rahmen(svg):
     svg.rechteck(RAND, RAND, W - 2 * RAND, H_SEITE - 2 * RAND, w=DICK)
 
 
-def blatt_teil(b, cfg, blatt, n_blatt):
-    L, H, dicke, loecher = platte(b, cfg['teil'], cfg['X'], cfg['Y'])
+def lochstil(h, erste):
+    """(Strichmuster, Füllung, Farbe, Strichstärke) einer Bohrung."""
+    if h.einbau:
+        return '0.8 0.5', 'none', '#666', DUENN
+    if h.seite == 'hinten':
+        return '1 0.6', 'none', '#000', MITTEL
+    return None, '#fff' if erste else '#c8c8c8', '#000', MITTEL
+
+
+def blatt_teil(satz, b, ev, cfg, blatt, n_blatt):
+    L, H, dicke, loecher, flaechen = platte(b, cfg['teil'], cfg['X'], cfg['Y'])
     for anderes in cfg.get('gleich', []):
-        L2, H2, d2, l2 = platte(b, anderes, cfg['X'], cfg['Y'])
-        bestellt = lambda ls: sorted((h.X, h.Y, h.d) for h in ls if not h.einbau)
-        if (abs(L2 - L), abs(H2 - H), abs(d2 - dicke)) != (0, 0, 0) or bestellt(l2) != bestellt(loecher):
-            raise ValueError('{} und {} sind nicht gleich'.format(cfg['teil'], anderes))
+        teil2, X2, Y2 = (anderes, cfg['X'], cfg['Y']) if isinstance(anderes, str) else anderes
+        if signatur(*platte(b, teil2, X2, Y2)) != signatur(L, H, dicke, loecher, flaechen):
+            raise ValueError('{} und {} sind nicht gleich'.format(cfg['teil'], teil2))
     s = cfg['massstab']
     gr = gruppen(loecher)
     bemasst = [g for g in gr if not g[0].einbau]
-    unten_links = bemasst[:1]
-    oben_rechts = bemasst[1:]
-    svg = Svg()
-    rahmen(svg)
+    seiten_text = cfg.get('seiten', {})
 
-    # Platzbedarf rund um das Teil (Papier-mm)
-    rand_l = 5 + 9 + (17 if unten_links else 0)
-    rand_r = 5 + (17 if oben_rechts else 3)
-    rand_o = 6 + (17 if oben_rechts else 2)
-    rand_u = 9 + 6 + (17 if unten_links else 0)
-    pb, ph = L / s, H / s
-    bx0 = RAND + 2 + max(0, (W - 2 * RAND - 4 - (rand_l + pb + rand_r)) / 2)
-    x0 = bx0 + rand_l
-    y0 = RAND + 4 + rand_o
-    x1, y1 = x0 + pb, y0 + ph
-    P = lambda X, Y: (x0 + X / s, y1 - Y / s)
+    # --- Koordinatenbemaßung in Modellmaßen sammeln: Seite -> {Wert: Start der Hilfslinie}.
+    # Bohrungen: größte Gruppe unten und links, die übrigen oben und rechts.
+    # Nuten und Ausschnitte: an die nähere Seite. Kein Wert doppelt.
+    seiten = {'unten': {}, 'oben': {}, 'links': {}, 'rechts': {}}
+    gegen = {'unten': 'oben', 'oben': 'unten', 'links': 'rechts', 'rechts': 'links'}
 
-    # Bauteil
-    svg.rechteck(x0, y0, pb, ph, w=DICK, fuellung='#eef6fb')
-    # Nullpunkt
-    svg.kreis(x0, y1, 1.2, w=DUENN, fuellung='#fff')
-    svg.linie(x0 - 1.2, y1, x0 + 1.2, y1)
-    svg.linie(x0, y1 - 1.2, x0, y1 + 1.2)
+    def setzen(seite, wert, start):
+        wert = round(wert, 3)
+        if wert in seiten[gegen[seite]]:
+            return
+        d = seiten[seite]
+        naeher = min if seite in ('unten', 'links') else max
+        d[wert] = naeher(d[wert], start) if wert in d else start
 
-    # Bohrungen
-    kennung = {}
-    for k, g in enumerate(gr):
-        kennung[id(g)] = 'E' if g[0].einbau else chr(ord('A') + k)
+    for k, g in enumerate(bemasst):
         for h in g:
-            px, py = P(h.X, h.Y)
-            r = h.d / 2 / s
-            if h.einbau:
-                svg.kreis(px, py, r, w=DUENN, strich='0.8 0.5', farbe='#666')
-            else:
-                svg.kreis(px, py, r, w=MITTEL, fuellung='#fff' if k == 0 else '#c8c8c8')
-            c = r + 0.9
-            svg.linie(px - c, py, px + c, py, w=0.1, farbe='#555')
-            svg.linie(px, py - c, px, py + c, w=0.1, farbe='#555')
-            if k > 0 or h.einbau:
-                svg.text(px + r + 0.4, py - r - 0.3, kennung[id(g)], groesse=2.2, fett=True,
-                         farbe='#666' if h.einbau else '#000')
-
-    # Koordinatenbemaßung: größte Gruppe unten und links, die übrigen oben und rechts
-    def spalten_zeilen(gs, unten):
-        xs, ys = {}, {}
-        for g in gs:
-            for h in g:
-                px, py = P(h.X, h.Y)
-                r = h.d / 2 / s
-                rand_x = py + r if unten else py - r
-                rand_y = px - r if unten else px + r
-                xs[h.X] = max(xs.get(h.X, -1e9), rand_x) if unten else min(xs.get(h.X, 1e9), rand_x)
-                ys[h.Y] = min(ys.get(h.Y, 1e9), rand_y) if unten else max(ys.get(h.Y, -1e9), rand_y)
-        return list(xs.items()), list(ys.items())
+            r = h.d / 2
+            if k == 0:
+                setzen('unten', h.X, h.Y - r)
+                setzen('links', h.Y, h.X - r)
+    vorher_u, vorher_l = set(seiten['unten']), set(seiten['links'])
+    b_loecher = [h for g in bemasst[1:] for h in g]
+    for h in b_loecher:
+        r = h.d / 2
+        if round(h.X, 3) not in vorher_u:
+            setzen('oben', h.X, h.Y + r)
+        if round(h.Y, 3) not in vorher_l:
+            setzen('rechts', h.Y, h.X + r)
 
     def frei(h, richtung):
         """Läuft die Hilfslinie vom Loch zur Kante an keinem anderen Loch vorbei?"""
@@ -497,33 +671,129 @@ def blatt_teil(b, cfg, blatt, n_blatt):
                 return False
         return True
 
+    ohne_x = [w for w in seiten['oben'] if not frei(max(
+        (h for h in b_loecher if abs(h.X - w) < 1e-6), key=lambda h: h.Y), 'oben')]
+    ohne_y = [w for w in seiten['rechts'] if not frei(max(
+        (h for h in b_loecher if abs(h.Y - w) < 1e-6), key=lambda h: h.X), 'rechts')]
+    if ohne_x or ohne_y:
+        raise ValueError('{}: Hilfslinie kreuzt ein Loch bei X {} / Y {}'.format(
+            cfg['teil'], ohne_x, ohne_y))
+
+    for f in flaechen:
+        for wert in (f.X0, f.X1):
+            if 1e-6 < wert < L - 1e-6:
+                if (f.Y0 + f.Y1) / 2 <= H / 2:
+                    setzen('unten', wert, f.Y0)
+                else:
+                    setzen('oben', wert, f.Y1)
+        for wert in (f.Y0, f.Y1):
+            if 1e-6 < wert < H - 1e-6:
+                if (f.X0 + f.X1) / 2 <= L / 2:
+                    setzen('links', wert, f.X0)
+                else:
+                    setzen('rechts', wert, f.X1)
+
+    svg = Svg()
+    rahmen(svg)
+
+    # Platzbedarf rund um das Teil (Papier-mm)
+    rand_l = 5 + 9 + (17 if seiten['links'] else 0)
+    rand_r = 5 + (17 if seiten['rechts'] else 3)
+    rand_o = 6 + (17 if seiten['oben'] else 2)
+    rand_u = 9 + 6 + (17 if seiten['unten'] else 0)
+    pb, ph = L / s, H / s
+    seitlich = ph > 100            # hohe Teile: Text rechts neben der Zeichnung
+    if seitlich:
+        x0 = RAND + 4 + rand_l
+    else:
+        bx0 = RAND + 2 + max(0, (W - 2 * RAND - 4 - (rand_l + pb + rand_r)) / 2)
+        x0 = bx0 + rand_l
+    y0 = RAND + 4 + rand_o
+    x1, y1 = x0 + pb, y0 + ph
+    P = lambda X, Y: (x0 + X / s, y1 - Y / s)
+
+    # Bauteil
+    svg.rechteck(x0, y0, pb, ph, w=DICK, fuellung=satz['fuellung'])
+
+    # Ausschnitte und Nuten
+    kennung_f = {}
+    n_nut = n_aus = 0
+    for f in flaechen:
+        if f.art == 'Ausschnitt':
+            n_aus += 1
+            kennung_f[id(f)] = 'Ö' if sum(g.art == 'Ausschnitt' for g in flaechen) == 1 else 'Ö{}'.format(n_aus)
+        else:
+            n_nut += 1
+            kennung_f[id(f)] = 'N{}'.format(n_nut)
+    for f in flaechen:
+        (fx0, fy1), (fx1, fy0) = P(f.X0, f.Y0), P(f.X1, f.Y1)
+        if f.art == 'Ausschnitt':
+            # weiß ausfüllen, an der Bauteilkante über die Kontur hinaus
+            e = 0.6
+            ax0 = fx0 - (e if f.X0 <= 1e-6 else 0)
+            ax1 = fx1 + (e if f.X1 >= L - 1e-6 else 0)
+            ay0 = fy0 - (e if f.Y1 >= H - 1e-6 else 0)
+            ay1 = fy1 + (e if f.Y0 <= 1e-6 else 0)
+            svg.rechteck(ax0, ay0, ax1 - ax0, ay1 - ay0, w=0, fuellung='#fff')
+            if f.X0 > 1e-6:
+                svg.linie(fx0, fy0, fx0, fy1, w=DICK)
+            if f.X1 < L - 1e-6:
+                svg.linie(fx1, fy0, fx1, fy1, w=DICK)
+            if f.Y0 > 1e-6:
+                svg.linie(fx0, fy1, fx1, fy1, w=DICK)
+            if f.Y1 < H - 1e-6:
+                svg.linie(fx0, fy0, fx1, fy0, w=DICK)
+        elif f.seite == 'vorn':
+            svg.rechteck(fx0, fy0, fx1 - fx0, fy1 - fy0, w=MITTEL, fuellung='#cfcfcf')
+        else:
+            svg.rechteck(fx0, fy0, fx1 - fx0, fy1 - fy0, w=MITTEL, strich='1 0.6')
+        # Kennung
+        kenn = kennung_f[id(f)]
+        bw, bh = fx1 - fx0, fy1 - fy0
+        if bw > 12 and bh > 6:
+            svg.text((fx0 + fx1) / 2, (fy0 + fy1) / 2 + 1.1, kenn, groesse=3.0, fett=True,
+                     anker='middle')
+        elif bw < bh:
+            links = (f.X0 + f.X1) / 2 > L / 2
+            svg.text(fx0 - 0.8 if links else fx1 + 0.8, (fy0 + fy1) / 2 + 0.8, kenn, groesse=2.2,
+                     fett=True, anker='end' if links else 'start')
+        else:
+            svg.text(fx0 + 0.35 * bw, fy0 - 0.8, kenn, groesse=2.2, fett=True, anker='middle')
+
+    # Nullpunkt
+    svg.kreis(x0, y1, 1.2, w=DUENN, fuellung='#fff')
+    svg.linie(x0 - 1.2, y1, x0 + 1.2, y1)
+    svg.linie(x0, y1 - 1.2, x0, y1 + 1.2)
+
+    # Bohrungen
+    kennung = {}
+    for k, g in enumerate(gr):
+        kennung[id(g)] = 'E' if g[0].einbau else chr(ord('A') + k)
+        for h in g:
+            px, py = P(h.X, h.Y)
+            r = h.d / 2 / s
+            strich, fuellung, farbe, w = lochstil(h, k == 0)
+            svg.kreis(px, py, r, w=w, fuellung=fuellung, strich=strich, farbe=farbe)
+            c = r + 0.9
+            svg.linie(px - c, py, px + c, py, w=0.1, farbe='#555')
+            svg.linie(px, py - c, px, py + c, w=0.1, farbe='#555')
+            if k > 0 or h.einbau or h.tiefe is not None:
+                svg.text(px + r + 0.4, py - r - 0.3, kennung[id(g)], groesse=2.2, fett=True,
+                         farbe='#666' if h.einbau else '#000')
+
+    # Koordinatenbemaßung zeichnen
+    zx, zy = (lambda w: x0 + w / s), (lambda w: y1 - w / s)
     tief_u = tief_l = 0
-    xs_u, ys_l = [], []
-    if unten_links:
-        xs_u, ys_l = spalten_zeilen(unten_links, True)
-        tief_u = ordinaten(svg, xs_u + [(0.0, y1)], 'unten', y1, None, lambda w: x0 + w / s, 0)
-        tief_l = ordinaten(svg, ys_l + [(0.0, x0)], 'links', x0, None, lambda w: y1 - w / s, 0)
-    if oben_rechts:
-        # Werte, die unten bzw. links schon stehen, nicht doppelt; Hilfslinien
-        # nur, wenn sie an keinem anderen Loch vorbeilaufen
-        schon_x = {round(w, 3) for w, _ in xs_u}
-        schon_y = {round(w, 3) for w, _ in ys_l}
-        xs, ys = spalten_zeilen(oben_rechts, False)
-        xs = [(w, r) for w, r in xs if round(w, 3) not in schon_x]
-        ys = [(w, r) for w, r in ys if round(w, 3) not in schon_y]
-        # Die Hilfslinie beginnt am obersten bzw. rechtesten Loch des Werts
-        b_loecher = [h for g in oben_rechts for h in g]
-        ohne_x = [w for w, _ in xs if not frei(max((h for h in b_loecher if abs(h.X - w) < 1e-6),
-                                                   key=lambda h: h.Y), 'oben')]
-        ohne_y = [w for w, _ in ys if not frei(max((h for h in b_loecher if abs(h.Y - w) < 1e-6),
-                                                   key=lambda h: h.X), 'rechts')]
-        if ohne_x or ohne_y:
-            raise ValueError('{}: Hilfslinie kreuzt ein Loch bei X {} / Y {}'.format(
-                cfg['teil'], ohne_x, ohne_y))
-        if xs:
-            ordinaten(svg, xs, 'oben', y0, None, lambda w: x0 + w / s, 0)
-        if ys:
-            ordinaten(svg, ys, 'rechts', x1, None, lambda w: y1 - w / s, 0)
+    if seiten['unten']:
+        tief_u = ordinaten(svg, [(w, zy(st)) for w, st in seiten['unten'].items()] + [(0.0, y1)],
+                           'unten', y1, zx)
+    if seiten['links']:
+        tief_l = ordinaten(svg, [(w, zx(st)) for w, st in seiten['links'].items()] + [(0.0, x0)],
+                           'links', x0, zy)
+    if seiten['oben']:
+        ordinaten(svg, [(w, zy(st)) for w, st in seiten['oben'].items()], 'oben', y0, zx)
+    if seiten['rechts']:
+        ordinaten(svg, [(w, zx(st)) for w, st in seiten['rechts'].items()], 'rechts', x1, zy)
 
     # Gesamtmaße
     yl = massketten_gesamt(svg, x0, y0, x1, y1, max(tief_u, 2) + 4, 'unten', z(L))
@@ -544,72 +814,138 @@ def blatt_teil(b, cfg, blatt, n_blatt):
         svg.text(xr, (y0 + y1) / 2, kanten['rechts'], groesse=2.5, anker='middle', drehung=90,
                  kursiv=True)
 
-    # Bohrtabelle und Hinweise unter der Zeichnung
-    ty = max(yl + 10, y1 + 30)
-    tx, tb = RAND + 3, W - 2 * RAND - 118
-    svg.text(tx, ty, 'Bohrungen (alle durchgehend)' if loecher else 'Bohrungen', groesse=3.0, fett=True)
+    # Bearbeitung und Hinweise unter oder neben der Zeichnung
+    if seitlich:
+        tx = x1 + rand_r + 8
+        ty, tb = RAND + 12, W - RAND - 4 - tx
+        ende = SCHRIFTFELD_OBEN - 3
+    else:
+        ty = max(yl + 10, y1 + 30)
+        tx, tb = RAND + 3, W - 2 * RAND - 118
+        ende = H_SEITE - RAND - 2
+    if flaechen:
+        kopf = 'Bearbeitung'
+    else:
+        kopf = 'Bohrungen (alle durchgehend)' if loecher else 'Bohrungen'
+    svg.text(tx, ty, kopf, groesse=3.0, fett=True)
     ty += 5
-    if not [h for h in loecher if not h.einbau]:
+    if not flaechen and not [h for h in loecher if not h.einbau]:
         svg.text(tx, ty, 'keine zu bestellen', groesse=2.5)
         ty += 4.5
+
+    def zeilen_schreiben(zeilen, grau=False, fett_erste=True):
+        nonlocal ty
+        for k, zeile in enumerate(zeilen):
+            svg.text(tx + 6, ty, zeile, groesse=2.5, fett=(k == 0 and fett_erste and not grau),
+                     farbe='#666' if grau else '#000')
+            ty += 3.8
+        ty += 1.2
+
+    for f in flaechen:
+        kenn = kennung_f[id(f)]
+        if f.art == 'Ausschnitt':
+            svg.rechteck(tx + 0.6, ty - 2.3, 2.8, 2.8, w=DICK, fuellung='#fff')
+            kopf = '{}  Ausschnitt {} × {}, {}'.format(kenn, z(f.X1 - f.X0), z(f.Y1 - f.Y0), f.zweck)
+        else:
+            if f.seite == 'vorn':
+                svg.rechteck(tx + 0.6, ty - 2.3, 2.8, 2.8, w=MITTEL, fuellung='#cfcfcf')
+            else:
+                svg.rechteck(tx + 0.6, ty - 2.3, 2.8, 2.8, w=MITTEL, strich='0.8 0.5')
+            breite = min(f.X1 - f.X0, f.Y1 - f.Y0)
+            kopf = '{}  {} {} breit, {} tief, {}, {}'.format(
+                kenn, f.art, z(breite), z(f.tiefe), seiten_text.get(f.seite, f.seite), f.zweck)
+        zeilen_schreiben(umbrechen(kopf, (tb - 8) / FETT, 2.5) +
+                         umbrechen('Lage: ' + lage_flaeche(f, L, H), tb - 8, 2.5))
+
     for g in gr:
         h0 = g[0]
         kenn = kennung[id(g)]
-        r = min(h0.d / 2 / s, 1.8)
-        if h0.einbau:
-            svg.kreis(tx + 2, ty - 0.9, r, w=DUENN, strich='0.8 0.5', farbe='#666')
+        r = min(max(h0.d / 2 / s, 1.2), 1.8)
+        strich, fuellung, farbe, w = lochstil(h0, g is gr[0])
+        svg.kreis(tx + 2, ty - 0.9, r, w=w, fuellung=fuellung, strich=strich, farbe=farbe)
+        if h0.tiefe is None:
+            kopf = '{}  {} × Ø {}  {}'.format(kenn, len(g), z(h0.d), h0.zweck)
         else:
-            svg.kreis(tx + 2, ty - 0.9, r, w=MITTEL, fuellung='#fff' if g is gr[0] else '#c8c8c8')
-        kopf = '{}  {} × Ø {}  {}'.format(kenn, len(g), z(h0.d), h0.zweck)
-        zeilen = umbrechen(kopf, tb - 8, 2.5)
+            kopf = '{}  {} × Ø {} × {} tief, von {}. {}'.format(
+                kenn, len(g), z(h0.d), z(h0.tiefe), seiten_text.get(h0.seite, h0.seite), h0.zweck)
+        zeilen = umbrechen(kopf, (tb - 8) / (1 if h0.einbau else FETT), 2.5)
         if h0.einbau:
-            hh = g[0]
-            zeilen += umbrechen('Lage: Mitte, {} mm über der Unterkante'.format(z(hh.Y)), tb - 8, 2.5)
+            if abs(h0.X - L / 2) < 1e-6:
+                zeilen += umbrechen('Lage: Mitte, {} mm über der Unterkante'.format(z(h0.Y)), tb - 8, 2.5)
+            else:
+                zeilen += umbrechen('Lage: X {} | Y {}'.format(z(h0.X), z(h0.Y)), tb - 8, 2.5)
         else:
             zeilen += umbrechen('Lage: ' + lage(g), tb - 8, 2.5)
-        for k, zeile in enumerate(zeilen):
-            svg.text(tx + 6, ty, zeile, groesse=2.5, fett=(k == 0 and not h0.einbau),
-                     farbe='#666' if h0.einbau else '#000')
-            ty += 3.8
-        ty += 1.2
+        zeilen_schreiben(zeilen, grau=h0.einbau)
+
     ty += 1.5
     svg.text(tx, ty, 'Hinweise', groesse=3.0, fett=True)
     ty += 4.6
     for hinweis in cfg.get('hinweise', []):
+        if callable(hinweis):
+            hinweis = hinweis(b, ev)
         for k, zeile in enumerate(umbrechen(hinweis, tb - 4, 2.5)):
             svg.text(tx + (0 if k == 0 else 2.5), ty, ('– ' if k == 0 else '') + zeile, groesse=2.5)
             ty += 3.6
-    if ty > H_SEITE - RAND - 2:
+    if ty > ende:
         raise ValueError('Blatt {}: Text läuft über den Rand ({:.0f} mm)'.format(cfg['teil'], ty))
 
     titel = cfg.get('titel', cfg['teil'].replace('_', ' '))
     schriftfeld(svg, [
-        ('Kastenfalle · Zuschnitt Polycarbonat', True),
+        (satz['kopf'], True),
         ('Teil: {}   ·   Stück: {}'.format(titel, cfg['stueck']), True),
-        ('{} × {} × {} mm, Polycarbonat massiv, UV-geschützt'.format(z(L), z(H), z(dicke)), False),
+        ('{} × {} × {} mm, {}'.format(z(L), z(H), z(dicke), satz['material_kurz']), False),
         ('Ansicht {}, Maßstab 1:{} auf A4'.format(cfg['blick'], s) if len(cfg['blick']) < 30
          else 'Ansicht {}'.format(cfg['blick']), False),
-        ('Maße in mm, Lochmitten ab Nullpunkt ⊕' + ('' if len(cfg['blick']) < 30
-                                                    else ', 1:{} auf A4'.format(s)), False),
+        _zeile_masse(cfg, flaechen, s),
     ], blatt, n_blatt)
     return svg.svg(), dict(teil=cfg['teil'], titel=titel, stueck=cfg['stueck'], L=L, H=H, dicke=dicke,
-                           loecher=loecher, gruppen=gr, kennung=kennung)
+                           loecher=loecher, flaechen=flaechen, gruppen=gr)
 
 
-def blatt_uebersicht(infos, n_blatt):
+def _zeile_masse(cfg, flaechen, s):
+    text = 'Maße in mm, Lochmitten ab Nullpunkt ⊕' if not flaechen else 'Maße in mm ab Nullpunkt ⊕'
+    if len(cfg['blick']) >= 30:
+        text += ', 1:{} auf A4'.format(s)
+    return (text, False)
+
+
+def bearbeitung_kurz(satz, info):
+    """Bearbeitung je Stück für die Übersicht."""
+    texte = []
+    for f in info['flaechen']:
+        if f.art == 'Ausschnitt':
+            texte.append('Ausschnitt {} × {}'.format(z(f.X1 - f.X0), z(f.Y1 - f.Y0)))
+    nuten = [f for f in info['flaechen'] if f.art != 'Ausschnitt']
+    if nuten:
+        texte.append('{} Nut{}'.format(len(nuten), 'en' if len(nuten) > 1 else ''))
+    for g in info['gruppen']:
+        h = g[0]
+        if h.einbau:
+            if satz['einbau_in_liste']:
+                texte.append('{} × Ø {} beim Einbau'.format(len(g), z(h.d)))
+        elif h.tiefe is None:
+            texte.append('{} × Ø {}'.format(len(g), z(h.d)))
+        else:
+            texte.append('{} × Ø {} × {} tief'.format(len(g), z(h.d), z(h.tiefe)))
+    return ', '.join(texte) if texte else 'keine'
+
+
+def blatt_uebersicht(satz, b, ev, infos, n_blatt):
     svg = Svg()
     rahmen(svg)
     x, y = RAND + 6, RAND + 14
-    svg.text(x, y, 'Kastenfalle · Bestellung Polycarbonat-Zuschnitt', groesse=5.0, fett=True)
+    svg.text(x, y, satz['titel'], groesse=5.0, fett=True)
     y += 7
-    svg.text(x, y, 'Material: Polycarbonat massiv, 4 mm, glasklar, UV-geschützt (Außenseite = '
-             'Ansichtsseite der Zeichnungen)', groesse=3.0)
+    svg.text(x, y, satz['material_lang'], groesse=3.0)
     y += 10
     spalten = [('Pos.', 12), ('Teil', 46), ('Stück', 14), ('Maß (B × H × D)', 36),
-               ('Bohrungen je Stück', 70), ('Blatt', 13), ('Fläche', 18)]
+               satz['spalte_bearbeitung'], ('Blatt', 13), ('Fläche', 18)]
     xs = [x]
-    for _, b in spalten:
-        xs.append(xs[-1] + b)
+    for _, b_ in spalten:
+        xs.append(xs[-1] + b_)
+    if xs[-1] > W - RAND - 2:
+        raise ValueError('Übersicht zu breit')
     zh = 7.0
     svg.rechteck(x, y - 5, xs[-1] - x, zh, w=DUENN, fuellung='#e8e8e8')
     for (kopf, _), xx in zip(spalten, xs):
@@ -619,42 +955,37 @@ def blatt_uebersicht(infos, n_blatt):
     for k, info in enumerate(infos):
         y += zh
         bestellt = [h for h in info['loecher'] if not h.einbau]
-        texte = []
-        for g in info['gruppen']:
-            if not g[0].einbau:
-                texte.append('{} × Ø {}'.format(len(g), z(g[0].d)))
         a = info['L'] * info['H'] / 1e6 * info['stueck']
         flaeche += a
         loecher_ges += len(bestellt) * info['stueck']
         werte = [str(k + 1), info['titel'], str(info['stueck']),
                  '{} × {} × {}'.format(z(info['L']), z(info['H']), z(info['dicke'])),
-                 ', '.join(texte) if texte else 'keine', str(k + 2), '{:.3f} m²'.format(a).replace('.', ',')]
+                 bearbeitung_kurz(satz, info), str(k + 2), '{:.3f} m²'.format(a).replace('.', ',')]
         svg.rechteck(x, y - 5, xs[-1] - x, zh, w=DUENN)
-        for wert, xx in zip(werte, xs):
+        for wert, xx, (_, breite) in zip(werte, xs, spalten):
+            if textbreite(wert, 2.8) > breite - 2:
+                raise ValueError('Übersicht: "{}" passt nicht in die Spalte'.format(wert))
             svg.text(xx + 1.5, y, wert, groesse=2.8)
     for xx in xs:
         svg.linie(xx, y - 5 - zh * len(infos), xx, y - 5 + zh, w=DUENN)
     y += zh
     stueck = sum(i['stueck'] for i in infos)
-    svg.text(x + 1.5, y, 'Summe: {} Platten, {:.2f} m², {} Bohrungen'.format(
-        stueck, flaeche, loecher_ges).replace('.', ','), groesse=2.8, fett=True)
+    svg.text(x + 1.5, y, satz['summe'].format(stueck=stueck, flaeche=flaeche, loecher=loecher_ges)
+             .replace('.', ','), groesse=2.8, fett=True)
     y += 12
     svg.text(x, y, 'Für alle Teile', groesse=3.4, fett=True)
     y += 6
-    for hinweis in ALLGEMEIN:
+    for hinweis in satz['allgemein'](b, ev):
         for k, zeile in enumerate(umbrechen(hinweis, W - 2 * RAND - 20, 2.8)):
             svg.text(x + (0 if k == 0 else 3), y, ('– ' if k == 0 else '') + zeile, groesse=2.8)
             y += 4.4
     y += 2
     svg.text(x, y, 'Erzeugt aus cad/Kastenfalle/Kastenfalle.py (Rev. {}) mit zuschnitt.py. '
              'Nach Änderungen am Modell neu erzeugen.'.format(REVISION), groesse=2.4, farbe='#555')
-    schriftfeld(svg, [
-        ('Kastenfalle · Zuschnitt Polycarbonat', True),
-        ('Bestellliste', True),
-        ('Polycarbonat massiv 4 mm, UV-geschützt', False),
-        ('Innenmaß der Falle 750 × 250 × 250 mm', False),
-        ('Maße in mm', False),
-    ], 1, n_blatt)
+    if y > SCHRIFTFELD_OBEN - 2:
+        raise ValueError('Übersicht: Text läuft ins Schriftfeld')
+    schriftfeld(svg, [(satz['kopf'], True), (satz['schriftfeld'][0], True)] +
+                [(t, False) for t in satz['schriftfeld'][1:]], 1, n_blatt)
     return svg.svg()
 
 
@@ -683,22 +1014,21 @@ def dxf(pfad, L, H, loecher):
 REVISION = None
 
 
-def main():
-    global REVISION
-    kf = skript_laden()
-    REVISION = kf.REVISION
-    b = modell_aufzeichnen(kf)
-    os.makedirs(AUSGABE, exist_ok=True)
-    n_blatt = len(BLAETTER) + 1
+def satz_schreiben(satz, b, ev):
+    n_blatt = len(satz['blaetter']) + 1
     seiten, infos = [], []
-    for k, cfg in enumerate(BLAETTER):
-        svg, info = blatt_teil(b, cfg, k + 2, n_blatt)
+    for k, cfg in enumerate(satz['blaetter']):
+        svg, info = blatt_teil(satz, b, ev, cfg, k + 2, n_blatt)
         seiten.append(svg)
         infos.append(info)
-        dxf(os.path.join(AUSGABE, cfg['teil'] + '.dxf'), info['L'], info['H'], info['loecher'])
-    seiten.insert(0, blatt_uebersicht(infos, n_blatt))
+        if satz['dxf']:
+            if info['flaechen']:
+                raise NotImplementedError('DXF nur für Platten mit Bohrungen')
+            dxf(os.path.join(AUSGABE, cfg['teil'] + '.dxf'), info['L'], info['H'], info['loecher'])
+    seiten.insert(0, blatt_uebersicht(satz, b, ev, infos, n_blatt))
+    titel = satz['kopf'].replace(' · ', ' ')
     html = ['<!DOCTYPE html><html lang="de"><head><meta charset="utf-8">',
-            '<title>Kastenfalle Zuschnitt Polycarbonat</title>',
+            '<title>{}</title>'.format(esc(titel)),
             '<style>@page { size: A4 landscape; margin: 0 } html, body { margin: 0; background: #888 }',
             '.seite { width: 297mm; height: 210mm; margin: 0 auto 8mm; background: #fff; '
             'page-break-after: always; break-after: page }',
@@ -707,12 +1037,23 @@ def main():
     for s in seiten:
         html.append('<div class="seite">{}</div>'.format(s))
     html.append('</body></html>')
-    with open(os.path.join(AUSGABE, 'Zuschnitt_Polycarbonat.html'), 'w', encoding='utf-8') as f:
+    with open(os.path.join(AUSGABE, satz['datei'] + '.html'), 'w', encoding='utf-8') as f:
         f.write('\n'.join(html))
+    print(satz['titel'])
     for info in infos:
-        bestellt = [h for h in info['loecher'] if not h.einbau]
-        print('{:28s} {} × {:>5} × {:>5} × {}  {:3d} Bohrungen'.format(
-            info['titel'], info['stueck'], z(info['L']), z(info['H']), z(info['dicke']), len(bestellt)))
+        print('  {:30s} {} × {:>5} × {:>5} × {:>2}  {}'.format(
+            info['titel'], info['stueck'], z(info['L']), z(info['H']), z(info['dicke']),
+            bearbeitung_kurz(satz, info)))
+
+
+def main():
+    global REVISION
+    kf = skript_laden()
+    REVISION = kf.REVISION
+    b, ev = modell_aufzeichnen(kf)
+    os.makedirs(AUSGABE, exist_ok=True)
+    for satz in SAETZE:
+        satz_schreiben(satz, b, ev)
     print('->', AUSGABE)
 
 

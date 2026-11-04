@@ -131,7 +131,7 @@ Die Abschnitte stehen von unten nach oben auf dem Boden: Abschnitt 1 von 0 bis 2
 - **Anschlag statt Boden:** Der Schlitz endet 25 mm über dem Boden. Die Tür bleibt darauf stehen, unter ihr bleiben 25 mm frei ([Schwanzschutz](#schwanzschutz-nachrechnung)).
 - **Keine Schwelle.** Der Boden geht flach durch die Türebene, eine Schwelle wäre eine Scherstelle. Die Tür hält unten nur in den Führungen. Drückt die Katze dagegen, biegt sich die Unterkante in der Mitte grob 5 mm nach außen. Eine Öffnung, durch die sie passt, entsteht dabei nicht.
 - **Keine Schließkante:** Die Tür setzt auf nichts auf, eine weiche Kante bringt nichts mehr (bis Rev. 8 gab es eine aus TPU). Die Tür ist um den Spalt kürzer, damit der Riegel geschlossen weiter 2,5 mm über ihr liegt.
-- **Vorderste Stelle der Falle** ist der Boden, 37 mm vor dem Stirnbrett. Nach vorn ragt kein Magnet mehr.
+- **Vorderste Stelle der Falle** ist der Boden, 37 mm vor der Innenseite des Stirnbretts (18 mm vor seiner Außenseite). Nach vorn ragt kein Magnet mehr.
 
 
 
@@ -242,9 +242,11 @@ Die Maße folgen den Parametern im Fusion-Skript. Ändert sich etwas, steht die 
 
 **Polycarbonat bestellen:** Zeichnungen mit allen Bohrungen in [`cad/Kastenfalle/zuschnitt/Zuschnitt_Polycarbonat.pdf`](../cad/Kastenfalle/zuschnitt/Zuschnitt_Polycarbonat.pdf), dazu je Teil eine DXF. Zusammen 5 Platten, 0,67 m², 142 Bohrungen. Das Riegelloch der vorderen Tür nicht mitbestellen, es wird beim Einbau gebohrt (Montage, Schritt 9).
 
+**Spanplatte:** Zeichnungen mit Ausschnitten, Nuten und Sacklöchern in [`cad/Kastenfalle/zuschnitt/Zuschnitt_Spanplatte.pdf`](../cad/Kastenfalle/zuschnitt/Zuschnitt_Spanplatte.pdf). Alle Seitenwandnuten liegen 12 bis 17 mm von der Außenkante, das ist eine Anschlageinstellung für alle Teile. Die Schrauben zwischen Boden und Stirn- bzw. Heckbrett sind noch nicht festgelegt.
+
 | Teil | Stück | Maß in mm | Material | Bearbeitung |
 |---|---|---|---|---|
-| Boden | 1 | 824 × 283 | Spanplatte 19 | ragt vorn und hinten je 37 mm über Stirn- bzw. Heckbrett, Führungen und Türen stehen darauf, flach durch die Türebenen. Kanten runden. Oben 2 Nuten längs, durchgehend |
+| Boden | 1 | 824 × 283 | Spanplatte 19 | ragt vorn und hinten je 18 mm über Stirn- bzw. Heckbrett (37 mm vor deren Innenseite), Führungen und Türen stehen darauf, flach durch die Türebenen. Kanten runden. Oben 2 Nuten längs, durchgehend |
 | Stirnbrett | 1 | 486 hoch × 283 | Spanplatte 19 | Ausschnitt 190 × 220 unten mittig, Riegelbohrung Ø 5,5 durch, mittig in 266 mm Höhe. Hinten 2 Nuten senkrecht bis 239 mm Höhe, 1 Nut waagerecht für das Dach (249,5–254,5 mm hoch, 266 mm lang, mittig) |
 | Heckbrett | 1 | 486 hoch × 283 | Spanplatte 19 | wie das Stirnbrett: Ausschnitt 190 × 220 unten mittig, innen 2 Nuten senkrecht bis 239 mm Höhe und 1 Nut für das Dach. Statt der Riegelbohrung 4 Sacklöcher Ø 5,5 × 8 für die Steckbolzen (Bohrplan) |
 | Oberholm | 2 | 750 × 44 | Spanplatte 19 | unten 1 Nut längs, durchgehend |
