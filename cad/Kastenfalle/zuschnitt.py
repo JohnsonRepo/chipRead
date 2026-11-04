@@ -674,7 +674,7 @@ def dxf(pfad, L, H, loecher):
         z_ += ['0', 'CIRCLE', '8', 'BOHRUNGEN', '10', '%.4f' % h.X, '20', '%.4f' % h.Y, '30', '0',
                '40', '%.4f' % (h.d / 2)]
     z_ += ['0', 'ENDSEC', '0', 'EOF']
-    with open(pfad, 'w', newline='\r\n') as f:
+    with open(pfad, 'w') as f:
         f.write('\n'.join(z_) + '\n')
 
 
