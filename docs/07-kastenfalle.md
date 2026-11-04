@@ -1,6 +1,6 @@
 # 07 – Eigene Kastenfalle: Gerüst und Auslösemechanik
 
-**Stand 02.11.2026: Planung, Rev. 10 des Modells (zweite Tür hinten statt Rückwand, Riegel per Hand).** CAD-Modell: [`cad/Kastenfalle`](../cad/README.md#kastenfalle). Noch nichts gebaut oder gemessen.
+**Stand 04.11.2026: Planung, Rev. 11 des Modells (zweite Tür hinten statt Rückwand, Riegel per Hand; jedes Teil eine eigene Komponente, einzeln als STEP exportierbar).** CAD-Modell: [`cad/Kastenfalle`](../cad/README.md#kastenfalle). Noch nichts gebaut oder gemessen.
 
 Die Falle des Vereins ([01](01-falle-bestand.md)) bleibt unverändert. Hier wird eine **eigene Kastenfalle** geplant.
 

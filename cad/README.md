@@ -42,7 +42,7 @@ Tischaufbau für das bestellte FDX-B-Lesemodul (Testplan Schritt 1 und 2, [`docs
 
 ## Kastenfalle
 
-Mechanik-Modell der **eigenen Kastenfalle** (Rev. 10), innen 750 × 250 × 250 mm. Konzept, Zuschnittliste und offene Punkte stehen in [`docs/07`](../docs/07-kastenfalle.md), der Chip-Leser außen am Kasten in [`docs/08`](../docs/08-erkennung-und-chippruefung.md).
+Mechanik-Modell der **eigenen Kastenfalle** (Rev. 11), innen 750 × 250 × 250 mm. Konzept, Zuschnittliste und offene Punkte stehen in [`docs/07`](../docs/07-kastenfalle.md), der Chip-Leser außen am Kasten in [`docs/08`](../docs/08-erkennung-und-chippruefung.md).
 
 ```
   Tür  Stirnbrett  Halter  Magnet (auf dem Dach)
@@ -52,7 +52,11 @@ Mechanik-Modell der **eigenen Kastenfalle** (Rev. 10), innen 750 × 250 × 250 m
    ║    ┣━━━━━━━━━━━━━━━━━━━━━━━ Dach
 ```
 
-| Körper | Material | Hinweis |
+**Aufbau im Browser** (ab Rev. 11): Jedes Teil ist eine eigene Komponente mit genau einem Körper, gleich benannt. Die Teile liegen in fünf Gruppen: `Geruest_Spanplatte`, `Polycarbonat`, `Druckteile`, `Kaufteile` und `Referenz` (alle `REF_`-Platzhalter). Alle Komponenten sitzen unverschoben im Ursprung der Falle und sind fixiert. Bewegt wird nur über die Parameter.
+
+**STEP-Export:** Oben im Skript `STEP_EXPORT = True` setzen. Dann schreibt der Lauf je Teil eine Datei (`Boden.step`, `Fuehrung_vorn_links_1.step`, …), dazu die ganze Falle als `Kastenfalle.step`, nach `~/Desktop/FusionExport/Kastenfalle` (`EXPORT_ORDNER`). Die `REF_`-Platzhalter bekommen keine eigene Datei, die ausgeblendete Bohrlehre schon. Jedes Teil liegt in seiner Datei dort, wo es in der Falle sitzt, im Slicer also erst auf die Druckfläche legen. Standard ist aus, damit nicht jeder Lauf auf die Festplatte schreibt.
+
+| Teil (Komponente) | Material | Hinweis |
 |---|---|---|
 | `Boden`, `Stirnbrett`, `Heckbrett`, `Oberholm_*` | Spanplatte 19 mm | Gerüst, selbst sägen, mit Nuten für das Polycarbonat |
 | `Dach`, `Seitenwand_*`, `Tuer`, `Tuer_hinten` | Polycarbonat 4 mm | Zuschnitt, im Modell durchsichtig. Seitenwände ringsum in Nuten, ohne Schrauben; Dach eingerückt aufgelegt, Schraublöcher Ø 7 (Bohrplan in [`docs/07`](../docs/07-kastenfalle.md#bohrplan)); beide mit Lüftungslöchern. Jede Tür ist eine einzelne Platte, hinten ohne Riegelloch. Geschlossen steht sie auf dem Anschlag in den Führungen, 25 mm über dem Boden, ohne Schwelle davor ([`docs/07`](../docs/07-kastenfalle.md#schwanzschutz-nachrechnung)) |

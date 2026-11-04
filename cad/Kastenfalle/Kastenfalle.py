@@ -1,7 +1,9 @@
 # Kastenfalle.py – erstes Mechanik-Modell der eigenen Kastenfalle
 #
-# Erzeugt ein neues Dokument (ein Bauteil mit mehreren Körpern):
-#   - Gerüst aus Spanplatte: Boden, Stirnbrett, Heckbrett und zwei Oberholme
+# Erzeugt ein neues Dokument. Jedes Teil ist eine eigene Komponente mit genau
+# einem Körper und lässt sich einzeln als STEP exportieren (STEP_EXPORT unten
+# oder in Fusion). Die Teile liegen in Gruppen (Komponenten im Browser):
+#   - Geruest_Spanplatte: Boden, Stirnbrett, Heckbrett und zwei Oberholme
 #     an den oberen Längskanten. Stirn- und Heckbrett haben unten je eine
 #     Türöffnung und reichen nach oben weiter. Dort führen sie die angehobene
 #     Tür.
@@ -15,16 +17,17 @@
 #     eine gleiche Tür zum Herausholen der Katze, per Hand mit zwei
 #     Steckbolzen verriegelt.
 #   - Druckteile (PETG): je Tür zwei Führungsschienen mit Schlitz, je Seite in
-#     Abschnitte geteilt, die auf den A1 passen, und der Magnethalter auf dem
-#     Dach.
-#   - Kaufteile: Riegelstift (Stahl), zwei Steckbolzen (Stahl), Hubmagnet nur
-#     als Platzhalter.
-#   - REF_-Körper für den Chip-Leser (docs/08): Futternapf, Dachantenne und
+#     Abschnitte geteilt, die auf den A1 passen, der Magnethalter auf dem
+#     Dach und die Bohrlehre_Magnethalter (PLA, ausgeblendet).
+#   - Kaufteile: Riegelstift (Stahl), zwei Steckbolzen (Stahl).
+#   - Referenz: Hubmagnet als Platzhalter und die REF_-Teile für den
+#     Chip-Leser (docs/08): Futternapf, Dachantenne und
 #     Seitenantenne links (je 100 x 100 mm, außen; die Seitenantenne liegt in
 #     der Vertiefung zwischen den Holzteilen), Röhrchen der Lichtschranken
 #     A (Eingang) und B (Napf) außen an beiden Seitenwänden. Ausgeblendet: die
 #     Rahmenspule um den Kasten (Stufe 2) und die Ring-Antenne innen (entfällt).
-#   - Bohrlehre_Magnethalter (ausgeblendet).
+# Alle Komponenten liegen unverschoben im Ursprung der Falle und sind fixiert.
+# Bewegt wird über Parameter, nicht durch Ziehen.
 #
 # Mechanik: Fallschieber mit Riegel am Hubmagneten.
 #   Der Hubmagnet liegt auf dem Dach direkt hinter dem Stirnbrett, nach vorn
@@ -48,10 +51,10 @@
 #
 # Daneben gehört die gleichnamige .manifest-Datei.
 
-import adsk.core, adsk.fusion, traceback, math
+import adsk.core, adsk.fusion, traceback, math, os
 
 SKRIPT_NAME = 'Kastenfalle'   # = Dateiname des Skripts
-REVISION = 10                 # bei jeder Änderung hochzählen
+REVISION = 11                 # bei jeder Änderung hochzählen
 # r2: Dach aus Polycarbonat statt Spanplatte, getragen von zwei Dachleisten
 #     (Spanplatte) oben innen. Lüftungslöcher nur noch in Polycarbonat
 #     (Seitenwände und Dach), Ø 10 statt 8, höchstens 30 mm. Rückwand ohne Löcher.
@@ -87,11 +90,30 @@ REVISION = 10                 # bei jeder Änderung hochzählen
 #     Führungen wie vorn, ohne Magnet. Riegel per Hand: je Seite ein
 #     Steckbolzen durch Führung ins Heckbrett, oben = verriegelt, unten = hält
 #     die offene Tür. Dach hinten in einer Nut, Boden hinten verlängert.
+# r11: Jedes Teil ist eine eigene Komponente mit einem Körper, gruppiert in
+#     Geruest_Spanplatte, Polycarbonat, Druckteile, Kaufteile und Referenz.
+#     Schnitte über mehrere Teile werden je Teil angelegt. STEP-Export je Teil
+#     optional (STEP_EXPORT). Geometrie unverändert.
 
 BAURAUM_MM = 256.0            # Bambu Lab A1
 EPS = 1e-6                    # cm
 G = 9.81                      # m/s²
 ALPHA_PC = 65e-6              # Wärmedehnung Polycarbonat, 1/K
+
+# STEP-Export: True schreibt je Teil eine Datei (Dateiname = Teilname) und die
+# ganze Falle nach EXPORT_ORDNER. Die REF_-Platzhalter bekommen keine eigene Datei.
+STEP_EXPORT = False
+EXPORT_ORDNER = os.path.expanduser('~/Desktop/FusionExport/' + SKRIPT_NAME)
+
+# Gliederung im Browser: Gruppe -> Teile. Jedes Teil ist eine Komponente mit
+# genau einem Körper. Einträge mit '_' am Ende sind Präfixe.
+GRUPPEN = [
+    ('Geruest_Spanplatte', ['Boden', 'Stirnbrett', 'Heckbrett', 'Oberholm_']),
+    ('Polycarbonat',       ['Dach', 'Seitenwand_', 'Tuer', 'Tuer_hinten']),
+    ('Druckteile',         ['Fuehrung_', 'Magnethalter', 'Bohrlehre_']),
+    ('Kaufteile',          ['Riegelstift', 'Steckbolzen_']),
+    ('Referenz',           ['REF_']),
+]
 
 # (Name, Ausdruck, Einheit, Kommentar). Kaufteilmaße sind Annahmen, bis das
 # Teil gewählt und gemessen ist.
@@ -314,6 +336,15 @@ def verteilt(von, bis, abst):
     return [von + i * (bis - von) / n for i in range(n + 1)]
 
 
+def gruppe_von(name):
+    """Gruppe (Komponente im Browser), in die das Teil `name` gehört."""
+    for gruppe, eintraege in GRUPPEN:
+        for e in eintraege:
+            if name == e or (e.endswith('_') and name.startswith(e)):
+                return gruppe
+    return 'Sonstiges'
+
+
 def seiten(y_innen, y_aussen):
     """(Seite, y0, y1) für links (+y) und rechts (-y)."""
     return (('links', y_innen, y_aussen),
@@ -411,6 +442,11 @@ def holzoptik_suchen(app, design):
 
 class Bauer:
     """Baut achsparallele Quader und Zylinder aus Parameter-Ausdrücken.
+    Jedes Teil ist eine eigene Komponente mit genau einem Körper, einsortiert
+    in seine Gruppe (GRUPPEN). Alle Komponenten liegen unverschoben im
+    Ursprung der Falle, die Ausdrücke gelten also in Fallenkoordinaten.
+    Skizzen und Features entstehen in der Komponente des Teils. Ein Schnitt,
+    der mehrere Teile trifft, wird je Teil angelegt.
     Quader und senkrechte Zylinder: Skizze auf XY, Lage und Größe über
     Bemaßungen an den Ausdrücken, Höhe über Startversatz und Tiefe.
     Waagerechte Zylinder: Skizze auf YZ (Achse x) oder XZ (Achse y), die
@@ -420,6 +456,11 @@ class Bauer:
         self.root = root
         self.um = design.unitsManager
         self.ungebunden = []        # Skizzen, deren Bemaßung nicht gesetzt werden konnte
+        self.ausgelassen = []       # Schnitte, die kein Ziel getroffen haben
+        self.gruppen = {}           # Gruppenname -> Komponente
+        self.teile = {}             # Teilname -> Komponente, in Bauordnung
+        for gruppe, _ in GRUPPEN:   # Reihenfolge im Browser wie in GRUPPEN
+            self.gruppen[gruppe] = self._komponente(root, gruppe)
 
     def wert(self, ausdruck):
         """Ausdruck -> interner Wert in cm."""
@@ -428,52 +469,106 @@ class Bauer:
     def mm(self, ausdruck):
         return self.wert(ausdruck) * 10.0
 
-    def koerper(self, name):
-        return self.root.bRepBodies.itemByName(name)
+    # --- Komponenten ----------------------------------------------------------
 
-    def _koerper_liste(self, koerper):
+    def _komponente(self, eltern, name):
+        occ = eltern.occurrences.addNewComponent(adsk.core.Matrix3D.create())
+        occ.component.name = name
+        try:
+            occ.isGrounded = True       # nicht versehentlich verschieben
+        except:
+            pass
+        return occ.component
+
+    def teil(self, name):
+        """Komponente des Teils, beim ersten Aufruf in seiner Gruppe angelegt."""
+        if name not in self.teile:
+            gruppe = gruppe_von(name)
+            if gruppe not in self.gruppen:
+                self.gruppen[gruppe] = self._komponente(self.root, gruppe)
+            self.teile[name] = self._komponente(self.gruppen[gruppe], name)
+        return self.teile[name]
+
+    def koerper(self, name):
+        return self.teile[name].bRepBodies.item(0)
+
+    def alle_koerper(self):
+        """(Teilname, Körper) aller Teile in Bauordnung."""
+        return [(n, k.bRepBodies.item(0)) for n, k in self.teile.items()
+                if k.bRepBodies.count > 0]
+
+    @staticmethod
+    def _beruehrt(koerper, bereich):
+        """Berührt der Körper den Bereich (Achse -> (von, bis) in cm)?"""
+        bb = koerper.boundingBox
+        lo = {'x': bb.minPoint.x, 'y': bb.minPoint.y, 'z': bb.minPoint.z}
+        hi = {'x': bb.maxPoint.x, 'y': bb.maxPoint.y, 'z': bb.maxPoint.z}
+        return all(von < hi[a] - EPS and bis > lo[a] + EPS
+                   for a, (von, bis) in bereich.items())
+
+    def _ziele(self, name, op, koerper, bereich):
+        """Komponenten, in denen das Feature entsteht. NEU legt das Teil an.
+        Bei mehreren Zielen nur die, deren Körper den Bereich berührt (fehlende
+        Achse = unbegrenzt): Ein Schnitt ohne Treffer bricht in Fusion ab."""
+        if op == NEU:
+            return [self.teil(koerper)]
         namen = [koerper] if isinstance(koerper, str) else list(koerper)
-        return [self.koerper(n) for n in namen]
+        if len(namen) == 1:
+            return [self.teile[namen[0]]]
+        ziele = [self.teile[n] for n in namen if self._beruehrt(self.koerper(n), bereich)]
+        if not ziele:
+            self.ausgelassen.append(name)
+        return ziele
 
     # --- Quader und senkrechte Zylinder (Skizze auf XY) ----------------------
 
     def quader(self, name, x0, x1, y0, y1, z0, z1, op, koerper):
-        """op NEU: neuer Körper namens `koerper`; DAZU/WEG: wirkt nur auf `koerper`."""
-        sk = self.root.sketches.add(self.root.xYConstructionPlane)
-        sk.name = name
+        """op NEU: neues Teil namens `koerper`; DAZU/WEG: wirkt nur auf
+        `koerper` (Name oder Liste von Namen)."""
         x = [(x0, self.wert(x0)), (x1, self.wert(x1))]
         y = [(y0, self.wert(y0)), (y1, self.wert(y1))]
-        linien = sk.sketchCurves.sketchLines.addTwoPointRectangle(
-            P(x[0][1], y[0][1]), P(x[1][1], y[1][1]))
-        try:
-            self._rechteck_binden(sk, linien, x, y)
-        except:
-            self.ungebunden.append(name)
-        return self.extrudieren(sk.profiles.item(0), name, z0, z1, op, koerper)
+        bereich = {'x': (x[0][1], x[1][1]), 'y': (y[0][1], y[1][1]),
+                   'z': (self.wert(z0), self.wert(z1))}
+        for komp in self._ziele(name, op, koerper, bereich):
+            sk = komp.sketches.add(komp.xYConstructionPlane)
+            sk.name = name
+            linien = sk.sketchCurves.sketchLines.addTwoPointRectangle(
+                P(x[0][1], y[0][1]), P(x[1][1], y[1][1]))
+            try:
+                self._rechteck_binden(sk, linien, x, y)
+            except:
+                self.ungebunden.append(name)
+            self.extrudieren(komp, sk.profiles.item(0), name, z0, z1, op, koerper)
 
     def zylinder(self, name, cx, cy, d, z0, z1, op, koerper):
-        sk = self.root.sketches.add(self.root.xYConstructionPlane)
-        sk.name = name
         wx, wy, wd = self.wert(cx), self.wert(cy), self.wert(d)
-        kreis = sk.sketchCurves.sketchCircles.addByCenterRadius(P(wx, wy), wd / 2)
-        try:
-            dd = sk.sketchDimensions.addDiameterDimension(
-                kreis, P(wx + wd, wy + wd))
-            dd.parameter.expression = d
-            self._lage_binden(sk, kreis.centerSketchPoint, (cx, wx), (cy, wy))
-        except:
-            self.ungebunden.append(name)
-        return self.extrudieren(sk.profiles.item(0), name, z0, z1, op, koerper)
+        bereich = {'x': (wx - wd / 2, wx + wd / 2), 'y': (wy - wd / 2, wy + wd / 2),
+                   'z': (self.wert(z0), self.wert(z1))}
+        for komp in self._ziele(name, op, koerper, bereich):
+            sk = komp.sketches.add(komp.xYConstructionPlane)
+            sk.name = name
+            kreis = sk.sketchCurves.sketchCircles.addByCenterRadius(P(wx, wy), wd / 2)
+            try:
+                dd = sk.sketchDimensions.addDiameterDimension(
+                    kreis, P(wx + wd, wy + wd))
+                dd.parameter.expression = d
+                self._lage_binden(sk, kreis.centerSketchPoint, (cx, wx), (cy, wy))
+            except:
+                self.ungebunden.append(name)
+            self.extrudieren(komp, sk.profiles.item(0), name, z0, z1, op, koerper)
 
-    def extrudieren(self, profil, name, z0, z1, op, koerper):
-        """profil: Profile oder ObjectCollection von Profilen."""
-        ext = self.root.features.extrudeFeatures
+    def extrudieren(self, komp, profil, name, z0, z1, op, koerper):
+        """profil: Profile oder ObjectCollection von Profilen, Skizze in `komp`."""
+        ext = komp.features.extrudeFeatures
         ei = ext.createInput(profil, op)
         if abs(self.wert(z0)) > EPS:
             ei.startExtent = adsk.fusion.OffsetStartDefinition.create(VI(z0))
         ei.setDistanceExtent(False, VI('({}) - ({})'.format(z1, z0)))
+        return self._feature(komp, ext, ei, name, op, koerper)
+
+    def _feature(self, komp, ext, ei, name, op, koerper):
         if op != NEU:
-            ei.participantBodies = self._koerper_liste(koerper)
+            ei.participantBodies = [komp.bRepBodies.item(0)]   # nur das eigene Teil
         feature = ext.add(ei)
         try:
             feature.name = name
@@ -485,10 +580,11 @@ class Bauer:
 
     # --- Waagerechte Zylinder und Lochfelder ---------------------------------
 
-    def _ebene(self, achse):
-        return {'x': self.root.yZConstructionPlane,
-                'y': self.root.xZConstructionPlane,
-                'z': self.root.xYConstructionPlane}[achse]
+    @staticmethod
+    def _ebene(komp, achse):
+        return {'x': komp.yZConstructionPlane,
+                'y': komp.xZConstructionPlane,
+                'z': komp.xYConstructionPlane}[achse]
 
     def _abbildung(self, sk, achse):
         """Welche Modellachse liegt auf Skizzen-u bzw. -v (mit Vorzeichen), und
@@ -513,59 +609,72 @@ class Bauer:
         mitte: Modellachse -> Ausdruck für die beiden anderen Achsen.
         a0/a1: Ausdehnung entlang der Achse. durch=True: symmetrisch durch
         alles (nur sinnvoll mit WEG), a0/a1 werden dann nicht gebraucht."""
-        sk = self.root.sketches.add(self._ebene(achse))
-        sk.name = name
-        abb, n_vz = self._abbildung(sk, achse)
-        lage = []
-        for k in ('u', 'v'):
-            m, vz = abb[k]
-            ausdruck = mitte[m] if vz > 0 else '-({})'.format(mitte[m])
-            lage.append((ausdruck, self.wert(ausdruck)))
-        (_, wu), (_, wv) = lage
-        kreise = sk.sketchCurves.sketchCircles
         wd = self.wert(d)
-        aussen = kreise.addByCenterRadius(P(wu, wv), wd / 2)
-        innen = None
-        if d_innen:
-            innen = kreise.addByCenterRadius(P(wu, wv), self.wert(d_innen) / 2)
-        try:
-            dims = sk.sketchDimensions
-            dd = dims.addDiameterDimension(aussen, P(wu + wd, wv + wd))
-            dd.parameter.expression = d
+        bereich = {m: (self.wert(a) - wd / 2, self.wert(a) + wd / 2) for m, a in mitte.items()}
+        if not durch:
+            bereich[achse] = (self.wert(a0), self.wert(a1))
+        for komp in self._ziele(name, op, koerper, bereich):
+            sk = komp.sketches.add(self._ebene(komp, achse))
+            sk.name = name
+            abb, n_vz = self._abbildung(sk, achse)
+            lage = []
+            for k in ('u', 'v'):
+                m, vz = abb[k]
+                ausdruck = mitte[m] if vz > 0 else '-({})'.format(mitte[m])
+                lage.append((ausdruck, self.wert(ausdruck)))
+            (_, wu), (_, wv) = lage
+            kreise = sk.sketchCurves.sketchCircles
+            aussen = kreise.addByCenterRadius(P(wu, wv), wd / 2)
+            innen = None
+            if d_innen:
+                innen = kreise.addByCenterRadius(P(wu, wv), self.wert(d_innen) / 2)
+            try:
+                dims = sk.sketchDimensions
+                dd = dims.addDiameterDimension(aussen, P(wu + wd, wv + wd))
+                dd.parameter.expression = d
+                if innen:
+                    sk.geometricConstraints.addConcentric(aussen, innen)
+                    di = dims.addDiameterDimension(innen, P(wu + wd / 3, wv - wd / 3))
+                    di.parameter.expression = d_innen
+                self._lage_binden(sk, aussen.centerSketchPoint, lage[0], lage[1])
+            except:
+                self.ungebunden.append(name)
             if innen:
-                sk.geometricConstraints.addConcentric(aussen, innen)
-                di = dims.addDiameterDimension(innen, P(wu + wd / 3, wv - wd / 3))
-                di.parameter.expression = d_innen
-            self._lage_binden(sk, aussen.centerSketchPoint, lage[0], lage[1])
-        except:
-            self.ungebunden.append(name)
-        if innen:
-            profil = None
-            for i in range(sk.profiles.count):
-                if sk.profiles.item(i).profileLoops.count == 2:
-                    profil = sk.profiles.item(i)
-        else:
-            profil = sk.profiles.item(0)
-        return self._achs_extrusion(profil, name, n_vz, a0, a1, op, koerper, durch)
+                profil = None
+                for i in range(sk.profiles.count):
+                    if sk.profiles.item(i).profileLoops.count == 2:
+                        profil = sk.profiles.item(i)
+            else:
+                profil = sk.profiles.item(0)
+            self._achs_extrusion(komp, profil, name, n_vz, a0, a1, op, koerper, durch)
 
     def loecher(self, name, achse, punkte, d, koerper):
         """Viele Durchgangslöcher entlang `achse`, Lage fest beim Skriptlauf.
-        punkte: Liste von Dicts Modellachse -> Wert in cm."""
-        sk = self.root.sketches.add(self._ebene(achse))
-        sk.name = name
-        abb, n_vz = self._abbildung(sk, achse)
+        punkte: Liste von Dicts Modellachse -> Wert in cm. Jedes Ziel bekommt
+        eine eigene Skizze mit den Löchern, die es trifft."""
         r = self.wert(d) / 2
-        kreise = sk.sketchCurves.sketchCircles
-        (mu, vu), (mv, vv) = abb['u'], abb['v']
-        for pkt in punkte:
-            kreise.addByCenterRadius(P(vu * pkt[mu], vv * pkt[mv]), r)
-        profile = adsk.core.ObjectCollection.create()
-        for i in range(sk.profiles.count):
-            profile.add(sk.profiles.item(i))
-        return self._achs_extrusion(profile, name, n_vz, None, None, WEG, koerper, True)
+        quer = [m for m in 'xyz' if m != achse]
+        for ziel in ([koerper] if isinstance(koerper, str) else koerper):
+            komp, k = self.teile[ziel], self.koerper(ziel)
+            treffer = [p for p in punkte
+                       if self._beruehrt(k, {m: (p[m] - r, p[m] + r) for m in quer})]
+            if not treffer:
+                self.ausgelassen.append('{} ({})'.format(name, ziel))
+                continue
+            sk = komp.sketches.add(self._ebene(komp, achse))
+            sk.name = name
+            abb, n_vz = self._abbildung(sk, achse)
+            kreise = sk.sketchCurves.sketchCircles
+            (mu, vu), (mv, vv) = abb['u'], abb['v']
+            for pkt in treffer:
+                kreise.addByCenterRadius(P(vu * pkt[mu], vv * pkt[mv]), r)
+            profile = adsk.core.ObjectCollection.create()
+            for i in range(sk.profiles.count):
+                profile.add(sk.profiles.item(i))
+            self._achs_extrusion(komp, profile, name, n_vz, None, None, WEG, ziel, True)
 
-    def _achs_extrusion(self, profil, name, n_vz, a0, a1, op, koerper, durch):
-        ext = self.root.features.extrudeFeatures
+    def _achs_extrusion(self, komp, profil, name, n_vz, a0, a1, op, koerper, durch):
+        ext = komp.features.extrudeFeatures
         ei = ext.createInput(profil, op)
         if durch:
             ei.setSymmetricExtent(VI('3000 mm'), True)
@@ -575,16 +684,7 @@ class Bauer:
             if abs(self.wert(start)) > EPS:
                 ei.startExtent = adsk.fusion.OffsetStartDefinition.create(VI(start))
             ei.setDistanceExtent(False, VI('({}) - ({})'.format(a1, a0)))
-        if op != NEU:
-            ei.participantBodies = self._koerper_liste(koerper)
-        feature = ext.add(ei)
-        try:
-            feature.name = name
-        except:
-            pass
-        if op == NEU:
-            feature.bodies.item(0).name = koerper
-        return feature
+        return self._feature(komp, ext, ei, name, op, koerper)
 
     # --- Bemaßungen -----------------------------------------------------------
 
@@ -633,7 +733,7 @@ class Bauer:
             d.parameter.expression = ausdruck if w > 0 else '-({})'.format(ausdruck)
 
 
-# --- Baugruppen des Modells (alle Körper im Bauteil) ---------------------------
+# --- Teile des Modells (je Teil eine Komponente, siehe GRUPPEN) ---------------
 
 def geruest_bauen(b):
     """Spanplatten-Gerüst mit eingenutetem Polycarbonat.
@@ -931,14 +1031,14 @@ def bohrlehre_magnethalter(app, design, b):
     """Lochbild des Magnethalters an der Rückseite des Stirnbretts (2 Schrauben
     + Mitte Riegelstift) als dünne Platte mit dem Umriss der Halterwand. Die
     Unterkante liegt auf dem Dach (halter_luft darüber). Ausgeblendet."""
-    root = b.root
-    ebenen = root.constructionPlanes
+    komp = b.teil('Bohrlehre_Magnethalter')
+    ebenen = komp.constructionPlanes
     e_in = ebenen.createInput()
-    e_in.setByOffset(root.yZConstructionPlane, VI('-120 mm'))
+    e_in.setByOffset(komp.yZConstructionPlane, VI('-120 mm'))
     ebene = ebenen.add(e_in)
     ebene.name = 'Ebene_Bohrlehre'
     ebene.isLightBulbOn = False
-    sk = root.sketches.add(ebene)
+    sk = komp.sketches.add(ebene)
     sk.name = 'Skizze_Bohrlehre_Magnethalter'
     x_e = ebene.geometry.origin.x
 
@@ -957,7 +1057,7 @@ def bohrlehre_magnethalter(app, design, b):
         s(-hy, b.wert('halter_z0')), s(hy, b.wert('stift_z + mag_h / 2 + halter_oben')))
     prof = max((sk.profiles.item(i) for i in range(sk.profiles.count)),
                key=lambda p: p.areaProperties().area)
-    ext = root.features.extrudeFeatures.addSimple(prof, VI('3 mm'), NEU)
+    ext = komp.features.extrudeFeatures.addSimple(prof, VI('3 mm'), NEU)
     lehre = ext.bodies.item(0)
     lehre.name = 'Bohrlehre_Magnethalter'
     material_zuweisen(app, design, lehre, 'PLA')
@@ -965,44 +1065,77 @@ def bohrlehre_magnethalter(app, design, b):
     return lehre
 
 
-def materialien_und_optik(app, design, root):
+def materialien_und_optik(app, design, b):
     """Material je Körper, Holzoptik für die Spanplatte, Durchsicht fürs Glas.
     Gibt die nicht gefundenen Materialnamen zurück."""
     fehlend = set()
-    for mat, namen in MATERIAL_GRUPPEN:
-        for n in namen:
-            k = root.bRepBodies.itemByName(n)
-            if k and not material_zuweisen(app, design, k, mat):
-                fehlend.add(mat)
-    for i in range(root.bRepBodies.count):
-        k = root.bRepBodies.item(i)
-        for praefix, mat in MATERIAL_PRAEFIX:
-            if k.name.startswith(praefix) and not material_zuweisen(app, design, k, mat):
-                fehlend.add(mat)
+    material = {n: mat for mat, namen in MATERIAL_GRUPPEN for n in namen}
+    for name, k in b.alle_koerper():
+        mat = material.get(name)
+        for praefix, m in MATERIAL_PRAEFIX:
+            if mat is None and name.startswith(praefix):
+                mat = m
+        if mat and not material_zuweisen(app, design, k, mat):
+            fehlend.add(mat)
     try:
         holz = holzoptik_suchen(app, design)
         if holz:
             for n in MATERIAL_GRUPPEN[0][1]:
-                root.bRepBodies.itemByName(n).appearance = holz
+                b.koerper(n).appearance = holz
     except:
         pass
     for n, deckkraft in DURCHSICHT.items():
         try:
-            root.bRepBodies.itemByName(n).opacity = deckkraft
+            b.koerper(n).opacity = deckkraft
         except:
             pass
     return sorted(fehlend)
 
 
-def hinweise_sammeln(b, root, anzahl_loecher):
+def step_export(design, b):
+    """Je Teil eine STEP-Datei (Dateiname = Teilname), dazu die ganze Falle.
+    Ohne die REF_-Platzhalter. Gibt Hinweiszeilen zurück, bricht nie ab."""
+    if not STEP_EXPORT:
+        return ['STEP-Export aus. STEP_EXPORT = True oben im Skript schreibt je Teil eine Datei '
+                'nach ' + EXPORT_ORDNER]
+    try:
+        os.makedirs(EXPORT_ORDNER, exist_ok=True)
+        em = design.exportManager
+        n = 0
+        for name, komp in b.teile.items():
+            if name.startswith('REF_'):
+                continue
+            k = komp.bRepBodies.item(0)
+            sichtbar = k.isLightBulbOn
+            k.isLightBulbOn = True          # ausgeblendete Teile (Bohrlehre) mitnehmen
+            try:
+                em.execute(em.createSTEPExportOptions(
+                    os.path.join(EXPORT_ORDNER, name + '.step'), komp))
+                n += 1
+            finally:
+                k.isLightBulbOn = sichtbar
+        em.execute(em.createSTEPExportOptions(
+            os.path.join(EXPORT_ORDNER, SKRIPT_NAME + '.step')))
+        return ['STEP: {} Teile und die ganze Falle ({}.step) nach {}. Die Teile liegen dort, '
+                'wo sie in der Falle sitzen'.format(n, SKRIPT_NAME, EXPORT_ORDNER)]
+    except:
+        return ['! STEP-Export fehlgeschlagen: ' + traceback.format_exc().strip().splitlines()[-1]]
+
+
+def hinweise_sammeln(b, anzahl_loecher):
     mm = b.mm
     ok = lambda bedingung: '' if bedingung else '! '
     h = []
 
+    # Aufbau: je Teil eine Komponente mit genau einem Körper
+    mehrfach = [n for n, k in b.teile.items() if k.bRepBodies.count != 1]
+    h.append('{}{} Teile als eigene Komponenten in {}{}'.format(
+        ok(not mehrfach), len(b.teile), ', '.join(b.gruppen),
+        ' – nicht genau ein Körper: ' + ', '.join(mehrfach) if mehrfach else ''))
+
     # Außenmaße über alle sichtbaren Körper, Gewicht ohne REF_-Körper
     lo, hi, masse = [1e9] * 3, [-1e9] * 3, 0.0
-    for i in range(root.bRepBodies.count):
-        k = root.bRepBodies.item(i)
+    for name, k in b.alle_koerper():
         if not k.isLightBulbOn:
             continue
         bb = k.boundingBox
@@ -1010,7 +1143,7 @@ def hinweise_sammeln(b, root, anzahl_loecher):
                                     (bb.minPoint.y, bb.maxPoint.y),
                                     (bb.minPoint.z, bb.maxPoint.z))):
             lo[j], hi[j] = min(lo[j], a), max(hi[j], e)
-        if not k.name.startswith('REF_'):
+        if not name.startswith('REF_'):
             masse += k.physicalProperties.mass
     h.append('Innenraum {:.0f} x {:.0f} x {:.0f} mm (L x B x H)'.format(
         mm('innen_l'), mm('innen_b'), mm('innen_h')))
@@ -1228,15 +1361,18 @@ def run(context):
         bohrlehre_magnethalter(app, design, b)
 
         # 4) Material und Optik
-        fehlend = materialien_und_optik(app, design, root)
+        fehlend = materialien_und_optik(app, design, b)
 
         # 5) Ergebnis einpassen und Bericht ausgeben
         app.activeViewport.fit()
-        hinweise = hinweise_sammeln(b, root, anzahl_loecher)
+        hinweise = hinweise_sammeln(b, anzahl_loecher)
+        hinweise += step_export(design, b)
         if fehlend:
             hinweise.append('! Material nicht gefunden (Fusion-Default bleibt): ' + ', '.join(fehlend))
         if b.ungebunden:
             hinweise.append('! Nicht parametrisch gebunden: ' + ', '.join(b.ungebunden))
+        if b.ausgelassen:
+            hinweise.append('! Schnitt ohne Treffer, nicht angelegt: ' + ', '.join(b.ausgelassen))
         validierungs_bericht(app, design, ui, hinweise=hinweise)
 
     except:
