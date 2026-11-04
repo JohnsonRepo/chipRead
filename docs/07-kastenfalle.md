@@ -1,6 +1,6 @@
 # 07 – Eigene Kastenfalle: Gerüst und Auslösemechanik
 
-**Stand 04.11.2026: Planung, Rev. 11 des Modells (zweite Tür hinten statt Rückwand, Riegel per Hand, Lichtschranken-Bohrung Ø 9).** CAD-Modell: [`cad/Kastenfalle`](../cad/README.md#kastenfalle). Noch nichts gebaut oder gemessen. Das Polycarbonat liegt im Warenkorb, siehe [Bestellung](#bestellung-polycarbonat).
+**Stand 04.11.2026: Planung, Rev. 11 des Modells (zweite Tür hinten statt Rückwand, Riegel per Hand, Lichtschranken-Bohrung Ø 9; jedes Teil eine eigene Komponente, einzeln als STEP exportierbar).** CAD-Modell: [`cad/Kastenfalle`](../cad/README.md#kastenfalle). Noch nichts gebaut oder gemessen. Das Polycarbonat liegt im Warenkorb, siehe [Bestellung](#bestellung-polycarbonat).
 
 Die Falle des Vereins ([01](01-falle-bestand.md)) bleibt unverändert. Hier wird eine **eigene Kastenfalle** geplant.
 
@@ -239,6 +239,8 @@ Schon eine mittelgroße Katze erreicht mit ausgestrecktem Schwanz die Tür. Mit 
 ## Zuschnittliste (Standardparameter)
 
 Die Maße folgen den Parametern im Fusion-Skript. Ändert sich etwas, steht die neue Liste im Validierungsbericht (Körper mit Abmessungen).
+
+**Polycarbonat bestellen:** Zeichnungen mit allen Bohrungen in [`cad/Kastenfalle/zuschnitt/Zuschnitt_Polycarbonat.pdf`](../cad/Kastenfalle/zuschnitt/Zuschnitt_Polycarbonat.pdf), dazu je Teil eine DXF. Zusammen 5 Platten, 0,67 m², 142 Bohrungen. Das Riegelloch der vorderen Tür nicht mitbestellen, es wird beim Einbau gebohrt (Montage, Schritt 9).
 
 | Teil | Stück | Maß in mm | Material | Bearbeitung |
 |---|---|---|---|---|
