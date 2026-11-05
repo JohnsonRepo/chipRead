@@ -6,10 +6,11 @@ Stand 05.11.2026. Gilt für die Eigenbau-Falle (Holzrahmen, Polycarbonat, Lichts
 
 - **Der ESP32 bleibt die Steuerung.** Er ist immer an und schläft fast immer, mit gepulster Lichtschranke braucht er dabei ca. 0,2 mA. Nur er löst den Hubmagneten aus, und er liest den Chip.
 - **Pi Zero 2 W, Raspberry-Pi-Kamera und SIM7600G-H-4G-HAT bilden die Kamera- und Funkeinheit.** Der ESP32 schaltet den Pi nur für kurze Sitzungen ein (ca. 1,5 min): nach dem Auslösen, für Kontrollbilder, zu festen Zeiten und auf Abruf.
-- **Fernstart (Entscheidung 05.11.2026):** Eine SMS oder ein Anruf an die SIM der Falle weckt sie, nach ca. 1 min kommt das Foto. Dafür bleibt das Modem zu einstellbaren Zeiten in Bereitschaft im Netz, während Pi und Leser aus sind. Deshalb sitzt das HAT neben dem Pi statt darauf, und der Pi bekommt einen eigenen Schalter.
+- **Fernstart (Entscheidung 05.11.2026):** Eine SMS oder ein Anruf an die SIM der Falle weckt sie, nach ca. 1 min kommt das Foto. Dafür bleibt das Modem während des Einsatzes in Bereitschaft im Netz, während Pi und Leser aus sind. Deshalb sitzt das HAT neben dem Pi statt darauf, und der Pi bekommt einen eigenen Schalter.
+- **Benachrichtigung ohne App (Vorschlag):** SMS für Alarm und Befehle, E-Mail für Fotos und kurze Videos. Das erreicht alle Mitglieder, auch ohne Telegram. MMS gibt es in Deutschland nicht mehr. Telegram kann zusätzlich laufen.
 - **Den Pi nicht statt des ESP32 nehmen.** Er hat keinen Schlafmodus und zieht im Leerlauf ca. 100–130 mA, heruntergefahren immer noch ca. 45 mA. 2S1P wäre nach gut einem Tag leer. Er braucht 20–40 s zum Starten, die Lichtschranke muss aber in Millisekunden reagieren. Und die Falle soll nicht von einem Linux-System mit SD-Karte abhängen.
 - **Kamera und Funk laufen nie gleichzeitig mit dem Leser.** Step-down-Wandler, Pi und Modem können die Reichweite verringern. Deshalb erst lesen, dann senden. Während des Lesens ist auch die Bereitschaft aus.
-- **Akku:** Ohne Bereitschaft reicht 2S1P (Warten mit 3 Statusbildern am Tag: ca. 2 Monate). Die Bereitschaft kostet geschätzt 5–10 mA. Mit Fernstart deshalb **2S2P**, und die Bereitschaft auf die Zeiten legen, in denen du wirklich nachsehen willst. Rund um die Uhr hält 2S2P ca. 3–4 Wochen, mit einem kleinen Solarmodul dauerhaft.
+- **Akku (Vorgabe 05.11.2026: ein Einsatz dauert höchstens ca. 30 h, danach wird geladen):** 2S1P reicht mit großer Reserve, auch mit Bereitschaft rund um die Uhr. Ein Einsatz braucht ca. 0,35–0,55 Ah, nutzbar sind ca. 2,8 Ah. Ein Solarmodul ist nicht nötig.
 
 ## Blockschaltbild
 
@@ -213,10 +214,10 @@ Den Lastwiderstand R5 so wählen, dass der Wert ohne LED auch in voller Sonne un
 
 Ist der Pi aus, erreicht ihn keine Telegram- oder WhatsApp-Nachricht. Deshalb weckt man die Falle über das Mobilfunknetz:
 
-1. In den **Bereitschaftszeiten** ist das Modem eingebucht und schläft, Pi und Leser sind aus. Kosten geschätzt 5–10 mA am Akku (Modem, HAT, Wandler im Leerlauf), messen.
+1. Während des Einsatzes ist das Modem in **Bereitschaft**: eingebucht und im Schlafmodus, Pi und Leser sind aus. Kosten geschätzt 5–10 mA am Akku (Modem, HAT, Wandler im Leerlauf), messen.
 2. Eine **SMS** an die Nummer der Falle (z. B. „foto“, „live 10“, „status“) oder ein **Anruf** zieht RI kurz auf Low. Das weckt den ESP32.
 3. Der ESP32 schaltet den Pi ein (Q6). Der Pi liest die SMS über USB aus dem Modem, prüft den Absender gegen eine Liste erlaubter Nummern, führt den Befehl aus und löscht die SMS. Nach ca. 1 min ist das Foto da. Ein Anruf wird abgewiesen, kostet nichts und löst ein Foto aus. Ihn kann man aber nicht nach Absender filtern. Stören fremde Anrufe, nur SMS zulassen.
-4. Die **Bereitschaftszeiten** stellt man per Befehl ein, z. B. nur abends. Außerhalb ist das Modem aus. Dann meldet sich die Falle nur nach dem Auslösen und zu den festen Zeiten.
+4. Bei 30 h pro Einsatz läuft die Bereitschaft rund um die Uhr. Bei Bedarf lässt sie sich per Befehl auf bestimmte Zeiten beschränken, außerhalb meldet sich die Falle dann nur nach dem Auslösen und zu den festen Zeiten.
 5. **Während der Leser liest, ist die Bereitschaft aus.** Der ESP32 schaltet das Modem per PWR ab und dann Q4. Danach bucht sich das Modem in ca. 20 s wieder ein.
 
 **SIM-Karte:** muss SMS und Anrufe können, also keine reine Daten-SIM. SIM-PIN abschalten.
@@ -261,6 +262,7 @@ Ist der Pi aus, erreicht ihn keine Telegram- oder WhatsApp-Nachricht. Deshalb we
 
 - Nachts braucht jede Kamera IR-Licht. **Kein Weißlicht-Blitz**, das stresst die Katze. 850 nm glimmt schwach rot, 940 nm ist unsichtbar, gibt aber dunklere Bilder.
 - Pumpt der Autofokus im IR-Licht, eine feste Linsenposition einstellen (`--lens-position`).
+- Kurze Videos nimmt der Pi mit `rpicam-vid` auf, 10 s sind ca. 2–5 MB.
 
 ```
  5 V ── R6 18 Ω / 0,5 W ── IR-LED 850 nm ── IR-LED 850 nm ──┐
@@ -277,23 +279,26 @@ Je Strang ca. 100 mA. LEDs mit breitem Abstrahlwinkel (±20° oder mehr) nehmen.
 
 ### Software (später)
 
-- **Pi:** Raspberry Pi OS Lite und ein Dienst: Ereignis vom ESP32 lesen, beim Fernstart die SMS aus dem Modem lesen und den Absender prüfen, Fotos aufnehmen (`rpicam-still`), Nachricht mit Fotos senden, Befehle abholen, Modem in die Bereitschaft schicken oder abmelden, herunterfahren.
-- **Benachrichtigung:** Telegram-Bot oder WhatsApp, siehe nächster Abschnitt.
-- **Datenvolumen:** ein Foto ca. 200–300 kB, bei 5–10 Sitzungen am Tag ca. 100–200 MB im Monat. SIM mit LTE, SMS und Telefonie (in Deutschland ist Band 20 auf dem Land wichtig, das SIM7600G-H kann es).
+- **Pi:** Raspberry Pi OS Lite und ein Dienst: Ereignis vom ESP32 lesen, beim Fernstart die SMS aus dem Modem lesen und den Absender prüfen, Fotos aufnehmen (`rpicam-still`), SMS senden (AT-Befehle über USB) und Fotos per E-Mail (SMTP), Befehle abholen, Modem in die Bereitschaft schicken oder abmelden, herunterfahren.
+- **Benachrichtigung:** siehe nächster Abschnitt.
+- **Datenvolumen:** ein Foto ca. 200–300 kB, bei 5–10 Sitzungen am Tag ca. 100–200 MB im Monat. SIM mit LTE, SMS-Flat und Telefonie (in Deutschland ist Band 20 auf dem Land wichtig, das SIM7600G-H kann es).
 - **ESP32:** ESP-IDF mit ULP-Programm für Lichtschranke, Taster und Türkontakt.
 
-### Benachrichtigung: Telegram oder WhatsApp
+### Benachrichtigung
 
-| | Telegram-Bot | WhatsApp (offizielle Cloud API von Meta) |
+**Vorschlag (05.11.2026): SMS und E-Mail.** Nicht alle Mitglieder des Vereins haben Telegram. SMS und E-Mail erreichen jeden, ohne App und ohne Konto bei einem Dienst.
+
+| Kanal | Wofür | Hinweise |
 |---|---|---|
-| Einrichtung | Bot beim BotFather anlegen, fertig | Meta-Business-Konto, App im Entwicklerportal, eigene Nummer für den Bot (z. B. die SIM der Falle), Nachrichtenvorlagen genehmigen lassen |
-| Meldungen der Falle | frei, mit Fotos, kostenlos | Ohne vorherige Nachricht von dir nur als genehmigte Vorlage (Kategorie Utility), auch mit Foto. Kostet in Deutschland laut aktuellen Preislisten ca. 4–6 Cent pro Meldung. Innerhalb von 24 h nach einer Nachricht von dir kostenlos |
-| Befehle an die Falle | Der Pi holt sie bei jeder Sitzung ab | Kommen nur per Webhook an eine öffentlich erreichbare HTTPS-Adresse. Der Pi ist meist aus und im Mobilfunk von außen nicht erreichbar, es bräuchte also einen kleinen Server, der Befehle zwischenspeichert |
-| Mehrere Empfänger | Bot in eine Gruppe des Vereins aufnehmen | aufwendiger |
+| **SMS** | Alarm („Falle zu“, Chipnummer, Akku schwach, Störung) an alle eingetragenen Nummern, Befehle an die Falle | Jede Nummer bekommt eine eigene SMS, deshalb eine SIM mit SMS-Flat. Braucht kaum Bandbreite und kommt auch an, wenn das Netz für Fotos zu schwach ist |
+| **E-Mail** | Fotos und kurze Videos (10 s ca. 2–5 MB) an eine Verteilerliste | Eigenes Postfach für die Falle, Versand per SMTP. Kostet nur Datenvolumen |
+| Anruf (optional) | Nachts als Wecker für die Person mit Bereitschaftsdienst | Die Falle lässt es kurz klingeln und legt auf, das kostet nichts |
+| Telegram (optional) | Zusätzlich für alle, die es haben | läuft während der Sitzungen mit |
 
-- **Ja, WhatsApp geht.** Am einfachsten so: Befehle per SMS (läuft über den Fernstart ohnehin), Meldungen mit Foto als WhatsApp-Vorlage. Dann braucht es keinen Server. Antworten im WhatsApp-Chat liest die Falle dann aber nicht.
-- **Nicht über inoffizielle Bibliotheken**, die ein normales WhatsApp-Konto fernsteuern (über WhatsApp Web). Das verstößt gegen die Nutzungsbedingungen, die Nummer kann gesperrt werden, und der Pi müsste lange online bleiben.
-- **Vorschlag:** mit Telegram anfangen. WhatsApp-Vorlagen lassen sich später ergänzen, falls der Verein lieber WhatsApp nutzt. Die Preise von Meta ändern sich regelmäßig, vorher nachsehen.
+- **Befehle per SMS** von erlaubten Nummern, z. B. `foto`, `video`, `status`, `scharf`, `unscharf`. Fotos und Videos gehen per E-Mail raus, die Antwort kommt per SMS.
+- **MMS geht nicht mehr.** Vodafone hat sie im Januar 2023 abgeschaltet, Telekom, 1&1 und O2 Ende Juni bzw. Anfang Juli 2026. Innerhalb Deutschlands waren außerdem nur ca. 300 kB erlaubt, für Video viel zu wenig.
+- **WhatsApp** ginge nur über die WhatsApp Business Platform von Meta: Meta-Business-Konto, genehmigte Nachrichtenvorlagen, ca. 4–6 Cent pro Meldung, Befehle nur über einen eigenen Server. Für diesen Zweck zu aufwendig. Inoffizielle Bibliotheken, die ein normales WhatsApp-Konto fernsteuern, verstoßen gegen die Nutzungsbedingungen.
+- **Live-Video** geht weder per SMS noch per E-Mail. Auf Befehl kommt ein kurzes Video per E-Mail. Ein echtes Live-Bild ginge nur über ein VPN (z. B. Tailscale) mit App auf dem Handy.
 
 ## Bedienung und Akkuspannung
 
@@ -382,18 +387,19 @@ Das HAT steckt nicht auf dem Pi, die Stiftleiste des Pi ist frei für diese Leit
 ## Ablauf
 
 1. **Aufstellen:** Hauptschalter ein, Futter hinein, Tür öffnen. Taster „Scharf“ drücken, die LED blinkt 60 s, dann ist die Falle scharf. Ist die Tür zu oder die Lichtschranke gestört, blinkt die LED schnell und die Falle bleibt unscharf.
-2. **Warten:** Der ESP32 schläft, der ULP misst alle 100 ms die Lichtschranke und fragt Taster und Türkontakt ab. Zu festen Zeiten (z. B. 8, 14 und 20 Uhr) gibt es eine Statussitzung: Foto, Akkuspannung, „scharf“, Befehle abholen. In den Bereitschaftszeiten (z. B. 17–23 Uhr) bleibt das Modem im Netz.
-3. **Fernstart:** SMS oder Anruf, RI weckt den ESP32, der Pi startet und führt den Befehl aus (Foto, Live-Bild, Status, Bereitschaftszeiten ändern). Danach ist der Pi wieder aus, das Modem bleibt in Bereitschaft.
+2. **Warten:** Der ESP32 schläft, der ULP misst alle 100 ms die Lichtschranke und fragt Taster und Türkontakt ab. Das Modem ist in Bereitschaft. Zu festen Zeiten (z. B. 8, 14 und 20 Uhr) gibt es eine Statussitzung: Foto per E-Mail mit Akkuspannung und „scharf“.
+3. **Fernstart:** SMS oder Anruf, RI weckt den ESP32, der Pi startet und führt den Befehl aus (Foto, Video, Status). Danach ist der Pi wieder aus, das Modem bleibt in Bereitschaft.
 4. **Auslösen:** Der Strahl ist 0,3 s unterbrochen, der ULP weckt den ESP32. Der gibt einen Puls auf den Hubmagneten und prüft den Türkontakt.
-5. **Lesen:** Lichtschranke aus, Modem und 5-V-Schiene aus, Lesemodul ein, bis zu 5 min lesen. Nach drei gleichen Nummern ist Schluss, dann Lesemodul aus.
-6. **Melden:** Kamera und Funk ein. Der Pi bekommt per UART Uhrzeit, Chipnummer (oder „kein Chip gelesen“), Akkuspannung und Türstatus. Er macht 2–3 Fotos, nachts mit IR, schickt sie mit der Nummer, holt Befehle ab und fährt herunter.
-7. **Solange die Tür zu ist:** alle 30 min (einstellbar) erst kurz lesen, dann ein Kontrollbild.
-8. **Akku:** Unter ca. 7,0 V steht in jeder Meldung eine Warnung, und die Bereitschaft geht aus. Unter ca. 6,8 V kommt die letzte Meldung „Akku leer, Falle unscharf“, danach löst die Falle nicht mehr aus. Eine Falle, die keinen Fang mehr melden kann, soll auch keinen machen.
-9. **Uhrzeit:** Die Echtzeituhr des Boards (sonst der ESP32 selbst) weckt zu den festen Zeiten. Der Pi stellt sie bei jeder Sitzung nach der Netzzeit.
+5. **Sofort melden:** Pi ein, SMS „Falle zu“ an alle, Foto per E-Mail (nachts mit IR). Nach ca. 1 min ist der Pi wieder aus.
+6. **Lesen:** Lichtschranke aus, Modem und 5-V-Schiene aus, Lesemodul ein, bis zu 5 min lesen. Nach drei gleichen Nummern ist Schluss, dann Lesemodul aus.
+7. **Chipnummer melden:** Pi ein. Er bekommt per UART Uhrzeit, Chipnummer (oder „kein Chip gelesen“), Akkuspannung und Türstatus, schickt die Nummer per SMS und 2–3 Fotos per E-Mail und fährt herunter.
+8. **Solange die Tür zu ist:** alle 30 min (einstellbar) erst kurz lesen, dann ein Kontrollbild per E-Mail.
+9. **Akku:** Unter ca. 7,0 V steht in jeder Meldung eine Warnung, und die Bereitschaft geht aus. Unter ca. 6,8 V kommt die letzte Meldung „Akku leer, Falle unscharf“, danach löst die Falle nicht mehr aus. Eine Falle, die keinen Fang mehr melden kann, soll auch keinen machen. So wird der Akku auch nie tiefentladen.
+10. **Uhrzeit:** Die Echtzeituhr des Boards (sonst der ESP32 selbst) weckt zu den festen Zeiten. Der Pi stellt sie bei jeder Sitzung nach der Netzzeit.
 
 **Bleibt eine Statusmeldung aus, hinfahren.** Die Fernüberwachung ersetzt nicht die regelmäßige Kontrolle vor Ort.
 
-**Befehle im Messenger** (z. B. `/foto`) holt der Pi bei der nächsten Sitzung ab, sofort geht es per SMS oder Anruf in der Bereitschaft. Live-Video geht über ein VPN (z. B. Tailscale), weil Mobilfunkanschlüsse von außen meist nicht erreichbar sind, und kostet ca. 100 mAh pro 10 min.
+**Live-Video** ginge über ein VPN (z. B. Tailscale), weil Mobilfunkanschlüsse von außen meist nicht erreichbar sind, und kostet ca. 100 mAh pro 10 min. Befehle im Telegram-Chat (falls genutzt) holt der Pi bei der nächsten Sitzung ab, sofort geht es per SMS oder Anruf.
 
 ## Strombilanz
 
@@ -408,7 +414,14 @@ Schätzwerte, Methode wie in [04](04-hardware-konzept.md). Angenommen für eine 
 | Bereitschaft: Modem eingebucht und schlafend, Pi aus (grob 5–10 mA) | 5–10 mAh pro Stunde |
 | Pi dauernd an statt ESP32 (ca. 0,12 A bei 5 V) | ca. 2,3 Ah pro Tag |
 
-Laufzeit mit 80 % der Nennkapazität, Ruhestrom 40 µA, gepulste Lichtschranke 0,2 mA und Selbstentladung, Bereitschaft mit 7 mA gerechnet:
+**Ein Einsatz von 30 h** (Vorgabe 05.11.2026, danach wird geladen):
+
+| Betriebsart | Ladung pro Einsatz | mit 2S1P (2,8 Ah nutzbar) |
+|---|---|---|
+| **Plan:** Pi schläft, Bereitschaft rund um die Uhr, 4 Statusbilder, 1 Auslösung mit Meldungen und 4 Kontrollbildern, 2 Fernabrufe | ca. 0,35 Ah, bei schlechtem Netz und 10 mA Bereitschaft ca. 0,55 Ah | 5- bis 8-fache Reserve |
+| Alternative: Pi während des ganzen Einsatzes online (lohnt sich nur mit Telegram) | ca. 3,5–5 Ah | zu klein, 2S2P nötig |
+
+Zum Vergleich längere Einsätze ohne Laden. Laufzeit mit 80 % der Nennkapazität, Ruhestrom 40 µA, gepulste Lichtschranke 0,2 mA und Selbstentladung, Bereitschaft mit 7 mA gerechnet:
 
 | Szenario | pro Tag | 2S1P (2,8 Ah) | 2S2P (5,6 Ah) |
 |---|---|---|---|
@@ -423,7 +436,7 @@ Laufzeit mit 80 % der Nennkapazität, Ruhestrom 40 µA, gepulste Lichtschranke 0
 | Bereitschaft rund um die Uhr, 3 Statusbilder, 2 Fernabrufe | ca. 224 mAh | ca. 12 Tage | ca. 24 Tage |
 | Pi dauernd an statt ESP32 | ca. 2,3 Ah | ca. 1 Tag | ca. 2 Tage |
 
-Ohne Bereitschaft reicht **2S1P** auch bei schlechtem Netz für einige Wochen. **Mit Fernstart 2S2P** nehmen und die Bereitschaft auf die Zeiten legen, in denen du nachsehen willst. Rund um die Uhr dauerhaft geht es mit einem Solarmodul von ca. 10 W (Bedarf ca. 1,7 Wh pro Tag) und einem 2S-Laderegler, der unter 0 °C nicht lädt. Die Werte für Sitzung und Bereitschaft sind Schätzungen. Messen, siehe [06](06-testplan.md).
+Bei der Vorgabe von 30 h reicht **2S1P** mit großer Reserve, auch bei schlechtem Netz. 2S2P bräuchte es nur, wenn der Pi dauernd online bleiben oder die Falle mehrere Wochen ohne Laden stehen soll. Ein Solarmodul ist nicht nötig. Die Werte für Sitzung und Bereitschaft sind Schätzungen. Messen, siehe [06](06-testplan.md).
 
 ## Aufbau
 
@@ -455,7 +468,7 @@ Ohne Bereitschaft reicht **2S1P** auch bei schlechtem Netz für einige Wochen. *
 | Kondensatoren | 1000 µF / 16 V, 1000 µF / 10 V low ESR, 470 µF / 16 V, 220 µF / 6,3 V, 100 µF / 16 V, 1 µF, 100 nF | |
 | Widerstände | 68 Ω, 2 × 18 Ω / 0,5 W, 100 Ω, 1 kΩ, 1,8 kΩ, 4,7 kΩ, 100 kΩ, 330 kΩ, 1 MΩ | |
 | Sicherung 5 A mit Halter, Hauptschalter | | |
-| Akku | 4 × 18650 (2S2P) mit Fernstart, sonst 2 × 18650, dazu BMS 2S | siehe [04](04-hardware-konzept.md) |
+| Akku | 2 × 18650 (2S1P), BMS 2S | reicht für 30 h mit großer Reserve, siehe [04](04-hardware-konzept.md) |
 | Pi Zero 2 W | **vorhanden** | |
 | SIM7600G-H-4G-HAT mit LTE-Antenne | **vorhanden** | Power-LED ablöten |
 | Kamera | **bestellen:** Camera Module 3 NoIR Wide | oder Tag-Nacht-Kamera mit IR-Cut, siehe „Kamera und IR-Strahler“ |
@@ -463,22 +476,21 @@ Ohne Bereitschaft reicht **2S1P** auch bei schlechtem Netz für einige Wochen. *
 | Micro-USB-OTG-Kabel, kurz | | Pi ↔ HAT |
 | Dupont-Kabel, Stiftleisten | | Leitungen zur Leiste des HATs |
 | microSD 16–32 GB, High Endurance | | |
-| SIM-Karte mit Daten, SMS und Telefonie | | keine reine Daten-SIM, ca. 100–200 MB im Monat |
+| SIM-Karte mit Daten, SMS-Flat und Telefonie | | keine reine Daten-SIM, ca. 100–200 MB im Monat |
+| E-Mail-Postfach für die Falle | | Versand der Fotos per SMTP |
 | Gehäuse IP65, Kabelverschraubungen, Druckausgleichselement | | |
-| optional: Solarmodul ca. 10 W, 2S-Laderegler mit Ladesperre unter 0 °C | | Bereitschaft rund um die Uhr |
 
 ## Offen und zu prüfen
 
 1. **Bestellen:** Kamera (Camera Module 3 NoIR Wide oder Tag-Nacht-Kamera) und ESP32-S3-Board (NULA DeepSleep). Danach die Pinbelegung an das Pinout des Boards anpassen.
 2. **HAT prüfen**, siehe „Pi und HAT“: Rückspeisung über USB, 3,3-V-Seite ohne Pi, Strom in der Bereitschaft. Jumper und Belegung der 12-poligen Leiste im Waveshare-Wiki bzw. Schaltplan nachsehen.
-3. **Benachrichtigung:** Telegram oder WhatsApp.
-4. **Bereitschaftszeiten** festlegen (z. B. abends), Solarmodul ja oder nein.
+3. **Benachrichtigung:** Vorschlag SMS und E-Mail, Telegram optional. Dafür die Liste der Nummern und E-Mail-Adressen und ein Postfach für die Falle.
+4. **Betriebsart:** Plan ist „Pi schläft, SMS weckt“. Den Pi während des Einsatzes dauerhaft online zu halten lohnt sich nur mit Telegram und braucht 2S2P.
 5. **Messen** ([06](06-testplan.md)): Ruhestrom, Sitzung, Bereitschaft, Lichtschranke in der Sonne, Störtest M8 in der Testbox ([07](07-testbox.md)).
 
 ## Später möglich
 
 - **Lesen vor dem Auslösen** (offene Entscheidung des Vereins, [04](04-hardware-konzept.md)) braucht keine andere Schaltung, nur andere Firmware: Lichtschranke unterbrochen, erst lesen, dann prüfen, ob die Schranke noch belegt ist, dann auslösen oder nicht.
 - **Fernauslösung** wie Modus 1 der Vereinsfalle, per SMS oder Messenger: ein Befehl an den ESP32, der nur auslöst, wenn die Lichtschranke gerade belegt ist. So fällt die Tür nie auf eine Katze, die erst halb drin ist.
-- **Solarmodul** (ca. 10 W) mit 2S-Laderegler und Ladesperre unter 0 °C, damit die Bereitschaft dauerhaft rund um die Uhr läuft.
 - **Zweites Lesemodul** (Seitenpaar, [05](05-antenne.md)): ein weiterer Highside-Schalter und ein UART-Eingang, abwechselnd betrieben.
-- **Eigene iOS-App** statt Telegram oder WhatsApp.
+- **Eigene iOS-App.**

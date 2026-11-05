@@ -50,3 +50,7 @@
 - [Soldered – NULA DeepSleep ESP32-S3, Hardware (ca. 7 µA, Lötbrücke JP1, Modul N8R8)](https://docs.soldered.com/nula-deepsleep-esp32-s3/hardware-details/)
 - [lucidar.me – ESP32-S3-DevKitM-1 im Tiefschlaf (8 µA nach Entfernen eines 0-Ω-Widerstands)](https://lucidar.me/en/esp32/power-consumption-of-esp32-s3-devkitm-1/)
 - [Meta – Preise der WhatsApp Business Platform (pro Nachricht seit 01.07.2025)](https://developers.facebook.com/docs/whatsapp/pricing)
+- [inside-digital – Abschied von der MMS (Telekom, O2, 1&1)](https://www.inside-digital.de/news/mms-aus-telekom-o2-1und1-abschaltung)
+- [iphone-ticker – O2 schaltet die MMS zum 1. Juli ab](https://www.iphone-ticker.de/ende-einer-aera-o2-schaltet-mms-zum-1-juli-ab-278719/)
+- [channelpartner – MMS wird endgültig eingestellt](https://www.channelpartner.de/article/4173335/mms-wird-endgultig-eingestellt.html)
+- [teltarif – Abschied von der MMS (Inland ca. 300 kB)](https://www.teltarif.de/mms)
