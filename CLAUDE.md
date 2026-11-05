@@ -30,14 +30,14 @@ Ausführlich in `docs/01`–`07`. Diese Datei ist die Kurzfassung.
 - Chip sitzt bei Katzen **links im Nacken** (wandert Richtung linke Schulter) und liegt **längs**. Größen 2 × 12 mm und 1,4 × 8 mm.
 - **Antenne in der Vereinsfalle (Stahlgitter): Ring um den Futternapf** (Innen-Ø 18–20 cm, senkrecht, Ringebene 5–8 cm vor der Napfmitte, offener Rahmen, PETG, Kunststoffschrauben). Simulation in `sim/` und `docs/05`. Decke und Seitenwände fallen in der Simulation klar durch.
 - Windungen für 580 µH (WL-134): Ø 20 cm ≈ 34, Ø 16 cm ≈ 39. Immer mit LCR-Meter abgleichen, eingebaut nachstimmen.
-- **Architektur:** LF-Lesemodul (UART) + **ESP32** + **eigener Akku 2S Li-Ion**. Das Modul wird direkt versorgt, **ohne Schaltregler** (der kostet Reichweite). Module, die nur 5 V vertragen, über einen LDO. Wecken per **Optokoppler am Hubmagneten**, dann einige Minuten lesen, danach Deep Sleep.
+- **Architektur:** LF-Lesemodul (UART) + **ESP32** + **eigener Akku 2S Li-Ion**. Das Modul wird direkt versorgt, **ohne Schaltregler** (der kostet Reichweite). Module, die nur 5 V vertragen, über einen LDO. Wecken per **Optokoppler am Hubmagneten**, dann einige Minuten lesen, danach Deep Sleep. Akku laut Abschätzung: **2S1P aus zwei 18650** reicht ca. 2 Monate bei 2 Auslösungen pro Tag, wenn der Ruhestrom unter 50 µA bleibt (`docs/04`).
 - Mehrere Lesemodule **nie gleichzeitig** senden lassen, sondern abwechselnd (ca. 300 ms).
 
 ## Offene Entscheidungen (nicht eigenmächtig festlegen, nachfragen)
 
 1. **Lesemodul:** WL-134 (Reichweite, ca. 120 mA @ 9 V, Referenz der Simulation) oder Priority 1 Design RFIDRW-E-TTL (38 mA, aber laut Listing 0 °C Untergrenze). Zum Testen bestellt (21.10.2026): **DONGKER-Modul** 26 × 26 mm, Antenne 74 × 54 mm, 5 V, Händler: Ohrmarke 6 cm. Laut Modell für den Ring erst ab ca. 6 cm Freifeld-Reichweite (2 × 12 mm) brauchbar, siehe `docs/07`. **Empfehlung (30.10.2026): WL-134** mit 97 × 97-mm-Antenne (Nutzerbericht 16–18 cm, Ring braucht ≥ 10 cm), Abnahme in der Testbox, siehe `docs/04`.
 2. **Ausgabe:** E-Paper an der Falle, BLE an eine iPhone-App, oder LTE-M/LoRaWAN für unbeaufsichtigte Fallen.
-3. **Lesen vor dem Auslösen** (registrierte Katzen nicht fangen): Entscheidung des Vereins, braucht Dauerbetrieb.
+3. **Lesen vor dem Auslösen** (registrierte Katzen nicht fangen): Entscheidung des Vereins. Braucht Dauerbetrieb (ca. 3 Ah pro Tag, nur mit Solar) oder einen Sensor am Eingang, der den Leser weckt.
 4. **Eigenbau-Falle:** Maße und Antenne. Empfehlung (30.10.2026): **Zylinderspule um den Fallenkörper** (Rechteck, Windungen über die Länge verteilt, eine Antenne), wenn das Modul in der Testbox ca. 14 cm schafft, sonst Ring um den Napf (`sim/eigenbau.py`, `docs/05`). Gehäuse aus Polycarbonat statt Acryl, gut belüftet.
 
 ## Nächste Schritte
