@@ -4,7 +4,7 @@ Stand 05.11.2026. Gilt für die Eigenbau-Falle, also die Kastenfalle aus [07](07
 
 ## Ergebnis vorweg
 
-- **Der ESP32 bleibt die Steuerung.** Er ist immer an und schläft fast immer, mit beiden gepulsten Lichtschranken braucht er dabei ca. 0,3 mA. Nur er löst den Hubmagneten aus, und er liest den Chip.
+- **Der ESP32 bleibt die Steuerung.** Er ist immer an und schläft fast immer, mit den drei gepulsten Lichtschranken braucht er dabei ca. 0,4 mA. Nur er löst den Hubmagneten aus, und er liest den Chip.
 - **Pi Zero 2 W, Raspberry-Pi-Kamera und SIM7600G-H-4G-HAT bilden die Kamera- und Funkeinheit.** Der ESP32 schaltet den Pi nur für kurze Sitzungen ein (ca. 1,5 min): nach dem Auslösen, für Kontrollbilder, zu festen Zeiten und auf Abruf.
 - **Fernstart (Entscheidung 05.11.2026):** Eine SMS oder ein Anruf an die SIM der Falle weckt sie, nach ca. 1 min kommt das Foto. Dafür bleibt das Modem während des Einsatzes in Bereitschaft im Netz, während Pi und Leser aus sind. Deshalb sitzt das HAT neben dem Pi statt darauf, und der Pi bekommt einen eigenen Schalter.
 - **Benachrichtigung ohne App (Vorschlag):** SMS für Alarm und Befehle, E-Mail für Fotos und kurze Videos. Das erreicht alle Mitglieder, auch ohne Telegram. MMS gibt es in Deutschland nicht mehr. Telegram kann zusätzlich laufen.
@@ -12,6 +12,7 @@ Stand 05.11.2026. Gilt für die Eigenbau-Falle, also die Kastenfalle aus [07](07
 - **Kamera und Funk laufen nie gleichzeitig mit dem Leser.** Step-down-Wandler, Pi und Modem können die Reichweite verringern. Deshalb erst lesen, dann senden. Während des Lesens ist auch die Bereitschaft aus.
 - **Akku (Vorgabe 05.11.2026: ein Einsatz dauert höchstens ca. 30 h, danach wird geladen):** ein wechselbarer Kamera-Akku im NP-F-Format, außen in einem Fach. Er hat 7,2 V wie zwei Li-Ion-Zellen in Reihe, an der Schaltung ändert sich nichts. Ein Einsatz braucht ca. 0,35–0,55 Ah, schon der kleinste NP-F-Akku reicht mit Reserve. Ein Solarmodul ist nicht nötig.
 - **Einfache Bedienung für den Verein:** Akku einschieben, Futter hinein, Tür öffnen, Schalter AUTO/FUNK stellen, Taster drücken. Rückmeldung per Leuchtring und SMS, die Elektronik bleibt verschlossen.
+- **Aufnahme bei Bewegung (Entscheidung 05.11.2026):** Lichtschranke A hinter dem Eingang startet eine Videoaufnahme. Löst danach ein anderes Tier die Falle aus, sieht man in der Fangmeldung, welches. Der Pi braucht ca. 10–30 s bis zum ersten Bild, das Hereinkommen selbst ist deshalb oft nicht drauf, das Tier in der Falle schon.
 - **Funkfernbedienung (Entscheidung 05.11.2026):** Mit einem Kippschalter AUTO/FUNK wählt man, ob die Lichtschranke auslöst oder eine Person per Handsender, wie Modus 1 der Vereinsfalle. FUNK geht auch ohne Netz. Dazu kommt eine **Türschranke** direkt hinter der Tür (Entscheidung 05.11.2026): Solange etwas in der Tür ist, fällt die Tür nicht, in AUTO und in FUNK.
 
 ## Blockschaltbild
@@ -24,7 +25,7 @@ Den vollständigen Schaltplan als Übersicht erzeugt [`hardware/schaltplan.py`](
  ┌──────────────────────────────────────────────────┘
  │
  ├─ LDO (MCP1703A) ──► ESP32-S3-Board, immer an, Tiefschlaf mit ULP
- │                     ├─ Lichtschranke und Türschranke (IR gepulst, Empfänger am ADC)
+ │                     ├─ 3 Lichtschranken: hinten, Eingang A, Tür (IR gepulst, ADC)
  │                     ├─ Taster „Scharf“ mit Leuchtring, Türkontakt
  │                     ├─ Funkempfänger 433 MHz über Kippschalter AUTO/FUNK
  │                     └─ Akkuspannung über Teiler 1 MΩ / 330 kΩ
@@ -119,19 +120,20 @@ So für ein Board, das 3,3 V direkt am 3V3-Pin bekommt (z. B. ESP32-S3-DevKitM-1
 
 ## Lichtschranken
 
-Prinzip und Stromsparen in [04](04-hardware-konzept.md), Abschnitt „Lichtschranke der Eigenbau-Falle“. Die Falle hat zwei gepulste Lichtschranken:
+Prinzip und Stromsparen in [04](04-hardware-konzept.md), Abschnitt „Lichtschranke der Eigenbau-Falle“. Die Falle hat drei gepulste Lichtschranken:
 
 - **Hinten**, kurz vor dem Napf: Sie löst in AUTO aus, wenn die Katze ganz drin ist. In der Kastenfalle ist das Lichtschranke B, 100 mm vor dem Heckbrett und 100 mm hoch.
 - **Türschranke** (Entscheidung 05.11.2026), ca. 3–5 cm hinter der geschlossenen Tür und ca. 5–10 cm hoch, im CAD-Modell **T**: 25 mm hinter dem Stirnbrett (48 mm hinter der Tür), 80 mm hoch. Solange sie belegt ist, fällt die Tür nicht, in AUTO und in FUNK. Das schützt eine Katze, die erst halb drin ist, eine zweite Katze in der Tür und die Hände beim Aufstellen. Einen Schwanz, der flach am Boden liegt, sieht sie nicht. Ihn schützt der 25-mm-Spalt unter der geschlossenen Tür ([07](07-kastenfalle.md#schwanzschutz-nachrechnung)).
-- **Lichtschranke A** aus dem Konzept [08](08-erkennung-und-chippruefung.md) (175 mm hinter dem Stirnbrett, „Katze kommt rein“) hat im Pinplan noch keinen Eingang. Die Türschranke übernimmt ihre Aufgabe beim Auslösen. Soll A bleiben, etwa für das Lesen beim Hereinlaufen, bekommt sie einen dritten ADC-Eingang, zum Beispiel GPIO 3 (Strapping-Pin, beim Start nur nicht auf High ziehen). Die Bohrungen sind im Modell vorhanden. Offen, siehe unten.
+- **Eingang A** (Entscheidung 05.11.2026), 175 mm hinter dem Stirnbrett und 100 mm hoch wie im Konzept [08](08-erkennung-und-chippruefung.md): Ist sie unterbrochen, startet der ESP32 eine **Videoaufnahme**, damit man sieht, welches Tier hereinkommt und gegebenenfalls die Falle auslöst. Sie löst nichts aus und sperrt nichts. Siehe „Aufnahme an Lichtschranke A“ im Abschnitt Kamera.
 
-Der ULP-Coprozessor des ESP32 taktet beide IR-LEDs gemeinsam und misst beide Empfänger, während der Hauptprozessor schläft. Sender und Empfänger sitzen außen an den Seitenwänden unter gedruckten Abdeckungen, die Empfänger gegenüber den Sendern.
+Der ULP-Coprozessor des ESP32 taktet alle drei IR-LEDs gemeinsam und misst die drei Empfänger, während der Hauptprozessor schläft. Sender und Empfänger sitzen außen an den Seitenwänden unter gedruckten Abdeckungen, die Empfänger gegenüber den Sendern.
 
 **Sender:**
 
 ```
  VBAT ── R4  68 Ω ── IR-LED hinten (TSAL6200) ──┐
  VBAT ── R4b 68 Ω ── IR-LED Tür (TSAL6200) ─────┤
+ VBAT ── R4c 68 Ω ── IR-LED Eingang A (TSAL6200)┤
                                                 │ D
                                               ┌─┴──┐
  ESP32 GPIO 4 (ULP) ── 100 Ω ─────────────────┤ Q3 │  AO3400A, 100 kΩ vom Gate nach GND
@@ -143,26 +145,26 @@ Der ULP-Coprozessor des ESP32 taktet beide IR-LEDs gemeinsam und misst beide Emp
 **Empfänger**, jeder in einem ca. 3 cm langen schwarzen Röhrchen. Fototransistoren mit Tageslichtfilter, z. B. SFH 300 FA oder SFH 309 FA. GPIO 5 ist nur während der Messung High.
 
 ```
- ESP32 GPIO 5 (ULP) ──┬──────────────────────┐
-                      │ C                    │ C
-                    ┌─┴──┐                 ┌─┴──┐
-                    │ FT │ hinten          │ FT │ Tür
-                    └─┬──┘                 └─┬──┘
-                      │ E                    │ E
- GPIO 6 (ADC) ◄───────┤    GPIO 1 (ADC) ◄────┤
-                  R5 4,7 kΩ             R5b 4,7 kΩ
-                      │                      │
- GND ─────────────────┴──────────────────────┘
+ ESP32 GPIO 5 (ULP) ──┬──────────────────────┬──────────────────────┐
+                      │ C                    │ C                    │ C
+                    ┌─┴──┐                 ┌─┴──┐                 ┌─┴──┐
+                    │ FT │ hinten          │ FT │ Eingang A       │ FT │ Tür
+                    └─┬──┘                 └─┬──┘                 └─┬──┘
+                      │ E                    │ E                    │ E
+ GPIO 6 (ADC) ◄───────┤    GPIO 3 (ADC) ◄────┤    GPIO 1 (ADC) ◄────┤
+                  R5 4,7 kΩ            R5c 4,7 kΩ             R5b 4,7 kΩ
+                      │                      │                      │
+ GND ─────────────────┴──────────────────────┴──────────────────────┘
 ```
 
-**Messung alle 100 ms**, für beide Schranken gleich (Schätzwert für beide zusammen ca. 0,3 mA im Mittel):
+**Messung alle 100 ms**, für alle drei Schranken gleich (Schätzwert für alle zusammen ca. 0,4 mA im Mittel):
 
 1. Empfänger einschalten, ca. 100 µs warten, ADC messen: Wert **ohne LED**.
 2. IR-LEDs für ca. 100 µs ein, kurz vor dem Ende messen: Wert **mit LED**. LEDs und Empfänger aus.
 3. Differenz = mit − ohne. Solange der Strahl frei ist, wird daraus langsam der Normalwert gemittelt.
-4. **Unterbrochen** heißt: Die Differenz liegt unter ca. 50 % des Normalwerts. Ist die hintere Schranke **dreimal hintereinander** unterbrochen (0,3 s), weckt der ULP den Hauptprozessor.
-5. **Geblendet** heißt: Schon der Wert ohne LED liegt nahe am Anschlag (z. B. Sonne direkt auf dem Empfänger). Dann sagt die Differenz nichts. **Hinten löst geblendet nie aus, an der Tür gilt geblendet als belegt.** Beides ist für die Katze die sichere Seite.
-6. Ist der Normalwert zu klein (Schmutz, verstellt), bleibt die Falle unscharf und meldet „Lichtschranke prüfen“ bzw. „Türschranke prüfen“.
+4. **Unterbrochen** heißt: Die Differenz liegt unter ca. 50 % des Normalwerts. Ist die hintere Schranke oder A **dreimal hintereinander** unterbrochen (0,3 s), weckt der ULP den Hauptprozessor: hinten zum Auslösen, A für die Aufnahme.
+5. **Geblendet** heißt: Schon der Wert ohne LED liegt nahe am Anschlag (z. B. Sonne direkt auf dem Empfänger). Dann sagt die Differenz nichts. **Hinten löst geblendet nie aus, an der Tür gilt geblendet als belegt.** Beides ist für die Katze die sichere Seite. A startet geblendet keine Aufnahme.
+6. Ist der Normalwert zu klein (Schmutz, verstellt), bleibt die Falle unscharf und meldet „Lichtschranke prüfen“ bzw. „Türschranke prüfen“. Fällt nur A aus, bleibt die Falle scharf, es gibt dann nur keine Aufnahme, und die Statusmeldung sagt es.
 
 **Regeln der Türschranke:**
 
@@ -171,7 +173,7 @@ Der ULP-Coprozessor des ESP32 taktet beide IR-LEDs gemeinsam und misst beide Emp
 - Beim Scharfschalten muss die Türschranke frei sein.
 - Sie liegt weit vor den Antennen bzw. vor dem vorderen Ende einer Spule, also nicht zwischen den Windungen.
 
-R5 und R5b so wählen (im Versuch 2,2–10 kΩ), dass der Wert ohne LED auch in voller Sonne unter ca. 2/3 des Messbereichs bleibt. Das Röhrchen hilft dabei und auch gegen den IR-Strahler der Kamera.
+R5, R5b und R5c so wählen (im Versuch 2,2–10 kΩ), dass der Wert ohne LED auch in voller Sonne und nachts bei eingeschaltetem IR-Strahler der Kamera unter ca. 2/3 des Messbereichs bleibt. Das ist wichtig, weil der Strahler während der Aufnahme an A leuchtet, während hinten und an der Tür gemessen wird. Das Röhrchen hilft dabei. Die Kamera leuchtet mit 850 nm, die Lichtschranken arbeiten mit 940 nm.
 
 ## Hubmagnet
 
@@ -333,6 +335,18 @@ Ist der Pi aus, erreicht ihn keine Telegram- oder WhatsApp-Nachricht. Deshalb we
 - Pumpt der Autofokus im IR-Licht, eine feste Linsenposition einstellen (`--lens-position`).
 - Kurze Videos nimmt der Pi mit `rpicam-vid` auf, 10 s sind ca. 2–5 MB.
 
+**Aufnahme an Lichtschranke A** (Entscheidung 05.11.2026): Damit man sieht, welches Tier hereinkommt und ob ein anderes Tier als die gesuchte Katze die Falle auslöst.
+
+1. A ist 0,3 s unterbrochen, die Falle ist scharf (AUTO oder FUNK). Der ULP weckt den ESP32, er schaltet die 5-V-Schiene und den Pi ein und schickt per UART „Aufnahme“.
+2. Der Pi startet die Kamera als Erstes, noch vor dem Netz, und nimmt mit IR auf. Er nimmt auf, bis A und hinten 30 s frei sind, höchstens 3 min.
+3. **Löst die Falle während der Aufnahme aus**, nimmt der Pi noch 20 s weiter auf und schickt das Video mit der Fangmeldung (siehe „Ablauf“, Schritt 6). Es zeigt dann das Tier, das ausgelöst hat.
+4. **Ohne Fang** bleibt das Video auf der SD-Karte. Die nächste Statusmeldung nennt die Zahl der Besuche, `videos` per SMS schickt die letzten Videos per E-Mail. Soll jeder Besuch sofort gemeldet werden, ist das eine Einstellung.
+5. Danach 5 min Sperrzeit und höchstens 20 Aufnahmen pro Einsatz (beides einstellbar), damit ein Tier, das immer wieder hereinschaut, den Akku nicht leert.
+
+- **Startzeit:** Raspberry Pi OS Lite braucht auf dem Zero 2 W ca. 20–40 s bis zum ersten Bild. Mit einem schlanken System (keine unnötigen Dienste, Kamera-Dienst vor dem Netzwerk) sind ca. 10–15 s erreichbar (Schätzung, messen). Eine Katze, die vorsichtig ist, braucht oft länger bis zum Napf, dann ist das Auslösen drauf. Geht ein Tier zügig durch, zeigt das Video es erst in der geschlossenen Falle. Das reicht, um das Tier zu erkennen.
+- **Nicht verzögern:** Das Auslösen wartet nicht auf die Kamera, sonst geht die Katze womöglich wieder. Wer das Hereinkommen selbst sehen will, braucht eine Kamera, die in ca. 1 s bereit ist: ein ESP32-S3-Kameraboard mit eigener Kamera (schwächere Nachtbilder, mehr Programmierarbeit) oder eine handelsübliche Wildkamera, die auf die Falle zielt.
+- **Vor dem Lesen:** Der Leser liest nie gleichzeitig mit Pi und Modem. Falls der Verein „Lesen vor dem Auslösen“ wählt, liest erst der Leser, und die Aufnahme beginnt danach.
+
 ```
  5 V ── R6 18 Ω / 0,5 W ── IR-LED 850 nm ── IR-LED 850 nm ──┐
  5 V ── R7 18 Ω / 0,5 W ── IR-LED 850 nm ── IR-LED 850 nm ──┤
@@ -348,7 +362,7 @@ Je Strang ca. 100 mA. LEDs mit breitem Abstrahlwinkel (±20° oder mehr) nehmen.
 
 ### Software (später)
 
-- **Pi:** Raspberry Pi OS Lite und ein Dienst: Ereignis vom ESP32 lesen, beim Fernstart die SMS aus dem Modem lesen und den Absender prüfen, Fotos aufnehmen (`rpicam-still`), SMS senden (AT-Befehle über USB) und Fotos per E-Mail (SMTP), Befehle abholen, Modem in die Bereitschaft schicken oder abmelden, herunterfahren.
+- **Pi:** Raspberry Pi OS Lite und ein Dienst: Ereignis vom ESP32 lesen, beim Fernstart die SMS aus dem Modem lesen und den Absender prüfen, Fotos aufnehmen (`rpicam-still`), Videos bei einer Aufnahme an A (`rpicam-vid`, als Erstes nach dem Start), SMS senden (AT-Befehle über USB) und Fotos per E-Mail (SMTP), Befehle abholen, Modem in die Bereitschaft schicken oder abmelden, herunterfahren.
 - **Benachrichtigung:** siehe nächster Abschnitt.
 - **Datenvolumen:** ein Foto ca. 200–300 kB, bei 5–10 Sitzungen am Tag ca. 100–200 MB im Monat. SIM mit LTE, SMS-Flat und Telefonie (in Deutschland ist Band 20 auf dem Land wichtig, das SIM7600G-H kann es).
 - **ESP32:** ESP-IDF mit ULP-Programm für Lichtschranke, Taster und Türkontakt.
@@ -364,7 +378,7 @@ Je Strang ca. 100 mA. LEDs mit breitem Abstrahlwinkel (±20° oder mehr) nehmen.
 | Anruf (optional) | Nachts als Wecker für die Person mit Bereitschaftsdienst | Die Falle lässt es kurz klingeln und legt auf, das kostet nichts |
 | Telegram (optional) | Zusätzlich für alle, die es haben | läuft während der Sitzungen mit |
 
-- **Befehle per SMS** von erlaubten Nummern, z. B. `foto`, `video`, `status`, `scharf`, `unscharf`. Fotos und Videos gehen per E-Mail raus, die Antwort kommt per SMS.
+- **Befehle per SMS** von erlaubten Nummern, z. B. `foto`, `video`, `videos` (die letzten Aufnahmen an A), `status`, `scharf`, `unscharf`. Fotos und Videos gehen per E-Mail raus, die Antwort kommt per SMS.
 - **MMS geht nicht mehr.** Vodafone hat sie im Januar 2023 abgeschaltet, Telekom, 1&1 und O2 Ende Juni bzw. Anfang Juli 2026. Innerhalb Deutschlands waren außerdem nur ca. 300 kB erlaubt, für Video viel zu wenig.
 - **WhatsApp** ginge nur über die WhatsApp Business Platform von Meta: Meta-Business-Konto, genehmigte Nachrichtenvorlagen, ca. 4–6 Cent pro Meldung, Befehle nur über einen eigenen Server. Für diesen Zweck zu aufwendig. Inoffizielle Bibliotheken, die ein normales WhatsApp-Konto fernsteuern, verstoßen gegen die Nutzungsbedingungen.
 - **Live-Video** geht weder per SMS noch per E-Mail. Auf Befehl kommt ein kurzes Video per E-Mail. Ein echtes Live-Bild ginge nur über ein VPN (z. B. Tailscale) mit App auf dem Handy.
@@ -420,6 +434,7 @@ ESP32-S3, GPIO-Nummern des Chips. Welche davon das gekaufte Board herausführt, 
 | IR-LEDs der Lichtschranken (Q3) | 4 | RTC-Pin, vom ULP getaktet |
 | Empfänger der Lichtschranken versorgen | 5 | RTC-Pin, nur während der Messung High |
 | Lichtschranke hinten messen | 6 | ADC1 |
+| Lichtschranke A (Eingang) messen | 3 | ADC1. Strapping-Pin, wirkt aber nur mit gesetzter eFuse für die JTAG-Auswahl. R5c hält ihn beim Start auf Low |
 | Akkuspannung | 7 | ADC1 |
 | Hubmagnet (Q2) | 8 | RTC-Pin, im Tiefschlaf Low halten |
 | Lesemodul ein (Q1a) | 9 | |
@@ -467,7 +482,8 @@ Die Mitglieder sind keine Technikfans. An der Falle gibt es deshalb **nur den Ak
 
 - **FUNK:** Wenn die Katze ganz drin ist, Taste A am Handsender ca. 1 s halten. Das geht auch ohne Netz.
 
-- **Fang:** SMS „Falle zu“ und Foto per E-Mail, wenige Minuten später die Chipnummer per SMS.
+- **Fang:** SMS „Falle zu“ und Foto per E-Mail, mit dem Video von Lichtschranke A, falls eine Aufnahme lief. Wenige Minuten später kommt die Chipnummer per SMS.
+- **Besuche ohne Fang** (Lichtschranke A) zählt die Statusmeldung, die Videos holt `videos` per SMS.
 - **Abbau:** Tür schließen, Akku abziehen und laden.
 - **Fehler:** Der Ring blinkt schnell, und eine SMS sagt im Klartext, was los ist, z. B. „Tür ist zu, erst öffnen, dann Taster drücken“ oder „Türschranke verdeckt“.
 - **Per SMS** an die Nummer der Falle: `status`, `foto`, `aus`.
@@ -478,16 +494,17 @@ Die Mitglieder sind keine Technikfans. An der Falle gibt es deshalb **nur den Ak
 
 ## Ablauf
 
-1. **Aufstellen** wie in „Bedienung im Verein“. Vor dem Scharfschalten prüft der ESP32 Tür, beide Lichtschranken, Akku und Netz. Stimmt etwas nicht, blinkt der Leuchtring schnell, die Falle bleibt unscharf, und eine SMS nennt den Grund (sofern Netz da ist).
-2. **Warten:** Der ESP32 schläft, der ULP misst alle 100 ms beide Lichtschranken und fragt Taster und Türkontakt ab. Das Modem ist in Bereitschaft. Zu festen Zeiten (z. B. 8, 14 und 20 Uhr) gibt es eine Statussitzung: Foto per E-Mail mit Akkuspannung und „scharf“.
+1. **Aufstellen** wie in „Bedienung im Verein“. Vor dem Scharfschalten prüft der ESP32 Tür, alle drei Lichtschranken, Akku und Netz. Stimmt etwas nicht, blinkt der Leuchtring schnell, die Falle bleibt unscharf, und eine SMS nennt den Grund (sofern Netz da ist).
+2. **Warten:** Der ESP32 schläft, der ULP misst alle 100 ms alle drei Lichtschranken und fragt Taster und Türkontakt ab. Das Modem ist in Bereitschaft. Zu festen Zeiten (z. B. 8, 14 und 20 Uhr) gibt es eine Statussitzung: Foto per E-Mail mit Akkuspannung und „scharf“.
 3. **Fernstart:** SMS oder Anruf, RI weckt den ESP32, der Pi startet und führt den Befehl aus (Foto, Video, Status). Danach ist der Pi wieder aus, das Modem bleibt in Bereitschaft.
-4. **Auslösen:** In AUTO ist der Strahl hinten 0,3 s unterbrochen, in FUNK ist Taste A ca. 1 s gedrückt. Der ULP weckt den ESP32. Ist die Türschranke frei, gibt er einen Puls auf den Hubmagneten und prüft den Türkontakt. Ist sie belegt, wartet er (Regeln im Abschnitt „Lichtschranken“).
-5. **Sofort melden:** Pi ein, SMS „Falle zu“ an alle, Foto per E-Mail (nachts mit IR). Nach ca. 1 min ist der Pi wieder aus.
-6. **Lesen:** Lichtschranke aus, Modem und 5-V-Schiene aus, Lesemodul ein, bis zu 5 min lesen. Nach drei gleichen Nummern ist Schluss, dann Lesemodul aus.
-7. **Chipnummer melden:** Pi ein. Er bekommt per UART Uhrzeit, Chipnummer (oder „kein Chip gelesen“), Akkuspannung und Türstatus, schickt die Nummer per SMS und 2–3 Fotos per E-Mail und fährt herunter.
-8. **Solange die Tür zu ist:** alle 30 min (einstellbar) erst kurz lesen, dann ein Kontrollbild per E-Mail.
-9. **Akku:** Unter ca. 7,0 V steht in jeder Meldung eine Warnung, und die Bereitschaft geht aus. Unter ca. 6,8 V kommt die letzte Meldung „Akku leer, Falle unscharf“, danach löst die Falle nicht mehr aus. Eine Falle, die keinen Fang mehr melden kann, soll auch keinen machen. So wird der Akku auch nie tiefentladen.
-10. **Uhrzeit:** Die Echtzeituhr des Boards (sonst der ESP32 selbst) weckt zu den festen Zeiten. Der Pi stellt sie bei jeder Sitzung nach der Netzzeit.
+4. **Bewegung am Eingang:** A ist 0,3 s unterbrochen. Pi ein, Aufnahme (siehe „Aufnahme an Lichtschranke A“). Ohne Fang ist der Pi danach wieder aus.
+5. **Auslösen:** In AUTO ist der Strahl hinten 0,3 s unterbrochen, in FUNK ist Taste A des Handsenders ca. 1 s gedrückt. Der ULP weckt den ESP32. Ist die Türschranke frei, gibt er einen Puls auf den Hubmagneten und prüft den Türkontakt. Ist sie belegt, wartet er (Regeln im Abschnitt „Lichtschranken“).
+6. **Sofort melden:** Pi ein (oder er läuft schon für die Aufnahme), SMS „Falle zu“ an alle, Foto per E-Mail (nachts mit IR), mit dem Video von A, falls eine Aufnahme lief. Nach ca. 1–2 min ist der Pi wieder aus.
+7. **Lesen:** Lichtschranken aus, Modem und 5-V-Schiene aus, Lesemodul ein, bis zu 5 min lesen. Nach drei gleichen Nummern ist Schluss, dann Lesemodul aus.
+8. **Chipnummer melden:** Pi ein. Er bekommt per UART Uhrzeit, Chipnummer (oder „kein Chip gelesen“), Akkuspannung und Türstatus, schickt die Nummer per SMS und 2–3 Fotos per E-Mail und fährt herunter.
+9. **Solange die Tür zu ist:** alle 30 min (einstellbar) erst kurz lesen, dann ein Kontrollbild per E-Mail.
+10. **Akku:** Unter ca. 7,0 V steht in jeder Meldung eine Warnung, und die Bereitschaft geht aus. Unter ca. 6,8 V kommt die letzte Meldung „Akku leer, Falle unscharf“, danach löst die Falle nicht mehr aus. Eine Falle, die keinen Fang mehr melden kann, soll auch keinen machen. So wird der Akku auch nie tiefentladen.
+11. **Uhrzeit:** Die Echtzeituhr des Boards (sonst der ESP32 selbst) weckt zu den festen Zeiten. Der Pi stellt sie bei jeder Sitzung nach der Netzzeit.
 
 **Bleibt eine Statusmeldung aus, hinfahren.** Die Fernüberwachung ersetzt nicht die regelmäßige Kontrolle vor Ort.
 
@@ -502,6 +519,7 @@ Schätzwerte, Methode wie in [04](04-hardware-konzept.md). Angenommen für eine 
 | Sitzung Kamera und Funk, gutes Netz (ca. 1,5 min) | ca. 10 mAh |
 | Sitzung bei schlechtem Netz (ca. 3 min) | ca. 20 mAh |
 | Auslösung: 5 min lesen (WL-134) und ESP32 aktiv | ca. 14 mAh |
+| Aufnahme an Lichtschranke A ohne Fang: Pi starten, ca. 1 min Video, herunterfahren, nichts senden | ca. 8–10 mAh |
 | Live-Bild 10 min | ca. 100 mAh |
 | Bereitschaft: Modem eingebucht und schlafend, Pi aus (grob 5–10 mA) | 5–10 mAh pro Stunde |
 | Funkempfänger in FUNK (laut Anleitung höchstens 5 mA) | höchstens ca. 0,15 Ah in 30 h |
@@ -511,22 +529,23 @@ Schätzwerte, Methode wie in [04](04-hardware-konzept.md). Angenommen für eine 
 
 | Betriebsart | Ladung pro Einsatz | mit einem NP-F750 (ca. 3,5 Ah nutzbar) |
 |---|---|---|
-| **Plan:** Pi schläft, Bereitschaft rund um die Uhr, 4 Statusbilder, 1 Auslösung mit Meldungen und 4 Kontrollbildern, 2 Fernabrufe | ca. 0,35 Ah, bei schlechtem Netz und 10 mA Bereitschaft ca. 0,55 Ah | 6- bis 10-fache Reserve |
+| **Plan:** Pi schläft, Bereitschaft rund um die Uhr, 4 Statusbilder, 1 Auslösung mit Meldungen und 4 Kontrollbildern, 2 Fernabrufe, 5 Aufnahmen an A | ca. 0,4 Ah, bei schlechtem Netz und 10 mA Bereitschaft ca. 0,65 Ah | 5- bis 9-fache Reserve |
+| dasselbe mit 20 Aufnahmen an A (Obergrenze) | ca. 0,55 Ah, bei schlechtem Netz ca. 0,8 Ah | 4- bis 6-fache Reserve |
 | Alternative: Pi während des ganzen Einsatzes online (lohnt sich nur mit Telegram) | ca. 3,5–5 Ah | zu klein, mit NP-F970 (ca. 5,3 Ah nutzbar) knapp |
 
-Zum Vergleich längere Einsätze ohne Laden, Laufzeit mit 80 % der Nennkapazität (nutzbar: NP-F550 ca. 1,8 Ah, NP-F750 ca. 3,5 Ah, NP-F970 ca. 5,3 Ah). Gerechnet mit Ruhestrom 40 µA, beiden gepulsten Lichtschranken ca. 0,3 mA, Selbstentladung und 7 mA Bereitschaft:
+Zum Vergleich längere Einsätze ohne Laden, Laufzeit mit 80 % der Nennkapazität (nutzbar: NP-F550 ca. 1,8 Ah, NP-F750 ca. 3,5 Ah, NP-F970 ca. 5,3 Ah). Gerechnet mit Ruhestrom 40 µA, den drei gepulsten Lichtschranken ca. 0,4 mA, Selbstentladung und 7 mA Bereitschaft, ohne Aufnahmen an A (jede kostet ca. 10 mAh):
 
 | Szenario | pro Tag | 2,8 Ah nutzbar | 5,6 Ah nutzbar |
 |---|---|---|---|
-| Warten, 1 Statusbild am Tag | ca. 18 mAh | ca. 130 Tage | ca. 225 Tage |
-| **Warten, 3 Statusbilder am Tag** | ca. 38 mAh | **ca. 67 Tage** | ca. 124 Tage |
-| dasselbe bei schlechtem Netz | ca. 68 mAh | ca. 39 Tage | ca. 75 Tage |
-| 1 Auslösung am Tag (2 Meldungen und 4 Kontrollbilder), 3 Statusbilder | ca. 112 mAh | ca. 24 Tage | ca. 47 Tage |
-| dasselbe bei schlechtem Netz | ca. 202 mAh | ca. 14 Tage | ca. 27 Tage |
-| 2 Auslösungen am Tag (Annahme aus [04]), 3 Statusbilder | ca. 186 mAh | ca. 15 Tage | ca. 29 Tage |
-| **Bereitschaft 6 h am Tag** (z. B. abends), 3 Statusbilder, 2 Fernabrufe | ca. 100 mAh | ca. 27 Tage | **ca. 52 Tage** |
-| Bereitschaft 12 h am Tag, 3 Statusbilder, 2 Fernabrufe | ca. 142 mAh | ca. 19 Tage | ca. 38 Tage |
-| Bereitschaft rund um die Uhr, 3 Statusbilder, 2 Fernabrufe | ca. 226 mAh | ca. 12 Tage | ca. 24 Tage |
+| Warten, 1 Statusbild am Tag | ca. 21 mAh | ca. 117 Tage | ca. 205 Tage |
+| **Warten, 3 Statusbilder am Tag** | ca. 41 mAh | **ca. 64 Tage** | ca. 118 Tage |
+| dasselbe bei schlechtem Netz | ca. 71 mAh | ca. 38 Tage | ca. 72 Tage |
+| 1 Auslösung am Tag (2 Meldungen und 4 Kontrollbilder), 3 Statusbilder | ca. 115 mAh | ca. 24 Tage | ca. 46 Tage |
+| dasselbe bei schlechtem Netz | ca. 205 mAh | ca. 13 Tage | ca. 27 Tage |
+| 2 Auslösungen am Tag (Annahme aus [04]), 3 Statusbilder | ca. 189 mAh | ca. 15 Tage | ca. 29 Tage |
+| **Bereitschaft 6 h am Tag** (z. B. abends), 3 Statusbilder, 2 Fernabrufe | ca. 103 mAh | ca. 26 Tage | **ca. 51 Tage** |
+| Bereitschaft 12 h am Tag, 3 Statusbilder, 2 Fernabrufe | ca. 145 mAh | ca. 19 Tage | ca. 37 Tage |
+| Bereitschaft rund um die Uhr, 3 Statusbilder, 2 Fernabrufe | ca. 229 mAh | ca. 12 Tage | ca. 24 Tage |
 | Pi dauernd an statt ESP32 | ca. 2,3 Ah | ca. 1 Tag | ca. 2 Tage |
 
 Bei der Vorgabe von 30 h reicht **jeder NP-F-Akku** mit großer Reserve, auch bei schlechtem Netz, schon der kleinste (NP-F550). Einen großen Akku (NP-F970) bräuchte es nur, wenn der Pi dauernd online bleiben oder die Falle mehrere Tage ohne Laden stehen soll. Ein Solarmodul ist nicht nötig. Die Werte für Sitzung und Bereitschaft sind Schätzungen. Messen, siehe [06](06-testplan.md).
@@ -556,7 +575,7 @@ Die vollständige Stückliste mit Mengen, Status (vorhanden, bestellt, kaufen, d
 5. **Akku:** NP-F-Modell und eine Akkuplatte ohne Spannungswandler auswählen.
 6. **Verein:** Darf die Falle in AUTO ohne Netz scharf gehen, dann nur mit Kontrolle vor Ort?
 7. **Funk und Türschranke:** Ruhestrom des Empfängers messen, Reichweite vor Ort testen. Prüfen, dass die Tür nicht fällt, solange etwas in der Türschranke ist, in AUTO und in FUNK. Dafür einen Karton oder Holzklotz nehmen, nicht die Hand.
-8. **Lichtschranke A** ([08](08-erkennung-und-chippruefung.md), 175 mm): weglassen, weil die Türschranke ihre Aufgabe beim Auslösen übernimmt, oder mit einem dritten Eingang (GPIO 3) behalten, etwa für das Lesen beim Hereinlaufen?
+8. **Aufnahme an A:** Startzeit des Pi bis zum ersten Bild messen und kürzen (Ziel 10–15 s). Nachts mit laufender Aufnahme prüfen, dass der IR-Strahler die Lichtschranken hinten und an der Tür nicht blendet. Im Probebetrieb zählen, wie oft A ohne Fang auslöst, und Sperrzeit und Obergrenze anpassen.
 9. **Messen** ([06](06-testplan.md)): Ruhestrom, Sitzung, Bereitschaft, Lichtschranke in der Sonne, Störtest M8 in der Testbox ([09](09-testbox.md)).
 
 ## Später möglich

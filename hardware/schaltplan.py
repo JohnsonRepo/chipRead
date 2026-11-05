@@ -498,6 +498,7 @@ ESP_RECHTS = [
     (480, "GPIO 17", "Schalter AUTO/FUNK"),
     (520, "GPIO 2", "Funkempfänger D0"),
     (560, "USB-C", "Flashen (IO19/20)"),
+    (600, "GPIO 3", "Lichtschranke A (ADC)"),
 ]
 
 
@@ -561,20 +562,23 @@ def highside():
 
 
 def lichtschranken():
-    rahmen(20, 1110, 1400, 1430, "Lichtschranken: hinten (löst in AUTO aus) und Tür (sperrt die Tür)")
+    rahmen(20, 1110, 1400, 1430,
+           "Lichtschranken: hinten (löst in AUTO aus), Eingang A (startet die Aufnahme), Tür (sperrt die Tür)")
     # Sender
-    line((100, 1176), (100, 1190), (240, 1190))
+    line((100, 1176), (100, 1190), (340, 1190))
     pwr(100, 1176, "VBAT")
-    for x, rn, dn, dw in ((140, "R4", "D3", "IR hinten"), (240, "R4b", "D4", "IR Tür")):
-        if x == 140:
-            dot(140, 1190)
+    for x, rn, dn, dw in ((140, "R4", "D3", "IR hinten"), (240, "R4b", "D4", "IR Tür"),
+                          (340, "R4c", "D5", "IR Eingang A")):
+        if x < 340:
+            dot(x, 1190)
         line((x, 1190), (x, 1205))
         res(x, 1225, rn, "68 Ω")
         line((x, 1245), (x, 1255))
         diode(x, 1275, dn, dw, led=True)
         line((x, 1295), (x, 1312))
-    line((140, 1312), (240, 1312))
+    line((140, 1312), (340, 1312))
     dot(190, 1312)
+    dot(240, 1312)
     line((190, 1312), (190, 1326))
     nmos(184, 1350, "Q3", "AO3400A")
     line((190, 1374), (190, 1386))
@@ -587,18 +591,20 @@ def lichtschranken():
     res(150, 1382, "", "100 kΩ", seite="left")
     line((150, 1402), (150, 1410))
     gnd(150, 1410)
-    notiz(320, 1200, "IR-LEDs TSAL6200, 940 nm, gemeinsam gepulst:",
+    notiz(300, 1356, "IR-LEDs TSAL6200, 940 nm, gemeinsam gepulst:",
           "ca. 100 µs alle 100 ms, je ca. 70–100 mA.",
           "Sender außen an der einen Seitenwand,",
           "Empfänger gegenüber.")
     # Empfänger
-    flag(700, 1190, "GPIO 5", "left")
-    line((700, 1190), (1000, 1190), (1000, 1214))
-    text(900, 1180, "nur während der Messung High", 11, "middle", 400, "§MUTED§")
-    for x, ft, wo, rn, netz in ((800, "FT1", "hinten", "R5", "GPIO 6"), (1000, "FT2", "Tür", "R5b", "GPIO 1")):
-        if x == 800:
-            dot(800, 1190)
-            line((800, 1190), (800, 1214))
+    flag(600, 1190, "GPIO 5", "left")
+    line((600, 1190), (1080, 1190), (1080, 1214))
+    text(840, 1180, "nur während der Messung High", 11, "middle", 400, "§MUTED§")
+    for x, ft, wo, rn, netz in ((720, "FT1", "hinten", "R5", "GPIO 6"),
+                                (900, "FT3", "Eingang A", "R5c", "GPIO 3"),
+                                (1080, "FT2", "Tür", "R5b", "GPIO 1")):
+        if x < 1080:
+            dot(x, 1190)
+            line((x, 1190), (x, 1214))
         foto(x - 6, 1238, f"{ft} {wo}", "SFH 300 FA")
         line((x, 1262), (x, 1310))
         dot(x, 1290)
@@ -607,11 +613,12 @@ def lichtschranken():
         gnd(x, 1362)
         line((x, 1290), (x - 30, 1290))
         flag(x - 30, 1290, netz, "left")
-    notiz(1110, 1220, "Empfänger je in einem ca. 3 cm",
+    notiz(1180, 1220, "Empfänger je in einem ca. 3 cm",
           "langen schwarzen Röhrchen.",
-          "Türschranke belegt: Tür fällt nicht.",
+          "Tür belegt: Tür fällt nicht.",
+          "A unterbrochen: Aufnahme startet.",
           "Geblendet: hinten löst nie aus,",
-          "an der Tür gilt sie als belegt.")
+          "Tür gilt als belegt.")
 
 
 def kamera_funk():

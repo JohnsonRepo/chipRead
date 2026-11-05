@@ -39,8 +39,8 @@ Status: **vorhanden**, **bestellt**, **kaufen**, **drucken** (Bambu A1, PETG ode
 | 1 | N-MOSFET (Q2) | IRLB8721 (TO-220) | Hubmagnet |
 | 2 | N-MOSFET (Q3, Q5) | AO3400A (SOT-23) | IR-LEDs der Lichtschranken, IR-Strahler der Kamera |
 | 1 | Schottky-Diode (D1) | SB540 oder 1N5822 | Freilauf am Hubmagneten |
-| 2 | IR-LED 940 nm (D3, D4) | Vishay TSAL6200 | Lichtschranke hinten, Türschranke |
-| 2 | Fototransistor mit Tageslichtfilter (FT1, FT2) | Osram SFH 300 FA (5 mm) | Empfänger der Lichtschranken |
+| 3 | IR-LED 940 nm (D3, D4, D5) | Vishay TSAL6200 | Lichtschranke hinten, Türschranke, Eingang A |
+| 3 | Fototransistor mit Tageslichtfilter (FT1, FT2, FT3) | Osram SFH 300 FA (5 mm) | Empfänger der Lichtschranken |
 | 4 | IR-LED 850 nm, Abstrahlwinkel ±20° oder mehr | | IR-Strahler der Kamera |
 | 1 | Satz SMD-Adapterplatinen | 5 × SOT-23/SOT-89, 1 × SO-8 auf 2,54-mm-Raster | für U1, Q1, Q3, Q4, Q5, Q6 |
 
@@ -51,11 +51,11 @@ Metallschicht, 0,25 W, außer R6 und R7. Am einfachsten ein Sortiment (E12) und 
 | Menge | Wert | Wo |
 |---|---|---|
 | 2 | 18 Ω, 0,5 W | IR-Strahler (R6, R7) |
-| 2 | 68 Ω | IR-LEDs der Lichtschranken (R4, R4b) |
+| 3 | 68 Ω | IR-LEDs der Lichtschranken (R4, R4b, R4c) |
 | 3 | 100 Ω | Gates von Q2, Q3, Q5 |
 | 10 | 1 kΩ | Highside-Schalter (3), Lesemodul TX, Leuchtring, Modem RI und PWR, Pi TXD, RXD und GPIO 26 |
 | 1 | 1,8 kΩ | Spannungsteiler Lesemodul TX (nur bei 5-V-Pegel) |
-| 2 | 4,7 kΩ | Fototransistoren (R5, R5b) |
+| 3 | 4,7 kΩ | Fototransistoren (R5, R5b, R5c) |
 | 15 | 100 kΩ | Highside-Schalter (6), Pulldowns an Gates und Eingängen (8), DTR am Modem |
 | 1 | 330 kΩ | Akkuspannung |
 | 2 | 1 MΩ | Akkuspannung, Türkontakt |
@@ -97,7 +97,7 @@ Metallschicht, 0,25 W, außer R6 und R7. Am einfachsten ein Sortiment (E12) und 
 | ca. 10 | Schraubklemmen 5,08 mm, 2- und 3-polig | Akku, Hubmagnet, Sensoren, Lesemodul, 5-V-Schiene |
 | 1 Satz | Dupont-Kabel | Leitungen zur 12-poligen Leiste des HATs |
 | je 2 m | Litze 0,5 mm², rot und schwarz | Akku, 5-V-Schiene, Hubmagnet |
-| ca. 5 m | Netzwerkkabel CAT 5e | verdrillte Paare für Lichtschranken, Türkontakt und Lesemodul |
+| ca. 6 m | Netzwerkkabel CAT 5e | verdrillte Paare für die drei Lichtschranken, Türkontakt und Lesemodul |
 | 1 Satz | Schrumpfschlauch, Kabelbinder | |
 | 1 | Steckbrett mit Steckkabeln | für den ersten Aufbau, ggf. **vorhanden** |
 
@@ -114,7 +114,7 @@ Gedruckt nach dem CAD-Modell [`cad/Kastenfalle`](../cad/README.md#kastenfalle) a
 | 1 | Kamerahaube mit Kamerafach und 2 IR-Fächern | **drucken**, schwarz |
 | 1 + 1 | Lesemodul-Gehäuse mit Deckel | **drucken** |
 | 1 | Bohrlehre für die Schrauben ins Stirnbrett | **drucken**, PLA, ca. 10 min |
-| 4 | Abdeckungen für Sender und Empfänger der Lichtschranken T und B, mit Röhrchen | **drucken**, Konstruktion folgt. Mit Lichtschranke A 6 |
+| 6 | Abdeckungen für Sender und Empfänger der Lichtschranken T, A und B, mit Röhrchen | **drucken**, Konstruktion folgt |
 | 1 | Scharnierstift Edelstahl Ø 3 × 81 mm | **kaufen**, Stab ablängen und entgraten |
 | 2 | Neodym-Magnet 6 × 3 mm | **kaufen**, hält die Klappe zu |
 | 8 | Gewindeeinsätze M3 (z. B. ruthex RX-M3 × 5,7) | **kaufen**. 4 Deckel, 2 Kamerahaube, 2 Lesemodul-Gehäuse |

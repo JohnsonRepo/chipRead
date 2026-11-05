@@ -42,7 +42,7 @@ Tischaufbau für das bestellte FDX-B-Lesemodul (Testplan Schritt 1 und 2, [`docs
 
 ## Kastenfalle
 
-Modell der **eigenen Kastenfalle** (Rev. 12), innen 750 × 250 × 250 mm, mit der Elektronik auf dem Dach. Konzept, Zuschnittliste und offene Punkte stehen in [`docs/07`](../docs/07-kastenfalle.md), der Chip-Leser außen am Kasten in [`docs/08`](../docs/08-erkennung-und-chippruefung.md), die Schaltung in [`docs/10`](../docs/10-schaltung.md).
+Modell der **eigenen Kastenfalle** (Rev. 13), innen 750 × 250 × 250 mm, mit der Elektronik auf dem Dach. Konzept, Zuschnittliste und offene Punkte stehen in [`docs/07`](../docs/07-kastenfalle.md), der Chip-Leser außen am Kasten in [`docs/08`](../docs/08-erkennung-und-chippruefung.md), die Schaltung in [`docs/10`](../docs/10-schaltung.md).
 
 ```
   Tür  Stirnbrett  Halter  Magnet (auf dem Dach)
@@ -68,7 +68,7 @@ Modell der **eigenen Kastenfalle** (Rev. 12), innen 750 × 250 × 250 mm, mit de
 | `Steckbolzen_links`, `Steckbolzen_rechts` | Stahl Ø 5 | Riegel der hinteren Tür per Hand, Stellung `steck_z` |
 | `REF_Hubmagnet`, `REF_Napf` | | nur Platzhalter zum Prüfen der Lage |
 | `REF_Antenne_Dach`, `REF_Antenne_Seite_links` | | Chip-Leser Stufe 1: die zwei 100 × 100-mm-Antennen außen, Mitte 500 mm hinter dem Stirnbrett (Simulation `--kasten`) |
-| `REF_LS_A_*`, `REF_LS_B_*` | | Röhrchen der Lichtschranken außen vor den Bohrungen: A am Eingang, B am Napf |
+| `REF_LS_A_*`, `REF_LS_B_*` | | Röhrchen der Lichtschranken außen vor den Bohrungen: A am Eingang (startet die Videoaufnahme, ab Rev. 13), B am Napf |
 | `REF_Rahmenspule` (ausgeblendet) | | Chip-Leser Stufe 2: Drahtführung außen um den Kasten. Ersetzt Dach- und Seitenantenne, im Modell überschneiden sie sich |
 | `REF_Ring_Antenne` (ausgeblendet) | | Ring innen, entfällt, weil die Antennen außen sitzen. Nur zum Vergleich |
 | `Bohrlehre_Magnethalter` (ausgeblendet) | PLA | Schraublöcher und Stiftmitte an der Rückseite des Stirnbretts zum Anzeichnen |

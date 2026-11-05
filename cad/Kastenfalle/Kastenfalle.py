@@ -75,7 +75,7 @@
 import adsk.core, adsk.fusion, traceback, math, os
 
 SKRIPT_NAME = 'Kastenfalle'   # = Dateiname des Skripts
-REVISION = 12                 # bei jeder Änderung hochzählen
+REVISION = 13                 # bei jeder Änderung hochzählen
 # r2: Dach aus Polycarbonat statt Spanplatte, getragen von zwei Dachleisten
 #     (Spanplatte) oben innen. Lüftungslöcher nur noch in Polycarbonat
 #     (Seitenwände und Dach), Ø 10 statt 8, höchstens 30 mm. Rückwand ohne Löcher.
@@ -123,6 +123,9 @@ REVISION = 12                 # bei jeder Änderung hochzählen
 #     Oberholm, Türschranke T hinter der Tür, Kabelkanäle, Bohrlehre_Gehaeuse.
 #     Neue Gruppe Elektronik für die Platzhalter. Neue Methode Bauer.prisma
 #     für geneigte Teile.
+# r13: Lichtschranke A startet die Videoaufnahme (Entscheidung 05.11.2026,
+#     docs/10). Der Bericht prüft, dass die Kamera die Stelle von A sieht.
+#     Geometrie unverändert.
 
 BAURAUM_MM = 256.0            # Bambu Lab A1
 EPS = 1e-6                    # cm
@@ -241,7 +244,7 @@ PARAMETER = [
     ('rahmen_abst',    '2 mm',   'mm', 'Stufe 2: Luft Drahtführung bis Kasten'),
     # Lichtschranken A (Eingang) und B (Napf), Sender und Empfänger außen
     ('ls_abst',   '100 mm', 'mm', 'Lichtschranke B vor dem Heckbrett'),
-    ('ls_a_x',    '175 mm', 'mm', 'Lichtschranke A hinter dem Stirnbrett'),
+    ('ls_a_x',    '175 mm', 'mm', 'Lichtschranke A hinter dem Stirnbrett, startet die Videoaufnahme (docs/10)'),
     ('ls_z',      '100 mm', 'mm', 'Lichtschranken A und B über Boden'),
     ('ls_loch',   '8.5 mm', 'mm', 'Bohrung für die M8-Fassung'),
     ('ls_rohr_d', '12 mm',  'mm', 'Röhrchen um Sender bzw. Empfänger außen (Platzhalter)'),
@@ -451,7 +454,7 @@ STELLUNG = [
 ]
 
 # Lichtschranken (Name, x, z): T Türschranke direkt hinter der Tür (docs/10),
-# A Eingang, B Napf
+# A Eingang (startet die Videoaufnahme), B Napf (löst aus)
 LICHTSCHRANKEN = [('T', 'ls_t_x', 'ls_t_z'), ('A', 'ls_a_x', 'ls_z'), ('B', 'ls_x', 'ls_z')]
 
 # Elektronikgehäuse: feste Lagen als Ausdrücke, eine Quelle für Modell und Bericht.
@@ -1717,6 +1720,9 @@ def hinweise_elektronik(b):
                  ok(drin), th, hoehe, lx, ab, bis, KAMERA_BILDFELD, grenze,
                  lx + lz * math.tan(math.radians(ab)), min(lx + lz * math.tan(math.radians(bis)), mm('innen_l')),
                  kopf, '' if kopf <= bis else ' – außerhalb'))
+    a_winkel = math.degrees(math.atan2(mm('ls_a_x') - lx, lz - mm('ls_z')))
+    h.append('{}Lichtschranke A startet die Videoaufnahme: ihre Stelle liegt bei {:.0f}° im Bildfeld der '
+             'Kamera'.format(ok(ab <= a_winkel <= bis), a_winkel))
     # Lesemodul-Gehäuse
     schraube = lesemodul_schraube(b)
     neben = mm('lm_y0 - ant_a / 2')

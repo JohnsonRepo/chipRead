@@ -103,6 +103,7 @@ Laufzeit mit Lichtschranke (Schätzwerte), Lesegerät mit sparsamem Ruhezustand 
 - **Hubmagnet:** einen für 6 V wählen, dann zieht er über die ganze Entladung (6,0–8,4 V) sicher an. Nur kurz pulsen, Freilaufdiode.
 - Während der Leser läuft, ist die Lichtschranke aus und stört ihn nicht.
 - **Türschranke** (05.11.2026): Eine zweite gepulste Lichtschranke direkt hinter der Tür sperrt das Auslösen, solange etwas in der Tür ist. Sie kostet ca. 0,1 mA zusätzlich, siehe [10](10-schaltung.md).
+- **Lichtschranke A am Eingang** (05.11.2026): Eine dritte gepulste Lichtschranke startet eine Videoaufnahme, damit man sieht, welches Tier hereinkommt oder die Falle auslöst. Sie kostet ebenfalls ca. 0,1 mA, jede Aufnahme ca. 10 mAh, siehe [10](10-schaltung.md).
 
 ## Ausgabe (Entscheidung offen)
 

@@ -46,7 +46,7 @@ Eigenbau-Falle, Schaltung aus [10](10-schaltung.md). Ruhestrom mit dem Multimete
 | Messung | Erwartet (Schätzung) | Gemessen | Bemerkung |
 |---|---|---|---|
 | Ruhestrom, Lichtschranke aus | < 50 µA | | |
-| Ruhestrom mit beiden gepulsten Lichtschranken | ca. 0,3 mA | | |
+| Ruhestrom mit den drei gepulsten Lichtschranken | ca. 0,4 mA | | |
 | Lesen (Lesemodul und ESP32) | ca. 170 mA | | Modul notieren |
 | Kamera- und Funksitzung: Dauer, mittlerer Strom, Ladung | ca. 1,5 min, ca. 10 mAh | | Netzqualität notieren |
 | Bereitschaft: Modem eingebucht und schlafend, Pi aus | ca. 5–10 mA | | Power-LED des HATs entfernt? |
@@ -55,8 +55,11 @@ Eigenbau-Falle, Schaltung aus [10](10-schaltung.md). Ruhestrom mit dem Multimete
 | Funkempfänger im FUNK-Betrieb | höchstens ca. 5 mA | | |
 | Reichweite der Fernbedienung vor Ort | | | in m, Gelände und Lage des Gehäuses notieren |
 | Türschranke: Tür fällt nicht, solange etwas in der Tür ist | Sperre greift in AUTO und FUNK | | mit Karton oder Holzklotz prüfen, nicht mit der Hand |
+| Aufnahme an Lichtschranke A: Zeit von der Unterbrechung bis zum ersten Videobild | 10–15 s mit schlankem System, 20–40 s mit Standardsystem | | Pi-Image und Startdienste notieren |
+| Aufnahme an Lichtschranke A ohne Fang: Ladung | ca. 8–10 mAh | | Dauer der Aufnahme notieren |
+| Nachts, Aufnahme läuft (IR-Strahler an): Werte ohne LED an hinten, Tür und A | unter 2/3 des Messbereichs, keine Schranke geblendet | | sonst R5, R5b, R5c anpassen oder Strahler anders ausrichten |
 | 5-V-Schiene aus, Pi aus | 0 µA | | Kontrolle: keine Rückspeisung über die UART |
-| Beide Lichtschranken in voller Sonne: Wert ohne LED | unter 2/3 des Messbereichs | | sonst R5 bzw. R5b anpassen |
+| Alle drei Lichtschranken in voller Sonne: Wert ohne LED | unter 2/3 des Messbereichs | | sonst R5, R5b bzw. R5c anpassen |
 
 ### Kastenfalle: Erkennung und Lesen vor dem Auslösen ([08](08-erkennung-und-chippruefung.md))
 

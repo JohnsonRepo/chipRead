@@ -1,6 +1,6 @@
 # 07 – Eigene Kastenfalle: Gerüst und Auslösemechanik
 
-**Stand 05.11.2026: Planung, Rev. 12 des Modells (Elektronik auf dem Dach: Gehäuse mit Akkufach, Kamerahaube, Lesemodul-Gehäuse, Türschranke; Rev. 11: zweite Tür hinten, jedes Teil eine eigene Komponente).** CAD-Modell: [`cad/Kastenfalle`](../cad/README.md#kastenfalle), Schaltung: [10](10-schaltung.md). Noch nichts gebaut oder gemessen.
+**Stand 05.11.2026: Planung, Rev. 13 des Modells (Rev. 12: Elektronik auf dem Dach mit Gehäuse und Akkufach, Kamerahaube, Lesemodul-Gehäuse, Türschranke; Rev. 13: Lichtschranke A startet die Videoaufnahme).** CAD-Modell: [`cad/Kastenfalle`](../cad/README.md#kastenfalle), Schaltung: [10](10-schaltung.md). Noch nichts gebaut oder gemessen.
 
 Die Falle des Vereins ([01](01-falle-bestand.md)) bleibt unverändert. Hier wird eine **eigene Kastenfalle** geplant.
 
@@ -266,8 +266,9 @@ Schaltung und Bedienung stehen in [10](10-schaltung.md), alle Kaufteile in [`har
 - **Kamera:** Die Kamerahaube sitzt unter dem Gehäuse rechts neben dem Magnethalter. Kamera (Camera Module 3 NoIR Wide) und zwei IR-Strahler sind 45° nach hinten geneigt und blicken durch das Dach. Ihre Fächer sind bis aufs Dach getrennt (Moosgummi), sonst spiegeln sich die IR-LEDs im Polycarbonat. Laut Bericht sieht die Kamera von 12° bis 77° gegen die Senkrechte: den Boden ab ca. 8 cm hinter dem Stirnbrett bis hinten und den Kopf einer Katze am Napf. Sie filmt nur ins Innere.
 - **Lesemodule:** eigenes Gehäuse am linken Oberholm, 388 bis 500 mm hinter dem Stirnbrett, neben Dach- und Seitenantenne (kurze Zuleitungen) und 22 mm vor der Rahmenspule (Stufe 2). Es hält an der vorhandenen Dachschraube bei 444 mm, sonst kommt kein Metall in Spulennähe. Platz für zwei Module bis 36 × 36 mm.
 - **Türschranke T** (Entscheidung 05.11.2026, [10](10-schaltung.md#lichtschranken)): 25 mm hinter dem Stirnbrett, also 48 mm hinter der geschlossenen Tür, 80 mm hoch, Bohrungen Ø 8,5 in beiden Seitenwänden wie bei A und B. Solange sie belegt ist, fällt die Tür nicht. Den Schwanz am Boden schützt weiter der 25-mm-Spalt, die Türschranke schützt eine Katze, die erst halb drin ist, eine zweite Katze in der Tür und die Hände beim Aufstellen.
+- **Lichtschranke A** (Entscheidung 05.11.2026, [10](10-schaltung.md#kamera-und-ir-strahler)): 175 mm hinter dem Stirnbrett, startet eine Videoaufnahme. So sieht man, welches Tier hereinkommt und ob ein anderes Tier die Falle ausgelöst hat. Die Kamera sieht diese Stelle (Bericht ab Rev. 13).
 - **Drucken:** PETG, in der Sonne besser ASA, helle Farbe; die Kamerahaube schwarz. Das Gehäuse auf dem Boden stehend drucken, Deckel und Klappe flach. Das größte Teil ist 250 mm breit und passt auf den A1. **Erst drucken, wenn Akkuplatte, Board, Taster und Schalter da sind**: Ihre Maße im Modell sind Platzhalter.
-- **Noch offen:** Maße der Kaufteile messen und eintragen. Lage des Reedkontakts für den Türkontakt. Abdeckungen für die Lichtschranken. Lichtschranke A hat im Schaltplan noch keinen Eingang (siehe [10](10-schaltung.md#lichtschranken)).
+- **Noch offen:** Maße der Kaufteile messen und eintragen. Lage des Reedkontakts für den Türkontakt. Abdeckungen für die Lichtschranken.
 
 ## Zuschnittliste (Standardparameter)
 

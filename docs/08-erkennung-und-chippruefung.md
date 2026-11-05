@@ -142,7 +142,7 @@ Bei der Kastenfalle schaltet der ESP32 den Hubmagneten direkt ([07](07-kastenfal
 5. Höchstens ein Auslösepuls pro Ereignis.
 6. **Gilt für jede Auslösung**, auch per Funk oder Taster: Der Magnet hängt immer am ESP32, und der prüft A, bevor er schaltet.
 
-**Ergänzung 05.11.2026 (Schaltung [10](10-schaltung.md), CAD Rev. 12):** Direkt hinter der Tür sitzt zusätzlich die **Türschranke T** (25 mm hinter dem Stirnbrett, 80 mm hoch). Solange sie belegt ist, fällt die Tür nicht, auch bei Funk. Im Pinplan hat bisher nur T einen Eingang, nicht A. Ob A bleibt, etwa für das Lesen beim Hereinlaufen, ist offen (CLAUDE.md, Entscheidung 5).
+**Ergänzung 05.11.2026 (Schaltung [10](10-schaltung.md), CAD Rev. 12):** Direkt hinter der Tür sitzt zusätzlich die **Türschranke T** (25 mm hinter dem Stirnbrett, 80 mm hoch). Solange sie belegt ist, fällt die Tür nicht, auch bei Funk. **A bleibt** (Entscheidung 05.11.2026) und startet eine Videoaufnahme, damit man sieht, welches Tier hereinkommt oder die Falle auslöst. Eingang GPIO 3, Ablauf in [10](10-schaltung.md#kamera-und-ir-strahler).
 
 **Nach dem Auslösen (Empfehlung):** Ein Türkontakt (Reed-Schalter an der Führung, Magnet in der Tür) meldet, ob die Tür auf dem Anschlag steht. Steht sie nach 1 s noch höher, klemmt sie in der Führung, und der Riegel ist nicht eingerastet. Dann sofort melden („Tür nicht zu, nachsehen“). Noch nicht im Modell.
 
