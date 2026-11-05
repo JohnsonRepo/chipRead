@@ -3,7 +3,7 @@
     "type": "script",
     "author": "Johnson",
     "description": {
-        "": "Prüfstand für das 134,2-kHz-FDX-B-Lesemodul: stehender Antennenhalter (74 x 54 mm), Messschiene mit mm-Skala und Transponder-Schlitten, Halter für Lesemodul (26 x 26 mm) und ESP32 ideaspark (58,4 x 31,4 mm)"
+        "": "Prüfstand für 134,2-kHz-FDX-B-Lesemodule: stehender Antennenhalter (100 x 100 mm), Messschiene mit mm-Skala bis 200 mm und Transponder-Schlitten, freistehender Träger für Lesemodul (26 x 26 mm) und ESP32 ideaspark (58,4 x 31,4 mm)"
     },
     "supportedOS": "windows|mac",
     "editEnabled": true
