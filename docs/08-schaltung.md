@@ -11,7 +11,8 @@ Stand 05.11.2026. Gilt für die Eigenbau-Falle (Holzrahmen, Polycarbonat, Lichts
 - **Den Pi nicht statt des ESP32 nehmen.** Er hat keinen Schlafmodus und zieht im Leerlauf ca. 100–130 mA, heruntergefahren immer noch ca. 45 mA. Der Akku wäre nach gut einem Tag leer. Er braucht 20–40 s zum Starten, die Lichtschranke muss aber in Millisekunden reagieren. Und die Falle soll nicht von einem Linux-System mit SD-Karte abhängen.
 - **Kamera und Funk laufen nie gleichzeitig mit dem Leser.** Step-down-Wandler, Pi und Modem können die Reichweite verringern. Deshalb erst lesen, dann senden. Während des Lesens ist auch die Bereitschaft aus.
 - **Akku (Vorgabe 05.11.2026: ein Einsatz dauert höchstens ca. 30 h, danach wird geladen):** ein wechselbarer Kamera-Akku im NP-F-Format, außen in einem Fach. Er hat 7,2 V wie zwei Li-Ion-Zellen in Reihe, an der Schaltung ändert sich nichts. Ein Einsatz braucht ca. 0,35–0,55 Ah, schon der kleinste NP-F-Akku reicht mit Reserve. Ein Solarmodul ist nicht nötig.
-- **Einfache Bedienung für den Verein:** Akku einschieben, Futter hinein, Tür öffnen, Taster drücken. Rückmeldung per Leuchtring und SMS, die Elektronik bleibt verschlossen.
+- **Einfache Bedienung für den Verein:** Akku einschieben, Futter hinein, Tür öffnen, Schalter AUTO/FUNK stellen, Taster drücken. Rückmeldung per Leuchtring und SMS, die Elektronik bleibt verschlossen.
+- **Funkfernbedienung (Entscheidung 05.11.2026):** Mit einem Kippschalter AUTO/FUNK wählt man, ob die Lichtschranke auslöst oder eine Person per Handsender, wie Modus 1 der Vereinsfalle. FUNK geht auch ohne Netz. Empfohlen: eine Türschranke direkt hinter der Tür, die das Auslösen sperrt, solange etwas in der Tür ist.
 
 ## Blockschaltbild
 
@@ -21,8 +22,9 @@ Stand 05.11.2026. Gilt für die Eigenbau-Falle (Holzrahmen, Polycarbonat, Lichts
  ┌──────────────────────────────────────────────────┘
  │
  ├─ LDO (MCP1703A) ──► ESP32-S3-Board, immer an, Tiefschlaf mit ULP
- │                     ├─ Lichtschranke (IR-LED gepulst, Empfänger am ADC)
+ │                     ├─ Lichtschranke und Türschranke (IR gepulst, Empfänger am ADC)
  │                     ├─ Taster „Scharf“ mit Leuchtring, Türkontakt
+ │                     ├─ Funkempfänger 433 MHz über Kippschalter AUTO/FUNK
  │                     └─ Akkuspannung über Teiler 1 MΩ / 330 kΩ
  ├─ Q2 ─► Hubmagnet 6 V ..................... ESP32, Puls ca. 0,2 s
  ├─ Q1 ─► Lesemodul, UART zum ESP32 ......... ESP32, nach dem Auslösen
@@ -155,6 +157,8 @@ Prinzip und Stromsparen in [04](04-hardware-konzept.md), Abschnitt „Lichtschra
 
 Den Lastwiderstand R5 so wählen, dass der Wert ohne LED auch in voller Sonne unter ca. 2/3 des Messbereichs bleibt. Dazu den Empfänger in ein ca. 3 cm langes schwarzes Röhrchen setzen. Das hilft auch gegen den IR-Strahler der Kamera.
 
+Die zweite Lichtschranke direkt hinter der Tür (Türschranke) steht im Abschnitt „Funkfernbedienung“.
+
 ## Hubmagnet
 
 ```
@@ -177,6 +181,44 @@ Den Lastwiderstand R5 so wählen, dass der Wert ohne LED auch in voller Sonne un
 - Der **100-kΩ-Pulldown** hält den Magneten aus, solange der ESP32 startet, schläft oder neu startet. Zusätzlich den Pin im Tiefschlaf auf Low halten (RTC-Pin).
 - Nach dem Puls den Türkontakt prüfen. Ist die Tür nicht zu, einmal wiederholen, dann melden.
 - **Nur der ESP32 kann den Hubmagneten schalten.** Der Pi hat keine Leitung dorthin.
+
+## Funkfernbedienung
+
+Wie Modus 1 der Vereinsfalle: Eine Person beobachtet die Falle und löst selbst aus, wenn die gewünschte Katze ganz drin ist. Das geht mit und ohne Netz.
+
+- **Kippschalter AUTO/FUNK** außen am Gehäuse, wasserdicht, mit Schutzkappe und beschriftet:
+  - **AUTO:** Die Lichtschranke löst aus. Der Funkempfänger ist aus und braucht keinen Strom.
+  - **FUNK:** Der Funkempfänger ist an, und die Falle löst nur per Handsender aus. Die Lichtschranke löst dann nicht aus, damit keine falsche Katze gefangen wird.
+  - Wird der Schalter umgelegt, während die Falle scharf ist, wird sie unscharf und der Ring blinkt. Dann den Taster neu drücken.
+- **Handsender:** Taste A ca. 1 s gedrückt halten. Ein kurzer Druck, etwa in der Jackentasche, löst nicht aus.
+- **Der Funkbefehl geht über den ESP32**, nicht direkt auf den Hubmagneten. So wird danach gelesen und gemeldet wie immer, und die Türschranke kann sperren.
+- **Ohne Netz** zeigt der Leuchtring nach dem Lesen, ob ein Chip gelesen wurde: 3× langsam heißt Chip gelesen, schnell heißt kein Chip. Die SMS mit der Nummer folgt, sobald wieder Netz da ist.
+
+```
+ 3V3 ── Kippschalter AUTO/FUNK ──┬──────────── VCC   Funkempfänger 433 MHz
+                                 │
+                                 ├──► ESP32 GPIO 17 (FUNK = High)
+                                 │
+                              100 kΩ
+                                 │
+ GND ────────────────────────────┴──────────── GND
+                                               D0 ──┬──► ESP32 GPIO 2 (Taste A)
+                                                    │
+                                                 100 kΩ
+                                                    │
+                                               GND ─┘
+```
+
+- **Empfänger:** 433-MHz-Empfänger mit Decoder für Lerncodes (EV1527) und Logikausgängen, z. B. QIACHIP RX480E-4. Laut Anleitung 3,3–5 V, höchstens 5 mA Ruhestrom, vier Ausgänge. Die Betriebsart „Taster“ wählen: Der Ausgang ist High, solange die Taste gedrückt ist. An 3,3 V passen die Ausgänge direkt zum ESP32. Dazu passende Handsender, z. B. TX118SA-4.
+- **Anlernen** (einmal beim Bau): Lerntaste am Empfänger einmal drücken, dann Taste A am Handsender. Nur angelernte Handsender lösen aus.
+- **Reichweite** vor Ort testen. Die Antenne (ca. 17 cm Draht) senkrecht innen an der Gehäusewand, weg von Metall.
+- Den Handsender der Vereinsfalle anzulernen ginge eventuell auch, wenn er einen Lerncode sendet. Dann lösen aber beide Fallen aus, wenn beide in Reichweite sind.
+
+**Türschranke (empfohlen):** eine zweite Lichtschranke direkt hinter der Tür, ca. 5–15 cm hoch. Solange sie belegt ist, fällt die Tür nicht, in beiden Betriebsarten.
+- Wird per Funk ausgelöst, während etwas in der Tür ist, wartet die Falle bis zu 3 s. Bleibt die Tür belegt, löst sie nicht aus, und der Ring blinkt schnell.
+- Das schützt eine Katze, die erst halb drin ist, eine zweite Katze in der Tür und Finger beim Aufstellen.
+- Aufbau wie die Lichtschranke hinten: zweite IR-LED mit eigenem 68-Ω-Widerstand parallel an Q3, zweiter Fototransistor an derselben Versorgung (GPIO 5) mit eigenem 4,7-kΩ-Widerstand, Messwert an GPIO 1. Kostet ca. 0,1 mA zusätzlich.
+- Sie liegt vor dem vorderen Spulenende, also nicht zwischen den Windungen.
 
 ## Lesemodul
 
@@ -363,9 +405,11 @@ ESP32-S3, GPIO-Nummern des Chips. Welche davon das gekaufte Board herausführt, 
 
 | Funktion | GPIO | Hinweis |
 |---|---|---|
-| IR-LED Lichtschranke (Q3) | 4 | RTC-Pin, vom ULP getaktet |
-| Empfänger versorgen | 5 | RTC-Pin, nur während der Messung High |
-| Empfänger messen | 6 | ADC1 |
+| Türschranke messen (empfohlen) | 1 | ADC1 |
+| Funkempfänger, Ausgang D0 | 2 | RTC-Pin, vom ULP abgefragt, 100 kΩ nach GND |
+| IR-LEDs der Lichtschranken (Q3) | 4 | RTC-Pin, vom ULP getaktet |
+| Empfänger der Lichtschranken versorgen | 5 | RTC-Pin, nur während der Messung High |
+| Lichtschranke hinten messen | 6 | ADC1 |
 | Akkuspannung | 7 | ADC1 |
 | Hubmagnet (Q2) | 8 | RTC-Pin, im Tiefschlaf Low halten |
 | Lesemodul ein (Q1a) | 9 | |
@@ -374,13 +418,14 @@ ESP32-S3, GPIO-Nummern des Chips. Welche davon das gekaufte Board herausführt, 
 | Türkontakt | 12 | RTC-Pin, vom ULP abgefragt |
 | Taster „Scharf“ | 13 | RTC-Pin, vom ULP abgefragt |
 | Leuchtring des Tasters | 14 | |
-| Modem PWR | 1 | Ein-/Aus-Puls, 100 kΩ nach GND |
-| Pi ein (Q6a) | 2 | |
-| Modem RI | 21 | RTC-Pin, Weckquelle |
+| Modem PWR | 15 | Ein-/Aus-Puls, 100 kΩ nach GND |
+| Pi ein (Q6a) | 16 | |
+| Schalter AUTO/FUNK | 17 | RTC-Pin, vom ULP abgefragt, 100 kΩ nach GND |
 | Lesemodul TX → ESP32 | 18 | UART |
-| ESP32 → Lesemodul RX, falls nötig | 17 | UART |
+| Modem RI | 21 | RTC-Pin, Weckquelle |
 | ESP32 TX → Pi | 38 | UART, 1 kΩ in Reihe |
 | Pi → ESP32 RX | 39 | UART, 1 kΩ in Reihe |
+| ESP32 → Lesemodul RX, falls nötig | 40 | UART |
 | Programmieren | USB (19/20) | |
 
 - Der **Funk des ESP32 bleibt aus**, die Verbindung läuft über den Pi. Soll der ESP32 doch WLAN oder BLE nutzen, braucht er einen Regler mit mehr als 250 mA.
@@ -403,27 +448,30 @@ Das HAT steckt nicht auf dem Pi, die Stiftleiste des Pi ist frei für diese Leit
 
 ## Bedienung im Verein
 
-Die Mitglieder sind keine Technikfans. An der Falle gibt es deshalb **nur den Akku und einen Taster mit Leuchtring**, alles andere läuft per SMS.
+Die Mitglieder sind keine Technikfans. An der Falle gibt es deshalb **nur den Akku, einen Taster mit Leuchtring und den Schalter AUTO/FUNK**, alles andere läuft per SMS.
 
 1. **Akku einschieben.** Der Leuchtring leuchtet kurz. Nach ca. 1 min kommt die SMS „Falle bereit, Akku 100 %, Netz gut“.
 2. **Futter hinein, Tür öffnen.**
-3. **Taster drücken.** Der Ring blinkt 60 s, Zeit zum Weggehen. Dann ist die Falle scharf, der Ring geht aus, und die SMS „Falle scharf“ kommt.
+3. **Schalter stellen:** AUTO, dann löst die Lichtschranke aus. FUNK, dann löst du mit dem Handsender aus.
+4. **Taster drücken.** Der Ring blinkt 60 s, Zeit zum Weggehen. Dann ist die Falle scharf, der Ring geht aus, und die SMS „Falle scharf (AUTO)“ bzw. „(FUNK)“ kommt.
+
+- **FUNK:** Wenn die Katze ganz drin ist, Taste A am Handsender ca. 1 s halten. Das geht auch ohne Netz.
 
 - **Fang:** SMS „Falle zu“ und Foto per E-Mail, wenige Minuten später die Chipnummer per SMS.
 - **Abbau:** Tür schließen, Akku abziehen und laden.
 - **Fehler:** Der Ring blinkt schnell, und eine SMS sagt im Klartext, was los ist, z. B. „Tür ist zu, erst öffnen, dann Taster drücken“ oder „Lichtschranke verdeckt“.
 - **Per SMS** an die Nummer der Falle: `status`, `foto`, `aus`.
-- **Aufkleber** am Gehäuse mit den drei Schritten und der Telefonnummer der Falle.
-- **Ohne Netz** bleibt die Falle nach diesem Vorschlag unscharf, weil sie einen Fang nicht melden könnte. Ob sie ohne Netz trotzdem scharf gehen darf, dann nur mit regelmäßiger Kontrolle vor Ort, entscheidet der Verein.
+- **Aufkleber** am Gehäuse mit den vier Schritten und der Telefonnummer der Falle.
+- **Ohne Netz** bleibt die Falle in AUTO nach diesem Vorschlag unscharf, weil sie einen Fang nicht melden könnte. Ob sie ohne Netz trotzdem scharf gehen darf, dann nur mit regelmäßiger Kontrolle vor Ort, entscheidet der Verein. In FUNK ist ohnehin jemand vor Ort, dort geht es auch ohne Netz.
 
-**Verborgen:** Die Elektronik sitzt in einem verschraubten Gehäuse, die Kabel laufen in Kanälen oder unter Abdeckungen, die LTE-Antenne liegt innen, Lichtschranke und Kamera stecken unter gedruckten Abdeckungen. Zugänglich sind nur Akkufach, Taster und Aufkleber.
+**Verborgen:** Die Elektronik sitzt in einem verschraubten Gehäuse, die Kabel laufen in Kanälen oder unter Abdeckungen, die LTE-Antenne liegt innen, Lichtschranke und Kamera stecken unter gedruckten Abdeckungen. Zugänglich sind nur Akkufach, Taster, Schalter und Aufkleber.
 
 ## Ablauf
 
 1. **Aufstellen** wie in „Bedienung im Verein“. Vor dem Scharfschalten prüft der ESP32 Tür, Lichtschranke, Akku und Netz. Stimmt etwas nicht, blinkt der Leuchtring schnell, die Falle bleibt unscharf, und eine SMS nennt den Grund (sofern Netz da ist).
 2. **Warten:** Der ESP32 schläft, der ULP misst alle 100 ms die Lichtschranke und fragt Taster und Türkontakt ab. Das Modem ist in Bereitschaft. Zu festen Zeiten (z. B. 8, 14 und 20 Uhr) gibt es eine Statussitzung: Foto per E-Mail mit Akkuspannung und „scharf“.
 3. **Fernstart:** SMS oder Anruf, RI weckt den ESP32, der Pi startet und führt den Befehl aus (Foto, Video, Status). Danach ist der Pi wieder aus, das Modem bleibt in Bereitschaft.
-4. **Auslösen:** Der Strahl ist 0,3 s unterbrochen, der ULP weckt den ESP32. Der gibt einen Puls auf den Hubmagneten und prüft den Türkontakt.
+4. **Auslösen:** In AUTO ist der Strahl hinten 0,3 s unterbrochen, in FUNK ist Taste A ca. 1 s gedrückt. Der ULP weckt den ESP32. Ist die Türschranke frei, gibt er einen Puls auf den Hubmagneten und prüft den Türkontakt.
 5. **Sofort melden:** Pi ein, SMS „Falle zu“ an alle, Foto per E-Mail (nachts mit IR). Nach ca. 1 min ist der Pi wieder aus.
 6. **Lesen:** Lichtschranke aus, Modem und 5-V-Schiene aus, Lesemodul ein, bis zu 5 min lesen. Nach drei gleichen Nummern ist Schluss, dann Lesemodul aus.
 7. **Chipnummer melden:** Pi ein. Er bekommt per UART Uhrzeit, Chipnummer (oder „kein Chip gelesen“), Akkuspannung und Türstatus, schickt die Nummer per SMS und 2–3 Fotos per E-Mail und fährt herunter.
@@ -446,6 +494,7 @@ Schätzwerte, Methode wie in [04](04-hardware-konzept.md). Angenommen für eine 
 | Auslösung: 5 min lesen (WL-134) und ESP32 aktiv | ca. 14 mAh |
 | Live-Bild 10 min | ca. 100 mAh |
 | Bereitschaft: Modem eingebucht und schlafend, Pi aus (grob 5–10 mA) | 5–10 mAh pro Stunde |
+| Funkempfänger in FUNK (laut Anleitung höchstens 5 mA) | höchstens ca. 0,15 Ah in 30 h |
 | Pi dauernd an statt ESP32 (ca. 0,12 A bei 5 V) | ca. 2,3 Ah pro Tag |
 
 **Ein Einsatz von 30 h** (Vorgabe 05.11.2026, danach wird geladen):
@@ -499,6 +548,9 @@ Bei der Vorgabe von 30 h reicht **jeder NP-F-Akku** mit großer Reserve, auch be
 | Fototransistor | SFH 300 FA (5 mm) oder SFH 309 FA (3 mm) | mit Tageslichtfilter |
 | IR-LEDs Kamera | 4 × 850 nm, ±20° oder breiter | |
 | Reedkontakt mit Magnet | | |
+| Funkempfänger 433 MHz mit Lerncode | z. B. QIACHIP RX480E-4 | 3,3–5 V, höchstens ca. 5 mA, mit passendem Handsender (z. B. TX118SA-4) |
+| Kippschalter AUTO/FUNK | wasserdicht, mit Schutzkappe | beschriften |
+| Türschranke (empfohlen) | IR-LED TSAL6200, Fototransistor wie hinten, 68 Ω, 4,7 kΩ | |
 | Taster mit LED-Ring, wasserdicht | z. B. 16 mm | LED für 3–6 V oder ohne Vorwiderstand |
 | Kondensatoren | 1000 µF / 16 V, 1000 µF / 10 V low ESR, 470 µF / 16 V, 220 µF / 6,3 V, 100 µF / 16 V, 1 µF, 100 nF | |
 | Widerstände | 68 Ω, 2 × 18 Ω / 0,5 W, 100 Ω, 1 kΩ, 1,8 kΩ, 4,7 kΩ, 100 kΩ, 330 kΩ, 1 MΩ | |
@@ -524,12 +576,13 @@ Bei der Vorgabe von 30 h reicht **jeder NP-F-Akku** mit großer Reserve, auch be
 3. **Benachrichtigung (entschieden 05.11.2026): SMS und E-Mail.** Liste der Nummern und E-Mail-Adressen anlegen, Postfach für die Falle einrichten.
 4. **Betriebsart:** Pi schläft, SMS weckt. Mit SMS und E-Mail braucht es keinen dauerhaft eingeschalteten Pi.
 5. **Akku:** NP-F-Modell und eine Akkuplatte ohne Spannungswandler auswählen.
-6. **Verein:** Darf die Falle ohne Netz scharf gehen, dann nur mit Kontrolle vor Ort?
-7. **Messen** ([06](06-testplan.md)): Ruhestrom, Sitzung, Bereitschaft, Lichtschranke in der Sonne, Störtest M8 in der Testbox ([07](07-testbox.md)).
+6. **Verein:** Darf die Falle in AUTO ohne Netz scharf gehen, dann nur mit Kontrolle vor Ort?
+7. **Funk:** Ruhestrom des Empfängers messen, Reichweite vor Ort testen, Türschranke ja oder nein.
+8. **Messen** ([06](06-testplan.md)): Ruhestrom, Sitzung, Bereitschaft, Lichtschranke in der Sonne, Störtest M8 in der Testbox ([07](07-testbox.md)).
 
 ## Später möglich
 
 - **Lesen vor dem Auslösen** (offene Entscheidung des Vereins, [04](04-hardware-konzept.md)) braucht keine andere Schaltung, nur andere Firmware: Lichtschranke unterbrochen, erst lesen, dann prüfen, ob die Schranke noch belegt ist, dann auslösen oder nicht.
-- **Fernauslösung** wie Modus 1 der Vereinsfalle, per SMS oder Messenger: ein Befehl an den ESP32, der nur auslöst, wenn die Lichtschranke gerade belegt ist. So fällt die Tür nie auf eine Katze, die erst halb drin ist.
+- **Fernauslösung per SMS:** ein Befehl an den ESP32, der nur auslöst, wenn die Lichtschranke hinten belegt und die Türschranke frei ist. So fällt die Tür nie auf eine Katze, die erst halb drin ist.
 - **Zweites Lesemodul** (Seitenpaar, [05](05-antenne.md)): ein weiterer Highside-Schalter und ein UART-Eingang, abwechselnd betrieben.
 - **Eigene iOS-App.**

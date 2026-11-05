@@ -50,6 +50,8 @@ Eigenbau-Falle, Schaltung aus [08](08-schaltung.md). Ruhestrom mit dem Multimete
 | Bereitschaft: Modem eingebucht und schlafend, Pi aus | ca. 5–10 mA | | Power-LED des HATs entfernt? |
 | HAT an, Pi aus, USB gesteckt: Spannung am 5-V-Pin des Pi | 0 V | | sonst Schottky-Diode in der VBUS-Ader |
 | HAT an, Pi aus: Pegel an RI | ca. 3,3 V | | sonst 3,3 V vom Board an Pin 1 der HAT-Leiste |
+| Funkempfänger im FUNK-Betrieb | höchstens ca. 5 mA | | |
+| Reichweite der Fernbedienung vor Ort | | | in m, Gelände und Lage des Gehäuses notieren |
 | 5-V-Schiene aus, Pi aus | 0 µA | | Kontrolle: keine Rückspeisung über die UART |
 | Lichtschranke in voller Sonne: Wert ohne LED | unter 2/3 des Messbereichs | | sonst R5 anpassen |
 

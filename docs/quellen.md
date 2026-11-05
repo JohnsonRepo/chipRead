@@ -58,3 +58,7 @@
 - [Calumet – Viltrox NP-F970 mit USB-C-Ladeanschluss (7,2 V, 6600 mAh)](https://www.calumet.de/product/viltrox-akku-np-f970-mit-usb-c-ladeanschluss-6600mah)
 - [0110.be – Powerbanks bei kleinen Strömen (Abschaltung, Lastimpulse)](https://0110.be/posts/Powering_low_current_electronics_projects_with_power_banks)
 - [voussoir.net – Powerbanks mit automatischer Abschaltung](https://voussoir.net/writing/auto_off_power_banks)
+
+## Funkfernbedienung
+- [QIACHIP RX480E-4 – Anleitung (3,3–5 V, höchstens 5 mA, Lerncode, Betriebsarten)](https://www.mikrocontroller.net/attachment/591429/QIACHIP_RX480E-4_receiver_module_Instructions_manual_433.92MHz_152.pdf)
+- [Datenblatt RX480E-4 und Handsender TX118SA-4](https://www.radiolocman.com/datasheet/pdf.html?di=186931)
