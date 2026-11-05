@@ -42,7 +42,7 @@ Tischaufbau für das bestellte FDX-B-Lesemodul (Testplan Schritt 1 und 2, [`docs
 
 ## Kastenfalle
 
-Modell der **eigenen Kastenfalle** (Rev. 17), innen 750 × 250 × 250 mm, mit der Elektronik auf dem Dach. Stirn- und Heckbrett ragen 200 mm über das Dach, gespannt ragt die Tür oben aus den Führungen (ab Rev. 17). Konzept, Zuschnittliste und offene Punkte stehen in [`docs/07`](../docs/07-kastenfalle.md), der Chip-Leser außen am Kasten in [`docs/08`](../docs/08-erkennung-und-chippruefung.md), die Schaltung in [`docs/10`](../docs/10-schaltung.md).
+Modell der **eigenen Kastenfalle** (Rev. 16), innen 750 × 250 × 250 mm, mit der Elektronik auf dem Dach. Konzept, Zuschnittliste und offene Punkte stehen in [`docs/07`](../docs/07-kastenfalle.md), der Chip-Leser außen am Kasten in [`docs/08`](../docs/08-erkennung-und-chippruefung.md), die Schaltung in [`docs/10`](../docs/10-schaltung.md).
 
 ```
   Tür  Stirnbrett  Halter  Magnet (auf dem Dach)
@@ -64,7 +64,7 @@ Modell der **eigenen Kastenfalle** (Rev. 17), innen 750 × 250 × 250 mm, mit de
 |---|---|---|
 | `Boden`, `Stirnbrett`, `Heckbrett`, `Oberholm_*` | Spanplatte 19 mm | Gerüst, selbst sägen, mit Nuten für das Polycarbonat |
 | `Dach`, `Seitenwand_*`, `Tuer`, `Tuer_hinten` | Polycarbonat 4 mm | Zuschnitt, im Modell durchsichtig. Seitenwände ringsum in Nuten, ohne Schrauben; Dach eingerückt aufgelegt, Schraublöcher Ø 7 (Bohrplan in [`docs/07`](../docs/07-kastenfalle.md#bohrplan)); beide mit Lüftungslöchern. Jede Tür ist eine einzelne Platte, hinten ohne Riegelloch. Geschlossen steht sie auf dem Anschlag in den Führungen, 25 mm über dem Boden, ohne Schwelle davor ([`docs/07`](../docs/07-kastenfalle.md#schwanzschutz-nachrechnung)) |
-| `Fuehrung_vorn_links_1` … `Fuehrung_hinten_rechts_2` | PETG | Führungsschienen mit Schlitz für die Türen, je Seite in Abschnitte geteilt, die auf den A1 passen (Anzahl und Stöße beim Skriptlauf, kein Stoß an einem Loch). Hinten mit Löchern für die Steckbolzen. Flach auf der Rückseite drucken |
+| `Fuehrung_vorn_links_1` … `Fuehrung_hinten_rechts_2` | PETG | Führungsschienen mit Schlitz für die Türen, je Seite in Abschnitte geteilt, die auf den A1 passen (Anzahl beim Skriptlauf). Hinten mit Löchern für die Steckbolzen. Flach auf der Rückseite drucken |
 | `Magnethalter` | PETG | auf dem Dach hinter dem Stirnbrett |
 | `Riegelstift` | Stahl Ø 5 | |
 | `Steckbolzen_links`, `Steckbolzen_rechts` | Stahl Ø 5 | Riegel der hinteren Tür per Hand, Stellung `steck_z` |
@@ -96,7 +96,7 @@ Modell der **eigenen Kastenfalle** (Rev. 17), innen 750 × 250 × 250 mm, mit de
 - Hintere Tür öffnen: `tuer_hinten_unten` = `tuer_offen_unten` und `steck_z` = `steck_offen_z` (Bolzen halten die Tür offen). Zu: `spalt_unten` und `stift_z`.
 - `riegel_zug` = `riegel_hub` zieht den Stift zurück (Magnet bestromt).
 
-Alle Maße sind Parameter und bauen das Modell live um. Die Türhöhe wird so berechnet, dass die geschlossene Tür `sperr_spalt` unter dem Stift endet. Ausnahmen: Lüftungs- und Schraublöcher, die geneigte Kamera mit ihren Halteplatten, die Schrauben unter Füßen und Lesemodul-Gehäuse, die Stöße der Führungsschienen und die Wahl der Antenne (`STUFE`) werden beim Skriptlauf gesetzt, nach Änderungen das Skript neu ausführen.
+Alle Maße sind Parameter und bauen das Modell live um. Die Türhöhe wird so berechnet, dass die geschlossene Tür `sperr_spalt` unter dem Stift endet. Ausnahmen: Lüftungs- und Schraublöcher, die geneigte Kamera mit ihren Halteplatten, die Schrauben unter Füßen und Lesemodul-Gehäuse und die Wahl der Antenne (`STUFE`) werden beim Skriptlauf gesetzt, nach Änderungen das Skript neu ausführen.
 
 **Prüfen ohne Fusion** (ab Rev. 12): `python3 Kastenfalle/pruefen.py` baut das Modell ohne Fusion nach, ab Rev. 16 in beiden Stufen, und meldet Überschneidungen zwischen den Teilen der Elektronik, den Antennenhauben, den Spulenhaltern, den Kufen und den Abdeckungen der Lichtschranken und allen anderen Teilen. Außerdem prüft es die Klappe beim Öffnen, den Bauraum des A1, verdrehte Bereiche (groß vor klein, daran scheitert Fusion) und die Berichte zu Chip-Leser, Elektronik, Antenne und Lichtschranken (ca. 40 s, nur Python). Nach jeder Änderung am Skript laufen lassen.
 
@@ -115,7 +115,6 @@ Alle Maße sind Parameter und bauen das Modell live um. Die Türhöhe wird so be
 - `ant_x` = 500 mm, `ant_seite_z` = 120 mm: Lage aus der Simulation, nach der Messung anpassen. Die Seitenantenne muss zwischen den Lochreihen bleiben, die Dachantenne liegt auf `ant_dach_abst` = 5 mm Abstandshaltern über den Dachlöchern (der Bericht zählt sie).
 - `ls_a_x` = 175 mm (A), `ls_abst` = 100 mm vor dem Heckbrett (B): Bohrungen Ø 8,5 für M8-Fassungen. Lässt das Polycarbonat 940 nm gut durch (Kamera-Test), können die Bohrungen entfallen.
 - `fuehr_wand_h` = 3 mm, `fuehr_wand_v` = 4 mm, `fuehr_ueberlapp` = 12 mm: Führungsschiene. Für ein Alu-U-Profil die Wandstärken und den Schlitz an das Profil anpassen.
-- `portal_ueber` = 200 mm: So weit ragen Stirnbrett, Heckbrett und Führungen über das Dach (Vorgabe ca. 20 cm, bis Rev. 16 bis über die gespannte Tür). Gespannt ragt die Tür dann 12 mm heraus. Nicht unter ca. 181 mm, sonst sieht man das Elektronikgehäuse von vorn, und die halbe Tür muss gespannt in den Führungen bleiben; der Bericht prüft beides. `fuehr_stoss_rand` = 10 mm: Abstand der Stöße der Führungsabschnitte zum nächsten Lochrand.
 - `spalt_unten` = 25 mm: So viel bleibt unter der geschlossenen Tür frei, dort endet der Schlitz der Führung (`anschlag_z`). Die Tür wird um diesen Wert kürzer, damit der Riegel geschlossen weiter `sperr_spalt` über ihr liegt. Nicht kleiner machen, sonst wird der Schwanz eingeklemmt (`sim/schwanz.py`).
 - `steck_d` = 5 mm, `steck_tief` = 8 mm: Steckbolzen der hinteren Tür, `steck_y` und `steck_offen_z` folgen daraus. Der Bericht prüft den Abstand zur Türecke und zu den Schrauben.
 - `spax_l` = 25 mm, `spax_l_dach` = 20 mm, `pg_loch` = 7 mm: Spax 4 mm für Dach und Führungsschienen. Das Dach in die Oberholme nur mit 20 mm Länge, der Holm ist nur 19 mm dick. Die Dachschrauben liegen zwischen Holminnenkante und Nut. Der Bericht rechnet Einschraubtiefe und Rest bis zur Innenseite nach. `schraub_abst` = 150 mm ist der größte Abstand, `schraub_rand` = 30 mm der Abstand vom Ende.

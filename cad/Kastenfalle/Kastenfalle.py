@@ -5,8 +5,8 @@
 # oder in Fusion). Die Teile liegen in Gruppen (Komponenten im Browser):
 #   - Geruest_Spanplatte: Boden, Stirnbrett, Heckbrett und zwei Oberholme
 #     an den oberen Längskanten. Stirn- und Heckbrett haben unten je eine
-#     Türöffnung und reichen portal_ueber über das Dach. Dort führen sie die
-#     angehobene Tür, die oben aus den Führungen ragen darf.
+#     Türöffnung und reichen nach oben weiter. Dort führen sie die angehobene
+#     Tür.
 #   - Polycarbonat, ins Gerüst eingenutet: Die Seitenwände stecken ringsum in
 #     Nuten (Boden, Stirnbrett, Heckbrett, Oberholm) und brauchen keine
 #     Schrauben. Das Dach liegt eingerückt auf den Oberholmen, steckt vorn und
@@ -83,7 +83,7 @@
 import adsk.core, adsk.fusion, traceback, math, os
 
 SKRIPT_NAME = 'Kastenfalle'   # = Dateiname des Skripts
-REVISION = 17                 # bei jeder Änderung hochzählen
+REVISION = 16                 # bei jeder Änderung hochzählen
 # r2: Dach aus Polycarbonat statt Spanplatte, getragen von zwei Dachleisten
 #     (Spanplatte) oben innen. Lüftungslöcher nur noch in Polycarbonat
 #     (Seitenwände und Dach), Ø 10 statt 8, höchstens 30 mm. Rückwand ohne Löcher.
@@ -155,12 +155,6 @@ REVISION = 17                 # bei jeder Änderung hochzählen
 #     damit die Wicklung unten nicht trägt. Kabelkanäle an der Spule
 #     unterbrochen, die Kabel von B laufen durch die Zunge. Wickelraum
 #     rahmen_t x rahmen_w jetzt 3 x 3 mm statt 6 x 4.
-# r17: Falle niedriger (Vorgabe 05.11.2026): Stirnbrett, Heckbrett und
-#     Führungen ragen portal_ueber = 200 mm über das Dach statt bis über die
-#     gespannte Tür (232 mm). Gespannt ragt die Tür oben aus den Führungen.
-#     Die Stöße der Führungsabschnitte liegen nicht mehr an Löchern
-#     (fuehr_stoss_rand), bis Rev. 16 saß die lange Holmschraube 0,25 mm vor
-#     dem Stoß.
 
 BAURAUM_MM = 256.0            # Bambu Lab A1
 EPS = 1e-6                    # cm
@@ -231,10 +225,9 @@ PARAMETER = [
     ('fuehr_wand_v',     '4 mm',  'mm', 'Führungsschiene: Wand vor der Tür, hält sie, wenn die Katze drückt'),
     ('fuehr_ueberlapp',  '12 mm', 'mm', 'Führungsschiene greift über die Türkante'),
     ('fuehr_schraub_rand', '20 mm', 'mm', 'erste Schraube vom Ende eines Abschnitts'),
-    ('fuehr_stoss_rand', '10 mm', 'mm', 'Stoß zweier Abschnitte mindestens so weit vom Rand eines Lochs'),
     ('boden_vor',       '6 mm',   'mm', 'Boden ragt so weit vor die Führung. Keine Schwelle: Scherstelle für den Schwanz'),
     ('spalt_unten', '25 mm',  'mm', 'Tür zu: so viel bleibt unter ihr frei (Anschlag in der Führung). Nichts wird eingeklemmt, ISO 13854 Finger: 25 mm'),
-    ('portal_ueber',    '200 mm', 'mm', 'Stirn-, Heckbrett und Führungen ragen so weit über das Dach (Vorgabe ca. 20 cm); die gespannte Tür darf oben herausragen'),
+    ('portal_reserve',  '20 mm',  'mm', 'Führung reicht so weit über die gespannte Tür'),
     # Riegel und Hubmagnet
     ('stift_d',          '5 mm',   'mm', 'Riegelstift Ø (Stahl)'),
     ('sperr_spalt',      '2.5 mm', 'mm', 'Tür zu: Luft Türoberkante bis Riegelstift (Aushebelsicherung)'),
@@ -481,7 +474,7 @@ ABGELEITET = [
     ('anschlag_z',       'spalt_unten',                     'Anschlag im Schlitz = Türunterkante bei geschlossener Tür (z)'),
     ('tuer_h',           'stift_z - stift_d / 2 - sperr_spalt - anschlag_z',
                          'Türhöhe: zu (auf dem Anschlag) liegt die Oberkante sperr_spalt unter dem Stift'),
-    ('portal_h',         'dach_oben + portal_ueber',        'Oberkante Stirnbrett und Führung (z)'),
+    ('portal_h',         'tuer_offen_unten + tuer_h + portal_reserve', 'Oberkante Stirnbrett und Führung (z)'),
     ('pg_aussen',        'innen_b / 2 + pg_d',              'Außenseite Seitenwand (y)'),
     ('nut_y0',           'innen_b / 2 - nut_spiel / 2',     'Nut für die Seitenwand, innen (y)'),
     ('nut_y1',           'pg_aussen + nut_spiel / 2',       'Nut für die Seitenwand, außen (y)'),
@@ -1137,54 +1130,11 @@ def geruest_bauen(b):
 
 
 def fuehrung_abschnitte(b):
-    """Abschnitte einer Führungsschiene: so wenige wie möglich, jeder passt auf
-    den A1. Die Stöße liegen gleichmäßig verteilt, aber nie an einem Steckloch
-    der hinteren Tür oder an der langen Schraube in den Oberholm: Bis zum
-    Lochrand bleibt mindestens fuehr_stoss_rand, sonst rückt der Stoß an den
-    Rand des gesperrten Bereichs. Gibt (Anzahl, Grenzen als Ausdrücke in z)
-    zurück. Verschobene Stöße stehen beim Skriptlauf fest, die übrigen folgen
-    portal_h live."""
-    mm = b.mm
-    hoehe, lang = mm('portal_h'), BAURAUM_MM - 6
-    rand, kurz = mm('fuehr_stoss_rand'), 2 * mm('fuehr_schraub_rand')
-    sperr = [(mm(z) - mm(r) - rand, mm(z) + mm(r) + rand) for z, r in fuehrung_loecher()]
-
-    def versuch(n):
-        stoesse, unten = [], 0.0
-        for k in range(1, n):
-            ideal = hoehe * k / n
-            kandidaten = ([ideal] + [math.floor(a) for a, _ in sperr]
-                          + [math.ceil(e) for _, e in sperr])
-            moeglich = [z for z in kandidaten if not any(a < z < e for a, e in sperr)
-                        and kurz <= z - unten <= lang and hoehe - z <= lang * (n - k)]
-            if not moeglich:
-                return None
-            unten = min(moeglich, key=lambda z: abs(z - ideal))
-            stoesse.append(unten)
-        return stoesse
-
-    n0 = max(1, int(math.ceil(hoehe / lang)))
-    for n in range(n0, n0 + 4):
-        stoesse = versuch(n)
-        if stoesse is not None:
-            break
-    else:
-        n, stoesse = n0, [hoehe * k / n0 for k in range(1, n0)]   # gleichmäßig, der Bericht warnt
-    grenzen = ['0 mm']
-    for k, z in enumerate(stoesse, 1):
-        grenzen.append('portal_h * {} / {}'.format(k, n) if abs(z - hoehe * k / n) < 1e-6
-                       else mm_text(z / 10.0))
-    return n, grenzen + ['portal_h']
-
-
-def fuehrung_loecher():
-    """Löcher in den Führungsschienen, an denen kein Stoß liegen darf: (z,
-    Radius) als Ausdrücke. Die lange Schraube in den Oberholm und die beiden
-    Stecklöcher der hinteren Tür; die übrigen Schrauben verteilt das
-    Schraubbild je Abschnitt mit Abstand zu den Enden."""
-    return [('holm_z0 + holm_h / 2', 'schraube_loch / 2'),
-            ('stift_z', '(steck_d + 0.5 mm) / 2'),
-            ('steck_offen_z', '(steck_d + 0.5 mm) / 2')]
+    """Abschnitte einer Führungsschiene: so viele gleich lange, dass jeder auf
+    den A1 passt. Gibt (Anzahl, Grenzen als Ausdrücke in z) zurück. Die Anzahl
+    steht beim Skriptlauf fest, die Grenzen folgen portal_h live."""
+    n = max(1, int(math.ceil(b.mm('portal_h') / (BAURAUM_MM - 6))))
+    return n, ['portal_h * {} / {}'.format(k, n) for k in range(n + 1)]
 
 
 def fuehrung_namen(b, ende='vorn'):
@@ -2559,39 +2509,6 @@ def hinweise_chipleser(b):
     return h
 
 
-def hinweise_hoehe(b):
-    """Bericht zur Höhe von Stirnbrett, Heckbrett und Führungen (Rev. 17) und zu
-    den Abschnitten der Führungsschienen. Nur Parameter und Lagen, läuft also
-    auch ohne Fusion."""
-    mm = b.mm
-    ok = lambda bedingung: '' if bedingung else '! '
-    h = []
-    drin = mm('portal_h - tuer_offen_unten')
-    raus = mm('tuer_offen_unten + tuer_h - portal_h')
-    h.append('{}Stirnbrett, Heckbrett und Führungen {:.0f} mm über dem Dach (Oberkante {:.0f} mm, ohne Boden). '
-             'Gespannt ragt die Tür {}, {:.0f} mm stecken in den Führungen (mind. die halbe Tür). Riegelbohrung '
-             '{:.0f} mm unter der Oberkante'.format(
-                 ok(drin >= mm('tuer_h') / 2 and mm('portal_h - stift_z') >= 15), mm('portal_ueber'),
-                 mm('portal_h'), '{:.0f} mm oben heraus'.format(raus) if raus > 0 else 'nicht heraus',
-                 min(drin, mm('tuer_h')), mm('portal_h - stift_z')))
-    n, grenzen = fuehrung_abschnitte(b)
-    z_g = [mm(g) for g in grenzen]
-    laengen = [z_g[k + 1] - z_g[k] for k in range(n)]
-    loecher = [(mm(z), mm(r)) for z, r in fuehrung_loecher()]
-    loecher += [(z * 10, mm('schraube_loch / 2')) for z in schraubbild(b)['fuehrung_z']]
-    stoss_rand = min([abs(zs - z) - r for zs in z_g[1:-1] for z, r in loecher] or [float('inf')])
-    passt = max(laengen) <= BAURAUM_MM - 6
-    h.append('{}Führungsschiene je Seite {} Abschnitte ({} mm) x {:.1f} x {:.1f} mm{}, Schlitz {:.0f} mm breit, '
-             '{:.0f} mm tief; flach auf der Rückseite drucken. {}'.format(
-                 ok(passt and stoss_rand >= mm('fuehr_stoss_rand') - 0.5), n,
-                 ' und '.join('{:.0f}'.format(l) for l in laengen), mm('aussen_y - fuehr_y0'),
-                 mm('-span_d - x_fuehr'), ' – passt auf den A1' if passt else ' – ZU LANG für den A1!',
-                 mm('spalt_d'), mm('schlitz_y - fuehr_y0'),
-                 'Stoß bei {} mm, {:.1f} mm vom nächsten Lochrand'.format(
-                     ', '.join('{:.0f}'.format(z) for z in z_g[1:-1]), stoss_rand) if n > 1 else 'Ohne Stoß'))
-    return h
-
-
 def hinweise_sammeln(b, anzahl_loecher):
     mm = b.mm
     ok = lambda bedingung: '' if bedingung else '! '
@@ -2630,7 +2547,6 @@ def hinweise_sammeln(b, anzahl_loecher):
     h.append('Fallhöhe der Tür {:.0f} mm, freier Fall ca. {:.2f} s: Magnet mind. 0,5 s '
              'bestromen, damit der Stift erst nach der Tür zurückkommt'.format(
                  fall, math.sqrt(2 * fall / 1000.0 / G)))
-    h += hinweise_hoehe(b)
 
     # Riegel
     sperr = mm('stift_z - stift_d / 2 - anschlag_z - tuer_h')
@@ -2693,6 +2609,14 @@ def hinweise_sammeln(b, anzahl_loecher):
     h += hinweise_chipleser(b)
 
     # Druckteile
+    n, _ = fuehrung_abschnitte(b)
+    abschnitt = mm('portal_h') / n
+    h.append('{}Führungsschiene je Seite {} Abschnitte à {:.0f} x {:.1f} x {:.1f} mm{}, Schlitz '
+             '{:.0f} mm breit, {:.0f} mm tief; flach auf der Rückseite drucken'.format(
+                 ok(abschnitt <= BAURAUM_MM - 4), n, abschnitt, mm('aussen_y - fuehr_y0'),
+                 mm('-span_d - x_fuehr'),
+                 ' – passt auf den A1' if abschnitt <= BAURAUM_MM - 4 else ' – ZU LANG für den A1!',
+                 mm('spalt_d'), mm('schlitz_y - fuehr_y0')))
     h.append('Magnethalter {:.0f} x {:.0f} x {:.0f} mm (PETG)'.format(
         mm('halter_x1'), mm('2 * halter_y'), mm('stift_z + mag_h / 2 + halter_oben - halter_z0')))
     xs, _ = lueft_raster(b)

@@ -7,16 +7,15 @@ Skript) und prüft:
 
   - beide Antennen-Stufen (STUFE 1: Dach- und Seitenantenne mit Hauben,
     STUFE 2: Rahmenspule mit Spulenhaltern und Kufen, ab Rev. 16)
-  - Überschneidungen zwischen den Führungsschienen, den Teilen der
-    Elektronik, den Antennenhauben, den Spulenhaltern, den Kufen und den
-    Abdeckungen der Lichtschranken und allen anderen Teilen, auf einem Raster
-    von 0,5–2 mm
+  - Überschneidungen zwischen den Teilen der Elektronik, den Antennenhauben,
+    den Spulenhaltern, den Kufen und den Abdeckungen der Lichtschranken (ab
+    Rev. 12) und allen anderen Teilen, auf einem Raster von 0,5–2 mm
   - dass jeder Quader, Zylinder und jedes Prisma von klein nach groß
     angegeben ist (sonst bricht Fusion bei der Bemaßung ab)
   - die Klappe des Akkufachs beim Öffnen bis 90°
   - die neuen Druckteile gegen den Bauraum des A1
-  - die Berichte des Skripts zu Höhe und Führungen, Elektronik, Antenne und
-    Lichtschranken (Zeilen mit "!" sind Fehler)
+  - die Berichte des Skripts zu Elektronik, Antenne und Lichtschranken
+    (Zeilen mit "!" sind Fehler)
 
 Aufruf:  python3 pruefen.py        (nur Python 3, keine Pakete, ca. 40 s)
 Rückgabe 1, wenn etwas nicht passt. Nach Änderungen am Skript laufen lassen.
@@ -39,7 +38,7 @@ BAUEN = ['geruest_bauen', 'tuer_bauen', 'riegel_bauen', 'riegel_hinten_bauen', '
          'chipleser_aussen_bauen', 'gehaeuse_bauen', 'kamera_bauen', 'lesemodul_bauen',
          'kabelkanal_bauen']
 STUFEN = {1: ['antennenhauben_bauen'], 2: ['spulenhalter_bauen', 'kufen_bauen']}
-NEU_PRAEFIX = ('Fuehrung_', 'Gehaeuse_', 'Deckel_', 'Klappe_', 'Fuss_', 'Kamerahaube', 'Scharnierstift', 'REF_LS_',
+NEU_PRAEFIX = ('Gehaeuse_', 'Deckel_', 'Klappe_', 'Fuss_', 'Kamerahaube', 'Scharnierstift', 'REF_LS_',
                'Antennenhaube_', 'Abdeckung_LS_', 'Spulenhalter_', 'Kufe_', 'REF_Rahmenspule',
                'REF_Antenne_')
 
@@ -314,9 +313,9 @@ def stufe_pruefen(kf, ev, werte, stufe):
             fehler += 1
         print('  {:30s} {:6.1f} x {:6.1f} x {:6.1f}{}'.format(n, *d, '  ZU GROSS' if max(d) > 250 else ''))
 
-    print('\nBericht Höhe und Führungen, Chip-Leser, Elektronik, {} und Lichtschranken:'.format(
+    print('\nBericht Chip-Leser, Elektronik, {} und Lichtschranken:'.format(
         'Antennenhauben' if stufe == 1 else 'Spulenhalter'))
-    zeilen = (kf.hinweise_hoehe(b) + kf.hinweise_chipleser(b) + kf.hinweise_elektronik(b)
+    zeilen = (kf.hinweise_chipleser(b) + kf.hinweise_elektronik(b)
               + (kf.hinweise_antennen(b) if stufe == 1 else kf.hinweise_rahmenspule(b))
               + kf.hinweise_lichtschranken(b))
     for zeile in zeilen:
