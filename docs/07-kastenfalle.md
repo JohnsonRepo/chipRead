@@ -1,6 +1,6 @@
 # 07 – Eigene Kastenfalle: Gerüst und Auslösemechanik
 
-**Stand 05.11.2026: Planung, Rev. 16 des Modells (Rev. 12: Elektronik auf dem Dach mit Gehäuse und Akkufach, Kamerahaube, Lesemodul-Gehäuse, Türschranke; Rev. 13: Lichtschranke A startet die Videoaufnahme; Rev. 14: Antennenhauben; Rev. 15: Abdeckungen der Lichtschranken; Rev. 16: Schalter für die Antenne, Spulenhalter der Rahmenspule und Kufen).** CAD-Modell: [`cad/Kastenfalle`](../cad/README.md#kastenfalle), Schaltung: [10](10-schaltung.md). Noch nichts gebaut oder gemessen.
+**Stand 05.11.2026: Planung, Rev. 17 des Modells (Rev. 12: Elektronik auf dem Dach mit Gehäuse und Akkufach, Kamerahaube, Lesemodul-Gehäuse, Türschranke; Rev. 13: Lichtschranke A startet die Videoaufnahme; Rev. 14: Antennenhauben; Rev. 15: Abdeckungen der Lichtschranken; Rev. 16: Schalter für die Antenne, Spulenhalter der Rahmenspule und Kufen; Rev. 17: Stirn- und Heckbrett nur noch 20 cm über dem Dach).** CAD-Modell: [`cad/Kastenfalle`](../cad/README.md#kastenfalle), Schaltung: [10](10-schaltung.md). Noch nichts gebaut oder gemessen.
 
 Die Falle des Vereins ([01](01-falle-bestand.md)) bleibt unverändert. Hier wird eine **eigene Kastenfalle** geplant.
 
@@ -76,13 +76,13 @@ Die Falle des Vereins ([01](01-falle-bestand.md)) bleibt unverändert. Hier wird
 | Lesemodul-Gehäuse durch Sockel und Dachloch bei 444 mm links in den Oberholm (statt einer Dachschraube) | 1 | **4 × 25** | 16 mm | 3 mm |
 | Querträger der Antennenhaube durch die Dachlöcher bei 582 mm in die Oberholme (statt 2 Dachschrauben) | 2 | **4 × 25** | 15 mm | 4 mm |
 | Elektronikgehäuse von innen ins Stirnbrett | 2 | **4 × 16** | 13 mm | 6 mm vor der Vorderseite, an der die Tür läuft |
-| Führungsschienen in Stirn- und Heckbrett | 24 | 4 × 25 | 13 mm | 6 mm |
+| Führungsschienen in Stirn- und Heckbrett | 20 | 4 × 25 | 13 mm | 6 mm |
 | Führungsschienen durch Stirn- bzw. Heckbrett in die Oberholme | 4 | 4 × 50 | ca. 19 mm in den Holm | – |
 | Magnethalter von hinten ins Stirnbrett | 2 | **4 × 20** | 14 mm | 5 mm |
 | Boden in Stirn- und Heckbrett | ca. 8 | 4 × 50 | ca. 30 mm | – |
 | Nur Stufe 2: Kufen von unten in den Boden | 6 | **4 × 16** | 12 mm | 7 mm |
 
-Einkauf: **27 × Spax 4 × 25, 9 × Spax 4 × 20, 12 × Spax 4 × 50, 2 × Spax 4 × 30, 2 × Spax 4 × 16, 7 Karosseriescheiben 4,3 × 15, 2 Steckbolzen Ø 5** (siehe [Hintere Tür](#hintere-tür-und-herausholen-der-katze)), jeweils ein paar mehr. Mit der Rahmenspule (Stufe 2) entfällt der Querträger der Antennenhaube: 2 × 4 × 25 weniger, 2 × 4 × 20 mehr, dazu 6 × 4 × 16 für die Kufen.
+Einkauf: **23 × Spax 4 × 25, 9 × Spax 4 × 20, 12 × Spax 4 × 50, 2 × Spax 4 × 30, 2 × Spax 4 × 16, 7 Karosseriescheiben 4,3 × 15, 2 Steckbolzen Ø 5** (siehe [Hintere Tür](#hintere-tür-und-herausholen-der-katze)), jeweils ein paar mehr. Mit der Rahmenspule (Stufe 2) entfällt der Querträger der Antennenhaube: 2 × 4 × 25 weniger, 2 × 4 × 20 mehr, dazu 6 × 4 × 16 für die Kufen.
 
 Die Dachschrauben liegen mindestens 61 mm neben der Dachantenne, der Hubmagnet 41 cm davor. Akku, Pi und HAT sitzen im Elektronikgehäuse 36 cm vor den Antennen. Bei der Rahmenspule (Stufe 2) liegt die nächste Dachschraube 57 mm neben der Wicklung, die Kufenschrauben 195 mm, Akku, Pi und HAT 43 cm davor. Nach dem Anbau die Antennen trotzdem abstimmen ([08](08-erkennung-und-chippruefung.md)).
 
@@ -96,13 +96,13 @@ Maße in mm, Lochmitte.
 
 | Teil | Löcher | ab Unterkante des Teils | quer |
 |---|---|---|---|
-| Führungsschiene, Abschnitt 1 (vorn und hinten je 2 ×, 243 × 46,5 × 12, unten 25 mm ohne Schlitz = Anschlag) | Ø 4,5 | 20, 121,5, 223, **240,5** (lange Schraube in den Oberholm) | 24,75 von der Außenkante |
-| Führungsschiene, Abschnitt 2 (vorn und hinten je 2 ×, 243 × 46,5 × 12) | Ø 4,5 | 20, 121,5, 223 | 24,75 von der Außenkante |
-| Führungsschiene hinten, zusätzlich für die Steckbolzen | Ø 5,5 | Abschnitt 1: 227,5 (offen halten), Abschnitt 2: 23 (= 266 über dem Boden, verriegelt) | 6 von der Innenkante (101 von der Mitte) |
+| Führungsschiene, Abschnitt 1 (vorn und hinten je 2 ×, 214 × 46,5 × 12, unten 25 mm ohne Schlitz = Anschlag) | Ø 4,5 | 20, 107, 194 | 24,75 von der Außenkante |
+| Führungsschiene, Abschnitt 2 (vorn und hinten je 2 ×, 240 × 46,5 × 12) | Ø 4,5 | **26,5** (= 240,5 über dem Boden, lange Schraube in den Oberholm), 120, 220 | 24,75 von der Außenkante |
+| Führungsschiene hinten, Abschnitt 2, zusätzlich für die Steckbolzen | Ø 5,5 | 13,5 (= 227,5 über dem Boden, offen halten) und 52 (= 266, verriegelt) | 6 von der Innenkante (101 von der Mitte) |
 | Heckbrett, Sacklöcher für die Steckbolzen | Ø 5,5 × 8 tief, von außen | 227,5 und 266 über dem Boden | je 101 neben der Mitte |
 | Magnethalter, Wand am Stirnbrett | Ø 4,5 Schrauben, Ø 5,2 Stiftführung | 11 über der Unterseite | Stift mittig, Schrauben je 16 daneben |
 
-Die Abschnitte stehen von unten nach oben auf dem Boden: Abschnitt 1 von 0 bis 243 mm, Abschnitt 2 bis 486 mm Höhe. Zwischen ca. 246 und 258 mm Höhe sitzt keine Schraube, dort liegt hinten im Stirnbrett die Nut für das Dach.
+Die Abschnitte stehen von unten nach oben auf dem Boden: Abschnitt 1 von 0 bis 214 mm, Abschnitt 2 bis 454 mm Höhe. Der Stoß liegt bewusst unter den Stecklöchern und der langen Schraube, mindestens 10 mm vom nächsten Lochrand (bis Rev. 16 saß die lange Schraube 0,25 mm vor dem Stoß). Zwischen ca. 246 und 258 mm Höhe sitzt keine Schraube, dort liegt hinten im Stirnbrett die Nut für das Dach.
 
 ## Montage
 
@@ -112,7 +112,7 @@ Die Abschnitte stehen von unten nach oben auf dem Boden: Abschnitt 1 von 0 bis 2
 4. Oberholme von oben auf die Seitenwände setzen, die Nut über die Oberkante. Hintere Führungsschienen anschrauben. Die langen Schrauben (4 × 50) gehen durch Führung und Heckbrett und halten die Oberholme hinten.
 5. Dach von vorn in die Nut im Heckbrett schieben und in die Oberholme schrauben.
 6. Stirnbrett vorn ansetzen, die Nuten über Seitenwände und Dachvorderkante, und von unten mit dem Boden verschrauben.
-7. Vordere Führungsschienen (je Seite 2 Abschnitte) anschrauben, der Abschnitt mit dem Anschlag unten. Dort sitzt auch die lange Schraube in den Oberholm.
+7. Vordere Führungsschienen (je Seite 2 Abschnitte) anschrauben, der Abschnitt mit dem Anschlag unten. Die lange Schraube in den Oberholm sitzt im oberen Abschnitt, knapp über dem Stoß.
 8. Türunterkanten runden und entgraten, beide Türen von oben in die Schlitze schieben. Steckbolzen hinten in die oberen Löcher.
 9. Magnethalter hinten auf dem Dach an das Stirnbrett schrauben. Durch seine Stiftführung die **Riegelbohrung Ø 5,5 durch das Stirnbrett** bohren. Dann die vordere Tür so unterlegen, dass ihre Unterkante 230 mm über dem Boden liegt, und durch dieselbe Bohrung das **Riegelloch Ø 6 in die Tür** bohren. So fluchten alle Bohrungen.
 10. Magnet einsetzen und den Stift einfädeln.
@@ -136,8 +136,9 @@ Die Abschnitte stehen von unten nach oben auf dem Boden: Abschnitt 1 von 0 bis 2
 ```
 
 - **Tür:** eine einzelne Polycarbonatplatte, 214 × 236 × 4 mm, Unterkante gerundet und entgratet. Gespannt hängt sie am Riegelstift, geschlossen steht sie auf dem Anschlag in den Führungen.
-- **Führungsschienen:** je Seite eine gedruckte Schiene (PETG) mit Schlitz 5 mm breit und 14 mm tief, vorn 4 mm Wand, hinten 3 mm Wand zum Stirnbrett. Die Tür gleitet auf PETG statt auf Spanplatte. Je Seite 2 Abschnitte à 243 mm, damit sie auf den A1 passen. Flach auf der Rückseite drucken, die vordere Wand überbrückt den Schlitz. Die Abschnitte stumpf stoßen und die Stoßkanten im Schlitz leicht anfasen, damit die Tür nicht hängen bleibt.
+- **Führungsschienen:** je Seite eine gedruckte Schiene (PETG) mit Schlitz 5 mm breit und 14 mm tief, vorn 4 mm Wand, hinten 3 mm Wand zum Stirnbrett. Die Tür gleitet auf PETG statt auf Spanplatte. Je Seite 2 Abschnitte (214 und 240 mm), damit sie auf den A1 passen. Flach auf der Rückseite drucken, die vordere Wand überbrückt den Schlitz. Die Abschnitte stumpf stoßen und die Stoßkanten im Schlitz leicht anfasen, damit die Tür nicht hängen bleibt.
 - **Aluminium** geht auch: ein U-Profil mit 5–6 mm lichter Weite je Seite, auf das Stirnbrett geschraubt (über eine Leiste oder einen gedruckten Halter). Dann die Parameter `fuehr_*` an das Profil anpassen. Gedruckt ist der Schlitz genauer, und es gibt kein Metall nahe der Tür.
+- **Höhe (Rev. 17, Vorgabe 05.11.2026):** Stirnbrett, Heckbrett und Führungen enden 200 mm über dem Dach, 454 mm über dem Boden (bisher 486 mm, bis über die gespannte Tür). Gespannt ragt die Tür 12 mm oben aus den Führungen, 224 mm stecken noch darin. Das reicht, damit sie gerade bleibt und frei fällt. Niedriger geht es nur mit einem flacheren Elektronikgehäuse, sonst sieht man es von vorn (Oberkante 433 mm). Parameter `portal_ueber`.
 - **Anschlag statt Boden:** Der Schlitz endet 25 mm über dem Boden. Die Tür bleibt darauf stehen, unter ihr bleiben 25 mm frei ([Schwanzschutz](#schwanzschutz-nachrechnung)).
 - **Keine Schwelle.** Der Boden geht flach durch die Türebene, eine Schwelle wäre eine Scherstelle. Die Tür hält unten nur in den Führungen. Drückt die Katze dagegen, biegt sich die Unterkante in der Mitte grob 5 mm nach außen. Eine Öffnung, durch die sie passt, entsteht dabei nicht.
 - **Keine Schließkante:** Die Tür setzt auf nichts auf, eine weiche Kante bringt nichts mehr (bis Rev. 8 gab es eine aus TPU). Die Tür ist um den Spalt kürzer, damit der Riegel geschlossen weiter 2,5 mm über ihr liegt.
@@ -262,7 +263,7 @@ Schaltung und Bedienung stehen in [10](10-schaltung.md), alle Kaufteile in [`har
     Oberholm                                                       Oberholm
 ```
 
-- **Wo:** vorn auf dem Dach, direkt hinter dem Stirnbrett. Von vorn ist das Gehäuse nicht zu sehen (Oberkante 433 mm, Stirnbrett 486 mm), nach vorn ragt nichts über die Falle. Hinten bleibt die Tür frei. Akku, Pi, HAT und Wandler sitzen 36 cm vor den Antennen.
+- **Wo:** vorn auf dem Dach, direkt hinter dem Stirnbrett. Von vorn ist das Gehäuse nicht zu sehen (Oberkante 433 mm, Stirnbrett 454 mm), nach vorn ragt nichts über die Falle. Hinten bleibt die Tür frei. Akku, Pi, HAT und Wandler sitzen 36 cm vor den Antennen.
 - **Lüftung:** Kein Teil liegt auf einem Lüftungsloch. Das Gehäuse steht auf zwei Füßen über den Oberholmen, 45 mm über dem Dach. Unter ihm liegen 5 Dachlöcher (erste Lochspalte) mit freier Luft darüber, das Gehäuse beschattet sie nur. Füße und Kamerahaube stehen in lochfreien Bereichen: über den Oberholmen und im Streifen hinter dem Stirnbrett bis 45 mm.
 - **Befestigung:** Die Füße sind durch die vorhandenen Dachlöcher bei 30 mm in die Oberholme geschraubt, Spax 4 × 30 statt 4 × 20 (siehe [Verschraubung](#verschraubung)). Das Gehäuse sitzt mit 4 × M4 in Gewindeeinsätzen auf den Füßen und ist von innen mit 2 × Spax 4 × 16 ins Stirnbrett geschraubt, die Spitze bleibt 6 mm vor der Vorderseite. Alle Schrauben sind nur bei offenem Gehäuse erreichbar. **Die Falle nicht am Gehäuse tragen.**
 - **Akkufach** (links): Der NP-F-Akku steckt senkrecht auf der Akkuplatte an der Trennwand, Platz bis NP-F970 (51 mm dick), darüber 44 mm zum Greifen. Klappe mit Scharnier vorn (Edelstahlstift Ø 3): Geöffnet lehnt sie am Stirnbrett, ein Neodym-Magnet 6 × 3 hält sie zu. Regenschürze an der Stirnseite, Ablauf Ø 5 im Boden. Die Akkuleitung geht durch die Trennwand ins Elektronikfach.
@@ -308,14 +309,14 @@ Die Maße folgen den Parametern im Fusion-Skript. Ändert sich etwas, steht die 
 | Teil | Stück | Maß in mm | Material | Bearbeitung |
 |---|---|---|---|---|
 | Boden | 1 | 824 × 283 | Spanplatte 19 | ragt vorn und hinten je 37 mm über Stirn- bzw. Heckbrett, Führungen und Türen stehen darauf, flach durch die Türebenen. Kanten runden. Oben 2 Nuten längs, durchgehend |
-| Stirnbrett | 1 | 486 hoch × 283 | Spanplatte 19 | Ausschnitt 190 × 220 unten mittig, Riegelbohrung Ø 5,5 durch, mittig in 266 mm Höhe. Hinten 2 Nuten senkrecht bis 239 mm Höhe, 1 Nut waagerecht für das Dach (249,5–254,5 mm hoch, 266 mm lang, mittig) |
-| Heckbrett | 1 | 486 hoch × 283 | Spanplatte 19 | wie das Stirnbrett: Ausschnitt 190 × 220 unten mittig, innen 2 Nuten senkrecht bis 239 mm Höhe und 1 Nut für das Dach. Statt der Riegelbohrung 4 Sacklöcher Ø 5,5 × 8 für die Steckbolzen (Bohrplan) |
+| Stirnbrett | 1 | 454 hoch × 283 | Spanplatte 19 | Ausschnitt 190 × 220 unten mittig, Riegelbohrung Ø 5,5 durch, mittig in 266 mm Höhe. Hinten 2 Nuten senkrecht bis 239 mm Höhe, 1 Nut waagerecht für das Dach (249,5–254,5 mm hoch, 266 mm lang, mittig) |
+| Heckbrett | 1 | 454 hoch × 283 | Spanplatte 19 | wie das Stirnbrett: Ausschnitt 190 × 220 unten mittig, innen 2 Nuten senkrecht bis 239 mm Höhe und 1 Nut für das Dach. Statt der Riegelbohrung 4 Sacklöcher Ø 5,5 × 8 für die Steckbolzen (Bohrplan) |
 | Oberholm | 2 | 750 × 44 | Spanplatte 19 | unten 1 Nut längs, durchgehend |
 | Seitenwand | 2 | 763 × 244 | Polycarbonat 4 | je 28 Lüftungslöcher Ø 10 (2 Reihen), Lichtschranken T, A und B je Ø 8,5, keine Schraublöcher |
 | Dach | 1 | 763 × 263 | Polycarbonat 4 | 70 Lüftungslöcher Ø 10 (5 Reihen, Raster 50 × 40), 12 Schraublöcher Ø 7 |
 | Tür vorn | 1 | 214 breit × 236 hoch | Polycarbonat 4 | Loch Ø 6 mittig, 36 mm über der Unterkante (beim Einbau bohren). Unterkante runden |
 | Tür hinten | 1 | 214 breit × 236 hoch | Polycarbonat 4 | ohne Loch. Unterkante runden |
-| Führungsschiene | 8 | 243 × 46,5 × 12 | PETG-Druck | vorn und hinten je Seite 2 Abschnitte, hinten zusätzlich 2 Löcher Ø 5,5 für die Steckbolzen, Schlitz 5 × 14 mm, im unteren Abschnitt endet der Schlitz 25 mm über dem Boden (Anschlag). Schraublöcher Ø 4,5 (Bohrplan) |
+| Führungsschiene | 4 + 4 | 214 bzw. 240 × 46,5 × 12 | PETG-Druck | vorn und hinten je Seite 2 Abschnitte, hinten im oberen Abschnitt zusätzlich 2 Löcher Ø 5,5 für die Steckbolzen, Schlitz 5 × 14 mm, im unteren Abschnitt endet der Schlitz 25 mm über dem Boden (Anschlag). Schraublöcher Ø 4,5 (Bohrplan) |
 | Magnethalter | 1 | 42 × 44 × 23 | PETG-Druck | Stiftführung Ø 5,2, 2 Schraublöcher Ø 4,5 |
 | Riegelstift | 1 | Ø 5 × ca. 51 | Stahl | Spitze leicht gerundet, Verbindung zum Magnetanker je nach Magnet |
 | Steckbolzen | 2 | Ø 5, ca. 20 mm Schaft + Kopf/Ring | Stahl | z. B. Steckbolzen mit Ring oder 5-mm-Stahlstift mit umgebogenem Griff, an einer Schnur sichern |
@@ -336,7 +337,7 @@ Die Maße folgen den Parametern im Fusion-Skript. Ändert sich etwas, steht die 
 
 Alle Nuten: 5 mm breit, 8 mm tief, Außenkante der Nut 12 mm von der Außenkante des Holzteils.
 
-**Außenmaße** des Kastens ca. 824 × 283 × 505 mm (Führung und Magnet liegen innerhalb). Die Abdeckungen der Lichtschranken stehen seitlich je ca. 24 mm über das Holz, die Kabelkanäle ca. 12 mm. Mit der Rahmenspule (Stufe 2) steht die Falle auf zwei Kufen 9,5 mm höher, der Spulenhalter steht ringsum 7,5 mm über Holz und Dach. Das Elektronikgehäuse liegt innerhalb dieser Maße. **Gewicht** ca. 11 kg, davon ca. 6,6 kg Spanplatte, 3,2 kg Polycarbonat und 1,2 kg gedruckte Führungen. Dazu kommt die Elektronik mit Gehäuse und Akku, geschätzt 1–1,5 kg. Mit 16-mm-Platte wird sie leichter, dann werden aber die Nutwangen dünner.
+**Außenmaße** des Kastens ca. 824 × 283 × 473 mm (Führung und Magnet liegen innerhalb, gespannt ragt die Tür 12 mm darüber). Die Abdeckungen der Lichtschranken stehen seitlich je ca. 24 mm über das Holz, die Kabelkanäle ca. 12 mm. Mit der Rahmenspule (Stufe 2) steht die Falle auf zwei Kufen 9,5 mm höher, der Spulenhalter steht ringsum 7,5 mm über Holz und Dach. Das Elektronikgehäuse liegt innerhalb dieser Maße. **Gewicht** ca. 10,7 kg, davon ca. 6,4 kg Spanplatte, 3,2 kg Polycarbonat und 1,1 kg gedruckte Führungen. Dazu kommt die Elektronik mit Gehäuse und Akku, geschätzt 1–1,5 kg. Mit 16-mm-Platte wird sie leichter, dann werden aber die Nutwangen dünner.
 
 ## Getroffene Annahmen, bitte bestätigen oder ändern
 
