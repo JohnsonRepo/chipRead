@@ -1,6 +1,6 @@
 # 07 – Eigene Kastenfalle: Gerüst und Auslösemechanik
 
-**Stand 05.11.2026: Planung, Rev. 13 des Modells (Rev. 12: Elektronik auf dem Dach mit Gehäuse und Akkufach, Kamerahaube, Lesemodul-Gehäuse, Türschranke; Rev. 13: Lichtschranke A startet die Videoaufnahme).** CAD-Modell: [`cad/Kastenfalle`](../cad/README.md#kastenfalle), Schaltung: [10](10-schaltung.md). Noch nichts gebaut oder gemessen.
+**Stand 05.11.2026: Planung, Rev. 14 des Modells (Rev. 12: Elektronik auf dem Dach mit Gehäuse und Akkufach, Kamerahaube, Lesemodul-Gehäuse, Türschranke; Rev. 13: Lichtschranke A startet die Videoaufnahme; Rev. 14: Antennenhauben).** CAD-Modell: [`cad/Kastenfalle`](../cad/README.md#kastenfalle), Schaltung: [10](10-schaltung.md). Noch nichts gebaut oder gemessen.
 
 Die Falle des Vereins ([01](01-falle-bestand.md)) bleibt unverändert. Hier wird eine **eigene Kastenfalle** geplant.
 
@@ -71,16 +71,17 @@ Die Falle des Vereins ([01](01-falle-bestand.md)) bleibt unverändert. Hier wird
 
 | Wo | Stück | Spax | Einschraubtiefe | Spitze bleibt vor der Innenseite |
 |---|---|---|---|---|
-| Dach in die Oberholme, 20,5 mm vom Dachrand | 9 | **4 × 20** | 16 mm | 3 mm (Holm nur 19 mm dick) |
+| Dach in die Oberholme, 20,5 mm vom Dachrand | 7 | **4 × 20** | 16 mm | 3 mm (Holm nur 19 mm dick) |
 | Füße des Elektronikgehäuses durch die Dachlöcher bei 30 mm in die Oberholme (statt 2 Dachschrauben) | 2 | **4 × 30** | 16 mm | 3 mm |
 | Lesemodul-Gehäuse durch Sockel und Dachloch bei 444 mm links in den Oberholm (statt einer Dachschraube) | 1 | **4 × 25** | 16 mm | 3 mm |
+| Querträger der Antennenhaube durch die Dachlöcher bei 582 mm in die Oberholme (statt 2 Dachschrauben) | 2 | **4 × 25** | 15 mm | 4 mm |
 | Elektronikgehäuse von innen ins Stirnbrett | 2 | **4 × 16** | 13 mm | 6 mm vor der Vorderseite, an der die Tür läuft |
 | Führungsschienen in Stirn- und Heckbrett | 24 | 4 × 25 | 13 mm | 6 mm |
 | Führungsschienen durch Stirn- bzw. Heckbrett in die Oberholme | 4 | 4 × 50 | ca. 19 mm in den Holm | – |
 | Magnethalter von hinten ins Stirnbrett | 2 | **4 × 20** | 14 mm | 5 mm |
 | Boden in Stirn- und Heckbrett | ca. 8 | 4 × 50 | ca. 30 mm | – |
 
-Einkauf: **25 × Spax 4 × 25, 11 × Spax 4 × 20, 12 × Spax 4 × 50, 2 × Spax 4 × 30, 2 × Spax 4 × 16, 9 Karosseriescheiben 4,3 × 15, 2 Steckbolzen Ø 5** (siehe [Hintere Tür](#hintere-tür-und-herausholen-der-katze)), jeweils ein paar mehr.
+Einkauf: **27 × Spax 4 × 25, 9 × Spax 4 × 20, 12 × Spax 4 × 50, 2 × Spax 4 × 30, 2 × Spax 4 × 16, 7 Karosseriescheiben 4,3 × 15, 2 Steckbolzen Ø 5** (siehe [Hintere Tür](#hintere-tür-und-herausholen-der-katze)), jeweils ein paar mehr.
 
 Die Dachschrauben liegen mindestens 61 mm neben der Dachantenne, der Hubmagnet 41 cm davor. Akku, Pi und HAT sitzen im Elektronikgehäuse 36 cm vor den Antennen. Nach dem Anbau die Antennen trotzdem abstimmen ([08](08-erkennung-und-chippruefung.md)).
 
@@ -115,8 +116,9 @@ Die Abschnitte stehen von unten nach oben auf dem Boden: Abschnitt 1 von 0 bis 2
 9. Magnethalter hinten auf dem Dach an das Stirnbrett schrauben. Durch seine Stiftführung die **Riegelbohrung Ø 5,5 durch das Stirnbrett** bohren. Dann die vordere Tür so unterlegen, dass ihre Unterkante 230 mm über dem Boden liegt, und durch dieselbe Bohrung das **Riegelloch Ø 6 in die Tür** bohren. So fluchten alle Bohrungen.
 10. Magnet einsetzen und den Stift einfädeln.
 11. **Elektronik** ([unten](#elektronik-auf-dem-dach-rev-12)): Kamerahaube von innen an den Gehäuseboden schrauben. Die Dachschrauben bei 30 mm (links und rechts) herausdrehen, die Füße aufsetzen und mit Spax 4 × 30 durch die Dachlöcher in die Oberholme schrauben. Gehäuse aufsetzen, von innen mit 4 × M4 auf die Füße und mit 2 × Spax 4 × 16 ins Stirnbrett schrauben (mit der Bohrlehre anzeichnen, Ø 2,5 vorbohren). Links die Dachschraube bei 444 mm herausdrehen und das Lesemodul-Gehäuse mit Spax 4 × 25 an ihrer Stelle festschrauben.
+12. **Antennen** ([unten](#antennenhauben-rev-14)): Dachantenne von unten in die Nut der Antennenhaube legen und mit Heißkleber fixieren. Die Dachschrauben bei 582 mm herausdrehen, die Haube aufsetzen und den Querträger mit Spax 4 × 25 durch die Dachlöcher festschrauben. Seitenantenne in die Seitenhaube legen, Moosgummi auf die Strebenenden kleben, die Haube schräg in die Vertiefung zwischen Boden und Oberholm setzen und gerade drücken. Beide Antennen danach abstimmen.
 
-**Eine Platte tauschen:** Elektronikgehäuse samt Füßen, Lesemodul-Gehäuse, Magnethalter, Dachschrauben, vordere Bodenschrauben und die zwei langen Holmschrauben vorn lösen, Stirnbrett samt Führung abnehmen, Dach nach vorn herausziehen, Seitenwand nach vorn herausschieben.
+**Eine Platte tauschen:** Elektronikgehäuse samt Füßen, Lesemodul-Gehäuse, Antennenhauben, Magnethalter, Dachschrauben, vordere Bodenschrauben und die zwei langen Holmschrauben vorn lösen, Stirnbrett samt Führung abnehmen, Dach nach vorn herausziehen, Seitenwand nach vorn herausschieben.
 
 ## Tür und Führung
 
@@ -297,6 +299,8 @@ Die Maße folgen den Parametern im Fusion-Skript. Ändert sich etwas, steht die 
 | Kamerahaube | 1 | 42 × 68 × 43 | PETG schwarz | 3 Fächer, geneigte Halteplatten, 2 Einsätze M3 |
 | Lesemodul-Gehäuse und Deckel | 1 + 1 | 112 × 43 × 24 und 112 × 43 × 3 | ASA oder PETG | Sockel für Spax 4 × 25, 2 Einsätze M3, 3 Kabeldurchführungen Ø 8 |
 | Scharnierstift | 1 | Ø 3 × 81 | Edelstahl | Stab ablängen, entgraten |
+| Antennenhaube Dach | 1 | 150 × 236 × 12 | ASA oder PETG | Rahmen mit Nut über der Wicklung, innen offen, Querträger mit 2 Senkungen für Spax 4 × 25, Kabelarm ([Antennenhauben](#antennenhauben-rev-14)) |
+| Antennenhaube Seite | 1 | 112 × 229 × 12 | ASA oder PETG | Fach für die Seitenantenne, 2 Streben, Kabelnut, Ablauf |
 
 Alle Nuten: 5 mm breit, 8 mm tief, Außenkante der Nut 12 mm von der Außenkante des Holzteils.
 
@@ -329,7 +333,35 @@ Alle Nuten: 5 mm breit, 8 mm tief, Außenkante der Nut 12 mm von der Außenkante
 
 ## Chip-Leser in dieser Falle
 
-**Neu (31.10.2026): Die Antennen sollen außen sitzen,** der Ring im Innenraum entfällt damit. Konzept mit Simulation, Lichtschranken und Auslösung in [08](08-erkennung-und-chippruefung.md). Im CAD-Modell (ab Rev. 3) sitzen Dach- und Seitenantenne sowie die Lichtschranken A und B als Platzhalter außen, Ring und Rahmenspule sind ausgeblendet. Ab Rev. 12 kommen die Türschranke T und das Lesemodul-Gehäuse am linken Oberholm dazu. Die Punkte unten gelten für den Ring und bleiben als Vergleich stehen.
+**Neu (31.10.2026): Die Antennen sollen außen sitzen,** der Ring im Innenraum entfällt damit. Konzept mit Simulation, Lichtschranken und Auslösung in [08](08-erkennung-und-chippruefung.md). Im CAD-Modell (ab Rev. 3) sitzen Dach- und Seitenantenne sowie die Lichtschranken A und B als Platzhalter außen, Ring und Rahmenspule sind ausgeblendet. Ab Rev. 12 kommen die Türschranke T und das Lesemodul-Gehäuse am linken Oberholm dazu, ab Rev. 14 die Antennenhauben (unten). Die Punkte danach gelten für den Ring und bleiben als Vergleich stehen.
+
+### Antennenhauben (Rev. 14)
+
+Die Hauben halten Dach- und Seitenantenne an der Stelle aus der Simulation ([08](08-erkennung-und-chippruefung.md)) und schützen sie vor Regen, Stößen und Tieren draußen. Sie sind aus PETG oder ASA, ohne Metall, lassen sich rückstandslos abnehmen und brauchen keine neuen Löcher im Polycarbonat. **Kein Lüftungsloch wird zugedeckt**, das prüft der Bericht.
+
+```
+ Dach, Draufsicht                              Seite links, Ansicht von außen
+
+ ┌─────────┐ Lesemodul-Gehäuse                    Oberholm
+ └────┬┬───┘                                  ━━━━━━━━━━━━━━━━━━━━━━━━
+      ││ Kabelarm                                ║║ ○      ║
+  ┌───┘└──────────┐   ┃                        ┌─╫╫────────╨──┐
+  │ ┌───────────┐ ├───┨ Querträger              │ ┌──────────┐ │
+  │ │  offen,   │ │   ┃ auf den                 │ │ Antenne  │ │
+  │ │ Lüftung   │ ├───┨ Dachschrauben           │ │          │ │
+  │ └───────────┘ │   ┃ bei 582 mm              │ └──────────┘ │
+  └───────────────┘   ┃                        └──╥────────╥──┘
+   Rahmen mit Nut                                  ║ ○      ║  Streben
+   über der Wicklung                            ━━━━━━━━━━━━━━━━━━━━━━━━ Boden
+```
+
+- **Dach:** Ein Rahmen mit Nut umschließt die Wicklung von oben, innen ist er offen. Er schwebt 4 mm über dem Dach, die Lüftungslöcher unter ihm bleiben offen wie bisher unter der Antenne. Zwei Arme führen zu einem Querträger hinter der Antenne. Er liegt zwischen zwei Lochspalten auf dem Dach und ist mit den vorhandenen Dachschrauben bei 582 mm in die Oberholme geschraubt (Spax 4 × 25 statt 4 × 20, 69 mm von der Antenne). Vorn stützen zwei Füße zwischen den Lochreihen. Ein Kabelarm führt die Zuleitung zum Lesemodul-Gehäuse. Die Abstandshalter unter der Antenne entfallen, die Haube hält sie in 5 mm Höhe.
+- **Seite:** Eine Haube in der Vertiefung zwischen Boden und Oberholm, außen bündig mit dem Holz. Die Antenne liegt in einem Fach vor der Seitenwand, Auflagen in den Ecken halten sie 2 mm vor dem Polycarbonat. Zwei Streben zwischen den Lochspalten reichen bis zum Boden und zum Oberholm. Mit Moosgummi an den Strebenenden ist die Haube dazwischen eingeklemmt, ganz ohne Schrauben. Die Zuleitung läuft in einer Nut der vorderen oberen Strebe nach oben zum Kabelkanal, unten hat das Fach einen Ablauf.
+- **Antenne einlegen:** mit ein paar Punkten Heißkleber in Nut bzw. Fach. Er lässt sich wieder lösen.
+- **Von innen** sieht die Katze die Wicklung weiter durch das Polycarbonat. Dafür sorgt wie geplant die Decke über der Falle.
+- **Stufe 2:** Die Rahmenspule ersetzt beide Antennen, dann entfallen die Hauben. Im Modell überschneiden sie sich mit der ausgeblendeten Rahmenspule.
+- **Abmessungen** hängen an `ant_a`, `ant_w` und `ant_d`. Die Werte sind geschätzt, erst die Antennen messen, dann drucken.
+
 
 - **Kein Stahlgitter:** Die Simulation ([05](05-antenne.md)) rechnet mit Gitterdämpfung k = 0,5–1. Hier gibt es kein Gitter, der Ring um den Napf hat also eher mehr Reserve. Prüfen per Messung (Testplan [06](06-testplan.md)).
 - **Ring passt:** Innen Ø 190 mm, außen ca. 214 mm. Seitlich bleiben je 18 mm, oben 31 mm Luft. Die Oberholme stören nicht: Wo sie beginnen (97,5 mm von der Mitte), ist der Ring nur 156 mm hoch, der Holm beginnt bei 231 mm. Ringebene 75 mm vor der Napfmitte, dazwischen 7,5 mm Luft zum Napf.

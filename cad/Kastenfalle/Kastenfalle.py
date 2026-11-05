@@ -20,7 +20,8 @@
 #     Abschnitte geteilt, die auf den A1 passen, der Magnethalter auf dem
 #     Dach, das Elektronikgehäuse mit Deckel und Klappe auf zwei Füßen, die
 #     Kamerahaube darunter, das Lesemodul-Gehäuse mit Deckel am linken
-#     Oberholm und die Bohrlehren (PLA, ausgeblendet).
+#     Oberholm, die Antennenhauben für Dach- und Seitenantenne und die
+#     Bohrlehren (PLA, ausgeblendet).
 #   - Kaufteile: Riegelstift (Stahl), zwei Steckbolzen (Stahl), Scharnierstift.
 #   - Elektronik: REF_-Platzhalter der Schaltung aus docs/10 (Akku, Akkuplatte,
 #     HAT, Pi, Lochrasterplatine mit ESP32, Wandler, Funkempfänger,
@@ -66,16 +67,16 @@
 #   riegel_zug  0 mm = Stift ausgefahren, riegel_hub = vom Magneten gezogen
 #   tuer_hinten_unten, steck_z  hintere Tür und Steckbolzen (zu / offen halten)
 # Alle Maße sind User-Parameter und bauen das Modell live um. Ausnahmen: Die
-# Lüftungslöcher, die geneigte Kamera und die Schrauben unter den Füßen und
-# dem Lesemodul-Gehäuse werden beim Skriptlauf gesetzt, nach Änderungen neu
-# ausführen.
+# Lüftungslöcher, die geneigte Kamera und die Schrauben unter den Füßen, dem
+# Lesemodul-Gehäuse und dem Querträger der Antennenhaube werden beim
+# Skriptlauf gesetzt, nach Änderungen neu ausführen.
 #
 # Daneben gehört die gleichnamige .manifest-Datei.
 
 import adsk.core, adsk.fusion, traceback, math, os
 
 SKRIPT_NAME = 'Kastenfalle'   # = Dateiname des Skripts
-REVISION = 13                 # bei jeder Änderung hochzählen
+REVISION = 14                 # bei jeder Änderung hochzählen
 # r2: Dach aus Polycarbonat statt Spanplatte, getragen von zwei Dachleisten
 #     (Spanplatte) oben innen. Lüftungslöcher nur noch in Polycarbonat
 #     (Seitenwände und Dach), Ø 10 statt 8, höchstens 30 mm. Rückwand ohne Löcher.
@@ -126,6 +127,12 @@ REVISION = 13                 # bei jeder Änderung hochzählen
 # r13: Lichtschranke A startet die Videoaufnahme (Entscheidung 05.11.2026,
 #     docs/10). Der Bericht prüft, dass die Kamera die Stelle von A sieht.
 #     Geometrie unverändert.
+# r14: Antennenhauben für Dach- und Seitenantenne (Stufe 1). Dach: Rahmen mit
+#     Nut über der Wicklung, innen offen und schwebend, Querträger auf den
+#     vorhandenen Dachschrauben, Stützen, Kabelarm zum Lesemodul-Gehäuse.
+#     Seite: Haube in der Vertiefung, außen bündig, zwischen Boden und
+#     Oberholm eingeklemmt, Kabelnut. Kein Metall, keine neuen Löcher im
+#     Polycarbonat, kein Lüftungsloch zugedeckt.
 
 BAURAUM_MM = 256.0            # Bambu Lab A1
 EPS = 1e-6                    # cm
@@ -148,7 +155,7 @@ GRUPPEN = [
     ('Geruest_Spanplatte', ['Boden', 'Stirnbrett', 'Heckbrett', 'Oberholm_']),
     ('Polycarbonat',       ['Dach', 'Seitenwand_', 'Tuer', 'Tuer_hinten']),
     ('Druckteile',         ['Fuehrung_', 'Magnethalter', 'Gehaeuse_', 'Deckel_', 'Klappe_',
-                            'Fuss_', 'Kamerahaube', 'Bohrlehre_']),
+                            'Fuss_', 'Kamerahaube', 'Antennenhaube_', 'Bohrlehre_']),
     ('Kaufteile',          ['Riegelstift', 'Steckbolzen_', 'Scharnierstift']),
     ('Elektronik',         ELEKTRONIK_REF),
     ('Referenz',           ['REF_']),
@@ -363,6 +370,26 @@ PARAMETER = [
     ('ls_t_z',          '80 mm',   'mm', 'Türschranke T über Boden (docs/10: 5–10 cm)'),
     ('kanal_b',         '15 mm',   'mm', 'Kabelkanal hoch (selbstklebend, außen an den Oberholmen)'),
     ('kanal_t',         '12 mm',   'mm', 'Kabelkanal tief'),
+    # Antennenhauben (Rev. 14): halten und schützen Dach- und Seitenantenne (Stufe 1)
+    ('ah_luft',         '0.5 mm',  'mm', 'Luft um die Wicklung in den Antennenhauben'),
+    ('ah_wand',         '2 mm',    'mm', 'Antennenhaube Dach: Wände des Rahmens'),
+    ('ah_deckel',       '2 mm',    'mm', 'Antennenhaube Dach: Deckfläche über der Nut'),
+    ('ah_unten',        '1 mm',    'mm', 'Antennenhaube Dach: Wände reichen so weit unter die Wicklung'),
+    ('ah_arm_b',        '12 mm',   'mm', 'Antennenhaube Dach: Arme zum Querträger, breit'),
+    ('ah_arm_y',        '21 mm',   'mm', 'Antennenhaube Dach: Arme, Mitte (|y|)'),
+    ('ah_traeger_b',    '24 mm',   'mm', 'Antennenhaube Dach: Querträger längs (x), liegt zwischen zwei Lochspalten'),
+    ('ah_traeger_h',    '12 mm',   'mm', 'Antennenhaube Dach: Querträger hoch'),
+    ('ah_traeger_steg', '6 mm',    'mm', 'Antennenhaube Dach: Querträger unter dem Schraubenkopf (Spax 4 x 25)'),
+    ('ah_stuetze_d',    '8 mm',    'mm', 'Antennenhaube Dach: Stützen vorn, Ø'),
+    ('ah_stuetze_y',    '20 mm',   'mm', 'Antennenhaube Dach: Stützen (|y|), zwischen den Lochreihen'),
+    ('ah_kanal_b',      '12 mm',   'mm', 'Antennenhaube Dach: Kabelarm zum Lesemodul-Gehäuse, breit'),
+    ('sh_rand',         '6 mm',    'mm', 'Antennenhaube Seite: Rand um die Antenne'),
+    ('sh_d',            '3 mm',    'mm', 'Antennenhaube Seite: Rückwand außen'),
+    ('sh_spalt',        '0.5 mm',  'mm', 'Antennenhaube Seite: Luft zur Seitenwand'),
+    ('sh_auflage',      '8 mm',    'mm', 'Antennenhaube Seite: Auflagen in den Ecken hinter der Antenne'),
+    ('sh_strebe_b',     '10 mm',   'mm', 'Antennenhaube Seite: Streben breit'),
+    ('sh_strebe_x',     '35 mm',   'mm', 'Antennenhaube Seite: Streben neben der Antennenmitte (x), zwischen den Lochspalten'),
+    ('sh_klemm',        '1 mm',    'mm', 'Antennenhaube Seite: Luft an den Strebenenden für Moosgummi'),
 ]
 
 # Abgeleitete Größen – nicht direkt ändern, sie folgen den Parametern oben.
@@ -441,6 +468,17 @@ ABGELEITET = [
     ('lm_y1',       'aussen_y',                     'Lesemodul-Gehäuse außen (y), bündig mit dem Oberholm'),
     ('lm_ym',       '(lm_y0 + lm_y1) / 2',          'Lesemodul-Gehäuse Mitte (y)'),
     ('lm_z1',       'dach_oben + lm_h',             'Oberkante Lesemodul-Gehäuse ohne Deckel (z)'),
+    # Antennenhauben (Rev. 14)
+    ('ah_innen',    'ant_a / 2 - ant_w - ah_luft',  'Antennenhaube Dach: Nut innen (halbe Kantenlänge)'),
+    ('ah_aussen',   'ant_a / 2 + ah_luft',          'Antennenhaube Dach: Nut außen (halbe Kantenlänge)'),
+    ('ah_z0',       'dach_oben + ant_dach_abst - ah_unten', 'Antennenhaube Dach: Unterkante (z), schwebt über dem Dach'),
+    ('ah_z1',       'dach_oben + ant_dach_abst + ant_d + ah_luft', 'Antennenhaube Dach: Nutgrund (z)'),
+    ('ah_z2',       'ah_z1 + ah_deckel',            'Antennenhaube Dach: Oberkante (z)'),
+    ('sh_y0',       'pg_aussen + sh_spalt',         'Antennenhaube Seite: Seite zur Wand (y)'),
+    ('sh_x0',       'ant_x - ant_a / 2 - sh_rand',  'Antennenhaube Seite: vorn (x)'),
+    ('sh_x1',       'ant_x + ant_a / 2 + sh_rand',  'Antennenhaube Seite: hinten (x)'),
+    ('sh_z0',       'ant_seite_z - ant_a / 2 - sh_rand', 'Antennenhaube Seite: unten (z)'),
+    ('sh_z1',       'ant_seite_z + ant_a / 2 + sh_rand', 'Antennenhaube Seite: oben (z)'),
 ]
 
 # Stellungen, die von abgeleiteten Größen abhängen (werden zuletzt angelegt).
@@ -502,6 +540,7 @@ DURCHSICHT = {
 # Platzhalter der Elektronik nur, damit sie überhaupt eins haben)
 MATERIAL_PRAEFIX = [('Fuehrung_', 'PETG'), ('Gehaeuse_', 'PETG'), ('Deckel_', 'PETG'),
                     ('Klappe_', 'PETG'), ('Fuss_', 'PETG'), ('Kamerahaube', 'PETG'),
+                    ('Antennenhaube_', 'PETG'),
                     ('REF_', 'ABS Plastic')]
 # Holzoptik für die Spanplatte: erste Bibliotheks-Appearance, deren Name
 # einen dieser Begriffe enthält. Nichts gefunden = Optik bleibt, kein Fehler.
@@ -1593,6 +1632,162 @@ def kabelkanal_bauen(b):
                  'holm_z0 + (holm_h + kanal_b) / 2', NEU, name)
 
 
+def antennen_traeger_x(b):
+    """Dachschrauben hinter der Dachantenne, die den Querträger der
+    Antennenhaube halten: x in cm, links und rechts dieselbe. None, wenn es
+    keine gibt."""
+    x_min = b.wert('ant_x + ah_aussen + ah_wand + 10 mm')
+    s = schraubbild(b)['dach_holm']
+    beide = {x for x, y in s if y > 0} & {x for x, y in s if y < 0}
+    hinter = sorted(x for x in beide if x > x_min)
+    return hinter[0] if hinter else None
+
+
+def antennenhauben_bauen(b):
+    """Abdeckungen für Dach- und Seitenantenne (Stufe 1, docs/08). Sie halten
+    die Antennen an der simulierten Stelle und schützen sie vor Wetter, Tieren
+    und Stößen. Kein Metall, keine neuen Löcher im Polycarbonat, kein
+    Lüftungsloch zugedeckt, rückstandslos abnehmbar.
+
+    Dach: ein Rahmen mit Nut, der die Wicklung von oben umschließt. Er ist innen
+    offen und schwebt ah_z0 über dem Dach, die Dachlöcher bleiben also frei.
+    Zwei Arme führen zu einem Querträger, der zwischen zwei Lochspalten auf dem
+    Dach liegt und mit den vorhandenen Dachschrauben in die Oberholme
+    geschraubt ist (Spax 4 x 25 statt 4 x 20). Vorn stützen zwei Füße zwischen
+    den Lochreihen. Ein Kabelarm führt die Zuleitung zum Lesemodul-Gehäuse.
+
+    Seite: eine Haube in der Vertiefung zwischen Boden und Oberholm, außen
+    bündig mit dem Holz. Die Antenne liegt in einem Fach vor der Seitenwand,
+    Auflagen in den Ecken halten sie in ihrem Abstand. Zwei Streben zwischen
+    den Lochspalten reichen bis zum Boden und zum Oberholm, mit Moosgummi an
+    den Enden ist die Haube dazwischen eingeklemmt. Die Zuleitung läuft in
+    einer Nut der vorderen oberen Strebe zum Kabelkanal."""
+    # --- Dach ---
+    d = 'Antennenhaube_Dach'
+    ra = 'ah_aussen + ah_wand'                 # halbe Außenkante des Rahmens
+    ri = 'ah_innen - ah_wand'                  # halbe lichte Weite innen
+    b.quader(d, 'ant_x - ({})'.format(ra), 'ant_x + ({})'.format(ra), '-({})'.format(ra), ra,
+             'ah_z0', 'ah_z2', NEU, d)
+    b.quader(d + '_Nut', 'ant_x - ah_aussen', 'ant_x + ah_aussen', '-ah_aussen', 'ah_aussen',
+             'ah_z0 - 1 mm', 'ah_z1', WEG, d)
+    b.quader(d + '_Innenwand', 'ant_x - ah_innen', 'ant_x + ah_innen', '-ah_innen', 'ah_innen',
+             'ah_z0', 'ah_z2', DAZU, d)
+    b.quader(d + '_Mitte', 'ant_x - ({})'.format(ri), 'ant_x + ({})'.format(ri), '-({})'.format(ri), ri,
+             'ah_z0 - 1 mm', 'ah_z2 + 1 mm', WEG, d)
+    # Stützen vorn unter der Außenwand, zwischen den Lochreihen
+    for seite, y in (('links', 'ah_stuetze_y'), ('rechts', '-ah_stuetze_y')):
+        b.zylinder('{}_Stuetze_{}'.format(d, seite), 'ant_x - ah_aussen - ah_wand / 2', y, 'ah_stuetze_d',
+                   'dach_oben', 'ah_z0 + 1 mm', DAZU, d)
+    # Querträger auf den vorhandenen Dachschrauben hinter der Antenne, dazu zwei Arme
+    xt = antennen_traeger_x(b)
+    xm = mm_text(xt) if xt is not None else 'ant_x + ant_a'
+    yt = '(holm_y0 + nut_y0) / 2'              # Dachschrauben (|y|), wie im Schraubbild
+    b.quader(d + '_Traeger', '({}) - ah_traeger_b / 2'.format(xm), '({}) + ah_traeger_b / 2'.format(xm),
+             '-({} + 7 mm)'.format(yt), '{} + 7 mm'.format(yt), 'dach_oben', 'dach_oben + ah_traeger_h',
+             DAZU, d)
+    for seite, y0, y1 in seiten('ah_arm_y - ah_arm_b / 2', 'ah_arm_y + ah_arm_b / 2'):
+        b.quader('{}_Arm_{}'.format(d, seite), 'ant_x + ({}) - 1 mm'.format(ra),
+                 '({}) - ah_traeger_b / 2 + 1 mm'.format(xm), y0, y1, 'ah_z0', 'ah_z2', DAZU, d)
+    if xt is not None:
+        for seite, y in (('links', yt), ('rechts', '-({})'.format(yt))):
+            b.zylinder('{}_Senkung_{}'.format(d, seite), xm, y, 'fuss_senk',
+                       'dach_oben + ah_traeger_steg', 'dach_oben + ah_traeger_h + 1 mm', WEG, d)
+            b.zylinder('{}_Schraube_{}'.format(d, seite), xm, y, 'schraube_loch',
+                       'dach_oben - 1 mm', 'dach_oben + ah_traeger_steg + 1 mm', WEG, d)
+    # Kabelarm zum Lesemodul-Gehäuse, offen nach unten wie die Nut
+    schraube = lesemodul_schraube(b)
+    xk = '({}) + 20 mm'.format(mm_text(schraube[0]) if schraube else '(lm_x0 + lm_x1) / 2')
+    b.quader(d + '_Kabelarm', '({}) - ah_kanal_b / 2'.format(xk), '({}) + ah_kanal_b / 2'.format(xk),
+             'ah_aussen + ah_wand - 1 mm', 'lm_y0 - 1 mm', 'ah_z0', 'ah_z2', DAZU, d)
+    b.quader(d + '_Kabelarm_Nut', '({}) - ah_kanal_b / 2 + ah_wand'.format(xk),
+             '({}) + ah_kanal_b / 2 - ah_wand'.format(xk), 'ah_aussen - 1 mm', 'lm_y0',
+             'ah_z0 - 1 mm', 'ah_z1', WEG, d)
+
+    # --- Seite (links) ---
+    s = 'Antennenhaube_Seite'
+    ax0, ax1 = 'ant_x - ant_a / 2 - ah_luft', 'ant_x + ant_a / 2 + ah_luft'
+    az0, az1 = 'ant_seite_z - ant_a / 2 - ah_luft', 'ant_seite_z + ant_a / 2 + ah_luft'
+    b.quader(s, 'sh_x0', 'sh_x1', 'sh_y0', 'aussen_y', 'sh_z0', 'sh_z1', NEU, s)
+    b.quader(s + '_Fach', ax0, ax1, 'sh_y0 - 1 mm', 'aussen_y - sh_d', az0, az1, WEG, s)
+    ya = 'pg_aussen + ant_seite_abst + ant_d + ah_luft'     # Auflagen hinter der Antenne
+    for kx, (x0, x1) in enumerate(((ax0, '{} + sh_auflage'.format(ax0)), ('{} - sh_auflage'.format(ax1), ax1))):
+        for kz, (z0, z1) in enumerate(((az0, '{} + sh_auflage'.format(az0)), ('{} - sh_auflage'.format(az1), az1))):
+            b.quader('{}_Auflage_{}'.format(s, 2 * kx + kz + 1), x0, x1, ya, 'aussen_y - sh_d + 0.5 mm',
+                     z0, z1, DAZU, s)
+    for k, xs in enumerate(('ant_x - sh_strebe_x', 'ant_x + sh_strebe_x')):
+        x0, x1 = '({}) - sh_strebe_b / 2'.format(xs), '({}) + sh_strebe_b / 2'.format(xs)
+        b.quader('{}_Strebe_unten_{}'.format(s, k + 1), x0, x1, 'sh_y0', 'aussen_y',
+                 'sh_klemm', 'sh_z0 + 0.5 mm', DAZU, s)
+        b.quader('{}_Strebe_oben_{}'.format(s, k + 1), x0, x1, 'sh_y0', 'aussen_y',
+                 'sh_z1 - 0.5 mm', 'holm_z0 - sh_klemm', DAZU, s)
+    xs = 'ant_x - sh_strebe_x'
+    b.quader(s + '_Kabelnut', '({}) - 2 mm'.format(xs), '({}) + 2 mm'.format(xs), 'sh_y0 - 1 mm',
+             'sh_y0 + 4 mm', '{} - 1 mm'.format(az1), 'holm_z0', WEG, s)
+    b.quader(s + '_Kabelausgang', '({}) - 2 mm'.format(xs), '({}) + 2 mm'.format(xs), 'sh_y0 - 1 mm',
+             'aussen_y + 1 mm', 'holm_z0 - sh_klemm - 8 mm', 'holm_z0', WEG, s)
+    b.quader(s + '_Ablauf', 'ant_x - 5 mm', 'ant_x + 5 mm', 'sh_y0 - 1 mm', 'aussen_y - sh_d',
+             'sh_z0 - 1 mm', '{} + 0.5 mm'.format(az0), WEG, s)
+
+
+def hinweise_antennen(b):
+    """Bericht zu den Antennenhauben (Rev. 14). Nur Parameter und Lagen, läuft
+    also auch ohne Fusion."""
+    mm, w = b.mm, b.wert
+    ok = lambda bedingung: '' if bedingung else '! '
+    h = []
+    xs, ys = lueft_raster(b)
+    r = w('lueft_d') / 2
+    # Dach: was auf dem Dach aufliegt (Querträger, Stützen), gegen die Dachlöcher
+    xt = antennen_traeger_x(b)
+    zu = []
+    if xt is not None:
+        tx0, tx1 = xt - w('ah_traeger_b / 2'), xt + w('ah_traeger_b / 2')
+        ty = w('(holm_y0 + nut_y0) / 2 + 7 mm')
+        zu += [(x, y) for x in xs for y in ys if x + r > tx0 and x - r < tx1 and abs(y) - r < ty]
+    sx, sy, sr = w('ant_x - ah_aussen - ah_wand / 2'), w('ah_stuetze_y'), w('ah_stuetze_d / 2')
+    zu += [(x, y) for x in xs for y in ys for vz in (1, -1) if math.hypot(x - sx, y - vz * sy) < r + sr]
+    schwebt = mm('ah_z0 - dach_oben')
+    h.append('{}Antennenhaube Dach: Rahmen mit Nut über der Wicklung, innen offen, {:.0f} mm über dem Dach. Zwei '
+             'Arme zum Querträger bei x = {} mm, zwei Stützen vorn, Kabelarm zum Lesemodul-Gehäuse. Dachlöcher '
+             'zugedeckt: {}'.format(ok(xt is not None and not zu and schwebt >= 3), schwebt,
+                                    '{:.0f}'.format(xt * 10) if xt is not None else 'KEINE', len(zu)))
+    tief = mm('25 mm - ah_traeger_steg - dach_d')
+    ax0, ax1, ah = mm('ant_x - ant_a / 2'), mm('ant_x + ant_a / 2'), mm('ant_a / 2')
+    abstand = (abstand_rechteck(xt * 10, mm('(holm_y0 + nut_y0) / 2'), ax0, ax1, -ah, ah)
+               if xt is not None else float('nan'))
+    h.append('{}Querträger mit Spax 4 x 25 durch die vorhandenen Dachlöcher statt 4 x 20: {:.0f} mm im Oberholm, '
+             'Spitze {:.0f} mm vor der Unterseite. Die Schrauben sind dieselben wie bisher, {:.0f} mm von der '
+             'Dachantenne'.format(ok(12 <= tief <= mm('holm_h') - 2 and abstand >= 30), tief,
+                                   mm('holm_h') - tief, abstand))
+    # Seite: was an der Seitenwand anliegt, gegen die Lüftungslöcher
+    flaechen = [(w('sh_x0'), w('sh_x1'), w('sh_z0'), w('sh_z1'))]
+    for xm in (w('ant_x - sh_strebe_x'), w('ant_x + sh_strebe_x')):
+        x0, x1 = xm - w('sh_strebe_b / 2'), xm + w('sh_strebe_b / 2')
+        flaechen += [(x0, x1, w('sh_klemm'), w('sh_z0')), (x0, x1, w('sh_z1'), w('holm_z0 - sh_klemm'))]
+    zs = (w('lueft_z1'), w('lueft_z2'))
+    zu_s = {(x, z) for x in xs for z in zs for x0, x1, z0, z1 in flaechen
+            if x + r > x0 and x - r < x1 and z + r > z0 and z - r < z1}
+    r_t = w('ls_rohr_d / 2')
+    ls_frei = min(max(w('sh_x0') - (w(x) + r_t), (w(x) - r_t) - w('sh_x1')) for _, x, _ in LICHTSCHRANKEN) * 10
+    h.append('{}Antennenhaube Seite: in der Vertiefung zwischen Boden und Oberholm, außen bündig mit dem Holz, mit '
+             'Moosgummi an den Strebenenden eingeklemmt (je {:.0f} mm Luft). Streben bei x = {:.0f} und {:.0f} mm, '
+             'Seitenlöcher zugedeckt: {}'.format(ok(not zu_s and ls_frei > 0), mm('sh_klemm'),
+                                                 mm('ant_x - sh_strebe_x'), mm('ant_x + sh_strebe_x'), len(zu_s)))
+    h.append('Antennenhauben ohne Metall, die Antennen mit Heißkleber einlegen. Kabel: Dachantenne im Kabelarm zum '
+             'Lesemodul-Gehäuse, Seitenantenne in der Nut der vorderen oberen Strebe zum Kabelkanal. Für die '
+             'Rahmenspule (Stufe 2) entfallen beide Hauben')
+    vorn = min(mm('ant_x - ah_aussen - ah_wand'), mm('ant_x - ah_aussen - ah_wand / 2 - ah_stuetze_d / 2'))
+    d_l = (xt * 10 if xt is not None else mm('ant_x + ant_a')) + mm('ah_traeger_b / 2') - vorn
+    d_b = 2 * mm('(holm_y0 + nut_y0) / 2 + 7 mm')
+    d_h = max(mm('ah_z2'), mm('dach_oben + ah_traeger_h')) - mm('dach_oben')
+    s_b, s_h, s_t = mm('sh_x1 - sh_x0'), mm('holm_z0 - 2 * sh_klemm'), mm('aussen_y - sh_y0')
+    gross = max(d_l, d_b, s_b, s_h)
+    h.append('{}Druckteile Antennen (PETG oder ASA): Antennenhaube_Dach {:.0f} x {:.0f} x {:.0f}, '
+             'Antennenhaube_Seite {:.0f} x {:.0f} x {:.0f}. Größtes Maß {:.0f} mm'.format(
+                 ok(gross <= BAURAUM_MM - 6), d_l, d_b, d_h, s_b, s_t, s_h, gross))
+    return h
+
+
 def bohrlehre_gehaeuse(app, design, b):
     """Lochbild der zwei Schrauben, mit denen das Elektronikgehäuse ins
     Stirnbrett geschraubt wird, zum Anzeichnen an der Rückseite des Stirnbretts.
@@ -2006,8 +2201,10 @@ def hinweise_sammeln(b, anzahl_loecher):
              'Unterlegscheiben {:.0f} mm von der Rahmenspule'.format(
                  ok(zu_ant >= 30 and zu_rahmen >= 0), zu_ant, zu_rahmen))
     h += hinweise_elektronik(b)
-    h.append('Lüftungs- und Schraublöcher, die geneigte Kamera und die Schrauben unter Füßen und '
-             'Lesemodul-Gehäuse hängen nicht an Parametern: nach Änderung neu ausführen.')
+    h += hinweise_antennen(b)
+    h.append('Lüftungs- und Schraublöcher, die geneigte Kamera und die Schrauben unter Füßen, '
+             'Lesemodul-Gehäuse und Querträger der Antennenhaube hängen nicht an Parametern: nach Änderung '
+             'neu ausführen.')
     return h
 
 
@@ -2053,6 +2250,7 @@ def run(context):
         kamera_bauen(b)
         lesemodul_bauen(b)
         kabelkanal_bauen(b)
+        antennenhauben_bauen(b)
         bohrlehre_magnethalter(app, design, b)
         bohrlehre_gehaeuse(app, design, b)
 

@@ -5,11 +5,14 @@ Wertet alle Parameter mit ihren Standardwerten aus, baut das Modell mit einem
 Aufzeichner nach (Quader, Zylinder und Prismen in mm, Reihenfolge wie im
 Skript) und prüft:
 
-  - Überschneidungen zwischen den Teilen der Elektronik (Rev. 12) und allen
-    anderen Teilen, auf einem Raster von 0,5–2 mm
+  - Überschneidungen zwischen den Teilen der Elektronik und der
+    Antennenhauben (ab Rev. 12) und allen anderen Teilen, auf einem Raster
+    von 0,5–2 mm
+  - dass jeder Quader, Zylinder und jedes Prisma von klein nach groß
+    angegeben ist (sonst bricht Fusion bei der Bemaßung ab)
   - die Klappe des Akkufachs beim Öffnen bis 90°
   - die Druckteile der Elektronik gegen den Bauraum des A1
-  - den Elektronik-Bericht des Skripts (Zeilen mit "!" sind Fehler)
+  - den Elektronik- und Antennen-Bericht des Skripts (Zeilen mit "!" sind Fehler)
 
 Aufruf:  python3 pruefen.py        (nur Python 3, keine Pakete, ca. 10 s)
 Rückgabe 1, wenn etwas nicht passt. Nach Änderungen am Skript laufen lassen.
@@ -26,7 +29,8 @@ PFAD = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'Kastenfalle.py'
 # Gewollte Überschneidungen: Die Rahmenspule (Stufe 2, ausgeblendet) ersetzt
 # Dach- und Seitenantenne und kreuzt die Kabelkanäle.
 ERWARTET = {frozenset(('REF_Kabelkanal_links', 'REF_Rahmenspule')),
-            frozenset(('REF_Kabelkanal_rechts', 'REF_Rahmenspule'))}
+            frozenset(('REF_Kabelkanal_rechts', 'REF_Rahmenspule')),
+            frozenset(('Antennenhaube_Dach', 'REF_Rahmenspule'))}
 
 
 def laden():
@@ -66,6 +70,12 @@ class Mock:
     def __init__(self, kf, ev):
         self.kf, self.ev = kf, ev
         self.teile = {}
+        self.verdreht = []      # Bereiche, die groß vor klein stehen
+
+    def _ordnung(self, name, *paare):
+        for a, b in paare:
+            if self.ev(a) > self.ev(b) + 1e-9:
+                self.verdreht.append('{}: {} > {}'.format(name, a, b))
 
     def wert(self, a):
         return self.ev(a) / 10.0
@@ -89,16 +99,20 @@ class Mock:
             self.teile[z].ops.append((op, form, name))
 
     def quader(self, name, x0, x1, y0, y1, z0, z1, op, koerper):
+        self._ordnung(name, (x0, x1), (y0, y1), (z0, z1))
         form = ('box', sorted((self.ev(x0), self.ev(x1))), sorted((self.ev(y0), self.ev(y1))),
                 sorted((self.ev(z0), self.ev(z1))))
         self._ablegen(name, form, op, koerper)
 
     def zylinder(self, name, cx, cy, d, z0, z1, op, koerper):
+        self._ordnung(name, (z0, z1))
         form = ('zyl', 'z', {'x': self.ev(cx), 'y': self.ev(cy)}, self.ev(d), None,
                 sorted((self.ev(z0), self.ev(z1))))
         self._ablegen(name, form, op, koerper)
 
     def zylinder_achse(self, name, achse, mitte, d, a0, a1, op, koerper, d_innen=None, durch=False):
+        if not durch:
+            self._ordnung(name, (a0, a1))
         bereich = (-1e9, 1e9) if durch else sorted((self.ev(a0), self.ev(a1)))
         form = ('zyl', achse, {m: self.ev(v) for m, v in mitte.items()}, self.ev(d),
                 self.ev(d_innen) if d_innen else None, bereich)
@@ -110,6 +124,7 @@ class Mock:
             self._ablegen(name, form, 'WEG', koerper)
 
     def prisma(self, name, achse, punkte, a0, a1, op, koerper):
+        self._ordnung(name, (a0, a1))
         quer = [m for m in 'xyz' if m != achse]
         poly = [(p[quer[0]] * 10, p[quer[1]] * 10) for p in punkte]
         form = ('prisma', achse, quer, poly, sorted((self.ev(a0), self.ev(a1))))
@@ -204,10 +219,11 @@ def main():
     for f in ('geruest_bauen', 'tuer_bauen', 'riegel_bauen', 'riegel_hinten_bauen', 'lueftung_bauen',
               'lichtschranke_bauen', 'verschraubung_bauen', 'chipleser_referenz_bauen',
               'chipleser_aussen_bauen', 'gehaeuse_bauen', 'kamera_bauen', 'lesemodul_bauen',
-              'kabelkanal_bauen'):
+              'kabelkanal_bauen', 'antennenhauben_bauen'):
         getattr(kf, f)(b)
     neu = {n for n in b.teile if kf.gruppe_von(n) in ('Elektronik',) or n.startswith(
-        ('Gehaeuse_', 'Deckel_', 'Klappe_', 'Fuss_', 'Kamerahaube', 'Scharnierstift', 'REF_LS_T_'))}
+        ('Gehaeuse_', 'Deckel_', 'Klappe_', 'Fuss_', 'Kamerahaube', 'Scharnierstift', 'REF_LS_T_',
+         'Antennenhaube_'))}
     print('Teile gesamt:', len(b.teile), ' davon neu:', len(neu))
     for g, _ in kf.GRUPPEN:
         print('  {:20s} {}'.format(g, sorted(n for n in b.teile if kf.gruppe_von(n) == g and n in neu)))
@@ -216,7 +232,8 @@ def main():
 
     # Überschneidungen: jedes neue Teil gegen alle anderen
     boxen = {n: aabb(t) for n, t in b.teile.items()}
-    fehler = 0
+    fehler = len(b.verdreht)
+    print('\nBereiche groß vor klein:', b.verdreht or 'keine')
     print('\nÜberschneidungen (Raster 0,5–2 mm):')
     gefunden = 0
     for a, c in itertools.combinations(sorted(b.teile), 2):
@@ -274,8 +291,8 @@ def main():
             fehler += 1
         print('  {:24s} {:6.1f} x {:6.1f} x {:6.1f}{}'.format(n, *d, '  ZU GROSS' if max(d) > 250 else ''))
 
-    print('\nBericht Elektronik:')
-    for zeile in kf.hinweise_elektronik(b):
+    print('\nBericht Elektronik und Antennenhauben:')
+    for zeile in kf.hinweise_elektronik(b) + kf.hinweise_antennen(b):
         fehler += zeile.startswith('!')
         print('  -', zeile)
     print('\n' + ('Alles passt.' if not fehler else '{} Fehler.'.format(fehler)))
