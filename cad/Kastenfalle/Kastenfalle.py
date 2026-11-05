@@ -20,7 +20,8 @@
 #     Abschnitte geteilt, die auf den A1 passen, der Magnethalter auf dem
 #     Dach, das Elektronikgehäuse mit Deckel und Klappe auf zwei Füßen, die
 #     Kamerahaube darunter, das Lesemodul-Gehäuse mit Deckel am linken
-#     Oberholm, die Antennenhauben für Dach- und Seitenantenne, die
+#     Oberholm, die Antennenhauben für Dach- und Seitenantenne (Stufe 1)
+#     bzw. die Spulenhalter der Rahmenspule und zwei Kufen (Stufe 2), die
 #     Abdeckungen der Lichtschranken und die Bohrlehren (PLA, ausgeblendet).
 #   - Kaufteile: Riegelstift (Stahl), zwei Steckbolzen (Stahl), Scharnierstift.
 #   - Elektronik: REF_-Platzhalter der Schaltung aus docs/10 (Akku, Akkuplatte,
@@ -28,13 +29,13 @@
 #     LTE-Antenne, Taster, Kippschalter, Kamera, IR-Strahler, Lesemodule,
 #     Kabelkanäle).
 #   - Referenz: Hubmagnet als Platzhalter und die REF_-Teile für den
-#     Chip-Leser (docs/08): Futternapf, Dachantenne und
-#     Seitenantenne links (je 100 x 100 mm, außen; die Seitenantenne liegt in
-#     der Vertiefung zwischen den Holzteilen), Sender und Empfänger der
-#     Lichtschranken T (Tür), A (Eingang) und B (Napf) in ihren Abdeckungen
-#     außen an beiden Seitenwänden.
-#     Ausgeblendet: die Rahmenspule um den Kasten (Stufe 2) und die
-#     Ring-Antenne innen (entfällt).
+#     Chip-Leser (docs/08): Futternapf, die Antenne nach STUFE (unten), Sender
+#     und Empfänger der Lichtschranken T (Tür), A (Eingang) und B (Napf) in
+#     ihren Abdeckungen außen an beiden Seitenwänden.
+#     Stufe 1: Dachantenne und Seitenantenne links (je 100 x 100 mm, außen;
+#     die Seitenantenne liegt in der Vertiefung zwischen den Holzteilen).
+#     Stufe 2: die Wicklung der Rahmenspule um den Kasten.
+#     Ausgeblendet: die Ring-Antenne innen (entfällt).
 # Alle Komponenten liegen unverschoben im Ursprung der Falle und sind fixiert.
 # Bewegt wird über Parameter, nicht durch Ziehen.
 #
@@ -59,6 +60,11 @@
 #   hinten durch das Dach in die Falle. Die Lesemodule sitzen in einem eigenen
 #   Gehäuse am linken Oberholm neben den Antennen.
 #
+# Antenne (STUFE unten, Rev. 16): Stufe 1 baut Dach- und Seitenantenne mit
+#   ihren Hauben, Stufe 2 die Rahmenspule in einem Ring aus Spulenhaltern um
+#   den Kasten und zwei Kufen unter dem Boden. Welche es wird, ist noch offen
+#   (docs/08, nach der Messung).
+#
 # Koordinaten: x = Länge (Innenseite Stirnbrett bei 0, Heckbrett bei +x),
 # y = Breite (Mitte 0, +y = links, von der Tür aus gesehen), z = Höhe
 # (Bodenoberseite = 0).
@@ -77,7 +83,7 @@
 import adsk.core, adsk.fusion, traceback, math, os
 
 SKRIPT_NAME = 'Kastenfalle'   # = Dateiname des Skripts
-REVISION = 15                 # bei jeder Änderung hochzählen
+REVISION = 16                 # bei jeder Änderung hochzählen
 # r2: Dach aus Polycarbonat statt Spanplatte, getragen von zwei Dachleisten
 #     (Spanplatte) oben innen. Lüftungslöcher nur noch in Polycarbonat
 #     (Seitenwände und Dach), Ø 10 statt 8, höchstens 30 mm. Rückwand ohne Löcher.
@@ -139,16 +145,34 @@ REVISION = 15                 # bei jeder Änderung hochzählen
 #     eine Strebe zwischen den Lochspalten klemmt sie zwischen Boden und
 #     Oberholm, das Kabel läuft in ihrer Nut zum Kabelkanal. REF_LS_* sind
 #     jetzt die Bauteile statt der Röhrchen, ls_rohr_d ist der Lichtkanal.
+# r16: Schalter STUFE für die Antenne: 1 = Dach- und Seitenantenne mit Hauben
+#     (wie bisher), 2 = Rahmenspule. Für Stufe 2 Spulenhalter: ein Ring um
+#     den Kasten aus vier Trägern mit Nut für die Wicklung (nach hinten offen,
+#     Zunge in der Vertiefung, mit Moosgummi eingeklemmt) und vier Deckeln
+#     mit Feder, deren Stöße gegen die der Träger versetzt sind. Ohne
+#     Schrauben und Metall. Kabelarm für die Spulenenden zum
+#     Lesemodul-Gehäuse (dort ein Loch hinten), zwei Kufen unter dem Boden,
+#     damit die Wicklung unten nicht trägt. Kabelkanäle an der Spule
+#     unterbrochen, die Kabel von B laufen durch die Zunge. Wickelraum
+#     rahmen_t x rahmen_w jetzt 3 x 3 mm statt 6 x 4.
 
 BAURAUM_MM = 256.0            # Bambu Lab A1
 EPS = 1e-6                    # cm
 G = 9.81                      # m/s²
 ALPHA_PC = 65e-6              # Wärmedehnung Polycarbonat, 1/K
 
+# Antenne des Chip-Lesers (docs/08, noch offen, nach der Messung entscheiden):
+#   1 = Dach- und Seitenantenne (je 100 x 100 mm) mit Antennenhauben (Rev. 14)
+#   2 = Rahmenspule um den Kasten in Spulenhaltern, dazu zwei Kufen unter dem
+#       Boden (Rev. 16)
+# Beide schließen sich aus. Nach dem Umstellen das Skript neu ausführen.
+STUFE = 1
+
 # STEP-Export: True schreibt je Teil eine Datei (Dateiname = Teilname) und die
 # ganze Falle nach EXPORT_ORDNER. Die REF_-Platzhalter bekommen keine eigene Datei.
 STEP_EXPORT = False
-EXPORT_ORDNER = os.path.expanduser('~/Desktop/FusionExport/' + SKRIPT_NAME)
+EXPORT_ORDNER = os.path.expanduser('~/Desktop/FusionExport/' + SKRIPT_NAME
+                                   + ('' if STUFE == 1 else '_Stufe2'))
 
 # Gliederung im Browser: Gruppe -> Teile. Jedes Teil ist eine Komponente mit
 # genau einem Körper. Einträge mit '_' am Ende sind Präfixe.
@@ -156,13 +180,13 @@ ELEKTRONIK_REF = ['REF_Akku_NPF', 'REF_Akkuplatte', 'REF_HAT_SIM7600', 'REF_Pi_Z
                   'REF_Lochraster', 'REF_ESP32_Board', 'REF_Wandler_5V', 'REF_Funkempfaenger',
                   'REF_LTE_Antenne', 'REF_Taster', 'REF_Kippschalter', 'REF_Kamera',
                   'REF_IR_LED_links', 'REF_IR_LED_rechts', 'REF_Lesemodul_1', 'REF_Lesemodul_2',
-                  'REF_Kabelkanal_links', 'REF_Kabelkanal_rechts']
+                  'REF_Kabelkanal_']
 GRUPPEN = [
     ('Geruest_Spanplatte', ['Boden', 'Stirnbrett', 'Heckbrett', 'Oberholm_']),
     ('Polycarbonat',       ['Dach', 'Seitenwand_', 'Tuer', 'Tuer_hinten']),
     ('Druckteile',         ['Fuehrung_', 'Magnethalter', 'Gehaeuse_', 'Deckel_', 'Klappe_',
-                            'Fuss_', 'Kamerahaube', 'Antennenhaube_', 'Abdeckung_LS_',
-                            'Bohrlehre_']),
+                            'Fuss_', 'Kamerahaube', 'Antennenhaube_', 'Spulenhalter_', 'Kufe_',
+                            'Abdeckung_LS_', 'Bohrlehre_']),
     ('Kaufteile',          ['Riegelstift', 'Steckbolzen_', 'Scharnierstift']),
     ('Elektronik',         ELEKTRONIK_REF),
     ('Referenz',           ['REF_']),
@@ -253,9 +277,9 @@ PARAMETER = [
     ('ant_seite_z',    '120 mm', 'mm', 'Mitte Seitenantenne über Boden (zwischen den Lochreihen)'),
     ('ant_seite_abst', '2 mm',   'mm', 'Luft Seitenantenne bis Seitenwand'),
     ('rahmen_x',       '525 mm', 'mm', 'Stufe 2: Rahmenspule um den Kasten, zwischen zwei Lochspalten'),
-    ('rahmen_t',       '6 mm',   'mm', 'Stufe 2: Drahtführung der Rahmenspule, Breite längs'),
-    ('rahmen_w',       '4 mm',   'mm', 'Stufe 2: Drahtführung, Stärke'),
-    ('rahmen_abst',    '2 mm',   'mm', 'Stufe 2: Luft Drahtführung bis Kasten'),
+    ('rahmen_t',       '3 mm',   'mm', 'Stufe 2: Wickelraum längs (x), Nut im Spulenhalter'),
+    ('rahmen_w',       '3 mm',   'mm', 'Stufe 2: Wickelraum quer zur Kastenwand (25 Wdg. 0,3 mm: ca. 2 mm² Draht)'),
+    ('rahmen_abst',    '2 mm',   'mm', 'Stufe 2: Kasten bis Wicklung (Luft und Innenwand des Spulenhalters)'),
     # Lichtschranken A (Eingang) und B (Napf), Sender und Empfänger außen
     ('ls_abst',   '100 mm', 'mm', 'Lichtschranke B vor dem Heckbrett'),
     ('ls_a_x',    '175 mm', 'mm', 'Lichtschranke A hinter dem Stirnbrett, startet die Videoaufnahme (docs/10)'),
@@ -406,6 +430,29 @@ PARAMETER = [
     ('lsh_spiel',       '0.4 mm',  'mm', 'Abdeckung Lichtschranke: Bauteil in der Fassung (Montagespiel)'),
     ('lsh_strebe_b',    '10 mm',   'mm', 'Abdeckung Lichtschranke: Strebe breit'),
     ('lsh_kabel',       '4 mm',    'mm', 'Abdeckung Lichtschranke: Kabelnut breit und tief'),
+    # Spulenhalter der Rahmenspule (Rev. 16, Stufe 2): Ring um den Kasten aus vier
+    # Trägern mit Nut und vier versetzten Deckeln mit Feder, ohne Schrauben
+    ('sp_luft',         '0.5 mm',  'mm', 'Spulenhalter: Luft zum Kasten (Holz und Dach)'),
+    ('sp_rueck',        '3 mm',    'mm', 'Spulenhalter: Rückwand vor der Wicklung (x)'),
+    ('sp_wand',         '2.5 mm',  'mm', 'Spulenhalter: Außenwand neben der Wicklung'),
+    ('sp_feder',        '2 mm',    'mm', 'Spulenhalter: Feder des Deckels, steckt so tief in der Nut über der Wicklung'),
+    ('sp_deckel',       '2 mm',    'mm', 'Spulenhalter: Deckel dick'),
+    ('sp_feder_spiel',  '0.2 mm',  'mm', 'Spulenhalter: Feder schmaler als die Nut, sie klemmt (zu locker: kleiner)'),
+    ('sp_radius',       '2 mm',    'mm', 'Spulenhalter: Biegeradius der Wicklung an den Ecken'),
+    ('sp_versatz',      '70 mm',   'mm', 'Spulenhalter: Stöße der Deckel so weit neben denen der Träger'),
+    ('sp_kabel_b',      '6 mm',    'mm', 'Spulenhalter: Nut oben in der Zunge für die Kabel von B, breit'),
+    ('sp_kabel_h',      '8 mm',    'mm', 'Spulenhalter: Nut für die Kabel von B, hoch'),
+    ('sp_kanal_luft',   '15 mm',   'mm', 'Kabelkanal endet so weit vor und hinter dem Spulenhalter (Stufe 2)'),
+    ('sp_draht_loch',   '3 mm',    'mm', 'Spulenhalter: Loch für die Spulenenden zum Kabelarm'),
+    ('sp_arm_b',        '10 mm',   'mm', 'Spulenhalter: Kabelarm zum Lesemodul-Gehäuse, breit'),
+    ('sp_arm_wand',     '2 mm',    'mm', 'Spulenhalter: Kabelarm, Wand'),
+    ('sp_arm_luft',     '2 mm',    'mm', 'Spulenhalter: Kabelarm endet so weit vor dem Lesemodul-Gehäuse'),
+    # Kufen unter dem Boden (Stufe 2): Die Wicklung unter dem Boden trägt nicht
+    ('kufe_x0',         '15 mm',   'mm', 'Kufe vorn ab hier (x), hinter den Bodenschrauben im Stirnbrett; hinten gespiegelt'),
+    ('kufe_b',          '30 mm',   'mm', 'Kufe längs (x)'),
+    ('kufe_l',          '240 mm',  'mm', 'Kufe quer (y), passt auf den A1'),
+    ('kufe_frei',       '2 mm',    'mm', 'Spulenhalter unten so weit über dem Untergrund'),
+    ('kufe_steg',       '4 mm',    'mm', 'Kufe: unter dem Schraubenkopf (Spax 4 x 16 von unten in den Boden)'),
 ]
 
 # Abgeleitete Größen – nicht direkt ändern, sie folgen den Parametern oben.
@@ -484,6 +531,7 @@ ABGELEITET = [
     ('lm_y1',       'aussen_y',                     'Lesemodul-Gehäuse außen (y), bündig mit dem Oberholm'),
     ('lm_ym',       '(lm_y0 + lm_y1) / 2',          'Lesemodul-Gehäuse Mitte (y)'),
     ('lm_z1',       'dach_oben + lm_h',             'Oberkante Lesemodul-Gehäuse ohne Deckel (z)'),
+    ('lm_kabel_z',  'dach_oben + lm_wand + 9 mm',   'Kabeldurchführungen im Lesemodul-Gehäuse (z)'),
     # Antennenhauben (Rev. 14)
     ('ah_innen',    'ant_a / 2 - ant_w - ah_luft',  'Antennenhaube Dach: Nut innen (halbe Kantenlänge)'),
     ('ah_aussen',   'ant_a / 2 + ah_luft',          'Antennenhaube Dach: Nut außen (halbe Kantenlänge)'),
@@ -499,6 +547,29 @@ ABGELEITET = [
     ('lsh_y_b',     'pg_aussen + ls_rohr_l - ls_bauteil_l', 'Abdeckung Lichtschranke: Anfang der Fassung (|y|)'),
     ('lsh_y_e',     'pg_aussen + ls_rohr_l',        'Abdeckung Lichtschranke: Ende des Bauteils (|y|)'),
     ('lsh_y1',      'lsh_y_e + lsh_hinten + lsh_wand', 'Abdeckung Lichtschranke: Außenseite (|y|)'),
+    # Spulenhalter der Rahmenspule (Rev. 16, Stufe 2)
+    ('sp_r',        'rahmen_abst + rahmen_w + sp_wand', 'Spulenhalter: Stärke quer zur Kastenwand'),
+    ('sp_iy',       'aussen_y + sp_luft',           'Spulenhalter innen (|y|)'),
+    ('sp_yi',       'aussen_y + rahmen_abst',       'Wicklung innen (|y|)'),
+    ('sp_ya',       'sp_yi + rahmen_w',             'Wicklung außen (|y|)'),
+    ('sp_y',        'aussen_y + sp_r',              'Spulenhalter außen (|y|)'),
+    ('sp_io',       'dach_oben + sp_luft',          'Spulenhalter oben, Unterseite (z)'),
+    ('sp_oi',       'dach_oben + rahmen_abst',      'Wicklung oben, Unterseite (z)'),
+    ('sp_oa',       'sp_oi + rahmen_w',             'Wicklung oben, Oberseite (z)'),
+    ('sp_z1',       'dach_oben + sp_r',             'Oberkante Spulenhalter (z)'),
+    ('sp_iu',       '-span_d - sp_luft',            'Spulenhalter unten, Oberseite (z)'),
+    ('sp_ui',       '-span_d - rahmen_abst',        'Wicklung unten, Oberseite (z)'),
+    ('sp_ua',       'sp_ui - rahmen_w',             'Wicklung unten, Unterseite (z)'),
+    ('sp_z0',       '-span_d - sp_r',               'Unterkante Spulenhalter (z)'),
+    ('sp_zm',       '(sp_z0 + sp_z1) / 2',          'Stoß der Träger an den Seiten (z)'),
+    ('sp_x0',       'rahmen_x - rahmen_t / 2 - sp_rueck', 'Spulenhalter vorn (x)'),
+    ('sp_xn',       'rahmen_x - rahmen_t / 2',      'Nutgrund = Wicklung vorn (x)'),
+    ('sp_xf',       'rahmen_x + rahmen_t / 2',      'Wicklung hinten = Unterseite der Feder (x)'),
+    ('sp_x1',       'sp_xf + sp_feder',             'Träger hinten = Deckel vorn (x)'),
+    ('sp_x2',       'sp_x1 + sp_deckel',            'Spulenhalter hinten (x)'),
+    ('sp_arm_y',    'lm_y1 - lm_wand - lm_kabel_loch / 2 - 1.5 mm',
+                    'Kabelarm und Spulenenden (y), neben der hinteren Lasche des Lesemodul-Gehäuses'),
+    ('kufe_h',      'sp_r + kufe_frei',             'Kufen hoch'),
 ]
 
 # Stellungen, die von abgeleiteten Größen abhängen (werden zuletzt angelegt).
@@ -560,8 +631,8 @@ DURCHSICHT = {
 # Platzhalter der Elektronik nur, damit sie überhaupt eins haben)
 MATERIAL_PRAEFIX = [('Fuehrung_', 'PETG'), ('Gehaeuse_', 'PETG'), ('Deckel_', 'PETG'),
                     ('Klappe_', 'PETG'), ('Fuss_', 'PETG'), ('Kamerahaube', 'PETG'),
-                    ('Antennenhaube_', 'PETG'), ('Abdeckung_LS_', 'PETG'),
-                    ('REF_', 'ABS Plastic')]
+                    ('Antennenhaube_', 'PETG'), ('Spulenhalter_', 'PETG'), ('Kufe_', 'PETG'),
+                    ('Abdeckung_LS_', 'PETG'), ('REF_', 'ABS Plastic')]
 # Holzoptik für die Spanplatte: erste Bibliotheks-Appearance, deren Name
 # einen dieser Begriffe enthält. Nichts gefunden = Optik bleibt, kein Fehler.
 HOLZ_OPTIK = ['Particle', 'Chipboard', 'OSB', 'Pine', 'Oak', 'Wood',
@@ -1253,27 +1324,29 @@ def chipleser_referenz_bauen(b):
 
 
 def chipleser_aussen_bauen(b):
-    """Chip-Leser außen am Kasten (docs/08), alles Platzhalter: Dachantenne,
-    Seitenantenne links, Sender und Empfänger der Lichtschranken auf beiden
-    Seiten (am Ende des Röhrchens in ihrer Abdeckung, ab Rev. 15) und
-    ausgeblendet die Rahmenspule (Stufe 2). Wickelbreite und Dicke der
-    Antennen sind geschätzt."""
-    # Dachantenne auf Abstandshaltern, damit die Lüftungslöcher frei bleiben
-    z0 = 'innen_h + dach_d + ant_dach_abst'
-    b.quader('REF_Antenne_Dach', 'ant_x - ant_a / 2', 'ant_x + ant_a / 2',
-             '-ant_a / 2', 'ant_a / 2', z0, z0 + ' + ant_d', NEU, 'REF_Antenne_Dach')
-    b.quader('REF_Antenne_Dach_Mitte', 'ant_x - ant_a / 2 + ant_w', 'ant_x + ant_a / 2 - ant_w',
-             '-ant_a / 2 + ant_w', 'ant_a / 2 - ant_w', z0 + ' - 1 mm', z0 + ' + ant_d + 1 mm',
-             WEG, 'REF_Antenne_Dach')
-    # Seitenantenne links (+y), der Chip sitzt links im Nacken
-    y0 = 'pg_aussen + ant_seite_abst'
-    b.quader('REF_Antenne_Seite_links', 'ant_x - ant_a / 2', 'ant_x + ant_a / 2',
-             y0, y0 + ' + ant_d', 'ant_seite_z - ant_a / 2', 'ant_seite_z + ant_a / 2',
-             NEU, 'REF_Antenne_Seite_links')
-    b.quader('REF_Antenne_Seite_links_Mitte', 'ant_x - ant_a / 2 + ant_w', 'ant_x + ant_a / 2 - ant_w',
-             y0 + ' - 1 mm', y0 + ' + ant_d + 1 mm',
-             'ant_seite_z - ant_a / 2 + ant_w', 'ant_seite_z + ant_a / 2 - ant_w',
-             WEG, 'REF_Antenne_Seite_links')
+    """Chip-Leser außen am Kasten (docs/08), alles Platzhalter: die Antenne
+    nach STUFE (1: Dachantenne und Seitenantenne links, 2: die Wicklung der
+    Rahmenspule im Wickelraum der Spulenhalter) und Sender und Empfänger der
+    Lichtschranken auf beiden Seiten (am Ende des Röhrchens in ihrer
+    Abdeckung, ab Rev. 15). Wickelbreite und Dicke der Antennen sind
+    geschätzt."""
+    if STUFE == 1:
+        # Dachantenne auf Abstandshaltern, damit die Lüftungslöcher frei bleiben
+        z0 = 'innen_h + dach_d + ant_dach_abst'
+        b.quader('REF_Antenne_Dach', 'ant_x - ant_a / 2', 'ant_x + ant_a / 2',
+                 '-ant_a / 2', 'ant_a / 2', z0, z0 + ' + ant_d', NEU, 'REF_Antenne_Dach')
+        b.quader('REF_Antenne_Dach_Mitte', 'ant_x - ant_a / 2 + ant_w', 'ant_x + ant_a / 2 - ant_w',
+                 '-ant_a / 2 + ant_w', 'ant_a / 2 - ant_w', z0 + ' - 1 mm', z0 + ' + ant_d + 1 mm',
+                 WEG, 'REF_Antenne_Dach')
+        # Seitenantenne links (+y), der Chip sitzt links im Nacken
+        y0 = 'pg_aussen + ant_seite_abst'
+        b.quader('REF_Antenne_Seite_links', 'ant_x - ant_a / 2', 'ant_x + ant_a / 2',
+                 y0, y0 + ' + ant_d', 'ant_seite_z - ant_a / 2', 'ant_seite_z + ant_a / 2',
+                 NEU, 'REF_Antenne_Seite_links')
+        b.quader('REF_Antenne_Seite_links_Mitte', 'ant_x - ant_a / 2 + ant_w', 'ant_x + ant_a / 2 - ant_w',
+                 y0 + ' - 1 mm', y0 + ' + ant_d + 1 mm',
+                 'ant_seite_z - ant_a / 2 + ant_w', 'ant_seite_z + ant_a / 2 - ant_w',
+                 WEG, 'REF_Antenne_Seite_links')
     # Lichtschranken: Sender bzw. Empfänger am äußeren Ende des Röhrchens
     for name, x, z in LICHTSCHRANKEN:
         for seite, a0, a1 in (('links', 'lsh_y_b', 'lsh_y_e'),
@@ -1281,15 +1354,13 @@ def chipleser_aussen_bauen(b):
             koerper = 'REF_LS_{}_{}'.format(name, seite)
             b.zylinder_achse(koerper, 'y', {'x': x, 'z': z}, 'ls_bauteil_d',
                              a0, a1, NEU, koerper)
-    # Stufe 2: Drahtführung der Rahmenspule außen um Seitenwände, Dach und Boden
-    ya = 'aussen_y + rahmen_abst'
-    zu, zo = '-span_d - rahmen_abst', 'innen_h + dach_d + rahmen_abst'
-    b.quader('REF_Rahmenspule', 'rahmen_x - rahmen_t / 2', 'rahmen_x + rahmen_t / 2',
-             '-({} + rahmen_w)'.format(ya), ya + ' + rahmen_w',
-             zu + ' - rahmen_w', zo + ' + rahmen_w', NEU, 'REF_Rahmenspule')
-    b.quader('REF_Rahmenspule_Mitte', 'rahmen_x - rahmen_t / 2 - 1 mm', 'rahmen_x + rahmen_t / 2 + 1 mm',
-             '-({})'.format(ya), ya, zu, zo, WEG, 'REF_Rahmenspule')
-    b.koerper('REF_Rahmenspule').isLightBulbOn = False
+    if STUFE == 2:
+        # Wicklung der Rahmenspule außen um Seitenwände, Dach und Boden, im
+        # Wickelraum der Spulenhalter (an den Ecken dort gerundet)
+        b.quader('REF_Rahmenspule', 'sp_xn', 'sp_xf', '-sp_ya', 'sp_ya', 'sp_ua', 'sp_oa',
+                 NEU, 'REF_Rahmenspule')
+        b.quader('REF_Rahmenspule_Mitte', 'sp_xn - 1 mm', 'sp_xf + 1 mm', '-sp_yi', 'sp_yi',
+                 'sp_ui', 'sp_oi', WEG, 'REF_Rahmenspule')
 
 
 def dachloecher_unter_antenne(b):
@@ -1596,11 +1667,12 @@ def kamera_bauen(b):
 
 def lesemodul_bauen(b):
     """Lesemodul-Gehäuse am linken Oberholm neben Dach- und Seitenantenne: Platz
-    für zwei Module (Stufe 1, eins je Antenne; Stufe 2 braucht nur eins), kurze
-    Zuleitungen zu den Antennen. Es steht auf dem Dach über dem Oberholm und
-    deckt kein Lüftungsloch zu. Die vorhandene Dachschraube hält es (Spax 4 x 25
-    statt 4 x 20 durch den Sockel), sonst kommt kein Metall in Spulennähe.
-    Der Deckel ist mit zwei Schrauben in Laschen an den Stirnseiten befestigt."""
+    für zwei Module (Stufe 1, eins je Antenne; Stufe 2 braucht nur eins, das
+    hintere, das zweite bleibt Ersatz), kurze Zuleitungen zu den Antennen. Es
+    steht auf dem Dach über dem Oberholm und deckt kein Lüftungsloch zu. Die
+    vorhandene Dachschraube hält es (Spax 4 x 25 statt 4 x 20 durch den
+    Sockel), sonst kommt kein Metall in Spulennähe. Der Deckel ist mit zwei
+    Schrauben in Laschen an den Stirnseiten befestigt."""
     geh, deckel = 'Gehaeuse_Lesemodul', 'Deckel_Lesemodul'
     b.quader(geh, 'lm_x0', 'lm_x1', 'lm_y0', 'lm_y1', 'dach_oben', 'lm_z1', NEU, geh)
     b.quader(geh + '_Innenraum', 'lm_x0 + lm_wand', 'lm_x1 - lm_wand', 'lm_y0 + lm_wand',
@@ -1626,18 +1698,26 @@ def lesemodul_bauen(b):
                    'dach_oben + lm_wand + lm_sockel_h', DAZU, geh)
         b.zylinder(geh + '_Schraube', xs, ys, 'schraube_loch', 'dach_oben - 1 mm',
                    'dach_oben + lm_wand + lm_sockel_h + 1 mm', WEG, geh)
-    # Kabel: vorn zum Elektronikgehäuse, innen zur Dachantenne, außen zur Seitenantenne
-    zk = 'dach_oben + lm_wand + 9 mm'
+    # Kabel: vorn zum Elektronikgehäuse. Stufe 1: innen zur Dachantenne, außen
+    # zur Seitenantenne. Stufe 2: hinten zum Kabelarm des Spulenhalters
+    zk = 'lm_kabel_z'
     b.zylinder_achse(geh + '_Kabel_vorn', 'x', {'y': 'lm_y0 + lm_wand + 6 mm', 'z': zk},
                      'lm_kabel_loch', 'lm_x0 - 1 mm', 'lm_x0 + lm_wand + 1 mm', WEG, geh)
-    b.zylinder_achse(geh + '_Kabel_Dachantenne', 'y', {'x': '({}) + 20 mm'.format(xs), 'z': zk},
-                     'lm_kabel_loch', 'lm_y0 - 1 mm', 'lm_y0 + lm_wand + 1 mm', WEG, geh)
-    b.zylinder_achse(geh + '_Kabel_Seitenantenne', 'y', {'x': '({}) - 20 mm'.format(xs), 'z': zk},
-                     'lm_kabel_loch', 'lm_y1 - lm_wand - 1 mm', 'lm_y1 + 1 mm', WEG, geh)
-    # Platzhalter der Module vor und hinter dem Sockel
+    if STUFE == 1:
+        b.zylinder_achse(geh + '_Kabel_Dachantenne', 'y', {'x': '({}) + 20 mm'.format(xs), 'z': zk},
+                         'lm_kabel_loch', 'lm_y0 - 1 mm', 'lm_y0 + lm_wand + 1 mm', WEG, geh)
+        b.zylinder_achse(geh + '_Kabel_Seitenantenne', 'y', {'x': '({}) - 20 mm'.format(xs), 'z': zk},
+                         'lm_kabel_loch', 'lm_y1 - lm_wand - 1 mm', 'lm_y1 + 1 mm', WEG, geh)
+    else:
+        b.zylinder_achse(geh + '_Kabel_Rahmenspule', 'x', {'y': 'sp_arm_y', 'z': zk},
+                         'lm_kabel_loch', 'lm_x1 - lm_wand - 1 mm', 'lm_x1 + 1 mm', WEG, geh)
+    # Platzhalter der Module vor und hinter dem Sockel (Stufe 2: nur hinten)
     zm = 'dach_oben + lm_wand + 3 mm'
     rand = '({}) - lm_sockel_d / 2 - 1 mm'.format(xs), '({}) + lm_sockel_d / 2 + 1 mm'.format(xs)
-    for k, (x0, x1) in enumerate(((rand[0] + ' - mod_l', rand[0]), (rand[1], rand[1] + ' + mod_l'))):
+    plaetze = ((rand[0] + ' - mod_l', rand[0]), (rand[1], rand[1] + ' + mod_l'))
+    if STUFE == 2:
+        plaetze = plaetze[1:]
+    for k, (x0, x1) in enumerate(plaetze):
         name = 'REF_Lesemodul_{}'.format(k + 1)
         b.quader(name, x0, x1, 'lm_ym - mod_b / 2', 'lm_ym + mod_b / 2', zm, zm + ' + mod_h',
                  NEU, name)
@@ -1646,11 +1726,18 @@ def lesemodul_bauen(b):
 def kabelkanal_bauen(b):
     """Kabelkanäle (Kaufteil, selbstklebend) außen an den Oberholmen, vom
     Elektronikgehäuse bis hinter die Lichtschranke B. Links und rechts sind nur
-    über das Gehäuse verbunden: keine Leiterschleife um den Kasten (docs/10)."""
+    über das Gehäuse verbunden: keine Leiterschleife um den Kasten (docs/10).
+    Stufe 2: Am Spulenhalter ist jeder Kanal unterbrochen, die Kabel von B
+    laufen dort durch die Vertiefung unter der Wicklung."""
+    stuecke = [('', 'fuss_x0', 'ls_x + 20 mm')]
+    if STUFE == 2:
+        stuecke = [('', 'fuss_x0', 'sp_x0 - sp_kanal_luft'),
+                   ('_hinten', 'sp_x2 + sp_kanal_luft', 'ls_x + 20 mm')]
     for seite, y0, y1 in seiten('aussen_y', 'aussen_y + kanal_t'):
-        name = 'REF_Kabelkanal_' + seite
-        b.quader(name, 'fuss_x0', 'ls_x + 20 mm', y0, y1, 'holm_z0 + (holm_h - kanal_b) / 2',
-                 'holm_z0 + (holm_h + kanal_b) / 2', NEU, name)
+        for zusatz, x0, x1 in stuecke:
+            name = 'REF_Kabelkanal_' + seite + zusatz
+            b.quader(name, x0, x1, y0, y1, 'holm_z0 + (holm_h - kanal_b) / 2',
+                     'holm_z0 + (holm_h + kanal_b) / 2', NEU, name)
 
 
 def antennen_traeger_x(b):
@@ -1923,6 +2010,230 @@ def hinweise_lichtschranken(b):
     return h
 
 
+# --- Spulenhalter der Rahmenspule (Rev. 16, Stufe 2) ------------------------------
+
+# Träger (Name, Seite +1 links / -1 rechts, oben/unten): je ein Viertel des Rings
+SP_TRAEGER = [('oben_links', 1, 'oben'), ('oben_rechts', -1, 'oben'),
+              ('unten_links', 1, 'unten'), ('unten_rechts', -1, 'unten')]
+# Deckel (Name, y-Bereich, z-Bereich): je ein L um eine Ecke. Ihre Stöße liegen
+# sp_versatz neben denen der Träger (y = 0 oben und unten, z = sp_zm an den
+# Seiten), so überbrückt jeder Deckel einen Trägerstoß.
+SP_DECKEL = [('oben_links', ('sp_versatz', 'sp_y'), ('sp_zm - sp_versatz', 'sp_z1')),
+             ('unten_links', ('-sp_versatz', 'sp_y'), ('sp_z0', 'sp_zm - sp_versatz')),
+             ('unten_rechts', ('-sp_y', '-sp_versatz'), ('sp_z0', 'sp_zm + sp_versatz')),
+             ('oben_rechts', ('-sp_y', 'sp_versatz'), ('sp_zm + sp_versatz', 'sp_z1'))]
+
+
+def sp_traeger_bereich(vz, lage):
+    """y- und z-Bereich eines Trägers als Ausdrücke, klein vor groß."""
+    y = ('0 mm', 'sp_y') if vz > 0 else ('-sp_y', '0 mm')
+    z = ('sp_zm', 'sp_z1') if lage == 'oben' else ('sp_z0', 'sp_zm')
+    return y, z
+
+
+def sp_ecken():
+    """Mitten der Rundungen an den vier Ecken der Wicklung (y, z) als Ausdrücke."""
+    return [('sp_yi - sp_radius' if vz > 0 else '-(sp_yi - sp_radius)',
+             'sp_oi - sp_radius' if lage == 'oben' else 'sp_ui + sp_radius')
+            for vz in (1, -1) for lage in ('oben', 'unten')]
+
+
+def spulenhalter_bauen(b):
+    """Spulenhalter der Rahmenspule (Stufe 2, docs/08): ein Ring um den Kasten
+    bei rahmen_x, zwischen zwei Lochspalten. Kein Metall, keine Schraube,
+    keine neuen Löcher, kein Lüftungsloch zugedeckt, ohne Werkzeug abnehmbar.
+
+    Vier Träger, je ein Viertel des Rings (Stöße oben und unten in der Mitte,
+    an den Seiten auf halber Höhe). Sie liegen sp_luft neben Holz und Dach und
+    umgreifen Boden bzw. Oberholm. Jeder hat eine Nut, nach hinten (+x)
+    offen: unten der Wickelraum rahmen_t x rahmen_w für die Wicklung, darüber
+    sitzt die Feder des Deckels. An den Ecken ist die Innenwand gerundet
+    (sp_radius), der Draht knickt nicht. An den Seiten steckt jeder Träger mit
+    einer Zunge in der Vertiefung zwischen Boden und Oberholm, mit Moosgummi
+    an den Enden eingeklemmt wie die Hauben. Oben hat die Zunge eine Nut für
+    die Kabel von B: Der Kabelkanal ist an der Spule unterbrochen, die Kabel
+    laufen in der Vertiefung unter der Wicklung durch. Der Träger oben links
+    führt die Spulenenden durch ein Loch in der Rückwand in einen Kabelarm
+    zur hinteren Kabeldurchführung des Lesemodul-Gehäuses.
+
+    Vier Deckel schließen die Nut, ihre Feder klemmt über der Wicklung. Jeder
+    Deckel ist ein L um eine Ecke und überbrückt einen Stoß der Träger. Die
+    gewickelte Spule zieht den Ring zusätzlich um den Kasten zusammen."""
+    w = b.wert
+
+    def beschnitten(a, c):
+        """Schnitt zweier Bereiche (Ausdrücke), None wenn leer."""
+        lo = a[0] if w(a[0]) >= w(c[0]) else c[0]
+        hi = a[1] if w(a[1]) <= w(c[1]) else c[1]
+        return (lo, hi) if w(hi) - w(lo) > EPS else None
+
+    def dazu(name, x, y, z, teil, by, bz):
+        """Quader an das Teil, auf dessen Bereich (by, bz) beschnitten."""
+        y, z = beschnitten(y, by), beschnitten(z, bz)
+        if y and z:
+            b.quader(name, x[0], x[1], y[0], y[1], z[0], z[1], DAZU, teil)
+
+    def ecken_in(by, bz):
+        return [(cy, cz) for cy, cz in sp_ecken()
+                if w(by[0]) < w(cy) < w(by[1]) and w(bz[0]) < w(cz) < w(bz[1])]
+
+    # --- Träger ---
+    xi = ('sp_xn - 0.5 mm', 'sp_x1')                 # Innenwand, 0,5 mm in die Rückwand
+    for name, vz, lage in SP_TRAEGER:
+        t = 'Spulenhalter_' + name
+        by, bz = sp_traeger_bereich(vz, lage)
+        b.quader(t, 'sp_x0', 'sp_x1', by[0], by[1], bz[0], bz[1], NEU, t)
+        # Nut für Wicklung und Feder, nach hinten offen; die Innenwand wieder auffüllen
+        b.quader(t + '_Nut', 'sp_xn', 'sp_x1 + 1 mm', '-sp_ya', 'sp_ya', 'sp_ua', 'sp_oa', WEG, t)
+        dazu(t + '_Innenwand_1', xi, ('-(sp_yi - sp_radius)', 'sp_yi - sp_radius'), ('sp_ui', 'sp_oi'),
+             t, by, bz)
+        dazu(t + '_Innenwand_2', xi, ('-sp_yi', 'sp_yi'), ('sp_ui + sp_radius', 'sp_oi - sp_radius'),
+             t, by, bz)
+        for cy, cz in ecken_in(by, bz):
+            b.zylinder_achse(t + '_Rundung', 'x', {'y': cy, 'z': cz}, '2 * sp_radius', xi[0], xi[1], DAZU, t)
+        # Platz für den Kasten, dann die Zunge in der Vertiefung
+        b.quader(t + '_Kasten', 'sp_x0 - 1 mm', 'sp_x1 + 1 mm', '-sp_iy', 'sp_iy', 'sp_iu', 'sp_io', WEG, t)
+        zy = (('pg_aussen + sh_spalt', 'sp_iy + 0.5 mm') if vz > 0 else
+              ('-(sp_iy + 0.5 mm)', '-(pg_aussen + sh_spalt)'))
+        dazu(t + '_Zunge', ('sp_x0', 'sp_x1'), zy, ('sh_klemm', 'holm_z0 - sh_klemm'), t, by, bz)
+        if lage == 'oben':
+            # Nut oben in der Zunge für die Kabel von B, unter der Wicklung durch
+            ky = (('aussen_y - 3 mm - sp_kabel_b', 'aussen_y - 3 mm') if vz > 0 else
+                  ('-(aussen_y - 3 mm)', '-(aussen_y - 3 mm - sp_kabel_b)'))
+            b.quader(t + '_Kabelnut', 'sp_x0 - 1 mm', 'sp_x1 + 1 mm', ky[0], ky[1],
+                     'holm_z0 - sh_klemm - sp_kabel_h', 'holm_z0', WEG, t)
+        if vz > 0 and lage == 'oben':
+            # Kabelarm zum Lesemodul-Gehäuse, die Spulenenden durch die Rückwand hinein.
+            # Der Sockel unter dem Arm reicht bis zur Rückseite des Trägers: Gedruckt
+            # mit der Nut zum Bett wächst der Arm dann ohne Überhang nach oben.
+            az1 = 'lm_kabel_z + lm_kabel_loch / 2 + sp_arm_wand'
+            b.quader(t + '_Sockel', 'sp_x0', 'sp_x1', 'sp_arm_y - sp_arm_b / 2', 'sp_arm_y + sp_arm_b / 2',
+                     'sp_z1 - 0.5 mm', az1, DAZU, t)
+            b.quader(t + '_Kabelarm', 'lm_x1 + sp_arm_luft', 'sp_x0 + 0.5 mm', 'sp_arm_y - sp_arm_b / 2',
+                     'sp_arm_y + sp_arm_b / 2', 'sp_io', az1, DAZU, t)
+            b.quader(t + '_Kabelarm_innen', 'lm_x1 + sp_arm_luft - 1 mm', 'sp_x0',
+                     'sp_arm_y - sp_arm_b / 2 + sp_arm_wand', 'sp_arm_y + sp_arm_b / 2 - sp_arm_wand',
+                     'sp_io + 1 mm', az1 + ' - sp_arm_wand', WEG, t)
+            b.zylinder_achse(t + '_Spulenenden', 'x', {'y': 'sp_arm_y', 'z': '(sp_oi + sp_oa) / 2'},
+                             'sp_draht_loch', 'sp_x0 - 1 mm', 'sp_xn + 0.5 mm', WEG, t)
+
+    # --- Deckel mit Feder ---
+    s = 'sp_feder_spiel / 2'
+    xf = ('sp_xf - 0.5 mm', 'sp_x1')
+    for name, dy, dz in SP_DECKEL:
+        d = 'Spulenhalter_Deckel_' + name
+        b.quader(d, 'sp_x1', 'sp_x2', dy[0], dy[1], dz[0], dz[1], NEU, d)
+        dazu(d + '_Feder', ('sp_xf', 'sp_x1 + 0.5 mm'), ('-(sp_ya - {})'.format(s), 'sp_ya - {}'.format(s)),
+             ('sp_ua + {}'.format(s), 'sp_oa - {}'.format(s)), d, dy, dz)
+        b.quader(d + '_Feder_innen_1', xf[0], xf[1], '-(sp_yi - sp_radius)', 'sp_yi - sp_radius',
+                 'sp_ui - {}'.format(s), 'sp_oi + {}'.format(s), WEG, d)
+        b.quader(d + '_Feder_innen_2', xf[0], xf[1], '-(sp_yi + {})'.format(s), 'sp_yi + {}'.format(s),
+                 'sp_ui + sp_radius', 'sp_oi - sp_radius', WEG, d)
+        for cy, cz in ecken_in(dy, dz):
+            b.zylinder_achse(d + '_Feder_Rundung', 'x', {'y': cy, 'z': cz}, '2 * (sp_radius + {})'.format(s),
+                             xf[0], xf[1], WEG, d)
+        b.quader(d + '_Kasten', 'sp_xf - 1 mm', 'sp_x2 + 1 mm', '-sp_iy', 'sp_iy', 'sp_iu', 'sp_io', WEG, d)
+
+
+def kufen_bauen(b):
+    """Zwei Kufen quer unter dem Boden (Stufe 2): Die Falle steht auf ihnen,
+    der Spulenhalter unter dem Boden bleibt kufe_frei über dem Untergrund und
+    trägt nicht. Je drei Spax 4 x 16 von unten in den Boden, versenkt. Die
+    Kufen liegen hinter bzw. vor den Bodenschrauben in Stirn- und Heckbrett,
+    fast 20 cm von der Spule."""
+    for ende in ('vorn', 'hinten'):
+        k = 'Kufe_' + ende
+        x0, x1 = x_ende(ende, 'kufe_x0', 'kufe_x0 + kufe_b')
+        b.quader(k, x0, x1, '-kufe_l / 2', 'kufe_l / 2', '-span_d - kufe_h', '-span_d', NEU, k)
+        xm = '(({}) + ({})) / 2'.format(x0, x1)
+        for j, y in enumerate(('-kufe_l / 2 + 20 mm', '0 mm', 'kufe_l / 2 - 20 mm')):
+            b.zylinder('{}_Senkung_{}'.format(k, j + 1), xm, y, 'fuss_senk',
+                       '-span_d - kufe_h - 1 mm', '-span_d - kufe_steg', WEG, k)
+            b.zylinder('{}_Schraube_{}'.format(k, j + 1), xm, y, 'schraube_loch',
+                       '-span_d - kufe_steg - 1 mm', '-span_d + 1 mm', WEG, k)
+
+
+def hinweise_rahmenspule(b):
+    """Bericht zu Spulenhaltern und Kufen (Rev. 16, Stufe 2). Nur Parameter und
+    Lagen, läuft also auch ohne Fusion."""
+    mm, w = b.mm, b.wert
+    ok = lambda bedingung: '' if bedingung else '! '
+    h = []
+    xs, ys = lueft_raster(b)
+    r = w('lueft_d') / 2
+    x0, x2 = w('sp_x0'), w('sp_x2')
+    # Lüftungslöcher: Ring (Dach und Seitenwände) und Kabelarm (Dach)
+    loch_frei = min(max(x0 - (x + r), (x - r) - x2) for x in xs) * 10
+    ax0, ay0, ay1 = w('lm_x1 + sp_arm_luft'), w('sp_arm_y - sp_arm_b / 2'), w('sp_arm_y + sp_arm_b / 2')
+    arm_zu = [(x, y) for x in xs for y in ys if x + r > ax0 and x - r < x0 and y + r > ay0 and y - r < ay1]
+    h.append('{}Spulenhalter der Rahmenspule (Stufe 2) von {:.1f} bis {:.1f} mm hinter dem Stirnbrett: ein Ring '
+             'aus 4 Trägern und 4 Deckeln um den Kasten, {:.1f} mm stark. {:.1f} mm Luft zum nächsten '
+             'Lüftungsloch, Löcher zugedeckt: {}'.format(ok(loch_frei >= 3 and not arm_zu), x0 * 10, x2 * 10,
+                                                         mm('sp_r'), loch_frei, len(arm_zu)))
+    # Wicklung
+    mitte_y, mitte_z = mm('sp_yi + sp_ya'), mm('(sp_oi + sp_oa) / 2 - (sp_ui + sp_ua) / 2')
+    umfang = 2 * (mitte_y + mitte_z) / 1000.0
+    platz, draht = mm('rahmen_t') * mm('rahmen_w'), 25 * math.pi / 4 * 0.33 ** 2
+    h.append('{}Wicklung im Wickelraum {:.0f} x {:.0f} mm ({:.0f} mm², 25 Windungen 0,3 mm sind ca. {:.1f} mm²), '
+             'innen {:.0f} x {:.0f} mm, an der Drahtmitte {:.0f} x {:.0f} mm, Umfang {:.2f} m: 25 Windungen '
+             'und Zuleitung ca. {:.0f} m Draht. Ecken mit Radius {:.0f} mm'.format(
+                 ok(platz >= 2.5 * draht), mm('rahmen_t'), mm('rahmen_w'), platz, draht, mm('2 * sp_yi'),
+                 mm('sp_oi - sp_ui'), mitte_y, mitte_z, umfang, 25 * umfang + 1, mm('sp_radius')))
+    # Wände; an der Ecke zwischen Aussparung und Rundung
+    ky, kz = w('sp_iy'), w('sp_io')
+    cy, cz = w('sp_yi - sp_radius'), w('sp_oi - sp_radius')
+    wand = mm('rahmen_abst - sp_luft')
+    ecke = (w('sp_radius') - math.hypot(ky - cy, kz - cz)) * 10 if cy < ky and cz < kz else wand
+    h.append('{}Wände: innen {:.1f} mm (an der Ecke {:.1f}), außen {:.1f}, Rückwand {:.1f} mm. Die Feder des '
+             'Deckels ({:.1f} mm breit, {:.1f} mm Spiel) steckt {:.0f} mm tief in der Nut über der Wicklung und '
+             'klemmt'.format(ok(min(wand, ecke) >= 1 and mm('sp_wand') >= 2 and mm('sp_rueck') >= 2), wand, ecke,
+                             mm('sp_wand'), mm('sp_rueck'), mm('rahmen_w - sp_feder_spiel'),
+                             mm('sp_feder_spiel'), mm('sp_feder')))
+    h.append('Halt: Die Träger umgreifen Boden bzw. Oberholm und stecken mit einer Zunge in der Vertiefung, '
+             'mit Moosgummi ({:.0f} mm Luft je Ende) zwischen Boden und Oberholm eingeklemmt wie die Hauben. '
+             'Die Deckel überbrücken die Stöße der Träger um {:.0f} mm, die gewickelte Spule zieht den Ring '
+             'zusammen. Kein Metall, keine Schraube, kein neues Loch'.format(mm('sh_klemm'), mm('sp_versatz')))
+    # Kabel von B unter der Wicklung durch, Spulenenden zum Lesemodul-Gehäuse
+    innen = mm('aussen_y - 3 mm - sp_kabel_b - pg_aussen - sh_spalt')
+    h.append('{}Kabelkanäle an der Spule unterbrochen ({:.0f} bis {:.0f} mm). Die Kabel von B laufen dort durch '
+             'die Vertiefung und oben durch die Nut der Zunge ({:.0f} x {:.0f} mm), also unter der '
+             'Wicklung'.format(ok(innen >= 2 and mm('sp_kanal_luft') >= 10), mm('sp_x0 - sp_kanal_luft'),
+                               mm('sp_x2 + sp_kanal_luft'), mm('sp_kabel_b'), mm('sp_kabel_h')))
+    arm_l = mm('sp_x0 - lm_x1 - sp_arm_luft')
+    lasche = mm('sp_arm_y - sp_arm_b / 2 - lm_ym - 7 mm')
+    h.append('{}Spulenenden durch ein Loch Ø {:.0f} im Träger oben links und den Kabelarm ({:.0f} mm, {:.1f} mm '
+             'neben der Lasche) in die hintere Kabeldurchführung des Lesemodul-Gehäuses. Ein Lesemodul, das '
+             'zweite bleibt Ersatz'.format(ok(lasche >= 0.5 and arm_l > 0), mm('sp_draht_loch'), arm_l, lasche))
+    # Kufen
+    tief = mm('16 mm - kufe_steg')
+    h.append('{}Kufen {:.0f} x {:.0f} x {:.1f} mm bei x = {:.0f} und {:.0f} mm unter dem Boden, je 3 Spax 4 x 16 '
+             'von unten (versenkt, {:.0f} mm im Boden, Spitze {:.0f} mm unter der Bodenoberseite). Der '
+             'Spulenhalter bleibt {:.0f} mm über dem Untergrund, die Wicklung liegt geschlossen im Ring und '
+             'wird auch auf weichem Boden nicht gequetscht. Die Falle steht {:.1f} mm höher'.format(
+                 ok(mm('span_d') - tief >= 3 and tief >= 10 and mm('kufe_frei') >= 1), mm('kufe_b'), mm('kufe_l'),
+                 mm('kufe_h'), mm('kufe_x0 + kufe_b / 2'), mm('innen_l - kufe_x0 - kufe_b / 2'), tief,
+                 mm('span_d') - tief, mm('kufe_frei'), mm('kufe_h')))
+    # Stahl in der Nähe der Spule
+    rx = w('rahmen_x')
+    dach = min(abs(x - rx) for x, _ in schraubbild(b)['dach_holm']) * 10
+    kufe = min(rx - w('kufe_x0 + kufe_b / 2'), w('innen_l - kufe_x0 - kufe_b / 2') - rx) * 10
+    h.append('{}Stahl nahe der Spule: nächste Dachschraube {:.0f} mm, Kufenschrauben {:.0f} mm von der '
+             'Wicklung. Nach dem Anbau abstimmen'.format(ok(dach >= 40 and kufe >= 100), dach, kufe))
+    # Druckteile
+    traeger = (mm('sp_x1 - sp_x0'), mm('sp_y'), mm('sp_z1 - sp_zm'))
+    arm = mm('sp_x1 - lm_x1 - sp_arm_luft')
+    deckel = max(max(mm('({}) - ({})'.format(dy[1], dy[0])), mm('({}) - ({})'.format(dz[1], dz[0])))
+                 for _, dy, dz in SP_DECKEL)
+    gross = max(max(traeger), arm, deckel, mm('kufe_l'))
+    h.append('{}Druckteile Rahmenspule (PETG oder ASA): 4 Träger {:.0f} x {:.0f} x {:.0f} (oben links mit dem '
+             'Kabelarm {:.0f} lang), 4 Deckel als L bis {:.0f} mm, {:.0f} mm dick mit Feder, 2 Kufen. Größtes '
+             'Maß {:.0f} mm. Träger mit der Nut zum Druckbett (sie wird überbrückt, der Kabelarm steht nach '
+             'oben), Deckel mit der Feder nach oben, Kufen mit der Oberseite nach unten drucken'.format(
+                 ok(gross <= BAURAUM_MM - 6), traeger[0], traeger[1], traeger[2], arm, deckel,
+                 mm('sp_deckel + sp_feder'), gross))
+    return h
+
+
 def bohrlehre_gehaeuse(app, design, b):
     """Lochbild der zwei Schrauben, mit denen das Elektronikgehäuse ins
     Stirnbrett geschraubt wird, zum Anzeichnen an der Rückseite des Stirnbretts.
@@ -2012,10 +2323,11 @@ def hinweise_elektronik(b):
              'darüber in {:.0f} mm die Lochrasterplatine mit ESP32-Board, Wandler und Funkempfänger, '
              'LTE-Antenne innen an der Rückwand. Deckel mit 4 x M3 in Gewindeeinsätze'.format(
                  ax, mm('elek_y1 + geh_y - geh_wand'), az, mm('bolzen_h'), mm('raster_z')))
-    ant = mm('ant_x - ant_a / 2 - geh_x1')
-    rahmen = mm('rahmen_x - rahmen_t / 2 - geh_x1')
-    h.append('{}Akku, Pi, HAT und Wandler {:.0f} mm vor Dach- und Seitenantenne, {:.0f} mm vor der Rahmenspule '
-             '(mind. 150)'.format(ok(min(ant, rahmen) >= 150), ant, rahmen))
+    if STUFE == 1:
+        ant, ant_text = mm('ant_x - ant_a / 2 - geh_x1'), 'Dach- und Seitenantenne'
+    else:
+        ant, ant_text = mm('sp_x0 - geh_x1'), 'dem Spulenhalter der Rahmenspule'
+    h.append('{}Akku, Pi, HAT und Wandler {:.0f} mm vor {} (mind. 150)'.format(ok(ant >= 150), ant, ant_text))
     h.append('Bedienung auf dem Deckel: Taster mit Leuchtring Ø {:.0f} und Kippschalter AUTO/FUNK Ø {:.1f}. '
              'Daneben die Klappe des Akkufachs: Scharnier vorn, offen lehnt sie am Stirnbrett, ein Magnet 6 x 3 '
              'hält sie zu. Scharnierstift Ø {:.0f} x {:.0f}'.format(
@@ -2055,15 +2367,18 @@ def hinweise_elektronik(b):
              'Kamera'.format(ok(ab <= a_winkel <= bis), a_winkel))
     # Lesemodul-Gehäuse
     schraube = lesemodul_schraube(b)
-    neben = mm('lm_y0 - ant_a / 2')
-    vor = mm('rahmen_x - rahmen_t / 2 - lm_x1 - lm_lasche')
-    h.append('{}Lesemodul-Gehäuse {:.0f}–{:.0f} mm hinter dem Stirnbrett über dem linken Oberholm, {:.0f} mm neben '
-             'der Dachantenne, {:.0f} mm vor der Rahmenspule (Stufe 2). Gehalten von der Dachschraube bei x = {} mm: '
-             'Spax 4 x 25 statt 4 x 20 durch den Sockel, {:.0f} mm im Oberholm'.format(
-                 ok(schraube is not None and vor >= 5 and neben >= 5), mm('lm_x0 - lm_lasche'),
-                 mm('lm_x1 + lm_lasche'), neben, vor,
-                 '{:.0f}'.format(schraube[0] * 10) if schraube else 'KEINE',
-                 mm('25 mm - lm_wand - lm_sockel_h - dach_d')))
+    if STUFE == 1:
+        abst = mm('lm_y0 - ant_a / 2')
+        lage = '{:.0f} mm neben der Dachantenne, zwei Module'.format(abst)
+    else:
+        abst = mm('sp_x0 - lm_x1 - lm_lasche')
+        lage = '{:.0f} mm vor dem Spulenhalter der Rahmenspule, ein Modul'.format(abst)
+    h.append('{}Lesemodul-Gehäuse {:.0f}–{:.0f} mm hinter dem Stirnbrett über dem linken Oberholm, {}. Gehalten '
+             'von der Dachschraube bei x = {} mm: Spax 4 x 25 statt 4 x 20 durch den Sockel, {:.0f} mm im '
+             'Oberholm'.format(ok(schraube is not None and abst >= 5), mm('lm_x0 - lm_lasche'),
+                               mm('lm_x1 + lm_lasche'), lage,
+                               '{:.0f}'.format(schraube[0] * 10) if schraube else 'KEINE',
+                               mm('25 mm - lm_wand - lm_sockel_h - dach_d')))
     # Türschranke
     d_tuer = mm('ls_t_x - tuer_x1')
     loch = min(math.hypot(mm('ls_t_x') - x * 10, mm('ls_t_z') - z)
@@ -2073,9 +2388,9 @@ def hinweise_elektronik(b):
                  ok(30 <= d_tuer <= 50 and 50 <= mm('ls_t_z') <= 100 and loch >= mm('(lueft_d + ls_loch) / 2 + 5 mm')),
                  mm('ls_t_x'), d_tuer, mm('ls_t_z'), loch))
     h.append('Kabel: Verschraubungen M12 im Gehäuseboden (Hubmagnet, links) und in der rechten Stirnseite, '
-             'Druckausgleich M12, Kabelkanäle außen an den Oberholmen bis {:.0f} mm. Links und rechts nur über '
-             'das Gehäuse verbinden, keine Schleife um den Kasten. Die Kanäle kreuzen die Rahmenspule '
-             '(Stufe 2)'.format(mm('ls_x + 20 mm')))
+             'Druckausgleich M12, Kabelkanäle außen an den Oberholmen bis {:.0f} mm{}. Links und rechts nur über '
+             'das Gehäuse verbinden, keine Schleife um den Kasten'.format(
+                 mm('ls_x + 20 mm'), '' if STUFE == 1 else ', am Spulenhalter unterbrochen'))
     druck = druckteile_elektronik(b)
     gross = max(max(l, br, ho) for _, l, br, ho in druck)
     h.append('{}Druckteile Elektronik (PETG, besser ASA in der Sonne): {}. Größtes Maß {:.0f} mm'.format(
@@ -2139,6 +2454,59 @@ def step_export(design, b):
                 'wo sie in der Falle sitzen'.format(n, SKRIPT_NAME, EXPORT_ORDNER)]
     except:
         return ['! STEP-Export fehlgeschlagen: ' + traceback.format_exc().strip().splitlines()[-1]]
+
+
+def hinweise_chipleser(b):
+    """Bericht zum Chip-Leser außen (docs/08): welche Antenne gebaut ist, ihre
+    Lage, Stahl in ihrer Nähe, Lichtschranken. Nur Parameter und Lagen, läuft
+    also auch ohne Fusion."""
+    mm, w = b.mm, b.wert
+    ok = lambda bedingung: '' if bedingung else '! '
+    h = ['Antenne: Stufe {} gebaut ({}). STUFE oben im Skript: 1 = Dach- und Seitenantenne mit Hauben, '
+         '2 = Rahmenspule mit Spulenhaltern und Kufen. Beide schließen sich aus, die Wahl ist noch offen '
+         '(docs/08)'.format(STUFE, 'Dach- und Seitenantenne' if STUFE == 1 else 'Rahmenspule')]
+    a0, a1 = (mm('ant_x - ant_a / 2'), mm('ant_x + ant_a / 2')) if STUFE == 1 else (mm('sp_x0'), mm('sp_x2'))
+    stahl = min(a0 - mm('mag_x0 + mag_l'), mm('innen_l + span_d - steck_tief') - a1)
+    s = schraubbild(b)
+    if STUFE == 1:
+        h.append('{}Dach- und Seitenantenne {:.0f} x {:.0f} mm von {:.0f} bis {:.0f} mm hinter dem '
+                 'Stirnbrett, {:.0f} mm vom nächsten Stahlteil (Hubmagnet vorn, Steckbolzen hinten; '
+                 'mind. 150)'.format(ok(stahl >= 150), mm('ant_a'), mm('ant_a'), a0, a1, stahl))
+        unter, wicklung = dachloecher_unter_antenne(b)
+        h.append('Dachantenne auf {:.0f} mm Abstandshaltern über {} Dachlöchern, {} davon teils unter '
+                 'der Wicklung'.format(mm('ant_dach_abst'), unter, wicklung))
+        s0, s1 = mm('ant_seite_z - ant_a / 2'), mm('ant_seite_z + ant_a / 2')
+        reihe1, reihe2 = mm('lueft_z1 + lueft_d / 2'), mm('lueft_z2 - lueft_d / 2')
+        h.append('{}Seitenantenne links von {:.0f} bis {:.0f} mm Höhe, zwischen den Lochreihen '
+                 '(bis {:.0f} und ab {:.0f} mm)'.format(
+                     ok(reihe1 < s0 and s1 < reihe2), s0, s1, reihe1, reihe2))
+        ant_aussen = mm('pg_aussen + ant_seite_abst + ant_d')
+        h.append('{}Seitenantenne liegt in der Vertiefung: Außenseite {:.1f} mm, Holz {:.1f} mm '
+                 'neben der Mitte'.format(ok(ant_aussen <= mm('aussen_y')), ant_aussen, mm('aussen_y')))
+        # Stahlschrauben nah an der Antenne verstimmen sie
+        ah = mm('ant_a / 2')
+        zu_ant = min(abstand_rechteck(x * 10, y * 10, a0, a1, -ah, ah) for x, y in s['dach_holm'])
+        h.append('{}Dachschrauben mind. {:.0f} mm von der Dachantenne (nach dem Anbau abstimmen)'.format(
+            ok(zu_ant >= 30), zu_ant))
+    else:
+        h.append('{}Rahmenspule bei x = {:.0f} mm im Spulenhalter ({:.1f} bis {:.1f} mm), {:.0f} mm vom '
+                 'nächsten Stahlteil (Hubmagnet vorn, Steckbolzen hinten; mind. 150)'.format(
+                     ok(stahl >= 150), mm('rahmen_x'), a0, a1, stahl))
+        scheibe = min(max(a0 - (x * 10 + mm('scheibe_d / 2')), (x * 10 - mm('scheibe_d / 2')) - a1)
+                      for x, _ in s['dach_holm'])
+        h.append('{}Unterlegscheiben der Dachschrauben mind. {:.0f} mm vom Spulenhalter'.format(
+            ok(scheibe >= 10), scheibe))
+    # Lichtschranken: Abdeckungen (bei B mit der Strebe davor) gegen die Antenne
+    zur_a = a0 - mm('ls_a_x + lsh_b / 2')
+    b_vorn = min(mm('ls_x - lsh_b / 2'), ls_strebe_x(b, w('ls_x')) * 10 - mm('lsh_strebe_b / 2'))
+    zur_b = b_vorn - a1
+    luft_rueck = mm('innen_l - napf_x - napf_d / 2')
+    h.append('{}Lichtschranke A {:.0f} und B {:.0f} mm hinter dem Stirnbrett, {:.0f} mm hoch, ihre Abdeckungen '
+             '{:.0f} bzw. {:.0f} mm von der Antenne; Napf bis Heckbrett {:.0f} mm'.format(
+                 ok(min(zur_a, zur_b, luft_rueck) > 0 and mm('ls_z') > mm('napf_h')),
+                 mm('ls_a_x'), mm('ls_x'), mm('ls_z'), zur_a, zur_b, luft_rueck))
+    h.append('Ring-Antenne innen ist ausgeblendet: Sie entfällt, die Antennen sitzen außen (docs/08).')
+    return h
 
 
 def hinweise_sammeln(b, anzahl_loecher):
@@ -2238,40 +2606,7 @@ def hinweise_sammeln(b, anzahl_loecher):
                  mm('aussen_y - pg_aussen'), mm('dach_einzug')))
 
     # Chip-Leser außen (docs/08)
-    a0, a1 = mm('ant_x - ant_a / 2'), mm('ant_x + ant_a / 2')
-    stahl = min(a0 - mm('mag_x0 + mag_l'), mm('innen_l + span_d - steck_tief') - a1)
-    h.append('{}Dach- und Seitenantenne {:.0f} x {:.0f} mm von {:.0f} bis {:.0f} mm hinter dem '
-             'Stirnbrett, {:.0f} mm vom nächsten Stahlteil (Hubmagnet vorn, Steckbolzen hinten; '
-             'mind. 150)'.format(
-                 ok(stahl >= 150), mm('ant_a'), mm('ant_a'), a0, a1, stahl))
-    unter, wicklung = dachloecher_unter_antenne(b)
-    h.append('Dachantenne auf {:.0f} mm Abstandshaltern über {} Dachlöchern, {} davon teils unter '
-             'der Wicklung'.format(mm('ant_dach_abst'), unter, wicklung))
-    h.append('Rahmenspule und Dach-/Seitenantenne schließen sich aus (Stufe 2 statt Stufe 1), '
-             'sie überschneiden sich im Modell.')
-    s0, s1 = mm('ant_seite_z - ant_a / 2'), mm('ant_seite_z + ant_a / 2')
-    reihe1, reihe2 = mm('lueft_z1 + lueft_d / 2'), mm('lueft_z2 - lueft_d / 2')
-    h.append('{}Seitenantenne links von {:.0f} bis {:.0f} mm Höhe, zwischen den Lochreihen '
-             '(bis {:.0f} und ab {:.0f} mm)'.format(
-                 ok(reihe1 < s0 and s1 < reihe2), s0, s1, reihe1, reihe2))
-    ant_aussen = mm('pg_aussen + ant_seite_abst + ant_d')
-    h.append('{}Seitenantenne liegt in der Vertiefung: Außenseite {:.1f} mm, Holz {:.1f} mm '
-             'neben der Mitte'.format(ok(ant_aussen <= mm('aussen_y')), ant_aussen, mm('aussen_y')))
-    zur_a = a0 - mm('ls_a_x + lsh_b / 2')
-    zur_b = mm('ls_x - lsh_b / 2') - a1
-    luft_rueck = mm('innen_l - napf_x - napf_d / 2')
-    h.append('{}Lichtschranke A {:.0f} und B {:.0f} mm hinter dem Stirnbrett, {:.0f} mm hoch, '
-             '{:.0f} bzw. {:.0f} mm Abstand zu den Antennen; Napf bis Heckbrett {:.0f} mm'.format(
-                 ok(min(zur_a, zur_b, luft_rueck) > 0 and mm('ls_z') > mm('napf_h')),
-                 mm('ls_a_x'), mm('ls_x'), mm('ls_z'), zur_a, zur_b, luft_rueck))
-    xs, _ = lueft_raster(b)
-    rx = mm('rahmen_x')
-    rahmen_frei = min(abs(rx - x * 10) for x in xs) - mm('lueft_d / 2 + rahmen_t / 2')
-    h.append('{}Rahmenspule (Stufe 2, ausgeblendet) bei {:.0f} mm, {:.1f} mm Luft zum nächsten '
-             'Seitenloch, Querschnitt innen {:.0f} x {:.0f} mm'.format(
-                 ok(rahmen_frei >= 0), rx, rahmen_frei, mm('2 * (aussen_y + rahmen_abst)'),
-                 mm('innen_h + dach_d + span_d + 2 * rahmen_abst')))
-    h.append('Ring-Antenne innen ist ausgeblendet: Sie entfällt, die Antennen sitzen außen (docs/08).')
+    h += hinweise_chipleser(b)
 
     # Druckteile
     n, _ = fuehrung_abschnitte(b)
@@ -2326,21 +2661,12 @@ def hinweise_sammeln(b, anzahl_loecher):
              'ca. {:.1f} mm'.format(ok(spiel >= dehnung), spiel, dehnung))
     h.append('Führungsschrauben in {} mm Höhe, keine im Bereich der Dachnut des Stirnbretts'.format(
         ', '.join('{:.0f}'.format(z * 10) for z in s['fuehrung_z'])))
-    # Stahlschrauben nah an den Antennen verstimmen sie, Köpfe dürfen die
-    # Drahtführung der Rahmenspule nicht berühren
-    ax0, ax1, ah = mm('ant_x - ant_a / 2'), mm('ant_x + ant_a / 2'), mm('ant_a / 2')
-    zu_ant = min(abstand_rechteck(x * 10, y * 10, ax0, ax1, -ah, ah) for x, y in s['dach_holm'])
-    rx = mm('rahmen_x')
-    zu_rahmen = min(abs(x * 10 - rx) for x, _ in s['dach_holm']) - mm('scheibe_d / 2 + rahmen_t / 2')
-    h.append('{}Dachschrauben mind. {:.0f} mm von der Dachantenne (nach dem Anbau abstimmen), '
-             'Unterlegscheiben {:.0f} mm von der Rahmenspule'.format(
-                 ok(zu_ant >= 30 and zu_rahmen >= 0), zu_ant, zu_rahmen))
     h += hinweise_elektronik(b)
-    h += hinweise_antennen(b)
+    h += hinweise_antennen(b) if STUFE == 1 else hinweise_rahmenspule(b)
     h += hinweise_lichtschranken(b)
     h.append('Lüftungs- und Schraublöcher, die geneigte Kamera und die Schrauben unter Füßen, '
-             'Lesemodul-Gehäuse und Querträger der Antennenhaube hängen nicht an Parametern: nach Änderung '
-             'neu ausführen.')
+             'Lesemodul-Gehäuse und Querträger der Antennenhaube hängen nicht an Parametern, ebenso die '
+             'Wahl der Antenne (STUFE): nach Änderung neu ausführen.')
     return h
 
 
@@ -2354,7 +2680,8 @@ def run(context):
         doc = app.documents.add(
             adsk.core.DocumentTypes.FusionDesignDocumentType)
         try:
-            doc.name = '{}_r{}'.format(SKRIPT_NAME, REVISION)   # rein kosmetisch
+            doc.name = '{}_r{}{}'.format(SKRIPT_NAME, REVISION,       # rein kosmetisch
+                                         '' if STUFE == 1 else '_Stufe2')
         except RuntimeError:
             pass
 
@@ -2386,7 +2713,11 @@ def run(context):
         kamera_bauen(b)
         lesemodul_bauen(b)
         kabelkanal_bauen(b)
-        antennenhauben_bauen(b)
+        if STUFE == 1:
+            antennenhauben_bauen(b)
+        else:
+            spulenhalter_bauen(b)
+            kufen_bauen(b)
         ls_abdeckungen_bauen(b)
         bohrlehre_magnethalter(app, design, b)
         bohrlehre_gehaeuse(app, design, b)

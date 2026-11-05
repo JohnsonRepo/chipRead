@@ -113,8 +113,10 @@ Gedruckt nach dem CAD-Modell [`cad/Kastenfalle`](../cad/README.md#kastenfalle) a
 | 2 | Füße des Elektronikgehäuses | **drucken** |
 | 1 | Kamerahaube mit Kamerafach und 2 IR-Fächern | **drucken**, schwarz |
 | 1 + 1 | Lesemodul-Gehäuse mit Deckel | **drucken** |
-| 1 | Antennenhaube Dach: Rahmen über der Wicklung mit Querträger und Kabelarm | **drucken**, ASA oder PETG |
-| 1 | Antennenhaube Seite mit Streben | **drucken**, ASA oder PETG |
+| 1 | Antennenhaube Dach: Rahmen über der Wicklung mit Querträger und Kabelarm | **drucken**, nur Stufe 1, ASA oder PETG |
+| 1 | Antennenhaube Seite mit Streben | **drucken**, nur Stufe 1, ASA oder PETG |
+| 4 + 4 | Spulenhalter der Rahmenspule: Träger mit Nut und Deckel mit Feder | **drucken**, nur Stufe 2, ASA oder PETG (CAD ab Rev. 16) |
+| 2 | Kufen unter dem Boden | **drucken**, nur Stufe 2, damit der Spulenhalter unten nicht trägt |
 | 1 | Bohrlehre für die Schrauben ins Stirnbrett | **drucken**, PLA, ca. 10 min |
 | 6 | Abdeckungen für Sender und Empfänger der Lichtschranken T, A und B, zugleich die Röhrchen | **drucken**, schwarzes PETG (CAD ab Rev. 15) |
 | 1 | Scharnierstift Edelstahl Ø 3 × 81 mm | **kaufen**, Stab ablängen und entgraten |
@@ -123,11 +125,11 @@ Gedruckt nach dem CAD-Modell [`cad/Kastenfalle`](../cad/README.md#kastenfalle) a
 | 4 | Gewindeeinsätze M4 (z. B. ruthex RX-M4 × 8,1) | **kaufen**. Füße |
 | 8 | Zylinderschrauben M3 × 8, Edelstahl | **kaufen** |
 | 4 | Zylinderschrauben M4 × 10, Edelstahl | **kaufen** |
-| 2 / 3 / 2 | Spax 4 × 30 / 4 × 25 / 4 × 16 | **kaufen**. Füße, Lesemodul-Gehäuse und Querträger der Antennenhaube statt fünf Dachschrauben, Gehäuse ins Stirnbrett |
+| 2 / 3 / 2 | Spax 4 × 30 / 4 × 25 / 4 × 16 | **kaufen**. Füße, Lesemodul-Gehäuse und Querträger der Antennenhaube statt fünf Dachschrauben, Gehäuse ins Stirnbrett. Stufe 2: Querträger entfällt (2 × 4 × 25 weniger), dazu 6 × 4 × 16 für die Kufen |
 | 3 | Kabelverschraubungen M12 (Kabel 3–6,5 mm) | **kaufen**. Hubmagnet, Kabel links, Kabel rechts |
 | 1 | Druckausgleichselement M12 | **kaufen**, gegen Kondenswasser |
-| 3 | Kabeldurchführungen PG7 oder Gummitüllen für Ø 8 | **kaufen**, am Lesemodul-Gehäuse |
-| 1 | Moosgummi-Dichtband 3 × 10 mm, selbstklebend | **kaufen**. Deckel, Klappe, Unterkante der Kamerahaube, Strebenenden der Antennenhaube Seite und der Lichtschranken-Abdeckungen |
+| 3 | Kabeldurchführungen PG7 oder Gummitüllen für Ø 8 | **kaufen**, am Lesemodul-Gehäuse (Stufe 2: 2) |
+| 1 | Moosgummi-Dichtband 3 × 10 mm, selbstklebend | **kaufen**. Deckel, Klappe, Unterkante der Kamerahaube, Strebenenden der Antennenhaube Seite und der Lichtschranken-Abdeckungen, Zungen der Spulenhalter |
 | 1 | Heißkleber, schwarz | Antennen in den Hauben fixieren, Fassungen und Kabelnuten der Lichtschranken-Abdeckungen lichtdicht schließen |
 | 2 × ca. 70 cm | Kabelkanal selbstklebend, ca. 15 × 12 mm | **kaufen**, außen an den Oberholmen |
 | 4 | Kammleisten für eine Zylinderspule | **drucken**, nur wenn die Spule gewählt wird |
@@ -142,7 +144,7 @@ Die Falle selbst ist die Kastenfalle aus [`docs/07`](../docs/07-kastenfalle.md):
 |---|---|---|
 | 1 | Napf aus Kunststoff oder Keramik | kein Edelstahl |
 | – | Antennen Stufe 1: die zwei vorhandenen 100 × 100-mm-Antennen | Dach und linke Seitenwand, in den Antennenhauben (Druckteile oben). Maße messen und im CAD eintragen (`ant_*`) |
-| ca. 30 m | Kupferlackdraht 0,3 mm | nur für Stufe 2, Rahmenspule um den Kasten (ca. 25 Windungen) |
+| ca. 30 m | Kupferlackdraht 0,3 mm | nur für Stufe 2, Rahmenspule um den Kasten (ca. 25 Windungen) in den Spulenhaltern |
 | ca. 75 m | Kupferlackdraht 0,5–0,6 mm | nur für eine Zylinderspule über die Länge (`sim/eigenbau.py`) |
 | nach Bedarf | Kunststoffschrauben | Antennenhalter, kein Metall in Antennennähe |
 

@@ -5,16 +5,19 @@ Wertet alle Parameter mit ihren Standardwerten aus, baut das Modell mit einem
 Aufzeichner nach (Quader, Zylinder und Prismen in mm, Reihenfolge wie im
 Skript) und prüft:
 
-  - Überschneidungen zwischen den Teilen der Elektronik, den Antennenhauben
-    und den Abdeckungen der Lichtschranken (ab Rev. 12) und allen anderen
-    Teilen, auf einem Raster von 0,5–2 mm
+  - beide Antennen-Stufen (STUFE 1: Dach- und Seitenantenne mit Hauben,
+    STUFE 2: Rahmenspule mit Spulenhaltern und Kufen, ab Rev. 16)
+  - Überschneidungen zwischen den Teilen der Elektronik, den Antennenhauben,
+    den Spulenhaltern, den Kufen und den Abdeckungen der Lichtschranken (ab
+    Rev. 12) und allen anderen Teilen, auf einem Raster von 0,5–2 mm
   - dass jeder Quader, Zylinder und jedes Prisma von klein nach groß
     angegeben ist (sonst bricht Fusion bei der Bemaßung ab)
   - die Klappe des Akkufachs beim Öffnen bis 90°
-  - die Druckteile der Elektronik gegen den Bauraum des A1
-  - den Elektronik- und Antennen-Bericht des Skripts (Zeilen mit "!" sind Fehler)
+  - die neuen Druckteile gegen den Bauraum des A1
+  - die Berichte des Skripts zu Elektronik, Antenne und Lichtschranken
+    (Zeilen mit "!" sind Fehler)
 
-Aufruf:  python3 pruefen.py        (nur Python 3, keine Pakete, ca. 10 s)
+Aufruf:  python3 pruefen.py        (nur Python 3, keine Pakete, ca. 40 s)
 Rückgabe 1, wenn etwas nicht passt. Nach Änderungen am Skript laufen lassen.
 """
 import importlib.util
@@ -26,11 +29,18 @@ import sys
 import types
 
 PFAD = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'Kastenfalle.py')
-# Gewollte Überschneidungen: Die Rahmenspule (Stufe 2, ausgeblendet) ersetzt
-# Dach- und Seitenantenne und kreuzt die Kabelkanäle.
-ERWARTET = {frozenset(('REF_Kabelkanal_links', 'REF_Rahmenspule')),
-            frozenset(('REF_Kabelkanal_rechts', 'REF_Rahmenspule')),
-            frozenset(('Antennenhaube_Dach', 'REF_Rahmenspule'))}
+# Gewollte Überschneidungen (Paare von Teilnamen). Seit Rev. 16 keine mehr:
+# Rahmenspule und Dach-/Seitenantenne werden je nach STUFE getrennt gebaut.
+ERWARTET = set()
+# Baufunktionen in der Reihenfolge von run(), je Stufe
+BAUEN = ['geruest_bauen', 'tuer_bauen', 'riegel_bauen', 'riegel_hinten_bauen', 'lueftung_bauen',
+         'lichtschranke_bauen', 'verschraubung_bauen', 'chipleser_referenz_bauen',
+         'chipleser_aussen_bauen', 'gehaeuse_bauen', 'kamera_bauen', 'lesemodul_bauen',
+         'kabelkanal_bauen']
+STUFEN = {1: ['antennenhauben_bauen'], 2: ['spulenhalter_bauen', 'kufen_bauen']}
+NEU_PRAEFIX = ('Gehaeuse_', 'Deckel_', 'Klappe_', 'Fuss_', 'Kamerahaube', 'Scharnierstift', 'REF_LS_',
+               'Antennenhaube_', 'Abdeckung_LS_', 'Spulenhalter_', 'Kufe_', 'REF_Rahmenspule',
+               'REF_Antenne_')
 
 
 def laden():
@@ -212,30 +222,20 @@ def raster(lo, hi, schritt):
         yield {'x': x, 'y': y, 'z': z}
 
 
-def main():
-    kf = laden()
-    ev, werte = auswerter(kf)
+def modell(kf, ev, stufe):
+    """Baut das Modell der Stufe mit dem Aufzeichner nach, wie run() im Skript."""
+    kf.STUFE = stufe
     b = Mock(kf, ev)
-    for f in ('geruest_bauen', 'tuer_bauen', 'riegel_bauen', 'riegel_hinten_bauen', 'lueftung_bauen',
-              'lichtschranke_bauen', 'verschraubung_bauen', 'chipleser_referenz_bauen',
-              'chipleser_aussen_bauen', 'gehaeuse_bauen', 'kamera_bauen', 'lesemodul_bauen',
-              'kabelkanal_bauen', 'antennenhauben_bauen', 'ls_abdeckungen_bauen'):
+    for f in BAUEN + STUFEN[stufe] + ['ls_abdeckungen_bauen']:
         getattr(kf, f)(b)
-    neu = {n for n in b.teile if kf.gruppe_von(n) in ('Elektronik',) or n.startswith(
-        ('Gehaeuse_', 'Deckel_', 'Klappe_', 'Fuss_', 'Kamerahaube', 'Scharnierstift', 'REF_LS_T_',
-         'Antennenhaube_', 'Abdeckung_LS_', 'REF_LS_'))}
-    print('Teile gesamt:', len(b.teile), ' davon neu:', len(neu))
-    for g, _ in kf.GRUPPEN:
-        print('  {:20s} {}'.format(g, sorted(n for n in b.teile if kf.gruppe_von(n) == g and n in neu)))
-    sonst = [n for n in b.teile if kf.gruppe_von(n) == 'Sonstiges']
-    print('ohne Gruppe:', sonst)
+    return b
 
-    # Überschneidungen: jedes neue Teil gegen alle anderen
+
+def ueberschneidungen(b, neu):
+    """Jedes neue Teil gegen alle anderen. Gibt die Zahl der Fehler zurück."""
     boxen = {n: aabb(t) for n, t in b.teile.items()}
-    fehler = len(b.verdreht)
-    print('\nBereiche groß vor klein:', b.verdreht or 'keine')
+    fehler, gefunden = 0, 0
     print('\nÜberschneidungen (Raster 0,5–2 mm):')
-    gefunden = 0
     for a, c in itertools.combinations(sorted(b.teile), 2):
         if a not in neu and c not in neu:
             continue
@@ -252,16 +252,20 @@ def main():
             thi = {m: max(p[m] for p in treffer) for m in 'xyz'}
             gewollt = frozenset((a, c)) in ERWARTET
             fehler += 0 if gewollt else 1
-            hinweis = '  (gewollt: Stufe 2, ausgeblendet)' if gewollt else '  FEHLER'
             print('  {} <-> {}: {} Punkte, x {:.1f}..{:.1f} y {:.1f}..{:.1f} z {:.1f}..{:.1f}{}'.format(
-                a, c, len(treffer), tlo['x'], thi['x'], tlo['y'], thi['y'], tlo['z'], thi['z'], hinweis))
+                a, c, len(treffer), tlo['x'], thi['x'], tlo['y'], thi['y'], tlo['z'], thi['z'],
+                '  (gewollt)' if gewollt else '  FEHLER'))
     if not gefunden:
         print('  keine')
+    return fehler
 
-    # Klappe öffnen: Punkte der Klappe um die Scharnierachse drehen
+
+def klappe_pruefen(b, werte):
+    """Klappe öffnen: Punkte der Klappe um die Scharnierachse drehen."""
+    fehler = 0
     klappe = b.teile['Klappe_Akkufach']
     ax, az = werte['sch_x'], werte['sch_z']
-    lo, hi = boxen['Klappe_Akkufach']
+    lo, hi = aabb(klappe)
     punkte = [p for p in raster(lo, hi, 1.5) if im_teil(klappe, p)]
     hindernisse = [b.teile[n] for n in ('Gehaeuse_Elektronik', 'Stirnbrett', 'Deckel_Elektronik', 'Scharnierstift')]
     print('\nKlappe öffnen ({} Punkte):'.format(len(punkte)))
@@ -279,22 +283,54 @@ def main():
         print('  {:3d}°: {} Punkte stoßen an{}'.format(
             grad, kollision, '  FEHLER' if grad <= 90 and kollision else
             '  (lehnt am Stirnbrett)' if kollision else ''))
+    return fehler
 
-    # Druckteile: Bauraum
+
+def stufe_pruefen(kf, ev, werte, stufe):
+    b = modell(kf, ev, stufe)
+    neu = {n for n in b.teile if kf.gruppe_von(n) == 'Elektronik' or n.startswith(NEU_PRAEFIX)}
+    print('\n' + '=' * 78)
+    print('STUFE {}: {} Teile, davon geprüft: {}'.format(stufe, len(b.teile), len(neu)))
+    for g, _ in kf.GRUPPEN:
+        print('  {:20s} {}'.format(g, sorted(n for n in b.teile if kf.gruppe_von(n) == g and n in neu)))
+    print('ohne Gruppe:', [n for n in b.teile if kf.gruppe_von(n) == 'Sonstiges'])
+    mehrfach = [n for n in b.teile if not any(op == 'NEU' for op, _, _ in b.teile[n].ops)]
+    fehler = len(b.verdreht) + len(mehrfach)
+    print('\nBereiche groß vor klein:', b.verdreht or 'keine')
+    if mehrfach:
+        print('Teile ohne Grundkörper:', mehrfach)
+    fehler += ueberschneidungen(b, neu)
+    if stufe == 1:
+        fehler += klappe_pruefen(b, werte)
+
     print('\nDruckteile (AABB in mm):')
     for n in sorted(neu):
         if n.startswith('REF_') or n == 'Scharnierstift':
             continue
-        lo, hi = boxen[n]
+        lo, hi = aabb(b.teile[n])
         d = [hi[m] - lo[m] for m in 'xyz']
         if max(d) > 250:
             fehler += 1
-        print('  {:24s} {:6.1f} x {:6.1f} x {:6.1f}{}'.format(n, *d, '  ZU GROSS' if max(d) > 250 else ''))
+        print('  {:30s} {:6.1f} x {:6.1f} x {:6.1f}{}'.format(n, *d, '  ZU GROSS' if max(d) > 250 else ''))
 
-    print('\nBericht Elektronik, Antennenhauben und Lichtschranken:')
-    for zeile in kf.hinweise_elektronik(b) + kf.hinweise_antennen(b) + kf.hinweise_lichtschranken(b):
+    print('\nBericht Chip-Leser, Elektronik, {} und Lichtschranken:'.format(
+        'Antennenhauben' if stufe == 1 else 'Spulenhalter'))
+    zeilen = (kf.hinweise_chipleser(b) + kf.hinweise_elektronik(b)
+              + (kf.hinweise_antennen(b) if stufe == 1 else kf.hinweise_rahmenspule(b))
+              + kf.hinweise_lichtschranken(b))
+    for zeile in zeilen:
         fehler += zeile.startswith('!')
         print('  -', zeile)
+    print('\nSTUFE {}: {}'.format(stufe, 'alles passt.' if not fehler else '{} Fehler.'.format(fehler)))
+    return fehler
+
+
+def main():
+    kf = laden()
+    ev, werte = auswerter(kf)
+    stufe_vorher = kf.STUFE
+    fehler = sum(stufe_pruefen(kf, ev, werte, stufe) for stufe in (1, 2))
+    kf.STUFE = stufe_vorher
     print('\n' + ('Alles passt.' if not fehler else '{} Fehler.'.format(fehler)))
     return 1 if fehler else 0
 

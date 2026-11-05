@@ -81,10 +81,11 @@ Im CAD-Modell der Kastenfalle ([`cad/Kastenfalle`](../cad/README.md#kastenfalle)
 
 ### Stufe 2: Rahmenspule um den Kasten
 
-- **Rechteckspule außen um Seitenwände, Dach und Boden**, Querschnitt ca. 26 × 28 cm. Startwert **25 Windungen** für 580 µH, Kupferlackdraht 0,3 mm, ca. 30 m. Mit dem LCR-Meter abgleichen, eingebaut nachstimmen.
-- **Lage 52,5 oder 57,5 cm hinter dem Stirnbrett**, also zwischen zwei Lochspalten der Seitenwände (Raster 5 cm).
-- In einer gedruckten Drahtführung. **Unter dem Boden** in einer Nut oder zwischen zwei Kufen, damit der Draht nicht gequetscht wird, wenn die Falle auf dem Boden steht.
-- Ein Modul, kein Wechselbetrieb. Das zweite Modul bleibt Ersatz.
+- **Rechteckspule außen um Seitenwände, Dach und Boden**, Startwert **25 Windungen** für 580 µH, Kupferlackdraht 0,3 mm, ca. 30 m. Mit dem LCR-Meter abgleichen, eingebaut nachstimmen.
+- **Lage 52,5 cm hinter dem Stirnbrett** (CAD, `rahmen_x`), zwischen zwei Lochspalten der Seitenwände (Raster 5 cm). 57,5 cm ginge auch.
+- **Spulenhalter** (CAD ab Rev. 16, [07](07-kastenfalle.md#spulenhalter-der-rahmenspule-rev-16)): ein gedruckter Ring aus vier Trägern mit Nut und vier Deckeln, ohne Schrauben, in der Vertiefung zwischen Boden und Oberholm eingeklemmt. Die Wicklung liegt geschlossen darin. **Unter dem Boden** trägt sie nicht: Die Falle steht auf **zwei Kufen**, der Ring bleibt 2 mm über dem Untergrund.
+- **Größe:** Im Modell misst die Wicklung an der Drahtmitte 290 × 280 mm, weil sie außen um das überstehende Holz läuft. Die Simulation rechnet mit 264 × 279 mm. An der Stelle des Modells sinkt die Reserve am Napf dadurch von 6,9 auf 6,5 (Median), beim Laufen und Fressen bleibt sie überall ≥ 2. Rechnerisch reichen 24 statt 25 Windungen, das gleicht der Abgleich aus.
+- Ein Modul, kein Wechselbetrieb. Das zweite Modul bleibt Ersatz. Die Spulenenden laufen durch einen Kabelarm in das Lesemodul-Gehäuse, die Kabel von Lichtschranke B unter der Wicklung durch die Vertiefung.
 
 ## Ablauf
 
