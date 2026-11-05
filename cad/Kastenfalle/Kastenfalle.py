@@ -83,7 +83,7 @@
 import adsk.core, adsk.fusion, traceback, math, os
 
 SKRIPT_NAME = 'Kastenfalle'   # = Dateiname des Skripts
-REVISION = 16                 # bei jeder Änderung hochzählen
+REVISION = 17                 # bei jeder Änderung hochzählen
 # r2: Dach aus Polycarbonat statt Spanplatte, getragen von zwei Dachleisten
 #     (Spanplatte) oben innen. Lüftungslöcher nur noch in Polycarbonat
 #     (Seitenwände und Dach), Ø 10 statt 8, höchstens 30 mm. Rückwand ohne Löcher.
@@ -155,6 +155,11 @@ REVISION = 16                 # bei jeder Änderung hochzählen
 #     damit die Wicklung unten nicht trägt. Kabelkanäle an der Spule
 #     unterbrochen, die Kabel von B laufen durch die Zunge. Wickelraum
 #     rahmen_t x rahmen_w jetzt 3 x 3 mm statt 6 x 4.
+# r17: Stoß der Führungsabschnitte nicht mehr an einem Loch: Bis Rev. 16 lag
+#     er bei 243 mm, 0,25 mm über dem Loch der langen Schraube in den
+#     Oberholm. Jetzt sucht das Skript die Stelle mit dem größten Abstand zu
+#     dieser Schraube und den Stecklöchern (mind. fuehr_stoss_rand), mit den
+#     Standardmaßen 250 mm. Abschnitte 250 und 236 mm statt 2 x 243.
 
 BAURAUM_MM = 256.0            # Bambu Lab A1
 EPS = 1e-6                    # cm
@@ -225,6 +230,7 @@ PARAMETER = [
     ('fuehr_wand_v',     '4 mm',  'mm', 'Führungsschiene: Wand vor der Tür, hält sie, wenn die Katze drückt'),
     ('fuehr_ueberlapp',  '12 mm', 'mm', 'Führungsschiene greift über die Türkante'),
     ('fuehr_schraub_rand', '20 mm', 'mm', 'erste Schraube vom Ende eines Abschnitts'),
+    ('fuehr_stoss_rand', '5 mm',  'mm', 'Stoß zweier Abschnitte mindestens so weit vom Rand eines Lochs'),
     ('boden_vor',       '6 mm',   'mm', 'Boden ragt so weit vor die Führung. Keine Schwelle: Scherstelle für den Schwanz'),
     ('spalt_unten', '25 mm',  'mm', 'Tür zu: so viel bleibt unter ihr frei (Anschlag in der Führung). Nichts wird eingeklemmt, ISO 13854 Finger: 25 mm'),
     ('portal_reserve',  '20 mm',  'mm', 'Führung reicht so weit über die gespannte Tür'),
@@ -1130,11 +1136,55 @@ def geruest_bauen(b):
 
 
 def fuehrung_abschnitte(b):
-    """Abschnitte einer Führungsschiene: so viele gleich lange, dass jeder auf
-    den A1 passt. Gibt (Anzahl, Grenzen als Ausdrücke in z) zurück. Die Anzahl
-    steht beim Skriptlauf fest, die Grenzen folgen portal_h live."""
-    n = max(1, int(math.ceil(b.mm('portal_h') / (BAURAUM_MM - 6))))
-    return n, ['portal_h * {} / {}'.format(k, n) for k in range(n + 1)]
+    """Abschnitte einer Führungsschiene: so wenige wie möglich, jeder passt auf
+    den A1. Jeder Stoß liegt dort, wo er am weitesten von den Löchern in
+    fuehrung_loecher entfernt ist. Ab dreimal fuehr_stoss_rand gilt jeder
+    Abstand als gut, dann liegt der Stoß möglichst gleichmäßig. Bleibt
+    weniger als fuehr_stoss_rand, kommt ein Abschnitt dazu. Gibt (Anzahl,
+    Grenzen als Ausdrücke in z) zurück. Die Stöße stehen beim Skriptlauf
+    fest, die Oberkante folgt portal_h live."""
+    mm = b.mm
+    hoehe, lang = mm('portal_h'), BAURAUM_MM - 6
+    kurz, rand = 2 * mm('fuehr_schraub_rand'), mm('fuehr_stoss_rand')
+    loecher = [(mm(z) - mm(r), mm(z) + mm(r)) for z, r in fuehrung_loecher()]
+
+    def abstand(z):
+        """Abstand zum nächsten Lochrand, negativ im Loch."""
+        return min([max(a - z, z - e) for a, e in loecher] or [float('inf')])
+
+    def versuch(n):
+        stoesse, unten = [], 0.0
+        for k in range(1, n):
+            lo = max(unten + kurz, hoehe - (n - k) * lang)
+            hi = min(unten + lang, hoehe - (n - k) * kurz)
+            if lo > hi:
+                return None
+            ideal = hoehe * k / n
+            kandidaten = [lo + 0.5 * i for i in range(int((hi - lo) / 0.5) + 1)]
+            unten = max(kandidaten, key=lambda z: (round(min(abstand(z), 3 * rand), 3), -abs(z - ideal)))
+            stoesse.append(unten)
+        return stoesse
+
+    n0 = max(1, int(math.ceil(hoehe / lang)))
+    loesungen = []
+    for n in range(n0, n0 + 4):
+        stoesse = versuch(n)
+        if stoesse is not None:
+            loesungen.append((n, stoesse, min([abstand(z) for z in stoesse] or [float('inf')])))
+            if loesungen[-1][2] >= rand:
+                break
+    n, stoesse, _ = next((l for l in loesungen if l[2] >= rand), max(loesungen, key=lambda l: l[2]))
+    return n, ['0 mm'] + [mm_text(z / 10.0) for z in stoesse] + ['portal_h']
+
+
+def fuehrung_loecher():
+    """Löcher in den Führungsschienen, an denen kein Stoß liegen darf: (z,
+    Radius) als Ausdrücke. Die lange Schraube in den Oberholm und die beiden
+    Stecklöcher der hinteren Tür. Die übrigen Schrauben verteilt das
+    Schraubbild je Abschnitt mit Abstand zu den Enden."""
+    return [('holm_z0 + holm_h / 2', 'schraube_loch / 2'),
+            ('stift_z', '(steck_d + 0.5 mm) / 2'),
+            ('steck_offen_z', '(steck_d + 0.5 mm) / 2')]
 
 
 def fuehrung_namen(b, ende='vorn'):
@@ -2509,6 +2559,37 @@ def hinweise_chipleser(b):
     return h
 
 
+def hinweise_fuehrung(b):
+    """Bericht zu den Abschnitten der Führungsschienen (Rev. 17). Nur Parameter
+    und Lagen, läuft also auch ohne Fusion."""
+    mm = b.mm
+    ok = lambda bedingung: '' if bedingung else '! '
+    n, grenzen = fuehrung_abschnitte(b)
+    z_g = [mm(g) for g in grenzen]
+    laengen = [z_g[k + 1] - z_g[k] for k in range(n)]
+    loecher = [(mm(z), mm(r)) for z, r in fuehrung_loecher()]
+    loecher += [(z * 10, mm('schraube_loch / 2')) for z in schraubbild(b)['fuehrung_z']]
+    stoesse = z_g[1:-1]
+    rand = min([abs(zs - z) - r for zs in stoesse for z, r in loecher] or [float('inf')])
+    # Unter- und Oberkante der Tür laufen zwischen geschlossen und gespannt
+    wege = [(mm('anschlag_z'), mm('tuer_offen_unten')),
+            (mm('anschlag_z + tuer_h'), mm('tuer_offen_unten + tuer_h'))]
+    gekreuzt = [z for z in stoesse if any(a < z < e for a, e in wege)]
+    passt = max(laengen) <= BAURAUM_MM - 6
+    if stoesse:
+        stoss = 'Stoß bei {} mm, {:.1f} mm vom nächsten Lochrand, {}'.format(
+            ', '.join('{:.0f}'.format(z) for z in stoesse), rand,
+            'keine Türkante läuft darüber' if not gekreuzt else 'eine Türkante läuft darüber: im Schlitz anfasen')
+    else:
+        stoss = 'ohne Stoß'
+    return ['{}Führungsschiene je Seite {} Abschnitte ({} mm) x {:.1f} x {:.1f} mm{}, Schlitz {:.0f} mm breit, '
+            '{:.0f} mm tief; flach auf der Rückseite drucken. {}'.format(
+                ok(passt and rand >= mm('fuehr_stoss_rand') - 0.01), n,
+                ' und '.join('{:.0f}'.format(l) for l in laengen), mm('aussen_y - fuehr_y0'),
+                mm('-span_d - x_fuehr'), ' – passt auf den A1' if passt else ' – ZU LANG für den A1!',
+                mm('spalt_d'), mm('schlitz_y - fuehr_y0'), stoss)]
+
+
 def hinweise_sammeln(b, anzahl_loecher):
     mm = b.mm
     ok = lambda bedingung: '' if bedingung else '! '
@@ -2609,14 +2690,7 @@ def hinweise_sammeln(b, anzahl_loecher):
     h += hinweise_chipleser(b)
 
     # Druckteile
-    n, _ = fuehrung_abschnitte(b)
-    abschnitt = mm('portal_h') / n
-    h.append('{}Führungsschiene je Seite {} Abschnitte à {:.0f} x {:.1f} x {:.1f} mm{}, Schlitz '
-             '{:.0f} mm breit, {:.0f} mm tief; flach auf der Rückseite drucken'.format(
-                 ok(abschnitt <= BAURAUM_MM - 4), n, abschnitt, mm('aussen_y - fuehr_y0'),
-                 mm('-span_d - x_fuehr'),
-                 ' – passt auf den A1' if abschnitt <= BAURAUM_MM - 4 else ' – ZU LANG für den A1!',
-                 mm('spalt_d'), mm('schlitz_y - fuehr_y0')))
+    h += hinweise_fuehrung(b)
     h.append('Magnethalter {:.0f} x {:.0f} x {:.0f} mm (PETG)'.format(
         mm('halter_x1'), mm('2 * halter_y'), mm('stift_z + mag_h / 2 + halter_oben - halter_z0')))
     xs, _ = lueft_raster(b)
