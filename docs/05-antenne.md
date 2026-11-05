@@ -136,6 +136,6 @@ Der Nutzerbericht zum WL-134 (16–18 cm, siehe [04](04-hardware-konzept.md)) li
 - Alle Spulen auf 580 µH abgestimmt.
 - Gitter als leitende Fläche mit k = 0,5–1,0. Eigenbau-Falle: kein Gitter, Spule 1 cm außerhalb der Innenmaße.
 - Sitzpositionen (Eigenbau): 10 cm hinter der Tür bis 10 cm vor der Rückwand, ±8 cm um die Mitte, 8–22 cm hoch, Chip längs.
-- Lesegrenze (Feldreserve 1) aus der WL-134-Händlerangabe. Für ein anderes Modul gelten alle Reserven mal dem Faktor, den [`sim/kalibrierung.py`](../sim/kalibrierung.py) aus der gemessenen Freifeld-Reichweite berechnet, siehe [07](07-testbox.md).
+- Lesegrenze (Feldreserve 1) aus der WL-134-Händlerangabe. Für ein anderes Modul gelten alle Reserven mal dem Faktor, den [`sim/kalibrierung.py`](../sim/kalibrierung.py) aus der gemessenen Freifeld-Reichweite berechnet, siehe [09](09-testbox.md).
 
 **Diese Annahmen müssen mit Test-Transpondern überprüft werden**, siehe [06](06-testplan.md).

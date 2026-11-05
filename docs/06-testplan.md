@@ -4,8 +4,10 @@ Die Simulation vergleicht nur Varianten. Ob das Konzept trägt, zeigen erst Mess
 
 ## Material
 
-- Lesemodul 134,2 kHz FDX-B (WL-134 und/oder RFIDRW-E-TTL). **Zum Testen bestellt (21.10.2026):** DONGKER-Modul 26 × 26 mm mit Antenne 74 × 54 mm, siehe [07](07-testbox.md)
-- **Testbox** (Messschiene) für reproduzierbare Abstände, Bauplan in [07](07-testbox.md)
+- Lesemodul 134,2 kHz FDX-B (WL-134 und/oder RFIDRW-E-TTL). **Zum Testen bestellt:** DONGKER-Modul, Platine 26 × 26 mm, Antenne 74 × 54 × 1,5 mm, 5 V (Händlerangaben, Datenblatt fehlt noch), siehe [04](04-hardware-konzept.md) und [09](09-testbox.md)
+- **Testbox** (Messschiene) für reproduzierbare Abstände, Bauplan und Messreihen in [09](09-testbox.md)
+- **Prüfstand** für Schritt 1 und 2: [`cad/ChipLeser_Pruefstand`](../cad/README.md) (Antennenhalter, Messschiene mit Skala, Transponder-Schlitten), das gedruckte Gegenstück zur Testbox
+- ESP32 ideaspark mit Display (58,4 × 31,4 mm) zum Anzeigen der Nummer, Firmware: [`firmware/tischtest`](../firmware/tischtest/README.md)
 - **Test-Transponder FDX-B**, möglichst beide Größen: 2 × 12 mm und **1,4 × 8 mm** (z. B. 10 Stück für ca. 32 €)
 - ESP32 oder USB-UART-Adapter zum Mitlesen
 - LCR-Meter, Kupferlackdraht ca. 0,3 mm
@@ -14,17 +16,17 @@ Die Simulation vergleicht nur Varianten. Ob das Konzept trägt, zeigen erst Mess
 
 ## Schritte
 
-1. **Tischtest:** Modul mit Originalantenne betreiben, Nummer per UART lesen. Format prüfen: Stimmt die Ausgabe mit der auf dem Transponder gedruckten 15-stelligen Nummer überein? Ablauf in [07](07-testbox.md), Abschnitt „Inbetriebnahme“.
-2. **Freifeld-Reichweite:** Transponder auf der Antennenachse, längs und quer zur Achse ausgerichtet, je Chipgröße. In der Testbox, Messreihen M1–M7 in [07](07-testbox.md). Das ist die Kalibrierung des Modells: `cd sim && python3 kalibrierung.py --reichweite <cm>`. Händlerangaben zum Vergleich: WL-134 18 cm (97 × 97 mm), DONGKER-ähnliches Modul ca. 4 cm (74 × 54 mm), jeweils 2 × 12 mm.
+1. **Tischtest:** Modul mit Originalantenne betreiben, Nummer per UART lesen. Format prüfen: Stimmt die Ausgabe mit der auf dem Transponder gedruckten 15-stelligen Nummer überein? Ablauf in [09](09-testbox.md), Abschnitt „Inbetriebnahme“.
+2. **Freifeld-Reichweite:** Transponder auf der Antennenachse, längs und quer zur Achse ausgerichtet, je Chipgröße. In der Testbox, Messreihen M1–M7 in [09](09-testbox.md). Das ist die Kalibrierung des Modells: `cd sim && python3 kalibrierung.py --reichweite <cm>`. Händlerangaben zum Vergleich: WL-134 18 cm (97 × 97 mm), DONGKER-ähnliches Modul ca. 4 cm (74 × 54 mm), jeweils 2 × 12 mm.
 3. **Antenne in der Falle,** provisorisch an der geplanten Stelle, Abstand zum Gitter notieren. Abstimmung mit den Resonanzkondensatoren wiederholen.
 4. **Durchgangstest:** Transponder am Stab **waagerecht in Laufrichtung** in Nackenhöhe durch die Falle führen (17–24 cm hoch), außerdem in Fressposition (9–16 cm hoch, 15–22 cm vor der Rückwand).
 5. **Ring:** wickeln, auf die Induktivität der Originalantenne des Moduls abgleichen (WL-134: ca. 580 µH, sonst `python3 kalibrierung.py --induktivitaet <µH>`), einbauen, Schritt 4 wiederholen, zusätzlich mit dem Chip 0/5/10/15 cm vor der Ringebene.
-6. **Stromaufnahme** messen: Lesen, Deep Sleep, Laufzeit mit dem Akku hochrechnen. Für die Eigenbau-Falle zusätzlich die ganze Schaltung, Tabelle „Strom der Schaltung“ unten und [08](08-schaltung.md).
-7. **Temperatur:** Lesetest kalt (z. B. Kühlschrank), falls ein Modul mit 0 °C Untergrenze oder ohne Temperaturangabe (DONGKER) eingesetzt wird, siehe M7 in [07](07-testbox.md).
+6. **Stromaufnahme** messen: Lesen, Deep Sleep, Laufzeit mit dem Akku hochrechnen. Für die Eigenbau-Falle zusätzlich die ganze Schaltung, Tabelle „Strom der Schaltung“ unten und [10](10-schaltung.md).
+7. **Temperatur:** Lesetest kalt (z. B. Kühlschrank), falls ein Modul mit 0 °C Untergrenze oder ohne Temperaturangabe (DONGKER) eingesetzt wird, siehe M7 in [09](09-testbox.md).
 
 ## Moduldaten (gemessen)
 
-Aus der Inbetriebnahme, siehe [07](07-testbox.md).
+Aus der Inbetriebnahme, siehe [09](09-testbox.md).
 
 | Eigenschaft | DONGKER (Testmodul) | Bemerkung |
 |---|---|---|
@@ -39,7 +41,7 @@ Aus der Inbetriebnahme, siehe [07](07-testbox.md).
 
 ## Strom der Schaltung (gemessen)
 
-Eigenbau-Falle, Schaltung aus [08](08-schaltung.md). Ruhestrom mit dem Multimeter im µA-Bereich zwischen Akku und Hauptschalter messen, die Sitzung im mA-Bereich mit Stoppuhr oder mit einem USB-Messgerät am 5-V-Ausgang.
+Eigenbau-Falle, Schaltung aus [10](10-schaltung.md). Ruhestrom mit dem Multimeter im µA-Bereich zwischen Akku und Hauptschalter messen, die Sitzung im mA-Bereich mit Stoppuhr oder mit einem USB-Messgerät am 5-V-Ausgang.
 
 | Messung | Erwartet (Schätzung) | Gemessen | Bemerkung |
 |---|---|---|---|
@@ -56,9 +58,18 @@ Eigenbau-Falle, Schaltung aus [08](08-schaltung.md). Ruhestrom mit dem Multimete
 | 5-V-Schiene aus, Pi aus | 0 µA | | Kontrolle: keine Rückspeisung über die UART |
 | Beide Lichtschranken in voller Sonne: Wert ohne LED | unter 2/3 des Messbereichs | | sonst R5 bzw. R5b anpassen |
 
+### Kastenfalle: Erkennung und Lesen vor dem Auslösen ([08](08-erkennung-und-chippruefung.md))
+
+8. **Lichtschranken auf dem Tisch:** 25 cm Strecke, unterbrechen mit der Hand und mit einem dünnen Stab (Bein), Ansprechzeit notieren. Mit Taschenlampe und in der Sonne prüfen, ob „frei“ stabil bleibt. LED-Strom so weit senken, wie es sicher geht.
+9. **Durch das Polycarbonat:** Kamera-Test durch zwei Platten, dann Schritt 8 mit den Platten im Strahl wiederholen.
+10. **Module:** Zeit vom Einschalten bis zur ersten Lesung messen, sie bestimmt die Wechselzeit (Startwert 300 ms). Hörtest: Ohr an die Antenne, tickt es beim Wechseln?
+11. **Antennen außen** (Dach und linke Seitenwand, je 50 cm hinter dem Stirnbrett): Transponder am Stab, waagerecht längs, durch den Kasten führen, 10, 15 und 20 cm hoch, mittig und 5 cm links und rechts. Außerdem in Fressposition (9–16 cm hoch, 15–22 cm vor dem Heckbrett). Jede Antenne einmal mit und einmal ohne die zweite. Ergebnis gegen `python3 vergleich.py --kasten` halten.
+12. **Auslösen ohne Katze:** Magnet per ESP32 20-mal auslösen, dazu Neustarts und Akku ab- und anstecken: Der Magnet darf dabei nie zucken. Bedingung „A seit 2 s frei“ prüfen. **Schwanzschutz:** Schläuche 10, 20 und 25 mm dick unter die Tür legen und auslösen. Die Tür muss auf dem Anschlag stehen bleiben und darf keinen Schlauch berühren, der Riegel muss einrasten. Spalt unter der geschlossenen Tür messen, auch angehoben bis an den Riegel ([07](07-kastenfalle.md#schwanzschutz-nachrechnung)). Erst danach mit Tieren.
+13. **Probebetrieb A:** einige Nächte fangen und protokollieren: Lesung schon beim Hereinlaufen? Zeit am Napf (B unterbrochen), Lesungen je Besuch, Fehlauslösungen der Schranken. Daraus die Zeiten für Betriebsart B festlegen.
+
 ## Messprotokoll
 
-Reichweite d_max = größter Abstand mit mindestens 9 von 10 Lesungen, d_ein = erste Lesung bei langsamer Annäherung (Begriffe in [07](07-testbox.md)).
+Reichweite d_max = größter Abstand mit mindestens 9 von 10 Lesungen, d_ein = erste Lesung bei langsamer Annäherung (Begriffe in [09](09-testbox.md)).
 
 | Datum | Messreihe | Modul | Antenne / Position | Abstand Gitter | Versorgung (U am Modul) | Chip (Größe, Nr.) | Ausrichtung, Versatz | d_ein / d_max / Ergebnis | Bemerkung |
 |---|---|---|---|---|---|---|---|---|---|

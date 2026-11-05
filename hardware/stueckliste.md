@@ -1,6 +1,6 @@
 # Stückliste Eigenbau-Falle
 
-Stand 05.11.2026. Alle Teile für eine Falle, passend zum Schaltplan [`schaltplan.svg`](schaltplan.svg) und zu [`docs/08`](../docs/08-schaltung.md). Bezeichnungen wie Q4 oder R5 stehen so im Schaltplan.
+Stand 05.11.2026. Alle Teile für eine Falle, passend zum Schaltplan [`schaltplan.svg`](schaltplan.svg) und zu [`docs/10`](../docs/10-schaltung.md). Bezeichnungen wie Q4 oder R5 stehen so im Schaltplan.
 
 Status: **vorhanden**, **bestellt**, **kaufen**, **drucken** (Bambu A1, PETG oder ASA), **optional**. Kleinteile wie Transistoren, Widerstände und LEDs lieber in 5er- oder 10er-Packungen kaufen, als Reserve.
 
@@ -135,8 +135,8 @@ Maße und Mechanik der Falle sind noch offen ([CLAUDE.md](../CLAUDE.md), Entsche
 |---|---|---|
 | je ≥ 3 | Test-Transponder FDX-B 2 × 12 mm und 1,4 × 8 mm | **kaufen**, z. B. 10 Stück für ca. 32 € ([06](../docs/06-testplan.md)) |
 | 1 | LCR-Meter | zum Abgleich der Spule auf ca. 580 µH, falls nicht vorhanden |
-| 1 | USB-UART-Adapter mit 5-V-Einstellung | Tischtest des Lesemoduls ([07](../docs/07-testbox.md)) |
-| 1 Satz | Material für die Testbox | Liste in [07](../docs/07-testbox.md), Abschnitt „Materialliste“ |
+| 1 | USB-UART-Adapter mit 5-V-Einstellung | Tischtest des Lesemoduls ([09](../docs/09-testbox.md)) |
+| 1 Satz | Material für die Testbox | Liste in [09](../docs/09-testbox.md), Abschnitt „Materialliste“ |
 
 ## Dienste
 
@@ -151,5 +151,5 @@ Maße und Mechanik der Falle sind noch offen ([CLAUDE.md](../CLAUDE.md), Entsche
 |---|---|
 | MCP1703A-5002 und 2 × 1 µF | nur wenn das Lesemodul 5 V braucht (z. B. DONGKER), hinter Q1 |
 | MCP1703A-3302 und 220 µF / 6,3 V | nur mit dem ESP32-S3-DevKitM-1, das 3,3 V direkt am 3V3-Pin bekommt |
-| Schottky-Diode VBUS | nur wenn das HAT über das USB-Kabel in den Pi zurückspeist (Prüfung in [08](../docs/08-schaltung.md)) |
+| Schottky-Diode VBUS | nur wenn das HAT über das USB-Kabel in den Pi zurückspeist (Prüfung in [10](../docs/10-schaltung.md)) |
 | Arducam 8MP IMX219 IR-Cut (B0154) | statt Camera Module 3 NoIR Wide, wenn der Verein bei Tag echte Fellfarben will |

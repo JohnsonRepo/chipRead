@@ -1,0 +1,621 @@
+# ChipLeser_Pruefstand.py – Prüfstand für das bestellte 134,2-kHz-FDX-B-Lesemodul
+#
+# Erzeugt ein neues Dokument (Bauteil, zwei Druckkörper + ausgeblendete Lehre):
+#   - Pruefstand: Grundplatte mit
+#       * stehendem Antennenhalter (Antenne 74 x 54 x 1,5 mm, Händlermaße),
+#       * Messschiene mit eingravierter mm-Skala,
+#       * Halter für das Lesemodul (Platine 26 x 26 mm): Eckauflagen und zwei
+#         Rastarme, Stiftleisten nach oben,
+#       * vier Domen für den ESP32 von ideaspark (58,4 x 31,4 mm, Löcher Ø 3).
+#   - Schlitten: läuft in der Schiene und trägt den Test-Transponder in einer
+#     Kreuznut (längs oder quer zur Antennenachse) auf Höhe der Antennenmitte.
+#     Abgelesen wird an der Hinterkante des Zeigers, sie liegt genau über der
+#     Chipmitte. Der Skalenwert ist der Abstand Chipmitte bis Antennenebene.
+#   - Bohrlehre_ESP32 (ausgeblendet): Lochbild des ESP32 zum Probedruck, bevor
+#     die große Platte gedruckt wird.
+#
+# Koordinaten: Antennenebene bei x = 0, der Schlitten fährt in +x weg,
+# Antennenachse = x-Achse, z = 0 ist die Plattenunterseite.
+#
+# Alle Maße sind User-Parameter (Ändern -> Parameter). Lage und Höhe der
+# Quader und Zylinder hängen über Skizzenbemaßungen an den Parametern und
+# bauen sich live um. Ausnahme: Skalenstriche und -zahlen werden beim
+# Skriptlauf gesetzt, nach Änderungen an Kanal oder Skala neu ausführen.
+#
+# Daneben gehört die gleichnamige .manifest-Datei.
+
+import adsk.core, adsk.fusion, traceback, math
+
+SKRIPT_NAME = 'ChipLeser_Pruefstand'   # = Dateiname des Skripts
+REVISION = 3                           # bei jeder Änderung hochzählen
+# r2: ESP32-Lochbild als eigene Mittenabstände; r1 (27,0 x 54,0) war laut
+#     Bohrlehre ca. 0,2 mm zu groß, die Platine wurde verspannt.
+# r3: Lesemodul rastet ein. Stiftleisten J1 (6-polig) und J3 (2-polig) zeigen
+#     nach oben und liegen an den Kanten ±x, die Rastarme an den freien
+#     Kanten ±y. Modul tiefer (12 mm), Eckauflagen 1,5 mm.
+
+BAURAUM_MM = 256.0                     # Bambu Lab A1
+EPS = 1e-6                             # cm
+
+# (Name, Ausdruck, Einheit, Kommentar). Kaufteilmaße sind Händler- bzw.
+# Nutzerangaben und ungeprüft, bis sie am realen Teil gemessen sind.
+PARAMETER = [
+    # Spiele (druckgerecht.md), diametral
+    ('spiel_press',  '0.05 mm', 'mm', 'Presspassung, diametral'),
+    ('spiel_gleit',  '0.2 mm',  'mm', 'Gleitpassung, diametral'),
+    ('spiel_locker', '0.4 mm',  'mm', 'Montagespiel: Antennennut, Modultasche, Schlitten im Kanal'),
+    # Antenne (Händlerangabe)
+    ('ant_b', '74 mm',  'mm', 'Antenne außen, waagerecht eingesetzt (Händler)'),
+    ('ant_h', '54 mm',  'mm', 'Antenne außen, senkrecht eingesetzt (Händler)'),
+    ('ant_d', '1.5 mm', 'mm', 'Antenne Dicke (Händler)'),
+    # Lesemodul (Händlerangabe)
+    ('mod_b',       '26 mm',  'mm', 'Lesemodul Platine, quadratisch (Händler)'),
+    ('mod_dicke',   '1.6 mm', 'mm', 'Leiterplattendicke Modul (Annahme, nachmessen)'),
+    ('modul_hoehe', '12 mm',  'mm', 'Plattenoberseite bis Unterseite Modulplatine (= Federlänge der Rastarme)'),
+    ('mod_wand',    '2 mm',   'mm', 'Wand der Eckauflagen außen um die Platine'),
+    ('mod_auflage', '1.5 mm', 'mm', 'Eckauflage unter der Platine (Bauteilseite liegt unten)'),
+    ('mod_kragen',  '2.5 mm', 'mm', 'Eckwand über der Auflage (Platine 1,6 mm)'),
+    ('rast_b',      '8 mm',   'mm', 'Breite der Rastarme'),
+    ('rast_d',      '1.2 mm', 'mm', 'Dicke der Rastarme (federn quer)'),
+    ('rast_ueber',  '0.6 mm', 'mm', 'Nase ragt so weit über die Taschenkante'),
+    ('rast_h',      '1.5 mm', 'mm', 'Höhe der Rastnase'),
+    ('rast_fase',   '0.5 mm', 'mm', 'Einführschräge oben an der Nase'),
+    ('rast_luft',   '0.2 mm', 'mm', 'Luft zwischen Platinenoberseite und Nase'),
+    # ESP32 ideaspark (Nutzerangabe)
+    ('esp_l',         '58.4 mm', 'mm', 'ESP32-Platine lang (liegt quer zur Schiene)'),
+    ('esp_b',         '31.4 mm', 'mm', 'ESP32-Platine breit'),
+    ('esp_loch_d',    '3 mm',    'mm', 'ESP32 Bohrungs-Ø'),
+    ('esp_abst_l',    '53.8 mm', 'mm', 'Lochmitte–Lochmitte lange Seite (per Bohrlehre bestätigt)'),
+    ('esp_abst_b',    '26.8 mm', 'mm', 'Lochmitte–Lochmitte kurze Seite (per Bohrlehre bestätigt)'),
+    ('esp_hoehe',     '20 mm',   'mm', 'Plattenoberseite bis Unterseite ESP32 (Platz für Dupont-Buchsen)'),
+    ('esp_dom_d',     '5.5 mm',  'mm', 'Dom-Ø'),
+    ('esp_kernloch',  '2.2 mm',  'mm', 'Kernloch M2,5 selbstschneidend (M3: 2,6 mm)'),
+    ('esp_schraub_t', '8 mm',    'mm', 'Tiefe des Kernlochs'),
+    # Grundplatte und Anordnung
+    ('platte_d',    '3 mm',   'mm', 'Plattendicke'),
+    ('platte_b',    '90 mm',  'mm', 'Plattenbreite im Elektronikteil'),
+    ('gesamt_l',    '250 mm', 'mm', 'Gesamtlänge (A1-Bauraum 256 mm)'),
+    ('rand_hinten', '3 mm',   'mm', 'Plattenrand hinter dem ESP32'),
+    ('abst_modul',  '10 mm',  'mm', 'Antennenhalter bis Modulhalter'),
+    ('abst_esp',    '6 mm',   'mm', 'Modulhalter bis ESP32-Platine'),
+    # Antennenhalter
+    ('halter_t',  '8 mm',  'mm', 'Dicke des Antennenhalters in Achsrichtung'),
+    ('sockel_h',  '8 mm',  'mm', 'Sockelhöhe über der Platte'),
+    ('nut_t',     '3 mm',  'mm', 'Tiefe der Antennennut in Sockel und Pfosten'),
+    ('pfosten_b', '5 mm',  'mm', 'Pfostenbreite außerhalb der Antenne'),
+    ('pfosten_h', '22 mm', 'mm', 'Pfostenhöhe ab Antennenunterkante (oben bleibt die Spule frei)'),
+    # Messschiene
+    ('kanal_b',  '36 mm',  'mm', 'Kanalbreite für den Schlitten'),
+    ('wand_b',   '4 mm',   'mm', 'Führungswand hinten'),
+    ('skala_b',  '14 mm',  'mm', 'Skalenleiste vorne'),
+    ('wand_h',   '6 mm',   'mm', 'Höhe der Führungswände'),
+    ('gravur_t', '0.6 mm', 'mm', 'Tiefe der Skalengravur'),
+    # Schlitten
+    ('schlitten_l', '24 mm',  'mm', 'Schlittenlänge (Fuß)'),
+    ('fuss_h',      '5 mm',   'mm', 'Fußhöhe (unter der Wandoberkante)'),
+    ('mast_b',      '14 mm',  'mm', 'Mastbreite quer'),
+    ('zeiger_l',    '7 mm',   'mm', 'Schlittenfront bis Chipmitte = Zeigerbreite'),
+    ('zeiger_d',    '3 mm',   'mm', 'Zeigerdicke'),
+    ('zeiger_luft', '0.6 mm', 'mm', 'Luft zwischen Zeiger und Skalenleiste'),
+    ('chip_d',      '2 mm',   'mm', 'Transponder-Ø (2 x 12; 1,4 x 8 passt auch)'),
+    ('chip_nut_b',  '2.4 mm', 'mm', 'Breite der Kreuznut'),
+    ('chip_nut_t',  '2.4 mm', 'mm', 'Tiefe der Kreuznut'),
+    ('messabstand', '60 mm',  'mm', 'Schlittenstellung im Modell: Chipmitte bis Antennenebene'),
+]
+
+# Abgeleitete Größen – nicht direkt ändern, sie folgen den Parametern oben.
+ABGELEITET = [
+    ('ant_unten',   'platte_d + sockel_h - nut_t',      'Antennenunterkante (z)'),
+    ('ant_mitte',   'ant_unten + ant_h / 2',            'Antennenmitte = Chipmitte (z)'),
+    ('nut_y',       'ant_b / 2 + spiel_locker / 2',     'halbe Nutlänge'),
+    ('mod_x1',      '-(halter_t / 2 + abst_modul + mod_wand)', 'Modultasche, antennenseitig (x)'),
+    ('mod_x0',      'mod_x1 - (mod_b + spiel_locker)',  'Modultasche, hinten (x)'),
+    ('mod_y',       '(mod_b + spiel_locker) / 2',       'halbe Modultasche (y)'),
+    ('mod_xm',      '(mod_x0 + mod_x1) / 2',            'Modulmitte (x)'),
+    ('rast_z0',     'platte_d + modul_hoehe + mod_dicke + rast_luft', 'Unterkante Rastnase (z)'),
+    ('esp_x1',      'mod_x0 - mod_wand - abst_esp',     'ESP32-Kante, antennenseitig (x)'),
+    ('esp_x0',      'esp_x1 - esp_b',                   'ESP32-Kante, hinten (x)'),
+    ('esp_xm',      'esp_x1 - esp_b / 2',               'ESP32-Mitte (x), Lochbild symmetrisch dazu'),
+    ('x_min',       'esp_x0 - rand_hinten',             'Plattenende hinten (x)'),
+    ('x_max',       'x_min + gesamt_l',                 'Plattenende vorne (x)'),
+    ('x_uebergang', 'halter_t / 2 + 6 mm',              'Übergang breite/schmale Platte (x)'),
+    ('wand_oben',   'platte_d + wand_h',                'Oberkante Führungswände (z)'),
+    ('zeiger_unten', 'wand_oben + zeiger_luft',         'Unterkante Zeiger (z)'),
+    ('mast_oben',   'ant_mitte + chip_nut_t - chip_d / 2', 'Oberkante Mast (z)'),
+    ('schlitten_x', 'messabstand - zeiger_l',           'Schlittenfront (x)'),
+    ('schlitten_y', 'kanal_b / 2 - spiel_locker / 2',   'halbe Schlittenbreite'),
+]
+
+NEU = adsk.fusion.FeatureOperations.NewBodyFeatureOperation
+DAZU = adsk.fusion.FeatureOperations.JoinFeatureOperation
+WEG = adsk.fusion.FeatureOperations.CutFeatureOperation
+
+KOERPER_BASIS = 'Pruefstand'
+KOERPER_SCHLITTEN = 'Schlitten'
+
+
+def P(x_cm, y_cm):
+    return adsk.core.Point3D.create(x_cm, y_cm, 0)
+
+
+def VI(ausdruck):
+    return adsk.core.ValueInput.createByString(ausdruck)
+
+
+# --- Materialien (Standardblock, in jedem Skript identisch) ------------------
+# Eigene Materialien: Name -> (Basis in Bibliothek, Basis-Dichte, Ziel-Dichte) in g/cm³
+EIGENE_MATERIALIEN = {
+    'PLA':  ('ABS Plastic', 1.06, 1.24),
+    'PETG': ('ABS Plastic', 1.06, 1.27),
+}
+
+def material_zuweisen(app, design, ziel, name):
+    """Setzt das physikalische Material auf `ziel` (BRepBody oder Component)."""
+    mat = design.materials.itemByName(name)
+    if not mat and name in EIGENE_MATERIALIEN:
+        basis_name, d_basis, d_ziel = EIGENE_MATERIALIEN[name]
+        basis = _bibliotheksmaterial(app, basis_name)
+        if basis:
+            mat = design.materials.addByCopy(basis, name)
+            prop = adsk.core.FloatProperty.cast(
+                mat.materialProperties.itemByName('Density'))
+            prop.value *= d_ziel / d_basis      # relativ skalieren, einheitenfrei
+    if not mat:
+        gefunden = _bibliotheksmaterial(app, name)
+        mat = design.materials.addByCopy(gefunden, name) if gefunden else None
+    if mat:
+        ziel.material = mat
+    return mat        # None = nicht gefunden -> Fusion-Default bleibt, kein Abbruch
+
+def _bibliotheksmaterial(app, name):
+    """Alle Materialbibliotheken durchsuchen: erst exakter Name, dann Teilstring."""
+    libs = app.materialLibraries
+    for k in range(libs.count):
+        m = libs.item(k).materials.itemByName(name)
+        if m:
+            return m
+    nl = name.lower()
+    for k in range(libs.count):
+        mats = libs.item(k).materials
+        for i in range(mats.count):
+            if nl in mats.item(i).name.lower():
+                return mats.item(i)
+    return None
+# -----------------------------------------------------------------------------
+
+# --- Validierung (Standardblock, in jedem Skript identisch) -------------------
+def validierungs_bericht(app, design, ui, hinweise=None):
+    """Meldet am Skriptende alle Körper mit Masse und Abmessungen per
+    messageBox. Scheitert nie – Validierung darf das Skript nicht abbrechen."""
+    try:
+        zeilen = ['{} (Rev. {})'.format(SKRIPT_NAME, REVISION), '']
+        comps = design.allComponents
+        for k in range(comps.count):
+            comp = comps.item(k)
+            for i in range(comp.bRepBodies.count):
+                b = comp.bRepBodies.item(i)
+                bb = b.boundingBox
+                gr = ((bb.maxPoint.x - bb.minPoint.x) * 10,
+                      (bb.maxPoint.y - bb.minPoint.y) * 10,
+                      (bb.maxPoint.z - bb.minPoint.z) * 10)
+                praefix = '' if comps.count == 1 else comp.name + ' > '
+                status = '' if b.isLightBulbOn else '  [ausgeblendet]'
+                zeilen.append('{}{}: {:.1f} g, {:.0f} x {:.0f} x {:.0f} mm{}'.format(
+                    praefix, b.name, b.physicalProperties.mass * 1000,
+                    gr[0], gr[1], gr[2], status))
+        if hinweise:
+            zeilen += [''] + list(hinweise)
+        ui.messageBox('\n'.join(zeilen), 'Validierung')
+    except:
+        pass
+# -----------------------------------------------------------------------------
+
+# --- Bohrlehre (Skill-Helper) -------------------------------------------------
+def bohrlehre_erzeugen(app, design, root, ebene, punkte_xy_cm, name,
+                       loch_mm=3.4, dicke_mm=3.0, rand_mm=8.0):
+    """Dünne Lehrenplatte mit Durchgangslöchern an punkte_xy_cm
+    (Liste von (x, y) in cm, im Koordinatensystem von `ebene`).
+    Wird benannt, bekommt PLA und ist danach ausgeblendet."""
+    sk = root.sketches.add(ebene)
+    sk.name = 'Skizze_Bohrlehre_' + name
+    kreise = sk.sketchCurves.sketchCircles
+    for x, y in punkte_xy_cm:
+        kreise.addByCenterRadius(
+            adsk.core.Point3D.create(x, y, 0), loch_mm / 20.0)
+    xs = [p[0] for p in punkte_xy_cm]
+    ys = [p[1] for p in punkte_xy_cm]
+    r = rand_mm / 10.0
+    sk.sketchCurves.sketchLines.addTwoPointRectangle(
+        adsk.core.Point3D.create(min(xs) - r, min(ys) - r, 0),
+        adsk.core.Point3D.create(max(xs) + r, max(ys) + r, 0))
+    prof = max((sk.profiles.item(i) for i in range(sk.profiles.count)),
+               key=lambda p: p.areaProperties().area)   # Platte inkl. Löcher
+    ext = root.features.extrudeFeatures.addSimple(
+        prof, adsk.core.ValueInput.createByReal(dicke_mm / 10.0),
+        adsk.fusion.FeatureOperations.NewBodyFeatureOperation)
+    lehre = ext.bodies.item(0)
+    lehre.name = 'Bohrlehre_' + name
+    material_zuweisen(app, design, lehre, 'PLA')
+    lehre.isLightBulbOn = False   # Konvention: standardmäßig ausgeblendet
+    return lehre
+# -----------------------------------------------------------------------------
+
+
+class Bauer:
+    """Baut achsparallele Quader und senkrechte Zylinder aus Parameter-
+    Ausdrücken. Jede Skizze liegt auf XY; Lage und Größe hängen über
+    Bemaßungen an den Ausdrücken, die Höhe über Startversatz und Tiefe."""
+
+    def __init__(self, design, root):
+        self.root = root
+        self.um = design.unitsManager
+        self.ungebunden = []        # Skizzen, deren Bemaßung nicht gesetzt werden konnte
+
+    def wert(self, ausdruck):
+        """Ausdruck -> interner Wert in cm."""
+        return self.um.evaluateExpression(ausdruck, 'mm')
+
+    def mm(self, ausdruck):
+        return self.wert(ausdruck) * 10.0
+
+    def koerper(self, name):
+        return self.root.bRepBodies.itemByName(name)
+
+    def quader(self, name, x0, x1, y0, y1, z0, z1, op, koerper):
+        """op NEU: neuer Körper namens `koerper`; DAZU/WEG: wirkt nur auf `koerper`."""
+        sk = self.root.sketches.add(self.root.xYConstructionPlane)
+        sk.name = name
+        x = [(x0, self.wert(x0)), (x1, self.wert(x1))]
+        y = [(y0, self.wert(y0)), (y1, self.wert(y1))]
+        linien = sk.sketchCurves.sketchLines.addTwoPointRectangle(
+            P(x[0][1], y[0][1]), P(x[1][1], y[1][1]))
+        try:
+            self._rechteck_binden(sk, linien, x, y)
+        except:
+            self.ungebunden.append(name)
+        return self.extrudieren(sk.profiles.item(0), name, z0, z1, op, koerper)
+
+    def zylinder(self, name, cx, cy, d, z0, z1, op, koerper):
+        sk = self.root.sketches.add(self.root.xYConstructionPlane)
+        sk.name = name
+        wx, wy, wd = self.wert(cx), self.wert(cy), self.wert(d)
+        kreis = sk.sketchCurves.sketchCircles.addByCenterRadius(P(wx, wy), wd / 2)
+        try:
+            dd = sk.sketchDimensions.addDiameterDimension(
+                kreis, P(wx + wd, wy + wd))
+            dd.parameter.expression = d
+            self._lage_binden(sk, kreis.centerSketchPoint, (cx, wx), (cy, wy))
+        except:
+            self.ungebunden.append(name)
+        return self.extrudieren(sk.profiles.item(0), name, z0, z1, op, koerper)
+
+    def extrudieren(self, profil, name, z0, z1, op, koerper):
+        """profil: Profile, SketchText oder ObjectCollection von Profilen."""
+        ext = self.root.features.extrudeFeatures
+        ei = ext.createInput(profil, op)
+        if abs(self.wert(z0)) > EPS:
+            ei.startExtent = adsk.fusion.OffsetStartDefinition.create(VI(z0))
+        ei.setDistanceExtent(False, VI('({}) - ({})'.format(z1, z0)))
+        if op != NEU:
+            ei.participantBodies = [self.koerper(koerper)]
+        feature = ext.add(ei)
+        try:
+            feature.name = name
+        except:
+            pass
+        if op == NEU:
+            feature.bodies.item(0).name = koerper
+        return feature
+
+    def _rechteck_binden(self, sk, linien, x, y):
+        H = adsk.fusion.DimensionOrientations.HorizontalDimensionOrientation
+        V = adsk.fusion.DimensionOrientations.VerticalDimensionOrientation
+        dims = sk.sketchDimensions
+        waag = senk = None
+        for i in range(linien.count):
+            l = linien.item(i)
+            a, b = l.startSketchPoint.geometry, l.endSketchPoint.geometry
+            if waag is None and abs(a.y - b.y) < EPS:
+                waag = l
+            elif senk is None and abs(a.x - b.x) < EPS:
+                senk = l
+        (x0, wx0), (x1, wx1) = x
+        (y0, wy0), (y1, wy1) = y
+        d = dims.addDistanceDimension(waag.startSketchPoint, waag.endSketchPoint,
+                                      H, P((wx0 + wx1) / 2, wy0 - 0.5))
+        d.parameter.expression = '({}) - ({})'.format(x1, x0)
+        d = dims.addDistanceDimension(senk.startSketchPoint, senk.endSketchPoint,
+                                      V, P(wx1 + 0.5, (wy0 + wy1) / 2))
+        d.parameter.expression = '({}) - ({})'.format(y1, y0)
+        # Eine Ecke, die auf keiner Achse liegt, gegen den Ursprung bemaßen
+        ex = x[0] if abs(wx0) > EPS else x[1]
+        ey = y[0] if abs(wy0) > EPS else y[1]
+        ecke = None
+        for i in range(linien.count):
+            p = linien.item(i).startSketchPoint
+            if abs(p.geometry.x - ex[1]) < EPS and abs(p.geometry.y - ey[1]) < EPS:
+                ecke = p
+        self._lage_binden(sk, ecke, ex, ey)
+
+    def _lage_binden(self, sk, punkt, x, y):
+        """Abstand Ursprung -> Punkt waagerecht und senkrecht an Ausdrücke binden.
+        Bemaßungen sind immer positiv, negative Lagen bekommen ein Minus davor."""
+        H = adsk.fusion.DimensionOrientations.HorizontalDimensionOrientation
+        V = adsk.fusion.DimensionOrientations.VerticalDimensionOrientation
+        dims = sk.sketchDimensions
+        for (ausdruck, w), richtung, text in (
+                (x, H, P(x[1] / 2, y[1] + 0.3)),
+                (y, V, P(x[1] + 0.3, y[1] / 2))):
+            if abs(w) < EPS:
+                continue
+            d = dims.addDistanceDimension(sk.originPoint, punkt, richtung, text)
+            d.parameter.expression = ausdruck if w > 0 else '-({})'.format(ausdruck)
+
+
+def pruefstand_bauen(b):
+    B = KOERPER_BASIS
+    # Grundplatte: breit im Elektronikteil, schmal entlang der Messschiene
+    b.quader('Platte_hinten', 'x_min', 'x_uebergang', '-platte_b / 2', 'platte_b / 2',
+             '0 mm', 'platte_d', NEU, B)
+    b.quader('Platte_Schiene', 'x_uebergang', 'x_max',
+             '-(kanal_b / 2 + skala_b + 2 mm)', 'kanal_b / 2 + wand_b + 2 mm',
+             '0 mm', 'platte_d', DAZU, B)
+
+    # Antennenhalter: Sockel + zwei Pfosten, darin eine U-förmige Nut.
+    # Die Pfosten halten die Spule nur unten, oben bleibt Platz für die
+    # Lötstelle der Zuleitung.
+    b.quader('Antenne_Sockel', '-halter_t / 2', 'halter_t / 2',
+             '-(nut_y + pfosten_b)', 'nut_y + pfosten_b',
+             'platte_d', 'platte_d + sockel_h', DAZU, B)
+    b.quader('Antenne_Pfosten_links', '-halter_t / 2', 'halter_t / 2',
+             '-(nut_y + pfosten_b)', '-(nut_y - nut_t)',
+             'platte_d', 'ant_unten + pfosten_h', DAZU, B)
+    b.quader('Antenne_Pfosten_rechts', '-halter_t / 2', 'halter_t / 2',
+             'nut_y - nut_t', 'nut_y + pfosten_b',
+             'platte_d', 'ant_unten + pfosten_h', DAZU, B)
+    b.quader('Antenne_Nut', '-(ant_d + spiel_locker) / 2', '(ant_d + spiel_locker) / 2',
+             '-nut_y', 'nut_y', 'ant_unten', 'ant_unten + pfosten_h + 1 mm', WEG, B)
+
+    # Messschiene: hintere Führungswand und vordere Skalenleiste
+    b.quader('Wand_hinten', 'halter_t / 2', 'x_max', 'kanal_b / 2', 'kanal_b / 2 + wand_b',
+             'platte_d', 'wand_oben', DAZU, B)
+    b.quader('Skalenleiste', 'halter_t / 2', 'x_max', '-(kanal_b / 2 + skala_b)', '-kanal_b / 2',
+             'platte_d', 'wand_oben', DAZU, B)
+
+    # Modulhalter: vier Eckpfosten, oben die Tasche für die Platine ausgespart.
+    # Die Platine liegt mit der Bauteilseite (QFN) nach unten nur auf den
+    # Ecken, die Stiftleisten zeigen nach oben.
+    x_seiten = [('mod_x0 - mod_wand', 'mod_x0 + mod_auflage'),
+                ('mod_x1 - mod_auflage', 'mod_x1 + mod_wand')]
+    y_seiten = [('-mod_y - mod_wand', '-mod_y + mod_auflage'),
+                ('mod_y - mod_auflage', 'mod_y + mod_wand')]
+    for i, (xa, xb) in enumerate(x_seiten):
+        for j, (ya, yb) in enumerate(y_seiten):
+            b.quader('Modul_Ecke_{}{}'.format(i + 1, j + 1), xa, xb, ya, yb,
+                     'platte_d', 'platte_d + modul_hoehe + mod_kragen', DAZU, B)
+    b.quader('Modul_Tasche', 'mod_x0', 'mod_x1', '-mod_y', 'mod_y',
+             'platte_d + modul_hoehe', 'platte_d + modul_hoehe + mod_kragen + 1 mm', WEG, B)
+    # Rastarme an den freien Kanten ±y, J1 und J3 liegen an den Kanten ±x.
+    # Die Arme stehen frei auf der Platte und federn über ihre ganze Höhe.
+    for seite, arm_y, nase_y in (
+            ('vorne', ('-(mod_y + rast_d)', '-mod_y'), ('-mod_y', '-(mod_y - rast_ueber)')),
+            ('hinten', ('mod_y', 'mod_y + rast_d'), ('mod_y - rast_ueber', 'mod_y'))):
+        b.quader('Modul_Rastarm_' + seite, 'mod_xm - rast_b / 2', 'mod_xm + rast_b / 2',
+                 arm_y[0], arm_y[1], 'platte_d', 'rast_z0 + rast_h', DAZU, B)
+        b.quader('Modul_Rastnase_' + seite, 'mod_xm - rast_b / 2', 'mod_xm + rast_b / 2',
+                 nase_y[0], nase_y[1], 'rast_z0', 'rast_z0 + rast_h', DAZU, B)
+
+    # ESP32: vier Dome mit Kernloch
+    esp_x = ['esp_xm - esp_abst_b / 2', 'esp_xm + esp_abst_b / 2']
+    esp_y = ['-esp_abst_l / 2', 'esp_abst_l / 2']
+    n = 0
+    for cx in esp_x:
+        for cy in esp_y:
+            n += 1
+            b.zylinder('ESP_Dom_{}'.format(n), cx, cy, 'esp_dom_d',
+                       'platte_d', 'platte_d + esp_hoehe', DAZU, B)
+            b.zylinder('ESP_Kernloch_{}'.format(n), cx, cy, 'esp_kernloch',
+                       'platte_d + esp_hoehe - esp_schraub_t',
+                       'platte_d + esp_hoehe + 1 mm', WEG, B)
+    return [(b.wert(cx), b.wert(cy)) for cx in esp_x for cy in esp_y]
+
+
+def skala_gravieren(b, hinweise):
+    """mm-Skala auf der Skalenleiste: Strich alle 5 mm, lang alle 10 mm,
+    Zahl alle 20 mm. Strich bei d = Abstand Chipmitte bis Antennenebene."""
+    root = b.root
+    kanal = b.mm('kanal_b') / 2
+    d_min = b.mm('halter_t / 2 + zeiger_l')            # Schlitten am Halter
+    d_max = b.mm('x_max - schlitten_l + zeiger_l')     # Schlitten am Plattenende
+    start = int(math.ceil(d_min / 5.0)) * 5
+    ende = int(math.floor(d_max / 5.0)) * 5
+
+    def pm(x_mm, y_mm):
+        return P(x_mm / 10.0, y_mm / 10.0)
+
+    sk = root.sketches.add(root.xYConstructionPlane)
+    sk.name = 'Skala_Striche'
+    linien = sk.sketchCurves.sketchLines
+    y_innen = -(kanal + 0.5)
+    for d in range(start, ende + 1, 5):
+        laenge = 5.0 if d % 10 == 0 else 3.0
+        linien.addTwoPointRectangle(pm(d - 0.4, y_innen), pm(d + 0.4, y_innen - laenge))
+    striche = adsk.core.ObjectCollection.create()
+    for i in range(sk.profiles.count):
+        striche.add(sk.profiles.item(i))
+    b.extrudieren(striche, 'Skala_Striche', 'wand_oben - gravur_t', 'wand_oben + 1 mm',
+                  WEG, KOERPER_BASIS)
+
+    try:
+        sk_z = root.sketches.add(root.xYConstructionPlane)
+        sk_z.name = 'Skala_Zahlen'
+        y_text = -(kanal + 9.0)
+        for d in range(start, ende + 1, 5):
+            if d % 20:
+                continue
+            ti = sk_z.sketchTexts.createInput2(str(d), 0.5)        # 5 mm hoch
+            ti.setAsMultiLine(pm(d - 7, y_text - 3.5), pm(d + 7, y_text + 3.5),
+                              adsk.core.HorizontalAlignments.CenterHorizontalAlignment,
+                              adsk.core.VerticalAlignments.MiddleVerticalAlignment, 0)
+            ti.fontName = 'Arial'
+            ti.textStyle = adsk.fusion.TextStyles.TextStyleBold   # Strich >= 0,8 mm
+            text = sk_z.sketchTexts.add(ti)
+            b.extrudieren(text, 'Skala_{}'.format(d), 'wand_oben - gravur_t',
+                          'wand_oben + 1 mm', WEG, KOERPER_BASIS)
+    except:
+        hinweise.append('! Skalenzahlen konnten nicht graviert werden, nur die Striche.')
+    return start, ende
+
+
+def schlitten_bauen(b):
+    S = KOERPER_SCHLITTEN
+    b.quader('Schlitten_Fuss', 'schlitten_x', 'schlitten_x + schlitten_l',
+             '-schlitten_y', 'schlitten_y', 'platte_d', 'platte_d + fuss_h', NEU, S)
+    b.quader('Schlitten_Mast', 'schlitten_x', 'schlitten_x + 2 * zeiger_l',
+             '-mast_b / 2', 'mast_b / 2', 'platte_d + fuss_h', 'mast_oben', DAZU, S)
+    # Zeiger über die Skalenleiste; Steg verbindet ihn innerhalb des Kanals mit dem Fuß
+    b.quader('Schlitten_Steg', 'schlitten_x', 'messabstand', '-schlitten_y', '-mast_b / 2',
+             'platte_d + fuss_h', 'zeiger_unten + zeiger_d', DAZU, S)
+    b.quader('Schlitten_Zeiger', 'schlitten_x', 'messabstand',
+             '-(kanal_b / 2 + skala_b - 2 mm)', '-schlitten_y',
+             'zeiger_unten', 'zeiger_unten + zeiger_d', DAZU, S)
+    # Kreuznut für den Transponder, Kreuzungspunkt = Chipmitte
+    b.quader('Chipnut_laengs', 'schlitten_x - 1 mm', 'schlitten_x + 2 * zeiger_l + 1 mm',
+             '-chip_nut_b / 2', 'chip_nut_b / 2',
+             'mast_oben - chip_nut_t', 'mast_oben + 1 mm', WEG, S)
+    b.quader('Chipnut_quer', 'messabstand - chip_nut_b / 2', 'messabstand + chip_nut_b / 2',
+             '-(mast_b / 2 + 1 mm)', 'mast_b / 2 + 1 mm',
+             'mast_oben - chip_nut_t', 'mast_oben + 1 mm', WEG, S)
+
+
+def frontfase(b, koerper, x_cm, fase):
+    """Fase an der Stirnfläche bei x = x_cm (Druckbett-Seite, Elefantenfuß)."""
+    for i in range(koerper.faces.count):
+        f = koerper.faces.item(i)
+        bb = f.boundingBox
+        if (f.geometry.surfaceType == adsk.core.SurfaceTypes.PlaneSurfaceType
+                and abs(bb.minPoint.x - x_cm) < 1e-4 and abs(bb.maxPoint.x - x_cm) < 1e-4):
+            kanten = adsk.core.ObjectCollection.create()
+            for k in range(f.edges.count):
+                kanten.add(f.edges.item(k))
+            ci = b.root.features.chamferFeatures.createInput2()
+            ci.chamferEdgeSets.addEqualDistanceChamferEdgeSet(kanten, VI(fase), False)
+            b.root.features.chamferFeatures.add(ci)
+            return True
+    return False
+
+
+def rastnasen_anfasen(b):
+    """Einführschräge oben innen an beiden Rastnasen, damit die Platine beim
+    Hineindrücken die Arme selbst aufbiegt."""
+    basis = b.koerper(KOERPER_BASIS)
+    z_oben = b.wert('rast_z0 + rast_h')
+    y_innen = b.wert('mod_y - rast_ueber')
+    xm = b.wert('mod_xm')
+    kanten = adsk.core.ObjectCollection.create()
+    for i in range(basis.edges.count):
+        k = basis.edges.item(i)
+        a, e = k.startVertex.geometry, k.endVertex.geometry
+        if (abs(a.z - z_oben) < 1e-4 and abs(e.z - z_oben) < 1e-4
+                and abs(abs(a.y) - y_innen) < 1e-4 and abs(abs(e.y) - y_innen) < 1e-4
+                and abs((a.x + e.x) / 2 - xm) < 1e-3):
+            kanten.add(k)
+    if kanten.count != 2:
+        return False
+    ci = b.root.features.chamferFeatures.createInput2()
+    ci.chamferEdgeSets.addEqualDistanceChamferEdgeSet(kanten, VI('rast_fase'), False)
+    b.root.features.chamferFeatures.add(ci)
+    return True
+
+
+def run(context):
+    ui = None
+    try:
+        app = adsk.core.Application.get()
+        ui = app.userInterface
+
+        # 1) Neues Dokument — nie ins aktive Dokument bauen
+        doc = app.documents.add(
+            adsk.core.DocumentTypes.FusionDesignDocumentType)
+        try:
+            doc.name = '{}_r{}'.format(SKRIPT_NAME, REVISION)   # rein kosmetisch
+        except RuntimeError:
+            pass
+
+        design = adsk.fusion.Design.cast(app.activeProduct)
+        design.designType = adsk.fusion.DesignTypes.ParametricDesignType
+        root = design.rootComponent
+
+        # 2) User-Parameter
+        up = design.userParameters
+        for name, ausdruck, einheit, kommentar in PARAMETER:
+            up.add(name, VI(ausdruck), einheit, kommentar)
+        for name, ausdruck, kommentar in ABGELEITET:
+            up.add(name, VI(ausdruck), 'mm', 'abgeleitet: ' + kommentar)
+
+        # 3) Geometrie
+        b = Bauer(design, root)
+        hinweise = []
+        esp_punkte = pruefstand_bauen(b)
+        try:
+            if not rastnasen_anfasen(b):
+                hinweise.append('! Rastnasen ohne Einführschräge: beim Einlegen die Arme '
+                                'leicht nach außen drücken.')
+        except:
+            hinweise.append('! Einführschräge an den Rastnasen fehlgeschlagen: beim '
+                            'Einlegen die Arme leicht nach außen drücken.')
+        start, ende = skala_gravieren(b, hinweise)
+        schlitten_bauen(b)
+        try:
+            if not frontfase(b, b.koerper(KOERPER_SCHLITTEN), b.wert('schlitten_x'), '0.4 mm'):
+                hinweise.append('! Stirnfase am Schlitten nicht gefunden.')
+        except:
+            hinweise.append('! Stirnfase am Schlitten fehlgeschlagen (nur Elefantenfuß-Schutz).')
+
+        # Bohrlehre mit dem ESP32-Lochbild, unter der Platte, ausgeblendet
+        ebenen = root.constructionPlanes
+        e_in = ebenen.createInput()
+        e_in.setByOffset(root.xYConstructionPlane, VI('-15 mm'))
+        ebene = ebenen.add(e_in)
+        ebene.name = 'Ebene_Bohrlehre'
+        ebene.isLightBulbOn = False
+        bohrlehre_erzeugen(app, design, root, ebene, esp_punkte, 'ESP32',
+                           loch_mm=b.mm('esp_loch_d'), dicke_mm=2.0, rand_mm=6.0)
+
+        # 4) Material: Tischaufbau drinnen -> PLA
+        for i in range(root.bRepBodies.count):
+            material_zuweisen(app, design, root.bRepBodies.item(i), 'PLA')
+
+        # 5) Ergebnis einpassen und Bericht ausgeben
+        app.activeViewport.fit()
+        gesamt = b.mm('gesamt_l')
+        hinweise += [
+            'Antennenmitte = Chipmitte: {:.1f} mm über der Plattenoberseite'.format(
+                b.mm('ant_mitte - platte_d')),
+            'Skala {}–{} mm (Chipmitte bis Antennenebene), '
+            'ablesen an der Hinterkante des Zeigers'.format(start, ende),
+            'ESP32-Lochbild Mitte–Mitte: {:.2f} x {:.2f} mm (per Bohrlehre bestätigt)'.format(
+                b.mm('esp_abst_b'), b.mm('esp_abst_l')),
+            'Dome: Kernloch Ø {:.1f} für M2,5 selbstschneidend, Höhe {:.0f} mm'.format(
+                b.mm('esp_kernloch'), b.mm('esp_hoehe')),
+            'Antennennut {:.1f} mm breit, Modultasche {:.1f} x {:.1f} mm'.format(
+                b.mm('ant_d + spiel_locker'), b.mm('mod_b + spiel_locker'),
+                b.mm('mod_b + spiel_locker')),
+            'Lesemodul: Stifte nach oben, J1/J3 an die Kanten ohne Rastarm; Platine '
+            '{:.1f} mm angenommen, Nase greift {:.1f} mm über'.format(
+                b.mm('mod_dicke'), b.mm('rast_ueber - spiel_locker / 2')),
+            'Platte {:.0f} x {:.0f} mm{}'.format(
+                gesamt, b.mm('platte_b'),
+                ' – passt auf den A1' if gesamt <= BAURAUM_MM - 4
+                else ' – ZU LANG für den A1!'),
+            'Druck: Prüfstand flach; Schlitten auf der Stirnseite (Antennenseite) liegend.',
+            'Skalenstriche/-zahlen hängen nicht an Parametern: nach Änderung neu ausführen.',
+        ]
+        if b.ungebunden:
+            hinweise.append('! Nicht parametrisch gebunden: ' + ', '.join(b.ungebunden))
+        validierungs_bericht(app, design, ui, hinweise=hinweise)
+
+    except:
+        if ui:
+            ui.messageBox('Skript fehlgeschlagen:\n{}'.format(
+                traceback.format_exc()))

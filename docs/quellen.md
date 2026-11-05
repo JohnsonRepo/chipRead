@@ -11,7 +11,7 @@
 - [Newegg – WL-134 Spezifikationen](https://www.newegg.com/p/2S7-08T2-00017)
 - [eBay – WL-134 (ca. 29 €)](https://www.ebay.de/itm/153965483456)
 - [circuitsonline.net – WL-134 mit implantierbarem Glaschip: ca. 18 cm bei 9 V, 16 cm bei 5 V](https://www.circuitsonline.net/forum/view/162693)
-- [GitHub – Makuna/Rfid134, Arduino-Bibliothek für das WL-134](https://github.com/Makuna/Rfid134)
+- [GitHub – Makuna/Rfid134, Arduino-Bibliothek für das WL-134, Paketaufbau (30 Byte, Prüfsumme), Grundlage für `firmware/tischtest/lib/fdxb`](https://github.com/Makuna/Rfid134)
 - [ESPHome – Quelltext der Komponente wl_134 (Rahmenformat, Prüfsumme)](https://esphome.io/api/wl__134_8cpp_source)
 - [everythingRF – Priority 1 Design RFIDRW-E-TTL](https://www.everythingrf.com/products/rfid-modules/priority-1-design/827-2521-rfidrw-e-ttl)
 - [Arduino-Forum – Erfahrungen RFIDRW-E-TTL (Ausgabeformat)](https://forum.arduino.cc/t/priority-1-design-rfid/244737)
@@ -27,6 +27,10 @@
 - [eBay – ähnliches Modul „5V Animal Tag Reading Module EM4305“ (2 × 12-mm-Glas 4 cm, 1,5 × 8,5 mm 3 cm)](https://www.ebay.com/itm/394150412310)
 - [Leobot – RFID Reader Wireless Module 134.2kHz (Antenne 74 × 54 × 1,5 mm, < 4 cm)](https://leobot.net/product/12768)
 - [Arduino-Forum – 134,2-kHz-Modul am Arduino (TX mit 5 V)](https://forum.arduino.cc/t/connect-and-read-a-134-2-khz-rfid-reader/680069)
+
+## Erkennung vor dem Auslösen ([08](08-erkennung-und-chippruefung.md))
+- [RS – Vishay TSSP4038, IR-Empfänger 38 kHz, 2,5–5,5 V, 0,35 mA (Händlerangabe)](https://uk.rs-online.com/web/p/ir-receivers/7730367)
+- [PubMed – Heffner & Heffner 1985, Hörbereich der Katze 48 Hz bis 85 kHz](https://pubmed.ncbi.nlm.nih.gov/4066516/)
 
 ## Lichtschranke
 - [DigiKey – Everlight PT334-6B](https://punchouttest.digikey.es/en/products/detail/everlight-electronics-co-ltd/PT334-6B/2675649)

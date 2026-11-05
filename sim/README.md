@@ -14,6 +14,8 @@ python3 kalibrierung.py --induktivitaet 350  # Windungen für den Ring bei gemes
 python3 eigenbau.py                          # Eigenbau-Falle ohne Gitter: Ring, Rahmen, Zylinderspule, Seitenpaar
 python3 eigenbau.py --falle 82x30x30         # andere Innenmaße in cm
 python3 eigenbau.py --antenne 97x97 --reichweite 15   # mit Testbox-Messung kalibriert
+python3 vergleich.py --kasten  # Kastenfalle: Antennen außen, dazu Chip links (docs/08)
+python3 schwanz.py             # Kastenfalle: Spalte an der Tür, Reichweite des Schwanzes, Wucht (docs/07)
 ```
 
 ## Begriffe
@@ -25,7 +27,7 @@ python3 eigenbau.py --antenne 97x97 --reichweite 15   # mit Testbox-Messung kali
 - **Sitz-Zone** (`eigenbau.py`): Nacken irgendwo in der geschlossenen Falle, 10 cm hinter der Tür bis 10 cm vor der Rückwand, 8–22 cm hoch.
 - **Zylinderspule:** Windungen gleichmäßig über eine Länge um den Fallenkörper verteilt. Induktivität nach Wheeler, gegen das Neumann-Integral geprüft.
 - **Kippwinkel:** größte Neigung des Chips gegen die Längsachse, bei der beim Fressen überall noch gelesen wird.
-- **Kalibrierung:** `kalibrierung.py` ersetzt die Händlerangabe durch die in der Testbox gemessene Reichweite eines Moduls ([`docs/07-testbox.md`](../docs/07-testbox.md)). Weil der Ring auf dieselbe Induktivität gewickelt wird wie die Originalantenne, skalieren alle Reserven mit einem Faktor.
+- **Kalibrierung:** `kalibrierung.py` ersetzt die Händlerangabe durch die in der Testbox gemessene Reichweite eines Moduls ([`docs/09-testbox.md`](../docs/09-testbox.md)). Weil der Ring auf dieselbe Induktivität gewickelt wird wie die Originalantenne, skalieren alle Reserven mit einem Faktor.
 
 ## Was das Modell nicht abbildet
 
@@ -34,4 +36,4 @@ python3 eigenbau.py --antenne 97x97 --reichweite 15   # mit Testbox-Messung kali
 - **Abschirmung durch Körpergewebe:** Bei 134 kHz gering.
 - **Exakte Chiplage:** Sie streut je Tier.
 
-Die Ergebnisse stehen in [`docs/05-antenne.md`](../docs/05-antenne.md).
+Die Ergebnisse stehen in [`docs/05-antenne.md`](../docs/05-antenne.md), für die Antennen außen an der Kastenfalle in [`docs/08`](../docs/08-erkennung-und-chippruefung.md).

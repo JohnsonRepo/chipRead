@@ -1,4 +1,4 @@
-# 07 – Testbox: Reichweite messen
+# 09 – Testbox: Reichweite messen
 
 Die Testbox ist eine **Messschiene in einer offenen Holzkiste**. Die Antenne steht fest, der Chip fährt auf einem Schlitten in fester Ausrichtung auf der Antennenachse, der Abstand wird an einem Lineal abgelesen. So lässt sich die Reichweite auf **±1 mm reproduzierbar** messen. Die Box deckt die Schritte 1 und 2 aus [06](06-testplan.md) ab (Tischtest, Freifeld-Reichweite) und liefert den Messwert, mit dem das Modell kalibriert wird. Später passen die WL-134-Antenne und der Ring auf dieselbe Schiene.
 
@@ -180,7 +180,7 @@ Das gefundene Format in [06](06-testplan.md) eintragen. Die Firmware braucht es 
 | M5 | Strom | – | – | ohne und mit Chip, für die Akkulaufzeit (Akkugröße in [04](04-hardware-konzept.md)) |
 | M6 | Gitter (optional) | 2 × 12 mm, Nr. 1 | längs, 0 | Stahlgitter 1/2/3/5 cm hinter der Antenne, Gitterwirkung k bestimmen. Maschenweite und Drahtstärke wie an der Falle, vorher dort messen |
 | M7 | Kälte (optional) | 2 × 12 mm, Nr. 1 | längs, 0,8 · d_max | Nur wenn das Modul in Frage kommt: Antennenrahmen, Modul und Chip auf einem Abstandsklotz in einen Gefrierbeutel mit Trockenmittel, 1 h ins Gefrierfach, dann im Beutel anschließen und 2 Minuten lang die Lesequote per S1 messen. Im geschlossenen Beutel aufwärmen lassen (Kondenswasser) |
-| M8 | Störung (optional) | 2 × 12 mm, Nr. 1 | längs, 0 | d_max, während Step-down-Wandler, Pi und Modem der Eigenbau-Falle ca. 30 cm neben der Antenne laufen, erst im Leerlauf, dann beim Senden. Zeigt, ob Lesen und Kamera-/Funksitzung gleichzeitig laufen dürfen. Bis dahin laufen sie nacheinander, siehe [08](08-schaltung.md) |
+| M8 | Störung (optional) | 2 × 12 mm, Nr. 1 | längs, 0 | d_max, während Step-down-Wandler, Pi und Modem der Eigenbau-Falle ca. 30 cm neben der Antenne laufen, erst im Leerlauf, dann beim Senden. Zeigt, ob Lesen und Kamera-/Funksitzung gleichzeitig laufen dürfen. Bis dahin laufen sie nacheinander, siehe [10](10-schaltung.md) |
 
 Zum Vergleich, was das Modell für M4 und M6 erwartet, wenn M1 genau 4 cm ergibt (`python3 kalibrierung.py --reichweite 4`):
 

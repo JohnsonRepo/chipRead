@@ -1,4 +1,4 @@
-# 08 – Schaltung der Eigenbau-Falle
+# 10 – Schaltung der Eigenbau-Falle
 
 Stand 05.11.2026. Gilt für die Eigenbau-Falle (Holzrahmen, Polycarbonat, Lichtschranke, Zylinderspule). Für die Vereinsfalle bleibt es bei der Anbindung per Optokoppler aus [04](04-hardware-konzept.md).
 
@@ -244,7 +244,7 @@ Wie Modus 1 der Vereinsfalle: Eine Person beobachtet die Falle und löst selbst 
                                         GND ─────────┘
 ```
 
-- **TX-Pegel vorher messen** ([07](07-testbox.md), Inbetriebnahme Schritt 4): 5 V → Teiler wie gezeichnet. 3,3 V → nur 1 kΩ in Reihe, ohne 1,8 kΩ.
+- **TX-Pegel vorher messen** ([09](09-testbox.md), Inbetriebnahme Schritt 4): 5 V → Teiler wie gezeichnet. 3,3 V → nur 1 kΩ in Reihe, ohne 1,8 kΩ.
 - Das Modul sitzt in einem kleinen Kunststoffgehäuse direkt am Spulenende, die Zuleitung zur Spule ist kurz und verdrillt ([05](05-antenne.md)). Zur Elektronikbox führt ein 4-adriges Kabel (VCC, GND, TX, ggf. RX).
 - Während das Modul liest, sind Lichtschranke, Modem und 5-V-Schiene aus.
 
@@ -552,7 +552,7 @@ Die vollständige Stückliste mit Mengen, Status (vorhanden, bestellt, kaufen, d
 5. **Akku:** NP-F-Modell und eine Akkuplatte ohne Spannungswandler auswählen.
 6. **Verein:** Darf die Falle in AUTO ohne Netz scharf gehen, dann nur mit Kontrolle vor Ort?
 7. **Funk und Türschranke:** Ruhestrom des Empfängers messen, Reichweite vor Ort testen. Prüfen, dass die Tür nicht fällt, solange etwas in der Türschranke ist, in AUTO und in FUNK. Dafür einen Karton oder Holzklotz nehmen, nicht die Hand.
-8. **Messen** ([06](06-testplan.md)): Ruhestrom, Sitzung, Bereitschaft, Lichtschranke in der Sonne, Störtest M8 in der Testbox ([07](07-testbox.md)).
+8. **Messen** ([06](06-testplan.md)): Ruhestrom, Sitzung, Bereitschaft, Lichtschranke in der Sonne, Störtest M8 in der Testbox ([09](09-testbox.md)).
 
 ## Später möglich
 

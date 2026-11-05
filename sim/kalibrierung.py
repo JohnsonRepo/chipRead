@@ -2,7 +2,7 @@
 
 feldmodell.py setzt die Lesegrenze B_TH aus der Händlerangabe des WL-134
 (Antenne 97 x 97 mm, 2 x 12-mm-Chip in 18 cm). Für ein anderes Modul folgt
-die Lesegrenze aus der Messung in der Testbox (docs/07-testbox.md):
+die Lesegrenze aus der Messung in der Testbox (docs/09-testbox.md):
 Originalantenne, Chip längs zur Antennenachse, auf der Achse, größter
 Abstand mit mindestens 9 von 10 Lesungen. Das Ergebnis gilt für die
 Chipgröße, mit der gemessen wurde.

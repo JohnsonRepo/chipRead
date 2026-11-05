@@ -1,6 +1,6 @@
 """Schaltplan der Eigenbau-Falle als Übersicht (SVG).
 
-Zeichnet alle Teilschaltungen aus docs/08 auf ein Blatt. Verbindungen zum
+Zeichnet alle Teilschaltungen aus docs/10 auf ein Blatt. Verbindungen zum
 ESP32 laufen über farbige Fähnchen: Ein Fähnchen „GPIO 8“ ist mit dem
 gleichnamigen Pin am ESP32 verbunden. Die drei Highside-Schalter (Q1, Q4, Q6)
 sind als Kästchen gezeichnet, ihr Aufbau steht einmal im Kasten darunter.
