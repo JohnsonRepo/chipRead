@@ -56,7 +56,7 @@ Ausführlich in `docs/01`–`08`. Diese Datei ist die Kurzfassung.
 
 ## Nächste Schritte
 
-1. Lesemodul und **Test-Transponder** (beide Größen) besorgen. **30.10.2026:** Ein Testmodul ist bestellt (26 × 26 mm, Antenne 74 × 54 mm, 5 V, Typ unbekannt). Dazu gibt es einen Prüfstand in `cad/ChipLeser_Pruefstand` (Fusion-Skript, ESP32 ideaspark mit Display). **31.10.2026:** Zusätzlich vorhanden: 2 Lesemodule mit je einer Antenne 100 × 100 mm (Typ, Spannung, Induktivität unbekannt).
+1. Lesemodul und **Test-Transponder** (beide Größen) besorgen. **30.10.2026:** Ein Testmodul ist bestellt (26 × 26 mm, Antenne 74 × 54 mm, 5 V, Typ unbekannt). Dazu gibt es einen Prüfstand in `cad/ChipLeser_Pruefstand` (Fusion-Skript, ESP32 ideaspark mit Display). **31.10.2026:** Zusätzlich vorhanden: 2 Lesemodule ZOCORFID ZC-134, Bauart WL-134, mit je einer Antenne 97 × 97 mm. Laut Bestellseite (ungeprüft) 5–9 V, 9 V empfohlen, 120 mA, TTL. Induktivität ungemessen. Beschaltung in `firmware/tischtest`.
 2. Tischtest: UART-Ausgabe lesen, Nummernformat gegen den Aufdruck prüfen. Firmware dafür: `firmware/tischtest` (PlatformIO; Taster öffnet ein Lesefenster, Nummer live aufs Display, Rohbytes über USB).
 3. Freifeld-Reichweite messen und das Modell kalibrieren (Händlerangabe 18 cm).
 4. Ring wickeln, abgleichen, provisorisch in der Falle testen (Transponder am Holzstab, waagerecht in Laufrichtung).

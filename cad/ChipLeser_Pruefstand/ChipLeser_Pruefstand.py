@@ -2,13 +2,13 @@
 #
 # Erzeugt ein neues Dokument (Bauteil, drei Druckkörper + ausgeblendete Lehre):
 #   - Pruefstand: Grundplatte mit
-#       * stehendem Antennenhalter (Antenne 100 x 100 mm, Dicke angenommen),
+#       * stehendem Antennenhalter (Antenne 97 x 97 mm, Dicke angenommen),
 #       * Messschiene mit eingravierter mm-Skala bis 200 mm.
 #   - Elektroniktraeger: freistehende Platte hinter der Antenne, so weit die
 #     Zuleitung reicht. So bleiben die Leiterplatten aus dem Feld, und die
 #     Schiene nutzt die ganze Druckfläche. Darauf:
-#       * Halter für das Lesemodul (Platine 26 x 26 mm angenommen): Eckauflagen
-#         und zwei Rastarme, Stiftleisten nach oben,
+#       * Halter für ein Lesemodul der WL-134-Bauart: vier Eckauflagen,
+#         Bauteilseite oben, mit Klebeband fixiert,
 #       * vier Domen für den ESP32 von ideaspark (58,4 x 31,4 mm, Löcher Ø 3).
 #   - Schlitten: läuft in der Schiene und trägt den Test-Transponder in einer
 #     Kreuznut (längs oder quer zur Antennenachse) auf Höhe der Antennenmitte.
@@ -30,7 +30,7 @@
 import adsk.core, adsk.fusion, traceback, math
 
 SKRIPT_NAME = 'ChipLeser_Pruefstand'   # = Dateiname des Skripts
-REVISION = 4                           # bei jeder Änderung hochzählen
+REVISION = 5                           # bei jeder Änderung hochzählen
 # r2: ESP32-Lochbild als eigene Mittenabstände; r1 (27,0 x 54,0) war laut
 #     Bohrlehre ca. 0,2 mm zu groß, die Platine wurde verspannt.
 # r3: Lesemodul rastet ein. Stiftleisten J1 (6-polig) und J3 (2-polig) zeigen
@@ -38,6 +38,9 @@ REVISION = 4                           # bei jeder Änderung hochzählen
 #     Kanten ±y. Modul tiefer (12 mm), Eckauflagen 1,5 mm.
 # r4: Umbau auf die 100 x 100-mm-Antenne. Halter und Pfosten größer, Schlitten
 #     länger, Elektronik auf eigenem Träger, Skala bis 200 mm statt 145 mm.
+# r5: Antenne 97 x 97 mm laut Bestellung. Modul ist WL-134-Bauart: Tantal-Elkos
+#     und Quarz reichen bis an die Kanten, darum Bauteilseite oben und keine
+#     Rastarme. Eckauflagen 3 mm, die Rückseite ist dort frei.
 
 BAURAUM_MM = 256.0                     # Bambu Lab A1
 EPS = 1e-6                             # cm
@@ -49,23 +52,16 @@ PARAMETER = [
     ('spiel_press',  '0.05 mm', 'mm', 'Presspassung, diametral'),
     ('spiel_gleit',  '0.2 mm',  'mm', 'Gleitpassung, diametral'),
     ('spiel_locker', '0.4 mm',  'mm', 'Montagespiel: Antennennut, Modultasche, Schlitten im Kanal'),
-    # Antenne (Nutzerangabe, ungemessen)
-    ('ant_b', '100 mm', 'mm', 'Antenne außen, waagerecht eingesetzt'),
-    ('ant_h', '100 mm', 'mm', 'Antenne außen, senkrecht eingesetzt'),
-    ('ant_d', '3 mm',   'mm', 'Antenne Dicke (Annahme, nachmessen)'),
-    # Lesemodul (wie Testmodul angenommen, Typ der 100-mm-Module unbekannt)
-    ('mod_b',       '26 mm',  'mm', 'Lesemodul Platine, quadratisch (Annahme, nachmessen)'),
-    ('mod_dicke',   '1.6 mm', 'mm', 'Leiterplattendicke Modul (Annahme, nachmessen)'),
-    ('modul_hoehe', '12 mm',  'mm', 'Plattenoberseite bis Unterseite Modulplatine (= Federlänge der Rastarme)'),
+    # Antenne (Händler, Nutzerangabe, ungemessen)
+    ('ant_b', '97 mm', 'mm', 'Antenne außen, waagerecht eingesetzt'),
+    ('ant_h', '97 mm', 'mm', 'Antenne außen, senkrecht eingesetzt'),
+    ('ant_d', '3 mm',  'mm', 'Antenne Dicke (Annahme, nachmessen)'),
+    # Lesemodul WL-134-Bauart (Händler: Text 35 x 36 mm, Foto 33 x 33 mm)
+    ('mod_b',       '36 mm',  'mm', 'Lesemodul Platine, längste Kante (größter Händlerwert, nachmessen)'),
+    ('modul_hoehe', '12 mm',  'mm', 'Plattenoberseite bis Unterseite Modulplatine'),
     ('mod_wand',    '2 mm',   'mm', 'Wand der Eckauflagen außen um die Platine'),
-    ('mod_auflage', '1.5 mm', 'mm', 'Eckauflage unter der Platine (Bauteilseite liegt unten)'),
+    ('mod_auflage', '3 mm',   'mm', 'Eckauflage unter der Platine (Rückseite liegt unten)'),
     ('mod_kragen',  '2.5 mm', 'mm', 'Eckwand über der Auflage (Platine 1,6 mm)'),
-    ('rast_b',      '8 mm',   'mm', 'Breite der Rastarme'),
-    ('rast_d',      '1.2 mm', 'mm', 'Dicke der Rastarme (federn quer)'),
-    ('rast_ueber',  '0.6 mm', 'mm', 'Nase ragt so weit über die Taschenkante'),
-    ('rast_h',      '1.5 mm', 'mm', 'Höhe der Rastnase'),
-    ('rast_fase',   '0.5 mm', 'mm', 'Einführschräge oben an der Nase'),
-    ('rast_luft',   '0.2 mm', 'mm', 'Luft zwischen Platinenoberseite und Nase'),
     # ESP32 ideaspark (Nutzerangabe)
     ('esp_l',         '58.4 mm', 'mm', 'ESP32-Platine lang (liegt quer zur Schiene)'),
     ('esp_b',         '31.4 mm', 'mm', 'ESP32-Platine breit'),
@@ -125,8 +121,6 @@ ABGELEITET = [
     ('mod_x1',      'elek_x1 - elek_rand - mod_wand',   'Modultasche, antennenseitig (x)'),
     ('mod_x0',      'mod_x1 - (mod_b + spiel_locker)',  'Modultasche, hinten (x)'),
     ('mod_y',       '(mod_b + spiel_locker) / 2',       'halbe Modultasche (y)'),
-    ('mod_xm',      '(mod_x0 + mod_x1) / 2',            'Modulmitte (x)'),
-    ('rast_z0',     'platte_d + modul_hoehe + mod_dicke + rast_luft', 'Unterkante Rastnase (z)'),
     ('esp_x1',      'mod_x0 - mod_wand - abst_esp',     'ESP32-Kante, antennenseitig (x)'),
     ('esp_x0',      'esp_x1 - esp_b',                   'ESP32-Kante, hinten (x)'),
     ('esp_xm',      'esp_x1 - esp_b / 2',               'ESP32-Mitte (x), Lochbild symmetrisch dazu'),
@@ -402,8 +396,8 @@ def elektronik_bauen(b):
              '0 mm', 'platte_d', NEU, B)
 
     # Modulhalter: vier Eckpfosten, oben die Tasche für die Platine ausgespart.
-    # Die Platine liegt mit der Bauteilseite (QFN) nach unten nur auf den
-    # Ecken, die Stiftleisten zeigen nach oben.
+    # Die Platine liegt mit der flachen Rückseite nur auf den Ecken. Oben reichen
+    # die Bauteile bis an die Kanten, Rastnasen hätten dort keinen Platz.
     x_seiten = [('mod_x0 - mod_wand', 'mod_x0 + mod_auflage'),
                 ('mod_x1 - mod_auflage', 'mod_x1 + mod_wand')]
     y_seiten = [('-mod_y - mod_wand', '-mod_y + mod_auflage'),
@@ -414,15 +408,6 @@ def elektronik_bauen(b):
                      'platte_d', 'platte_d + modul_hoehe + mod_kragen', DAZU, B)
     b.quader('Modul_Tasche', 'mod_x0', 'mod_x1', '-mod_y', 'mod_y',
              'platte_d + modul_hoehe', 'platte_d + modul_hoehe + mod_kragen + 1 mm', WEG, B)
-    # Rastarme an den freien Kanten ±y, J1 und J3 liegen an den Kanten ±x.
-    # Die Arme stehen frei auf der Platte und federn über ihre ganze Höhe.
-    for seite, arm_y, nase_y in (
-            ('vorne', ('-(mod_y + rast_d)', '-mod_y'), ('-mod_y', '-(mod_y - rast_ueber)')),
-            ('hinten', ('mod_y', 'mod_y + rast_d'), ('mod_y - rast_ueber', 'mod_y'))):
-        b.quader('Modul_Rastarm_' + seite, 'mod_xm - rast_b / 2', 'mod_xm + rast_b / 2',
-                 arm_y[0], arm_y[1], 'platte_d', 'rast_z0 + rast_h', DAZU, B)
-        b.quader('Modul_Rastnase_' + seite, 'mod_xm - rast_b / 2', 'mod_xm + rast_b / 2',
-                 nase_y[0], nase_y[1], 'rast_z0', 'rast_z0 + rast_h', DAZU, B)
 
     # ESP32: vier Dome mit Kernloch
     esp_x = ['esp_xm - esp_abst_b / 2', 'esp_xm + esp_abst_b / 2']
@@ -524,29 +509,6 @@ def frontfase(b, koerper, x_cm, fase):
     return False
 
 
-def rastnasen_anfasen(b):
-    """Einführschräge oben innen an beiden Rastnasen, damit die Platine beim
-    Hineindrücken die Arme selbst aufbiegt."""
-    basis = b.koerper(KOERPER_ELEKTRONIK)
-    z_oben = b.wert('rast_z0 + rast_h')
-    y_innen = b.wert('mod_y - rast_ueber')
-    xm = b.wert('mod_xm')
-    kanten = adsk.core.ObjectCollection.create()
-    for i in range(basis.edges.count):
-        k = basis.edges.item(i)
-        a, e = k.startVertex.geometry, k.endVertex.geometry
-        if (abs(a.z - z_oben) < 1e-4 and abs(e.z - z_oben) < 1e-4
-                and abs(abs(a.y) - y_innen) < 1e-4 and abs(abs(e.y) - y_innen) < 1e-4
-                and abs((a.x + e.x) / 2 - xm) < 1e-3):
-            kanten.add(k)
-    if kanten.count != 2:
-        return False
-    ci = b.root.features.chamferFeatures.createInput2()
-    ci.chamferEdgeSets.addEqualDistanceChamferEdgeSet(kanten, VI('rast_fase'), False)
-    b.root.features.chamferFeatures.add(ci)
-    return True
-
-
 def run(context):
     ui = None
     try:
@@ -577,13 +539,6 @@ def run(context):
         hinweise = []
         pruefstand_bauen(b)
         esp_punkte = elektronik_bauen(b)
-        try:
-            if not rastnasen_anfasen(b):
-                hinweise.append('! Rastnasen ohne Einführschräge: beim Einlegen die Arme '
-                                'leicht nach außen drücken.')
-        except:
-            hinweise.append('! Einführschräge an den Rastnasen fehlgeschlagen: beim '
-                            'Einlegen die Arme leicht nach außen drücken.')
         start, ende = skala_gravieren(b, hinweise)
         schlitten_bauen(b)
         try:
@@ -623,15 +578,13 @@ def run(context):
                 b.mm('mod_b + spiel_locker')),
             '! Vor dem Druck am echten Teil messen: Antennendicke ant_d = {:.1f} mm, '
             'Modulplatine mod_b = {:.1f} mm'.format(b.mm('ant_d'), b.mm('mod_b')),
-            'Lesemodul: Stifte nach oben, J1/J3 an die Kanten ohne Rastarm; Platine '
-            '{:.1f} mm angenommen, Nase greift {:.1f} mm über'.format(
-                b.mm('mod_dicke'), b.mm('rast_ueber - spiel_locker / 2')),
+            'Lesemodul: Bauteilseite oben auf den Eckauflagen, mit Klebeband fixieren, '
+            'ANT1/ANT2 zur Antenne',
             'Platte {:.0f} x {:.0f} mm{}'.format(
                 gesamt, b.mm('platte_b'),
                 ' – passt auf den A1' if max(gesamt, b.mm('platte_b')) <= BAURAUM_MM - 4
                 else ' – ZU GROSS für den A1!'),
-            'Elektronikträger {:.0f} x {:.0f} mm, freistehend. Mit einem Lesemodul, das '
-            'nicht in die Tasche passt, reicht doppelseitiges Klebeband.'.format(
+            'Elektronikträger {:.0f} x {:.0f} mm, freistehend'.format(
                 b.mm('elek_x1 - elek_x0'), b.mm('elek_b')),
             'Druck: Prüfstand und Elektronikträger flach; Schlitten auf der Stirnseite '
             '(Antennenseite) liegend.',

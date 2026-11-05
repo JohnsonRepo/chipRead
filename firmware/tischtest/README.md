@@ -72,6 +72,20 @@ Bei `BRÜCKE?` und `UART` zeigt die Firmware die Testnummer trotzdem an, intern 
 
 Der Sendepin GPIO 25 ist nur während des Tests (unter 0,3 s) aktiv, sonst ein Eingang. Eine vergessene Brücke stört den normalen Betrieb also nicht. Danach Brücke ziehen und Modul-TXD wieder an GPIO 26.
 
+## Lesemodul WL-134 (Antenne 97 × 97 mm)
+
+Die Verdrahtung oben gilt für das 26-mm-Testmodul. Das Modul mit der großen Antenne (ZOCORFID ZC-134, Bauart WL-134) ist anders belegt und beschriftet. Alle Werte stammen von der Bestellseite und sind ungeprüft.
+
+| Modul | Anschluss | Hinweis |
+|---|---|---|
+| +5-9V | eigene Quelle 5–9 V, **nicht VIN des ESP32** | Händler: 120 mA, 9 V empfohlen. VIN liefert am USB höchstens 5 V, also das untere Ende des Bereichs. Kein Schaltregler, laut Händler kostet er Reichweite |
+| GND | Minus der Quelle und GND des ESP32 | gemeinsame Masse, sonst kommt kein Signal an |
+| TXD | GPIO 26, vorher Pegel messen | Regel unter [Verdrahtung](#verdrahtung) |
+| RXD | vorerst frei lassen | aktiv bei Low, siehe unten |
+| ANT1, ANT2 | Antenne | Polung egal |
+
+**Nur einmal je Annäherung?** Laut Händlerbild ist RXD bei Low aktiv, und für eine wiederholte Ausgabe soll ein Controller ihn ansteuern, zum Beispiel dreimal pro Sekunde. Vermutlich kommt die Nummer ohne das nur einmal, bis der Chip das Feld wieder verlassen hat. Die Firmware steuert RXD noch nicht an, das beim ersten Test prüfen. Das Paketformat und die 9600 Baud erwartet der Parser bereits.
+
 ## Was die Anzeige bedeutet
 
 | Anzeige | Bedeutung |

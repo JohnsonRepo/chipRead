@@ -8,7 +8,7 @@ Eine Katze soll beim Hereinkommen erkannt werden, danach prüfen die Antennen, o
 
 - **Falle:** eigene Kastenfalle, innen 75 × 25 × 25 cm. Dach und Seitenwände aus Polycarbonat (4 mm), Boden, Stirnbrett und Heckbrett aus Spanplatte (19 mm), vorn die Falltür, hinten eine zweite Tür zum Herausholen. Metall gibt es nur an den Enden: vorn Riegelstift und Hubmagnet auf dem Dach direkt hinter dem Stirnbrett, gut 40 cm vor den Antennen, hinten die zwei Steckbolzen der hinteren Tür, gut 20 cm hinter den Antennen.
 - **Vorgabe: Die Antennen sitzen außerhalb des Kastens.** Im Innenraum steht nur der Napf.
-- **Vorhanden:** 2 Lesemodule 134,2 kHz mit je einer Antenne 100 × 100 mm (Typ, Versorgungsspannung, Ausgabeformat und Induktivität noch unbekannt) und der ESP32 ideaspark vom Prüfstand.
+- **Vorhanden:** 2 Lesemodule 134,2 kHz (ZOCORFID ZC-134, Bauart WL-134, laut Bestellseite 5–9 V, 9 V empfohlen, TTL, ungeprüft) mit je einer Antenne 97 × 97 mm (Induktivität ungemessen) und der ESP32 ideaspark vom Prüfstand.
 
 Koordinaten wie im CAD-Modell: x ab Innenseite Stirnbrett (Tür) nach hinten, Heckbrett (hintere Tür) bei 75 cm, Höhe ab Bodenoberseite. „Links“ heißt von der Tür aus in die Falle gesehen, also die linke Körperseite der hereinlaufenden Katze.
 
@@ -231,7 +231,7 @@ In [06](06-testplan.md) als Schritte 8–13 eingetragen: Lichtschranken auf dem 
 
 ## Offene Punkte
 
-- Typ, Spannung, Ausgabeformat und Antenneninduktivität der zwei Module
+- Händlerangaben der zwei Module nachmessen (Spannung, Strom, Ausgabeformat), dazu die Antenneninduktivität
 - Nackenhöhe einer laufenden Katze im 25 cm hohen Kasten (Annahme 15–21 cm)
 - Durchlässigkeit des gekauften Polycarbonats bei 940 nm
 - **Verein:** Betriebsart B ja oder nein, Inhalt der Fangliste

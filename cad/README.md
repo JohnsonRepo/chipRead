@@ -6,7 +6,7 @@ Installation auf dem Mac: Ordner nach `~/Library/Application Support/Autodesk/Au
 
 ## ChipLeser_Pruefstand
 
-Tischaufbau für FDX-B-Lesemodule (Testplan Schritt 1 und 2, [`docs/06`](../docs/06-testplan.md)). Ab Rev. 4 für die **100 × 100-mm-Antenne**: Die Elektronik sitzt auf einem eigenen Träger, weil die Schiene sonst nicht auf den A1 passt und die Leiterplatten zu dicht an der großen Spule lägen.
+Tischaufbau für FDX-B-Lesemodule (Testplan Schritt 1 und 2, [`docs/06`](../docs/06-testplan.md)). Ab Rev. 5 für das Modul der WL-134-Bauart (ZOCORFID ZC-134) mit **97 × 97-mm-Antenne**: Die Elektronik sitzt auf einem eigenen Träger, weil die Schiene sonst nicht auf den A1 passt und die Leiterplatten zu dicht an der großen Spule lägen.
 
 ```
    Elektroniktraeger (frei stehend)   Pruefstand
@@ -19,28 +19,27 @@ Tischaufbau für FDX-B-Lesemodule (Testplan Schritt 1 und 2, [`docs/06`](../docs
 
 | Körper | Druck | Hinweis |
 |---|---|---|
-| `Pruefstand` (250 × 120 mm) | flach, PLA | passt auf den A1, Skala ist eingraviert |
+| `Pruefstand` (250 × 117 mm) | flach, PLA | passt auf den A1, Skala ist eingraviert |
 | `Schlitten` | **auf der Stirnseite** (Seite zur Antenne) liegend | so braucht der Zeiger keine Stützen |
-| `Elektroniktraeger` (74 × 66 mm) | flach, PLA | mit Rastarmen und Domen, nicht mit dem Prüfstand verbunden |
+| `Elektroniktraeger` (84 × 66 mm) | flach, PLA | mit Eckauflagen und Domen, nicht mit dem Prüfstand verbunden |
 | `Bohrlehre_ESP32` (ausgeblendet) | nur bei einem anderen Board nötig | Lochbild des ideaspark-Boards ist bestätigt |
 
-**Umbau von Rev. 3:** Neu gedruckt werden `Pruefstand` und `Schlitten`. Die alte Platte kann die Elektronik weiter tragen, ESP32 und Verkabelung bleiben dann, wie sie sind, und das Testmodul mit der 74 × 54-mm-Antenne lässt sich darauf weiter messen (Skala bis 145 mm). Der `Elektroniktraeger` ist die kleinere Alternative, wenn die lange Platte stört. Stand Rev. 3: `git show a510380:cad/ChipLeser_Pruefstand/ChipLeser_Pruefstand.py`.
+**Umbau von Rev. 3:** Neu gedruckt werden `Pruefstand`, `Schlitten` und `Elektroniktraeger`, denn das WL-134 passt nicht in die 26-mm-Tasche der alten Platte. Der ESP32 darf auf der alten Platte bleiben, und das Testmodul mit der 74 × 54-mm-Antenne lässt sich dort weiter messen (Skala bis 145 mm). Stand Rev. 3: `git show a510380:cad/ChipLeser_Pruefstand/ChipLeser_Pruefstand.py`.
 
 **Annahmen, vor dem Druck am Teil prüfen** (alle als Parameter unter *Ändern → Parameter*):
 
-- `ant_d` = 3 mm: **geschätzt, unbedingt messen.** Die Nut wird `ant_d` + 0,4 mm breit. `ant_b` und `ant_h` = 100 mm ebenfalls nachmessen. Ändern sich die Maße, passen sich Halter, Plattenbreite und Chiphöhe an.
-- `mod_b` = 26 mm: Maß des Testmoduls. Typ und Platine der 100-mm-Module sind unbekannt. Die Tasche ist quadratisch, eine andere Platine mit doppelseitigem Klebeband auf den Träger kleben.
+- `ant_d` = 3 mm: **geschätzt, unbedingt messen.** Die Nut wird `ant_d` + 0,4 mm breit. `ant_b` und `ant_h` = 97 mm (Händler) ebenfalls nachmessen, ein Foto des Händlers nennt 100 mm. Ändern sich die Maße, passen sich Halter, Plattenbreite und Chiphöhe an.
+- `mod_b` = 36 mm: Die Händlerangaben widersprechen sich (Text 35 × 36 mm, Foto 33 × 33 mm). Die Tasche ist quadratisch, also die längste gemessene Kante eintragen.
 - ESP32-Lochbild Mitte zu Mitte: `esp_abst_b` × `esp_abst_l` = **26,8 × 53,8 mm**, mit der Bohrlehre (Rev. 2) am echten Board bestätigt. Rev. 1 hatte 27,0 × 54,0 mm, das war ca. 0,2 mm zu groß.
 - `esp_hoehe` = 20 mm: Platz unter dem ESP32 für Stiftleisten mit aufgesteckten Dupont-Buchsen. Ohne Stiftleisten nach unten reichen etwa 5 mm.
 - `esp_kernloch` = 2,2 mm für M2,5 selbstschneidend (4 Schrauben, ca. 6 mm lang). Für M3 auf 2,6 mm stellen.
-- `mod_dicke` = 1,6 mm (Leiterplatte, Annahme). Ist die Platine dicker, sitzt sie unter den Rastnasen zu stramm. Dann den Wert erhöhen.
 
-**Lesemodul einsetzen (ab Rev. 3):** Die Platine liegt mit den Stiftleisten **nach oben** und der Bauteilseite (großer Chip) nach unten auf vier kleinen Eckauflagen. Darunter bleiben 12 mm frei. Die 6-polige Leiste J1 und die 2-polige J3 kommen an die beiden Kanten **ohne** Rastarm, am besten J3 (Antenne) zur Antenne und J1 (GND, VCC, TXD) zum ESP32. So bleiben beide Zuleitungen kurz. Die Platine von oben hineindrücken, bis sie unter den Nasen einrastet. Zum Herausnehmen einen Arm mit dem Fingernagel nach außen drücken.
+**Lesemodul einsetzen (ab Rev. 5):** Die Platine liegt mit der **Bauteilseite nach oben** auf vier Eckauflagen, darunter bleiben 12 mm frei. Rastarme gibt es nicht mehr, weil Tantal-Elkos und Quarz bis an die Platinenkanten reichen (Händlerfotos). Mit kleinen Stücken doppelseitigem Klebeband auf den Auflagen fixieren. ANT1/ANT2 zur Antenne, die vier Anschlüsse (+5-9V, RXD, TXD, GND) zum ESP32. Belegung und Versorgung: [`firmware/tischtest`](../firmware/tischtest/README.md#lesemodul-wl-134-antenne-97--97-mm).
 
 **Messen:**
 
 1. Antenne von oben in die Nut stecken, die Lötstelle der Zuleitung nach oben (die Pfosten halten nur die untere Hälfte). Den Träger so weit hinter die Antenne stellen, wie die Zuleitung reicht, möglichst mindestens 15 cm. Die Zuleitung gehört zum Schwingkreis, also Länge wie geliefert lassen, verdrillt führen und nicht bewegen. Die Kabel vom Modul zum ESP32 dürfen länger sein.
-2. Transponder in die Kreuznut legen: **längs** (in Achsrichtung, wie der Chip im Katzennacken) oder **quer**.
+2. Transponder in die Kreuznut legen: **längs** (in Achsrichtung, wie der Chip im Katzennacken) oder **quer**. Ohrmarken liegen laut Händler bei über 36 cm, das geht über die Skala hinaus.
 3. Schlitten von weit weg langsam heranschieben, bis die Nummer kommt. Der Wert an der **Hinterkante des Zeigers** ist der Abstand Chipmitte bis Antennenebene.
 4. Ergebnis in `docs/06-testplan.md` eintragen. Metall (Schraubendreher, Handy, Messleitungen) beim Messen von der Antenne fernhalten.
 
