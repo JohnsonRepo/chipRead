@@ -1,6 +1,6 @@
 # 10 – Schaltung der Eigenbau-Falle
 
-Stand 05.11.2026. Gilt für die Eigenbau-Falle (Holzrahmen, Polycarbonat, Lichtschranke, Zylinderspule). Für die Vereinsfalle bleibt es bei der Anbindung per Optokoppler aus [04](04-hardware-konzept.md).
+Stand 05.11.2026. Gilt für die Eigenbau-Falle, also die Kastenfalle aus [07](07-kastenfalle.md) (Spanplatte, Polycarbonat, Lichtschranken, Antennen außen). Wo die Teile sitzen, zeigt das CAD-Modell ab Rev. 12 ([07, Elektronik auf dem Dach](07-kastenfalle.md#elektronik-auf-dem-dach-rev-12)). Für die Vereinsfalle bleibt es bei der Anbindung per Optokoppler aus [04](04-hardware-konzept.md).
 
 ## Ergebnis vorweg
 
@@ -28,7 +28,7 @@ Den vollständigen Schaltplan als Übersicht erzeugt [`hardware/schaltplan.py`](
  │                     ├─ Taster „Scharf“ mit Leuchtring, Türkontakt
  │                     ├─ Funkempfänger 433 MHz über Kippschalter AUTO/FUNK
  │                     └─ Akkuspannung über Teiler 1 MΩ / 330 kΩ
- ├─ Q2 ─► Hubmagnet 6 V ..................... ESP32, Puls ca. 0,2 s
+ ├─ Q2 ─► Hubmagnet 6 V ..................... ESP32, Puls ≥ 0,5 s
  ├─ Q1 ─► Lesemodul, UART zum ESP32 ......... ESP32, nach dem Auslösen
  └─ Q4 ─► Step-down 5 V / 3,2 A ............. ESP32, Bereitschaft und Sitzungen
             │
@@ -51,7 +51,7 @@ Den vollständigen Schaltplan als Übersicht erzeugt [`hardware/schaltplan.py`](
 | Lesemodul | WL-134 direkt an VBAT, 5-V-Module über MCP1703A-5002 | ESP32 über Q1 | Lesemodul | 50–120 mA (Händler) |
 | 5 V Funk | Step-down 5 V / 3,2 A (Pololu D36V28F5) | ESP32 über Q4 (vor dem Wandler) | HAT mit Modem, über Q6 der Pi | Bereitschaft geschätzt 5–10 mA am Akku, Sitzung im Mittel 0,4–0,6 A, Spitzen bis ca. 3 A |
 | 5 V Pi | 5-V-Schiene | ESP32 über Q6 | Pi, Kamera, IR-Strahler | im Mittel ca. 0,25 A |
-| Hubmagnet | VBAT | ESP32 über Q2 | Hubmagnet 6 V | 1–2 A für ca. 0,2 s |
+| Hubmagnet | VBAT | ESP32 über Q2 | Hubmagnet 6 V | 1–2 A für ca. 0,5 s |
 | IR-LEDs der Lichtschranken | VBAT über je 68 Ω | ULP über Q3 | 2 IR-LEDs (hinten, Tür) | je ca. 70–100 mA für ca. 0,1 ms |
 
 ### Hauptpfad und Versorgung des Boards
@@ -121,8 +121,9 @@ So für ein Board, das 3,3 V direkt am 3V3-Pin bekommt (z. B. ESP32-S3-DevKitM-1
 
 Prinzip und Stromsparen in [04](04-hardware-konzept.md), Abschnitt „Lichtschranke der Eigenbau-Falle“. Die Falle hat zwei gepulste Lichtschranken:
 
-- **Hinten**, kurz vor dem Napf: Sie löst in AUTO aus, wenn die Katze ganz drin ist.
-- **Türschranke** (Entscheidung 05.11.2026), ca. 3–5 cm hinter der geschlossenen Tür und ca. 5–10 cm hoch: Solange sie belegt ist, fällt die Tür nicht, in AUTO und in FUNK. Das schützt eine Katze, die erst halb drin ist, ihren Schwanz, eine zweite Katze in der Tür und Finger beim Aufstellen.
+- **Hinten**, kurz vor dem Napf: Sie löst in AUTO aus, wenn die Katze ganz drin ist. In der Kastenfalle ist das Lichtschranke B, 100 mm vor dem Heckbrett und 100 mm hoch.
+- **Türschranke** (Entscheidung 05.11.2026), ca. 3–5 cm hinter der geschlossenen Tür und ca. 5–10 cm hoch, im CAD-Modell **T**: 25 mm hinter dem Stirnbrett (48 mm hinter der Tür), 80 mm hoch. Solange sie belegt ist, fällt die Tür nicht, in AUTO und in FUNK. Das schützt eine Katze, die erst halb drin ist, eine zweite Katze in der Tür und die Hände beim Aufstellen. Einen Schwanz, der flach am Boden liegt, sieht sie nicht. Ihn schützt der 25-mm-Spalt unter der geschlossenen Tür ([07](07-kastenfalle.md#schwanzschutz-nachrechnung)).
+- **Lichtschranke A** aus dem Konzept [08](08-erkennung-und-chippruefung.md) (175 mm hinter dem Stirnbrett, „Katze kommt rein“) hat im Pinplan noch keinen Eingang. Die Türschranke übernimmt ihre Aufgabe beim Auslösen. Soll A bleiben, etwa für das Lesen beim Hereinlaufen, bekommt sie einen dritten ADC-Eingang, zum Beispiel GPIO 3 (Strapping-Pin, beim Start nur nicht auf High ziehen). Die Bohrungen sind im Modell vorhanden. Offen, siehe unten.
 
 Der ULP-Coprozessor des ESP32 taktet beide IR-LEDs gemeinsam und misst beide Empfänger, während der Hauptprozessor schläft. Sender und Empfänger sitzen außen an den Seitenwänden unter gedruckten Abdeckungen, die Empfänger gegenüber den Sendern.
 
@@ -168,7 +169,7 @@ Der ULP-Coprozessor des ESP32 taktet beide IR-LEDs gemeinsam und misst beide Emp
 - **AUTO:** Die Falle löst nur aus, wenn hinten unterbrochen und die Tür frei ist. Ist die Tür belegt, wartet sie, bis sie frei ist und hinten noch etwas ist.
 - **FUNK:** Ist die Tür beim Druck auf den Handsender belegt, wartet die Falle bis zu 3 s. Bleibt sie belegt, löst sie nicht aus, und der Ring blinkt schnell.
 - Beim Scharfschalten muss die Türschranke frei sein.
-- Sie liegt vor dem vorderen Spulenende, also nicht zwischen den Windungen.
+- Sie liegt weit vor den Antennen bzw. vor dem vorderen Ende einer Spule, also nicht zwischen den Windungen.
 
 R5 und R5b so wählen (im Versuch 2,2–10 kΩ), dass der Wert ohne LED auch in voller Sonne unter ca. 2/3 des Messbereichs bleibt. Das Röhrchen hilft dabei und auch gegen den IR-Strahler der Kamera.
 
@@ -190,7 +191,7 @@ R5 und R5b so wählen (im Versuch 2,2–10 kΩ), dass der Wert ohne LED auch in 
  GND ─────────────────────┴──────────
 ```
 
-- **Puls ca. 0,2 s**, dann aus. Der 6-V-Magnet zieht über die ganze Entladung (6,0–8,4 V) sicher an.
+- **Puls mindestens 0,5 s**, dann aus: Der Riegelstift darf erst zurückkommen, wenn die Tür unten ist (freier Fall ca. 0,22 s, [07](07-kastenfalle.md#auslösemechanik-riegel-am-hubmagneten)). Der 6-V-Magnet zieht über die ganze Entladung (6,0–8,4 V) sicher an.
 - Der **100-kΩ-Pulldown** hält den Magneten aus, solange der ESP32 startet, schläft oder neu startet. Zusätzlich den Pin im Tiefschlaf auf Low halten (RTC-Pin).
 - Nach dem Puls den Türkontakt prüfen. Ist die Tür nicht zu, einmal wiederholen, dann melden.
 - **Nur der ESP32 kann den Hubmagneten schalten.** Der Pi hat keine Leitung dorthin.
@@ -245,7 +246,7 @@ Wie Modus 1 der Vereinsfalle: Eine Person beobachtet die Falle und löst selbst 
 ```
 
 - **TX-Pegel vorher messen** ([09](09-testbox.md), Inbetriebnahme Schritt 4): 5 V → Teiler wie gezeichnet. 3,3 V → nur 1 kΩ in Reihe, ohne 1,8 kΩ.
-- Das Modul sitzt in einem kleinen Kunststoffgehäuse direkt am Spulenende, die Zuleitung zur Spule ist kurz und verdrillt ([05](05-antenne.md)). Zur Elektronikbox führt ein 4-adriges Kabel (VCC, GND, TX, ggf. RX).
+- Das Modul sitzt im Lesemodul-Gehäuse am linken Oberholm direkt neben den Antennen (bei einer Spule an ihrem Ende), die Zuleitung zur Antenne ist kurz und verdrillt ([05](05-antenne.md)). Zum Elektronikgehäuse führt ein 4-adriges Kabel (VCC, GND, TX, ggf. RX). Für zwei Antennen (Dach und Seite, [08](08-erkennung-und-chippruefung.md)) ist Platz für zwei Module, die nie gleichzeitig senden.
 - Während das Modul liest, sind Lichtschranke, Modem und 5-V-Schiene aus.
 
 ## Kamera- und Funkeinheit
@@ -532,11 +533,14 @@ Bei der Vorgabe von 30 h reicht **jeder NP-F-Akku** mit großer Reserve, auch be
 
 ## Aufbau
 
-- **Elektronikbox** (IP65, hell, im Schatten, verschraubt): ESP32-Board, Wandler, Pi und HAT nebeneinander. Der Akku steckt außen in einem Fach mit Klappe. Mindestens **20 cm von der Spule**, laut [05](05-antenne.md) vor dem vorderen Spulenende bei Tür und Hubmagnet. Kabel durch Verschraubungen, ein Druckausgleichselement gegen Kondenswasser.
-- **Lichtschranken:** hinten kurz vor dem Napf zwischen zwei Windungen, die Türschranke direkt hinter der Tür vor dem Spulenanfang. Sender und Empfänger außen an den Seitenwänden unter Abdeckungen, je ein verdrilltes Kabelpaar zur Box, alle an derselben Kante entlang.
-- **Keine Leiterschleife um den Fallenkörper.** Ein Kabel, das einmal um die Falle läuft, wirkt wie eine Windung der Spule. Das gilt etwa für eine Hinleitung über die linke und eine Rückleitung über die rechte Seite, oder eine Masseleitung zwischen Sender und Empfänger. Darin wird die 134-kHz-Spannung des Lesers induziert, und als geschlossene Schleife entzieht sie dem Leser Energie. Sender und Empfänger nur über die Box verbinden. Dasselbe gilt für Metallbänder und Winkel rund um die Falle.
-- **Kamera** vorn oben, Blick schräg nach hinten in die Falle. Sie sieht dann die ganze Falle und die Tür. Alternativ hinten an der Rückwand, dann sieht sie die Katze am Napf von vorn, braucht aber ein längeres Kamerakabel. Das Objektiv dicht an die Scheibe setzen (Gummiring), die IR-LEDs daneben mit einer Trennwand, sonst spiegeln sie sich in der Scheibe. **Nur ins Falleninnere filmen** (Datenschutz, keine Passanten).
-- **LTE-Antenne** innen an der Gehäusewand (Kunststoff), senkrecht, mit etwas Abstand zu Akku und Platinen. Ist der Empfang zu schwach, außen und außer Reichweite der Katze. Die GNSS-Antenne des HATs wird nicht gebraucht.
+Die Lage aller Teile steht im CAD-Modell der Kastenfalle (`cad/Kastenfalle`, ab Rev. 12) und in [07, Elektronik auf dem Dach](07-kastenfalle.md#elektronik-auf-dem-dach-rev-12).
+
+- **Elektronikgehäuse** (gedruckt, ASA oder PETG, hell, verschraubt) vorn auf dem Dach direkt hinter dem Stirnbrett, auf zwei Füßen 45 mm über dem Dach, in die Oberholme und ins Stirnbrett geschraubt. Kein Lüftungsloch wird zugedeckt. Links das **Akkufach** mit Klappe (NP-F-Akku auf der Akkuplatte), rechts das **Elektronikfach**: HAT und Pi nebeneinander, darüber die Lochrasterplatine mit ESP32-Board, Wandler und Funkempfänger. Auf dem Deckel Taster mit Leuchtring und Kippschalter AUTO/FUNK. Akku, Pi und HAT sitzen 36 cm vor den Antennen. Kabel durch Verschraubungen M12, ein Druckausgleichselement gegen Kondenswasser.
+- **Lesemodule** in einem eigenen kleinen Gehäuse am linken Oberholm neben Dach- und Seitenantenne, Zuleitungen zu den Antennen kurz und verdrillt. Zur Elektronik führt ein 4-adriges Kabel im Kabelkanal.
+- **Lichtschranken:** Türschranke T 25 mm hinter dem Stirnbrett, B 100 mm vor dem Heckbrett. Sender und Empfänger außen an den Seitenwänden, Röhrchen und später gedruckte Abdeckungen, je ein verdrilltes Kabelpaar zum Gehäuse. Die Kabel laufen in Kabelkanälen außen an den Oberholmen, links und rechts getrennt.
+- **Keine Leiterschleife um den Fallenkörper.** Ein Kabel, das einmal um die Falle läuft, wirkt wie eine Windung der Spule. Das gilt etwa für eine Hinleitung über die linke und eine Rückleitung über die rechte Seite, oder eine Masseleitung zwischen Sender und Empfänger. Darin wird die 134-kHz-Spannung des Lesers induziert, und als geschlossene Schleife entzieht sie dem Leser Energie. Sender und Empfänger nur über das Elektronikgehäuse verbinden. Dasselbe gilt für Metallbänder und Winkel rund um die Falle.
+- **Kamera** vorn oben in der Kamerahaube unter dem Elektronikgehäuse, 45° nach hinten geneigt, Blick durch das Dach in die Falle. Sie sieht von 12° bis 77° gegen die Senkrechte, also den Boden ab ca. 8 cm hinter dem Stirnbrett bis hinten und den Kopf einer Katze am Napf. Das Objektiv sitzt 4 mm über dem Dach, die zwei IR-Strahler daneben in eigenen Fächern, deren Wände bis aufs Dach reichen (Moosgummi), sonst spiegeln sie sich in der Scheibe. Das Kamerakabel bleibt kurz. **Nur ins Falleninnere filmen** (Datenschutz, keine Passanten).
+- **LTE-Antenne** innen an der Rückwand des Elektronikfachs (Kunststoff), mit etwas Abstand zu Akku und Platinen. Ist der Empfang zu schwach, außen und außer Reichweite der Katze. Die GNSS-Antenne des HATs wird nicht gebraucht.
 - **Masse sternförmig** am Akku-Minus hinter der Schutzplatine: Hubmagnet, Wandler und ESP32 mit Leser bekommen je eine eigene Leitung. Das Kabel zum Hubmagneten verdrillen.
 
 ## Stückliste
@@ -552,7 +556,8 @@ Die vollständige Stückliste mit Mengen, Status (vorhanden, bestellt, kaufen, d
 5. **Akku:** NP-F-Modell und eine Akkuplatte ohne Spannungswandler auswählen.
 6. **Verein:** Darf die Falle in AUTO ohne Netz scharf gehen, dann nur mit Kontrolle vor Ort?
 7. **Funk und Türschranke:** Ruhestrom des Empfängers messen, Reichweite vor Ort testen. Prüfen, dass die Tür nicht fällt, solange etwas in der Türschranke ist, in AUTO und in FUNK. Dafür einen Karton oder Holzklotz nehmen, nicht die Hand.
-8. **Messen** ([06](06-testplan.md)): Ruhestrom, Sitzung, Bereitschaft, Lichtschranke in der Sonne, Störtest M8 in der Testbox ([09](09-testbox.md)).
+8. **Lichtschranke A** ([08](08-erkennung-und-chippruefung.md), 175 mm): weglassen, weil die Türschranke ihre Aufgabe beim Auslösen übernimmt, oder mit einem dritten Eingang (GPIO 3) behalten, etwa für das Lesen beim Hereinlaufen?
+9. **Messen** ([06](06-testplan.md)): Ruhestrom, Sitzung, Bereitschaft, Lichtschranke in der Sonne, Störtest M8 in der Testbox ([09](09-testbox.md)).
 
 ## Später möglich
 

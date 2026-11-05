@@ -1,6 +1,6 @@
-# Stückliste Eigenbau-Falle
+# Stückliste Eigenbau-Falle (Kastenfalle)
 
-Stand 05.11.2026. Alle Teile für eine Falle, passend zum Schaltplan [`schaltplan.svg`](schaltplan.svg) und zu [`docs/10`](../docs/10-schaltung.md). Bezeichnungen wie Q4 oder R5 stehen so im Schaltplan.
+Stand 05.11.2026. Alle Teile für eine Falle, passend zum Schaltplan [`schaltplan.svg`](schaltplan.svg), zu [`docs/10`](../docs/10-schaltung.md) und zum CAD-Modell [`cad/Kastenfalle`](../cad/README.md#kastenfalle) (Rev. 12). Bezeichnungen wie Q4 oder R5 stehen so im Schaltplan. Holz, Polycarbonat und die Druckteile der Mechanik stehen in der Zuschnittliste von [`docs/07`](../docs/07-kastenfalle.md#zuschnittliste-standardparameter).
 
 Status: **vorhanden**, **bestellt**, **kaufen**, **drucken** (Bambu A1, PETG oder ASA), **optional**. Kleinteile wie Transistoren, Widerstände und LEDs lieber in 5er- oder 10er-Packungen kaufen, als Reserve.
 
@@ -11,6 +11,7 @@ Status: **vorhanden**, **bestellt**, **kaufen**, **drucken** (Bambu A1, PETG ode
 | 1 | ESP32-S3-Board (U3) | Soldered NULA DeepSleep ESP32-S3 | **kaufen**. Alternative: Espressif ESP32-S3-DevKitM-1 |
 | 1 | Lesemodul 134,2 kHz FDX-B (U4) | WL-134 mit 97 × 97-mm-Antenne | **kaufen**, Empfehlung. Endgültig nach der Messung in der Testbox ([04](../docs/04-hardware-konzept.md)) |
 | 1 | Testmodul | DONGKER 26 × 26 mm mit Antenne | **bestellt**, nur für Tischtest und Testbox |
+| 2 | Lesemodule mit Antenne 100 × 100 mm | Typ, Spannung und Induktivität unbekannt | **vorhanden** (31.10.2026). Stufe 1 der Kastenfalle: Dach- und Seitenantenne ([08](../docs/08-erkennung-und-chippruefung.md)). Maße messen und im CAD eintragen (`mod_*`) |
 | 1 | Raspberry Pi Zero 2 W (U6) | | **vorhanden** |
 | 1 | LTE-Modem (U5) | Waveshare SIM7600G-H-4G-HAT mit LTE-Antenne | **vorhanden**. Power-LED ablöten |
 | 1 | Kamera | Raspberry Pi Camera Module 3 NoIR Wide | **kaufen**. Alternative mit Tagfarben: Arducam 8MP IMX219 IR-Cut (B0154) |
@@ -23,7 +24,7 @@ Status: **vorhanden**, **bestellt**, **kaufen**, **drucken** (Bambu A1, PETG ode
 | Menge | Teil | Beispiel | Status, Hinweis |
 |---|---|---|---|
 | 2 | Kamera-Akku NP-F, 7,2 V | NP-F750 oder NP-F970, am besten mit USB-C-Buchse und Ladeanzeige (z. B. SmallRig, Viltrox) | **kaufen**. Einer steckt, einer lädt |
-| 1 | NP-F-Akkuplatte mit Kabelausgang | für Kamera-Rigs oder LED-Leuchten | **kaufen**. Ohne eingebauten Spannungswandler, die Akkuspannung muss direkt herauskommen |
+| 1 | NP-F-Akkuplatte mit Kabelausgang | für Kamera-Rigs oder LED-Leuchten | **kaufen**. Maße im CAD eintragen (`platte_*`, Platzhalter 58 × 75 × 18). Ohne eingebauten Spannungswandler, die Akkuspannung muss direkt herauskommen |
 | 1 | USB-C-Ladegerät | Handy-Ladegerät | meist **vorhanden**. Sonst ein NP-F-Ladegerät |
 | 1 | Sicherung 5 A (F1) mit Halter | Kfz-Flachsicherung Mini, fliegender Halter | **kaufen**, dazu 2 Ersatzsicherungen |
 
@@ -74,10 +75,10 @@ Metallschicht, 0,25 W, außer R6 und R7. Am einfachsten ein Sortiment (E12) und 
 
 | Menge | Teil | Beispiel | Hinweis |
 |---|---|---|---|
-| 1 | Taster mit LED-Ring, wasserdicht (S1) | 16 mm, Schließer, LED für 3–6 V oder ohne Vorwiderstand | Taster „Scharf“ |
-| 1 | Kippschalter, wasserdicht, mit Schutzkappe (S2) | 1 Pol, Ein/Aus | AUTO/FUNK, beschriften |
+| 1 | Taster mit LED-Ring, wasserdicht (S1) | 16 mm, Schließer, LED für 3–6 V oder ohne Vorwiderstand | Taster „Scharf“, im Deckel des Elektronikfachs (Loch Ø 16) |
+| 1 | Kippschalter, wasserdicht, mit Schutzkappe (S2) | 1 Pol, Ein/Aus, Gewinde M6 | AUTO/FUNK, beschriften, im Deckel (Loch Ø 6,5) |
 | 1 | Reedkontakt mit Magnet | Tür- und Fensterkontakt im Kunststoffgehäuse | Türkontakt |
-| 1 | Hubmagnet 6 V (L1) | Zughubmagnet | Bauform und Hub hängen von der Türmechanik ab, erst nach deren Konstruktion kaufen |
+| 1 | Hubmagnet 6 V (L1) | Zughubmagnet mit Rückstellfeder, stromlos ausgefahren | Hub ≥ 7 mm, Kraft am Hubanfang ≥ ca. 3 N ([07](../docs/07-kastenfalle.md#auslösemechanik-riegel-am-hubmagneten)). Maße dann im CAD eintragen (`mag_*`, `riegel_hub`) |
 
 ## Pi und Kamera
 
@@ -91,7 +92,7 @@ Metallschicht, 0,25 W, außer R6 und R7. Am einfachsten ein Sortiment (E12) und 
 
 | Menge | Teil | Hinweis |
 |---|---|---|
-| 1–2 | Lochrasterplatine 100 × 160 mm | Steuerplatine mit Board, Transistoren und Klemmen |
+| 1 | Lochrasterplatine 100 × 160 mm | Steuerplatine mit Board, Transistoren und Klemmen, auf ca. 70 × 90 mm zuschneiden (Platz im Elektronikfach) |
 | 1 Satz | Stift- und Buchsenleisten 2,54 mm | Board und Adapterplatinen steckbar |
 | ca. 10 | Schraubklemmen 5,08 mm, 2- und 3-polig | Akku, Hubmagnet, Sensoren, Lesemodul, 5-V-Schiene |
 | 1 Satz | Dupont-Kabel | Leitungen zur 12-poligen Leiste des HATs |
@@ -102,32 +103,45 @@ Metallschicht, 0,25 W, außer R6 und R7. Am einfachsten ein Sortiment (E12) und 
 
 ## Gehäuse und Druckteile
 
+Gedruckt nach dem CAD-Modell [`cad/Kastenfalle`](../cad/README.md#kastenfalle) ab Rev. 12, Lage und Maße in [07, Elektronik auf dem Dach](../docs/07-kastenfalle.md#elektronik-auf-dem-dach-rev-12). Erst drucken, wenn die Kaufteile da und gemessen sind.
+
 | Menge | Teil | Status, Hinweis |
 |---|---|---|
-| 1 | Elektronikgehäuse IP65, Kunststoff, ca. 200 × 150 × 75 mm innen | **kaufen**. Hell, für Steuerplatine, Wandler, Pi und HAT |
-| ca. 6 | Kabelverschraubungen M12 und M16 | **kaufen** |
+| 1 | Elektronikgehäuse mit Akkufach und Elektronikfach, 90 × 250 × 136 mm | **drucken**, ASA oder PETG, hell |
+| 1 | Deckel Elektronikfach mit Löchern für Taster und Kippschalter | **drucken** |
+| 1 | Klappe Akkufach mit Scharnier und Regenschürze | **drucken** |
+| 2 | Füße des Elektronikgehäuses | **drucken** |
+| 1 | Kamerahaube mit Kamerafach und 2 IR-Fächern | **drucken**, schwarz |
+| 1 + 1 | Lesemodul-Gehäuse mit Deckel | **drucken** |
+| 1 | Bohrlehre für die Schrauben ins Stirnbrett | **drucken**, PLA, ca. 10 min |
+| 4 | Abdeckungen für Sender und Empfänger der Lichtschranken T und B, mit Röhrchen | **drucken**, Konstruktion folgt. Mit Lichtschranke A 6 |
+| 1 | Scharnierstift Edelstahl Ø 3 × 81 mm | **kaufen**, Stab ablängen und entgraten |
+| 2 | Neodym-Magnet 6 × 3 mm | **kaufen**, hält die Klappe zu |
+| 8 | Gewindeeinsätze M3 (z. B. ruthex RX-M3 × 5,7) | **kaufen**. 4 Deckel, 2 Kamerahaube, 2 Lesemodul-Gehäuse |
+| 4 | Gewindeeinsätze M4 (z. B. ruthex RX-M4 × 8,1) | **kaufen**. Füße |
+| 8 | Zylinderschrauben M3 × 8, Edelstahl | **kaufen** |
+| 4 | Zylinderschrauben M4 × 10, Edelstahl | **kaufen** |
+| 2 / 1 / 2 | Spax 4 × 30 / 4 × 25 / 4 × 16 | **kaufen**. Füße und Lesemodul-Gehäuse statt dreier Dachschrauben, Gehäuse ins Stirnbrett |
+| 3 | Kabelverschraubungen M12 (Kabel 3–6,5 mm) | **kaufen**. Hubmagnet, Kabel links, Kabel rechts |
 | 1 | Druckausgleichselement M12 | **kaufen**, gegen Kondenswasser |
-| 1 | kleines Kunststoffgehäuse ca. 60 × 60 × 30 mm | **kaufen**, für das Lesemodul am Spulenende |
-| 1 | Akkufach mit Klappe und Halter für die Akkuplatte | **drucken** |
-| 4 | Abdeckungen für Sender und Empfänger der Lichtschranken, mit Röhrchen | **drucken** |
-| 1 | Kamerahalter mit Trennwand zu den IR-LEDs | **drucken** |
-| 4 | Kammleisten für die Zylinderspule | **drucken** |
-| nach Bedarf | Kabelkanäle, Halter für Reedkontakt und Taster | **drucken** |
-| 1 | Aufkleber mit den vier Bedienschritten und der Nummer der Falle | drucken oder laminieren |
+| 3 | Kabeldurchführungen PG7 oder Gummitüllen für Ø 8 | **kaufen**, am Lesemodul-Gehäuse |
+| 1 | Moosgummi-Dichtband 3 × 10 mm, selbstklebend | **kaufen**. Deckel, Klappe, Unterkante der Kamerahaube |
+| 2 × ca. 70 cm | Kabelkanal selbstklebend, ca. 15 × 12 mm | **kaufen**, außen an den Oberholmen |
+| 4 | Kammleisten für eine Zylinderspule | **drucken**, nur wenn die Spule gewählt wird |
+| nach Bedarf | Halter für den Reedkontakt | **drucken**, Lage noch offen |
+| 1 | Aufkleber mit den vier Bedienschritten und der Nummer der Falle | drucken oder laminieren, auf den Deckel |
 
-## Falle und Spule (vorläufig)
+## Falle und Antennen
 
-Maße und Mechanik der Falle sind noch offen ([CLAUDE.md](../CLAUDE.md), Entscheidung 4). Die Mengen gelten für innen 82 × 37 × 37 cm.
+Die Falle selbst ist die Kastenfalle aus [`docs/07`](../docs/07-kastenfalle.md): Spanplatte, Polycarbonat (5 Platten, 0,67 m², Zeichnungen in [`cad/Kastenfalle/zuschnitt`](../cad/Kastenfalle/zuschnitt/Zuschnitt_Polycarbonat.pdf)), gedruckte Führungen, Magnethalter, Riegelstift, Steckbolzen und Spax. Die Liste dort gilt.
 
 | Menge | Teil | Hinweis |
 |---|---|---|
-| ca. 1,2 m² | Polycarbonat 3–4 mm, UV-beständig | Seiten, Dach, Rückwand, Tür. Kein Acrylglas |
-| ca. 10 m | Holzleisten ca. 20 × 30 mm | Rahmen |
-| 1 | Bodenplatte Multiplex oder Siebdruck 12 mm, ca. 85 × 40 cm | mit Nuten oder Kufen für den Spulendraht |
-| 100 m | Kupferlackdraht 0,5–0,6 mm (oder isolierte Litze 0,25 mm²) | Zylinderspule, ca. 75 m nötig |
 | 1 | Napf aus Kunststoff oder Keramik | kein Edelstahl |
-| nach Bedarf | Edelstahlschrauben klein, Holzleim | keine Alu-Leisten, Metall mindestens 20 cm von der Spule |
-| nach Bedarf | Türführung und Riegel | Holz oder Druckteile, Konstruktion folgt |
+| – | Antennen Stufe 1: die zwei vorhandenen 100 × 100-mm-Antennen | Dach und linke Seitenwand, Halter folgen nach der Messung |
+| ca. 30 m | Kupferlackdraht 0,3 mm | nur für Stufe 2, Rahmenspule um den Kasten (ca. 25 Windungen) |
+| ca. 75 m | Kupferlackdraht 0,5–0,6 mm | nur für eine Zylinderspule über die Länge (`sim/eigenbau.py`) |
+| nach Bedarf | Kunststoffschrauben | Antennenhalter, kein Metall in Antennennähe |
 
 ## Testen und Messen
 

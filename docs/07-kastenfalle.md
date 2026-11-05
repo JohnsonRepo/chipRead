@@ -1,6 +1,6 @@
 # 07 – Eigene Kastenfalle: Gerüst und Auslösemechanik
 
-**Stand 04.11.2026: Planung, Rev. 11 des Modells (zweite Tür hinten statt Rückwand, Riegel per Hand; jedes Teil eine eigene Komponente, einzeln als STEP exportierbar).** CAD-Modell: [`cad/Kastenfalle`](../cad/README.md#kastenfalle). Noch nichts gebaut oder gemessen.
+**Stand 05.11.2026: Planung, Rev. 12 des Modells (Elektronik auf dem Dach: Gehäuse mit Akkufach, Kamerahaube, Lesemodul-Gehäuse, Türschranke; Rev. 11: zweite Tür hinten, jedes Teil eine eigene Komponente).** CAD-Modell: [`cad/Kastenfalle`](../cad/README.md#kastenfalle), Schaltung: [10](10-schaltung.md). Noch nichts gebaut oder gemessen.
 
 Die Falle des Vereins ([01](01-falle-bestand.md)) bleibt unverändert. Hier wird eine **eigene Kastenfalle** geplant.
 
@@ -14,6 +14,7 @@ Die Falle des Vereins ([01](01-falle-bestand.md)) bleibt unverändert. Hier wird
 - **Tür: eine einzelne Polycarbonatplatte** in einer Führung aus 3D-Druck- oder Aluminiumteilen
 - **Hinten eine zweite Tür statt der Rückwand**, um die Katze von beiden Seiten herauszuholen. Ohne automatischen Mechanismus, ein Riegel per Hand reicht
 - **Beim Schließen darf der Schwanz auf keinen Fall eingeklemmt werden** (siehe [Schwanzschutz](#schwanzschutz-nachrechnung))
+- **Akku und Elektronik in einem eigenen Gehäuse auf dem Dach**, in die Oberholme geschraubt, ohne die Lüftungslöcher zuzudecken. Der Akku lässt sich von außen wechseln, die Elektronik bleibt verschlossen (siehe [Elektronik auf dem Dach](#elektronik-auf-dem-dach-rev-12))
 
 ## Aufbau
 
@@ -70,15 +71,18 @@ Die Falle des Vereins ([01](01-falle-bestand.md)) bleibt unverändert. Hier wird
 
 | Wo | Stück | Spax | Einschraubtiefe | Spitze bleibt vor der Innenseite |
 |---|---|---|---|---|
-| Dach in die Oberholme, 20,5 mm vom Dachrand | 12 | **4 × 20** | 16 mm | 3 mm (Holm nur 19 mm dick) |
+| Dach in die Oberholme, 20,5 mm vom Dachrand | 9 | **4 × 20** | 16 mm | 3 mm (Holm nur 19 mm dick) |
+| Füße des Elektronikgehäuses durch die Dachlöcher bei 30 mm in die Oberholme (statt 2 Dachschrauben) | 2 | **4 × 30** | 16 mm | 3 mm |
+| Lesemodul-Gehäuse durch Sockel und Dachloch bei 444 mm links in den Oberholm (statt einer Dachschraube) | 1 | **4 × 25** | 16 mm | 3 mm |
+| Elektronikgehäuse von innen ins Stirnbrett | 2 | **4 × 16** | 13 mm | 6 mm vor der Vorderseite, an der die Tür läuft |
 | Führungsschienen in Stirn- und Heckbrett | 24 | 4 × 25 | 13 mm | 6 mm |
 | Führungsschienen durch Stirn- bzw. Heckbrett in die Oberholme | 4 | 4 × 50 | ca. 19 mm in den Holm | – |
 | Magnethalter von hinten ins Stirnbrett | 2 | **4 × 20** | 14 mm | 5 mm |
 | Boden in Stirn- und Heckbrett | ca. 8 | 4 × 50 | ca. 30 mm | – |
 
-Einkauf: **24 × Spax 4 × 25, 14 × Spax 4 × 20, 12 × Spax 4 × 50, 12 Karosseriescheiben 4,3 × 15, 2 Steckbolzen Ø 5** (siehe [Hintere Tür](#hintere-tür-und-herausholen-der-katze)), jeweils ein paar mehr.
+Einkauf: **25 × Spax 4 × 25, 11 × Spax 4 × 20, 12 × Spax 4 × 50, 2 × Spax 4 × 30, 2 × Spax 4 × 16, 9 Karosseriescheiben 4,3 × 15, 2 Steckbolzen Ø 5** (siehe [Hintere Tür](#hintere-tür-und-herausholen-der-katze)), jeweils ein paar mehr.
 
-Die Dachschrauben liegen mindestens 61 mm neben der Dachantenne, der Hubmagnet 41 cm davor. Nach dem Anbau die Antennen trotzdem abstimmen ([08](08-erkennung-und-chippruefung.md)).
+Die Dachschrauben liegen mindestens 61 mm neben der Dachantenne, der Hubmagnet 41 cm davor. Akku, Pi und HAT sitzen im Elektronikgehäuse 36 cm vor den Antennen. Nach dem Anbau die Antennen trotzdem abstimmen ([08](08-erkennung-und-chippruefung.md)).
 
 ### Bohrplan
 
@@ -110,8 +114,9 @@ Die Abschnitte stehen von unten nach oben auf dem Boden: Abschnitt 1 von 0 bis 2
 8. Türunterkanten runden und entgraten, beide Türen von oben in die Schlitze schieben. Steckbolzen hinten in die oberen Löcher.
 9. Magnethalter hinten auf dem Dach an das Stirnbrett schrauben. Durch seine Stiftführung die **Riegelbohrung Ø 5,5 durch das Stirnbrett** bohren. Dann die vordere Tür so unterlegen, dass ihre Unterkante 230 mm über dem Boden liegt, und durch dieselbe Bohrung das **Riegelloch Ø 6 in die Tür** bohren. So fluchten alle Bohrungen.
 10. Magnet einsetzen und den Stift einfädeln.
+11. **Elektronik** ([unten](#elektronik-auf-dem-dach-rev-12)): Kamerahaube von innen an den Gehäuseboden schrauben. Die Dachschrauben bei 30 mm (links und rechts) herausdrehen, die Füße aufsetzen und mit Spax 4 × 30 durch die Dachlöcher in die Oberholme schrauben. Gehäuse aufsetzen, von innen mit 4 × M4 auf die Füße und mit 2 × Spax 4 × 16 ins Stirnbrett schrauben (mit der Bohrlehre anzeichnen, Ø 2,5 vorbohren). Links die Dachschraube bei 444 mm herausdrehen und das Lesemodul-Gehäuse mit Spax 4 × 25 an ihrer Stelle festschrauben.
 
-**Eine Platte tauschen:** Magnethalter, Dachschrauben, vordere Bodenschrauben und die zwei langen Holmschrauben vorn lösen, Stirnbrett samt Führung abnehmen, Dach nach vorn herausziehen, Seitenwand nach vorn herausschieben.
+**Eine Platte tauschen:** Elektronikgehäuse samt Füßen, Lesemodul-Gehäuse, Magnethalter, Dachschrauben, vordere Bodenschrauben und die zwei langen Holmschrauben vorn lösen, Stirnbrett samt Führung abnehmen, Dach nach vorn herausziehen, Seitenwand nach vorn herausschieben.
 
 ## Tür und Führung
 
@@ -236,11 +241,39 @@ Schon eine mittelgroße Katze erreicht mit ausgestrecktem Schwanz die Tür. Mit 
 - **Anschlag dämpfen (optional):** Ein Streifen Moosgummi (1–2 mm) auf dem Anschlag im Schlitz macht das Aufsetzen leiser. Die Tür steht dann um diese Dicke höher. Damit der Riegel weiter einrastet, `sperr_spalt` um dieselbe Dicke vergrößern.
 - **Auslösen nur, wenn A seit 2 s frei ist** ([08](08-erkennung-und-chippruefung.md#auslösen)), damit die Katze ganz drin ist. Eine Lichtschranke nur für den Schwanz ist nicht mehr nötig.
 
+## Elektronik auf dem Dach (Rev. 12)
+
+Schaltung und Bedienung stehen in [10](10-schaltung.md), alle Kaufteile in [`hardware/stueckliste.md`](../hardware/stueckliste.md). Im CAD-Modell sind die Gehäuse Druckteile, die Elektronik steht als Platzhalter in der Gruppe `Elektronik`.
+
+```
+ Ansicht von hinten auf das Gehäuse (links im Bild die rechte Seite der Falle)
+
+  ┌──────────── Elektronikgehäuse 250 breit, 90 tief, 130 hoch ───────────┐ 433
+  │  Elektronikfach: HAT, Pi, Lochraster      ║  Akkufach: NP-F-Akku      │
+  │  Deckel: Taster mit Leuchtring, Schalter  ║  Klappe, Scharnier vorn   │
+  └─┬───────┬────────────────────────────────────────────────────┬──────┬─┘ 299
+    │  Fuß  │   ┌Kamerahaube┐  ┌Magnet┐                          │ Fuß  │    45 mm Luft
+  ━━┷━━━━━━━┷━━━┷━━━━━━━━━━━┷━━┷━━━━━━┷━━━━━━━━━━━━━━━━━━━━━━━━━━┷━━━━━━┷━━ Dach 254
+    Oberholm                                                       Oberholm
+```
+
+- **Wo:** vorn auf dem Dach, direkt hinter dem Stirnbrett. Von vorn ist das Gehäuse nicht zu sehen (Oberkante 433 mm, Stirnbrett 486 mm), nach vorn ragt nichts über die Falle. Hinten bleibt die Tür frei. Akku, Pi, HAT und Wandler sitzen 36 cm vor den Antennen.
+- **Lüftung:** Kein Teil liegt auf einem Lüftungsloch. Das Gehäuse steht auf zwei Füßen über den Oberholmen, 45 mm über dem Dach. Unter ihm liegen 5 Dachlöcher (erste Lochspalte) mit freier Luft darüber, das Gehäuse beschattet sie nur. Füße und Kamerahaube stehen in lochfreien Bereichen: über den Oberholmen und im Streifen hinter dem Stirnbrett bis 45 mm.
+- **Befestigung:** Die Füße sind durch die vorhandenen Dachlöcher bei 30 mm in die Oberholme geschraubt, Spax 4 × 30 statt 4 × 20 (siehe [Verschraubung](#verschraubung)). Das Gehäuse sitzt mit 4 × M4 in Gewindeeinsätzen auf den Füßen und ist von innen mit 2 × Spax 4 × 16 ins Stirnbrett geschraubt, die Spitze bleibt 6 mm vor der Vorderseite. Alle Schrauben sind nur bei offenem Gehäuse erreichbar. **Die Falle nicht am Gehäuse tragen.**
+- **Akkufach** (links): Der NP-F-Akku steckt senkrecht auf der Akkuplatte an der Trennwand, Platz bis NP-F970 (51 mm dick), darüber 44 mm zum Greifen. Klappe mit Scharnier vorn (Edelstahlstift Ø 3): Geöffnet lehnt sie am Stirnbrett, ein Neodym-Magnet 6 × 3 hält sie zu. Regenschürze an der Stirnseite, Ablauf Ø 5 im Boden. Die Akkuleitung geht durch die Trennwand ins Elektronikfach.
+- **Elektronikfach** (rechts): HAT und Pi nebeneinander auf 8-mm-Bolzen, darüber die Lochrasterplatine mit ESP32-Board, Wandler und Funkempfänger. LTE-Flachantenne innen an der Rückwand, die 433-MHz-Drahtantenne senkrecht innen an der Wand. Deckel mit 4 × M3 in Gewindeeinsätzen und Dichtband, darauf **Taster mit Leuchtring** und **Kippschalter AUTO/FUNK**, dazu der Aufkleber mit den Bedienschritten.
+- **Kabel:** Verschraubungen M12 im Boden (zum Hubmagneten und nach links) und in der rechten Stirnseite, ein Druckausgleichselement M12. Selbstklebende Kabelkanäle außen an den Oberholmen bis hinter Lichtschranke B, von dort senkrecht neben den Lüftungslöchern zu den Röhrchen. Links und rechts nur über das Gehäuse verbinden, keine Leiterschleife um den Kasten ([10](10-schaltung.md#aufbau)).
+- **Kamera:** Die Kamerahaube sitzt unter dem Gehäuse rechts neben dem Magnethalter. Kamera (Camera Module 3 NoIR Wide) und zwei IR-Strahler sind 45° nach hinten geneigt und blicken durch das Dach. Ihre Fächer sind bis aufs Dach getrennt (Moosgummi), sonst spiegeln sich die IR-LEDs im Polycarbonat. Laut Bericht sieht die Kamera von 12° bis 77° gegen die Senkrechte: den Boden ab ca. 8 cm hinter dem Stirnbrett bis hinten und den Kopf einer Katze am Napf. Sie filmt nur ins Innere.
+- **Lesemodule:** eigenes Gehäuse am linken Oberholm, 388 bis 500 mm hinter dem Stirnbrett, neben Dach- und Seitenantenne (kurze Zuleitungen) und 22 mm vor der Rahmenspule (Stufe 2). Es hält an der vorhandenen Dachschraube bei 444 mm, sonst kommt kein Metall in Spulennähe. Platz für zwei Module bis 36 × 36 mm.
+- **Türschranke T** (Entscheidung 05.11.2026, [10](10-schaltung.md#lichtschranken)): 25 mm hinter dem Stirnbrett, also 48 mm hinter der geschlossenen Tür, 80 mm hoch, Bohrungen Ø 8,5 in beiden Seitenwänden wie bei A und B. Solange sie belegt ist, fällt die Tür nicht. Den Schwanz am Boden schützt weiter der 25-mm-Spalt, die Türschranke schützt eine Katze, die erst halb drin ist, eine zweite Katze in der Tür und die Hände beim Aufstellen.
+- **Drucken:** PETG, in der Sonne besser ASA, helle Farbe; die Kamerahaube schwarz. Das Gehäuse auf dem Boden stehend drucken, Deckel und Klappe flach. Das größte Teil ist 250 mm breit und passt auf den A1. **Erst drucken, wenn Akkuplatte, Board, Taster und Schalter da sind**: Ihre Maße im Modell sind Platzhalter.
+- **Noch offen:** Maße der Kaufteile messen und eintragen. Lage des Reedkontakts für den Türkontakt. Abdeckungen für die Lichtschranken. Lichtschranke A hat im Schaltplan noch keinen Eingang (siehe [10](10-schaltung.md#lichtschranken)).
+
 ## Zuschnittliste (Standardparameter)
 
 Die Maße folgen den Parametern im Fusion-Skript. Ändert sich etwas, steht die neue Liste im Validierungsbericht (Körper mit Abmessungen).
 
-**Polycarbonat bestellen:** Zeichnungen mit allen Bohrungen in [`cad/Kastenfalle/zuschnitt/Zuschnitt_Polycarbonat.pdf`](../cad/Kastenfalle/zuschnitt/Zuschnitt_Polycarbonat.pdf), dazu je Teil eine DXF. Zusammen 5 Platten, 0,67 m², 142 Bohrungen. Das Riegelloch der vorderen Tür nicht mitbestellen, es wird beim Einbau gebohrt (Montage, Schritt 9).
+**Polycarbonat bestellen:** Zeichnungen mit allen Bohrungen in [`cad/Kastenfalle/zuschnitt/Zuschnitt_Polycarbonat.pdf`](../cad/Kastenfalle/zuschnitt/Zuschnitt_Polycarbonat.pdf), dazu je Teil eine DXF. Zusammen 5 Platten, 0,67 m², 144 Bohrungen. Das Riegelloch der vorderen Tür nicht mitbestellen, es wird beim Einbau gebohrt (Montage, Schritt 9).
 
 | Teil | Stück | Maß in mm | Material | Bearbeitung |
 |---|---|---|---|---|
@@ -248,7 +281,7 @@ Die Maße folgen den Parametern im Fusion-Skript. Ändert sich etwas, steht die 
 | Stirnbrett | 1 | 486 hoch × 283 | Spanplatte 19 | Ausschnitt 190 × 220 unten mittig, Riegelbohrung Ø 5,5 durch, mittig in 266 mm Höhe. Hinten 2 Nuten senkrecht bis 239 mm Höhe, 1 Nut waagerecht für das Dach (249,5–254,5 mm hoch, 266 mm lang, mittig) |
 | Heckbrett | 1 | 486 hoch × 283 | Spanplatte 19 | wie das Stirnbrett: Ausschnitt 190 × 220 unten mittig, innen 2 Nuten senkrecht bis 239 mm Höhe und 1 Nut für das Dach. Statt der Riegelbohrung 4 Sacklöcher Ø 5,5 × 8 für die Steckbolzen (Bohrplan) |
 | Oberholm | 2 | 750 × 44 | Spanplatte 19 | unten 1 Nut längs, durchgehend |
-| Seitenwand | 2 | 763 × 244 | Polycarbonat 4 | je 28 Lüftungslöcher Ø 10 (2 Reihen), Lichtschranken A und B je Ø 8,5, keine Schraublöcher |
+| Seitenwand | 2 | 763 × 244 | Polycarbonat 4 | je 28 Lüftungslöcher Ø 10 (2 Reihen), Lichtschranken T, A und B je Ø 8,5, keine Schraublöcher |
 | Dach | 1 | 763 × 263 | Polycarbonat 4 | 70 Lüftungslöcher Ø 10 (5 Reihen, Raster 50 × 40), 12 Schraublöcher Ø 7 |
 | Tür vorn | 1 | 214 breit × 236 hoch | Polycarbonat 4 | Loch Ø 6 mittig, 36 mm über der Unterkante (beim Einbau bohren). Unterkante runden |
 | Tür hinten | 1 | 214 breit × 236 hoch | Polycarbonat 4 | ohne Loch. Unterkante runden |
@@ -256,10 +289,17 @@ Die Maße folgen den Parametern im Fusion-Skript. Ändert sich etwas, steht die 
 | Magnethalter | 1 | 42 × 44 × 23 | PETG-Druck | Stiftführung Ø 5,2, 2 Schraublöcher Ø 4,5 |
 | Riegelstift | 1 | Ø 5 × ca. 51 | Stahl | Spitze leicht gerundet, Verbindung zum Magnetanker je nach Magnet |
 | Steckbolzen | 2 | Ø 5, ca. 20 mm Schaft + Kopf/Ring | Stahl | z. B. Steckbolzen mit Ring oder 5-mm-Stahlstift mit umgebogenem Griff, an einer Schnur sichern |
+| Elektronikgehäuse | 1 | 90 × 250 × 136 | ASA oder PETG, hell | Akkufach und Elektronikfach, 4 Schraubdome für Einsätze M3, Gelenkaugen, Löcher für Verschraubungen ([Elektronik](#elektronik-auf-dem-dach-rev-12)) |
+| Deckel Elektronikfach | 1 | 90 × 164,5 × 4 | ASA oder PETG | Taster Ø 16, Kippschalter Ø 6,5, 4 × Ø 3,4 |
+| Klappe Akkufach | 1 | 96 × 87,5 × 16 | ASA oder PETG | Gelenkauge, Regenschürze, Magnettasche |
+| Fuß Elektronikgehäuse | 2 | 80 × 26,5 × 45 | ASA oder PETG | Senkung für Spax 4 × 30, 2 Einsätze M4 |
+| Kamerahaube | 1 | 42 × 68 × 43 | PETG schwarz | 3 Fächer, geneigte Halteplatten, 2 Einsätze M3 |
+| Lesemodul-Gehäuse und Deckel | 1 + 1 | 112 × 43 × 24 und 112 × 43 × 3 | ASA oder PETG | Sockel für Spax 4 × 25, 2 Einsätze M3, 3 Kabeldurchführungen Ø 8 |
+| Scharnierstift | 1 | Ø 3 × 81 | Edelstahl | Stab ablängen, entgraten |
 
 Alle Nuten: 5 mm breit, 8 mm tief, Außenkante der Nut 12 mm von der Außenkante des Holzteils.
 
-**Außenmaße** des Kastens ca. 824 × 283 × 505 mm (Führung und Magnet liegen innerhalb). Die Röhrchen der Lichtschranken stehen seitlich noch je ca. 18 mm über das Holz. **Gewicht** ca. 11 kg, davon ca. 6,6 kg Spanplatte, 3,2 kg Polycarbonat und 1,2 kg gedruckte Führungen. Mit 16-mm-Platte wird sie leichter, dann werden aber die Nutwangen dünner.
+**Außenmaße** des Kastens ca. 824 × 283 × 505 mm (Führung und Magnet liegen innerhalb). Die Röhrchen der Lichtschranken stehen seitlich noch je ca. 18 mm über das Holz, die Kabelkanäle ca. 12 mm. Das Elektronikgehäuse liegt innerhalb dieser Maße. **Gewicht** ca. 11 kg, davon ca. 6,6 kg Spanplatte, 3,2 kg Polycarbonat und 1,2 kg gedruckte Führungen. Dazu kommt die Elektronik mit Gehäuse und Akku, geschätzt 1–1,5 kg. Mit 16-mm-Platte wird sie leichter, dann werden aber die Nutwangen dünner.
 
 ## Getroffene Annahmen, bitte bestätigen oder ändern
 
@@ -288,7 +328,7 @@ Alle Nuten: 5 mm breit, 8 mm tief, Außenkante der Nut 12 mm von der Außenkante
 
 ## Chip-Leser in dieser Falle
 
-**Neu (31.10.2026): Die Antennen sollen außen sitzen,** der Ring im Innenraum entfällt damit. Konzept mit Simulation, Lichtschranken und Auslösung in [08](08-erkennung-und-chippruefung.md). Im CAD-Modell (ab Rev. 3) sitzen Dach- und Seitenantenne sowie die Lichtschranken A und B als Platzhalter außen, Ring und Rahmenspule sind ausgeblendet. Die Punkte unten gelten für den Ring und bleiben als Vergleich stehen.
+**Neu (31.10.2026): Die Antennen sollen außen sitzen,** der Ring im Innenraum entfällt damit. Konzept mit Simulation, Lichtschranken und Auslösung in [08](08-erkennung-und-chippruefung.md). Im CAD-Modell (ab Rev. 3) sitzen Dach- und Seitenantenne sowie die Lichtschranken A und B als Platzhalter außen, Ring und Rahmenspule sind ausgeblendet. Ab Rev. 12 kommen die Türschranke T und das Lesemodul-Gehäuse am linken Oberholm dazu. Die Punkte unten gelten für den Ring und bleiben als Vergleich stehen.
 
 - **Kein Stahlgitter:** Die Simulation ([05](05-antenne.md)) rechnet mit Gitterdämpfung k = 0,5–1. Hier gibt es kein Gitter, der Ring um den Napf hat also eher mehr Reserve. Prüfen per Messung (Testplan [06](06-testplan.md)).
 - **Ring passt:** Innen Ø 190 mm, außen ca. 214 mm. Seitlich bleiben je 18 mm, oben 31 mm Luft. Die Oberholme stören nicht: Wo sie beginnen (97,5 mm von der Mitte), ist der Ring nur 156 mm hoch, der Holm beginnt bei 231 mm. Ringebene 75 mm vor der Napfmitte, dazwischen 7,5 mm Luft zum Napf.
@@ -300,8 +340,8 @@ Alle Nuten: 5 mm breit, 8 mm tief, Außenkante der Nut 12 mm von der Außenkante
 
 1. Annahmen oben bestätigen (Öffnung, Plattenstärke, Nutmaße, Lochgröße).
 2. **Hubmagnet auswählen** (Spannung, Hub ≥ 7 mm, Kraftkennlinie), dann `mag_*` und `riegel_hub` im Skript anpassen und den Magnethalter passend zum Lochbild machen. Haube gegen Regen.
-3. **Wer löst aus?** Funk, Lichtschranke oder der ESP32 des Chip-Lesers. Weil die Falle neu ist, kann der ESP32 den Magneten direkt schalten (MOSFET mit Freilaufdiode), ein Optokoppler wie bei der Vereinsfalle ist dann nicht nötig. Damit wäre auch „Lesen vor dem Auslösen“ möglich. Das entscheidet der Verein ([04](04-hardware-konzept.md)).
+3. **Wer löst aus?** Entschieden (05.11.2026, [10](10-schaltung.md)): Lichtschranke oder Funk, umschaltbar mit dem Kippschalter AUTO/FUNK, der ESP32 schaltet den Magneten. Ursprüngliche Frage: Funk, Lichtschranke oder der ESP32 des Chip-Lesers. Weil die Falle neu ist, kann der ESP32 den Magneten direkt schalten (MOSFET mit Freilaufdiode), ein Optokoppler wie bei der Vereinsfalle ist dann nicht nötig. Damit wäre auch „Lesen vor dem Auslösen“ möglich. Das entscheidet der Verein ([04](04-hardware-konzept.md)).
 4. **Entnahme der Katze:** vorn oder hinten, siehe [Hintere Tür](#hintere-tür-und-herausholen-der-katze). Erledigt mit Rev. 10. Die Transportbox des Vereins an der Öffnung (190 × 220 mm) ausprobieren.
-5. Griff zum Anheben der Tür. **Akku und Elektronik:** in ein eigenes Gehäuse, das auf dem Dach in die Oberholme geschraubt wird. Hinten ist jetzt die Tür. Die Dachlöcher dürfen dabei nicht zugedeckt werden.
+5. Griff zum Anheben der Tür. **Akku und Elektronik:** erledigt mit Rev. 12, Gehäuse vorn auf dem Dach, in die Oberholme geschraubt, kein Dachloch zugedeckt ([Elektronik auf dem Dach](#elektronik-auf-dem-dach-rev-12)). Offen sind noch die Maße der Kaufteile und die Abdeckungen der Lichtschranken.
 6. **Funktionstest** nach dem Bau: Tür 20-mal auslösen, jedes Mal prüfen, ob der Stift über der Tür einrastet. Mit einem Gegenstand von innen gegen die Tür drücken und hebeln.
 7. **Schwanzschutz:** Spalt unter der Tür (25 mm) mit dem kleinsten Tier prüfen, das gefangen werden soll, und mit Schwanzattrappen nachstellen ([06](06-testplan.md), Schritt 12).

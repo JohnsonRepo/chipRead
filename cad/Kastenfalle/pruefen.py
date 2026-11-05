@@ -1,0 +1,286 @@
+#!/usr/bin/env python3
+"""Prüft Kastenfalle.py ohne Fusion.
+
+Wertet alle Parameter mit ihren Standardwerten aus, baut das Modell mit einem
+Aufzeichner nach (Quader, Zylinder und Prismen in mm, Reihenfolge wie im
+Skript) und prüft:
+
+  - Überschneidungen zwischen den Teilen der Elektronik (Rev. 12) und allen
+    anderen Teilen, auf einem Raster von 0,5–2 mm
+  - die Klappe des Akkufachs beim Öffnen bis 90°
+  - die Druckteile der Elektronik gegen den Bauraum des A1
+  - den Elektronik-Bericht des Skripts (Zeilen mit "!" sind Fehler)
+
+Aufruf:  python3 pruefen.py        (nur Python 3, keine Pakete, ca. 10 s)
+Rückgabe 1, wenn etwas nicht passt. Nach Änderungen am Skript laufen lassen.
+"""
+import importlib.util
+import itertools
+import math
+import os
+import re
+import sys
+import types
+
+PFAD = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'Kastenfalle.py')
+# Gewollte Überschneidungen: Die Rahmenspule (Stufe 2, ausgeblendet) ersetzt
+# Dach- und Seitenantenne und kreuzt die Kabelkanäle.
+ERWARTET = {frozenset(('REF_Kabelkanal_links', 'REF_Rahmenspule')),
+            frozenset(('REF_Kabelkanal_rechts', 'REF_Rahmenspule'))}
+
+
+def laden():
+    adsk = types.ModuleType('adsk')
+    core = types.ModuleType('adsk.core')
+    fusion = types.ModuleType('adsk.fusion')
+    fusion.FeatureOperations = types.SimpleNamespace(
+        NewBodyFeatureOperation='NEU', JoinFeatureOperation='DAZU', CutFeatureOperation='WEG')
+    adsk.core, adsk.fusion = core, fusion
+    sys.modules.update({'adsk': adsk, 'adsk.core': core, 'adsk.fusion': fusion})
+    spec = importlib.util.spec_from_file_location('Kastenfalle', PFAD)
+    kf = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(kf)
+    return kf
+
+
+def auswerter(kf):
+    werte = {}
+
+    def ev(a):
+        a = re.sub(r'\b(mm|deg)\b', '', a)
+        return float(eval(a, {'__builtins__': {}}, werte))
+
+    for e in kf.PARAMETER:
+        werte[e[0]] = ev(e[1])          # Winkel in Grad
+    for name, ausdruck, _ in kf.ABGELEITET + kf.STELLUNG:
+        werte[name] = ev(ausdruck)
+    return ev, werte
+
+
+class Teil:
+    def __init__(self, name):
+        self.name, self.ops, self.isLightBulbOn = name, [], True
+
+
+class Mock:
+    def __init__(self, kf, ev):
+        self.kf, self.ev = kf, ev
+        self.teile = {}
+
+    def wert(self, a):
+        return self.ev(a) / 10.0
+
+    def mm(self, a):
+        return self.ev(a)
+
+    def winkel(self, a):
+        return math.radians(self.ev(a))
+
+    def koerper(self, name):
+        return self.teile[name]
+
+    def _ablegen(self, name, form, op, koerper):
+        ziele = [koerper] if isinstance(koerper, str) else list(koerper)
+        if op == 'NEU':
+            assert koerper not in self.teile, 'doppelt angelegt: ' + koerper
+            self.teile[koerper] = Teil(koerper)
+        for z in ziele:
+            assert z in self.teile, (name, z)
+            self.teile[z].ops.append((op, form, name))
+
+    def quader(self, name, x0, x1, y0, y1, z0, z1, op, koerper):
+        form = ('box', sorted((self.ev(x0), self.ev(x1))), sorted((self.ev(y0), self.ev(y1))),
+                sorted((self.ev(z0), self.ev(z1))))
+        self._ablegen(name, form, op, koerper)
+
+    def zylinder(self, name, cx, cy, d, z0, z1, op, koerper):
+        form = ('zyl', 'z', {'x': self.ev(cx), 'y': self.ev(cy)}, self.ev(d), None,
+                sorted((self.ev(z0), self.ev(z1))))
+        self._ablegen(name, form, op, koerper)
+
+    def zylinder_achse(self, name, achse, mitte, d, a0, a1, op, koerper, d_innen=None, durch=False):
+        bereich = (-1e9, 1e9) if durch else sorted((self.ev(a0), self.ev(a1)))
+        form = ('zyl', achse, {m: self.ev(v) for m, v in mitte.items()}, self.ev(d),
+                self.ev(d_innen) if d_innen else None, bereich)
+        self._ablegen(name, form, op, koerper)
+
+    def loecher(self, name, achse, punkte, d, koerper):
+        for p in punkte:
+            form = ('zyl', achse, {m: v * 10 for m, v in p.items()}, self.ev(d), None, (-1e9, 1e9))
+            self._ablegen(name, form, 'WEG', koerper)
+
+    def prisma(self, name, achse, punkte, a0, a1, op, koerper):
+        quer = [m for m in 'xyz' if m != achse]
+        poly = [(p[quer[0]] * 10, p[quer[1]] * 10) for p in punkte]
+        form = ('prisma', achse, quer, poly, sorted((self.ev(a0), self.ev(a1))))
+        self._ablegen(name, form, op, koerper)
+
+
+def im_vieleck(pt, poly):
+    x, y = pt
+    innen = False
+    for i in range(len(poly)):
+        (x1, y1), (x2, y2) = poly[i], poly[(i + 1) % len(poly)]
+        if (y1 > y) != (y2 > y):
+            xs = x1 + (y - y1) * (x2 - x1) / (y2 - y1)
+            if x < xs:
+                innen = not innen
+    return innen
+
+
+def drin(form, p):
+    art = form[0]
+    if art == 'box':
+        _, bx, by, bz = form
+        return bx[0] < p['x'] < bx[1] and by[0] < p['y'] < by[1] and bz[0] < p['z'] < bz[1]
+    if art == 'zyl':
+        _, achse, mitte, d, di, (a0, a1) = form
+        if not a0 < p[achse] < a1:
+            return False
+        r2 = sum((p[m] - v) ** 2 for m, v in mitte.items())
+        return r2 < (d / 2) ** 2 and not (di and r2 <= (di / 2) ** 2)
+    _, achse, quer, poly, (a0, a1) = form
+    return a0 < p[achse] < a1 and im_vieleck((p[quer[0]], p[quer[1]]), poly)
+
+
+def im_teil(teil, p):
+    innen = False
+    for op, form, _ in teil.ops:
+        if op in ('NEU', 'DAZU'):
+            if not innen and drin(form, p):
+                innen = True
+        elif innen and drin(form, p):
+            innen = False
+    return innen
+
+
+def huelle(form):
+    art = form[0]
+    if art == 'box':
+        return {'x': form[1], 'y': form[2], 'z': form[3]}
+    if art == 'zyl':
+        _, achse, mitte, d, _, (a0, a1) = form
+        h = {m: (v - d / 2, v + d / 2) for m, v in mitte.items()}
+        h[achse] = (a0, a1)
+        return h
+    _, achse, quer, poly, (a0, a1) = form
+    h = {quer[0]: (min(q[0] for q in poly), max(q[0] for q in poly)),
+         quer[1]: (min(q[1] for q in poly), max(q[1] for q in poly))}
+    h[achse] = (a0, a1)
+    return h
+
+
+def aabb(teil):
+    lo, hi = {m: 1e9 for m in 'xyz'}, {m: -1e9 for m in 'xyz'}
+    for op, form, _ in teil.ops:
+        if op in ('NEU', 'DAZU'):
+            h = huelle(form)
+            for m in 'xyz':
+                lo[m], hi[m] = min(lo[m], h[m][0]), max(hi[m], h[m][1])
+    return lo, hi
+
+
+def schnitt(a, b):
+    lo = {m: max(a[0][m], b[0][m]) for m in 'xyz'}
+    hi = {m: min(a[1][m], b[1][m]) for m in 'xyz'}
+    if all(hi[m] - lo[m] > 1e-6 for m in 'xyz'):
+        return lo, hi
+    return None
+
+
+def raster(lo, hi, schritt):
+    achsen = []
+    for m in 'xyz':
+        n = max(1, int(math.ceil((hi[m] - lo[m]) / schritt)))
+        achsen.append([lo[m] + (k + 0.5) * (hi[m] - lo[m]) / n for k in range(n)])
+    for x, y, z in itertools.product(*achsen):
+        yield {'x': x, 'y': y, 'z': z}
+
+
+def main():
+    kf = laden()
+    ev, werte = auswerter(kf)
+    b = Mock(kf, ev)
+    for f in ('geruest_bauen', 'tuer_bauen', 'riegel_bauen', 'riegel_hinten_bauen', 'lueftung_bauen',
+              'lichtschranke_bauen', 'verschraubung_bauen', 'chipleser_referenz_bauen',
+              'chipleser_aussen_bauen', 'gehaeuse_bauen', 'kamera_bauen', 'lesemodul_bauen',
+              'kabelkanal_bauen'):
+        getattr(kf, f)(b)
+    neu = {n for n in b.teile if kf.gruppe_von(n) in ('Elektronik',) or n.startswith(
+        ('Gehaeuse_', 'Deckel_', 'Klappe_', 'Fuss_', 'Kamerahaube', 'Scharnierstift', 'REF_LS_T_'))}
+    print('Teile gesamt:', len(b.teile), ' davon neu:', len(neu))
+    for g, _ in kf.GRUPPEN:
+        print('  {:20s} {}'.format(g, sorted(n for n in b.teile if kf.gruppe_von(n) == g and n in neu)))
+    sonst = [n for n in b.teile if kf.gruppe_von(n) == 'Sonstiges']
+    print('ohne Gruppe:', sonst)
+
+    # Überschneidungen: jedes neue Teil gegen alle anderen
+    boxen = {n: aabb(t) for n, t in b.teile.items()}
+    fehler = 0
+    print('\nÜberschneidungen (Raster 0,5–2 mm):')
+    gefunden = 0
+    for a, c in itertools.combinations(sorted(b.teile), 2):
+        if a not in neu and c not in neu:
+            continue
+        s = schnitt(boxen[a], boxen[c])
+        if not s:
+            continue
+        lo, hi = s
+        vol = (hi['x'] - lo['x']) * (hi['y'] - lo['y']) * (hi['z'] - lo['z'])
+        schritt = 0.5 if vol < 2e4 else 1.0 if vol < 4e5 else 2.0
+        treffer = [p for p in raster(lo, hi, schritt) if im_teil(b.teile[a], p) and im_teil(b.teile[c], p)]
+        if treffer:
+            gefunden += 1
+            tlo = {m: min(p[m] for p in treffer) for m in 'xyz'}
+            thi = {m: max(p[m] for p in treffer) for m in 'xyz'}
+            gewollt = frozenset((a, c)) in ERWARTET
+            fehler += 0 if gewollt else 1
+            hinweis = '  (gewollt: Stufe 2, ausgeblendet)' if gewollt else '  FEHLER'
+            print('  {} <-> {}: {} Punkte, x {:.1f}..{:.1f} y {:.1f}..{:.1f} z {:.1f}..{:.1f}{}'.format(
+                a, c, len(treffer), tlo['x'], thi['x'], tlo['y'], thi['y'], tlo['z'], thi['z'], hinweis))
+    if not gefunden:
+        print('  keine')
+
+    # Klappe öffnen: Punkte der Klappe um die Scharnierachse drehen
+    klappe = b.teile['Klappe_Akkufach']
+    ax, az = werte['sch_x'], werte['sch_z']
+    lo, hi = boxen['Klappe_Akkufach']
+    punkte = [p for p in raster(lo, hi, 1.5) if im_teil(klappe, p)]
+    hindernisse = [b.teile[n] for n in ('Gehaeuse_Elektronik', 'Stirnbrett', 'Deckel_Elektronik', 'Scharnierstift')]
+    print('\nKlappe öffnen ({} Punkte):'.format(len(punkte)))
+    for grad in (5, 15, 30, 45, 60, 75, 90, 95):
+        w = math.radians(grad)
+        kollision = 0
+        for p in punkte:
+            dx, dz = p['x'] - ax, p['z'] - az
+            q = {'x': ax + dx * math.cos(w) - dz * math.sin(w), 'y': p['y'],
+                 'z': az + dx * math.sin(w) + dz * math.cos(w)}
+            if any(im_teil(t, q) for t in hindernisse):
+                kollision += 1
+        if grad <= 90 and kollision:
+            fehler += 1
+        print('  {:3d}°: {} Punkte stoßen an{}'.format(
+            grad, kollision, '  FEHLER' if grad <= 90 and kollision else
+            '  (lehnt am Stirnbrett)' if kollision else ''))
+
+    # Druckteile: Bauraum
+    print('\nDruckteile (AABB in mm):')
+    for n in sorted(neu):
+        if n.startswith('REF_') or n == 'Scharnierstift':
+            continue
+        lo, hi = boxen[n]
+        d = [hi[m] - lo[m] for m in 'xyz']
+        if max(d) > 250:
+            fehler += 1
+        print('  {:24s} {:6.1f} x {:6.1f} x {:6.1f}{}'.format(n, *d, '  ZU GROSS' if max(d) > 250 else ''))
+
+    print('\nBericht Elektronik:')
+    for zeile in kf.hinweise_elektronik(b):
+        fehler += zeile.startswith('!')
+        print('  -', zeile)
+    print('\n' + ('Alles passt.' if not fehler else '{} Fehler.'.format(fehler)))
+    return 1 if fehler else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

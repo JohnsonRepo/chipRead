@@ -42,7 +42,7 @@ Tischaufbau für das bestellte FDX-B-Lesemodul (Testplan Schritt 1 und 2, [`docs
 
 ## Kastenfalle
 
-Mechanik-Modell der **eigenen Kastenfalle** (Rev. 11), innen 750 × 250 × 250 mm. Konzept, Zuschnittliste und offene Punkte stehen in [`docs/07`](../docs/07-kastenfalle.md), der Chip-Leser außen am Kasten in [`docs/08`](../docs/08-erkennung-und-chippruefung.md).
+Modell der **eigenen Kastenfalle** (Rev. 12), innen 750 × 250 × 250 mm, mit der Elektronik auf dem Dach. Konzept, Zuschnittliste und offene Punkte stehen in [`docs/07`](../docs/07-kastenfalle.md), der Chip-Leser außen am Kasten in [`docs/08`](../docs/08-erkennung-und-chippruefung.md), die Schaltung in [`docs/10`](../docs/10-schaltung.md).
 
 ```
   Tür  Stirnbrett  Halter  Magnet (auf dem Dach)
@@ -52,7 +52,7 @@ Mechanik-Modell der **eigenen Kastenfalle** (Rev. 11), innen 750 × 250 × 250 m
    ║    ┣━━━━━━━━━━━━━━━━━━━━━━━ Dach
 ```
 
-**Aufbau im Browser** (ab Rev. 11): Jedes Teil ist eine eigene Komponente mit genau einem Körper, gleich benannt. Die Teile liegen in fünf Gruppen: `Geruest_Spanplatte`, `Polycarbonat`, `Druckteile`, `Kaufteile` und `Referenz` (alle `REF_`-Platzhalter). Alle Komponenten sitzen unverschoben im Ursprung der Falle und sind fixiert. Bewegt wird nur über die Parameter.
+**Aufbau im Browser** (ab Rev. 11): Jedes Teil ist eine eigene Komponente mit genau einem Körper, gleich benannt. Die Teile liegen in sechs Gruppen: `Geruest_Spanplatte`, `Polycarbonat`, `Druckteile`, `Kaufteile`, `Elektronik` (Platzhalter der Schaltung, ab Rev. 12) und `Referenz` (übrige `REF_`-Platzhalter). Alle Komponenten sitzen unverschoben im Ursprung der Falle und sind fixiert. Bewegt wird nur über die Parameter.
 
 **STEP-Export:** Oben im Skript `STEP_EXPORT = True` setzen. Dann schreibt der Lauf je Teil eine Datei (`Boden.step`, `Fuehrung_vorn_links_1.step`, …), dazu die ganze Falle als `Kastenfalle.step`, nach `~/Desktop/FusionExport/Kastenfalle` (`EXPORT_ORDNER`). Die `REF_`-Platzhalter bekommen keine eigene Datei, die ausgeblendete Bohrlehre schon. Jedes Teil liegt in seiner Datei dort, wo es in der Falle sitzt, im Slicer also erst auf die Druckfläche legen. Standard ist aus, damit nicht jeder Lauf auf die Festplatte schreibt.
 
@@ -72,6 +72,15 @@ Mechanik-Modell der **eigenen Kastenfalle** (Rev. 11), innen 750 × 250 × 250 m
 | `REF_Rahmenspule` (ausgeblendet) | | Chip-Leser Stufe 2: Drahtführung außen um den Kasten. Ersetzt Dach- und Seitenantenne, im Modell überschneiden sie sich |
 | `REF_Ring_Antenne` (ausgeblendet) | | Ring innen, entfällt, weil die Antennen außen sitzen. Nur zum Vergleich |
 | `Bohrlehre_Magnethalter` (ausgeblendet) | PLA | Schraublöcher und Stiftmitte an der Rückseite des Stirnbretts zum Anzeichnen |
+| `Gehaeuse_Elektronik` | PETG, besser ASA, hell | ab Rev. 12: vorn auf dem Dach hinter dem Stirnbrett, 90 × 250 × 130 mm, 45 mm über dem Dach. Links Akkufach (NP-F-Akku auf der Akkuplatte), rechts Elektronikfach mit 4 Schraubdomen für Einsätze M3. Löcher für Verschraubungen M12, Druckausgleich, Ablauf. Auf dem Boden stehend drucken |
+| `Deckel_Elektronik`, `Klappe_Akkufach` | PETG oder ASA | Deckel mit Taster (Ø 16) und Kippschalter (Ø 6,5). Klappe mit Scharnier vorn: Geöffnet lehnt sie am Stirnbrett, ein Magnet 6 × 3 hält sie zu. Flach drucken |
+| `Fuss_Gehaeuse_links`, `Fuss_Gehaeuse_rechts` | PETG oder ASA | über den Oberholmen, mit Spax 4 × 30 durch die vorhandenen Dachlöcher bei 30 mm in die Holme. Oben je 2 Einsätze M4 für das Gehäuse |
+| `Kamerahaube` | PETG schwarz | unter dem Gehäuse rechts neben dem Magnethalter, im lochfreien Streifen hinter dem Stirnbrett. Kamerafach und 2 IR-Fächer, Wände bis aufs Dach, geneigte Halteplatten. Auf der Kopfplatte drucken |
+| `Gehaeuse_Lesemodul`, `Deckel_Lesemodul` | PETG oder ASA | am linken Oberholm neben Dach- und Seitenantenne, Platz für zwei Module. Hält an der Dachschraube bei 444 mm (Spax 4 × 25 durch den Sockel) |
+| `Scharnierstift` | Edelstahl Ø 3 | Scharnier der Klappe |
+| `REF_LS_T_*` | | Röhrchen der Türschranke T, 25 mm hinter dem Stirnbrett, 80 mm hoch (Bohrungen wie A und B) |
+| Gruppe `Elektronik`: `REF_Akku_NPF`, `REF_Akkuplatte`, `REF_HAT_SIM7600`, `REF_Pi_Zero`, `REF_Lochraster`, `REF_ESP32_Board`, `REF_Wandler_5V`, `REF_Funkempfaenger`, `REF_LTE_Antenne`, `REF_Taster`, `REF_Kippschalter`, `REF_Kamera`, `REF_IR_LED_*`, `REF_Lesemodul_*`, `REF_Kabelkanal_*` | | Platzhalter der Schaltung aus [`docs/10`](../docs/10-schaltung.md), nur zur Kontrolle der Lage. Kamera und IR-Strahler sind geneigt |
+| `Bohrlehre_Gehaeuse` (ausgeblendet) | PLA | Lochbild der zwei Schrauben, mit denen das Gehäuse ins Stirnbrett geschraubt wird. Oberkante bündig mit dem Stirnbrett, rechte Kante bündig mit seiner rechten Seite |
 
 **Mechanik bewegen** (*Ändern → Parameter*):
 
@@ -79,7 +88,11 @@ Mechanik-Modell der **eigenen Kastenfalle** (Rev. 11), innen 750 × 250 × 250 m
 - Hintere Tür öffnen: `tuer_hinten_unten` = `tuer_offen_unten` und `steck_z` = `steck_offen_z` (Bolzen halten die Tür offen). Zu: `spalt_unten` und `stift_z`.
 - `riegel_zug` = `riegel_hub` zieht den Stift zurück (Magnet bestromt).
 
-Alle Maße sind Parameter und bauen das Modell live um. Die Türhöhe wird so berechnet, dass die geschlossene Tür `sperr_spalt` unter dem Stift endet. Ausnahme: Lüftungs- und Schraublöcher werden beim Skriptlauf verteilt, nach Änderungen das Skript neu ausführen.
+Alle Maße sind Parameter und bauen das Modell live um. Die Türhöhe wird so berechnet, dass die geschlossene Tür `sperr_spalt` unter dem Stift endet. Ausnahmen: Lüftungs- und Schraublöcher, die geneigte Kamera mit ihren Halteplatten und die Schrauben unter Füßen und Lesemodul-Gehäuse werden beim Skriptlauf gesetzt, nach Änderungen das Skript neu ausführen.
+
+**Prüfen ohne Fusion** (ab Rev. 12): `python3 Kastenfalle/pruefen.py` baut das Modell ohne Fusion nach und meldet Überschneidungen zwischen den Teilen der Elektronik und allen anderen Teilen, prüft die Klappe beim Öffnen, den Bauraum des A1 und den Elektronik-Bericht (ca. 10 s, nur Python). Nach jeder Änderung am Skript laufen lassen.
+
+**Elektronik auf dem Dach** (ab Rev. 12, [`docs/07`](../docs/07-kastenfalle.md#elektronik-auf-dem-dach-rev-12)): Kein Teil liegt auf einem Lüftungsloch, der Bericht zählt nach. Die Füße und das Lesemodul-Gehäuse nutzen vorhandene Dachlöcher, das Polycarbonat bekommt dafür keine neuen Bohrungen. Neu im Polycarbonat sind nur die Bohrungen der Türschranke T in den Seitenwänden.
 
 **Lüftung:** `lueft_d` = 10 mm (Vorgabe: höchstens 30 mm, der Bericht warnt darüber). Die Löcher liegen in Reihen im Abstand `lueft_raster` (längs) und `lueft_raster_quer` (Dach, quer) und halten `lueft_rand` Abstand zu den Oberholmen. Die obere Reihe der Seitenwände rückt bei größeren Löchern automatisch nach unten.
 
@@ -98,3 +111,8 @@ Alle Maße sind Parameter und bauen das Modell live um. Die Türhöhe wird so be
 - `steck_d` = 5 mm, `steck_tief` = 8 mm: Steckbolzen der hinteren Tür, `steck_y` und `steck_offen_z` folgen daraus. Der Bericht prüft den Abstand zur Türecke und zu den Schrauben.
 - `spax_l` = 25 mm, `spax_l_dach` = 20 mm, `pg_loch` = 7 mm: Spax 4 mm für Dach und Führungsschienen. Das Dach in die Oberholme nur mit 20 mm Länge, der Holm ist nur 19 mm dick. Die Dachschrauben liegen zwischen Holminnenkante und Nut. Der Bericht rechnet Einschraubtiefe und Rest bis zur Innenseite nach. `schraub_abst` = 150 mm ist der größte Abstand, `schraub_rand` = 30 mm der Abstand vom Ende.
 - `rahmen_x` = 525 mm: Rahmenspule zwischen zwei Lochspalten der Seitenwände, der Bericht meldet die Luft zum nächsten Loch.
+- **Elektronik (Rev. 12), alles Platzhalter:** `platte_*` (Akkuplatte 58 × 75 × 18), `akku_*` (NP-F, Platz bis NP-F970), `hat_*`, `pi_*`, `esp_*` (NULA DeepSleep, Maße geschätzt), `wandler_*`, `funk_*`, `lte_*`, `taster_*`, `kipp_*`, `mod_*` (Lesemodule bis 36 × 36 mm). Erst die Teile kaufen und messen, dann drucken.
+- `geh_luft` = 45 mm: Luft zwischen Dach und Gehäuseboden. Darunter liegen Magnethalter (21 mm Luft) und Kamerahaube. `geh_l` = 90 mm endet vor der zweiten Lochspalte im Dach.
+- `kam_neigung` = 45°, `kam_ox` = 23 mm: Neigung und Lage der Kamera. Der Bericht rechnet aus, bis zu welchem Winkel sie durch das Dach sieht (Haubenwand) und ob der Kopf einer Katze am Napf im Bild ist. Lage beim Skriptlauf fest.
+- `lm_x0` = 396 mm: Lesemodul-Gehäuse. Es muss die Dachschraube bei 444 mm umschließen (sie hält es) und vor der Rahmenspule enden. Der Bericht prüft beides.
+- `ls_t_x` = 25 mm, `ls_t_z` = 80 mm: Türschranke T, laut [`docs/10`](../docs/10-schaltung.md#lichtschranken) 3–5 cm hinter der geschlossenen Tür und 5–10 cm hoch.

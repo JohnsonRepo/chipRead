@@ -13,8 +13,9 @@ Chip-Lesegerät für eine Lebendfalle eines Tierschutzvereins. Wenn eine Streune
 - 🛠️ **Eigene Kastenfalle (31.10.2026):** innen 75 × 25 × 25 cm, Gerüst aus Spanplatte, Dach und Seiten aus Polycarbonat mit Lüftungslöchern und ins Holz eingenutet, vorn Falltür mit Riegel am Hubmagneten, hinten eine zweite Tür zum Herausholen (Steckbolzen per Hand). CAD-Modell, noch nicht gebaut ([`docs/07`](docs/07-kastenfalle.md)).
 - 📝 **Konzept Erkennung vor dem Auslösen (31.10.2026):** für die Kastenfalle. IR-Lichtschranken und die zwei 100-mm-Antennen sitzen außen (Dach und linke Seitenwand), der ESP32 löst den Hubmagneten selbst aus ([`docs/08`](docs/08-erkennung-und-chippruefung.md)). Noch nichts gebaut.
 - ✅ **Schaltung der Eigenbau-Falle geplant (05.11.2026):** ESP32 mit gepulsten Lichtschranken, Hubmagnet und Leser, dazu Kamera und LTE über Pi Zero 2 W und SIM7600G-H-HAT, nur bei Bedarf eingeschaltet, Fernstart per SMS oder Anruf, Benachrichtigung per SMS und E-Mail, wechselbarer Kamera-Akku, Funkfernbedienung für die Handauslösung, Türschranke als Sicherung ([`docs/10`](docs/10-schaltung.md)).
+- 🛠️ **Elektronik im CAD-Modell (05.11.2026, Rev. 12):** Elektronikgehäuse vorn auf dem Dach mit Akkufach und Klappe, Kamerahaube mit IR-Strahlern, Lesemodul-Gehäuse neben den Antennen, Türschranke hinter der Tür. Kein Lüftungsloch wird zugedeckt ([`docs/07`](docs/07-kastenfalle.md#elektronik-auf-dem-dach-rev-12)).
 - ⏳ **Nächster Schritt:** Test-Transponder besorgen, Tischtest, Testbox bauen und messen. Danach die Antenne der Kastenfalle wählen, anbauen bzw. wickeln und testen. NoIR-Kamera, ESP32-S3-Board und NP-F-Akkus bestellen, die Schaltung auf dem Steckbrett aufbauen und den Strom messen.
-- ❓ **Offen:** Modulwahl, Ausgabe an der Vereinsfalle, Lesen vor dem Auslösen (Verein), ob die Kastenfalle ohne Netz scharf gehen darf (Verein).
+- ❓ **Offen:** Modulwahl, Ausgabe an der Vereinsfalle, Lesen vor dem Auslösen (Verein), ob die Kastenfalle ohne Netz scharf gehen darf (Verein), ob Lichtschranke A neben der Türschranke bleibt.
 
 ## Inhalt
 
@@ -27,12 +28,12 @@ Chip-Lesegerät für eine Lebendfalle eines Tierschutzvereins. Wenn eine Streune
 | [`docs/04-hardware-konzept.md`](docs/04-hardware-konzept.md) | Lesemodule, Strom, Anbindung, Ausgabe |
 | [`docs/05-antenne.md`](docs/05-antenne.md) | Simulationsergebnisse, Ring-Bauvorschlag, Windungszahlen |
 | [`docs/06-testplan.md`](docs/06-testplan.md) | Testschritte und Messprotokoll |
-| [`docs/07-kastenfalle.md`](docs/07-kastenfalle.md) | Eigene Kastenfalle: Gerüst, Türen vorn und hinten, Riegel, Schwanzschutz, Zuschnittliste |
+| [`docs/07-kastenfalle.md`](docs/07-kastenfalle.md) | Eigene Kastenfalle: Gerüst, Türen vorn und hinten, Riegel, Schwanzschutz, Elektronik auf dem Dach, Zuschnittliste |
 | [`docs/08-erkennung-und-chippruefung.md`](docs/08-erkennung-und-chippruefung.md) | Konzept Kastenfalle: Katze per IR-Lichtschranke erkennen, Chip mit Antennen außen prüfen, erst dann auslösen |
 | [`docs/09-testbox.md`](docs/09-testbox.md) | Testbox: Bauplan, Verdrahtung, Messablauf, Auswertung |
 | [`docs/10-schaltung.md`](docs/10-schaltung.md) | Schaltung der Eigenbau-Falle: Lichtschranken, Hubmagnet, Leser, Kamera und LTE, Pinbelegung, Strombilanz |
 | [`docs/quellen.md`](docs/quellen.md) | Datenblätter und Quellen |
-| [`cad/`](cad/README.md) | Fusion-Skripte: Prüfstand für das Lesemodul, Kastenfalle |
+| [`cad/`](cad/README.md) | Fusion-Skripte: Prüfstand für das Lesemodul, Kastenfalle mit Elektronikgehäuse, Zuschnitt und Prüfung ohne Fusion |
 | [`firmware/tischtest/`](firmware/tischtest/README.md) | ESP32-Firmware für den Tischtest: Chipnummer live aufs Display |
 | [`hardware/`](hardware/) | Schaltplan der Eigenbau-Falle als Übersicht (`schaltplan.svg`, erzeugt mit `schaltplan.py`) und Stückliste (`stueckliste.md`) |
 | [`sim/`](sim/) | Feldmodell (Python/numpy) zum Vergleich von Antennenpositionen, Eigenbau-Varianten, Kastenfalle, Kalibrierung mit Messwerten |

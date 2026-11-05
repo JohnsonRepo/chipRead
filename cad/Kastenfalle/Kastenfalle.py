@@ -18,14 +18,21 @@
 #     Steckbolzen verriegelt.
 #   - Druckteile (PETG): je Tür zwei Führungsschienen mit Schlitz, je Seite in
 #     Abschnitte geteilt, die auf den A1 passen, der Magnethalter auf dem
-#     Dach und die Bohrlehre_Magnethalter (PLA, ausgeblendet).
-#   - Kaufteile: Riegelstift (Stahl), zwei Steckbolzen (Stahl).
+#     Dach, das Elektronikgehäuse mit Deckel und Klappe auf zwei Füßen, die
+#     Kamerahaube darunter, das Lesemodul-Gehäuse mit Deckel am linken
+#     Oberholm und die Bohrlehren (PLA, ausgeblendet).
+#   - Kaufteile: Riegelstift (Stahl), zwei Steckbolzen (Stahl), Scharnierstift.
+#   - Elektronik: REF_-Platzhalter der Schaltung aus docs/10 (Akku, Akkuplatte,
+#     HAT, Pi, Lochrasterplatine mit ESP32, Wandler, Funkempfänger,
+#     LTE-Antenne, Taster, Kippschalter, Kamera, IR-Strahler, Lesemodule,
+#     Kabelkanäle).
 #   - Referenz: Hubmagnet als Platzhalter und die REF_-Teile für den
 #     Chip-Leser (docs/08): Futternapf, Dachantenne und
 #     Seitenantenne links (je 100 x 100 mm, außen; die Seitenantenne liegt in
 #     der Vertiefung zwischen den Holzteilen), Röhrchen der Lichtschranken
-#     A (Eingang) und B (Napf) außen an beiden Seitenwänden. Ausgeblendet: die
-#     Rahmenspule um den Kasten (Stufe 2) und die Ring-Antenne innen (entfällt).
+#     T (Tür), A (Eingang) und B (Napf) außen an beiden Seitenwänden.
+#     Ausgeblendet: die Rahmenspule um den Kasten (Stufe 2) und die
+#     Ring-Antenne innen (entfällt).
 # Alle Komponenten liegen unverschoben im Ursprung der Falle und sind fixiert.
 # Bewegt wird über Parameter, nicht durch Ziehen.
 #
@@ -38,6 +45,18 @@
 #   über der Oberkante der geschlossenen Tür. Das ist die Aushebelsicherung,
 #   ohne weiteres Teil. Strom fließt nur beim Auslösen.
 #
+# Elektronik (Rev. 12, Schaltung in docs/10): Das Gehäuse steht vorn auf dem
+#   Dach direkt hinter dem Stirnbrett und ist von vorn nicht zu sehen. Links
+#   das Akkufach mit Klappe (NP-F-Akku), rechts das Elektronikfach mit
+#   verschraubtem Deckel, darauf Taster mit Leuchtring und Kippschalter
+#   AUTO/FUNK. Es steht auf zwei Füßen über den Oberholmen, geh_luft über dem
+#   Dach, kein Teil deckt ein Lüftungsloch zu. Die Füße sind durch vorhandene
+#   Dachlöcher in die Oberholme geschraubt, das Gehäuse zusätzlich ins
+#   Stirnbrett. Darunter sitzen der Magnethalter und die Kamerahaube im
+#   lochfreien Streifen hinter dem Stirnbrett: Die Kamera blickt schräg nach
+#   hinten durch das Dach in die Falle. Die Lesemodule sitzen in einem eigenen
+#   Gehäuse am linken Oberholm neben den Antennen.
+#
 # Koordinaten: x = Länge (Innenseite Stirnbrett bei 0, Heckbrett bei +x),
 # y = Breite (Mitte 0, +y = links, von der Tür aus gesehen), z = Höhe
 # (Bodenoberseite = 0).
@@ -46,15 +65,17 @@
 #   tuer_unten  Türunterkante über Boden: 0 mm = zu, tuer_offen_unten = gespannt
 #   riegel_zug  0 mm = Stift ausgefahren, riegel_hub = vom Magneten gezogen
 #   tuer_hinten_unten, steck_z  hintere Tür und Steckbolzen (zu / offen halten)
-# Alle Maße sind User-Parameter und bauen das Modell live um. Ausnahme: Die
-# Lüftungslöcher werden beim Skriptlauf verteilt, nach Änderungen neu ausführen.
+# Alle Maße sind User-Parameter und bauen das Modell live um. Ausnahmen: Die
+# Lüftungslöcher, die geneigte Kamera und die Schrauben unter den Füßen und
+# dem Lesemodul-Gehäuse werden beim Skriptlauf gesetzt, nach Änderungen neu
+# ausführen.
 #
 # Daneben gehört die gleichnamige .manifest-Datei.
 
 import adsk.core, adsk.fusion, traceback, math, os
 
 SKRIPT_NAME = 'Kastenfalle'   # = Dateiname des Skripts
-REVISION = 11                 # bei jeder Änderung hochzählen
+REVISION = 12                 # bei jeder Änderung hochzählen
 # r2: Dach aus Polycarbonat statt Spanplatte, getragen von zwei Dachleisten
 #     (Spanplatte) oben innen. Lüftungslöcher nur noch in Polycarbonat
 #     (Seitenwände und Dach), Ø 10 statt 8, höchstens 30 mm. Rückwand ohne Löcher.
@@ -94,6 +115,14 @@ REVISION = 11                 # bei jeder Änderung hochzählen
 #     Geruest_Spanplatte, Polycarbonat, Druckteile, Kaufteile und Referenz.
 #     Schnitte über mehrere Teile werden je Teil angelegt. STEP-Export je Teil
 #     optional (STEP_EXPORT). Geometrie unverändert.
+# r12: Elektronik und Elektronikfächer (Schaltung docs/10): Gehäuse vorn auf
+#     dem Dach mit Akkufach (NP-F-Akku, Klappe mit Scharnier und Magnet) und
+#     Elektronikfach (Deckel mit Taster und Kippschalter AUTO/FUNK), auf zwei
+#     Füßen in die Oberholme und ins Stirnbrett geschraubt. Kamerahaube mit
+#     geneigter Kamera und zwei IR-Strahlern, Lesemodul-Gehäuse am linken
+#     Oberholm, Türschranke T hinter der Tür, Kabelkanäle, Bohrlehre_Gehaeuse.
+#     Neue Gruppe Elektronik für die Platzhalter. Neue Methode Bauer.prisma
+#     für geneigte Teile.
 
 BAURAUM_MM = 256.0            # Bambu Lab A1
 EPS = 1e-6                    # cm
@@ -107,11 +136,18 @@ EXPORT_ORDNER = os.path.expanduser('~/Desktop/FusionExport/' + SKRIPT_NAME)
 
 # Gliederung im Browser: Gruppe -> Teile. Jedes Teil ist eine Komponente mit
 # genau einem Körper. Einträge mit '_' am Ende sind Präfixe.
+ELEKTRONIK_REF = ['REF_Akku_NPF', 'REF_Akkuplatte', 'REF_HAT_SIM7600', 'REF_Pi_Zero',
+                  'REF_Lochraster', 'REF_ESP32_Board', 'REF_Wandler_5V', 'REF_Funkempfaenger',
+                  'REF_LTE_Antenne', 'REF_Taster', 'REF_Kippschalter', 'REF_Kamera',
+                  'REF_IR_LED_links', 'REF_IR_LED_rechts', 'REF_Lesemodul_1', 'REF_Lesemodul_2',
+                  'REF_Kabelkanal_links', 'REF_Kabelkanal_rechts']
 GRUPPEN = [
     ('Geruest_Spanplatte', ['Boden', 'Stirnbrett', 'Heckbrett', 'Oberholm_']),
     ('Polycarbonat',       ['Dach', 'Seitenwand_', 'Tuer', 'Tuer_hinten']),
-    ('Druckteile',         ['Fuehrung_', 'Magnethalter', 'Bohrlehre_']),
-    ('Kaufteile',          ['Riegelstift', 'Steckbolzen_']),
+    ('Druckteile',         ['Fuehrung_', 'Magnethalter', 'Gehaeuse_', 'Deckel_', 'Klappe_',
+                            'Fuss_', 'Kamerahaube', 'Bohrlehre_']),
+    ('Kaufteile',          ['Riegelstift', 'Steckbolzen_', 'Scharnierstift']),
+    ('Elektronik',         ELEKTRONIK_REF),
     ('Referenz',           ['REF_']),
 ]
 
@@ -216,6 +252,114 @@ PARAMETER = [
     ('lueft_raster_quer', '40 mm', 'mm', 'Lochabstand quer im Dach'),
     ('lueft_rand',        '8 mm',  'mm', 'Lochrand mindestens so weit von den Oberholmen'),
     ('lueft_z1',          '30 mm', 'mm', 'untere Lochreihe in den Seitenwänden über Boden'),
+    # Elektronik auf dem Dach (Rev. 12, Schaltung docs/10). Kaufteilmaße sind
+    # Platzhalter, bis die Teile da sind und gemessen wurden.
+    ('geh_l',           '90 mm',   'mm', 'Elektronikgehäuse längs (x): liegt am Stirnbrett an, endet vor der zweiten Lochspalte im Dach'),
+    ('geh_b',           '250 mm',  'mm', 'Elektronikgehäuse quer (y), passt auf den A1'),
+    ('geh_h',           '130 mm',  'mm', 'Elektronikgehäuse hoch, ohne Deckel'),
+    ('geh_luft',        '45 mm',   'mm', 'Gehäuseboden über dem Dach: Luft über den Lüftungslöchern, darunter Magnethalter und Kamerahaube'),
+    ('geh_wand',        '3 mm',    'mm', 'Wand- und Bodenstärke Elektronikgehäuse'),
+    ('trenn_y',         '40 mm',   'mm', 'Mitte der Trennwand (y): links das Akkufach, rechts das Elektronikfach'),
+    ('trenn_d',         '6 mm',    'mm', 'Trennwand, trägt Deckel und Klappe je zur Hälfte'),
+    ('deckel_d',        '4 mm',    'mm', 'Deckel Elektronikfach und Klappe Akkufach'),
+    ('deckel_spalt',    '1 mm',    'mm', 'Fuge zwischen Deckel und Klappe über der Trennwand'),
+    ('dom_a',           '9 mm',    'mm', 'Schraubdom in den Ecken des Elektronikfachs, Kantenlänge'),
+    ('m3_einsatz',      '4 mm',    'mm', 'Bohrung für Gewindeeinsatz M3 (ruthex, Datenblatt prüfen)'),
+    ('m3_tief',         '7 mm',    'mm', 'Sackloch für Gewindeeinsatz M3'),
+    ('m3_loch',         '3.4 mm',  'mm', 'Durchgang M3'),
+    ('m4_einsatz',      '5.6 mm',  'mm', 'Bohrung für Gewindeeinsatz M4'),
+    ('m4_tief',         '10 mm',   'mm', 'Sackloch für Gewindeeinsatz M4'),
+    ('m4_loch',         '4.5 mm',  'mm', 'Durchgang M4'),
+    ('verschr_loch',    '12.5 mm', 'mm', 'Kabelverschraubung M12 (Kabel 3–6,5 mm) und Druckausgleich M12'),
+    ('fuss_x0',         '5 mm',    'mm', 'Füße vorn (x)'),
+    ('fuss_steg',       '10 mm',   'mm', 'Fuß: Boden unter dem Schraubenkopf (Spax durch Fuß und Dach in den Oberholm)'),
+    ('fuss_senk',       '10 mm',   'mm', 'Fuß: Senkung für Schraubenkopf und Bit'),
+    ('spax_l_fuss',     '30 mm',   'mm', 'Spax-Länge Fuß in den Oberholm (ersetzt dort die Dachschraube 4 x 20)'),
+    ('stirn_schraube_z', '25 mm',  'mm', 'Schrauben Gehäuse ins Stirnbrett: so weit unter der Gehäuseoberkante'),
+    ('spax_l_stirn',    '16 mm',   'mm', 'Spax-Länge Gehäuse ins Stirnbrett: Die Spitze bleibt vor der Vorderseite, dort läuft die Tür'),
+    # Klappe des Akkufachs: Scharnier vorn, geöffnet lehnt sie am Stirnbrett. Griff hinten
+    ('sch_d',           '8 mm',    'mm', 'Scharnier: Außen-Ø der Gelenkaugen'),
+    ('sch_stift',       '3 mm',    'mm', 'Scharnierstift Ø (Edelstahl oder Messing)'),
+    ('sch_spiel',       '1 mm',    'mm', 'Luft zwischen den Gelenkaugen und zur Gehäusewand'),
+    ('sch_auge',        '12 mm',   'mm', 'Länge der Gelenkaugen am Gehäuse, je Seite'),
+    ('klappe_griff',    '6 mm',    'mm', 'Klappe steht hinten so weit über (Griff)'),
+    ('klappe_schuerze', '10 mm',   'mm', 'Regenschürze der Klappe an der linken Stirnseite'),
+    ('magnet_d',        '6.2 mm',  'mm', 'Tasche für Neodym-Magnet 6 x 3, hält die Klappe zu'),
+    ('magnet_t',        '3.2 mm',  'mm', 'Tiefe der Magnettasche'),
+    # Akku: Kamera-Akku NP-F auf einer Akkuplatte, senkrecht im Akkufach
+    ('akku_b',          '38.2 mm', 'mm', 'NP-F-Akku breit (Sony-Format)'),
+    ('akku_l',          '70.6 mm', 'mm', 'NP-F-Akku lang, Schieberichtung (senkrecht eingesetzt)'),
+    ('akku_h',          '51 mm',   'mm', 'NP-F-Akku dick: NP-F550 20,5, NP-F750 38,5, NP-F970 51 (größter)'),
+    ('platte_b',        '58 mm',   'mm', 'Akkuplatte breit (Platzhalter, messen)'),
+    ('platte_l',        '75 mm',   'mm', 'Akkuplatte lang (Platzhalter, messen)'),
+    ('platte_d',        '18 mm',   'mm', 'Akkuplatte dick (Platzhalter, messen)'),
+    ('platte_z',        '10 mm',   'mm', 'Akkuplatte über dem Boden des Akkufachs'),
+    ('akku_griff',      '30 mm',   'mm', 'mindestens frei über dem Akku zum Greifen'),
+    # Platinen im Elektronikfach (Platzhalter, nur zur Kontrolle der Lage)
+    ('hat_l',           '65 mm',   'mm', 'SIM7600G-H-HAT lang (Waveshare 65 x 56,5)'),
+    ('hat_b',           '56.5 mm', 'mm', 'SIM7600G-H-HAT breit'),
+    ('hat_h',           '15 mm',   'mm', 'SIM7600G-H-HAT hoch mit Buchsenleiste (Platzhalter)'),
+    ('pi_l',            '65 mm',   'mm', 'Pi Zero 2 W lang (65 x 30)'),
+    ('pi_b',            '30 mm',   'mm', 'Pi Zero 2 W breit'),
+    ('pi_h',            '6 mm',    'mm', 'Pi Zero 2 W hoch ohne Stiftleiste'),
+    ('bolzen_h',        '8 mm',    'mm', 'Abstandsbolzen unter Pi und HAT'),
+    ('raster_l',        '70 mm',   'mm', 'Lochrasterplatine längs (x)'),
+    ('raster_b',        '90 mm',   'mm', 'Lochrasterplatine quer (y)'),
+    ('raster_z',        '38 mm',   'mm', 'Lochrasterplatine über dem Gehäuseboden, zweite Ebene über Pi und HAT'),
+    ('esp_l',           '58 mm',   'mm', 'ESP32-S3-Board (NULA DeepSleep) lang (Platzhalter, messen)'),
+    ('esp_b',           '28 mm',   'mm', 'ESP32-S3-Board breit (Platzhalter, messen)'),
+    ('esp_h',           '12 mm',   'mm', 'ESP32-S3-Board mit Buchsenleisten hoch (Platzhalter)'),
+    ('wandler_l',       '23 mm',   'mm', 'Step-down 5 V (Pololu D36V28F5) lang (Platzhalter)'),
+    ('wandler_b',       '20.3 mm', 'mm', 'Step-down 5 V breit (Platzhalter)'),
+    ('funk_l',          '32 mm',   'mm', 'Funkempfänger 433 MHz (RX480E-4) lang (Platzhalter)'),
+    ('funk_b',          '13 mm',   'mm', 'Funkempfänger breit (Platzhalter)'),
+    ('lte_l',           '100 mm',  'mm', 'LTE-Flachantenne lang, innen an der Rückwand (Platzhalter)'),
+    ('lte_b',           '20 mm',   'mm', 'LTE-Flachantenne breit'),
+    # Bedienung auf dem Deckel: Taster mit Leuchtring und Kippschalter AUTO/FUNK
+    ('bedien_x',        '45 mm',   'mm', 'Taster und Kippschalter: Mitte (x)'),
+    ('taster_y',        '15 mm',   'mm', 'Taster mit Leuchtring: Mitte (y), neben der Klappe'),
+    ('taster_loch',     '16 mm',   'mm', 'Taster mit Leuchtring, Einbau-Ø (Platzhalter)'),
+    ('taster_tief',     '32 mm',   'mm', 'Taster: Einbautiefe unter dem Deckel (Platzhalter)'),
+    ('kipp_y',          '-12 mm',  'mm', 'Kippschalter AUTO/FUNK: Mitte (y)'),
+    ('kipp_loch',       '6.5 mm',  'mm', 'Kippschalter mit Schutzkappe, Gewinde M6 (Platzhalter)'),
+    # Kamerahaube unter dem Gehäuse (Camera Module 3 NoIR Wide, IR-LEDs 850 nm)
+    ('kam_x0',          '1 mm',    'mm', 'Kamerahaube vorn (x), hinter dem Stirnbrett'),
+    ('kam_x1',          '43 mm',   'mm', 'Kamerahaube hinten (x), vor der ersten Lochspalte im Dach'),
+    ('kam_y1',          '-28 mm',  'mm', 'Kamerahaube zur Mitte hin (y), neben dem Magnethalter'),
+    ('kam_fach',        '28 mm',   'mm', 'Kamerafach quer'),
+    ('ir_fach',         '16 mm',   'mm', 'IR-Fach quer, je eins links und rechts der Kamera'),
+    ('kam_wand',        '2 mm',    'mm', 'Wände der Kamerahaube, bis aufs Dach: keine Spiegelung der IR-LEDs'),
+    ('kam_deckel',      '8 mm',    'mm', 'Kopfplatte der Kamerahaube (Gewindeeinsätze M3)'),
+    ('kam_dicht',       '2 mm',    'mm', 'Spalt Kamerahaube–Dach für Moosgummi gegen Streulicht'),
+    ('kam_neigung',     '45 deg',  'deg', 'Kamera und IR-Strahler nach hinten geneigt (0 = senkrecht nach unten); Lage beim Skriptlauf fest'),
+    ('kam_ox',          '23 mm',   'mm', 'Mitte der Objektivfront (x): weiter vorn sieht die Kamera weiter nach hinten'),
+    ('kam_luft',        '1 mm',    'mm', 'tiefste Stelle von Kamera und IR-Strahlern über dem Dach'),
+    ('kam_pl',          '25 mm',   'mm', 'Kamera: Platine in der Neigungsebene (Camera Module 3: 25 x 24)'),
+    ('kam_pb',          '24 mm',   'mm', 'Kamera: Platine quer'),
+    ('kam_pd',          '2.4 mm',  'mm', 'Kamera: Platine mit Bauteilen'),
+    ('kam_ob',          '9 mm',    'mm', 'Kamera: Objektivblock, Kantenlänge (Platzhalter)'),
+    ('kam_oh',          '12.4 mm', 'mm', 'Kamera: Gesamthöhe Platine und Objektiv (Camera Module 3 Wide)'),
+    ('kam_halter_abst', '3 mm',    'mm', 'Halteplatte hinter der Platine (M2-Abstandshülsen)'),
+    ('kam_halter_d',    '3 mm',    'mm', 'Halteplatte dick'),
+    ('ir_l',            '14 mm',   'mm', 'IR-Strahler: Platine mit 2 LEDs, Kantenlänge (Platzhalter)'),
+    ('ir_d',            '5 mm',    'mm', 'IR-Strahler: Platine mit LEDs hoch (Platzhalter)'),
+    # Lesemodul-Gehäuse am linken Oberholm, neben Dach- und Seitenantenne
+    ('lm_x0',           '396 mm',  'mm', 'Lesemodul-Gehäuse vorn (x); die Dachschraube bei 444 mm hält es'),
+    ('lm_l',            '96 mm',   'mm', 'Lesemodul-Gehäuse längs: zwei Module, dazwischen der Schraubensockel'),
+    ('lm_h',            '24 mm',   'mm', 'Lesemodul-Gehäuse hoch, ohne Deckel'),
+    ('lm_wand',         '3 mm',    'mm', 'Wand, Boden und Deckel Lesemodul-Gehäuse'),
+    ('lm_lasche',       '8 mm',    'mm', 'Laschen an den Stirnseiten für die Deckelschrauben'),
+    ('lm_sockel_d',     '14 mm',   'mm', 'Sockel um die Dachschraube'),
+    ('lm_sockel_h',     '2 mm',    'mm', 'Sockel über dem Boden: Spax 4 x 25 statt 4 x 20'),
+    ('lm_kabel_loch',   '8 mm',    'mm', 'Kabeldurchführung (PG7 oder Tülle)'),
+    ('mod_l',           '36 mm',   'mm', 'Lesemodul lang (Platzhalter, Typ unbekannt; WL-134 35 x 36)'),
+    ('mod_b',           '36 mm',   'mm', 'Lesemodul breit (Platzhalter)'),
+    ('mod_h',           '12 mm',   'mm', 'Lesemodul hoch (Platzhalter)'),
+    # Türschranke T und Kabelkanäle
+    ('ls_t_x',          '25 mm',   'mm', 'Türschranke T hinter dem Stirnbrett (docs/10: 3–5 cm hinter der geschlossenen Tür)'),
+    ('ls_t_z',          '80 mm',   'mm', 'Türschranke T über Boden (docs/10: 5–10 cm)'),
+    ('kanal_b',         '15 mm',   'mm', 'Kabelkanal hoch (selbstklebend, außen an den Oberholmen)'),
+    ('kanal_t',         '12 mm',   'mm', 'Kabelkanal tief'),
 ]
 
 # Abgeleitete Größen – nicht direkt ändern, sie folgen den Parametern oben.
@@ -268,6 +412,32 @@ ABGELEITET = [
                          'obere Lochreihe der Seitenwände (z), unter den Oberholmen'),
     ('lueft_y',          'holm_y0 - lueft_rand - lueft_d / 2',
                          'Dachlöcher höchstens bis ±lueft_y (zwischen den Oberholmen)'),
+    # Elektronik (Rev. 12)
+    ('geh_x1',      'geh_l',                        'Rückseite Elektronikgehäuse (x), vorn liegt es am Stirnbrett'),
+    ('geh_y',       'geh_b / 2',                    'halbe Breite Elektronikgehäuse (y)'),
+    ('geh_z0',      'dach_oben + geh_luft',         'Unterseite Elektronikgehäuse (z)'),
+    ('geh_z1',      'geh_z0 + geh_h',               'Oberkante Elektronikgehäuse ohne Deckel (z)'),
+    ('geh_boden_z', 'geh_z0 + geh_wand',            'Boden innen im Elektronikgehäuse (z)'),
+    ('elek_y1',     'trenn_y - trenn_d / 2',        'Elektronikfach innen links (y), an der Trennwand'),
+    ('akku_y0',     'trenn_y + trenn_d / 2',        'Akkufach innen rechts (y), an der Trennwand'),
+    ('fuss_x1',     'geh_x1 - fuss_x0',             'Füße hinten (x)'),
+    ('fuss_y0',     'holm_y0 + 1 mm',               'Füße innen (|y|), über dem Oberholm'),
+    ('fuss_ey',     'fuss_y0 + 9.5 mm',             'Gewindeeinsätze M4 in den Füßen (|y|)'),
+    ('sch_x',       'sch_d / 2',                    'Scharnierachse der Klappe (x), über der Vorderwand'),
+    ('sch_z',       'geh_z1 + deckel_d / 2',        'Scharnierachse der Klappe (z)'),
+    ('magnet_y',    '(akku_y0 + geh_y) / 2',        'Magnet der Klappe (y)'),
+    ('kam_y0',      'kam_y1 - 4 * kam_wand - 2 * ir_fach - kam_fach', 'Kamerahaube außen (y)'),
+    ('kam_fy0',     'kam_y0 + 2 * kam_wand + ir_fach', 'Kamerafach rechts (y)'),
+    ('kam_fy1',     'kam_fy0 + kam_fach',           'Kamerafach links (y)'),
+    ('kam_cy',      '(kam_fy0 + kam_fy1) / 2',      'Kamera Mitte (y)'),
+    ('ir_y_r',      'kam_y0 + kam_wand + ir_fach / 2', 'IR-Strahler rechts (y)'),
+    ('ir_y_l',      'kam_y1 - kam_wand - ir_fach / 2', 'IR-Strahler links (y)'),
+    ('kam_z0',      'dach_oben + kam_dicht',        'Unterkante Kamerahaube (z), darunter Moosgummi'),
+    ('lm_x1',       'lm_x0 + lm_l',                 'Lesemodul-Gehäuse hinten (x)'),
+    ('lm_y0',       'holm_y0 + 1 mm',               'Lesemodul-Gehäuse innen (y), über dem linken Oberholm'),
+    ('lm_y1',       'aussen_y',                     'Lesemodul-Gehäuse außen (y), bündig mit dem Oberholm'),
+    ('lm_ym',       '(lm_y0 + lm_y1) / 2',          'Lesemodul-Gehäuse Mitte (y)'),
+    ('lm_z1',       'dach_oben + lm_h',             'Oberkante Lesemodul-Gehäuse ohne Deckel (z)'),
 ]
 
 # Stellungen, die von abgeleiteten Größen abhängen (werden zuletzt angelegt).
@@ -280,8 +450,27 @@ STELLUNG = [
      'STELLUNG Tür: Unterkante über Boden. spalt_unten = zu (auf dem Anschlag), tuer_offen_unten = gespannt'),
 ]
 
-# Lichtschranken (Name, x, z): A Eingang, B Napf
-LICHTSCHRANKEN = [('A', 'ls_a_x', 'ls_z'), ('B', 'ls_x', 'ls_z')]
+# Lichtschranken (Name, x, z): T Türschranke direkt hinter der Tür (docs/10),
+# A Eingang, B Napf
+LICHTSCHRANKEN = [('T', 'ls_t_x', 'ls_t_z'), ('A', 'ls_a_x', 'ls_z'), ('B', 'ls_x', 'ls_z')]
+
+# Elektronikgehäuse: feste Lagen als Ausdrücke, eine Quelle für Modell und Bericht.
+# Schraubdome des Deckels (Mitten), je 0,5 mm in die Wände eingebunden
+DOM_X = ('geh_wand + dom_a / 2 - 0.5 mm', 'geh_x1 - geh_wand - dom_a / 2 + 0.5 mm')
+DOM_Y = ('-geh_y + geh_wand + dom_a / 2 - 0.5 mm', 'elek_y1 - dom_a / 2 + 0.5 mm')
+# Kabelverschraubungen M12 im Boden des Elektronikfachs (Name, x, y)
+GEH_BODEN_LOECHER = [('Verschraubung_Magnet', '25 mm', '0 mm'),
+                     ('Verschraubung_links', '60 mm', 'elek_y1 - 9 mm'),
+                     ('Druckausgleich', '75 mm', '10 mm')]
+# Kabelverschraubung M12 in der rechten Stirnseite (x, z)
+GEH_SEITE_LOCH = ('55 mm', 'geh_boden_z + 16 mm')
+# Schrauben von innen ins Stirnbrett (y), Höhe geh_z1 - stirn_schraube_z
+STIRN_SCHRAUBEN_Y = ('-100 mm', '20 mm')
+# Gewindeeinsätze M4 in den Füßen (x), quer bei ±fuss_ey
+FUSS_EINSATZ_X = ('fuss_x0 + 10 mm', 'fuss_x1 - 13 mm')
+# Gewindeeinsätze M3 in der Kopfplatte der Kamerahaube (x, y)
+KAM_EINSATZ = (('kam_x0 + 6 mm', 'ir_y_r'), ('kam_x1 - 6 mm', 'ir_y_l'))
+KAMERA_BILDFELD = 67          # Grad in der Neigungsebene, Camera Module 3 Wide (102 x 67)
 
 NEU = adsk.fusion.FeatureOperations.NewBodyFeatureOperation
 DAZU = adsk.fusion.FeatureOperations.JoinFeatureOperation
@@ -296,8 +485,9 @@ MATERIAL_GRUPPEN = [
     ('PETG',         ['Magnethalter',
                       'REF_Ring_Antenne', 'REF_Antenne_Dach', 'REF_Antenne_Seite_links',
                       'REF_Rahmenspule', 'REF_LS_A_links', 'REF_LS_A_rechts',
-                      'REF_LS_B_links', 'REF_LS_B_rechts']),
-    ('Steel',        ['Riegelstift', 'REF_Hubmagnet', 'Steckbolzen_links', 'Steckbolzen_rechts']),
+                      'REF_LS_B_links', 'REF_LS_B_rechts', 'REF_LS_T_links', 'REF_LS_T_rechts']),
+    ('Steel',        ['Riegelstift', 'REF_Hubmagnet', 'Steckbolzen_links', 'Steckbolzen_rechts',
+                      'Scharnierstift']),
     ('ABS Plastic',  ['REF_Napf']),
 ]
 # Durchsicht für das Polymerglas (0 = unsichtbar, 1 = deckend)
@@ -305,8 +495,11 @@ DURCHSICHT = {
     'Dach': 0.25, 'Seitenwand_links': 0.25, 'Seitenwand_rechts': 0.25,
     'Tuer': 0.5, 'Tuer_hinten': 0.5,
 }
-# Körper, deren Name so beginnt, bekommen dieses Material (Abschnitte der Führung)
-MATERIAL_PRAEFIX = [('Fuehrung_', 'PETG')]
+# Körper, deren Name so beginnt, bekommen dieses Material (Druckteile; die
+# Platzhalter der Elektronik nur, damit sie überhaupt eins haben)
+MATERIAL_PRAEFIX = [('Fuehrung_', 'PETG'), ('Gehaeuse_', 'PETG'), ('Deckel_', 'PETG'),
+                    ('Klappe_', 'PETG'), ('Fuss_', 'PETG'), ('Kamerahaube', 'PETG'),
+                    ('REF_', 'ABS Plastic')]
 # Holzoptik für die Spanplatte: erste Bibliotheks-Appearance, deren Name
 # einen dieser Begriffe enthält. Nichts gefunden = Optik bleibt, kein Fehler.
 HOLZ_OPTIK = ['Particle', 'Chipboard', 'OSB', 'Pine', 'Oak', 'Wood',
@@ -672,6 +865,31 @@ class Bauer:
             for i in range(sk.profiles.count):
                 profile.add(sk.profiles.item(i))
             self._achs_extrusion(komp, profile, name, n_vz, None, None, WEG, ziel, True)
+
+    def winkel(self, ausdruck):
+        """Ausdruck -> Winkel in rad."""
+        return self.um.evaluateExpression(ausdruck, 'deg')
+
+    def prisma(self, name, achse, punkte, a0, a1, op, koerper):
+        """Prisma entlang `achse`: Vieleck aus `punkte` (Liste von Dicts
+        Modellachse -> cm für die beiden anderen Achsen), von a0 bis a1
+        (Ausdrücke). Für geneigte Teile: Das Vieleck liegt beim Skriptlauf
+        fest, nur a0 und a1 hängen an Parametern."""
+        quer = [m for m in 'xyz' if m != achse]
+        bereich = {m: (min(p[m] for p in punkte), max(p[m] for p in punkte)) for m in quer}
+        bereich[achse] = (self.wert(a0), self.wert(a1))
+        for komp in self._ziele(name, op, koerper, bereich):
+            sk = komp.sketches.add(self._ebene(komp, achse))
+            sk.name = name
+            abb, n_vz = self._abbildung(sk, achse)
+            (mu, vu), (mv, vv) = abb['u'], abb['v']
+            ecken = [P(vu * p[mu], vv * p[mv]) for p in punkte]
+            linien = sk.sketchCurves.sketchLines
+            erste = letzte = linien.addByTwoPoints(ecken[0], ecken[1])
+            for q in ecken[2:]:
+                letzte = linien.addByTwoPoints(letzte.endSketchPoint, q)
+            linien.addByTwoPoints(letzte.endSketchPoint, erste.startSketchPoint)
+            self._achs_extrusion(komp, sk.profiles.item(0), name, n_vz, a0, a1, op, koerper, False)
 
     def _achs_extrusion(self, komp, profil, name, n_vz, a0, a1, op, koerper, durch):
         ext = komp.features.extrudeFeatures
@@ -1065,6 +1283,471 @@ def bohrlehre_magnethalter(app, design, b):
     return lehre
 
 
+# --- Elektronik (Rev. 12, Schaltung in docs/10) ---------------------------------
+
+def mm_text(cm):
+    """Wert in cm -> Ausdruck in mm, für Lagen, die beim Skriptlauf feststehen."""
+    return '{:.3f} mm'.format(cm * 10.0)
+
+
+def fuss_schrauben(b):
+    """Dachschrauben unter den Gehäusefüßen in cm, je Seite. Sie werden durch
+    längere ersetzt, die auch den Fuß halten."""
+    x0, x1 = b.wert('fuss_x0'), b.wert('fuss_x1')
+    return {seite: [(x, y) for x, y in schraubbild(b)['dach_holm'] if x0 < x < x1 and y * vz > 0]
+            for seite, vz in (('links', 1), ('rechts', -1))}
+
+
+def lesemodul_schraube(b):
+    """Dachschraube im linken Oberholm, die das Lesemodul-Gehäuse hält (x, y in
+    cm). None, wenn keine zwischen die Module passt."""
+    x0 = b.wert('lm_x0 + lm_wand + lm_sockel_d / 2')
+    x1 = b.wert('lm_x1 - lm_wand - lm_sockel_d / 2')
+    for x, y in schraubbild(b)['dach_holm']:
+        if y > 0 and x0 <= x <= x1:
+            return x, y
+    return None
+
+
+def auflage_flaechen(b):
+    """Grundflächen der neuen Teile, die direkt auf dem Dach stehen:
+    (Name, x0, x1, y0, y1) in cm. Sie dürfen kein Lüftungsloch zudecken."""
+    w = b.wert
+    return [('Fuss_Gehaeuse_links', w('fuss_x0'), w('fuss_x1'), w('fuss_y0'), w('geh_y')),
+            ('Fuss_Gehaeuse_rechts', w('fuss_x0'), w('fuss_x1'), -w('geh_y'), -w('fuss_y0')),
+            ('Kamerahaube', w('kam_x0'), w('kam_x1'), w('kam_y0'), w('kam_y1')),
+            ('Gehaeuse_Lesemodul', w('lm_x0 - lm_lasche'), w('lm_x1 + lm_lasche'), w('lm_y0'), w('lm_y1'))]
+
+
+def kamera_lage(b):
+    """Geneigte Kamera, Halteplatten und IR-Strahler in der Ebene x-z (cm).
+    Kamera und Strahler sind um kam_neigung nach hinten geneigt. Ihre tiefste
+    Stelle liegt kam_luft über dem Dach, die Objektiv- bzw. LED-Front bei
+    kam_ox. Eine Quelle für Modell und Bericht."""
+    w = b.wert
+    th = b.winkel('kam_neigung')
+    a = (math.sin(th), -math.cos(th))       # Blickrichtung: schräg nach hinten unten
+    e = (math.cos(th), math.sin(th))        # entlang der Platine, nach hinten oben
+
+    def ecken(s0, s1, t0, t1, ox, oz):
+        return [{'x': ox + s * e[0] + t * a[0], 'z': oz + s * e[1] + t * a[1]}
+                for s, t in ((s0, t0), (s1, t0), (s1, t1), (s0, t1))]
+
+    def tiefste(s0, s1, t0, t1):
+        return min(s * e[1] + t * a[1] for s in (s0, s1) for t in (t0, t1))
+
+    boden = w('dach_oben + kam_luft')
+    h0, h1 = -w('kam_halter_abst + kam_halter_d'), -w('kam_halter_abst')
+    pl, pd, ob, oh = w('kam_pl'), w('kam_pd'), w('kam_ob'), w('kam_oh')
+    # Kamera, Ursprung = Mitte der Platinenrückseite
+    ox = w('kam_ox') - oh * a[0]
+    oz = boden - min(tiefste(-pl / 2, pl / 2, 0, pd), tiefste(-ob / 2, ob / 2, pd, oh))
+    lage = {'platine': ecken(-pl / 2, pl / 2, 0, pd, ox, oz),
+            'objektiv': ecken(-ob / 2, ob / 2, pd - 0.05, oh, ox, oz),
+            'halter': ecken(-pl / 2, pl / 2, h0, h1, ox, oz),
+            'linse': (ox + oh * a[0], oz + oh * a[1]),
+            'neigung': th}
+    # IR-Strahler, gleich geneigt
+    il, idk = w('ir_l'), w('ir_d')
+    ix = w('kam_ox') - idk * a[0]
+    iz = boden - tiefste(-il / 2, il / 2, 0, idk)
+    lage['ir'] = ecken(-il / 2, il / 2, 0, idk, ix, iz)
+    lage['ir_halter'] = ecken(-il / 2 - 0.1, il / 2 + 0.1, h0, h1, ix, iz)
+    return lage
+
+
+def gehaeuse_bauen(b):
+    """Elektronikgehäuse vorn auf dem Dach, direkt hinter dem Stirnbrett (docs/07,
+    Elektronik auf dem Dach). Links das Akkufach mit Klappe: Scharnier vorn,
+    geöffnet lehnt die Klappe am Stirnbrett, ein Magnet hält sie zu. Rechts das
+    Elektronikfach mit verschraubtem Deckel, darauf Taster und Kippschalter.
+    Das Gehäuse steht auf zwei Füßen über den Oberholmen, geh_luft über dem
+    Dach: Die Lüftungslöcher bleiben frei, darunter sitzen Magnethalter und
+    Kamerahaube. Die Füße sind durch vorhandene Dachlöcher in die Oberholme
+    geschraubt, das Gehäuse zusätzlich ins Stirnbrett."""
+    geh, deckel, klappe = 'Gehaeuse_Elektronik', 'Deckel_Elektronik', 'Klappe_Akkufach'
+    b.quader(geh, '0 mm', 'geh_x1', '-geh_y', 'geh_y', 'geh_z0', 'geh_z1', NEU, geh)
+    b.quader(geh + '_Innenraum', 'geh_wand', 'geh_x1 - geh_wand', '-geh_y + geh_wand',
+             'geh_y - geh_wand', 'geh_boden_z', 'geh_z1 + 1 mm', WEG, geh)
+    b.quader(geh + '_Trennwand', '0 mm', 'geh_x1', 'elek_y1', 'akku_y0', 'geh_z0', 'geh_z1', DAZU, geh)
+    # Schraubdome für den Deckel in den Ecken des Elektronikfachs
+    for k, (x, y) in enumerate((x, y) for x in DOM_X for y in DOM_Y):
+        b.quader('Dom_{}'.format(k + 1), '({}) - dom_a / 2'.format(x), '({}) + dom_a / 2'.format(x),
+                 '({}) - dom_a / 2'.format(y), '({}) + dom_a / 2'.format(y),
+                 'geh_boden_z - 0.5 mm', 'geh_z1', DAZU, geh)
+        b.zylinder('Dom_Einsatz_{}'.format(k + 1), x, y, 'm3_einsatz',
+                   'geh_z1 - m3_tief', 'geh_z1 + 1 mm', WEG, geh)
+    # Säule mit Magnettasche an der Rückwand des Akkufachs, Gegenstück in der Klappe
+    b.quader('Magnetsaeule', 'geh_x1 - geh_wand - 10 mm', 'geh_x1 - geh_wand + 0.5 mm',
+             'magnet_y - 6 mm', 'magnet_y + 6 mm', 'geh_boden_z - 0.5 mm', 'geh_z1', DAZU, geh)
+    b.zylinder('Magnettasche_Gehaeuse', 'geh_x1 - geh_wand - 5 mm', 'magnet_y', 'magnet_d',
+               'geh_z1 - magnet_t', 'geh_z1 + 1 mm', WEG, geh)
+    # Kabel: Verschraubungen im Boden und in der rechten Stirnseite, Akkuleitung
+    # durch die Trennwand, Ablauf im Akkufach
+    unten = ('geh_z0 - 1 mm', 'geh_boden_z + 1 mm')
+    for name, x, y in GEH_BODEN_LOECHER:
+        b.zylinder(name, x, y, 'verschr_loch', unten[0], unten[1], WEG, geh)
+    b.zylinder_achse('Verschraubung_rechts', 'y', {'x': GEH_SEITE_LOCH[0], 'z': GEH_SEITE_LOCH[1]},
+                     'verschr_loch', '-geh_y - 1 mm', '-geh_y + geh_wand + 1 mm', WEG, geh)
+    b.zylinder_achse('Durchfuehrung_Akkuleitung', 'y', {'x': 'geh_x1 / 2', 'z': 'geh_boden_z + 6 mm'},
+                     '8 mm', 'elek_y1 - 1 mm', 'akku_y0 + 1 mm', WEG, geh)
+    b.zylinder('Ablauf_Akkufach', 'geh_x1 / 2 - 5 mm', '(akku_y0 + fuss_y0) / 2', '5 mm',
+               unten[0], unten[1], WEG, geh)
+    # Zwei Schrauben von innen ins Stirnbrett (Bohrlehre_Gehaeuse)
+    for k, y in enumerate(STIRN_SCHRAUBEN_Y):
+        b.zylinder_achse('Schraube_Stirnbrett_{}'.format(k + 1), 'x',
+                         {'y': y, 'z': 'geh_z1 - stirn_schraube_z'}, 'schraube_loch',
+                         '-1 mm', 'geh_wand + 1 mm', WEG, geh)
+
+    # Deckel des Elektronikfachs mit Taster und Kippschalter
+    oben = ('geh_z1 - 1 mm', 'geh_z1 + deckel_d + 1 mm')
+    b.quader(deckel, '0 mm', 'geh_x1', '-geh_y', 'trenn_y - deckel_spalt / 2',
+             'geh_z1', 'geh_z1 + deckel_d', NEU, deckel)
+    for k, (x, y) in enumerate((x, y) for x in DOM_X for y in DOM_Y):
+        b.zylinder('Deckel_Schraube_{}'.format(k + 1), x, y, 'm3_loch', oben[0], oben[1], WEG, deckel)
+    b.zylinder('Deckel_Taster', 'bedien_x', 'taster_y', 'taster_loch', oben[0], oben[1], WEG, deckel)
+    b.zylinder('Deckel_Kippschalter', 'bedien_x', 'kipp_y', 'kipp_loch', oben[0], oben[1], WEG, deckel)
+
+    # Klappe des Akkufachs mit Scharnier vorn und Regenschürze links
+    b.quader(klappe, '0 mm', 'geh_x1 + klappe_griff', 'trenn_y + deckel_spalt / 2', 'geh_y + geh_wand',
+             'geh_z1', 'geh_z1 + deckel_d', NEU, klappe)
+    b.quader('Klappe_Schuerze', 'sch_d + sch_spiel', 'geh_x1 + klappe_griff', 'geh_y + 0.5 mm',
+             'geh_y + geh_wand', 'geh_z1 - klappe_schuerze', 'geh_z1 + 0.5 mm', DAZU, klappe)
+    b.zylinder('Magnettasche_Klappe', 'geh_x1 - geh_wand - 5 mm', 'magnet_y', 'magnet_d',
+               'geh_z1 - 1 mm', 'geh_z1 + magnet_t', WEG, klappe)
+    # Gelenkaugen am Gehäuse an beiden Enden; dort ist die Klappe vorn bis zu
+    # ihrem Rand ausgespart, sonst schwenkt sie beim Öffnen in die Trennwand
+    achse = {'x': 'sch_x', 'z': 'sch_z'}
+    augen = (('akku_y0', 'akku_y0 + sch_auge', 'trenn_y', 'akku_y0 + sch_auge + sch_spiel'),
+             ('geh_y - sch_auge', 'geh_y', 'geh_y - sch_auge - sch_spiel', 'geh_y + geh_wand + 1 mm'))
+    for k, (y0, y1, a0, a1) in enumerate(augen):
+        b.zylinder_achse('Scharnier_Gehaeuse_{}'.format(k + 1), 'y', achse, 'sch_d', y0, y1, DAZU, geh)
+        b.quader('Klappe_Aussparung_{}'.format(k + 1), '-1 mm', 'sch_d + sch_spiel', a0, a1,
+                 'geh_z1 - 1 mm', 'geh_z1 + deckel_d + 1 mm', WEG, klappe)
+    y0, y1 = 'akku_y0 + sch_auge + sch_spiel', 'geh_y - sch_auge - sch_spiel'
+    b.zylinder_achse('Scharnier_Klappe', 'y', achse, 'sch_d', y0, y1, DAZU, klappe)
+    b.quader('Aussparung_Scharnier', '-1 mm', 'sch_d + sch_spiel',
+             '({}) - sch_spiel'.format(y0), '({}) + sch_spiel'.format(y1),
+             'sch_z - sch_d / 2 - sch_spiel', 'geh_z1 + 1 mm', WEG, geh)
+    b.zylinder_achse('Scharnier_Bohrung', 'y', achse, 'sch_stift + spiel_gleit',
+                     'akku_y0 - 1 mm', 'geh_y + 1 mm', WEG, [geh, klappe])
+    b.zylinder_achse('Scharnierstift', 'y', achse, 'sch_stift', 'akku_y0 + 0.5 mm', 'geh_y - 0.5 mm',
+                     NEU, 'Scharnierstift')
+
+    # Füße über den Oberholmen. Die Dachschraube darunter wird durch eine längere
+    # ersetzt, die durch den Fuß geht. Das Gehäuse ist mit M4 auf die Füße geschraubt.
+    fs = fuss_schrauben(b)
+    for seite, y0, y1 in seiten('fuss_y0', 'geh_y'):
+        fuss = 'Fuss_Gehaeuse_' + seite
+        b.quader(fuss, 'fuss_x0', 'fuss_x1', y0, y1, 'dach_oben', 'geh_z0', NEU, fuss)
+        for x, y in fs[seite]:
+            b.zylinder(fuss + '_Senkung', mm_text(x), mm_text(y), 'fuss_senk',
+                       'dach_oben + fuss_steg', 'geh_z0 + 1 mm', WEG, fuss)
+            b.zylinder(fuss + '_Schraube', mm_text(x), mm_text(y), 'schraube_loch',
+                       'dach_oben - 1 mm', 'dach_oben + fuss_steg + 1 mm', WEG, fuss)
+        y = 'fuss_ey' if seite == 'links' else '-fuss_ey'
+        for k, x in enumerate(FUSS_EINSATZ_X):
+            b.zylinder('{}_Einsatz_{}'.format(fuss, k + 1), x, y, 'm4_einsatz',
+                       'geh_z0 - m4_tief', 'geh_z0 + 1 mm', WEG, fuss)
+            b.zylinder('Loch_{}_{}'.format(fuss, k + 1), x, y, 'm4_loch',
+                       unten[0], unten[1], WEG, geh)
+
+    # Platzhalter der Elektronik, nur zur Kontrolle der Lage (docs/10)
+    b.quader('REF_Akkuplatte', 'geh_x1 / 2 - platte_b / 2', 'geh_x1 / 2 + platte_b / 2',
+             'akku_y0', 'akku_y0 + platte_d', 'geh_boden_z + platte_z',
+             'geh_boden_z + platte_z + platte_l', NEU, 'REF_Akkuplatte')
+    b.quader('REF_Akku_NPF', 'geh_x1 / 2 - akku_b / 2', 'geh_x1 / 2 + akku_b / 2',
+             'akku_y0 + platte_d', 'akku_y0 + platte_d + akku_h', 'geh_boden_z + platte_z + 2 mm',
+             'geh_boden_z + platte_z + 2 mm + akku_l', NEU, 'REF_Akku_NPF')
+    xr, yr = 'geh_x1 - geh_wand - 8 mm', '-geh_y + geh_wand + 10 mm'
+    zp = 'geh_boden_z + bolzen_h'
+    b.quader('REF_HAT_SIM7600', xr + ' - hat_l', xr, yr, yr + ' + hat_b', zp, zp + ' + hat_h',
+             NEU, 'REF_HAT_SIM7600')
+    b.quader('REF_Pi_Zero', xr + ' - pi_l', xr, '-45 mm', '-45 mm + pi_b', zp, zp + ' + pi_h',
+             NEU, 'REF_Pi_Zero')
+    zr = 'geh_boden_z + raster_z'
+    zb = zr + ' + 1.6 mm'
+    b.quader('REF_Lochraster', 'geh_wand + 7 mm', 'geh_wand + 7 mm + raster_l', yr, yr + ' + raster_b',
+             zr, zb, NEU, 'REF_Lochraster')
+    b.quader('REF_ESP32_Board', 'geh_wand + 13 mm', 'geh_wand + 13 mm + esp_l', '-108 mm',
+             '-108 mm + esp_b', zb, zb + ' + esp_h', NEU, 'REF_ESP32_Board')
+    b.quader('REF_Wandler_5V', 'geh_wand + 13 mm', 'geh_wand + 13 mm + wandler_l', '-75 mm',
+             '-75 mm + wandler_b', zb, zb + ' + 7 mm', NEU, 'REF_Wandler_5V')
+    b.quader('REF_Funkempfaenger', 'geh_wand + 42 mm', 'geh_wand + 42 mm + funk_l', '-75 mm',
+             '-75 mm + funk_b', zb, zb + ' + 6 mm', NEU, 'REF_Funkempfaenger')
+    b.quader('REF_LTE_Antenne', 'geh_x1 - geh_wand - 1.5 mm', 'geh_x1 - geh_wand',
+             '-geh_y + geh_wand + 12 mm', '-geh_y + geh_wand + 12 mm + lte_l',
+             'geh_z1 - 35 mm', 'geh_z1 - 35 mm + lte_b', NEU, 'REF_LTE_Antenne')
+    b.zylinder('REF_Taster', 'bedien_x', 'taster_y', 'taster_loch - 0.2 mm',
+               'geh_z1 - taster_tief', 'geh_z1 + deckel_d', NEU, 'REF_Taster')
+    b.zylinder('REF_Taster_Ring', 'bedien_x', 'taster_y', 'taster_loch + 3 mm',
+               'geh_z1 + deckel_d', 'geh_z1 + deckel_d + 2 mm', DAZU, 'REF_Taster')
+    b.quader('REF_Kippschalter', 'bedien_x - 6.5 mm', 'bedien_x + 6.5 mm', 'kipp_y - 4 mm',
+             'kipp_y + 4 mm', 'geh_z1 - 15 mm', 'geh_z1 - 0.5 mm', NEU, 'REF_Kippschalter')
+    b.zylinder('REF_Kippschalter_Hebel', 'bedien_x', 'kipp_y', 'kipp_loch - 0.5 mm',
+               'geh_z1 - 1 mm', 'geh_z1 + deckel_d + 14 mm', DAZU, 'REF_Kippschalter')
+
+
+def kamera_bauen(b):
+    """Kamerahaube unter dem Gehäuse, im lochfreien Streifen hinter dem
+    Stirnbrett neben dem Magnethalter: in der Mitte das Kamerafach, links und
+    rechts je ein IR-Fach. Die Wände gehen bis aufs Dach (Moosgummi), damit
+    sich die IR-LEDs nicht im Dach spiegeln. Kamera und IR-Strahler sind um
+    kam_neigung nach hinten geneigt und blicken schräg durch das Dach in die
+    Falle. Die Haube ist von innen an den Gehäuseboden geschraubt."""
+    haube, geh = 'Kamerahaube', 'Gehaeuse_Elektronik'
+    b.quader(haube, 'kam_x0', 'kam_x1', 'kam_y0', 'kam_y1', 'kam_z0', 'geh_z0', NEU, haube)
+    faecher = (('IR_rechts', 'kam_y0 + kam_wand', 'kam_y0 + kam_wand + ir_fach', 'ir_halter'),
+               ('Kamera', 'kam_fy0', 'kam_fy1', 'halter'),
+               ('IR_links', 'kam_y1 - kam_wand - ir_fach', 'kam_y1 - kam_wand', 'ir_halter'))
+    for fach, y0, y1, _ in faecher:
+        b.quader('Kamerahaube_Fach_' + fach, 'kam_x0 + kam_wand', 'kam_x1 - kam_wand', y0, y1,
+                 'kam_z0 - 1 mm', 'geh_z0 - kam_deckel', WEG, haube)
+    # Geneigte Halteplatten, seitlich an den Fachwänden angebunden
+    lage = kamera_lage(b)
+    for fach, y0, y1, teil in faecher:
+        b.prisma('Kamerahaube_Halter_' + fach, 'y', lage[teil], '({}) - 0.5 mm'.format(y0),
+                 '({}) + 0.5 mm'.format(y1), DAZU, haube)
+    # Kamera und IR-Strahler (Platzhalter)
+    b.prisma('REF_Kamera', 'y', lage['platine'], 'kam_cy - kam_pb / 2', 'kam_cy + kam_pb / 2',
+             NEU, 'REF_Kamera')
+    b.prisma('REF_Kamera_Objektiv', 'y', lage['objektiv'], 'kam_cy - kam_ob / 2',
+             'kam_cy + kam_ob / 2', DAZU, 'REF_Kamera')
+    for seite, y in (('rechts', 'ir_y_r'), ('links', 'ir_y_l')):
+        name = 'REF_IR_LED_' + seite
+        b.prisma(name, 'y', lage['ir'], '{} - ir_l / 2'.format(y), '{} + ir_l / 2'.format(y), NEU, name)
+    # Schlitz für das Kamerakabel und Löcher für die IR-Leitungen durch
+    # Kopfplatte und Gehäuseboden
+    z0, z1 = 'geh_z0 - kam_deckel - 1 mm', 'geh_boden_z + 1 mm'
+    b.quader('Schlitz_Kamerakabel', 'kam_x0 + 8 mm', 'kam_x0 + 32 mm', 'kam_cy + 8 mm',
+             'kam_cy + 11 mm', z0, z1, WEG, [haube, geh])
+    for seite, y in (('rechts', 'ir_y_r'), ('links', 'ir_y_l')):
+        b.zylinder('Loch_IR_' + seite, 'kam_x0 + 19 mm', y, '4 mm', z0, z1, WEG, [haube, geh])
+    # Verschraubung mit dem Gehäuseboden: Gewindeeinsätze M3 in der Kopfplatte
+    for k, (x, y) in enumerate(KAM_EINSATZ):
+        b.zylinder('Kamerahaube_Einsatz_{}'.format(k + 1), x, y, 'm3_einsatz',
+                   'geh_z0 - m3_tief', 'geh_z0 + 1 mm', WEG, haube)
+        b.zylinder('Loch_Kamerahaube_{}'.format(k + 1), x, y, 'm3_loch',
+                   'geh_z0 - 1 mm', 'geh_boden_z + 1 mm', WEG, geh)
+
+
+def lesemodul_bauen(b):
+    """Lesemodul-Gehäuse am linken Oberholm neben Dach- und Seitenantenne: Platz
+    für zwei Module (Stufe 1, eins je Antenne; Stufe 2 braucht nur eins), kurze
+    Zuleitungen zu den Antennen. Es steht auf dem Dach über dem Oberholm und
+    deckt kein Lüftungsloch zu. Die vorhandene Dachschraube hält es (Spax 4 x 25
+    statt 4 x 20 durch den Sockel), sonst kommt kein Metall in Spulennähe.
+    Der Deckel ist mit zwei Schrauben in Laschen an den Stirnseiten befestigt."""
+    geh, deckel = 'Gehaeuse_Lesemodul', 'Deckel_Lesemodul'
+    b.quader(geh, 'lm_x0', 'lm_x1', 'lm_y0', 'lm_y1', 'dach_oben', 'lm_z1', NEU, geh)
+    b.quader(geh + '_Innenraum', 'lm_x0 + lm_wand', 'lm_x1 - lm_wand', 'lm_y0 + lm_wand',
+             'lm_y1 - lm_wand', 'dach_oben + lm_wand', 'lm_z1 + 1 mm', WEG, geh)
+    laschen = (('lm_x0 - lm_lasche', 'lm_x0 + 0.5 mm', 'lm_x0 - lm_lasche / 2'),
+               ('lm_x1 - 0.5 mm', 'lm_x1 + lm_lasche', 'lm_x1 + lm_lasche / 2'))
+    for k, (x0, x1, _) in enumerate(laschen):
+        b.quader('{}_Lasche_{}'.format(geh, k + 1), x0, x1, 'lm_ym - 7 mm', 'lm_ym + 7 mm',
+                 'dach_oben', 'lm_z1', DAZU, geh)
+    b.quader(deckel, 'lm_x0 - lm_lasche', 'lm_x1 + lm_lasche', 'lm_y0', 'lm_y1',
+             'lm_z1', 'lm_z1 + lm_wand', NEU, deckel)
+    for k, (_, _, x) in enumerate(laschen):
+        b.zylinder('{}_Einsatz_{}'.format(geh, k + 1), x, 'lm_ym', 'm3_einsatz',
+                   'lm_z1 - m3_tief', 'lm_z1 + 1 mm', WEG, geh)
+        b.zylinder('{}_Schraube_{}'.format(deckel, k + 1), x, 'lm_ym', 'm3_loch',
+                   'lm_z1 - 1 mm', 'lm_z1 + lm_wand + 1 mm', WEG, deckel)
+    # Sockel um die vorhandene Dachschraube, die das Gehäuse hält
+    schraube = lesemodul_schraube(b)
+    xs = mm_text(schraube[0]) if schraube else '(lm_x0 + lm_x1) / 2'
+    if schraube:
+        ys = mm_text(schraube[1])
+        b.zylinder(geh + '_Sockel', xs, ys, 'lm_sockel_d', 'dach_oben + lm_wand - 0.5 mm',
+                   'dach_oben + lm_wand + lm_sockel_h', DAZU, geh)
+        b.zylinder(geh + '_Schraube', xs, ys, 'schraube_loch', 'dach_oben - 1 mm',
+                   'dach_oben + lm_wand + lm_sockel_h + 1 mm', WEG, geh)
+    # Kabel: vorn zum Elektronikgehäuse, innen zur Dachantenne, außen zur Seitenantenne
+    zk = 'dach_oben + lm_wand + 9 mm'
+    b.zylinder_achse(geh + '_Kabel_vorn', 'x', {'y': 'lm_y0 + lm_wand + 6 mm', 'z': zk},
+                     'lm_kabel_loch', 'lm_x0 - 1 mm', 'lm_x0 + lm_wand + 1 mm', WEG, geh)
+    b.zylinder_achse(geh + '_Kabel_Dachantenne', 'y', {'x': '({}) + 20 mm'.format(xs), 'z': zk},
+                     'lm_kabel_loch', 'lm_y0 - 1 mm', 'lm_y0 + lm_wand + 1 mm', WEG, geh)
+    b.zylinder_achse(geh + '_Kabel_Seitenantenne', 'y', {'x': '({}) - 20 mm'.format(xs), 'z': zk},
+                     'lm_kabel_loch', 'lm_y1 - lm_wand - 1 mm', 'lm_y1 + 1 mm', WEG, geh)
+    # Platzhalter der Module vor und hinter dem Sockel
+    zm = 'dach_oben + lm_wand + 3 mm'
+    rand = '({}) - lm_sockel_d / 2 - 1 mm'.format(xs), '({}) + lm_sockel_d / 2 + 1 mm'.format(xs)
+    for k, (x0, x1) in enumerate(((rand[0] + ' - mod_l', rand[0]), (rand[1], rand[1] + ' + mod_l'))):
+        name = 'REF_Lesemodul_{}'.format(k + 1)
+        b.quader(name, x0, x1, 'lm_ym - mod_b / 2', 'lm_ym + mod_b / 2', zm, zm + ' + mod_h',
+                 NEU, name)
+
+
+def kabelkanal_bauen(b):
+    """Kabelkanäle (Kaufteil, selbstklebend) außen an den Oberholmen, vom
+    Elektronikgehäuse bis hinter die Lichtschranke B. Links und rechts sind nur
+    über das Gehäuse verbunden: keine Leiterschleife um den Kasten (docs/10)."""
+    for seite, y0, y1 in seiten('aussen_y', 'aussen_y + kanal_t'):
+        name = 'REF_Kabelkanal_' + seite
+        b.quader(name, 'fuss_x0', 'ls_x + 20 mm', y0, y1, 'holm_z0 + (holm_h - kanal_b) / 2',
+                 'holm_z0 + (holm_h + kanal_b) / 2', NEU, name)
+
+
+def bohrlehre_gehaeuse(app, design, b):
+    """Lochbild der zwei Schrauben, mit denen das Elektronikgehäuse ins
+    Stirnbrett geschraubt wird, zum Anzeichnen an der Rückseite des Stirnbretts.
+    Oberkante bündig mit der Oberkante des Stirnbretts, rechte Kante bündig mit
+    seiner rechten Seite. Ausgeblendet."""
+    komp = b.teil('Bohrlehre_Gehaeuse')
+    ebenen = komp.constructionPlanes
+    e_in = ebenen.createInput()
+    e_in.setByOffset(komp.yZConstructionPlane, VI('-160 mm'))
+    ebene = ebenen.add(e_in)
+    ebene.name = 'Ebene_Bohrlehre_Gehaeuse'
+    ebene.isLightBulbOn = False
+    sk = komp.sketches.add(ebene)
+    sk.name = 'Skizze_Bohrlehre_Gehaeuse'
+    x_e = ebene.geometry.origin.x
+
+    def s(y, z):
+        q = sk.modelToSketchSpace(adsk.core.Point3D.create(x_e, y, z))
+        return P(q.x, q.y)
+
+    z = b.wert('geh_z1 - stirn_schraube_z')
+    ys = [b.wert(y) for y in STIRN_SCHRAUBEN_Y]
+    kreise = sk.sketchCurves.sketchCircles
+    for y in ys:
+        kreise.addByCenterRadius(s(y, z), b.wert('schraube_loch') / 2)
+    sk.sketchCurves.sketchLines.addTwoPointRectangle(
+        s(-b.wert('aussen_y'), z - 1.5), s(max(ys) + 1.5, b.wert('portal_h')))
+    prof = max((sk.profiles.item(i) for i in range(sk.profiles.count)),
+               key=lambda p: p.areaProperties().area)
+    ext = komp.features.extrudeFeatures.addSimple(prof, VI('3 mm'), NEU)
+    lehre = ext.bodies.item(0)
+    lehre.name = 'Bohrlehre_Gehaeuse'
+    material_zuweisen(app, design, lehre, 'PLA')
+    lehre.isLightBulbOn = False
+    return lehre
+
+
+def druckteile_elektronik(b):
+    """Druckmaße der neuen Druckteile (Name, L, B, H in mm) für den Bauraum-Check."""
+    mm = b.mm
+    return [('Gehaeuse_Elektronik', mm('geh_l'), mm('geh_b'), mm('geh_h + sch_d / 2 + deckel_d / 2')),
+            ('Deckel_Elektronik', mm('geh_l'), mm('geh_y + trenn_y'), mm('deckel_d')),
+            ('Klappe_Akkufach', mm('geh_l + klappe_griff'), mm('geh_y + geh_wand - trenn_y'),
+             mm('klappe_schuerze + sch_d / 2 + deckel_d / 2')),
+            ('Fuss_Gehaeuse', mm('fuss_x1 - fuss_x0'), mm('geh_y - fuss_y0'), mm('geh_luft')),
+            ('Kamerahaube', mm('kam_x1 - kam_x0'), mm('kam_y1 - kam_y0'), mm('geh_z0 - kam_z0')),
+            ('Gehaeuse_Lesemodul', mm('lm_l + 2 * lm_lasche'), mm('lm_y1 - lm_y0'), mm('lm_h')),
+            ('Deckel_Lesemodul', mm('lm_l + 2 * lm_lasche'), mm('lm_y1 - lm_y0'), mm('lm_wand'))]
+
+
+def hinweise_elektronik(b):
+    """Bericht zur Elektronik (Rev. 12). Nutzt nur Parameter und Lagen, läuft
+    also auch ohne Fusion."""
+    mm, w = b.mm, b.wert
+    ok = lambda bedingung: '' if bedingung else '! '
+    h = []
+    oben = mm('geh_z1 + deckel_d')
+    h.append('{}Elektronikgehäuse {:.0f} x {:.0f} x {:.0f} mm vorn auf dem Dach, auf zwei Füßen {:.0f} mm über '
+             'dem Dach. Oberkante mit Deckel {:.0f} mm über dem Boden, {:.0f} mm unter der Oberkante des '
+             'Stirnbretts: von vorn nicht zu sehen'.format(
+                 ok(oben + 2 <= mm('portal_h')), mm('geh_l'), mm('geh_b'), mm('geh_h'), mm('geh_luft'),
+                 oben, mm('portal_h') - oben))
+    xs, ys = lueft_raster(b)
+    r = w('lueft_d') / 2
+    halter_oben = mm('stift_z + mag_h / 2 + halter_oben')
+    vor_loch = min(xs) * 10 - mm('lueft_d / 2') - mm('kam_x1')
+    h.append('{}Unter dem Gehäuse: Magnethalter {:.0f} mm unter dem Gehäuseboden, Kamerahaube {:.0f} mm neben '
+             'dem Magnethalter und {:.0f} mm vor der ersten Lochspalte im Dach'.format(
+                 ok(mm('geh_z0') - halter_oben >= 10 and mm('-kam_y1 - halter_y') >= 3 and vor_loch >= 1),
+                 mm('geh_z0') - halter_oben, mm('-kam_y1 - halter_y'), vor_loch))
+    zu = sorted({name for name, x0, x1, y0, y1 in auflage_flaechen(b) for x in xs for y in ys
+                 if x + r > x0 and x - r < x1 and y + r > y0 and y - r < y1})
+    unter = sum(1 for x in xs for y in ys if x - r < w('geh_x1') and abs(y) - r < w('geh_y'))
+    h.append('{}Dachlöcher: {}; {} liegen unter dem Gehäuse mit {:.0f} mm Luft darüber'.format(
+        ok(not zu), 'keins zugedeckt' if not zu else 'ZUGEDECKT von ' + ', '.join(zu), unter, mm('geh_luft')))
+    # Akkufach und Elektronikfach
+    ax, ay, az = mm('geh_x1 - 2 * geh_wand'), mm('geh_y - geh_wand - akku_y0'), mm('geh_z1 - geh_boden_z')
+    quer = mm('platte_d + akku_h')
+    ueber = az - mm('platte_z + 2 mm + akku_l')
+    h.append('{}Akkufach innen {:.0f} x {:.0f} x {:.0f} mm: Akkuplatte {:.0f} x {:.0f} x {:.0f} an der Trennwand, '
+             'NP-F-Akku bis {:.1f} mm dick senkrecht eingeschoben, darüber {:.0f} mm und daneben je {:.0f} mm '
+             'zum Greifen. Ablauf Ø 5 im Boden'.format(
+                 ok(quer + 3 <= ay and ueber >= mm('akku_griff') and mm('platte_b') + 10 <= ax),
+                 ax, ay, az, mm('platte_b'), mm('platte_l'), mm('platte_d'), mm('akku_h'), ueber,
+                 (ax - mm('akku_b')) / 2))
+    h.append('Elektronikfach innen {:.0f} x {:.0f} x {:.0f} mm: HAT und Pi nebeneinander auf {:.0f} mm Bolzen, '
+             'darüber in {:.0f} mm die Lochrasterplatine mit ESP32-Board, Wandler und Funkempfänger, '
+             'LTE-Antenne innen an der Rückwand. Deckel mit 4 x M3 in Gewindeeinsätze'.format(
+                 ax, mm('elek_y1 + geh_y - geh_wand'), az, mm('bolzen_h'), mm('raster_z')))
+    ant = mm('ant_x - ant_a / 2 - geh_x1')
+    rahmen = mm('rahmen_x - rahmen_t / 2 - geh_x1')
+    h.append('{}Akku, Pi, HAT und Wandler {:.0f} mm vor Dach- und Seitenantenne, {:.0f} mm vor der Rahmenspule '
+             '(mind. 150)'.format(ok(min(ant, rahmen) >= 150), ant, rahmen))
+    h.append('Bedienung auf dem Deckel: Taster mit Leuchtring Ø {:.0f} und Kippschalter AUTO/FUNK Ø {:.1f}. '
+             'Daneben die Klappe des Akkufachs: Scharnier vorn, offen lehnt sie am Stirnbrett, ein Magnet 6 x 3 '
+             'hält sie zu. Scharnierstift Ø {:.0f} x {:.0f}'.format(
+                 mm('taster_loch'), mm('kipp_loch'), mm('sch_stift'), mm('geh_y - akku_y0 - 1 mm')))
+    # Befestigung
+    fs = fuss_schrauben(b)
+    tief = mm('spax_l_fuss - fuss_steg - dach_d')
+    xe = sorted({round(x * 10) for x, _ in fs['links'] + fs['rechts']})
+    h.append('{}Füße auf den Oberholmen: Die Dachschrauben bei x = {} mm werden durch Spax 4 x {:.0f} ersetzt '
+             '(durch Fuß und Dach), {:.0f} mm im Oberholm, Spitze {:.0f} mm vor der Unterseite. Gehäuse mit '
+             '4 x M4 in Gewindeeinsätze auf die Füße'.format(
+                 ok(fs['links'] and fs['rechts'] and 12 <= tief <= mm('holm_h') - 2),
+                 ', '.join(str(x) for x in xe) or 'KEINE', mm('spax_l_fuss'), tief, mm('holm_h') - tief))
+    tief_s = mm('spax_l_stirn - geh_wand')
+    h.append('{}Gehäuse zusätzlich mit 2 Spax 4 x {:.0f} von innen ins Stirnbrett: {:.0f} mm tief, Spitze {:.0f} mm '
+             'vor der Vorderseite, an der die Tür läuft (Bohrlehre_Gehaeuse)'.format(
+                 ok(mm('span_d') - tief_s >= 3), mm('spax_l_stirn'), tief_s, mm('span_d') - tief_s))
+    # Kamera
+    lage = kamera_lage(b)
+    lx, lz = lage['linse'][0] * 10, lage['linse'][1] * 10
+    hoehe = lz - mm('dach_oben')
+    grenze = math.degrees(math.atan2(mm('kam_x1 - kam_wand') - lx, hoehe))
+    th = math.degrees(lage['neigung'])
+    ab, bis = max(0.0, th - KAMERA_BILDFELD / 2.0), min(grenze, th + KAMERA_BILDFELD / 2.0)
+    kopf = math.degrees(math.atan2(mm('napf_x') - lx, lz - 100))
+    teile = lage['platine'] + lage['objektiv'] + lage['halter'] + lage['ir'] + lage['ir_halter']
+    drin = all(w('kam_x0') <= p['x'] <= w('kam_x1 - kam_wand') and
+               w('dach_oben') < p['z'] <= w('geh_z0 - kam_deckel') for p in teile)
+    h.append('{}Kamera {:.0f}° nach hinten geneigt, Objektiv {:.1f} mm über dem Dach bei x = {:.0f} mm. Sicht '
+             'durch das Dach von {:.0f}° bis {:.0f}° gegen die Senkrechte (Bildfeld {}°, Haubenwand {:.0f}°): '
+             'Boden von ca. {:.0f} bis {:.0f} mm, Kopf der Katze am Napf bei {:.0f}°{}'.format(
+                 ok(drin), th, hoehe, lx, ab, bis, KAMERA_BILDFELD, grenze,
+                 lx + lz * math.tan(math.radians(ab)), min(lx + lz * math.tan(math.radians(bis)), mm('innen_l')),
+                 kopf, '' if kopf <= bis else ' – außerhalb'))
+    # Lesemodul-Gehäuse
+    schraube = lesemodul_schraube(b)
+    neben = mm('lm_y0 - ant_a / 2')
+    vor = mm('rahmen_x - rahmen_t / 2 - lm_x1 - lm_lasche')
+    h.append('{}Lesemodul-Gehäuse {:.0f}–{:.0f} mm hinter dem Stirnbrett über dem linken Oberholm, {:.0f} mm neben '
+             'der Dachantenne, {:.0f} mm vor der Rahmenspule (Stufe 2). Gehalten von der Dachschraube bei x = {} mm: '
+             'Spax 4 x 25 statt 4 x 20 durch den Sockel, {:.0f} mm im Oberholm'.format(
+                 ok(schraube is not None and vor >= 5 and neben >= 5), mm('lm_x0 - lm_lasche'),
+                 mm('lm_x1 + lm_lasche'), neben, vor,
+                 '{:.0f}'.format(schraube[0] * 10) if schraube else 'KEINE',
+                 mm('25 mm - lm_wand - lm_sockel_h - dach_d')))
+    # Türschranke
+    d_tuer = mm('ls_t_x - tuer_x1')
+    loch = min(math.hypot(mm('ls_t_x') - x * 10, mm('ls_t_z') - z)
+               for x in xs for z in (mm('lueft_z1'), mm('lueft_z2')))
+    h.append('{}Türschranke T {:.0f} mm hinter dem Stirnbrett, {:.0f} mm hinter der geschlossenen Tür, {:.0f} mm '
+             'hoch (docs/10: 30–50 und 50–100 mm), {:.0f} mm zum nächsten Lüftungsloch'.format(
+                 ok(30 <= d_tuer <= 50 and 50 <= mm('ls_t_z') <= 100 and loch >= mm('(lueft_d + ls_loch) / 2 + 5 mm')),
+                 mm('ls_t_x'), d_tuer, mm('ls_t_z'), loch))
+    h.append('Kabel: Verschraubungen M12 im Gehäuseboden (Hubmagnet, links) und in der rechten Stirnseite, '
+             'Druckausgleich M12, Kabelkanäle außen an den Oberholmen bis {:.0f} mm. Links und rechts nur über '
+             'das Gehäuse verbinden, keine Schleife um den Kasten. Die Kanäle kreuzen die Rahmenspule '
+             '(Stufe 2)'.format(mm('ls_x + 20 mm')))
+    druck = druckteile_elektronik(b)
+    gross = max(max(l, br, ho) for _, l, br, ho in druck)
+    h.append('{}Druckteile Elektronik (PETG, besser ASA in der Sonne): {}. Größtes Maß {:.0f} mm'.format(
+        ok(gross <= BAURAUM_MM - 6), ', '.join('{} {:.0f} x {:.0f} x {:.0f}'.format(n, l, br, ho)
+                                               for n, l, br, ho in druck), gross))
+    return h
+
+
 def materialien_und_optik(app, design, b):
     """Material je Körper, Holzoptik für die Spanplatte, Durchsicht fürs Glas.
     Gibt die nicht gefundenen Materialnamen zurück."""
@@ -1147,8 +1830,8 @@ def hinweise_sammeln(b, anzahl_loecher):
             masse += k.physicalProperties.mass
     h.append('Innenraum {:.0f} x {:.0f} x {:.0f} mm (L x B x H)'.format(
         mm('innen_l'), mm('innen_b'), mm('innen_h')))
-    h.append('Außen ca. {:.0f} x {:.0f} x {:.0f} mm mit Magnet, Führung, Antennen und '
-             'Lichtschranken, ca. {:.1f} kg ohne REF-Teile und Elektronik'.format(
+    h.append('Außen ca. {:.0f} x {:.0f} x {:.0f} mm mit Magnet, Führung, Antennen, '
+             'Lichtschranken und Elektronikgehäuse, ca. {:.1f} kg ohne REF-Teile (Akku, Platinen)'.format(
                  (hi[0] - lo[0]) * 10, (hi[1] - lo[1]) * 10, (hi[2] - lo[2]) * 10, masse))
 
     # Tür
@@ -1316,7 +1999,9 @@ def hinweise_sammeln(b, anzahl_loecher):
     h.append('{}Dachschrauben mind. {:.0f} mm von der Dachantenne (nach dem Anbau abstimmen), '
              'Unterlegscheiben {:.0f} mm von der Rahmenspule'.format(
                  ok(zu_ant >= 30 and zu_rahmen >= 0), zu_ant, zu_rahmen))
-    h.append('Lüftungs- und Schraublöcher hängen nicht an Parametern: nach Änderung neu ausführen.')
+    h += hinweise_elektronik(b)
+    h.append('Lüftungs- und Schraublöcher, die geneigte Kamera und die Schrauben unter Füßen und '
+             'Lesemodul-Gehäuse hängen nicht an Parametern: nach Änderung neu ausführen.')
     return h
 
 
@@ -1358,7 +2043,12 @@ def run(context):
         verschraubung_bauen(b)
         chipleser_referenz_bauen(b)
         chipleser_aussen_bauen(b)
+        gehaeuse_bauen(b)
+        kamera_bauen(b)
+        lesemodul_bauen(b)
+        kabelkanal_bauen(b)
         bohrlehre_magnethalter(app, design, b)
+        bohrlehre_gehaeuse(app, design, b)
 
         # 4) Material und Optik
         fehlend = materialien_und_optik(app, design, b)

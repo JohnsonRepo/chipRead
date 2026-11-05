@@ -104,6 +104,8 @@ def auswerter(kf):
         return float(eval(re.sub(r'\bmm\b', '', ausdruck), {'__builtins__': {}}, werte))
 
     for eintrag in kf.PARAMETER:
+        if eintrag[2] != 'mm':
+            continue            # Winkel (Kamera) braucht der Zuschnitt nicht
         werte[eintrag[0]] = ev(eintrag[1])
     for name, ausdruck, _ in kf.ABGELEITET + kf.STELLUNG:
         werte[name] = ev(ausdruck)
@@ -256,7 +258,7 @@ def lage(loecher):
         m = re.match(r'Lichtschranke_(\w+)', h.name)
         if m:
             zusatz = ' (Lichtschranke {})'.format(
-                {'A': 'A, Eingang', 'B': 'B, Napf'}.get(m.group(1), m.group(1)))
+                {'T': 'T, Tür', 'A': 'A, Eingang', 'B': 'B, Napf'}.get(m.group(1), m.group(1)))
         teile.append('X {} | Y {}{}'.format(z(h.X), z(h.Y), zusatz))
     return '; '.join(teile)
 
