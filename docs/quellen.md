@@ -34,3 +34,12 @@
 - [RS – Osram SFH 300 FA](https://uk.rs-online.com/web/p/phototransistors/6548047P)
 - [Conrad – Datenblatt LED-Fassung SMZ1089 (M8 × 0,75, 100 cN·m)](https://asset.conrad.com/media10/add/160267/c1/-/gl/000185957DS01/tehnicni-podatki-172369-led-razlicica-kovina-primerno-za-led-led-5-mm-s-privijanjem.pdf)
 - [ledrise – Chromfassung M8 für 5-mm-LEDs](https://www.ledrise.eu/leds/chrome-casing-outer-reflector-for-5mm-leds.html)
+
+## Kamera, Mobilfunk und Stromversorgung
+- [Waveshare – SIM7600G-H 4G HAT (Jumper PWR und Flugmodus)](https://www.waveshare.com/sim7600g-h-4g-hat.htm)
+- [Melopero – SIM7600G-H 4G HAT (Händlerbeschreibung der UART-Jumper A/B/C)](https://www.melopero.com/?p=105974)
+- [SIMCom – SIM7600G/G-H Hardware Design V1.00 (Betriebsarten, Stromaufnahme)](https://files.waveshare.com/upload/e/e6/SIM7600G_SIM7600G-H_Hardware_Design_V1.00.pdf)
+- [CNX Software – Leistungsaufnahme Pi Zero 2 W (ca. 120 mA im Leerlauf)](https://www.cnx-software.com/2021/12/09/raspberry-pi-zero-2-w-power-consumption/)
+- [Jeff Geerling – Leistungsaufnahme Pi Zero 2 W (ca. 100 mA im Leerlauf)](https://www.jeffgeerling.com/blog/2021/disabling-cores-reduce-pi-zero-2-ws-power-consumption-half/)
+- [Hackaday – Pi Zero 2 W, ca. 45 mA nach dem Herunterfahren](https://hackaday.com/2021/11/01/the-pi-zero-2-w-is-the-most-efficient-pi)
+- [Pololu – D36V28F5, Step-down 5 V / 3,2 A (Enable-Eingang, Schlafstrom 10–20 µA pro Volt)](https://www.pololu.com/product/3782)

@@ -18,6 +18,8 @@
                                              └─► Ausgabe: E-Paper / BLE / LTE-M / LoRaWAN (offen)
 ```
 
+Das Blockschaltbild zeigt die Vereinsfalle. Die Schaltung der Eigenbau-Falle mit Lichtschranke, Kamera und LTE steht in [08](08-schaltung.md).
+
 ## Lesemodul: Kandidaten
 
 | Modul | Daten | Bewertung |
@@ -75,7 +77,8 @@ Faustformel: Tage = nutzbare Kapazität / (Ruhestrom × 24 h + Auslösungen pro 
 
 - **Der Ruhestrom entscheidet, nicht der Leser.** Ein typisches ESP32-Entwicklerboard (Power-LED, USB-Wandler, AMS1117) zieht im Tiefschlaf 5–15 mA. Deshalb ein eigenes LDO mit wenigen µA Ruhestrom, das 8,4 V verträgt (z. B. MCP1703A-3302 oder HT7333), keine Power-LED und kein dauerhaft versorgter USB-Wandler. Den Ruhestrom mit dem Multimeter nachmessen.
 - **Lichtschranke der Eigenbau-Falle:** Läuft sie dauernd am selben Akku, verbraucht sie mehr als alles andere. Gepulst fällt sie kaum ins Gewicht, siehe nächster Abschnitt. Der Hubmagnet bekommt nur einen kurzen Puls, das zählt nicht.
-- **Lesen vor dem Auslösen** im Dauerbetrieb bräuchte ca. 23 Wh pro Tag: im Sommer ein Solarmodul von ca. 10 W, im Winter eher 40–50 W und einen deutlich größeren Akku. Sparsamer wäre ein Sensor am Eingang, der den Leser nur weckt, wenn ein Tier hineingeht. Ob überhaupt vor dem Auslösen gelesen wird, entscheidet der Verein.
+- **Lesen vor dem Auslösen** im Dauerbetrieb bräuchte ca. 23 Wh pro Tag: im Sommer ein Solarmodul von ca. 10 W, im Winter eher 40–50 W und einen deutlich größeren Akku. Sparsamer wäre ein Sensor am Eingang, der den Leser nur weckt, wenn ein Tier hineingeht. In der Eigenbau-Falle übernimmt die Lichtschranke diese Rolle ([08](08-schaltung.md)). Ob überhaupt vor dem Auslösen gelesen wird, entscheidet der Verein.
+- **Kamera und LTE** in der Eigenbau-Falle (05.11.2026): Jede Sitzung (Foto und Meldung, ca. 1,5 min) kostet ca. 10 mAh, bei schlechtem Netz ca. 20 mAh. Beim Warten mit 3 Statusbildern am Tag hält 2S1P ca. 70 Tage, mit einer Auslösung am Tag und Kontrollbildern ca. 4 Wochen. Strombilanz in [08](08-schaltung.md).
 - **Zum Akku:** Markenzellen (z. B. Samsung 35E, LG MJ1), 2S-Schutzplatine (BMS) und Sicherung, Balancer-Anschluss zum Laden mit einem 2S-Ladegerät. Nicht unter 0 °C laden. Den Akku mindestens 20 cm von der Spule entfernt einbauen, die Zellen haben Stahlbecher (siehe [05](05-antenne.md)).
 
 ### Lichtschranke der Eigenbau-Falle (05.11.2026)
@@ -107,6 +110,9 @@ Laufzeit mit Lichtschranke (Schätzwerte), Lesegerät mit sparsamem Ruhezustand 
 | E-Paper an der Falle | Zeigt die Nummer auch ohne Strom weiter an, einfach |
 | Bluetooth LE an eine iPhone-App (Swift) | Wenn jemand in der Nähe wartet |
 | LTE-M oder LoRaWAN | Unbeaufsichtigte Fallen: sofortige Nachricht mit Chipnummer |
+| LTE mit Kamera | Unbeaufsichtigte Fallen mit Foto der Katze. Mehr Strom pro Meldung (ca. 10 mAh) |
+
+**Eigenbau-Falle (05.11.2026):** Der Entwickler will Kamera und Internet ausprobieren, mit dem vorhandenen SIM7600G-H-4G-HAT (LTE Cat 4), einem Pi Zero 2 W und einer Raspberry-Pi-Kamera. Der ESP32 bleibt die Steuerung und schaltet die Kamera- und Funkeinheit nur bei Bedarf ein. Schaltung, Ablauf und Strombilanz in [08](08-schaltung.md). Offen sind der Benachrichtigungsweg (Vorschlag: Telegram-Bot) und ob die Kamera jederzeit abrufbar sein soll.
 
 ## Mehrere Antennen
 

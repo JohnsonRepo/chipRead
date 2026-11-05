@@ -19,7 +19,7 @@ Die Simulation vergleicht nur Varianten. Ob das Konzept trägt, zeigen erst Mess
 3. **Antenne in der Falle,** provisorisch an der geplanten Stelle, Abstand zum Gitter notieren. Abstimmung mit den Resonanzkondensatoren wiederholen.
 4. **Durchgangstest:** Transponder am Stab **waagerecht in Laufrichtung** in Nackenhöhe durch die Falle führen (17–24 cm hoch), außerdem in Fressposition (9–16 cm hoch, 15–22 cm vor der Rückwand).
 5. **Ring:** wickeln, auf die Induktivität der Originalantenne des Moduls abgleichen (WL-134: ca. 580 µH, sonst `python3 kalibrierung.py --induktivitaet <µH>`), einbauen, Schritt 4 wiederholen, zusätzlich mit dem Chip 0/5/10/15 cm vor der Ringebene.
-6. **Stromaufnahme** messen: Lesen, Deep Sleep, Laufzeit mit dem Akku hochrechnen.
+6. **Stromaufnahme** messen: Lesen, Deep Sleep, Laufzeit mit dem Akku hochrechnen. Für die Eigenbau-Falle zusätzlich die ganze Schaltung, Tabelle „Strom der Schaltung“ unten und [08](08-schaltung.md).
 7. **Temperatur:** Lesetest kalt (z. B. Kühlschrank), falls ein Modul mit 0 °C Untergrenze oder ohne Temperaturangabe (DONGKER) eingesetzt wird, siehe M7 in [07](07-testbox.md).
 
 ## Moduldaten (gemessen)
@@ -36,6 +36,19 @@ Aus der Inbetriebnahme, siehe [07](07-testbox.md).
 | Ausgabeverhalten (einmal / wiederholt, Takt) | | |
 | Datenformat: Rohdaten (Hex) und Nummer vom Aufkleber | | |
 | Fehllesungen in 5 min ohne Chip | | |
+
+## Strom der Schaltung (gemessen)
+
+Eigenbau-Falle, Schaltung aus [08](08-schaltung.md). Ruhestrom mit dem Multimeter im µA-Bereich zwischen Akku und Hauptschalter messen, die Sitzung im mA-Bereich mit Stoppuhr oder mit einem USB-Messgerät am 5-V-Ausgang.
+
+| Messung | Erwartet (Schätzung) | Gemessen | Bemerkung |
+|---|---|---|---|
+| Ruhestrom, Lichtschranke aus | < 50 µA | | |
+| Ruhestrom mit gepulster Lichtschranke | ca. 0,2–0,25 mA | | |
+| Lesen (Lesemodul und ESP32) | ca. 170 mA | | Modul notieren |
+| Kamera- und Funksitzung: Dauer, mittlerer Strom, Ladung | ca. 1,5 min, ca. 10 mAh | | Netzqualität notieren |
+| 5-V-Schiene aus, Pi aus | 0 µA | | Kontrolle: keine Rückspeisung über die UART |
+| Lichtschranke in voller Sonne: Wert ohne LED | unter 2/3 des Messbereichs | | sonst R5 anpassen |
 
 ## Messprotokoll
 

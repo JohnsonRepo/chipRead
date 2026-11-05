@@ -2,7 +2,7 @@
 
 Chip-Lesegerät für eine Lebendfalle eines Tierschutzvereins. Wenn eine Streunerkatze in die Falle geht, soll ihre **Mikrochipnummer** (ISO 11784/11785, FDX-B, 134,2 kHz) automatisch ausgelesen und angezeigt oder verschickt werden.
 
-## Stand (30.10.2026)
+## Stand (05.11.2026)
 
 - ✅ **Lichtschranke der Falle repariert:** gebrochene Lötstelle am Empfänger nachgelötet, die Falle funktioniert wieder. Isolierung und Zugentlastung sind noch offen.
 - ✅ **Konzept Chip-Leser:** LF-Lesemodul + ESP32 + eigener Akku, angebunden per Optokoppler am Hubmagneten.
@@ -10,8 +10,9 @@ Chip-Lesegerät für eine Lebendfalle eines Tierschutzvereins. Wenn eine Streune
 - ✅ **Testmodul bestellt (21.10.2026):** DONGKER, 26 × 26 mm, Antenne 74 × 54 mm. Laut Händlerangabe vermutlich zu schwach für den Ring, das klärt die Messung.
 - ✅ **Testbox geplant:** Messschiene für reproduzierbare Reichweitenmessungen, Kalibrierung des Modells per `sim/kalibrierung.py`.
 - ✅ **Eigenbau-Falle geplant (30.10.2026):** Holzrahmen und Plexiglas statt Stahlgitter. Antennenempfehlung: eine Zylinderspule um den Fallenkörper (`sim/eigenbau.py`, [`docs/05`](docs/05-antenne.md)).
-- ⏳ **Nächster Schritt:** Test-Transponder besorgen, Tischtest, Testbox bauen und messen, danach die Spule für die Eigenbau-Falle wählen, wickeln und testen.
-- ❓ **Offen:** Ausgabe (E-Paper, BLE-App, LTE-M/LoRaWAN), Modulwahl.
+- ✅ **Schaltung der Eigenbau-Falle geplant (05.11.2026):** ESP32 mit gepulster Lichtschranke, Hubmagnet und Leser, dazu Kamera und LTE über Pi Zero 2 W und SIM7600G-H-HAT, nur bei Bedarf eingeschaltet ([`docs/08`](docs/08-schaltung.md)).
+- ⏳ **Nächster Schritt:** Test-Transponder besorgen, Tischtest, Testbox bauen und messen, danach die Spule für die Eigenbau-Falle wählen, wickeln und testen. Die Schaltung auf dem Steckbrett aufbauen und den Strom messen.
+- ❓ **Offen:** Modulwahl, Ausgabe an der Vereinsfalle, Benachrichtigungsweg der Eigenbau-Falle (Vorschlag: Telegram-Bot).
 
 ## Inhalt
 
@@ -25,6 +26,7 @@ Chip-Lesegerät für eine Lebendfalle eines Tierschutzvereins. Wenn eine Streune
 | [`docs/05-antenne.md`](docs/05-antenne.md) | Simulationsergebnisse, Ring-Bauvorschlag, Windungszahlen |
 | [`docs/06-testplan.md`](docs/06-testplan.md) | Testschritte und Messprotokoll |
 | [`docs/07-testbox.md`](docs/07-testbox.md) | Testbox: Bauplan, Verdrahtung, Messablauf, Auswertung |
+| [`docs/08-schaltung.md`](docs/08-schaltung.md) | Schaltung der Eigenbau-Falle: Lichtschranke, Hubmagnet, Leser, Kamera und LTE, Pinbelegung, Strombilanz |
 | [`docs/quellen.md`](docs/quellen.md) | Datenblätter und Quellen |
 | [`sim/`](sim/) | Feldmodell (Python/numpy) zum Vergleich von Antennenpositionen, Eigenbau-Varianten, Kalibrierung mit Messwerten |
 | `docs/fotos/` | Fotos der Falle und der Sensoren |

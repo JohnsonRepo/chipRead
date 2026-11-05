@@ -6,7 +6,7 @@ Ein **Tierschutzverein** fängt Streunerkatzen mit einer elektrischen Lebendfall
 
 **Neu (30.10.2026):** Der Entwickler baut eine **eigene Falle** (Holzrahmen, Seiten aus Plexiglas bzw. Polycarbonat, kein Stahlgitter). Die Vereinsfalle bleibt als Referenz dokumentiert.
 
-Ausführlich in `docs/01`–`07`. Diese Datei ist die Kurzfassung.
+Ausführlich in `docs/01`–`08`. Diese Datei ist die Kurzfassung.
 
 ## Über den Entwickler
 
@@ -31,14 +31,15 @@ Ausführlich in `docs/01`–`07`. Diese Datei ist die Kurzfassung.
 - **Antenne in der Vereinsfalle (Stahlgitter): Ring um den Futternapf** (Innen-Ø 18–20 cm, senkrecht, Ringebene 5–8 cm vor der Napfmitte, offener Rahmen, PETG, Kunststoffschrauben). Simulation in `sim/` und `docs/05`. Decke und Seitenwände fallen in der Simulation klar durch.
 - Windungen für 580 µH (WL-134): Ø 20 cm ≈ 34, Ø 16 cm ≈ 39. Immer mit LCR-Meter abgleichen, eingebaut nachstimmen.
 - **Architektur:** LF-Lesemodul (UART) + **ESP32** + **eigener Akku 2S Li-Ion**. Das Modul wird direkt versorgt, **ohne Schaltregler** (der kostet Reichweite). Module, die nur 5 V vertragen, über einen LDO. Wecken per **Optokoppler am Hubmagneten**, dann einige Minuten lesen, danach Deep Sleep. Akku laut Abschätzung: **2S1P aus zwei 18650** reicht ca. 2 Monate bei 2 Auslösungen pro Tag, wenn der Ruhestrom unter 50 µA bleibt (`docs/04`).
+- **Eigenbau-Falle (Plan 05.11.2026, `docs/08`):** Der ESP32 (Empfehlung: ESP32-S3) bleibt die Steuerung (Lichtschranke per ULP, Hubmagnet, Leser). Kamera und Internet über **Pi Zero 2 W + SIM7600G-H-4G-HAT + Raspberry-Pi-Kamera** (vorhanden), vom ESP32 über einen Highside-P-MOSFET vor dem 5-V-Wandler nur für kurze Sitzungen eingeschaltet (ca. 10 mAh pro Sitzung). **Nie gleichzeitig mit dem Leser.** Nur der ESP32 schaltet den Hubmagneten. Kann die Falle keinen Fang mehr melden (Akku leer), entschärft sie sich. 2S1P reicht für übliche Einsätze (Warten mit 3 Statusbildern am Tag ca. 70 Tage).
 - Mehrere Lesemodule **nie gleichzeitig** senden lassen, sondern abwechselnd (ca. 300 ms).
 
 ## Offene Entscheidungen (nicht eigenmächtig festlegen, nachfragen)
 
 1. **Lesemodul:** WL-134 (Reichweite, ca. 120 mA @ 9 V, Referenz der Simulation) oder Priority 1 Design RFIDRW-E-TTL (38 mA, aber laut Listing 0 °C Untergrenze). Zum Testen bestellt (21.10.2026): **DONGKER-Modul** 26 × 26 mm, Antenne 74 × 54 mm, 5 V, Händler: Ohrmarke 6 cm. Laut Modell für den Ring erst ab ca. 6 cm Freifeld-Reichweite (2 × 12 mm) brauchbar, siehe `docs/07`. **Empfehlung (30.10.2026): WL-134** mit 97 × 97-mm-Antenne (Nutzerbericht 16–18 cm, Ring braucht ≥ 10 cm), Abnahme in der Testbox, siehe `docs/04`.
-2. **Ausgabe:** E-Paper an der Falle, BLE an eine iPhone-App, oder LTE-M/LoRaWAN für unbeaufsichtigte Fallen.
-3. **Lesen vor dem Auslösen** (registrierte Katzen nicht fangen): Entscheidung des Vereins. Braucht Dauerbetrieb (ca. 3 Ah pro Tag, nur mit Solar) oder einen Sensor am Eingang, der den Leser weckt.
-4. **Eigenbau-Falle:** Maße und Antenne. Empfehlung (30.10.2026): **Zylinderspule um den Fallenkörper** (Rechteck, Windungen über die Länge verteilt, eine Antenne), wenn das Modul in der Testbox ca. 14 cm schafft, sonst Ring um den Napf (`sim/eigenbau.py`, `docs/05`). Gehäuse aus Polycarbonat statt Acryl, gut belüftet. Auslösung per **Lichtschranke** (Entscheidung 05.11.2026), gepulst betreiben (ULP-Coprozessor des ESP32 oder kleiner Extra-Controller), dann reicht 2S1P. ESP32 mit ULP wählen (ESP32 oder ESP32-S3, nicht C3). Der ESP32 löst den Hubmagneten selbst aus, kein Optokoppler (`docs/04`).
+2. **Ausgabe:** E-Paper an der Falle, BLE an eine iPhone-App, oder LTE-M/LoRaWAN für unbeaufsichtigte Fallen. **Eigenbau-Falle (05.11.2026):** Kamera + LTE mit dem vorhandenen SIM7600G-H-HAT ausprobieren (Entscheidung des Entwicklers). Offen: Benachrichtigungsweg (Vorschlag Telegram-Bot), Abruf nur bei Ereignissen und zu festen Zeiten (Plan) oder jederzeit (Modem in Bereitschaft, nur mit Solar).
+3. **Lesen vor dem Auslösen** (registrierte Katzen nicht fangen): Entscheidung des Vereins. Braucht Dauerbetrieb (ca. 3 Ah pro Tag, nur mit Solar) oder einen Sensor am Eingang, der den Leser weckt. In der Eigenbau-Falle ginge es mit der Lichtschranke ohne Dauerbetrieb: erst lesen, dann auslösen (`docs/08`).
+4. **Eigenbau-Falle:** Maße und Antenne. Empfehlung (30.10.2026): **Zylinderspule um den Fallenkörper** (Rechteck, Windungen über die Länge verteilt, eine Antenne), wenn das Modul in der Testbox ca. 14 cm schafft, sonst Ring um den Napf (`sim/eigenbau.py`, `docs/05`). Gehäuse aus Polycarbonat statt Acryl, gut belüftet. Auslösung per **Lichtschranke** (Entscheidung 05.11.2026), gepulst betreiben (ULP-Coprozessor des ESP32 oder kleiner Extra-Controller), dann reicht 2S1P. ESP32 mit ULP wählen (ESP32 oder ESP32-S3, nicht C3). Der ESP32 löst den Hubmagneten selbst aus, kein Optokoppler (`docs/04`). Schaltung und Pinbelegung in `docs/08`.
 
 ## Nächste Schritte
 
@@ -46,7 +47,8 @@ Ausführlich in `docs/01`–`07`. Diese Datei ist die Kurzfassung.
 2. Tischtest: UART-Ausgabe lesen, Nummernformat gegen den Aufdruck prüfen (`docs/07`, Inbetriebnahme).
 3. **Testbox** bauen (`docs/07`), Freifeld-Reichweite messen und das Modell kalibrieren (`sim/kalibrierung.py`).
 4. Antenne für die Eigenbau-Falle nach der Messung wählen (`sim/eigenbau.py`), wickeln, abgleichen, provisorisch testen (Transponder am Holzstab, waagerecht in Laufrichtung).
-5. Erst danach: Falle und Spulenträger als Fusion-Skript und Firmware (geplant: `firmware/`, ESP32).
+5. Schaltung nach `docs/08` auf dem Steckbrett aufbauen, Ruhestrom und Sitzungsstrom messen (`docs/06`). Vorher klären: Kameramodell (NoIR?), Jumper des HATs.
+6. Erst danach: Falle und Spulenträger als Fusion-Skript und Firmware (geplant: `firmware/` für den ESP32, dazu ein Dienst auf dem Pi).
 
 ## Arbeitsregeln für dieses Repo
 
