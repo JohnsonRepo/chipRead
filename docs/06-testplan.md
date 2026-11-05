@@ -32,4 +32,6 @@ Die Simulation vergleicht nur Varianten. Ob das Konzept trägt, zeigen erst Mess
 | 31.10.2026 | Testmodul 26 × 26 mm (Typ unbekannt) | – | – | – | – | TXD-Ruhepegel 4,7 V | Modul an 5 V vom ESP32. Über der Grenze von 3,6 V, daher Teiler 1 kΩ / 2 kΩ (≈ 3,1 V an GPIO 26) |
 | 31.10.2026 | keins (TXD abgezogen) | – | – | Testpaket 999 000000123456 | – | Selbsttest mit Brücke D25–D26: TEST OK, 30 Byte über UART (9600 Baud), 0 Prüfsummenfehler | ESP32-Seite geprüft: GPIO 26, UART, Parser, Display |
 | 31.10.2026 | – | – | – | – | – | Lesefenster öffnete sich bei 2 von 5 Neustarts ohne Tastendruck (nach 1,8 s und 3,4 s) | Ursache offen, vermutet: Störungen auf der Tasterleitung GPIO 27 (schwacher interner Pull-up). Bei den letzten 2 Neustarts nicht mehr aufgetreten |
+| 02.11.2026 | Testmodul 26 × 26 mm (Typ unbekannt) | Originalantenne 74 × 54 mm | – | – | – | Gleichstromwiderstand der Antenne 11 Ω | Spule durchgängig. Vorher kein Messwert, weil der Lack an den Drahtenden isolierte |
+| 02.11.2026 | Testmodul 26 × 26 mm (Typ unbekannt) | Prüfstand, Originalantenne | – | Typ nicht festgehalten | senkrecht zur Antenne (Anweisung) | 2 Lesefenster, 90 s und 60 s: 0 Byte vom Modul | Ob der Chip in beiden Fenstern davorlag, ist nicht bestätigt. Prüfung von J3, D26 und Modulstrom steht aus, Ursache offen |
 | | | | | | | | |
