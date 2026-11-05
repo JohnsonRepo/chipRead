@@ -16,6 +16,8 @@ Stand 05.11.2026. Gilt für die Eigenbau-Falle (Holzrahmen, Polycarbonat, Lichts
 
 ## Blockschaltbild
 
+Den vollständigen Schaltplan als Übersicht erzeugt [`hardware/schaltplan.py`](../hardware/schaltplan.py) als [`hardware/schaltplan.svg`](../hardware/schaltplan.svg). Nach Änderungen an Pins oder Bauteilen in diesem Dokument neu erzeugen.
+
 ```
  NP-F-Akku (7,2 V) ─ Akkuplatte ─ Sicherung 5 A ─ VBAT (6,0–8,4 V)
                                                     │

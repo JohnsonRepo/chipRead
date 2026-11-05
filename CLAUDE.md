@@ -57,4 +57,5 @@ Ausführlich in `docs/01`–`08`. Diese Datei ist die Kurzfassung.
 - Neue Messergebnisse in `docs/06-testplan.md` eintragen. Weicht die Messung von der Simulation ab, `sim/` anpassen und `docs/05` aktualisieren.
 - Die Fallenelektronik des Vereins nicht umbauen. Das Chip-Modul muss sich rückstandslos entfernen lassen.
 - Sicherheit der Tiere geht vor: keine erreichbaren Kabel, keine Kanten, keine Teile, die eine Katze verletzen oder die Falltür blockieren können.
+- Schaltplan: `cd hardware && python3 schaltplan.py` erzeugt `hardware/schaltplan.svg` (nur Standardbibliothek). Ändern sich Pins oder Bauteile in `docs/08`, den Schaltplan mitziehen.
 - Simulation: `cd sim && python3 feldmodell.py && python3 vergleich.py` (nur numpy). `feldmodell.py` enthält einen Selbsttest. Messwerte aus der Testbox: `python3 kalibrierung.py --reichweite <cm>`, Eigenbau-Falle: `python3 eigenbau.py --antenne 97x97 --reichweite <cm>`.

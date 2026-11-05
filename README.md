@@ -28,6 +28,7 @@ Chip-Lesegerät für eine Lebendfalle eines Tierschutzvereins. Wenn eine Streune
 | [`docs/07-testbox.md`](docs/07-testbox.md) | Testbox: Bauplan, Verdrahtung, Messablauf, Auswertung |
 | [`docs/08-schaltung.md`](docs/08-schaltung.md) | Schaltung der Eigenbau-Falle: Lichtschranke, Hubmagnet, Leser, Kamera und LTE, Pinbelegung, Strombilanz |
 | [`docs/quellen.md`](docs/quellen.md) | Datenblätter und Quellen |
+| [`hardware/`](hardware/) | Schaltplan der Eigenbau-Falle als Übersicht (`schaltplan.svg`, erzeugt mit `schaltplan.py`) |
 | [`sim/`](sim/) | Feldmodell (Python/numpy) zum Vergleich von Antennenpositionen, Eigenbau-Varianten, Kalibrierung mit Messwerten |
 | `docs/fotos/` | Fotos der Falle und der Sensoren |
 
