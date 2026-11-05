@@ -541,41 +541,7 @@ Bei der Vorgabe von 30 h reicht **jeder NP-F-Akku** mit großer Reserve, auch be
 
 ## Stückliste
 
-| Teil | Beispiel | Hinweis |
-|---|---|---|
-| Mikrocontroller-Board | Soldered NULA DeepSleep ESP32-S3 | **bestellen**, Alternative ESP32-S3-DevKitM-1 |
-| LDO für das Board | MCP1703A-4002 (VBAT-Eingang des NULA) oder MCP1703A-3302 (3V3-Pin) | 2 µA Eigenverbrauch, bis 16 V |
-| LDO 5 V, nur für 5-V-Lesemodule | MCP1703A-5002 | |
-| Step-down 5 V | Pololu D36V28F5 (5 V, 3,2 A) | EN offen lassen |
-| P-MOSFET Q4 | AO4407A (SO-8) | oder ähnlich, niedriger R_DS(on) bei −4,5 V |
-| P-MOSFET Q1, Q6 | AO3401A (SOT-23) | Leser, Pi |
-| N-MOSFET Q1a, Q4a, Q6a | 2N7000 oder 2N7002 | |
-| N-MOSFET Q2 | IRLB8721 (TO-220) | Hubmagnet |
-| N-MOSFET Q3, Q5 | AO3400A (oder IRLB8721) | IR-LEDs |
-| Freilaufdiode D1 | SB540 oder 1N5822 | |
-| IR-LEDs Lichtschranken | 2 × TSAL6200 (940 nm) | hinten und Tür |
-| Fototransistoren | 2 × SFH 300 FA (5 mm) oder SFH 309 FA (3 mm) | mit Tageslichtfilter, je ein schwarzes Röhrchen |
-| IR-LEDs Kamera | 4 × 850 nm, ±20° oder breiter | |
-| Reedkontakt mit Magnet | | |
-| Funkempfänger 433 MHz mit Lerncode | z. B. QIACHIP RX480E-4 | 3,3–5 V, höchstens ca. 5 mA, mit passendem Handsender (z. B. TX118SA-4) |
-| Kippschalter AUTO/FUNK | wasserdicht, mit Schutzkappe | beschriften |
-| Taster mit LED-Ring, wasserdicht | z. B. 16 mm | LED für 3–6 V oder ohne Vorwiderstand |
-| Kondensatoren | 1000 µF / 16 V, 1000 µF / 10 V low ESR, 470 µF / 16 V, 220 µF / 6,3 V, 100 µF / 16 V, 1 µF, 100 nF | |
-| Widerstände | 2 × 68 Ω, 2 × 18 Ω / 0,5 W, 100 Ω, 1 kΩ, 1,8 kΩ, 2 × 4,7 kΩ, 100 kΩ, 330 kΩ, 1 MΩ | |
-| Sicherung 5 A mit Halter | | |
-| Akku | 2 NP-F-Akkus pro Falle, z. B. NP-F750 oder NP-F970, am besten mit USB-C-Buchse und Ladeanzeige | einer steckt, einer lädt |
-| NP-F-Akkuplatte mit Kabelausgang | | ohne Spannungswandler, Akkuspannung direkt |
-| Ladegerät | USB-C-Handyladegerät oder NP-F-Ladegerät | |
-| Pi Zero 2 W | **vorhanden** | |
-| SIM7600G-H-4G-HAT mit LTE-Antenne | **vorhanden** | Power-LED ablöten |
-| Kamera | **bestellen:** Camera Module 3 NoIR Wide | oder Tag-Nacht-Kamera mit IR-Cut, siehe „Kamera und IR-Strahler“ |
-| Pi-Zero-Kamerakabel 22 auf 15 Pole | | beim Camera Module 3 extra bestellen |
-| Micro-USB-OTG-Kabel, kurz | | Pi ↔ HAT |
-| Dupont-Kabel, Stiftleisten | | Leitungen zur Leiste des HATs |
-| microSD 16–32 GB, High Endurance | | |
-| SIM-Karte mit Daten, SMS-Flat und Telefonie | | keine reine Daten-SIM, ca. 100–200 MB im Monat |
-| E-Mail-Postfach für die Falle | | Versand der Fotos per SMTP |
-| Gehäuse IP65, Kabelverschraubungen, Druckausgleichselement | | |
+Die vollständige Stückliste mit Mengen, Status (vorhanden, bestellt, kaufen, drucken) und Alternativen steht in [`hardware/stueckliste.md`](../hardware/stueckliste.md).
 
 ## Offen und zu prüfen
 

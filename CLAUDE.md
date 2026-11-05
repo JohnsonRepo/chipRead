@@ -47,7 +47,7 @@ Ausführlich in `docs/01`–`08`. Diese Datei ist die Kurzfassung.
 2. Tischtest: UART-Ausgabe lesen, Nummernformat gegen den Aufdruck prüfen (`docs/07`, Inbetriebnahme).
 3. **Testbox** bauen (`docs/07`), Freifeld-Reichweite messen und das Modell kalibrieren (`sim/kalibrierung.py`).
 4. Antenne für die Eigenbau-Falle nach der Messung wählen (`sim/eigenbau.py`), wickeln, abgleichen, provisorisch testen (Transponder am Holzstab, waagerecht in Laufrichtung).
-5. NoIR-Kamera, ESP32-S3-Board, NP-F-Akkus und Akkuplatte bestellen (`docs/08`). HAT prüfen (Rückspeisung über USB, 3,3-V-Seite ohne Pi, Bereitschaftsstrom). Schaltung auf dem Steckbrett aufbauen, Ruhe-, Sitzungs- und Bereitschaftsstrom messen (`docs/06`).
+5. Teile nach `hardware/stueckliste.md` bestellen (u. a. NoIR-Kamera, ESP32-S3-Board, NP-F-Akkus, Akkuplatte). HAT prüfen (Rückspeisung über USB, 3,3-V-Seite ohne Pi, Bereitschaftsstrom). Schaltung auf dem Steckbrett aufbauen, Ruhe-, Sitzungs- und Bereitschaftsstrom messen (`docs/06`).
 6. Erst danach: Falle und Spulenträger als Fusion-Skript und Firmware (geplant: `firmware/` für den ESP32, dazu ein Dienst auf dem Pi).
 
 ## Arbeitsregeln für dieses Repo
@@ -57,5 +57,5 @@ Ausführlich in `docs/01`–`08`. Diese Datei ist die Kurzfassung.
 - Neue Messergebnisse in `docs/06-testplan.md` eintragen. Weicht die Messung von der Simulation ab, `sim/` anpassen und `docs/05` aktualisieren.
 - Die Fallenelektronik des Vereins nicht umbauen. Das Chip-Modul muss sich rückstandslos entfernen lassen.
 - Sicherheit der Tiere geht vor: keine erreichbaren Kabel, keine Kanten, keine Teile, die eine Katze verletzen oder die Falltür blockieren können.
-- Schaltplan: `cd hardware && python3 schaltplan.py` erzeugt `hardware/schaltplan.svg` (nur Standardbibliothek). Ändern sich Pins oder Bauteile in `docs/08`, den Schaltplan mitziehen.
+- Schaltplan: `cd hardware && python3 schaltplan.py` erzeugt `hardware/schaltplan.svg` (nur Standardbibliothek). Ändern sich Pins oder Bauteile in `docs/08`, Schaltplan und `hardware/stueckliste.md` mitziehen.
 - Simulation: `cd sim && python3 feldmodell.py && python3 vergleich.py` (nur numpy). `feldmodell.py` enthält einen Selbsttest. Messwerte aus der Testbox: `python3 kalibrierung.py --reichweite <cm>`, Eigenbau-Falle: `python3 eigenbau.py --antenne 97x97 --reichweite <cm>`.
