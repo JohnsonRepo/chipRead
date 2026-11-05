@@ -116,7 +116,7 @@ Gedruckt nach dem CAD-Modell [`cad/Kastenfalle`](../cad/README.md#kastenfalle) a
 | 1 | Antennenhaube Dach: Rahmen über der Wicklung mit Querträger und Kabelarm | **drucken**, ASA oder PETG |
 | 1 | Antennenhaube Seite mit Streben | **drucken**, ASA oder PETG |
 | 1 | Bohrlehre für die Schrauben ins Stirnbrett | **drucken**, PLA, ca. 10 min |
-| 6 | Abdeckungen für Sender und Empfänger der Lichtschranken T, A und B, mit Röhrchen | **drucken**, Konstruktion folgt |
+| 6 | Abdeckungen für Sender und Empfänger der Lichtschranken T, A und B, zugleich die Röhrchen | **drucken**, schwarzes PETG (CAD ab Rev. 15) |
 | 1 | Scharnierstift Edelstahl Ø 3 × 81 mm | **kaufen**, Stab ablängen und entgraten |
 | 2 | Neodym-Magnet 6 × 3 mm | **kaufen**, hält die Klappe zu |
 | 8 | Gewindeeinsätze M3 (z. B. ruthex RX-M3 × 5,7) | **kaufen**. 4 Deckel, 2 Kamerahaube, 2 Lesemodul-Gehäuse |
@@ -127,8 +127,8 @@ Gedruckt nach dem CAD-Modell [`cad/Kastenfalle`](../cad/README.md#kastenfalle) a
 | 3 | Kabelverschraubungen M12 (Kabel 3–6,5 mm) | **kaufen**. Hubmagnet, Kabel links, Kabel rechts |
 | 1 | Druckausgleichselement M12 | **kaufen**, gegen Kondenswasser |
 | 3 | Kabeldurchführungen PG7 oder Gummitüllen für Ø 8 | **kaufen**, am Lesemodul-Gehäuse |
-| 1 | Moosgummi-Dichtband 3 × 10 mm, selbstklebend | **kaufen**. Deckel, Klappe, Unterkante der Kamerahaube, Strebenenden der Antennenhaube Seite |
-| 1 | Heißkleber | meist **vorhanden**, Antennen in den Hauben fixieren |
+| 1 | Moosgummi-Dichtband 3 × 10 mm, selbstklebend | **kaufen**. Deckel, Klappe, Unterkante der Kamerahaube, Strebenenden der Antennenhaube Seite und der Lichtschranken-Abdeckungen |
+| 1 | Heißkleber, schwarz | Antennen in den Hauben fixieren, Fassungen und Kabelnuten der Lichtschranken-Abdeckungen lichtdicht schließen |
 | 2 × ca. 70 cm | Kabelkanal selbstklebend, ca. 15 × 12 mm | **kaufen**, außen an den Oberholmen |
 | 4 | Kammleisten für eine Zylinderspule | **drucken**, nur wenn die Spule gewählt wird |
 | nach Bedarf | Halter für den Reedkontakt | **drucken**, Lage noch offen |

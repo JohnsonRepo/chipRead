@@ -5,9 +5,9 @@ Wertet alle Parameter mit ihren Standardwerten aus, baut das Modell mit einem
 Aufzeichner nach (Quader, Zylinder und Prismen in mm, Reihenfolge wie im
 Skript) und prüft:
 
-  - Überschneidungen zwischen den Teilen der Elektronik und der
-    Antennenhauben (ab Rev. 12) und allen anderen Teilen, auf einem Raster
-    von 0,5–2 mm
+  - Überschneidungen zwischen den Teilen der Elektronik, den Antennenhauben
+    und den Abdeckungen der Lichtschranken (ab Rev. 12) und allen anderen
+    Teilen, auf einem Raster von 0,5–2 mm
   - dass jeder Quader, Zylinder und jedes Prisma von klein nach groß
     angegeben ist (sonst bricht Fusion bei der Bemaßung ab)
   - die Klappe des Akkufachs beim Öffnen bis 90°
@@ -219,11 +219,11 @@ def main():
     for f in ('geruest_bauen', 'tuer_bauen', 'riegel_bauen', 'riegel_hinten_bauen', 'lueftung_bauen',
               'lichtschranke_bauen', 'verschraubung_bauen', 'chipleser_referenz_bauen',
               'chipleser_aussen_bauen', 'gehaeuse_bauen', 'kamera_bauen', 'lesemodul_bauen',
-              'kabelkanal_bauen', 'antennenhauben_bauen'):
+              'kabelkanal_bauen', 'antennenhauben_bauen', 'ls_abdeckungen_bauen'):
         getattr(kf, f)(b)
     neu = {n for n in b.teile if kf.gruppe_von(n) in ('Elektronik',) or n.startswith(
         ('Gehaeuse_', 'Deckel_', 'Klappe_', 'Fuss_', 'Kamerahaube', 'Scharnierstift', 'REF_LS_T_',
-         'Antennenhaube_'))}
+         'Antennenhaube_', 'Abdeckung_LS_', 'REF_LS_'))}
     print('Teile gesamt:', len(b.teile), ' davon neu:', len(neu))
     for g, _ in kf.GRUPPEN:
         print('  {:20s} {}'.format(g, sorted(n for n in b.teile if kf.gruppe_von(n) == g and n in neu)))
@@ -291,8 +291,8 @@ def main():
             fehler += 1
         print('  {:24s} {:6.1f} x {:6.1f} x {:6.1f}{}'.format(n, *d, '  ZU GROSS' if max(d) > 250 else ''))
 
-    print('\nBericht Elektronik und Antennenhauben:')
-    for zeile in kf.hinweise_elektronik(b) + kf.hinweise_antennen(b):
+    print('\nBericht Elektronik, Antennenhauben und Lichtschranken:')
+    for zeile in kf.hinweise_elektronik(b) + kf.hinweise_antennen(b) + kf.hinweise_lichtschranken(b):
         fehler += zeile.startswith('!')
         print('  -', zeile)
     print('\n' + ('Alles passt.' if not fehler else '{} Fehler.'.format(fehler)))

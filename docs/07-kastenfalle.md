@@ -1,6 +1,6 @@
 # 07 – Eigene Kastenfalle: Gerüst und Auslösemechanik
 
-**Stand 05.11.2026: Planung, Rev. 14 des Modells (Rev. 12: Elektronik auf dem Dach mit Gehäuse und Akkufach, Kamerahaube, Lesemodul-Gehäuse, Türschranke; Rev. 13: Lichtschranke A startet die Videoaufnahme; Rev. 14: Antennenhauben).** CAD-Modell: [`cad/Kastenfalle`](../cad/README.md#kastenfalle), Schaltung: [10](10-schaltung.md). Noch nichts gebaut oder gemessen.
+**Stand 05.11.2026: Planung, Rev. 15 des Modells (Rev. 12: Elektronik auf dem Dach mit Gehäuse und Akkufach, Kamerahaube, Lesemodul-Gehäuse, Türschranke; Rev. 13: Lichtschranke A startet die Videoaufnahme; Rev. 14: Antennenhauben; Rev. 15: Abdeckungen der Lichtschranken).** CAD-Modell: [`cad/Kastenfalle`](../cad/README.md#kastenfalle), Schaltung: [10](10-schaltung.md). Noch nichts gebaut oder gemessen.
 
 Die Falle des Vereins ([01](01-falle-bestand.md)) bleibt unverändert. Hier wird eine **eigene Kastenfalle** geplant.
 
@@ -117,6 +117,7 @@ Die Abschnitte stehen von unten nach oben auf dem Boden: Abschnitt 1 von 0 bis 2
 10. Magnet einsetzen und den Stift einfädeln.
 11. **Elektronik** ([unten](#elektronik-auf-dem-dach-rev-12)): Kamerahaube von innen an den Gehäuseboden schrauben. Die Dachschrauben bei 30 mm (links und rechts) herausdrehen, die Füße aufsetzen und mit Spax 4 × 30 durch die Dachlöcher in die Oberholme schrauben. Gehäuse aufsetzen, von innen mit 4 × M4 auf die Füße und mit 2 × Spax 4 × 16 ins Stirnbrett schrauben (mit der Bohrlehre anzeichnen, Ø 2,5 vorbohren). Links die Dachschraube bei 444 mm herausdrehen und das Lesemodul-Gehäuse mit Spax 4 × 25 an ihrer Stelle festschrauben.
 12. **Antennen** ([unten](#antennenhauben-rev-14)): Dachantenne von unten in die Nut der Antennenhaube legen und mit Heißkleber fixieren. Die Dachschrauben bei 582 mm herausdrehen, die Haube aufsetzen und den Querträger mit Spax 4 × 25 durch die Dachlöcher festschrauben. Seitenantenne in die Seitenhaube legen, Moosgummi auf die Strebenenden kleben, die Haube schräg in die Vertiefung zwischen Boden und Oberholm setzen und gerade drücken. Beide Antennen danach abstimmen.
+13. **Lichtschranken** ([unten](#abdeckungen-der-lichtschranken-rev-15)): LED bzw. Fototransistor von hinten in die Fassung der Abdeckung schieben, Kabel durch die Nut nach oben führen, Fassung und Nut mit schwarzem Heißkleber schließen. Moosgummi auf die Strebenenden, die Abdeckung schräg in die Vertiefung setzen, den Lichtkanal auf die Bohrung ausrichten und gerade drücken. Sender auf die eine Seite, Empfänger gegenüber.
 
 **Eine Platte tauschen:** Elektronikgehäuse samt Füßen, Lesemodul-Gehäuse, Antennenhauben, Magnethalter, Dachschrauben, vordere Bodenschrauben und die zwei langen Holmschrauben vorn lösen, Stirnbrett samt Führung abnehmen, Dach nach vorn herausziehen, Seitenwand nach vorn herausschieben.
 
@@ -270,7 +271,31 @@ Schaltung und Bedienung stehen in [10](10-schaltung.md), alle Kaufteile in [`har
 - **Türschranke T** (Entscheidung 05.11.2026, [10](10-schaltung.md#lichtschranken)): 25 mm hinter dem Stirnbrett, also 48 mm hinter der geschlossenen Tür, 80 mm hoch, Bohrungen Ø 8,5 in beiden Seitenwänden wie bei A und B. Solange sie belegt ist, fällt die Tür nicht. Den Schwanz am Boden schützt weiter der 25-mm-Spalt, die Türschranke schützt eine Katze, die erst halb drin ist, eine zweite Katze in der Tür und die Hände beim Aufstellen.
 - **Lichtschranke A** (Entscheidung 05.11.2026, [10](10-schaltung.md#kamera-und-ir-strahler)): 175 mm hinter dem Stirnbrett, startet eine Videoaufnahme. So sieht man, welches Tier hereinkommt und ob ein anderes Tier die Falle ausgelöst hat. Die Kamera sieht diese Stelle (Bericht ab Rev. 13).
 - **Drucken:** PETG, in der Sonne besser ASA, helle Farbe; die Kamerahaube schwarz. Das Gehäuse auf dem Boden stehend drucken, Deckel und Klappe flach. Das größte Teil ist 250 mm breit und passt auf den A1. **Erst drucken, wenn Akkuplatte, Board, Taster und Schalter da sind**: Ihre Maße im Modell sind Platzhalter.
-- **Noch offen:** Maße der Kaufteile messen und eintragen. Lage des Reedkontakts für den Türkontakt. Abdeckungen für die Lichtschranken.
+- **Noch offen:** Maße der Kaufteile messen und eintragen. Lage des Reedkontakts für den Türkontakt.
+
+## Abdeckungen der Lichtschranken (Rev. 15)
+
+Sechs Abdeckungen, für Sender und Empfänger der Lichtschranken T, A und B auf beiden Seiten. Sie halten die Bauteile vor den Bohrungen, schirmen Streulicht ab und schützen Bauteile und Kabel vor Regen und Tieren. Ohne Schrauben, ohne neue Löcher, kein Lüftungsloch wird zugedeckt.
+
+```
+ Seitenwand von außen (Lichtschranke B)            Schnitt durch die Abdeckung
+
+        Oberholm                                      Seitenwand
+ ━━━━━━━━━━━━━━━━━━━━━━━━━━━                            ┃│
+   ○      ║║        ○  ← Lüftungslöcher                  ┃│┌───────────────┐
+          ║║ Strebe mit Kabelnut                         ┃│├ Kabel ────────┤
+          ║╚══════┐                                Bohrung ════ Lichtkanal ▐LED▌ Raum
+          ║  Steg │ ◉ Röhrchen vor der Bohrung           ┃│└───────────────┘
+          ║═══════┘                                     ┃│
+   ○      ║         ○                                   ┃│
+ ━━━━━━━━━━━━━━━━━━━━━━━━━━━ Boden
+```
+
+- **Jede Abdeckung ist zugleich das Röhrchen:** Ein Lichtkanal Ø 5 mm führt von der Bohrung in der Seitenwand nach außen, an seinem Ende sitzt die IR-LED bzw. der Fototransistor (5 mm) in einer Fassung, 21 mm hinter der Wand. Aus schwarzem PETG gedruckt schirmt die Abdeckung Streulicht ab ([10](10-schaltung.md#lichtschranken)). Eine M8-Fassung in der Bohrung braucht es nicht.
+- **Halt:** Eine Strebe reicht vom Boden bis zum Oberholm. Mit Moosgummi an den Enden ist die Abdeckung dazwischen eingeklemmt, wie die Antennenhaube. Die Streben stehen zwischen den Lochspalten: bei T und A direkt an der Lichtschranke, bei B 25 mm davor (625 mm), weil B genau in einer Lochspalte liegt. Ein Steg verbindet dort Strebe und Röhrchen.
+- **Kabel:** von der Fassung über dem Lichtkanal zurück zur Wand, in der Nut der Strebe nach oben und oben heraus zum Kabelkanal. Die Nut nach dem Verlegen mit schwarzem Heißkleber schließen, damit kein Licht von hinten an den Fototransistor kommt.
+- **Überstand:** Die Abdeckungen stehen 24 mm über das Holz, ca. 6 mm mehr als die bisherigen Röhrchen. Beim Tragen darauf achten.
+- **Drucken:** schwarzes PETG, liegend auf der Wandseite. Dann steht der Lichtkanal senkrecht und wird rund. Das größte Maß ist 229 mm.
 
 ## Zuschnittliste (Standardparameter)
 
@@ -301,10 +326,12 @@ Die Maße folgen den Parametern im Fusion-Skript. Ändert sich etwas, steht die 
 | Scharnierstift | 1 | Ø 3 × 81 | Edelstahl | Stab ablängen, entgraten |
 | Antennenhaube Dach | 1 | 150 × 236 × 12 | ASA oder PETG | Rahmen mit Nut über der Wicklung, innen offen, Querträger mit 2 Senkungen für Spax 4 × 25, Kabelarm ([Antennenhauben](#antennenhauben-rev-14)) |
 | Antennenhaube Seite | 1 | 112 × 229 × 12 | ASA oder PETG | Fach für die Seitenantenne, 2 Streben, Kabelnut, Ablauf |
+| Abdeckung Lichtschranke T und A | 4 | 24 × 229 × 36,5 | PETG schwarz | Röhrchen mit Lichtkanal Ø 5 und Fassung für das 5-mm-Bauteil, Strebe mit Kabelnut ([Abdeckungen](#abdeckungen-der-lichtschranken-rev-15)) |
+| Abdeckung Lichtschranke B | 2 | 42 × 229 × 36,5 | PETG schwarz | wie T und A, Strebe 25 mm davor mit Steg |
 
 Alle Nuten: 5 mm breit, 8 mm tief, Außenkante der Nut 12 mm von der Außenkante des Holzteils.
 
-**Außenmaße** des Kastens ca. 824 × 283 × 505 mm (Führung und Magnet liegen innerhalb). Die Röhrchen der Lichtschranken stehen seitlich noch je ca. 18 mm über das Holz, die Kabelkanäle ca. 12 mm. Das Elektronikgehäuse liegt innerhalb dieser Maße. **Gewicht** ca. 11 kg, davon ca. 6,6 kg Spanplatte, 3,2 kg Polycarbonat und 1,2 kg gedruckte Führungen. Dazu kommt die Elektronik mit Gehäuse und Akku, geschätzt 1–1,5 kg. Mit 16-mm-Platte wird sie leichter, dann werden aber die Nutwangen dünner.
+**Außenmaße** des Kastens ca. 824 × 283 × 505 mm (Führung und Magnet liegen innerhalb). Die Abdeckungen der Lichtschranken stehen seitlich je ca. 24 mm über das Holz, die Kabelkanäle ca. 12 mm. Das Elektronikgehäuse liegt innerhalb dieser Maße. **Gewicht** ca. 11 kg, davon ca. 6,6 kg Spanplatte, 3,2 kg Polycarbonat und 1,2 kg gedruckte Führungen. Dazu kommt die Elektronik mit Gehäuse und Akku, geschätzt 1–1,5 kg. Mit 16-mm-Platte wird sie leichter, dann werden aber die Nutwangen dünner.
 
 ## Getroffene Annahmen, bitte bestätigen oder ändern
 
@@ -326,7 +353,7 @@ Alle Nuten: 5 mm breit, 8 mm tief, Außenkante der Nut 12 mm von der Außenkante
 - **Kanten:** Alle Polycarbonatkanten entgraten, die Türunterkante runden.
 - **Schrauben:** nur von außen setzen, sie dürfen nirgends in den Innenraum oder in den Türschlitz ragen. Senkköpfe im Bereich der Tür bündig versenken.
 - **Polycarbonat dehnt sich** bei Wärme (ca. 2 mm auf 765 mm bei 40 K). Dafür bleibt in den Nuten Luft, im Dach und in den Leisten Löcher Ø 7 mit Karosseriescheiben (siehe [Verschraubung](#verschraubung)).
-- **Lichtschranken:** Die Röhrchen stehen außen etwa 18 mm über das Holz. Beim Tragen darauf achten oder eine kleine Schutzkappe vorsehen.
+- **Lichtschranken:** Die Abdeckungen stehen außen etwa 24 mm über das Holz (Rev. 15). Beim Tragen darauf achten.
 - **Lüftungslöcher** mit einem scharfen Bohrer (Kunststoff- oder Stufenbohrer) bohren, langsam, Platte unterlegen. Beide Seiten entgraten, damit sich keine Kralle an einem Grat verfängt.
 - **Nässe und Urin:** Spanplatte quillt. Beschichtete (melaminharzbeschichtete) Platte verwenden oder alles lackieren, die Schnittkanten besonders gut versiegeln. Auf den Boden eine herausnehmbare Unterlage legen. Langfristig wäre Siebdruckplatte robuster.
 - **Tür auf Maß bohren:** Die Riegelbohrung im Stirnbrett und das Riegelloch in der Tür erst nach dem Einbau bohren, von hinten **durch die Stiftführung des Magnethalters**. Die Tür dafür in der gespannten Stellung unterlegen (Unterkante 230 mm über dem Boden). So fluchten alle drei Bohrungen.

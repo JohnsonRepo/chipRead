@@ -42,7 +42,7 @@ Tischaufbau für das bestellte FDX-B-Lesemodul (Testplan Schritt 1 und 2, [`docs
 
 ## Kastenfalle
 
-Modell der **eigenen Kastenfalle** (Rev. 14), innen 750 × 250 × 250 mm, mit der Elektronik auf dem Dach. Konzept, Zuschnittliste und offene Punkte stehen in [`docs/07`](../docs/07-kastenfalle.md), der Chip-Leser außen am Kasten in [`docs/08`](../docs/08-erkennung-und-chippruefung.md), die Schaltung in [`docs/10`](../docs/10-schaltung.md).
+Modell der **eigenen Kastenfalle** (Rev. 15), innen 750 × 250 × 250 mm, mit der Elektronik auf dem Dach. Konzept, Zuschnittliste und offene Punkte stehen in [`docs/07`](../docs/07-kastenfalle.md), der Chip-Leser außen am Kasten in [`docs/08`](../docs/08-erkennung-und-chippruefung.md), die Schaltung in [`docs/10`](../docs/10-schaltung.md).
 
 ```
   Tür  Stirnbrett  Halter  Magnet (auf dem Dach)
@@ -68,7 +68,7 @@ Modell der **eigenen Kastenfalle** (Rev. 14), innen 750 × 250 × 250 mm, mit de
 | `Steckbolzen_links`, `Steckbolzen_rechts` | Stahl Ø 5 | Riegel der hinteren Tür per Hand, Stellung `steck_z` |
 | `REF_Hubmagnet`, `REF_Napf` | | nur Platzhalter zum Prüfen der Lage |
 | `REF_Antenne_Dach`, `REF_Antenne_Seite_links` | | Chip-Leser Stufe 1: die zwei 100 × 100-mm-Antennen außen, Mitte 500 mm hinter dem Stirnbrett (Simulation `--kasten`) |
-| `REF_LS_A_*`, `REF_LS_B_*` | | Röhrchen der Lichtschranken außen vor den Bohrungen: A am Eingang (startet die Videoaufnahme, ab Rev. 13), B am Napf |
+| `REF_LS_A_*`, `REF_LS_B_*` | | Sender bzw. Empfänger der Lichtschranken (5-mm-Bauteil am Ende des Röhrchens in der Abdeckung, ab Rev. 15; davor das Röhrchen selbst): A am Eingang (startet die Videoaufnahme, ab Rev. 13), B am Napf |
 | `REF_Rahmenspule` (ausgeblendet) | | Chip-Leser Stufe 2: Drahtführung außen um den Kasten. Ersetzt Dach- und Seitenantenne, im Modell überschneiden sie sich |
 | `REF_Ring_Antenne` (ausgeblendet) | | Ring innen, entfällt, weil die Antennen außen sitzen. Nur zum Vergleich |
 | `Bohrlehre_Magnethalter` (ausgeblendet) | PLA | Schraublöcher und Stiftmitte an der Rückseite des Stirnbretts zum Anzeichnen |
@@ -78,10 +78,11 @@ Modell der **eigenen Kastenfalle** (Rev. 14), innen 750 × 250 × 250 mm, mit de
 | `Kamerahaube` | PETG schwarz | unter dem Gehäuse rechts neben dem Magnethalter, im lochfreien Streifen hinter dem Stirnbrett. Kamerafach und 2 IR-Fächer, Wände bis aufs Dach, geneigte Halteplatten. Auf der Kopfplatte drucken |
 | `Gehaeuse_Lesemodul`, `Deckel_Lesemodul` | PETG oder ASA | am linken Oberholm neben Dach- und Seitenantenne, Platz für zwei Module. Hält an der Dachschraube bei 444 mm (Spax 4 × 25 durch den Sockel) |
 | `Scharnierstift` | Edelstahl Ø 3 | Scharnier der Klappe |
-| `REF_LS_T_*` | | Röhrchen der Türschranke T, 25 mm hinter dem Stirnbrett, 80 mm hoch (Bohrungen wie A und B) |
+| `REF_LS_T_*` | | Sender bzw. Empfänger der Türschranke T, 25 mm hinter dem Stirnbrett, 80 mm hoch (Bohrungen wie A und B) |
 | Gruppe `Elektronik`: `REF_Akku_NPF`, `REF_Akkuplatte`, `REF_HAT_SIM7600`, `REF_Pi_Zero`, `REF_Lochraster`, `REF_ESP32_Board`, `REF_Wandler_5V`, `REF_Funkempfaenger`, `REF_LTE_Antenne`, `REF_Taster`, `REF_Kippschalter`, `REF_Kamera`, `REF_IR_LED_*`, `REF_Lesemodul_*`, `REF_Kabelkanal_*` | | Platzhalter der Schaltung aus [`docs/10`](../docs/10-schaltung.md), nur zur Kontrolle der Lage. Kamera und IR-Strahler sind geneigt |
 | `Antennenhaube_Dach` | PETG oder ASA | ab Rev. 14: Rahmen mit Nut über der Wicklung der Dachantenne, innen offen, schwebt 4 mm über dem Dach. Arme zu einem Querträger, der zwischen zwei Lochspalten liegt und mit den vorhandenen Dachschrauben bei 582 mm in die Oberholme geschraubt ist (Spax 4 × 25). Stützen vorn, Kabelarm zum Lesemodul-Gehäuse. Flach auf der Oberseite drucken |
 | `Antennenhaube_Seite` | PETG oder ASA | ab Rev. 14: Fach für die Seitenantenne in der Vertiefung, außen bündig mit dem Holz. Zwei Streben bis Boden und Oberholm, dazwischen mit Moosgummi eingeklemmt, Kabelnut, Ablauf. Auf der Außenseite liegend drucken |
+| `Abdeckung_LS_T_*`, `Abdeckung_LS_A_*`, `Abdeckung_LS_B_*` | PETG schwarz | ab Rev. 15: je Lichtschranke und Seite eine Abdeckung, zugleich das Röhrchen (Lichtkanal `ls_rohr_d`, Fassung für das 5-mm-Bauteil). Strebe zwischen den Lochspalten bis Boden und Oberholm, mit Moosgummi eingeklemmt, Kabelnut zum Kabelkanal. Bei B liegt die Strebe in der Lücke davor, ein Steg verbindet sie. Liegend auf der Wandseite drucken |
 | `Bohrlehre_Gehaeuse` (ausgeblendet) | PLA | Lochbild der zwei Schrauben, mit denen das Gehäuse ins Stirnbrett geschraubt wird. Oberkante bündig mit dem Stirnbrett, rechte Kante bündig mit seiner rechten Seite |
 
 **Mechanik bewegen** (*Ändern → Parameter*):
@@ -92,7 +93,7 @@ Modell der **eigenen Kastenfalle** (Rev. 14), innen 750 × 250 × 250 mm, mit de
 
 Alle Maße sind Parameter und bauen das Modell live um. Die Türhöhe wird so berechnet, dass die geschlossene Tür `sperr_spalt` unter dem Stift endet. Ausnahmen: Lüftungs- und Schraublöcher, die geneigte Kamera mit ihren Halteplatten und die Schrauben unter Füßen und Lesemodul-Gehäuse werden beim Skriptlauf gesetzt, nach Änderungen das Skript neu ausführen.
 
-**Prüfen ohne Fusion** (ab Rev. 12): `python3 Kastenfalle/pruefen.py` baut das Modell ohne Fusion nach und meldet Überschneidungen zwischen den Teilen der Elektronik und der Antennenhauben und allen anderen Teilen. Außerdem prüft es die Klappe beim Öffnen, den Bauraum des A1, verdrehte Bereiche (groß vor klein, daran scheitert Fusion) und die Berichte zu Elektronik und Antennenhauben (ca. 10 s, nur Python). Nach jeder Änderung am Skript laufen lassen.
+**Prüfen ohne Fusion** (ab Rev. 12): `python3 Kastenfalle/pruefen.py` baut das Modell ohne Fusion nach und meldet Überschneidungen zwischen den Teilen der Elektronik, den Antennenhauben und den Abdeckungen der Lichtschranken und allen anderen Teilen. Außerdem prüft es die Klappe beim Öffnen, den Bauraum des A1, verdrehte Bereiche (groß vor klein, daran scheitert Fusion) und die Berichte zu Elektronik, Antennenhauben und Lichtschranken (ca. 15 s, nur Python). Nach jeder Änderung am Skript laufen lassen.
 
 **Elektronik auf dem Dach** (ab Rev. 12, [`docs/07`](../docs/07-kastenfalle.md#elektronik-auf-dem-dach-rev-12)): Kein Teil liegt auf einem Lüftungsloch, der Bericht zählt nach. Die Füße und das Lesemodul-Gehäuse nutzen vorhandene Dachlöcher, das Polycarbonat bekommt dafür keine neuen Bohrungen. Neu im Polycarbonat sind nur die Bohrungen der Türschranke T in den Seitenwänden.
 
@@ -118,4 +119,5 @@ Alle Maße sind Parameter und bauen das Modell live um. Die Türhöhe wird so be
 - `kam_neigung` = 45°, `kam_ox` = 23 mm: Neigung und Lage der Kamera. Der Bericht rechnet aus, bis zu welchem Winkel sie durch das Dach sieht (Haubenwand) und ob der Kopf einer Katze am Napf im Bild ist. Lage beim Skriptlauf fest.
 - `lm_x0` = 396 mm: Lesemodul-Gehäuse. Es muss die Dachschraube bei 444 mm umschließen (sie hält es) und vor der Rahmenspule enden. Der Bericht prüft beides.
 - **Antennenhauben (Rev. 14):** `ah_*` für das Dach (Luft um die Wicklung `ah_luft`, Wände, Arme, Querträger, Stützen, Kabelarm), `sh_*` für die Seite (Rand, Rückwand, Streben bei `ant_x` ± `sh_strebe_x`, `sh_klemm` Luft für Moosgummi). Die Nut folgt `ant_a`, `ant_w` und `ant_d`, also erst die Antennen messen. Der Querträger sitzt auf der ersten Dachschraube hinter der Antenne (beim Skriptlauf gesucht). Die Streben müssen zwischen den Lochspalten der Seitenwand bleiben, der Bericht zählt zugedeckte Löcher.
+- **Abdeckungen der Lichtschranken (Rev. 15):** `ls_rohr_l` = 30 mm ist das Röhrchen bis zum Ende des Bauteils, `ls_rohr_d` = 5 mm jetzt der Lichtkanal (bis Rev. 14 der Außen-Ø des Röhrchens, 12 mm). `ls_bauteil_d`, `ls_bauteil_l` für die 5-mm-LED bzw. den Fototransistor, `lsh_*` für Gehäuse, Strebe und Kabelnut. Die Strebe sucht sich beim Skriptlauf eine Lücke zwischen den Lochspalten, der Bericht zählt zugedeckte Löcher.
 - `ls_t_x` = 25 mm, `ls_t_z` = 80 mm: Türschranke T, laut [`docs/10`](../docs/10-schaltung.md#lichtschranken) 3–5 cm hinter der geschlossenen Tür und 5–10 cm hoch.

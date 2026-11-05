@@ -177,6 +177,8 @@ Beide liegen zwischen den Lochreihen der Seitenwände. Es gibt zwei Wege:
 
 **Montage:** LED und Empfänger in kurzen schwarzen Röhrchen, außen an die Seitenwand geklemmt oder geschraubt. Das Röhrchen schirmt Streulicht und Spiegelungen an der Platte ab. Der breite Empfangswinkel des Empfängers macht die Ausrichtung unkritisch.
 
+**Umgesetzt im CAD-Modell ab Rev. 15:** Abdeckungen für Sender und Empfänger, die zugleich das Röhrchen sind (Lichtkanal Ø 5 mm, Bauteil am Ende). Sie sind zwischen Boden und Oberholm eingeklemmt, eine M8-Fassung in der Bohrung entfällt. Beschreibung in [07](07-kastenfalle.md#abdeckungen-der-lichtschranken-rev-15).
+
 **LED-Strom nur so hoch wie nötig.** Zu viel Licht kommt über Reflexionen an den Platten und am Fell um die Katze herum, die Schranke meldet dann nie „unterbrochen“.
 
 ## Hardware

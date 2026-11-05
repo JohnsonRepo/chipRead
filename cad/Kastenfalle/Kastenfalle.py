@@ -20,8 +20,8 @@
 #     Abschnitte geteilt, die auf den A1 passen, der Magnethalter auf dem
 #     Dach, das Elektronikgehäuse mit Deckel und Klappe auf zwei Füßen, die
 #     Kamerahaube darunter, das Lesemodul-Gehäuse mit Deckel am linken
-#     Oberholm, die Antennenhauben für Dach- und Seitenantenne und die
-#     Bohrlehren (PLA, ausgeblendet).
+#     Oberholm, die Antennenhauben für Dach- und Seitenantenne, die
+#     Abdeckungen der Lichtschranken und die Bohrlehren (PLA, ausgeblendet).
 #   - Kaufteile: Riegelstift (Stahl), zwei Steckbolzen (Stahl), Scharnierstift.
 #   - Elektronik: REF_-Platzhalter der Schaltung aus docs/10 (Akku, Akkuplatte,
 #     HAT, Pi, Lochrasterplatine mit ESP32, Wandler, Funkempfänger,
@@ -30,8 +30,9 @@
 #   - Referenz: Hubmagnet als Platzhalter und die REF_-Teile für den
 #     Chip-Leser (docs/08): Futternapf, Dachantenne und
 #     Seitenantenne links (je 100 x 100 mm, außen; die Seitenantenne liegt in
-#     der Vertiefung zwischen den Holzteilen), Röhrchen der Lichtschranken
-#     T (Tür), A (Eingang) und B (Napf) außen an beiden Seitenwänden.
+#     der Vertiefung zwischen den Holzteilen), Sender und Empfänger der
+#     Lichtschranken T (Tür), A (Eingang) und B (Napf) in ihren Abdeckungen
+#     außen an beiden Seitenwänden.
 #     Ausgeblendet: die Rahmenspule um den Kasten (Stufe 2) und die
 #     Ring-Antenne innen (entfällt).
 # Alle Komponenten liegen unverschoben im Ursprung der Falle und sind fixiert.
@@ -76,7 +77,7 @@
 import adsk.core, adsk.fusion, traceback, math, os
 
 SKRIPT_NAME = 'Kastenfalle'   # = Dateiname des Skripts
-REVISION = 14                 # bei jeder Änderung hochzählen
+REVISION = 15                 # bei jeder Änderung hochzählen
 # r2: Dach aus Polycarbonat statt Spanplatte, getragen von zwei Dachleisten
 #     (Spanplatte) oben innen. Lüftungslöcher nur noch in Polycarbonat
 #     (Seitenwände und Dach), Ø 10 statt 8, höchstens 30 mm. Rückwand ohne Löcher.
@@ -133,6 +134,11 @@ REVISION = 14                 # bei jeder Änderung hochzählen
 #     Seite: Haube in der Vertiefung, außen bündig, zwischen Boden und
 #     Oberholm eingeklemmt, Kabelnut. Kein Metall, keine neuen Löcher im
 #     Polycarbonat, kein Lüftungsloch zugedeckt.
+# r15: Abdeckungen der Lichtschranken T, A und B auf beiden Seiten. Jede ist
+#     zugleich das Röhrchen (Lichtkanal, Fassung für das 5-mm-Bauteil),
+#     eine Strebe zwischen den Lochspalten klemmt sie zwischen Boden und
+#     Oberholm, das Kabel läuft in ihrer Nut zum Kabelkanal. REF_LS_* sind
+#     jetzt die Bauteile statt der Röhrchen, ls_rohr_d ist der Lichtkanal.
 
 BAURAUM_MM = 256.0            # Bambu Lab A1
 EPS = 1e-6                    # cm
@@ -155,7 +161,8 @@ GRUPPEN = [
     ('Geruest_Spanplatte', ['Boden', 'Stirnbrett', 'Heckbrett', 'Oberholm_']),
     ('Polycarbonat',       ['Dach', 'Seitenwand_', 'Tuer', 'Tuer_hinten']),
     ('Druckteile',         ['Fuehrung_', 'Magnethalter', 'Gehaeuse_', 'Deckel_', 'Klappe_',
-                            'Fuss_', 'Kamerahaube', 'Antennenhaube_', 'Bohrlehre_']),
+                            'Fuss_', 'Kamerahaube', 'Antennenhaube_', 'Abdeckung_LS_',
+                            'Bohrlehre_']),
     ('Kaufteile',          ['Riegelstift', 'Steckbolzen_', 'Scharnierstift']),
     ('Elektronik',         ELEKTRONIK_REF),
     ('Referenz',           ['REF_']),
@@ -254,8 +261,10 @@ PARAMETER = [
     ('ls_a_x',    '175 mm', 'mm', 'Lichtschranke A hinter dem Stirnbrett, startet die Videoaufnahme (docs/10)'),
     ('ls_z',      '100 mm', 'mm', 'Lichtschranken A und B über Boden'),
     ('ls_loch',   '8.5 mm', 'mm', 'Bohrung für die M8-Fassung'),
-    ('ls_rohr_d', '12 mm',  'mm', 'Röhrchen um Sender bzw. Empfänger außen (Platzhalter)'),
-    ('ls_rohr_l', '30 mm',  'mm', 'Röhrchen Länge'),
+    ('ls_rohr_d', '5 mm',   'mm', 'Lichtkanal Ø im Röhrchen (Abdeckung der Lichtschranke, ab Rev. 15)'),
+    ('ls_rohr_l', '30 mm',  'mm', 'Röhrchen Länge: Lichtkanal und Bauteil, das Bauteil sitzt am äußeren Ende'),
+    ('ls_bauteil_d', '5.8 mm', 'mm', 'IR-LED bzw. Fototransistor 5 mm, Ø mit Kragen'),
+    ('ls_bauteil_l', '8.7 mm', 'mm', 'IR-LED bzw. Fototransistor, Länge ohne Beinchen'),
     # Lüftung in Seitenwänden und Dach (beim Skriptlauf verteilt)
     ('lueft_d',           '10 mm', 'mm', 'Lüftungsloch Ø, höchstens 30 mm; bei ca. 10 mm passt keine Pfote durch'),
     ('lueft_raster',      '50 mm', 'mm', 'Lochabstand längs (Seitenwände und Dach)'),
@@ -390,6 +399,13 @@ PARAMETER = [
     ('sh_strebe_b',     '10 mm',   'mm', 'Antennenhaube Seite: Streben breit'),
     ('sh_strebe_x',     '35 mm',   'mm', 'Antennenhaube Seite: Streben neben der Antennenmitte (x), zwischen den Lochspalten'),
     ('sh_klemm',        '1 mm',    'mm', 'Antennenhaube Seite: Luft an den Strebenenden für Moosgummi'),
+    # Abdeckungen der Lichtschranken (Rev. 15), Wandseite und Klemmung wie sh_*
+    ('lsh_b',           '24 mm',   'mm', 'Abdeckung Lichtschranke: Gehäuse um das Röhrchen, breit und hoch'),
+    ('lsh_hinten',      '4 mm',    'mm', 'Abdeckung Lichtschranke: Raum hinter dem Bauteil für Beinchen und Kabel'),
+    ('lsh_wand',        '3 mm',    'mm', 'Abdeckung Lichtschranke: Rückwand'),
+    ('lsh_spiel',       '0.4 mm',  'mm', 'Abdeckung Lichtschranke: Bauteil in der Fassung (Montagespiel)'),
+    ('lsh_strebe_b',    '10 mm',   'mm', 'Abdeckung Lichtschranke: Strebe breit'),
+    ('lsh_kabel',       '4 mm',    'mm', 'Abdeckung Lichtschranke: Kabelnut breit und tief'),
 ]
 
 # Abgeleitete Größen – nicht direkt ändern, sie folgen den Parametern oben.
@@ -479,6 +495,10 @@ ABGELEITET = [
     ('sh_x1',       'ant_x + ant_a / 2 + sh_rand',  'Antennenhaube Seite: hinten (x)'),
     ('sh_z0',       'ant_seite_z - ant_a / 2 - sh_rand', 'Antennenhaube Seite: unten (z)'),
     ('sh_z1',       'ant_seite_z + ant_a / 2 + sh_rand', 'Antennenhaube Seite: oben (z)'),
+    # Abdeckungen der Lichtschranken (Rev. 15)
+    ('lsh_y_b',     'pg_aussen + ls_rohr_l - ls_bauteil_l', 'Abdeckung Lichtschranke: Anfang der Fassung (|y|)'),
+    ('lsh_y_e',     'pg_aussen + ls_rohr_l',        'Abdeckung Lichtschranke: Ende des Bauteils (|y|)'),
+    ('lsh_y1',      'lsh_y_e + lsh_hinten + lsh_wand', 'Abdeckung Lichtschranke: Außenseite (|y|)'),
 ]
 
 # Stellungen, die von abgeleiteten Größen abhängen (werden zuletzt angelegt).
@@ -540,7 +560,7 @@ DURCHSICHT = {
 # Platzhalter der Elektronik nur, damit sie überhaupt eins haben)
 MATERIAL_PRAEFIX = [('Fuehrung_', 'PETG'), ('Gehaeuse_', 'PETG'), ('Deckel_', 'PETG'),
                     ('Klappe_', 'PETG'), ('Fuss_', 'PETG'), ('Kamerahaube', 'PETG'),
-                    ('Antennenhaube_', 'PETG'),
+                    ('Antennenhaube_', 'PETG'), ('Abdeckung_LS_', 'PETG'),
                     ('REF_', 'ABS Plastic')]
 # Holzoptik für die Spanplatte: erste Bibliotheks-Appearance, deren Name
 # einen dieser Begriffe enthält. Nichts gefunden = Optik bleibt, kein Fehler.
@@ -1234,7 +1254,8 @@ def chipleser_referenz_bauen(b):
 
 def chipleser_aussen_bauen(b):
     """Chip-Leser außen am Kasten (docs/08), alles Platzhalter: Dachantenne,
-    Seitenantenne links, Röhrchen der Lichtschranken auf beiden Seiten und
+    Seitenantenne links, Sender und Empfänger der Lichtschranken auf beiden
+    Seiten (am Ende des Röhrchens in ihrer Abdeckung, ab Rev. 15) und
     ausgeblendet die Rahmenspule (Stufe 2). Wickelbreite und Dicke der
     Antennen sind geschätzt."""
     # Dachantenne auf Abstandshaltern, damit die Lüftungslöcher frei bleiben
@@ -1253,12 +1274,12 @@ def chipleser_aussen_bauen(b):
              y0 + ' - 1 mm', y0 + ' + ant_d + 1 mm',
              'ant_seite_z - ant_a / 2 + ant_w', 'ant_seite_z + ant_a / 2 - ant_w',
              WEG, 'REF_Antenne_Seite_links')
-    # Lichtschranken: Röhrchen mit Sender bzw. Empfänger vor den Bohrungen
+    # Lichtschranken: Sender bzw. Empfänger am äußeren Ende des Röhrchens
     for name, x, z in LICHTSCHRANKEN:
-        for seite, a0, a1 in (('links', 'pg_aussen', 'pg_aussen + ls_rohr_l'),
-                              ('rechts', '-(pg_aussen + ls_rohr_l)', '-pg_aussen')):
+        for seite, a0, a1 in (('links', 'lsh_y_b', 'lsh_y_e'),
+                              ('rechts', '-lsh_y_e', '-lsh_y_b')):
             koerper = 'REF_LS_{}_{}'.format(name, seite)
-            b.zylinder_achse(koerper, 'y', {'x': x, 'z': z}, 'ls_rohr_d',
+            b.zylinder_achse(koerper, 'y', {'x': x, 'z': z}, 'ls_bauteil_d',
                              a0, a1, NEU, koerper)
     # Stufe 2: Drahtführung der Rahmenspule außen um Seitenwände, Dach und Boden
     ya = 'aussen_y + rahmen_abst'
@@ -1767,7 +1788,7 @@ def hinweise_antennen(b):
     zs = (w('lueft_z1'), w('lueft_z2'))
     zu_s = {(x, z) for x in xs for z in zs for x0, x1, z0, z1 in flaechen
             if x + r > x0 and x - r < x1 and z + r > z0 and z - r < z1}
-    r_t = w('ls_rohr_d / 2')
+    r_t = w('lsh_b / 2')
     ls_frei = min(max(w('sh_x0') - (w(x) + r_t), (w(x) - r_t) - w('sh_x1')) for _, x, _ in LICHTSCHRANKEN) * 10
     h.append('{}Antennenhaube Seite: in der Vertiefung zwischen Boden und Oberholm, außen bündig mit dem Holz, mit '
              'Moosgummi an den Strebenenden eingeklemmt (je {:.0f} mm Luft). Streben bei x = {:.0f} und {:.0f} mm, '
@@ -1785,6 +1806,120 @@ def hinweise_antennen(b):
     h.append('{}Druckteile Antennen (PETG oder ASA): Antennenhaube_Dach {:.0f} x {:.0f} x {:.0f}, '
              'Antennenhaube_Seite {:.0f} x {:.0f} x {:.0f}. Größtes Maß {:.0f} mm'.format(
                  ok(gross <= BAURAUM_MM - 6), d_l, d_b, d_h, s_b, s_t, s_h, gross))
+    return h
+
+
+def ls_strebe_x(b, x_ls):
+    """x der Strebe einer Lichtschranken-Abdeckung in cm: an der
+    Lichtschranke, wenn dort zwischen den Lochspalten der Seitenwand Platz
+    ist, sonst in der nächsten Lücke davor."""
+    w = b.wert
+    xs, _ = lueft_raster(b)
+    halb = w('lsh_strebe_b / 2 + lueft_d / 2 + 1 mm')
+    rand = w('lsh_strebe_b / 2')
+
+    def frei(x):
+        return rand <= x <= w('innen_l') - rand and all(abs(x - xl) >= halb for xl in xs)
+
+    if frei(x_ls):
+        return x_ls
+    luecken = [g for g in [xs[0] / 2] + [(a + c) / 2 for a, c in zip(xs, xs[1:])]
+               + [(xs[-1] + w('innen_l')) / 2] if frei(g)]
+    vorn = [g for g in luecken if g < x_ls]
+    return max(vorn) if vorn else min(luecken, key=lambda g: abs(g - x_ls))
+
+
+def ls_abdeckungen_bauen(b):
+    """Abdeckungen für Sender und Empfänger der Lichtschranken T, A und B auf
+    beiden Seiten (docs/10). Jede Abdeckung ist zugleich das Röhrchen: Ein
+    Lichtkanal ls_rohr_d führt von der Bohrung in der Seitenwand nach außen,
+    an seinem Ende sitzt das Bauteil (IR-LED bzw. Fototransistor) in einer
+    Fassung. Aus schwarzem PETG gedruckt schirmt sie Streulicht ab. Eine
+    Strebe zwischen den Lochspalten reicht bis zum Boden und zum Oberholm,
+    mit Moosgummi an den Enden ist die Abdeckung dazwischen eingeklemmt, ohne
+    Schrauben. Liegt die Lichtschranke in einer Lochspalte (B), sitzt die
+    Strebe in der Lücke davor, ein Steg verbindet sie mit dem Gehäuse. Das
+    Kabel läuft über dem Lichtkanal zurück zur Wand und in einer Nut der
+    Strebe nach oben zum Kabelkanal."""
+    w = b.wert
+    for name, x, z in LICHTSCHRANKEN:
+        xs_cm = ls_strebe_x(b, w(x))
+        xs = mm_text(xs_cm)
+        versatz = abs(xs_cm - w(x)) > EPS
+        xa, xe = sorted((xs_cm, w(x)))
+        for seite in ('links', 'rechts'):
+            def yb(a0, a1):
+                """y-Bereich als Abstand nach außen, rechts gespiegelt (klein vor groß)."""
+                return (a0, a1) if seite == 'links' else ('-({})'.format(a1), '-({})'.format(a0))
+            ab = 'Abdeckung_LS_{}_{}'.format(name, seite)
+            zl, zh = '({}) - lsh_b / 2'.format(z), '({}) + lsh_b / 2'.format(z)
+            # Gehäuse um Lichtkanal und Fassung
+            y0, y1 = yb('sh_y0', 'lsh_y1')
+            b.quader(ab, '({}) - lsh_b / 2'.format(x), '({}) + lsh_b / 2'.format(x), y0, y1, zl, zh, NEU, ab)
+            # Strebe bis Boden und Oberholm, bei Versatz ein Steg zum Gehäuse
+            y0, y1 = yb('sh_y0', 'aussen_y')
+            b.quader(ab + '_Strebe', '({}) - lsh_strebe_b / 2'.format(xs), '({}) + lsh_strebe_b / 2'.format(xs),
+                     y0, y1, 'sh_klemm', 'holm_z0 - sh_klemm', DAZU, ab)
+            if versatz:
+                b.quader(ab + '_Steg', mm_text(xa), mm_text(xe), y0, y1, zl, zh, DAZU, ab)
+            # Lichtkanal, Fassung für das Bauteil, Raum für die Beinchen dahinter
+            mitte = {'x': x, 'z': z}
+            a0, a1 = yb('sh_y0 - 1 mm', 'lsh_y_b + 0.5 mm')
+            b.zylinder_achse(ab + '_Lichtkanal', 'y', mitte, 'ls_rohr_d', a0, a1, WEG, ab)
+            a0, a1 = yb('lsh_y_b', 'lsh_y_e')
+            b.zylinder_achse(ab + '_Fassung', 'y', mitte, 'ls_bauteil_d + lsh_spiel', a0, a1, WEG, ab)
+            zk0, zk1 = '({}) + 5 mm'.format(z), '({}) + 5 mm + lsh_kabel'.format(z)
+            y0, y1 = yb('lsh_y_e - 0.5 mm', 'lsh_y_e + lsh_hinten')
+            b.quader(ab + '_Hinten', '({}) - 4 mm'.format(x), '({}) + 4 mm'.format(x), y0, y1,
+                     '({}) - 4 mm'.format(z), zk1, WEG, ab)
+            # Kabel: über dem Lichtkanal zurück zur Wand, dort zur Strebe und in ihr nach oben
+            y0, y1 = yb('sh_y0 - 1 mm', 'lsh_y_e + 1 mm')
+            b.quader(ab + '_Kabel_zurueck', '({}) - lsh_kabel / 2'.format(x), '({}) + lsh_kabel / 2'.format(x),
+                     y0, y1, zk0, zk1, WEG, ab)
+            y0, y1 = yb('sh_y0 - 1 mm', 'sh_y0 + lsh_kabel')
+            if versatz:
+                b.quader(ab + '_Kabel_quer', mm_text(xa - w('lsh_kabel / 2')), mm_text(xe + w('lsh_kabel / 2')),
+                         y0, y1, zk0, zk1, WEG, ab)
+            b.quader(ab + '_Kabel_hoch', '({}) - lsh_kabel / 2'.format(xs), '({}) + lsh_kabel / 2'.format(xs),
+                     y0, y1, zk0, 'holm_z0', WEG, ab)
+            y0, y1 = yb('sh_y0 - 1 mm', 'aussen_y + 1 mm')
+            b.quader(ab + '_Kabelausgang', '({}) - lsh_kabel / 2'.format(xs), '({}) + lsh_kabel / 2'.format(xs),
+                     y0, y1, 'holm_z0 - sh_klemm - 8 mm', 'holm_z0', WEG, ab)
+
+
+def hinweise_lichtschranken(b):
+    """Bericht zu den Abdeckungen der Lichtschranken (Rev. 15). Nur Parameter
+    und Lagen, läuft also auch ohne Fusion."""
+    mm, w = b.mm, b.wert
+    ok = lambda bedingung: '' if bedingung else '! '
+    h = []
+    xs, _ = lueft_raster(b)
+    r = w('lueft_d') / 2
+    zs = (w('lueft_z1'), w('lueft_z2'))
+    flaechen, streben, groesst = [], [], 0.0
+    for name, x, z in LICHTSCHRANKEN:
+        xl, zl, xst = w(x), w(z), ls_strebe_x(b, w(x))
+        hb, sb = w('lsh_b / 2'), w('lsh_strebe_b / 2')
+        flaechen += [(xl - hb, xl + hb, zl - hb, zl + hb),
+                     (xst - sb, xst + sb, w('sh_klemm'), w('holm_z0 - sh_klemm'))]
+        if abs(xst - xl) > EPS:
+            flaechen.append((min(xst, xl), max(xst, xl), zl - hb, zl + hb))
+        streben.append('{} {:.0f}'.format(name, xst * 10))
+        breit = (max(xl + hb, xst + sb) - min(xl - hb, xst - sb)) * 10
+        groesst = max(groesst, breit, mm('holm_z0 - 2 * sh_klemm'), mm('lsh_y1 - sh_y0'))
+    zu = {(x, z) for x in xs for z in zs for x0, x1, z0, z1 in flaechen
+          if x + r > x0 and x - r < x1 and z + r > z0 and z - r < z1}
+    h.append('{}Abdeckungen der Lichtschranken T, A und B, je links und rechts (6 Stück, schwarz): zugleich das '
+             'Röhrchen, Lichtkanal Ø {:.0f} mm, das Bauteil sitzt in einer Fassung {:.0f} mm hinter der Wand. '
+             'Streben bei x = {} mm, mit Moosgummi zwischen Boden und Oberholm eingeklemmt. Seitenlöcher '
+             'zugedeckt: {}'.format(ok(not zu), mm('ls_rohr_d'), mm('lsh_y_b - pg_aussen'), ', '.join(streben),
+                                    len(zu)))
+    ueber = mm('lsh_y1 - aussen_y')
+    h.append('Die Abdeckungen stehen {:.0f} mm über das Holz (Röhrchen {:.0f} mm lang). Die Bohrungen Ø {:.1f} in '
+             'der Seitenwand brauchen keine Fassung. Kabel in der Nut der Strebe zum Kabelkanal'.format(
+                 ueber, mm('ls_rohr_l'), mm('ls_loch')))
+    h.append('{}Druckteile Lichtschranken (PETG schwarz): größtes Maß {:.0f} mm, liegend auf der Wandseite '
+             'drucken'.format(ok(groesst <= BAURAUM_MM - 6), groesst))
     return h
 
 
@@ -2122,8 +2257,8 @@ def hinweise_sammeln(b, anzahl_loecher):
     ant_aussen = mm('pg_aussen + ant_seite_abst + ant_d')
     h.append('{}Seitenantenne liegt in der Vertiefung: Außenseite {:.1f} mm, Holz {:.1f} mm '
              'neben der Mitte'.format(ok(ant_aussen <= mm('aussen_y')), ant_aussen, mm('aussen_y')))
-    zur_a = a0 - mm('ls_a_x + ls_rohr_d / 2')
-    zur_b = mm('ls_x - ls_rohr_d / 2') - a1
+    zur_a = a0 - mm('ls_a_x + lsh_b / 2')
+    zur_b = mm('ls_x - lsh_b / 2') - a1
     luft_rueck = mm('innen_l - napf_x - napf_d / 2')
     h.append('{}Lichtschranke A {:.0f} und B {:.0f} mm hinter dem Stirnbrett, {:.0f} mm hoch, '
              '{:.0f} bzw. {:.0f} mm Abstand zu den Antennen; Napf bis Heckbrett {:.0f} mm'.format(
@@ -2202,6 +2337,7 @@ def hinweise_sammeln(b, anzahl_loecher):
                  ok(zu_ant >= 30 and zu_rahmen >= 0), zu_ant, zu_rahmen))
     h += hinweise_elektronik(b)
     h += hinweise_antennen(b)
+    h += hinweise_lichtschranken(b)
     h.append('Lüftungs- und Schraublöcher, die geneigte Kamera und die Schrauben unter Füßen, '
              'Lesemodul-Gehäuse und Querträger der Antennenhaube hängen nicht an Parametern: nach Änderung '
              'neu ausführen.')
@@ -2251,6 +2387,7 @@ def run(context):
         lesemodul_bauen(b)
         kabelkanal_bauen(b)
         antennenhauben_bauen(b)
+        ls_abdeckungen_bauen(b)
         bohrlehre_magnethalter(app, design, b)
         bohrlehre_gehaeuse(app, design, b)
 
