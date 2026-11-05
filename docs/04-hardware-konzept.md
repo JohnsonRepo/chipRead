@@ -67,16 +67,38 @@ Laufzeit mit 80 % der Nennkapazität (Kälte, Reserve):
 |---|---|---|---|
 | **Lesegerät, sparsamer Ruhezustand, 2 Auslösungen pro Tag** | ca. 37 mAh | **ca. 75 Tage** | ca. 140 Tage |
 | Wie oben, aber ESP32-Entwicklerboard (Ruhestrom ca. 10 mA) | ca. 275 mAh | ca. 10 Tage | ca. 20 Tage |
-| Zusätzlich Lichtschranke dauernd an (ca. 20 mA) | ca. 520 mAh | ca. 5 Tage | ca. 11 Tage |
-| Zusätzlich Lichtschranke gepulst (ca. 1 mA) | ca. 60 mAh | ca. 46 Tage | ca. 87 Tage |
+| Zusätzlich Lichtschranke dauernd an (ca. 16 mA) | ca. 420 mAh | ca. 7 Tage | ca. 13 Tage |
+| Zusätzlich Lichtschranke gepulst (ca. 0,2 mA) | ca. 42 mAh | ca. 67 Tage | ca. 124 Tage |
 | Lesen vor dem Auslösen im Dauerbetrieb (ca. 130 mA) | ca. 3,1 Ah | unter 1 Tag | ca. 2 Tage |
 
 Faustformel: Tage = nutzbare Kapazität / (Ruhestrom × 24 h + Auslösungen pro Tag × 16 mAh + Selbstentladung).
 
 - **Der Ruhestrom entscheidet, nicht der Leser.** Ein typisches ESP32-Entwicklerboard (Power-LED, USB-Wandler, AMS1117) zieht im Tiefschlaf 5–15 mA. Deshalb ein eigenes LDO mit wenigen µA Ruhestrom, das 8,4 V verträgt (z. B. MCP1703A-3302 oder HT7333), keine Power-LED und kein dauerhaft versorgter USB-Wandler. Den Ruhestrom mit dem Multimeter nachmessen.
-- **Lichtschranke der Eigenbau-Falle:** Läuft sie dauernd am selben Akku, verbraucht sie mehr als alles andere. Besser gepulst (IR-LED kurz takten) oder eine Trittplatte mit Mikroschalter, die keinen Ruhestrom braucht. Der Hubmagnet bekommt nur einen kurzen Puls, das fällt nicht ins Gewicht.
+- **Lichtschranke der Eigenbau-Falle:** Läuft sie dauernd am selben Akku, verbraucht sie mehr als alles andere. Gepulst fällt sie kaum ins Gewicht, siehe nächster Abschnitt. Der Hubmagnet bekommt nur einen kurzen Puls, das zählt nicht.
 - **Lesen vor dem Auslösen** im Dauerbetrieb bräuchte ca. 23 Wh pro Tag: im Sommer ein Solarmodul von ca. 10 W, im Winter eher 40–50 W und einen deutlich größeren Akku. Sparsamer wäre ein Sensor am Eingang, der den Leser nur weckt, wenn ein Tier hineingeht. Ob überhaupt vor dem Auslösen gelesen wird, entscheidet der Verein.
 - **Zum Akku:** Markenzellen (z. B. Samsung 35E, LG MJ1), 2S-Schutzplatine (BMS) und Sicherung, Balancer-Anschluss zum Laden mit einem 2S-Ladegerät. Nicht unter 0 °C laden. Den Akku mindestens 20 cm von der Spule entfernt einbauen, die Zellen haben Stahlbecher (siehe [05](05-antenne.md)).
+
+### Lichtschranke der Eigenbau-Falle (05.11.2026)
+
+Die Eigenbau-Falle löst per **Lichtschranke** aus (Entscheidung des Entwicklers). Läuft sie wie in der Vereinsfalle dauernd, also mit ständig leuchtender IR-LED, braucht sie mehr Strom als alles andere. Außerdem fällt durch die durchsichtigen Wände viel Sonnenlicht auf den Empfänger. Deshalb **gepulst** betreiben: alle 50–100 ms die IR-LED für ca. 50–100 µs einschalten, den Empfänger einmal mit und einmal ohne LED messen und nur die Differenz auswerten. Das blendet Sonnenlicht aus.
+
+Laufzeit mit Lichtschranke (Schätzwerte), Lesegerät mit sparsamem Ruhezustand und 2 Auslösungen pro Tag:
+
+| Lichtschranke | Strom im Mittel | 2S1P | 2S2P |
+|---|---|---|---|
+| Dauernd an wie in der Vereinsfalle | ca. 16 mA | ca. 7 Tage | ca. 13 Tage |
+| Modulierter Empfänger für Lichtschranken (z. B. TSSP4038) mit 38-kHz-Paketen | ca. 0,6 mA | ca. 55 Tage | ca. 100 Tage |
+| **Gepulst durch den ULP-Coprozessor des ESP32** | **ca. 0,2 mA** | **ca. 67 Tage** | ca. 124 Tage |
+| Gepulst durch einen kleinen Extra-Controller (z. B. ATtiny) | ca. 0,1 mA | ca. 71 Tage | ca. 130 Tage |
+
+**Damit reicht 2S1P.**
+
+- **ULP-Variante:** Der ESP32 bleibt im Tiefschlaf, sein ULP-Coprozessor taktet die LED über einen Transistor und misst den Empfänger mit dem ADC. Erst nach 2–3 unterbrochenen Messungen hintereinander weckt er den Hauptprozessor. Der löst den Hubmagneten aus und schaltet den Leser ein, ein Optokoppler ist in der Eigenbau-Falle nicht nötig. Dafür einen ESP32 mit ULP nehmen: ESP32 oder ESP32-S3 (beim S3 lässt sich der ULP in C programmieren), **nicht den ESP32-C3**, der hat keinen.
+- **Extra-Controller:** arbeitet unabhängig von der ESP32-Firmware, die Falle löst also auch aus, wenn der ESP32 hängt. Dafür ist ein zweiter Chip zu programmieren.
+- **Sensoren außen an der Wand:** Infrarot geht durch klares Polycarbonat und Acryl. Sender und Empfänger können außen sitzen, die Katze kommt nicht heran und es braucht keine Löcher. Kratzer und Schmutz schwächen das Signal, deshalb die Schwelle relativ zum gemessenen Normalwert setzen, nicht fest.
+- **Position:** möglichst weit hinten, kurz vor dem Napf, damit die Katze ganz in der Falle ist, wenn die Tür fällt (Schwanz).
+- **Hubmagnet:** einen für 6 V wählen, dann zieht er über die ganze Entladung (6,0–8,4 V) sicher an. Nur kurz pulsen, Freilaufdiode.
+- Während der Leser läuft, ist die Lichtschranke aus und stört ihn nicht.
 
 ## Ausgabe (Entscheidung offen)
 
