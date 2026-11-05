@@ -54,3 +54,7 @@
 - [iphone-ticker – O2 schaltet die MMS zum 1. Juli ab](https://www.iphone-ticker.de/ende-einer-aera-o2-schaltet-mms-zum-1-juli-ab-278719/)
 - [channelpartner – MMS wird endgültig eingestellt](https://www.channelpartner.de/article/4173335/mms-wird-endgultig-eingestellt.html)
 - [teltarif – Abschied von der MMS (Inland ca. 300 kB)](https://www.teltarif.de/mms)
+- [Calumet – SmallRig NP-F970 mit USB-C (4469)](https://www.calumet.de/product/smallrig-akku-np-f970-usb-c-4469-schwarz-fuer-sony-kameras-mit-np-f970-akku)
+- [Calumet – Viltrox NP-F970 mit USB-C-Ladeanschluss (7,2 V, 6600 mAh)](https://www.calumet.de/product/viltrox-akku-np-f970-mit-usb-c-ladeanschluss-6600mah)
+- [0110.be – Powerbanks bei kleinen Strömen (Abschaltung, Lastimpulse)](https://0110.be/posts/Powering_low_current_electronics_projects_with_power_banks)
+- [voussoir.net – Powerbanks mit automatischer Abschaltung](https://voussoir.net/writing/auto_off_power_banks)

@@ -8,20 +8,21 @@ Stand 05.11.2026. Gilt für die Eigenbau-Falle (Holzrahmen, Polycarbonat, Lichts
 - **Pi Zero 2 W, Raspberry-Pi-Kamera und SIM7600G-H-4G-HAT bilden die Kamera- und Funkeinheit.** Der ESP32 schaltet den Pi nur für kurze Sitzungen ein (ca. 1,5 min): nach dem Auslösen, für Kontrollbilder, zu festen Zeiten und auf Abruf.
 - **Fernstart (Entscheidung 05.11.2026):** Eine SMS oder ein Anruf an die SIM der Falle weckt sie, nach ca. 1 min kommt das Foto. Dafür bleibt das Modem während des Einsatzes in Bereitschaft im Netz, während Pi und Leser aus sind. Deshalb sitzt das HAT neben dem Pi statt darauf, und der Pi bekommt einen eigenen Schalter.
 - **Benachrichtigung ohne App (Vorschlag):** SMS für Alarm und Befehle, E-Mail für Fotos und kurze Videos. Das erreicht alle Mitglieder, auch ohne Telegram. MMS gibt es in Deutschland nicht mehr. Telegram kann zusätzlich laufen.
-- **Den Pi nicht statt des ESP32 nehmen.** Er hat keinen Schlafmodus und zieht im Leerlauf ca. 100–130 mA, heruntergefahren immer noch ca. 45 mA. 2S1P wäre nach gut einem Tag leer. Er braucht 20–40 s zum Starten, die Lichtschranke muss aber in Millisekunden reagieren. Und die Falle soll nicht von einem Linux-System mit SD-Karte abhängen.
+- **Den Pi nicht statt des ESP32 nehmen.** Er hat keinen Schlafmodus und zieht im Leerlauf ca. 100–130 mA, heruntergefahren immer noch ca. 45 mA. Der Akku wäre nach gut einem Tag leer. Er braucht 20–40 s zum Starten, die Lichtschranke muss aber in Millisekunden reagieren. Und die Falle soll nicht von einem Linux-System mit SD-Karte abhängen.
 - **Kamera und Funk laufen nie gleichzeitig mit dem Leser.** Step-down-Wandler, Pi und Modem können die Reichweite verringern. Deshalb erst lesen, dann senden. Während des Lesens ist auch die Bereitschaft aus.
-- **Akku (Vorgabe 05.11.2026: ein Einsatz dauert höchstens ca. 30 h, danach wird geladen):** 2S1P reicht mit großer Reserve, auch mit Bereitschaft rund um die Uhr. Ein Einsatz braucht ca. 0,35–0,55 Ah, nutzbar sind ca. 2,8 Ah. Ein Solarmodul ist nicht nötig.
+- **Akku (Vorgabe 05.11.2026: ein Einsatz dauert höchstens ca. 30 h, danach wird geladen):** ein wechselbarer Kamera-Akku im NP-F-Format, außen in einem Fach. Er hat 7,2 V wie zwei Li-Ion-Zellen in Reihe, an der Schaltung ändert sich nichts. Ein Einsatz braucht ca. 0,35–0,55 Ah, schon der kleinste NP-F-Akku reicht mit Reserve. Ein Solarmodul ist nicht nötig.
+- **Einfache Bedienung für den Verein:** Akku einschieben, Futter hinein, Tür öffnen, Taster drücken. Rückmeldung per Leuchtring und SMS, die Elektronik bleibt verschlossen.
 
 ## Blockschaltbild
 
 ```
- 2 × 18650 ─ BMS 2S ─ Sicherung 5 A ─ Hauptschalter ─ VBAT (6,0–8,4 V)
-                                                        │
- ┌──────────────────────────────────────────────────────┘
+ NP-F-Akku (7,2 V) ─ Akkuplatte ─ Sicherung 5 A ─ VBAT (6,0–8,4 V)
+                                                    │
+ ┌──────────────────────────────────────────────────┘
  │
  ├─ LDO (MCP1703A) ──► ESP32-S3-Board, immer an, Tiefschlaf mit ULP
  │                     ├─ Lichtschranke (IR-LED gepulst, Empfänger am ADC)
- │                     ├─ Taster „Scharf“, Status-LED, Türkontakt
+ │                     ├─ Taster „Scharf“ mit Leuchtring, Türkontakt
  │                     └─ Akkuspannung über Teiler 1 MΩ / 330 kΩ
  ├─ Q2 ─► Hubmagnet 6 V ..................... ESP32, Puls ca. 0,2 s
  ├─ Q1 ─► Lesemodul, UART zum ESP32 ......... ESP32, nach dem Auslösen
@@ -41,7 +42,7 @@ Stand 05.11.2026. Gilt für die Eigenbau-Falle (Holzrahmen, Polycarbonat, Lichts
 
 | Schiene | Quelle | Geschaltet von | Verbraucher | Strom |
 |---|---|---|---|---|
-| VBAT 6,0–8,4 V | 2S-Akku, BMS, Sicherung 5 A, Hauptschalter | – | alles | |
+| VBAT 6,0–8,4 V | NP-F-Akku (2 Li-Ion-Zellen in Reihe, mit Schutzschaltung), Akkuplatte, Sicherung 5 A | – | alles | |
 | Board, immer an | LDO MCP1703A (2 µA Eigenverbrauch, bis 16 V), je nach Board 3,3 oder 4,0 V, siehe „Mikrocontroller-Board“ | – | ESP32-Board, Empfänger der Lichtschranke (über GPIO), Taster, Türkontakt | Tiefschlaf ca. 10–20 µA, aktiv 40–80 mA |
 | Lesemodul | WL-134 direkt an VBAT, 5-V-Module über MCP1703A-5002 | ESP32 über Q1 | Lesemodul | 50–120 mA (Händler) |
 | 5 V Funk | Step-down 5 V / 3,2 A (Pololu D36V28F5) | ESP32 über Q4 (vor dem Wandler) | HAT mit Modem, über Q6 der Pi | Bereitschaft geschätzt 5–10 mA am Akku, Sitzung im Mittel 0,4–0,6 A, Spitzen bis ca. 3 A |
@@ -52,12 +53,12 @@ Stand 05.11.2026. Gilt für die Eigenbau-Falle (Holzrahmen, Polycarbonat, Lichts
 ### Hauptpfad und Versorgung des Boards
 
 ```
-              F1 5 A      S1
- BMS P+ ───────▭─────────o/ o────┬───────── VBAT
-                                 │
-                            C1 470 µF / 16 V
-                                 │
- BMS P− ─────────────────────────┴───────── GND (Sternpunkt)
+               F1 5 A
+ Akkuplatte + ────▭─────────────┬───────── VBAT
+                                │
+                           C1 470 µF / 16 V
+                                │
+ Akkuplatte − ──────────────────┴───────── GND (Sternpunkt)
 
 
  VBAT ──┬──── IN   MCP1703A-3302   OUT ────┬───────┬──── 3V3
@@ -95,6 +96,22 @@ So für ein Board, das 3,3 V direkt am 3V3-Pin bekommt (z. B. ESP32-S3-DevKitM-1
 - **Den Enable-Eingang des Pololu-Wandlers nicht zum Abschalten nutzen.** Laut Pololu zieht der Wandler dann noch ca. 10–20 µA pro Volt Eingangsspannung, an 8 V also bis ca. 160 µA. Das wäre mehr als der ganze Ruhezustand. Deshalb Q4 vor dem Wandler, EN offen lassen.
 - **Kein LM2596-Modul:** Es schaltet mit 150 kHz, direkt neben 134,2 kHz. Auch XL4015-Module (180 kHz) meiden. Der Pololu-Wandler (5 V, 3,2 A) hat laut Hersteller einen Verpolschutz. Sein Leerlaufstrom (laut Pololu bis ca. 3 mA) zählt in der Bereitschaft mit.
 - Falls die Schutzplatine beim Einschalten von Q4 abschaltet (Einschaltstrom): 100 nF zwischen Gate und Source von Q4 und 10 kΩ zwischen Q4a und Gate einfügen. Das schaltet in ca. 1 ms sanft ein.
+
+## Akku
+
+**Empfehlung: Kamera-Akku im NP-F-Format**, wie für Videoleuchten und Kameramonitore.
+
+- **7,2 V Nennspannung, 8,4 V voll:** dieselben zwei Li-Ion-Zellen in Reihe wie bisher geplant. An der Schaltung ändert sich nichts.
+- **Wechseln wie an einer Kamera:** Akku auf die Akkuplatte schieben, bis er einrastet. Zum Laden die Entriegelung drücken und abziehen.
+- **Laden:** Viele NP-F-Akkus haben eine USB-C-Buchse und laden am normalen Handy-Ladegerät, mit 4 LEDs oder Display für den Ladestand (z. B. von SmallRig, Viltrox oder B.I.G.). Sonst ein USB-Ladegerät für NP-F-Akkus.
+- **Größe:** NP-F550 (ca. 2,2 Ah), NP-F750 (ca. 4,4 Ah) oder NP-F970 (ca. 6,6 Ah). Für 30 h reicht schon der kleinste. Pro Falle zwei Akkus: einer steckt, einer lädt.
+- **Schutz:** Die Akkus haben eine eigene Schutzschaltung, die Schutzplatine (BMS) in der Falle entfällt. Die Sicherung bleibt. Unter ca. 6,8 V schaltet der ESP32 alles ab, der Akku wird also nie tiefentladen.
+- **Akkuplatte:** eine NP-F-Akkuplatte mit Kabelausgang, wie es sie für Kamera-Rigs und LED-Leuchten gibt, **ohne eingebauten Spannungswandler**: Die Akkuspannung muss direkt herauskommen. Die Platte sitzt außen am Elektronikgehäuse in einem Fach mit Klappe gegen Regen, das Kabel geht durch eine Verschraubung nach innen. Alternativ eine gedruckte Halterung mit Federkontakten.
+- **Nach dem Wechsel** startet die Elektronik neu. Die Falle ist dann unscharf und meldet sich per SMS.
+
+**Keine Powerbank.** Die meisten schalten ab, wenn weniger als ca. 50–200 mA fließen, die Falle braucht im Ruhezustand aber nur µA bis wenige mA. Sie liefern nur 5 V, zu wenig für den 6-V-Hubmagneten und die volle Reichweite des WL-134. Und ihr eingebauter Wandler läuft dauernd mit, auch während der Leser liest. Behelfe wie regelmäßige Lastimpulse kosten Strom und halten nicht jede Powerbank wach.
+
+**Akkuschrauber-Akkus (18 V)** gingen auch, dann müssten aber Regler, Hubmagnet und Schwellen geändert werden. Das NP-F-Format passt ohne Änderung.
 
 ## Lichtschranke
 
@@ -300,7 +317,7 @@ Je Strang ca. 100 mA. LEDs mit breitem Abstrahlwinkel (±20° oder mehr) nehmen.
 - **WhatsApp** ginge nur über die WhatsApp Business Platform von Meta: Meta-Business-Konto, genehmigte Nachrichtenvorlagen, ca. 4–6 Cent pro Meldung, Befehle nur über einen eigenen Server. Für diesen Zweck zu aufwendig. Inoffizielle Bibliotheken, die ein normales WhatsApp-Konto fernsteuern, verstoßen gegen die Nutzungsbedingungen.
 - **Live-Video** geht weder per SMS noch per E-Mail. Auf Befehl kommt ein kurzes Video per E-Mail. Ein echtes Live-Bild ginge nur über ein VPN (z. B. Tailscale) mit App auf dem Handy.
 
-## Bedienung und Akkuspannung
+## Taster, Türkontakt und Akkuspannung
 
 ```
  3V3 ── Taster „Scharf“ ──┬──► ESP32 (ULP)        aktiv High
@@ -315,7 +332,7 @@ Je Strang ca. 100 mA. LEDs mit breitem Abstrahlwinkel (±20° oder mehr) nehmen.
                │
  GND ──────────┘
 
- ESP32 ── 1 kΩ ── Status-LED ── GND                im Betrieb aus, blinkt nur nach dem Taster
+ ESP32 ── 1 kΩ ── LED-Ring des Tasters ── GND      im Betrieb aus, blinkt nur nach dem Drücken
 
  VBAT ── 1 MΩ ──┬─────┬──► ESP32 ADC              8,4 V → 2,1 V, 6,3 µA
                 │     │
@@ -333,7 +350,7 @@ Das vorhandene Board mit Display eignet sich nicht. Display, Regler und USB-Wand
 - Für Tiefschlaf gebaut: laut Hersteller ca. 7 µA. Die RGB-LED lässt sich mit der Lötbrücke JP1 abtrennen.
 - Modul ESP32-S3-WROOM-1-N8R8 wie im Plan, laut Händler 22 GPIOs, USB-C zum Flashen.
 - **Eingebaute Echtzeituhr** (PCF85063A): weckt minutengenau zu den festen Zeiten. Der interne Takt des ESP32 driftet im Tiefschlaf um einige Prozent.
-- Akkuanschluss VBAT für eine 1S-Li-Ion-Zelle: dort mit ca. 4 V aus einem MCP1703A-4002 versorgen, als hinge eine Zelle dran. Vorher im Schaltplan des Boards nachsehen, ob USB beim Flashen gleichzeitig stecken darf. Sicher ist: Hauptschalter aus, dann flashen.
+- Akkuanschluss VBAT für eine 1S-Li-Ion-Zelle: dort mit ca. 4 V aus einem MCP1703A-4002 versorgen, als hinge eine Zelle dran. Vorher im Schaltplan des Boards nachsehen, ob USB beim Flashen gleichzeitig stecken darf. Sicher ist: Akku abziehen, dann flashen.
 - Hersteller in der EU (Kroatien), Shop auch auf Deutsch.
 
 **Alternative: Espressif ESP32-S3-DevKitM-1** (offizielles Board, günstig, alle Pins herausgeführt). Eine Messung ergab ca. 8 µA im Tiefschlaf bei 3,3 V, aber erst nach Entfernen eines 0-Ω-Widerstands auf dem Board, sonst ca. 0,9 mA. Es hat keine Echtzeituhr.
@@ -356,7 +373,7 @@ ESP32-S3, GPIO-Nummern des Chips. Welche davon das gekaufte Board herausführt, 
 | „Pi ist aus“ | 11 | Eingang, 100 kΩ nach GND |
 | Türkontakt | 12 | RTC-Pin, vom ULP abgefragt |
 | Taster „Scharf“ | 13 | RTC-Pin, vom ULP abgefragt |
-| Status-LED | 14 | |
+| Leuchtring des Tasters | 14 | |
 | Modem PWR | 1 | Ein-/Aus-Puls, 100 kΩ nach GND |
 | Pi ein (Q6a) | 2 | |
 | Modem RI | 21 | RTC-Pin, Weckquelle |
@@ -384,9 +401,26 @@ ESP32-S3, GPIO-Nummern des Chips. Welche davon das gekaufte Board herausführt, 
 
 Das HAT steckt nicht auf dem Pi, die Stiftleiste des Pi ist frei für diese Leitungen.
 
+## Bedienung im Verein
+
+Die Mitglieder sind keine Technikfans. An der Falle gibt es deshalb **nur den Akku und einen Taster mit Leuchtring**, alles andere läuft per SMS.
+
+1. **Akku einschieben.** Der Leuchtring leuchtet kurz. Nach ca. 1 min kommt die SMS „Falle bereit, Akku 100 %, Netz gut“.
+2. **Futter hinein, Tür öffnen.**
+3. **Taster drücken.** Der Ring blinkt 60 s, Zeit zum Weggehen. Dann ist die Falle scharf, der Ring geht aus, und die SMS „Falle scharf“ kommt.
+
+- **Fang:** SMS „Falle zu“ und Foto per E-Mail, wenige Minuten später die Chipnummer per SMS.
+- **Abbau:** Tür schließen, Akku abziehen und laden.
+- **Fehler:** Der Ring blinkt schnell, und eine SMS sagt im Klartext, was los ist, z. B. „Tür ist zu, erst öffnen, dann Taster drücken“ oder „Lichtschranke verdeckt“.
+- **Per SMS** an die Nummer der Falle: `status`, `foto`, `aus`.
+- **Aufkleber** am Gehäuse mit den drei Schritten und der Telefonnummer der Falle.
+- **Ohne Netz** bleibt die Falle nach diesem Vorschlag unscharf, weil sie einen Fang nicht melden könnte. Ob sie ohne Netz trotzdem scharf gehen darf, dann nur mit regelmäßiger Kontrolle vor Ort, entscheidet der Verein.
+
+**Verborgen:** Die Elektronik sitzt in einem verschraubten Gehäuse, die Kabel laufen in Kanälen oder unter Abdeckungen, die LTE-Antenne liegt innen, Lichtschranke und Kamera stecken unter gedruckten Abdeckungen. Zugänglich sind nur Akkufach, Taster und Aufkleber.
+
 ## Ablauf
 
-1. **Aufstellen:** Hauptschalter ein, Futter hinein, Tür öffnen. Taster „Scharf“ drücken, die LED blinkt 60 s, dann ist die Falle scharf. Ist die Tür zu oder die Lichtschranke gestört, blinkt die LED schnell und die Falle bleibt unscharf.
+1. **Aufstellen** wie in „Bedienung im Verein“. Vor dem Scharfschalten prüft der ESP32 Tür, Lichtschranke, Akku und Netz. Stimmt etwas nicht, blinkt der Leuchtring schnell, die Falle bleibt unscharf, und eine SMS nennt den Grund (sofern Netz da ist).
 2. **Warten:** Der ESP32 schläft, der ULP misst alle 100 ms die Lichtschranke und fragt Taster und Türkontakt ab. Das Modem ist in Bereitschaft. Zu festen Zeiten (z. B. 8, 14 und 20 Uhr) gibt es eine Statussitzung: Foto per E-Mail mit Akkuspannung und „scharf“.
 3. **Fernstart:** SMS oder Anruf, RI weckt den ESP32, der Pi startet und führt den Befehl aus (Foto, Video, Status). Danach ist der Pi wieder aus, das Modem bleibt in Bereitschaft.
 4. **Auslösen:** Der Strahl ist 0,3 s unterbrochen, der ULP weckt den ESP32. Der gibt einen Puls auf den Hubmagneten und prüft den Türkontakt.
@@ -416,14 +450,14 @@ Schätzwerte, Methode wie in [04](04-hardware-konzept.md). Angenommen für eine 
 
 **Ein Einsatz von 30 h** (Vorgabe 05.11.2026, danach wird geladen):
 
-| Betriebsart | Ladung pro Einsatz | mit 2S1P (2,8 Ah nutzbar) |
+| Betriebsart | Ladung pro Einsatz | mit einem NP-F750 (ca. 3,5 Ah nutzbar) |
 |---|---|---|
-| **Plan:** Pi schläft, Bereitschaft rund um die Uhr, 4 Statusbilder, 1 Auslösung mit Meldungen und 4 Kontrollbildern, 2 Fernabrufe | ca. 0,35 Ah, bei schlechtem Netz und 10 mA Bereitschaft ca. 0,55 Ah | 5- bis 8-fache Reserve |
-| Alternative: Pi während des ganzen Einsatzes online (lohnt sich nur mit Telegram) | ca. 3,5–5 Ah | zu klein, 2S2P nötig |
+| **Plan:** Pi schläft, Bereitschaft rund um die Uhr, 4 Statusbilder, 1 Auslösung mit Meldungen und 4 Kontrollbildern, 2 Fernabrufe | ca. 0,35 Ah, bei schlechtem Netz und 10 mA Bereitschaft ca. 0,55 Ah | 6- bis 10-fache Reserve |
+| Alternative: Pi während des ganzen Einsatzes online (lohnt sich nur mit Telegram) | ca. 3,5–5 Ah | zu klein, mit NP-F970 (ca. 5,3 Ah nutzbar) knapp |
 
-Zum Vergleich längere Einsätze ohne Laden. Laufzeit mit 80 % der Nennkapazität, Ruhestrom 40 µA, gepulste Lichtschranke 0,2 mA und Selbstentladung, Bereitschaft mit 7 mA gerechnet:
+Zum Vergleich längere Einsätze ohne Laden, Laufzeit mit 80 % der Nennkapazität (nutzbar: NP-F550 ca. 1,8 Ah, NP-F750 ca. 3,5 Ah, NP-F970 ca. 5,3 Ah). Gerechnet mit Ruhestrom 40 µA, gepulster Lichtschranke 0,2 mA, Selbstentladung und 7 mA Bereitschaft:
 
-| Szenario | pro Tag | 2S1P (2,8 Ah) | 2S2P (5,6 Ah) |
+| Szenario | pro Tag | 2,8 Ah nutzbar | 5,6 Ah nutzbar |
 |---|---|---|---|
 | Warten, 1 Statusbild am Tag | ca. 16 mAh | ca. 145 Tage | ca. 245 Tage |
 | **Warten, 3 Statusbilder am Tag** | ca. 36 mAh | **ca. 70 Tage** | ca. 130 Tage |
@@ -436,15 +470,15 @@ Zum Vergleich längere Einsätze ohne Laden. Laufzeit mit 80 % der Nennkapazitä
 | Bereitschaft rund um die Uhr, 3 Statusbilder, 2 Fernabrufe | ca. 224 mAh | ca. 12 Tage | ca. 24 Tage |
 | Pi dauernd an statt ESP32 | ca. 2,3 Ah | ca. 1 Tag | ca. 2 Tage |
 
-Bei der Vorgabe von 30 h reicht **2S1P** mit großer Reserve, auch bei schlechtem Netz. 2S2P bräuchte es nur, wenn der Pi dauernd online bleiben oder die Falle mehrere Wochen ohne Laden stehen soll. Ein Solarmodul ist nicht nötig. Die Werte für Sitzung und Bereitschaft sind Schätzungen. Messen, siehe [06](06-testplan.md).
+Bei der Vorgabe von 30 h reicht **jeder NP-F-Akku** mit großer Reserve, auch bei schlechtem Netz, schon der kleinste (NP-F550). Einen großen Akku (NP-F970) bräuchte es nur, wenn der Pi dauernd online bleiben oder die Falle mehrere Tage ohne Laden stehen soll. Ein Solarmodul ist nicht nötig. Die Werte für Sitzung und Bereitschaft sind Schätzungen. Messen, siehe [06](06-testplan.md).
 
 ## Aufbau
 
-- **Elektronikbox** (IP65, hell, im Schatten): ESP32-Board, Akku, Wandler, Pi und HAT nebeneinander. Mindestens **20 cm von der Spule**, laut [05](05-antenne.md) vor dem vorderen Spulenende bei Tür und Hubmagnet. Kabel durch Verschraubungen, ein Druckausgleichselement gegen Kondenswasser.
+- **Elektronikbox** (IP65, hell, im Schatten, verschraubt): ESP32-Board, Wandler, Pi und HAT nebeneinander. Der Akku steckt außen in einem Fach mit Klappe. Mindestens **20 cm von der Spule**, laut [05](05-antenne.md) vor dem vorderen Spulenende bei Tür und Hubmagnet. Kabel durch Verschraubungen, ein Druckausgleichselement gegen Kondenswasser.
 - **Lichtschranke** hinten kurz vor dem Napf, Sender und Empfänger außen an den Seitenwänden, zwischen zwei Windungen. Je ein verdrilltes Kabelpaar zur Box, beide an derselben Kante entlang.
 - **Keine Leiterschleife um den Fallenkörper.** Ein Kabel, das einmal um die Falle läuft, wirkt wie eine Windung der Spule. Das gilt etwa für eine Hinleitung über die linke und eine Rückleitung über die rechte Seite, oder eine Masseleitung zwischen Sender und Empfänger. Darin wird die 134-kHz-Spannung des Lesers induziert, und als geschlossene Schleife entzieht sie dem Leser Energie. Sender und Empfänger nur über die Box verbinden. Dasselbe gilt für Metallbänder und Winkel rund um die Falle.
 - **Kamera** vorn oben, Blick schräg nach hinten in die Falle. Sie sieht dann die ganze Falle und die Tür. Alternativ hinten an der Rückwand, dann sieht sie die Katze am Napf von vorn, braucht aber ein längeres Kamerakabel. Das Objektiv dicht an die Scheibe setzen (Gummiring), die IR-LEDs daneben mit einer Trennwand, sonst spiegeln sie sich in der Scheibe. **Nur ins Falleninnere filmen** (Datenschutz, keine Passanten).
-- **LTE-Antenne** außen an der Box, senkrecht, außer Reichweite der Katze. Die GNSS-Antenne des HATs wird nicht gebraucht.
+- **LTE-Antenne** innen an der Gehäusewand (Kunststoff), senkrecht, mit etwas Abstand zu Akku und Platinen. Ist der Empfang zu schwach, außen und außer Reichweite der Katze. Die GNSS-Antenne des HATs wird nicht gebraucht.
 - **Masse sternförmig** am Akku-Minus hinter der Schutzplatine: Hubmagnet, Wandler und ESP32 mit Leser bekommen je eine eigene Leitung. Das Kabel zum Hubmagneten verdrillen.
 
 ## Stückliste
@@ -464,11 +498,14 @@ Bei der Vorgabe von 30 h reicht **2S1P** mit großer Reserve, auch bei schlechte
 | IR-LED Lichtschranke | TSAL6200 (940 nm) | |
 | Fototransistor | SFH 300 FA (5 mm) oder SFH 309 FA (3 mm) | mit Tageslichtfilter |
 | IR-LEDs Kamera | 4 × 850 nm, ±20° oder breiter | |
-| Reedkontakt mit Magnet, Taster, LED | | |
+| Reedkontakt mit Magnet | | |
+| Taster mit LED-Ring, wasserdicht | z. B. 16 mm | LED für 3–6 V oder ohne Vorwiderstand |
 | Kondensatoren | 1000 µF / 16 V, 1000 µF / 10 V low ESR, 470 µF / 16 V, 220 µF / 6,3 V, 100 µF / 16 V, 1 µF, 100 nF | |
 | Widerstände | 68 Ω, 2 × 18 Ω / 0,5 W, 100 Ω, 1 kΩ, 1,8 kΩ, 4,7 kΩ, 100 kΩ, 330 kΩ, 1 MΩ | |
-| Sicherung 5 A mit Halter, Hauptschalter | | |
-| Akku | 2 × 18650 (2S1P), BMS 2S | reicht für 30 h mit großer Reserve, siehe [04](04-hardware-konzept.md) |
+| Sicherung 5 A mit Halter | | |
+| Akku | 2 NP-F-Akkus pro Falle, z. B. NP-F750 oder NP-F970, am besten mit USB-C-Buchse und Ladeanzeige | einer steckt, einer lädt |
+| NP-F-Akkuplatte mit Kabelausgang | | ohne Spannungswandler, Akkuspannung direkt |
+| Ladegerät | USB-C-Handyladegerät oder NP-F-Ladegerät | |
 | Pi Zero 2 W | **vorhanden** | |
 | SIM7600G-H-4G-HAT mit LTE-Antenne | **vorhanden** | Power-LED ablöten |
 | Kamera | **bestellen:** Camera Module 3 NoIR Wide | oder Tag-Nacht-Kamera mit IR-Cut, siehe „Kamera und IR-Strahler“ |
@@ -484,9 +521,11 @@ Bei der Vorgabe von 30 h reicht **2S1P** mit großer Reserve, auch bei schlechte
 
 1. **Bestellen:** Kamera (Camera Module 3 NoIR Wide oder Tag-Nacht-Kamera) und ESP32-S3-Board (NULA DeepSleep). Danach die Pinbelegung an das Pinout des Boards anpassen.
 2. **HAT prüfen**, siehe „Pi und HAT“: Rückspeisung über USB, 3,3-V-Seite ohne Pi, Strom in der Bereitschaft. Jumper und Belegung der 12-poligen Leiste im Waveshare-Wiki bzw. Schaltplan nachsehen.
-3. **Benachrichtigung:** Vorschlag SMS und E-Mail, Telegram optional. Dafür die Liste der Nummern und E-Mail-Adressen und ein Postfach für die Falle.
-4. **Betriebsart:** Plan ist „Pi schläft, SMS weckt“. Den Pi während des Einsatzes dauerhaft online zu halten lohnt sich nur mit Telegram und braucht 2S2P.
-5. **Messen** ([06](06-testplan.md)): Ruhestrom, Sitzung, Bereitschaft, Lichtschranke in der Sonne, Störtest M8 in der Testbox ([07](07-testbox.md)).
+3. **Benachrichtigung (entschieden 05.11.2026): SMS und E-Mail.** Liste der Nummern und E-Mail-Adressen anlegen, Postfach für die Falle einrichten.
+4. **Betriebsart:** Pi schläft, SMS weckt. Mit SMS und E-Mail braucht es keinen dauerhaft eingeschalteten Pi.
+5. **Akku:** NP-F-Modell und eine Akkuplatte ohne Spannungswandler auswählen.
+6. **Verein:** Darf die Falle ohne Netz scharf gehen, dann nur mit Kontrolle vor Ort?
+7. **Messen** ([06](06-testplan.md)): Ruhestrom, Sitzung, Bereitschaft, Lichtschranke in der Sonne, Störtest M8 in der Testbox ([07](07-testbox.md)).
 
 ## Später möglich
 
