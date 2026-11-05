@@ -10,9 +10,9 @@ Chip-Lesegerät für eine Lebendfalle eines Tierschutzvereins. Wenn eine Streune
 - ✅ **Testmodul bestellt (21.10.2026):** DONGKER, 26 × 26 mm, Antenne 74 × 54 mm. Laut Händlerangabe vermutlich zu schwach für den Ring, das klärt die Messung.
 - ✅ **Testbox geplant:** Messschiene für reproduzierbare Reichweitenmessungen, Kalibrierung des Modells per `sim/kalibrierung.py`.
 - ✅ **Eigenbau-Falle geplant (30.10.2026):** Holzrahmen und Plexiglas statt Stahlgitter. Antennenempfehlung: eine Zylinderspule um den Fallenkörper (`sim/eigenbau.py`, [`docs/05`](docs/05-antenne.md)).
-- ✅ **Schaltung der Eigenbau-Falle geplant (05.11.2026):** ESP32 mit gepulster Lichtschranke, Hubmagnet und Leser, dazu Kamera und LTE über Pi Zero 2 W und SIM7600G-H-HAT, nur bei Bedarf eingeschaltet ([`docs/08`](docs/08-schaltung.md)).
-- ⏳ **Nächster Schritt:** Test-Transponder besorgen, Tischtest, Testbox bauen und messen, danach die Spule für die Eigenbau-Falle wählen, wickeln und testen. Die Schaltung auf dem Steckbrett aufbauen und den Strom messen.
-- ❓ **Offen:** Modulwahl, Ausgabe an der Vereinsfalle, Benachrichtigungsweg der Eigenbau-Falle (Vorschlag: Telegram-Bot).
+- ✅ **Schaltung der Eigenbau-Falle geplant (05.11.2026):** ESP32 mit gepulster Lichtschranke, Hubmagnet und Leser, dazu Kamera und LTE über Pi Zero 2 W und SIM7600G-H-HAT, nur bei Bedarf eingeschaltet, Fernstart per SMS oder Anruf ([`docs/08`](docs/08-schaltung.md)).
+- ⏳ **Nächster Schritt:** Test-Transponder besorgen, Tischtest, Testbox bauen und messen, danach die Spule für die Eigenbau-Falle wählen, wickeln und testen. NoIR-Kamera und ESP32-S3-Board bestellen, die Schaltung auf dem Steckbrett aufbauen und den Strom messen.
+- ❓ **Offen:** Modulwahl, Ausgabe an der Vereinsfalle, Benachrichtigung der Eigenbau-Falle (Telegram oder WhatsApp).
 
 ## Inhalt
 
