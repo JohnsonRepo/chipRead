@@ -44,7 +44,7 @@ Eigenbau-Falle, Schaltung aus [08](08-schaltung.md). Ruhestrom mit dem Multimete
 | Messung | Erwartet (Schätzung) | Gemessen | Bemerkung |
 |---|---|---|---|
 | Ruhestrom, Lichtschranke aus | < 50 µA | | |
-| Ruhestrom mit gepulster Lichtschranke | ca. 0,2–0,25 mA | | |
+| Ruhestrom mit beiden gepulsten Lichtschranken | ca. 0,3 mA | | |
 | Lesen (Lesemodul und ESP32) | ca. 170 mA | | Modul notieren |
 | Kamera- und Funksitzung: Dauer, mittlerer Strom, Ladung | ca. 1,5 min, ca. 10 mAh | | Netzqualität notieren |
 | Bereitschaft: Modem eingebucht und schlafend, Pi aus | ca. 5–10 mA | | Power-LED des HATs entfernt? |
@@ -52,8 +52,9 @@ Eigenbau-Falle, Schaltung aus [08](08-schaltung.md). Ruhestrom mit dem Multimete
 | HAT an, Pi aus: Pegel an RI | ca. 3,3 V | | sonst 3,3 V vom Board an Pin 1 der HAT-Leiste |
 | Funkempfänger im FUNK-Betrieb | höchstens ca. 5 mA | | |
 | Reichweite der Fernbedienung vor Ort | | | in m, Gelände und Lage des Gehäuses notieren |
+| Türschranke: Tür fällt nicht, solange etwas in der Tür ist | Sperre greift in AUTO und FUNK | | mit Karton oder Holzklotz prüfen, nicht mit der Hand |
 | 5-V-Schiene aus, Pi aus | 0 µA | | Kontrolle: keine Rückspeisung über die UART |
-| Lichtschranke in voller Sonne: Wert ohne LED | unter 2/3 des Messbereichs | | sonst R5 anpassen |
+| Beide Lichtschranken in voller Sonne: Wert ohne LED | unter 2/3 des Messbereichs | | sonst R5 bzw. R5b anpassen |
 
 ## Messprotokoll
 

@@ -102,6 +102,7 @@ Laufzeit mit Lichtschranke (Schätzwerte), Lesegerät mit sparsamem Ruhezustand 
 - **Position:** möglichst weit hinten, kurz vor dem Napf, damit die Katze ganz in der Falle ist, wenn die Tür fällt (Schwanz).
 - **Hubmagnet:** einen für 6 V wählen, dann zieht er über die ganze Entladung (6,0–8,4 V) sicher an. Nur kurz pulsen, Freilaufdiode.
 - Während der Leser läuft, ist die Lichtschranke aus und stört ihn nicht.
+- **Türschranke** (05.11.2026): Eine zweite gepulste Lichtschranke direkt hinter der Tür sperrt das Auslösen, solange etwas in der Tür ist. Sie kostet ca. 0,1 mA zusätzlich, siehe [08](08-schaltung.md).
 
 ## Ausgabe (Entscheidung offen)
 
