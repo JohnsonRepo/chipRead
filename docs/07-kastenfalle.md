@@ -1,6 +1,6 @@
 # 07 – Eigene Kastenfalle: Gerüst und Auslösemechanik
 
-**Stand 04.11.2026: Planung, Rev. 11 des Modells (zweite Tür hinten statt Rückwand, Riegel per Hand, Lichtschranken-Bohrung Ø 9; jedes Teil eine eigene Komponente, einzeln als STEP exportierbar).** CAD-Modell: [`cad/Kastenfalle`](../cad/README.md#kastenfalle). Noch nichts gebaut oder gemessen. Das Polycarbonat liegt im Warenkorb, siehe [Bestellung](#bestellung-polycarbonat).
+**Stand 06.11.2026: Planung, Rev. 12 des Modells (zweite Tür hinten statt Rückwand, Riegel per Hand, Lichtschranken-Bohrung Ø 9; jedes Teil eine eigene Komponente, einzeln als STEP exportierbar; Boden mit Stirn- und Heckbrett verschraubt).** CAD-Modell: [`cad/Kastenfalle`](../cad/README.md#kastenfalle). Noch nichts gebaut oder gemessen. Das Polycarbonat liegt im Warenkorb, siehe [Bestellung](#bestellung-polycarbonat).
 
 Die Falle des Vereins ([01](01-falle-bestand.md)) bleibt unverändert. Hier wird eine **eigene Kastenfalle** geplant.
 
@@ -66,7 +66,7 @@ Die Falle des Vereins ([01](01-falle-bestand.md)) bleibt unverändert. Hier wird
 - **Die Seitenwände brauchen keine Schrauben.** Sie sind auf allen vier Seiten gefangen und können weder nach innen noch nach außen. Löcher wären nur im 6,5 mm schmalen Rand in der Nut möglich, dort würde das Polycarbonat ausreißen. Gegen Klappern einen Streifen dünnes Dichtband (Moosgummi, 1 mm) oder ein paar Tupfer Silikon in die Nut geben.
 - **Dach mit Spax:** Löcher **Ø 7 mm** (1,5 mm Luft je Seite gegen ca. 1 mm Wärmedehnung), Halbrund- oder Linsenkopf mit **Karosseriescheibe 4,3 × 15**. Kein Senkkopf direkt auf das Polycarbonat und die Löcher nicht ansenken, der Kegel drückt die Platte auseinander. Nur handfest anziehen.
 - **Druckteile** (Führungsschienen, Magnethalter): Löcher Ø 4,5, Spax mit Linsen- oder Senkkopf.
-- **Das Holz wird untereinander verschraubt** und hält damit alles zusammen: Boden von unten in Stirn- und Heckbrett. Vorn und hinten hält je Seite eine lange Schraube (4 × 50) durch Führungsschiene und Brett den Oberholm, in 240 mm Höhe und 117 mm neben der Mitte. Alle Schrauben von außen vorbohren (Ø 2,5 mm), keine Spitze darf in den Innenraum ragen.
+- **Das Holz wird untereinander verschraubt** und hält damit alles zusammen: Boden von unten in Stirn- und Heckbrett, je Wange neben der Türöffnung eine Spax 4 × 50 mit Senkkopf, 106 mm neben der Mitte. Mehr passt in die 46,5 mm breite Wange nicht: Außen liegt die Seitenwandnut, und 20 mm über dem Boden geht die unterste Schraube der Führungsschiene quer durch das Brett (zur Bodenschraube bleiben 6,75 mm). Vorn und hinten hält je Seite eine lange Schraube (4 × 50) durch Führungsschiene und Brett den Oberholm, in 240 mm Höhe und 117 mm neben der Mitte. Alle Schrauben von außen vorbohren (Ø 2,5 mm), keine Spitze darf in den Innenraum ragen.
 
 | Wo | Stück | Spax | Einschraubtiefe | Spitze bleibt vor der Innenseite |
 |---|---|---|---|---|
@@ -74,9 +74,9 @@ Die Falle des Vereins ([01](01-falle-bestand.md)) bleibt unverändert. Hier wird
 | Führungsschienen in Stirn- und Heckbrett | 24 | 4 × 25 | 13 mm | 6 mm |
 | Führungsschienen durch Stirn- bzw. Heckbrett in die Oberholme | 4 | 4 × 50 | ca. 19 mm in den Holm | – |
 | Magnethalter von hinten ins Stirnbrett | 2 | **4 × 20** | 14 mm | 5 mm |
-| Boden in Stirn- und Heckbrett | ca. 8 | 4 × 50 | ca. 30 mm | – |
+| Boden von unten in Stirn- und Heckbrett, je Wange eine, 106 mm neben der Mitte | 4 | 4 × 50 Senkkopf | 31 mm in die Kante | – |
 
-Einkauf: **24 × Spax 4 × 25, 14 × Spax 4 × 20, 12 × Spax 4 × 50, 12 Karosseriescheiben 4,3 × 15, 2 Steckbolzen Ø 5** (siehe [Hintere Tür](#hintere-tür-und-herausholen-der-katze)), jeweils ein paar mehr.
+Einkauf: **24 × Spax 4 × 25, 14 × Spax 4 × 20, 8 × Spax 4 × 50 (4 davon mit Senkkopf für den Boden), 12 Karosseriescheiben 4,3 × 15, 2 Steckbolzen Ø 5** (siehe [Hintere Tür](#hintere-tür-und-herausholen-der-katze)), jeweils ein paar mehr.
 
 Die Dachschrauben liegen mindestens 61 mm neben der Dachantenne, der Hubmagnet 41 cm davor. Nach dem Anbau die Antennen trotzdem abstimmen ([08](08-erkennung-und-chippruefung.md)).
 
@@ -87,6 +87,7 @@ Maße in mm, Lochmitte.
 | Teil | Löcher | ab Vorderkante (Tür) | quer |
 |---|---|---|---|
 | Dach (763 × 263), Maße wie [bestellt](#bestellung-polycarbonat) | 2 Reihen à 6, Ø 7 | 37, 175, 313, 450, 588, 726 | je 21 vom Rand (110,5 von der Mitte; im Modell 20,5 und 111) |
+| Boden (824 × 283), Schrauben in Stirn- und Heckbrett | 4 × Ø 4,5, von unten ansenken | 27,5 und 796,5 (Mitte von Stirn- bzw. Heckbrett) | 35,5 vom Rand (106 von der Mitte) |
 
 | Teil | Löcher | ab Unterkante des Teils | quer |
 |---|---|---|---|
@@ -95,17 +96,18 @@ Maße in mm, Lochmitte.
 | Führungsschiene hinten, zusätzlich für die Steckbolzen | Ø 5,5 | Abschnitt 1: 227,5 (offen halten), Abschnitt 2: 23 (= 266 über dem Boden, verriegelt) | 6 von der Innenkante (101 von der Mitte) |
 | Heckbrett, Sacklöcher für die Steckbolzen | Ø 5,5 × 8 tief, von außen | 227,5 und 266 über dem Boden | je 101 neben der Mitte |
 | Magnethalter, Wand am Stirnbrett | Ø 4,5 Schrauben, Ø 5,2 Stiftführung | 11 über der Unterseite | Stift mittig, Schrauben je 16 daneben |
+| Stirn- und Heckbrett, Unterkante | Ø 2,5 × 31 tief in die Kante, mittig in der Dicke. Beim Zusammenbau durch die Löcher im Boden bohren | – | je 106 neben der Mitte |
 
 Die Abschnitte stehen von unten nach oben auf dem Boden: Abschnitt 1 von 0 bis 243 mm, Abschnitt 2 bis 486 mm Höhe. Zwischen ca. 246 und 258 mm Höhe sitzt keine Schraube, dort liegt hinten im Stirnbrett die Nut für das Dach.
 
 ## Montage
 
 1. Seitenwände und Dach kommen gebohrt vom Zuschnitt ([Bestellung](#bestellung-polycarbonat)). Alle Löcher und Kanten beidseitig entgraten, die Türunterkanten runden.
-2. Heckbrett auf den Boden schrauben.
+2. Heckbrett auf den Boden stellen (Innenseite 37 mm vor der Hinterkante des Bodens), durch die zwei Löcher im Boden Ø 2,5 in die Kante vorbohren und von unten mit Spax 4 × 50 (Senkkopf) verschrauben.
 3. Seitenwände von vorn in die Nuten von Boden und Heckbrett schieben.
 4. Oberholme von oben auf die Seitenwände setzen, die Nut über die Oberkante. Hintere Führungsschienen anschrauben. Die langen Schrauben (4 × 50) gehen durch Führung und Heckbrett und halten die Oberholme hinten.
 5. Dach von vorn in die Nut im Heckbrett schieben und in die Oberholme schrauben.
-6. Stirnbrett vorn ansetzen, die Nuten über Seitenwände und Dachvorderkante, und von unten mit dem Boden verschrauben.
+6. Stirnbrett vorn ansetzen, die Nuten über Seitenwände und Dachvorderkante, und von unten mit dem Boden verschrauben wie das Heckbrett. Weil das Stirnbrett zum Plattentausch abgenommen wird, diese Schrauben nur handfest anziehen. Hält eine in der Kante nicht mehr, das Loch mit Holzleim und Zahnstochern füllen und neu vorbohren.
 7. Vordere Führungsschienen (je Seite 2 Abschnitte) anschrauben, der Abschnitt mit dem Anschlag unten. Dort sitzt auch die lange Schraube in den Oberholm.
 8. Türunterkanten runden und entgraten, beide Türen von oben in die Schlitze schieben. Steckbolzen hinten in die oberen Löcher.
 9. Magnethalter hinten auf dem Dach an das Stirnbrett schrauben. Durch seine Stiftführung die **Riegelbohrung Ø 5,5 durch das Stirnbrett** bohren. Dann die vordere Tür so unterlegen, dass ihre Unterkante 230 mm über dem Boden liegt, und durch dieselbe Bohrung das **Riegelloch Ø 6 in die Tür** bohren. So fluchten alle Bohrungen.
@@ -242,13 +244,13 @@ Die Maße folgen den Parametern im Fusion-Skript. Ändert sich etwas, steht die 
 
 **Polycarbonat bestellen:** Zeichnungen mit allen Bohrungen in [`cad/Kastenfalle/zuschnitt/Zuschnitt_Polycarbonat.pdf`](../cad/Kastenfalle/zuschnitt/Zuschnitt_Polycarbonat.pdf), dazu je Teil eine DXF. Zusammen 5 Platten, 0,67 m², 142 Bohrungen. Das Riegelloch der vorderen Tür nicht mitbestellen, es wird beim Einbau gebohrt (Montage, Schritt 9).
 
-**Spanplatte:** Zeichnungen mit Ausschnitten, Nuten und Sacklöchern in [`cad/Kastenfalle/zuschnitt/Zuschnitt_Spanplatte.pdf`](../cad/Kastenfalle/zuschnitt/Zuschnitt_Spanplatte.pdf). Alle Seitenwandnuten liegen 12 bis 17 mm von der Außenkante, das ist eine Anschlageinstellung für alle Teile. Die Schrauben zwischen Boden und Stirn- bzw. Heckbrett sind noch nicht festgelegt.
+**Spanplatte:** Zeichnungen mit Ausschnitten, Nuten und Sacklöchern in [`cad/Kastenfalle/zuschnitt/Zuschnitt_Spanplatte.pdf`](../cad/Kastenfalle/zuschnitt/Zuschnitt_Spanplatte.pdf). Alle Seitenwandnuten liegen 12 bis 17 mm von der Außenkante, das ist eine Anschlageinstellung für alle Teile. Der Boden ist mit vier Spax von unten mit Stirn- und Heckbrett verschraubt (siehe [Verschraubung](#verschraubung)).
 
 | Teil | Stück | Maß in mm | Material | Bearbeitung |
 |---|---|---|---|---|
-| Boden | 1 | 824 × 283 | Spanplatte 19 | ragt vorn und hinten je 18 mm über Stirn- bzw. Heckbrett (37 mm vor deren Innenseite), Führungen und Türen stehen darauf, flach durch die Türebenen. Kanten runden. Oben 2 Nuten längs, durchgehend |
-| Stirnbrett | 1 | 486 hoch × 283 | Spanplatte 19 | Ausschnitt 190 × 220 unten mittig, Riegelbohrung Ø 5,5 durch, mittig in 266 mm Höhe. Hinten 2 Nuten senkrecht bis 239 mm Höhe, 1 Nut waagerecht für das Dach (249,5–254,5 mm hoch, 266 mm lang, mittig) |
-| Heckbrett | 1 | 486 hoch × 283 | Spanplatte 19 | wie das Stirnbrett: Ausschnitt 190 × 220 unten mittig, innen 2 Nuten senkrecht bis 239 mm Höhe und 1 Nut für das Dach. Statt der Riegelbohrung 4 Sacklöcher Ø 5,5 × 8 für die Steckbolzen (Bohrplan) |
+| Boden | 1 | 824 × 283 | Spanplatte 19 | ragt vorn und hinten je 18 mm über Stirn- bzw. Heckbrett (37 mm vor deren Innenseite), Führungen und Türen stehen darauf, flach durch die Türebenen. Kanten runden. Oben 2 Nuten längs, durchgehend. 4 Löcher Ø 4,5 für die Schrauben in Stirn- und Heckbrett, unten angesenkt |
+| Stirnbrett | 1 | 486 hoch × 283 | Spanplatte 19 | Ausschnitt 190 × 220 unten mittig, Riegelbohrung Ø 5,5 durch, mittig in 266 mm Höhe. Hinten 2 Nuten senkrecht bis 239 mm Höhe, 1 Nut waagerecht für das Dach (249,5–254,5 mm hoch, 266 mm lang, mittig). Unten 2 Vorbohrungen Ø 2,5 in der Kante (beim Zusammenbau) |
+| Heckbrett | 1 | 486 hoch × 283 | Spanplatte 19 | wie das Stirnbrett: Ausschnitt 190 × 220 unten mittig, innen 2 Nuten senkrecht bis 239 mm Höhe und 1 Nut für das Dach. Statt der Riegelbohrung 4 Sacklöcher Ø 5,5 × 8 für die Steckbolzen (Bohrplan). Unten 2 Vorbohrungen Ø 2,5 in der Kante (beim Zusammenbau) |
 | Oberholm | 2 | 750 × 44 | Spanplatte 19 | unten 1 Nut längs, durchgehend |
 | Seitenwand | 2 | 763 × 244 | Polycarbonat 4 | je 28 Lüftungslöcher Ø 10 (2 Reihen), Lichtschranken A und B je Ø 9, keine Schraublöcher |
 | Dach | 1 | 763 × 263 | Polycarbonat 4 | 70 Lüftungslöcher Ø 10 (5 Reihen, Raster 50 × 40), 12 Schraublöcher Ø 7 |

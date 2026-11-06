@@ -29,7 +29,11 @@ MASSSTAB_LANG = 4          # lange Teile, 1:4 auf A4 quer
 MASSSTAB_TUER = 3          # Tür, 1:3
 
 # Bohrungen, die nicht vorher gebohrt werden: erst beim Einbau (docs/07, Montage)
-BEIM_EINBAU = {'Tuer_Riegelloch', 'Stirnbrett_Riegelbohrung'}
+BEIM_EINBAU = [r'^Tuer_Riegelloch$', r'^Stirnbrett_Riegelbohrung$', r'^Vorbohrung_Boden_']
+
+
+def beim_einbau(name):
+    return any(re.search(m, name) for m in BEIM_EINBAU)
 
 # Bedeutung nach dem Namen des Schnitts im Fusion-Skript (regulärer Ausdruck)
 ZWECK = [
@@ -40,6 +44,8 @@ ZWECK = [
     (r'^Stirnbrett_Riegelbohrung', 'Riegelbohrung. Beim Einbau durch die Stiftführung des Magnethalters bohren, nicht vorher'),
     (r'^Heckbrett_Steckloch_', 'Sackloch für die Steckbolzen: oben verriegelt, unten hält es die offene Tür. '
                                'Am besten nach dem Anschrauben der hinteren Führung durch deren Löcher bohren'),
+    (r'^Schraube_Boden_', 'Durchgang für die Spax in Stirn- bzw. Heckbrett, von unten ansenken (Senkkopf)'),
+    (r'^Vorbohrung_Boden_', 'Vorbohrung für die Spax vom Boden. Beim Zusammenbau durch die Bohrung im Boden bohren'),
     (r'_Oeffnung$',       'Türöffnung'),
     (r'^Nut_.*_Dach$',    'für das Dach'),
     (r'^Nut_',            'für die Seitenwand'),
@@ -96,14 +102,19 @@ def _lage_bretter(b, ev):
                 z(s[0] - x0), z(s[1] - x0), z(h[0] - x0), z(h[1] - x0)))
 
 
+def _boden_schrauben(b, ev):
+    return ('Von unten je Wange eine Spax {} × {} mit Senkkopf in Stirn- und Heckbrett. Löcher A unten '
+            'ansenken, die Vorbohrung in der Kante beim Zusammenbau durch sie bohren.'.format(
+                z(ev('spax_d')), z(ev('spax_l_boden'))))
+
+
 BLAETTER_SP = [
     dict(teil='Boden', stueck=1, X='+x', Y='+y', massstab=MASSSTAB_LANG,
          blick='von oben', seiten={'vorn': 'oben', 'hinten': 'unten'},
          kanten={'links': 'Vorderkante (Tür vorn)', 'rechts': 'Hinterkante (Tür hinten)'},
          hinweise=[_lage_bretter,
                    'Nuten durchgehend, gehen mit der Tischkreissäge.',
-                   'Schrauben zu Stirn- und Heckbrett (von unten in deren Wangen neben der Öffnung) '
-                   'sind im Modell noch nicht festgelegt. Wangenkante vorbohren.',
+                   _boden_schrauben,
                    'Kanten runden, Schnittkanten versiegeln.']),
     dict(teil='Stirnbrett', stueck=1, X='+y', Y='+z', massstab=MASSSTAB_LANG,
          blick='von innen (Fallenraum)', seiten={'vorn': 'innen', 'hinten': 'außen'},
@@ -111,7 +122,8 @@ BLAETTER_SP = [
          hinweise=['Symmetrisch. Nuten auf der Innenseite.',
                    'Außen werden die vorderen Führungsschienen angeschraubt. Die Schraublöcher '
                    'durch die Schienen bohren (Bohrplan docs/07).',
-                   'Riegelbohrung E erst beim Einbau durch die Stiftführung bohren (Montage, Schritt 9).']),
+                   'Bohrungen E1 und E2 erst beim Zusammenbau bohren: die Riegelbohrung durch die '
+                   'Stiftführung (Montage, Schritt 9), die Vorbohrungen durch die Löcher im Boden.']),
     dict(teil='Heckbrett', stueck=1, X='-y', Y='+z', massstab=MASSSTAB_LANG,
          blick='von innen (Fallenraum)', seiten={'vorn': 'innen', 'hinten': 'außen'},
          kanten={'unten': 'Unterkante, steht auf dem Boden'},
@@ -174,7 +186,7 @@ SAETZE = [
          titel='Kastenfalle · Zuschnitt Spanplatte',
          material_lang='Material: Spanplatte 19 mm, möglichst melaminharzbeschichtet. Sägen und '
                        'fräsen selbst, Bearbeitung wie auf den Blättern.',
-         spalte_bearbeitung=('Bearbeitung je Stück', 112), einbau_in_liste=True,
+         spalte_bearbeitung=('Bearbeitung je Stück', 124), einbau_in_liste=True,
          summe='Summe: {stueck} Teile, {flaeche:.2f} m² ohne Verschnitt',
          allgemein=_allgemein_sp,
          schriftfeld=['Zuschnittliste', 'Spanplatte 19 mm, beschichtet',
@@ -283,8 +295,26 @@ class Loch:
     def __init__(self, name, X, Y, d, tiefe=None, seite=None):
         self.name, self.X, self.Y, self.d = name, X, Y, d
         self.tiefe, self.seite = tiefe, seite        # tiefe None = durchgehend
-        self.einbau = name in BEIM_EINBAU
+        self.einbau = beim_einbau(name)
         self.zweck = zweck_von(name)
+
+
+class Kantenloch:
+    """Bohrung in eine Kante, liegt in der Plattenebene. achse: Richtung in der
+    Zeichnung ('X' oder 'Y'), pos: Lage quer dazu, von/bis: Bereich entlang der
+    Achse, kante: 'unten', 'oben', 'links', 'rechts', dicke_pos: Abstand der
+    Achse von der Ansichtsseite."""
+
+    def __init__(self, name, achse, pos, von, bis, d, kante, dicke_pos):
+        self.name, self.achse, self.pos, self.von, self.bis, self.d = name, achse, pos, von, bis, d
+        self.kante, self.dicke_pos = kante, dicke_pos
+        self.tiefe = round(bis - von, 3)
+        self.einbau = beim_einbau(name)
+        self.zweck = zweck_von(name)
+
+
+KANTE_TEXT = {'unten': 'die Unterkante', 'oben': 'die Oberkante', 'links': 'die linke Kante',
+              'rechts': 'die rechte Kante'}
 
 
 class Flaeche:
@@ -336,14 +366,34 @@ def platte(b, teil, X, Y):
             return 'hinten'
         raise NotImplementedError('{}: Bearbeitung liegt innen in der Platte'.format(teil))
 
-    loecher, flaechen = [], []
+    loecher, flaechen, kanten = [], [], []
     for name, ziele, form in b.schnitte:
         if teil not in ziele:
             continue
+        if form[0] == 'zylinder' and form[1] != an:
+            # Bohrung in eine Kante, liegt in der Plattenebene
+            _, a, mitte, d, (a0, a1) = form
+            k = ACHSE[a]
+            lo_a, hi_a = max(a0, box[k][0]), min(a1, box[k][1])
+            if hi_a - lo_a <= 1e-6:
+                continue
+            if not (t0 + d / 2 - 1e-6 <= mitte[an] <= t1 - d / 2 + 1e-6):
+                raise ValueError('{}: Kantenbohrung {} tritt aus der Fläche aus'.format(teil, name))
+            if a == ay:
+                von, bis = sorted((sy * lo_a - oy, sy * hi_a - oy))
+                pos, gesamt, quer = sx * mitte[ax] - ox, H, L
+                kante = 'unten' if von <= 1e-6 else ('oben' if bis >= H - 1e-6 else None)
+            else:
+                von, bis = sorted((sx * lo_a - ox, sx * hi_a - ox))
+                pos, gesamt, quer = sy * mitte[ay] - oy, L, H
+                kante = 'links' if von <= 1e-6 else ('rechts' if bis >= L - 1e-6 else None)
+            if kante is None or not (d / 2 <= pos <= quer - d / 2):
+                raise NotImplementedError('{}: Bohrung {} liegt nicht an einer Kante'.format(teil, name))
+            kanten.append(Kantenloch(name, 'Y' if a == ay else 'X', round(pos, 3), round(von, 3),
+                                     round(bis, 3), d, kante, round(abs(mitte[an] - t_vorn), 3)))
+            continue
         if form[0] == 'zylinder':
             _, a, mitte, d, (a0, a1) = form
-            if a != an:
-                raise NotImplementedError('{}: Bohrung {} liegt nicht quer zur Platte'.format(teil, name))
             u0, u1 = max(a0, t0), min(a1, t1)
             if u1 - u0 <= 1e-6:
                 continue
@@ -370,14 +420,22 @@ def platte(b, teil, X, Y):
                                     round(ys[1], 3), None if durch else round(u1 - u0, 3),
                                     None if durch else seite(u0, u1)))
     flaechen.sort(key=lambda f: (f.tiefe is not None, f.Y0, f.X0))
-    return L, H, t1 - t0, loecher, flaechen
+    return L, H, t1 - t0, loecher, flaechen, kanten
 
 
-def signatur(L, H, dicke, loecher, flaechen):
+def signatur(L, H, dicke, loecher, flaechen, kanten):
     """Was gefertigt wird, zum Vergleich gleicher Teile (ohne Bohrungen beim Einbau)."""
     return (round(L, 3), round(H, 3), round(dicke, 3),
             sorted((h.X, h.Y, h.d, h.tiefe, h.seite) for h in loecher if not h.einbau),
-            sorted((f.X0, f.X1, f.Y0, f.Y1, f.tiefe, f.seite) for f in flaechen))
+            sorted((f.X0, f.X1, f.Y0, f.Y1, f.tiefe, f.seite) for f in flaechen),
+            sorted((k.achse, k.pos, k.von, k.bis, k.d, k.dicke_pos) for k in kanten if not k.einbau))
+
+
+def kanten_gruppen(kanten):
+    g = {}
+    for k in kanten:
+        g.setdefault((k.d, k.tiefe, k.kante, k.dicke_pos, k.zweck, k.einbau), []).append(k)
+    return sorted(g.values(), key=lambda l: (l[0].einbau, -len(l)))
 
 
 def gruppen(loecher):
@@ -620,10 +678,10 @@ def lochstil(h, erste):
 
 
 def blatt_teil(satz, b, ev, cfg, blatt, n_blatt):
-    L, H, dicke, loecher, flaechen = platte(b, cfg['teil'], cfg['X'], cfg['Y'])
+    L, H, dicke, loecher, flaechen, kanten = platte(b, cfg['teil'], cfg['X'], cfg['Y'])
     for anderes in cfg.get('gleich', []):
         teil2, X2, Y2 = (anderes, cfg['X'], cfg['Y']) if isinstance(anderes, str) else anderes
-        if signatur(*platte(b, teil2, X2, Y2)) != signatur(L, H, dicke, loecher, flaechen):
+        if signatur(*platte(b, teil2, X2, Y2)) != signatur(L, H, dicke, loecher, flaechen, kanten):
             raise ValueError('{} und {} sind nicht gleich'.format(cfg['teil'], teil2))
     s = cfg['massstab']
     gr = gruppen(loecher)
@@ -678,6 +736,15 @@ def blatt_teil(satz, b, ev, cfg, blatt, n_blatt):
     if ohne_x or ohne_y:
         raise ValueError('{}: Hilfslinie kreuzt ein Loch bei X {} / Y {}'.format(
             cfg['teil'], ohne_x, ohne_y))
+
+    kgr = kanten_gruppen(kanten)
+    for g in kgr:
+        for k in g:
+            if not k.einbau:
+                if k.achse == 'Y':
+                    setzen(k.kante, k.pos, k.von if k.kante == 'unten' else k.bis)
+                else:
+                    setzen(k.kante, k.pos, k.von if k.kante == 'links' else k.bis)
 
     for f in flaechen:
         for wert in (f.X0, f.X1):
@@ -765,10 +832,20 @@ def blatt_teil(satz, b, ev, cfg, blatt, n_blatt):
     svg.linie(x0 - 1.2, y1, x0 + 1.2, y1)
     svg.linie(x0, y1 - 1.2, x0, y1 + 1.2)
 
-    # Bohrungen
+    # Kennungen: Bohrungen und Kantenbohrungen A, B, ...; beim Einbau E (mehrere: E1, E2)
     kennung = {}
+    alle_gruppen = gr + kgr
+    einbau = [g for g in alle_gruppen if g[0].einbau]
+    buchstabe = 0
+    for g in alle_gruppen:
+        if g[0].einbau:
+            kennung[id(g)] = 'E' if len(einbau) == 1 else 'E{}'.format(einbau.index(g) + 1)
+        else:
+            kennung[id(g)] = chr(ord('A') + buchstabe)
+            buchstabe += 1
+
+    # Bohrungen
     for k, g in enumerate(gr):
-        kennung[id(g)] = 'E' if g[0].einbau else chr(ord('A') + k)
         for h in g:
             px, py = P(h.X, h.Y)
             r = h.d / 2 / s
@@ -780,6 +857,21 @@ def blatt_teil(satz, b, ev, cfg, blatt, n_blatt):
             if k > 0 or h.einbau or h.tiefe is not None:
                 svg.text(px + r + 0.4, py - r - 0.3, kennung[id(g)], groesse=2.2, fett=True,
                          farbe='#666' if h.einbau else '#000')
+
+    # Kantenbohrungen: verdeckt (gestrichelt) mit Mittellinie
+    for g in kgr:
+        for kl in g:
+            if kl.achse == 'Y':
+                (px0, py1), (px1, py0) = P(kl.pos - kl.d / 2, kl.von), P(kl.pos + kl.d / 2, kl.bis)
+                cx = (px0 + px1) / 2
+                svg.linie(cx, py0 - 1.2, cx, py1 + 1.2, w=0.1, farbe='#555', strich='2 0.6 0.4 0.6')
+            else:
+                (px0, py1), (px1, py0) = P(kl.von, kl.pos - kl.d / 2), P(kl.bis, kl.pos + kl.d / 2)
+                cy = (py0 + py1) / 2
+                svg.linie(px0 - 1.2, cy, px1 + 1.2, cy, w=0.1, farbe='#555', strich='2 0.6 0.4 0.6')
+            farbe = '#666' if kl.einbau else '#000'
+            svg.rechteck(px0, py0, px1 - px0, py1 - py0, w=DUENN, strich='0.8 0.5', farbe=farbe)
+            svg.text(px1 + 0.5, py0 + 0.6, kennung[id(g)], groesse=2.2, fett=True, farbe=farbe)
 
     # Koordinatenbemaßung zeichnen
     zx, zy = (lambda w: x0 + w / s), (lambda w: y1 - w / s)
@@ -800,18 +892,18 @@ def blatt_teil(satz, b, ev, cfg, blatt, n_blatt):
     xl = massketten_gesamt(svg, x0, y0, x1, y1, max(tief_l, 2) + 4, 'links', z(H))
 
     # Kanten beschriften
-    kanten = cfg.get('kanten', {})
-    if 'unten' in kanten:
-        svg.text((x0 + x1) / 2, yl + 5, kanten['unten'], groesse=2.5, anker='middle', kursiv=True)
-    if 'oben' in kanten:
-        svg.text((x0 + x1) / 2, y0 - (rand_o - 3.5), kanten['oben'], groesse=2.5, anker='middle',
+    beschriftung = cfg.get('kanten', {})
+    if 'unten' in beschriftung:
+        svg.text((x0 + x1) / 2, yl + 5, beschriftung['unten'], groesse=2.5, anker='middle', kursiv=True)
+    if 'oben' in beschriftung:
+        svg.text((x0 + x1) / 2, y0 - (rand_o - 3.5), beschriftung['oben'], groesse=2.5, anker='middle',
                  kursiv=True)
-    if 'links' in kanten:
-        svg.text(xl - 4.5, (y0 + y1) / 2, kanten['links'], groesse=2.5, anker='middle',
+    if 'links' in beschriftung:
+        svg.text(xl - 4.5, (y0 + y1) / 2, beschriftung['links'], groesse=2.5, anker='middle',
                  drehung=-90, kursiv=True)
-    if 'rechts' in kanten:
+    if 'rechts' in beschriftung:
         xr = x1 + rand_r - 2.5
-        svg.text(xr, (y0 + y1) / 2, kanten['rechts'], groesse=2.5, anker='middle', drehung=90,
+        svg.text(xr, (y0 + y1) / 2, beschriftung['rechts'], groesse=2.5, anker='middle', drehung=90,
                  kursiv=True)
 
     # Bearbeitung und Hinweise unter oder neben der Zeichnung
@@ -829,7 +921,7 @@ def blatt_teil(satz, b, ev, cfg, blatt, n_blatt):
         kopf = 'Bohrungen (alle durchgehend)' if loecher else 'Bohrungen'
     svg.text(tx, ty, kopf, groesse=3.0, fett=True)
     ty += 5
-    if not flaechen and not [h for h in loecher if not h.einbau]:
+    if not flaechen and not kanten and not [h for h in loecher if not h.einbau]:
         svg.text(tx, ty, 'keine zu bestellen', groesse=2.5)
         ty += 4.5
 
@@ -878,6 +970,19 @@ def blatt_teil(satz, b, ev, cfg, blatt, n_blatt):
             zeilen += umbrechen('Lage: ' + lage(g), tb - 8, 2.5)
         zeilen_schreiben(zeilen, grau=h0.einbau)
 
+    for g in kgr:
+        k0 = g[0]
+        farbe = '#666' if k0.einbau else '#000'
+        svg.rechteck(tx + 1.4, ty - 2.6, 1.2, 3.4, w=DUENN, strich='0.6 0.4', farbe=farbe)
+        dicke_text = ('mittig in der Dicke' if abs(k0.dicke_pos - dicke / 2) < 1e-6
+                      else '{} mm von der Ansichtsseite'.format(z(k0.dicke_pos)))
+        kopf = '{}  {} × Ø {} × {} tief in {}, {}. {}'.format(
+            kennung[id(g)], len(g), z(k0.d), z(k0.tiefe), KANTE_TEXT[k0.kante], dicke_text, k0.zweck)
+        zeilen = umbrechen(kopf, (tb - 8) / FETT, 2.5)
+        zeilen += umbrechen('Lage: {} = {}'.format('X' if k0.achse == 'Y' else 'Y',
+                                                  folge([k.pos for k in g])), tb - 8, 2.5)
+        zeilen_schreiben(zeilen, grau=k0.einbau)
+
     ty += 1.5
     svg.text(tx, ty, 'Hinweise', groesse=3.0, fett=True)
     ty += 4.6
@@ -900,7 +1005,7 @@ def blatt_teil(satz, b, ev, cfg, blatt, n_blatt):
         _zeile_masse(cfg, flaechen, s),
     ], blatt, n_blatt)
     return svg.svg(), dict(teil=cfg['teil'], titel=titel, stueck=cfg['stueck'], L=L, H=H, dicke=dicke,
-                           loecher=loecher, flaechen=flaechen, gruppen=gr)
+                           loecher=loecher, flaechen=flaechen, gruppen=gr, kanten_gruppen=kgr)
 
 
 def _zeile_masse(cfg, flaechen, s):
@@ -919,15 +1024,23 @@ def bearbeitung_kurz(satz, info):
     nuten = [f for f in info['flaechen'] if f.art != 'Ausschnitt']
     if nuten:
         texte.append('{} Nut{}'.format(len(nuten), 'en' if len(nuten) > 1 else ''))
+    einbau = []
     for g in info['gruppen']:
         h = g[0]
         if h.einbau:
-            if satz['einbau_in_liste']:
-                texte.append('{} × Ø {} beim Einbau'.format(len(g), z(h.d)))
+            einbau.append('{} × Ø {}'.format(len(g), z(h.d)))
         elif h.tiefe is None:
             texte.append('{} × Ø {}'.format(len(g), z(h.d)))
         else:
             texte.append('{} × Ø {} × {} tief'.format(len(g), z(h.d), z(h.tiefe)))
+    for g in info['kanten_gruppen']:
+        k = g[0]
+        if k.einbau:
+            einbau.append('{} × Ø {} in die Kante'.format(len(g), z(k.d)))
+        else:
+            texte.append('{} × Ø {} × {} in die Kante'.format(len(g), z(k.d), z(k.tiefe)))
+    if einbau and satz['einbau_in_liste']:
+        texte.append('beim Einbau ' + ', '.join(einbau))
     return ', '.join(texte) if texte else 'keine'
 
 
@@ -1022,7 +1135,7 @@ def satz_schreiben(satz, b, ev):
         seiten.append(svg)
         infos.append(info)
         if satz['dxf']:
-            if info['flaechen']:
+            if info['flaechen'] or info['kanten_gruppen']:
                 raise NotImplementedError('DXF nur für Platten mit Bohrungen')
             dxf(os.path.join(AUSGABE, cfg['teil'] + '.dxf'), info['L'], info['H'], info['loecher'])
     seiten.insert(0, blatt_uebersicht(satz, b, ev, infos, n_blatt))
