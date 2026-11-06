@@ -42,7 +42,7 @@ Tischaufbau für das bestellte FDX-B-Lesemodul (Testplan Schritt 1 und 2, [`docs
 
 ## Kastenfalle
 
-Mechanik-Modell der **eigenen Kastenfalle** (Rev. 11), innen 750 × 250 × 250 mm. Konzept, Zuschnittliste und offene Punkte stehen in [`docs/07`](../docs/07-kastenfalle.md), der Chip-Leser außen am Kasten in [`docs/08`](../docs/08-erkennung-und-chippruefung.md).
+Mechanik-Modell der **eigenen Kastenfalle** (Rev. 12), innen 750 × 250 × 250 mm. Konzept, Zuschnittliste und offene Punkte stehen in [`docs/07`](../docs/07-kastenfalle.md), der Chip-Leser außen am Kasten in [`docs/08`](../docs/08-erkennung-und-chippruefung.md).
 
 ```
   Tür  Stirnbrett  Halter  Magnet (auf dem Dach)

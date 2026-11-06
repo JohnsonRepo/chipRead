@@ -54,7 +54,7 @@
 import adsk.core, adsk.fusion, traceback, math, os
 
 SKRIPT_NAME = 'Kastenfalle'   # = Dateiname des Skripts
-REVISION = 11                 # bei jeder Änderung hochzählen
+REVISION = 12                 # bei jeder Änderung hochzählen
 # r2: Dach aus Polycarbonat statt Spanplatte, getragen von zwei Dachleisten
 #     (Spanplatte) oben innen. Lüftungslöcher nur noch in Polycarbonat
 #     (Seitenwände und Dach), Ø 10 statt 8, höchstens 30 mm. Rückwand ohne Löcher.
@@ -98,6 +98,10 @@ REVISION = 11                 # bei jeder Änderung hochzählen
 #     nimmt nur ganze Millimeter an, Ø 9 ist die übliche Durchgangsbohrung für
 #     M8. Die übrigen Bestellmaße runden die x,5-mm-Lagen des Modells, siehe
 #     docs/07.
+# r12: Verschraubung Boden mit Stirn- und Heckbrett: je Wange neben der
+#     Türöffnung eine Spax 4 x 50 von unten (Loch im Boden, Vorbohrung in der
+#     Kante). Mehr passt nicht: außen liegt die Seitenwandnut, darüber die
+#     unterste Schraube der Führungsschiene.
 
 BAURAUM_MM = 256.0            # Bambu Lab A1
 EPS = 1e-6                    # cm
@@ -179,6 +183,9 @@ PARAMETER = [
     ('spax_d',       '4 mm',   'mm', 'Spax Ø (Halbrund- oder Linsenkopf mit Unterlegscheibe)'),
     ('spax_l',       '25 mm',  'mm', 'Spax-Länge Führungsschienen'),
     ('spax_l_dach',  '20 mm',  'mm', 'Spax-Länge Dach in die Oberholme (nur holm_h dick)'),
+    ('spax_l_boden', '50 mm',  'mm', 'Spax-Länge Boden von unten in Stirn- und Heckbrett (Senkkopf)'),
+    ('boden_schraube_y', '106 mm', 'mm', 'Bodenschrauben (y): in der Wange zwischen Türöffnung und Führungsschraube'),
+    ('vorbohr_kante', '2.5 mm', 'mm', 'Vorbohrung in der Spanplattenkante'),
     ('pg_loch',      '7 mm',   'mm', 'Schraubloch im Polycarbonat, Luft für die Wärmedehnung (Stufenbohrer)'),
     ('scheibe_d',    '15 mm',  'mm', 'Karosseriescheibe 4,3 x 15 unter dem Kopf'),
     ('schraub_abst', '150 mm', 'mm', 'größter Schraubenabstand'),
@@ -947,6 +954,15 @@ def verschraubung_bauen(b):
     y = b.wert('schraube_y')
     fuehrung = [{'y': v, 'z': z} for v in (y, -y) for z in s['fuehrung_z']]
     b.loecher('Schrauben_Fuehrung', 'x', fuehrung, 'schraube_loch', alle_fuehrungen(b))
+    # Boden von unten in Stirn- und Heckbrett: je Wange neben der Türöffnung eine
+    # Spax, Loch im Boden und Vorbohrung mittig in der Kante. Mehr passt nicht:
+    # außen liegt die Seitenwandnut, darüber die unterste Führungsschraube.
+    for brett, x in (('Stirnbrett', '-span_d / 2'), ('Heckbrett', 'innen_l + span_d / 2')):
+        for seite, yb in (('links', 'boden_schraube_y'), ('rechts', '-boden_schraube_y')):
+            b.zylinder('Schraube_Boden_{}_{}'.format(brett, seite), x, yb, 'schraube_loch',
+                       '-span_d - 1 mm', '1 mm', WEG, 'Boden')
+            b.zylinder('Vorbohrung_Boden_{}_{}'.format(brett, seite), x, yb, 'vorbohr_kante',
+                       '-1 mm', 'spax_l_boden - span_d', WEG, brett)
 
 
 def abstand_rechteck(u, v, u0, u1, v0, v1):
@@ -1287,11 +1303,23 @@ def hinweise_sammeln(b, anzahl_loecher):
     # Verschraubung (Spax)
     s = schraubbild(b)
     h.append('Schraublöcher: Dach {} x Ø {:.0f} (in die Oberholme), je Führungsschiene {} x Ø {:.1f} '
-             '(je Abschnitt {}), Magnethalter 2 x Ø {:.1f}. Seitenwände keine. '
-             'Bohrplan in docs/07'.format(
+             '(je Abschnitt {}), Magnethalter 2 x Ø {:.1f}, Boden 4 x Ø {:.1f} (unten ansenken). '
+             'Seitenwände keine. Bohrplan in docs/07'.format(
                  len(s['dach_holm']), mm('pg_loch'), len(s['fuehrung_z']), mm('schraube_loch'),
                  '/'.join(str(len(zs)) for zs in s['fuehrung_abschnitte']),
-                 mm('schraube_loch')))
+                 mm('schraube_loch'), mm('schraube_loch')))
+    # Bodenschrauben: Abstand zur Türöffnung (Kante der Wange), zur untersten
+    # Führungsschraube (kreuzt quer durch das Brett) und zur Seitenwandnut
+    by = mm('boden_schraube_y')
+    zur_oeff, zur_fs, zur_nut = by - mm('oeffnung_b / 2'), mm('schraube_y') - by, mm('nut_y0') - by
+    tief_b = mm('spax_l_boden - span_d')
+    h.append('{}Boden in Stirn- und Heckbrett: je Wange eine Spax {:.0f} x {:.0f} von unten bei y = ±{:.0f} mm, '
+             '{:.0f} mm in die Kante (vorbohren Ø {:.1f}). Achse {:.1f} mm von der Türöffnung, {:.1f} mm von '
+             'der Führungsschraube, {:.1f} mm von der Seitenwandnut'.format(
+                 ok(zur_oeff >= 2.5 * mm('spax_d') and abs(zur_fs) >= mm('spax_d') + 4
+                    and zur_nut >= mm('schraube_loch') and tief_b >= 20),
+                 mm('spax_d'), mm('spax_l_boden'), by, tief_b, mm('vorbohr_kante'),
+                 zur_oeff, zur_fs, zur_nut))
     tief_f = mm('spax_l + span_d + x_fuehr')
     rest_f = mm('span_d') - tief_f
     tief_d = mm('spax_l_dach - dach_d')
