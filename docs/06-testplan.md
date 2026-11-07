@@ -60,6 +60,39 @@ Dann der Reihe nach prüfen, nach jedem Punkt die Reichweite neu messen und eint
 
 Mit **Oszilloskop** (falls vorhanden): An der Antenne sollte ein sauberer Sinus mit 134,2 kHz liegen, die Amplitude notieren. Vorsicht: Am Schwingkreis können über 100 V Spitze-Spitze anliegen, Tastkopf auf 10:1.
 
+### Magnetfeld messen mit einer Feldsonde
+
+Der Leser arbeitet mit dem **magnetischen** Wechselfeld der Antenne. Das elektrische Feld spielt bei 134 kHz keine Rolle. Gemessen wird mit einer kleinen Spule: Das Feld induziert darin eine Wechselspannung, eine Diode richtet sie gleich, das Multimeter zeigt Gleichspannung. Den Wechselspannungsbereich des Multimeters nicht nehmen, er reicht meist nur bis etwa 1 kHz.
+
+```
+           BAT85
+   ┌───────►|──────┬─────────┬──── Multimeter V= (+)
+   │               │         │
+ Spule           47 nF     1 MΩ
+ 50 Wdg.           │         │
+ Ø 20 mm           │         │
+   └───────────────┴─────────┴──── Multimeter V= (−)
+```
+
+- **Spule:** 50 Windungen Kupferlackdraht 0,2–0,3 mm auf einen Kunststoff- oder Holzkern Ø 20 mm (kein Metall), Wicklung schmal, unter 5 mm breit.
+- **Gleichrichter:** Schottkydiode (BAT85, BAT43, 1N5817 oder 1N5819), Keramikkondensator 10–100 nF mit mindestens 50 V, 1 MΩ parallel, damit die Anzeige beim Wegnehmen wieder fällt. Zuleitung zum Multimeter verdrillt.
+- **Lage:** Sondenachse senkrecht zur Antenne, also wie ein gut liegender Chip. Für Vergleiche immer derselbe Punkt, am besten mittig. Pro Messung nur eine Sache ändern.
+- **Umrechnung** (50 Windungen, Ø 20 mm): 13,2 mV je µT Scheitelwert. B ≈ (U + 0,2 V) / 13,2 mV × 1 µT. Die 0,2 V Diodenspannung sind grob, unter etwa 0,2 V zeigt die Sonde kaum etwas. Dann mehr Windungen.
+
+Der absolute Wert ist weniger wichtig als der Vergleich:
+
+- **Einstellungen vergleichen:** Labornetzteil gegen 9-V-Block, mit und ohne zweite Antenne, jede Resonanzeinstellung, Modul 1 gegen Modul 2. Die höchste Spannung zeigt die beste Abstimmung.
+- **Verlauf über der Höhe** gegen das Modell, Sonde mittig auf Holz- oder Kunststoffklötzen. Modell für 100 × 100 mm, bezogen auf 5 mm Höhe: 20 mm 0,83 · 40 mm 0,53 · 60 mm 0,31 · 80 mm 0,18 · 100 mm 0,11. Weicht der Verlauf stark ab, liegt Metall in der Nähe oder die Sonde steht schief.
+- **Deutung:** Ist das Feld bei beiden Modulen ähnlich und kräftig, die Reichweite aber trotzdem nur wenige Millimeter, liegt es eher am Empfang (Störungen) als am Feld. Zeigt die Sonde mittig auf der Antenne fast nichts, ist das Feld zu schwach (Ansteuerung, Abstimmung, Anschluss).
+- Mit **Oszilloskop** die Spule ohne Diode direkt anschließen: Amplitude, Frequenz und bei ausgeschaltetem Modul die Störungen aus der Umgebung.
+
+| Messung (Sonde mittig, 5 mm) | U (V) | B (µT) |
+|---|---|---|
+| Modul 1, Labornetzteil | | |
+| Modul 1, 9-V-Block | | |
+| Modul 1, zweite Antenne weit weg | | |
+| Modul 2, eigene Antenne | | |
+
 ## Messprotokoll
 
 | Datum | Modul | Antenne / Position | Abstand Gitter | Chip | Ausrichtung | Max. Leseabstand / Ergebnis | Bemerkung |
