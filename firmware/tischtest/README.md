@@ -35,9 +35,12 @@ Das Modul hat zwei Stiftleisten: J1 mit 6 Stiften und gegenüber J3 mit 2 Stifte
 |---|---|---|
 | bis 3,3 V | direkt | wie gemessen |
 | um 5 V | TXD → 1 kΩ → GPIO 26, GPIO 26 → 2 kΩ → GND | 3,3 V |
+| um 6 V (Module mit 100 × 100-Antenne an 9 V, gemessen) | TXD → 1 kΩ → GPIO 26, GPIO 26 → 1 kΩ → GND | 3,0 V |
 | um 9 V | TXD → 2 kΩ → GPIO 26, GPIO 26 → 1 kΩ → GND | 3,0 V |
 
-Den Teiler nach der Messung wählen, nicht nach der Versorgung: Ein 9-V-Modul kann intern mit 5 V arbeiten, dann bekäme der ESP32 mit dem 9-V-Teiler nur 1,7 V und liest nichts.
+Den Teiler nach der Messung wählen, nicht nach der Versorgung: Ein 9-V-Modul kann intern mit 5 V arbeiten, dann bekäme der ESP32 mit dem 9-V-Teiler nur 1,7 V und liest nichts. **Nach dem Umbau am GPIO 26 nachmessen: 2,7–3,3 V.** Mehr als 3,6 V ist zu viel.
+
+Unabhängig vom Pegel, robuster für den Akkubetrieb: Schottkydiode (z. B. BAT85), Kathode an TXD, Anode an GPIO 26, dazu 10 kΩ von GPIO 26 nach 3V3. Ist TXD high, sperrt die Diode und der Widerstand zieht auf 3,3 V. Ist TXD low, zieht die Diode auf etwa 0,3 V.
 
 **Module mit 9-V-Eingang** (z. B. die zwei mit Antenne 100 × 100 mm): nicht an VIN, sondern an ein eigenes Netzteil oder einen 9-V-Block. Minus der Versorgung mit GND des ESP32 verbinden, sonst kommt kein Signal an. Möglichst ein lineares Labornetzteil oder eine Batterie, Schaltnetzteile stören auf 134 kHz. Ist die Reichweite viel zu gering: [Fehlersuche im Testplan](../../docs/06-testplan.md#fehlersuche-reichweite-viel-zu-gering).
 

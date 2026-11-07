@@ -42,7 +42,7 @@ Warum ein Fehler: Laut Feldmodell (100 × 100 mm, wie das WL-134 auf 580 µH ang
 
 Die Stromaufnahme von 0,15 A bei 9 V ist unauffällig (WL-134 laut Händler ca. 120 mA). Mehr Strom heißt nicht mehr Reichweite.
 
-**Zuerst den ESP32 schützen:** Bei 9 V Versorgung kann auch der TXD-Pegel höher liegen als bei 5 V. Der Teiler 1 kΩ / 2 kΩ aus der [Firmware-README](../firmware/tischtest/README.md#verdrahtung) macht aus 9 V noch 6 V, das verträgt der ESP32 nicht. TXD in Ruhe bei eingeschalteten 9 V gegen GND messen und den Teiler nach der Tabelle in der README wählen.
+**Zuerst den ESP32 schützen:** Bei 9 V Versorgung kann auch der TXD-Pegel höher liegen als bei 5 V. Der Teiler 1 kΩ / 2 kΩ aus der [Firmware-README](../firmware/tischtest/README.md#verdrahtung) macht aus 9 V noch 6 V, das verträgt der ESP32 nicht. TXD in Ruhe bei eingeschalteten 9 V gegen GND messen und den Teiler nach der Tabelle in der README wählen. **Gemessen 07.11.2026:** TXD in Ruhe 5–6 V, hinter dem Teiler 1 kΩ / 2 kΩ ca. 4 V, also über der Grenze von 3,6 V. Der Wert hinter dem Teiler passt zu rund 6 V an TXD. Teiler auf 1 kΩ / 1 kΩ ändern (ergibt ca. 3,0 V) und nachmessen. Mit der Reichweite hat das nichts zu tun, es betrifft nur die Datenleitung. Für später (Akku 6,0–8,4 V) prüfen, ob der Pegel mit der Versorgung wandert.
 
 Dann der Reihe nach prüfen, nach jedem Punkt die Reichweite neu messen und eintragen. Immer denselben Chip, dieselbe Lage und denselben Messpunkt nehmen (Abstand Antennenoberfläche bis Chipmitte).
 
