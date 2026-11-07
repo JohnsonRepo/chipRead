@@ -29,10 +29,17 @@ Das Modul hat zwei Stiftleisten: J1 mit 6 Stiften und gegenüber J3 mit 2 Stifte
 | Kontakt 1 | GPIO 27 |
 | Kontakt 2 | GND |
 
-**TXD-Pegel zuerst messen.** Das Modul läuft mit 5 V, die ESP32-Eingänge vertragen höchstens 3,3 V. Modul an 5 V und GND anschließen, TXD noch offen lassen und die Spannung zwischen TXD und GND messen (in Ruhe liegt eine UART-Leitung auf High):
+**TXD-Pegel zuerst messen.** Die ESP32-Eingänge vertragen höchstens 3,3 V. Modul an seine Betriebsspannung und GND anschließen, TXD noch offen lassen und die Spannung zwischen TXD und GND messen (in Ruhe liegt eine UART-Leitung auf High). Dann so an GPIO 26:
 
-- **Über 3,6 V:** Spannungsteiler. TXD → 1 kΩ → GPIO 26, und GPIO 26 → 2 kΩ → GND. Aus 5 V werden so 3,3 V.
-- **3,3 V oder weniger:** TXD direkt an GPIO 26.
+| TXD in Ruhe | Verbindung | Am GPIO 26 |
+|---|---|---|
+| bis 3,3 V | direkt | wie gemessen |
+| um 5 V | TXD → 1 kΩ → GPIO 26, GPIO 26 → 2 kΩ → GND | 3,3 V |
+| um 9 V | TXD → 2 kΩ → GPIO 26, GPIO 26 → 1 kΩ → GND | 3,0 V |
+
+Den Teiler nach der Messung wählen, nicht nach der Versorgung: Ein 9-V-Modul kann intern mit 5 V arbeiten, dann bekäme der ESP32 mit dem 9-V-Teiler nur 1,7 V und liest nichts.
+
+**Module mit 9-V-Eingang** (z. B. die zwei mit Antenne 100 × 100 mm): nicht an VIN, sondern an ein eigenes Netzteil oder einen 9-V-Block. Minus der Versorgung mit GND des ESP32 verbinden, sonst kommt kein Signal an. Möglichst ein lineares Labornetzteil oder eine Batterie, Schaltnetzteile stören auf 134 kHz. Ist die Reichweite viel zu gering: [Fehlersuche im Testplan](../../docs/06-testplan.md#fehlersuche-reichweite-viel-zu-gering).
 
 ## Flashen
 

@@ -56,8 +56,8 @@ Ausführlich in `docs/01`–`08`. Diese Datei ist die Kurzfassung.
 
 ## Nächste Schritte
 
-1. Lesemodul und **Test-Transponder** (beide Größen) besorgen. **30.10.2026:** Ein Testmodul ist bestellt (26 × 26 mm, Antenne 74 × 54 mm, 5 V, Typ unbekannt). Dazu gibt es einen Prüfstand in `cad/ChipLeser_Pruefstand` (Fusion-Skript, ESP32 ideaspark mit Display). **31.10.2026:** Zusätzlich vorhanden: 2 Lesemodule mit je einer Antenne 100 × 100 mm (Typ, Spannung, Induktivität unbekannt).
-2. Tischtest: UART-Ausgabe lesen, Nummernformat gegen den Aufdruck prüfen. Firmware dafür: `firmware/tischtest` (PlatformIO; Taster öffnet ein Lesefenster, Nummer live aufs Display, Rohbytes über USB).
+1. Lesemodul und **Test-Transponder** (beide Größen) besorgen. **30.10.2026:** Ein Testmodul ist bestellt (26 × 26 mm, Antenne 74 × 54 mm, 5 V, Typ unbekannt). Dazu gibt es einen Prüfstand in `cad/ChipLeser_Pruefstand` (Fusion-Skript, ESP32 ideaspark mit Display). **31.10.2026:** Zusätzlich vorhanden: 2 Lesemodule mit je einer Antenne 100 × 100 mm (Typ und Induktivität unbekannt, 9-V-Eingang).
+2. Tischtest: UART-Ausgabe lesen, Nummernformat gegen den Aufdruck prüfen. Firmware dafür: `firmware/tischtest` (PlatformIO; Taster öffnet ein Lesefenster, Nummer live aufs Display, Rohbytes über USB). **07.11.2026:** Ein Modul mit 100 × 100-Antenne liest einen 1,4 × 8-mm-Testchip, aber nur auf 1–3 mm (9 V Labornetzteil, ca. 0,15 A). Vermutlich ein Fehler im Aufbau, Fehlersuche in `docs/06`. Diesen Wert nicht zur Kalibrierung verwenden.
 3. Freifeld-Reichweite messen und das Modell kalibrieren (Händlerangabe 18 cm).
 4. Ring wickeln, abgleichen, provisorisch in der Falle testen (Transponder am Holzstab, waagerecht in Laufrichtung).
 5. Erst danach: Ringhalter als Fusion-Skript (Drahtnut, Bodenbefestigung) und die eigentliche Firmware für die Falle (`firmware/`, ESP32, Deep Sleep).

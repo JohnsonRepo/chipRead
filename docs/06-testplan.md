@@ -6,6 +6,7 @@ Die Simulation vergleicht nur Varianten. Ob das Konzept trägt, zeigen erst Mess
 
 - Lesemodul 134,2 kHz FDX-B (WL-134 und/oder RFIDRW-E-TTL)
 - **Bestellt (30.10.2026):** FDX-B-Lesemodul, Platine 26 × 26 mm, Antenne 74 × 54 × 1,5 mm, 5 V (alles Händlerangaben, Typbezeichnung und Datenblatt fehlen noch), siehe [04](04-hardware-konzept.md)
+- **Vorhanden (31.10.2026):** 2 Lesemodule 134,2 kHz mit je einer Antenne 100 × 100 mm, Typ unbekannt, Versorgung über einen 9-V-Eingang. Erster Test am 07.11.2026 siehe [Fehlersuche](#fehlersuche-reichweite-viel-zu-gering)
 - ESP32 ideaspark mit Display (58,4 × 31,4 mm) zum Anzeigen der Nummer, Firmware: [`firmware/tischtest`](../firmware/tischtest/README.md)
 - **Prüfstand** für Schritt 1 und 2: [`cad/ChipLeser_Pruefstand`](../cad/README.md) (Antennenhalter, Messschiene mit Skala, Transponder-Schlitten)
 - **Test-Transponder FDX-B**, möglichst beide Größen: 2 × 12 mm und **1,4 × 8 mm** (z. B. 10 Stück für ca. 32 €)
@@ -17,7 +18,7 @@ Die Simulation vergleicht nur Varianten. Ob das Konzept trägt, zeigen erst Mess
 ## Schritte
 
 1. **Tischtest:** Modul mit Originalantenne betreiben, Nummer per UART lesen. Format prüfen: Stimmt die Ausgabe mit der auf dem Transponder gedruckten 15-stelligen Nummer überein?
-2. **Freifeld-Reichweite:** Transponder auf der Antennenachse, längs und quer zur Achse ausgerichtet, je Chipgröße. Das ist die Kalibrierung des Modells: Händlerangabe 18 cm für 2 × 12 mm.
+2. **Freifeld-Reichweite:** Transponder auf der Antennenachse, längs und quer zur Achse ausgerichtet, je Chipgröße. Das ist die Kalibrierung des Modells: Händlerangabe 18 cm für 2 × 12 mm (WL-134). Kalibrieren nur mit einem 2 × 12-mm-Chip, Mini-Chips (1,4 × 8 mm) reichen deutlich weniger weit.
 3. **Antenne in der Falle,** provisorisch an der geplanten Stelle, Abstand zum Gitter notieren. Abstimmung mit den Resonanzkondensatoren wiederholen.
 4. **Durchgangstest:** Transponder am Stab **waagerecht in Laufrichtung** in Nackenhöhe durch die Falle führen (17–24 cm hoch), außerdem in Fressposition (9–16 cm hoch, 15–22 cm vor der Rückwand).
 5. **Ring:** wickeln, auf ca. 580 µH abgleichen, einbauen, Schritt 4 wiederholen, zusätzlich mit dem Chip 0/5/10/15 cm vor der Ringebene.
@@ -33,8 +34,35 @@ Die Simulation vergleicht nur Varianten. Ob das Konzept trägt, zeigen erst Mess
 12. **Auslösen ohne Katze:** Magnet per ESP32 20-mal auslösen, dazu Neustarts und Akku ab- und anstecken: Der Magnet darf dabei nie zucken. Bedingung „A seit 2 s frei“ prüfen. **Schwanzschutz:** Schläuche 10, 20 und 25 mm dick unter die Tür legen und auslösen. Die Tür muss auf dem Anschlag stehen bleiben und darf keinen Schlauch berühren, der Riegel muss einrasten. Spalt unter der geschlossenen Tür messen, auch angehoben bis an den Riegel ([07](07-kastenfalle.md#schwanzschutz-nachrechnung)). Erst danach mit Tieren.
 13. **Probebetrieb A:** einige Nächte fangen und protokollieren: Lesung schon beim Hereinlaufen? Zeit am Napf (B unterbrochen), Lesungen je Besuch, Fehlauslösungen der Schranken. Daraus die Zeiten für Betriebsart B festlegen.
 
+## Fehlersuche: Reichweite viel zu gering
+
+**Stand 07.11.2026:** Ein Modul mit 100 × 100-mm-Antenne liest einen 1,4 × 8-mm-Testchip, aber nur auf **1–3 mm** (Messprotokoll unten). Versorgung 9 V vom Labornetzteil, ca. 0,15 A, der ESP32 hängt am USB. Der Wert ist sehr wahrscheinlich ein Fehler im Aufbau, keine Eigenschaft des Moduls. **Nicht zur Kalibrierung verwenden, `sim/` bleibt unverändert**, bis die Fehlersuche abgeschlossen ist.
+
+Warum ein Fehler: Laut Feldmodell (100 × 100 mm, wie das WL-134 auf 580 µH angenommen) ist das Feld 1–3 mm über der Antenne, 2 cm innerhalb des Rands, rund **50-mal so stark** wie 18 cm vor der Antenne, wo das WL-134 laut Händler einen 2 × 12-mm-Chip noch liest. Ein Mini-Chip braucht mehr Feld als ein großer, nach grober Schätzung einige Male so viel, aber nicht 50-mal so viel. Außerdem ändert sich das Feld zwischen 1 und 10 mm Höhe kaum (unter 15 %). Eine scharfe Grenze bei 3 mm heißt also: Das ganze System arbeitet knapp an der Lesegrenze. Entweder ist das Feld viel zu schwach (Antenne verstimmt oder schlecht angeschlossen) oder der Empfang ist gestört.
+
+Die Stromaufnahme von 0,15 A bei 9 V ist unauffällig (WL-134 laut Händler ca. 120 mA). Mehr Strom heißt nicht mehr Reichweite.
+
+**Zuerst den ESP32 schützen:** Bei 9 V Versorgung kann auch der TXD-Pegel höher liegen als bei 5 V. Der Teiler 1 kΩ / 2 kΩ aus der [Firmware-README](../firmware/tischtest/README.md#verdrahtung) macht aus 9 V noch 6 V, das verträgt der ESP32 nicht. TXD in Ruhe bei eingeschalteten 9 V gegen GND messen und den Teiler nach der Tabelle in der README wählen.
+
+Dann der Reihe nach prüfen, nach jedem Punkt die Reichweite neu messen und eintragen. Immer denselben Chip, dieselbe Lage und denselben Messpunkt nehmen (Abstand Antennenoberfläche bis Chipmitte).
+
+| # | Prüfung | So geht es | Ergebnis |
+|---|---|---|---|
+| 1 | **Netzteil** | Spannung bleibt unter Last auf 9,0 V, Strombegrenzung nicht aktiv (CC-Anzeige aus), Grenze auf mindestens 0,5 A. Ist das Labornetzteil ein Schaltnetzteil, stört es auf 134 kHz (laut WL-134-Händler kostet das Reichweite). Gegenprobe: **9-V-Block** statt Netzteil | |
+| 2 | **Störquellen** | Laptop vom Ladegerät trennen (auf Akku) oder den ESP32 aus einer Powerbank versorgen. Antenne mindestens 30 cm weg von Netzteil, Laptop, Monitor, Ladegeräten, LED-Lampen. Hat das Modul eine LED oder einen Summer, ganz ohne ESP32 testen | |
+| 3 | **Zweites Modul und zweite Antenne** | Nur ein Modul eingeschaltet, zwei Leser auf 134 kHz stören sich ([03](03-chip-grundlagen.md)). Die zweite Antenne mindestens 50 cm entfernt oder von ihrem Modul abgeklemmt: Angeschlossen bleibt sie ein Schwingkreis auf 134 kHz und zieht Feld ab ([08](08-erkennung-und-chippruefung.md)) | |
+| 4 | **Metall** | Antenne frei auf Holz oder Kunststoff, kein Metalltisch, keine Werkzeuge, Kabel oder ESP32-Platine im Umkreis von 10 cm | |
+| 5 | **Antennenanschluss** | Lack an den Drahtenden ganz entfernt und verzinnt, fest verlötet oder geklemmt. Zuleitung kurz und verdrillt. Modul stromlos: Widerstand über die Antenne messen, erwartet einige Ohm (Schätzung). Kilo-Ohm oder „OL“ heißt Kontaktfehler. Beim Lesen an der Zuleitung wackeln | |
+| 6 | **Strom mit und ohne Antenne** | Modul aus, Antenne abklemmen, kurz einschalten und den Strom ablesen, wieder aus, Antenne anklemmen. Bei den üblichen Schaltungen fließt mit Antenne deutlich mehr Strom, weil dann der Antennenstrom dazukommt (Annahme). Kaum Unterschied: Die Antenne wird nicht richtig angesteuert | ohne: … A, mit: … A |
+| 7 | **Abstimmung** | Induktivität der Antenne mit dem LCR-Meter messen, Zuleitung mit. Resonanz bei 134,2 kHz: C = 1 / ((2π · 134,2 kHz)² · L), also 500 µH → 2,8 nF, 580 µH → 2,4 nF, 700 µH → 2,0 nF. Hat das Modul Jumper, Lötbrücken oder einen Trimmer für die Resonanzkondensatoren (wie das WL-134), die Einstellung notieren, dann Stufe für Stufe durchprobieren. Foto beider Platinenseiten nach `docs/fotos` | L = … µH |
+| 8 | **Gegenprobe** | Das zweite Modul mit seiner Antenne: gleich schlecht heißt Umgebung, Netzteil oder Chip, deutlich besser heißt das erste Modul oder seine Antenne. Denselben Chip am Handlesegerät des Vereins oder beim Tierarzt prüfen. Wenn vorhanden, einen 2 × 12-mm-Chip messen | |
+| 9 | **Lage** | Gemessen wurde mit der Chipachse senkrecht zur Antenne, 2 cm innerhalb des Rands. Das ist eine gute Lage. Zusätzlich in der Mitte messen, und einmal flach quer über der Wicklung | |
+
+Mit **Oszilloskop** (falls vorhanden): An der Antenne sollte ein sauberer Sinus mit 134,2 kHz liegen, die Amplitude notieren. Vorsicht: Am Schwingkreis können über 100 V Spitze-Spitze anliegen, Tastkopf auf 10:1.
+
 ## Messprotokoll
 
 | Datum | Modul | Antenne / Position | Abstand Gitter | Chip | Ausrichtung | Max. Leseabstand / Ergebnis | Bemerkung |
 |---|---|---|---|---|---|---|---|
+| 07.11.2026 | Modul mit 9-V-Eingang (eins der zwei, Typ unbekannt), 9 V Labornetzteil, ca. 0,15 A | mitgelieferte Antenne 100 × 100 mm, Tischtest | – | Glas 1,4 × 8 mm | Achse senkrecht zur Antennenebene, ca. 2 cm innerhalb des Rands | **1–3 mm**, Nummer gelesen | ESP32 per USB. Viel zu gering, siehe [Fehlersuche](#fehlersuche-reichweite-viel-zu-gering). Nicht zur Kalibrierung verwenden. Abgleich mit dem Aufdruck noch offen |
 | | | | | | | | |
