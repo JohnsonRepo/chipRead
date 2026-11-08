@@ -2,7 +2,7 @@
 #
 # Erzeugt ein neues Dokument (Bauteil, drei Druckkörper + ausgeblendete Lehre):
 #   - Pruefstand: Grundplatte mit
-#       * stehendem Antennenhalter (Antenne 97 x 97 mm, Dicke angenommen),
+#       * stehendem Antennenhalter (Nut 100,5 mm lang, Antennendicke angenommen),
 #       * Messschiene mit eingravierter mm-Skala bis 200 mm.
 #   - Elektroniktraeger: freistehende Platte hinter der Antenne, so weit die
 #     Zuleitung reicht. So bleiben die Leiterplatten aus dem Feld, und die
@@ -30,7 +30,7 @@
 import adsk.core, adsk.fusion, traceback, math
 
 SKRIPT_NAME = 'ChipLeser_Pruefstand'   # = Dateiname des Skripts
-REVISION = 5                           # bei jeder Änderung hochzählen
+REVISION = 6                           # bei jeder Änderung hochzählen
 # r2: ESP32-Lochbild als eigene Mittenabstände; r1 (27,0 x 54,0) war laut
 #     Bohrlehre ca. 0,2 mm zu groß, die Platine wurde verspannt.
 # r3: Lesemodul rastet ein. Stiftleisten J1 (6-polig) und J3 (2-polig) zeigen
@@ -41,6 +41,8 @@ REVISION = 5                           # bei jeder Änderung hochzählen
 # r5: Antenne 97 x 97 mm laut Bestellung. Modul ist WL-134-Bauart: Tantal-Elkos
 #     und Quarz reichen bis an die Kanten, darum Bauteilseite oben und keine
 #     Rastarme. Eckauflagen 3 mm, die Rückseite ist dort frei.
+# r6: Antennennut 100,5 mm statt 97,4 mm lang (Vorgabe 08.11.2026, sonst biegt
+#     sich die Antenne). Modulplatine laut Nutzer 33 x 33 mm statt 36 mm.
 
 BAURAUM_MM = 256.0                     # Bambu Lab A1
 EPS = 1e-6                             # cm
@@ -53,11 +55,11 @@ PARAMETER = [
     ('spiel_gleit',  '0.2 mm',  'mm', 'Gleitpassung, diametral'),
     ('spiel_locker', '0.4 mm',  'mm', 'Montagespiel: Antennennut, Modultasche, Schlitten im Kanal'),
     # Antenne (Händler, Nutzerangabe, ungemessen)
-    ('ant_b', '97 mm', 'mm', 'Antenne außen, waagerecht eingesetzt'),
-    ('ant_h', '97 mm', 'mm', 'Antenne außen, senkrecht eingesetzt'),
+    ('nut_l', '100.5 mm', 'mm', 'Antennennut innen, Pfosten bis Pfosten (Vorgabe, bei 97,4 mm bog sich die Antenne)'),
+    ('ant_h', '97 mm', 'mm', 'Antenne außen, senkrecht eingesetzt (bestimmt die Chiphöhe, nachmessen)'),
     ('ant_d', '3 mm',  'mm', 'Antenne Dicke (Annahme, nachmessen)'),
     # Lesemodul WL-134-Bauart (Händler: Text 35 x 36 mm, Foto 33 x 33 mm)
-    ('mod_b',       '36 mm',  'mm', 'Lesemodul Platine, längste Kante (größter Händlerwert, nachmessen)'),
+    ('mod_b',       '33 mm',  'mm', 'Lesemodul Platine, Kantenlänge (Nutzerangabe 33 x 33 mm)'),
     ('modul_hoehe', '12 mm',  'mm', 'Plattenoberseite bis Unterseite Modulplatine'),
     ('mod_wand',    '2 mm',   'mm', 'Wand der Eckauflagen außen um die Platine'),
     ('mod_auflage', '3 mm',   'mm', 'Eckauflage unter der Platine (Rückseite liegt unten)'),
@@ -112,7 +114,7 @@ PARAMETER = [
 ABGELEITET = [
     ('ant_unten',   'platte_d + sockel_h - nut_t',      'Antennenunterkante (z)'),
     ('ant_mitte',   'ant_unten + ant_h / 2',            'Antennenmitte = Chipmitte (z)'),
-    ('nut_y',       'ant_b / 2 + spiel_locker / 2',     'halbe Nutlänge'),
+    ('nut_y',       'nut_l / 2',                        'halbe Nutlänge'),
     ('platte_b',    '2 * (nut_y + pfosten_b + platte_rand)', 'Plattenbreite am Antennenhalter'),
     ('x_min',       '-(halter_t / 2 + bahn_rand)',      'Plattenende hinten (x)'),
     ('x_max',       'x_min + gesamt_l',                 'Plattenende vorne (x)'),
@@ -573,11 +575,11 @@ def run(context):
                 b.mm('esp_abst_b'), b.mm('esp_abst_l')),
             'Dome: Kernloch Ø {:.1f} für M2,5 selbstschneidend, Höhe {:.0f} mm'.format(
                 b.mm('esp_kernloch'), b.mm('esp_hoehe')),
-            'Antennennut {:.1f} mm breit, Modultasche {:.1f} x {:.1f} mm'.format(
-                b.mm('ant_d + spiel_locker'), b.mm('mod_b + spiel_locker'),
+            'Antennennut {:.1f} mm breit, {:.1f} mm lang; Modultasche {:.1f} x {:.1f} mm'.format(
+                b.mm('ant_d + spiel_locker'), b.mm('nut_l'), b.mm('mod_b + spiel_locker'),
                 b.mm('mod_b + spiel_locker')),
             '! Vor dem Druck am echten Teil messen: Antennendicke ant_d = {:.1f} mm, '
-            'Modulplatine mod_b = {:.1f} mm'.format(b.mm('ant_d'), b.mm('mod_b')),
+            'Antennenhöhe ant_h = {:.1f} mm'.format(b.mm('ant_d'), b.mm('ant_h')),
             'Lesemodul: Bauteilseite oben auf den Eckauflagen, mit Klebeband fixieren, '
             'ANT1/ANT2 zur Antenne',
             'Platte {:.0f} x {:.0f} mm{}'.format(
