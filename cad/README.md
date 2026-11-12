@@ -47,6 +47,40 @@ Tischaufbau für FDX-B-Lesemodule (Testplan Schritt 1 und 2, [`docs/06`](../docs
 3. Schlitten von weit weg langsam heranschieben, bis die Nummer kommt. Der Wert an der **Hinterkante des Zeigers** ist der Abstand Chipmitte bis Antennenebene.
 4. Ergebnis in `docs/06-testplan.md` eintragen. Metall (Schraubendreher, Handy, Messleitungen) beim Messen von der Antenne fernhalten.
 
+## ChipLeser_Katzentest
+
+Halter für den Lesetest an einer Katze (Rev. 1). Ein einziges Druckteil mit dem Antennenhalter und dem Modulhalter vom Prüfstand (Rev. 6) und einem Köcher für einen 9-V-Block. Keine Messschiene, kein ESP32: Das Modul läuft allein an der Batterie, eine Lesung zeigt die LED auf dem Modul.
+
+```
+   9-V-Block  Modul        Zuleitung zwischen den Rippen         Antenne   Katze
+  ┌──────────────────────────────────────────────────────────┐    ║
+  │ ┌──┐   ┌────┐                                            ├────╫───┐
+  │ │▒▒│   │    │ ════════════════════════════════════════   │    ║   │  ◄──
+  │ └──┘   └────┘                                            ├────╫───┘
+  └──────────────────────────────────────────────────────────┘    ║
+     ◄──────────────── 150 mm (elek_abst) ─────────────────►
+```
+
+| Körper | Druck | Hinweis |
+|---|---|---|
+| `Katzentest` (243 × 120,5 × 57 mm) | flach, PLA, ohne Stützen | passt auf den A1 |
+
+**Vor dem Druck prüfen** (alle Maße als Parameter):
+
+- `elek_abst` = 150 mm: Abstand von der Antennenebene bis zur Modultasche. Die Zuleitung der Antenne muss so weit reichen, ihre Länge bleibt wie geliefert. Ist sie kürzer, `elek_abst` verkleinern. Modul und Batterie stören die Antenne umso mehr, je näher sie stehen.
+- `bat_b`, `bat_t`, `bat_l` = 26,5 × 17,5 × 48,5 mm: Höchstmaße eines 9-V-Blocks. Der Köcher ist 38 mm tief, die Batterie steht aufrecht mit den Kontakten oben und schaut 10,5 mm heraus. Zum Herausnehmen gibt es Griffmulden in den breiten Wänden und ein Loch in der Platte.
+- `nut_l`, `ant_d`, `mod_b`: wie am Prüfstand Rev. 6.
+
+**Anschluss:** 9-V-Batterieclip mit Plus an `+5-9V` und Minus an `GND`. `TXD` und `RXD` bleiben frei. Ausgeschaltet wird durch Abziehen des Clips. Beim Aufstecken kann der Clip kurz verkehrt herum Kontakt bekommen. Eine Schottky-Diode (z. B. 1N5817) in der Plusleitung schützt das Modul davor. Laut Händler zieht das Modul 120 mA, ein Alkali-Block hält damit grob zwei Stunden (Schätzung, ungemessen).
+
+**Test an der Katze:**
+
+1. **Sicherheit zuerst:** Nur unter Aufsicht testen, die Katze nicht festhalten. Lötstellen und Antennenanschlüsse mit Schrumpfschlauch oder Isolierband abdecken, dort liegt im Betrieb eine hohe Wechselspannung (geschätzt bis etwa 150 V). Die Zuleitung am Pfosten herunterführen und zwischen den Rippen festkleben, damit kein Kabel lose hängt. Druckkanten entgraten.
+2. **Aufstellen:** Der Chip liegt längs zur Wirbelsäule. Die Antenne liest am besten, wenn die Katze auf sie zuläuft. Also den Napf direkt vor die Antenne stellen, Modul und Batterie zeigen von der Katze weg.
+3. **Höhe:** Die Antennenmitte liegt 55,5 mm über dem Boden. Sitzt der Nacken beim Fressen höher, den Halter auf einen Holzklotz oder ein Buch stellen, nicht auf Metall.
+4. **Abstand:** Nacken und Antenne so nah wie möglich, am besten unter 10 cm. Laut Modell (ungemessen) ist die Feldreserve dort etwa 4,5, bei 15 cm nur noch 1,6.
+5. Ergebnis in `docs/06-testplan.md` eintragen: Abstand, Höhe, Haltung der Katze, ob die LED geblinkt hat.
+
 ## Kastenfalle
 
 Mechanik-Modell der **eigenen Kastenfalle** (Rev. 11), innen 750 × 250 × 250 mm. Konzept, Zuschnittliste und offene Punkte stehen in [`docs/07`](../docs/07-kastenfalle.md), der Chip-Leser außen am Kasten in [`docs/08`](../docs/08-erkennung-und-chippruefung.md).

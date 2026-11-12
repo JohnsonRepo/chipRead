@@ -1,0 +1,10 @@
+{
+    "autodeskProduct": "Fusion360",
+    "type": "script",
+    "author": "Johnson",
+    "description": {
+        "": "Halter für den Lesetest an einer Katze: stehender Antennenhalter (Nut 100,5 mm), Halter für das Lesemodul (WL-134-Bauart, 33 x 33 mm) und Köcher für einen 9-V-Block auf einer Platte"
+    },
+    "supportedOS": "windows|mac",
+    "editEnabled": true
+}
