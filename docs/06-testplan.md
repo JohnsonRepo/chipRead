@@ -6,7 +6,7 @@ Die Simulation vergleicht nur Varianten. Ob das Konzept trägt, zeigen erst Mess
 
 - Lesemodul 134,2 kHz FDX-B (WL-134 und/oder RFIDRW-E-TTL)
 - **Bestellt (30.10.2026):** FDX-B-Lesemodul, Platine 26 × 26 mm, Antenne 74 × 54 × 1,5 mm, 5 V (alles Händlerangaben, Typbezeichnung und Datenblatt fehlen noch), siehe [04](04-hardware-konzept.md)
-- **Vorhanden (31.10.2026):** 2 Lesemodule 134,2 kHz mit je einer Antenne 100 × 100 mm, Typ unbekannt, Versorgung über einen 9-V-Eingang. Erster Test am 07.11.2026 siehe [Fehlersuche](#fehlersuche-reichweite-viel-zu-gering)
+- **Vorhanden (31.10.2026):** 2 Lesemodule 134,2 kHz (ZOCORFID ZC-134, Bauart WL-134) mit je einer Antenne 97 × 97 mm (anfangs als 100 × 100 mm notiert), Versorgung über einen 9-V-Eingang. Erster Test am 07.11.2026 siehe [Fehlersuche](#fehlersuche-reichweite-viel-zu-gering)
 - ESP32 ideaspark mit Display (58,4 × 31,4 mm) zum Anzeigen der Nummer, Firmware: [`firmware/tischtest`](../firmware/tischtest/README.md). Am Prüfstand: OLED-Variante (SSD1306, I2C an GPIO 21/22, 0x3C), USB-Seriell CH340
 - **Prüfstand** für Schritt 1 und 2: [`cad/ChipLeser_Pruefstand`](../cad/README.md) (Antennenhalter, Messschiene mit Skala, Transponder-Schlitten)
 - **Test-Transponder FDX-B**, möglichst beide Größen: 2 × 12 mm und **1,4 × 8 mm** (z. B. 10 Stück für ca. 32 €)
@@ -21,7 +21,7 @@ Die Simulation vergleicht nur Varianten. Ob das Konzept trägt, zeigen erst Mess
 2. **Freifeld-Reichweite:** Transponder auf der Antennenachse, längs und quer zur Achse ausgerichtet, je Chipgröße. Das ist die Kalibrierung des Modells: Händlerangabe 18 cm für 2 × 12 mm (WL-134). Kalibrieren nur mit einem 2 × 12-mm-Chip, Mini-Chips (1,4 × 8 mm) reichen deutlich weniger weit.
 3. **Antenne in der Falle,** provisorisch an der geplanten Stelle, Abstand zum Gitter notieren. Abstimmung mit den Resonanzkondensatoren wiederholen.
 4. **Durchgangstest:** Transponder am Stab **waagerecht in Laufrichtung** in Nackenhöhe durch die Falle führen (17–24 cm hoch), außerdem in Fressposition (9–16 cm hoch, 15–22 cm vor der Rückwand).
-5. **Ring:** wickeln, auf ca. 580 µH abgleichen, einbauen, Schritt 4 wiederholen, zusätzlich mit dem Chip 0/5/10/15 cm vor der Ringebene.
+5. **Ring:** wickeln, auf ca. 580 µH abgleichen, einbauen, Schritt 4 wiederholen, zusätzlich mit dem Chip 0/5/10/15 cm vor der Ringebene. Den Chip dabei auch **quer und senkrecht** halten (gewanderter Chip). Bleibt dort eine Lücke, eine zweite Antenne links neben dem Napf erproben ([05](05-antenne.md#zweite-antenne-links-neben-dem-napf)) und die Reichweite des Rings mit und ohne angeschlossene zweite Antenne messen.
 6. **Stromaufnahme** messen: Lesen, Deep Sleep, Laufzeit mit dem Akku hochrechnen.
 7. **Temperatur:** Lesetest kalt (z. B. Kühlschrank), falls ein Modul mit 0 °C Untergrenze eingesetzt wird.
 
@@ -104,4 +104,6 @@ Der absolute Wert ist weniger wichtig als der Vergleich:
 | 02.11.2026 | Testmodul 26 × 26 mm (Typ unbekannt) | Originalantenne 74 × 54 mm | – | – | – | Gleichstromwiderstand der Antenne 11 Ω | Spule durchgängig. Vorher kein Messwert, weil der Lack an den Drahtenden isolierte |
 | 02.11.2026 | Testmodul 26 × 26 mm (Typ unbekannt) | Prüfstand, Originalantenne | – | Typ nicht festgehalten | senkrecht zur Antenne (Anweisung) | 2 Lesefenster, 90 s und 60 s: 0 Byte vom Modul | Ob der Chip in beiden Fenstern davorlag, ist nicht bestätigt. Prüfung von J3, D26 und Modulstrom steht aus, Ursache offen |
 | 07.11.2026 | Modul mit 9-V-Eingang (eins der zwei, Typ unbekannt), 9 V Labornetzteil, ca. 0,15 A | mitgelieferte Antenne 100 × 100 mm, Tischtest | – | Glas 1,4 × 8 mm | Achse senkrecht zur Antennenebene, ca. 2 cm innerhalb des Rands | **1–3 mm**, Nummer gelesen | ESP32 per USB. Viel zu gering, siehe [Fehlersuche](#fehlersuche-reichweite-viel-zu-gering). Nicht zur Kalibrierung verwenden. Abgleich mit dem Aufdruck noch offen |
+| 07.11.2026 | ZC-134 (Bauart WL-134) | Originalantenne 97 × 97 mm, Tischaufbau | ohne Gitter | Nummer `901 021000239915`, Bauform nicht notiert | nicht notiert | 20 gültige Lesungen in etwa 4 Minuten, kein Prüfsummenfehler. Abstand nicht gemessen | Paketformat (30 Byte) und 9600 Baud am echten Modul bestätigt. TXD ca. 4,5–4,7 V, hinter dem Teiler 1 kΩ / 2 kΩ ca. 3 V. Das Modul meldet eine Nummer nur einmal je Annäherung |
+| 12.11.2026 | ZC-134 (Bauart WL-134) | Originalantenne 97 × 97 mm, Tischaufbau | ohne Gitter | nicht notiert | nicht notiert | Mit Labornetzteil deutlich geringere Reichweite als mit 9-V-Block. Abstände nicht gemessen | Das Netzteil stört den Empfänger (Typ nicht notiert). Für Messungen nur Batterie oder Akku direkt am Modul verwenden |
 | | | | | | | | |

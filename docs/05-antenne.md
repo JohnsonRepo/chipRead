@@ -44,6 +44,47 @@ Noch tiefer geht nicht, sonst stößt die Katze dagegen.
 - **Rückwand:** Das Feld läuft längs zur Falle, passend zum Chip, aber der Abstand zum Nacken ist groß.
 - **Ring:** Der Nacken liegt direkt im Ring oder knapp davor, und das Feld läuft längs, also in Chiprichtung. Das Gitter stört kaum, weil die Feldlinien parallel zu Seitenwänden, Boden und Decke laufen und die Rückwand ca. 14 cm entfernt ist.
 
+## Zweite Antenne links neben dem Napf
+
+**Ergebnis:** Der Ring liest den Normalfall (Chip längs) allein. Eine zweite Antenne links neben dem Napf hilft nur, wenn der Chip quer oder senkrecht liegt, also gewandert ist oder die Katze schräg steht. Erst nach einer Messung entscheiden.
+
+Gerechnet mit `python3 vergleich.py --ring-seite`:
+
+- **Ring:** Ø 20 cm, Ringebene 7 cm vor der Napfmitte.
+- **Seitenantenne:** Originalantenne 97 × 97 mm an der linken Seite der Katze, innen 5 cm vor dem Gitter, Mitte 12 cm hoch.
+- **Betrieb:** abwechselnd, je Position zählt die bessere Antenne.
+- **Werte:** Anteil der Nackenpositionen mit Reserve ≥ 1, in Klammern ≥ 2. Die Spanne ergibt sich aus k = 1,0 bis 0,5.
+
+| Nacken, Chiplage | nur Ring | Ring + Seitenantenne auf der Ringebene | Ring + Seitenantenne 8 cm davor |
+|---|---|---|---|
+| Kopf im Ring, Chip mittig, längs | 100 % (100 %) | 100 % (100 %) | 100 % (100 %) |
+| Kopf im Ring, Chip links, längs | 100 % (100 %) | 100 % (100 %) | 100 % (100 %) |
+| Kopf im Ring, Chip links, quer | 85 % (70–71 %) | **100 %** (99–100 %) | 88–95 % (72 %) |
+| Kopf im Ring, Chip links, senkrecht | 55 % (29–30 %) | 65–66 % (31–33 %) | 56 % (29–30 %) |
+| 10–20 cm vor dem Ring, längs | 99–100 % (54–57 %) | 99–100 % (54–57 %) | 99–100 % (55–58 %) |
+| 10–20 cm vor dem Ring, quer | 14 % (0 %) | 14 % (0 %) | 30–37 % (8–11 %) |
+| 30 cm um den Ring, Lage beliebig | 58–59 % (41 %) | 61–63 % (43–44 %) | 63–65 % (46–47 %) |
+
+Zonen: „Kopf im Ring“ heißt Nacken 6 cm vor bis 2 cm hinter der Ringebene, 7–14 cm hoch. „Chip links“ heißt 3–6 cm links der Körpermitte. „Lage beliebig“ ist das Mittel über längs, quer und senkrecht, etwa für eine Katze, die sich nach dem Fang dreht.
+
+**Warum der Gewinn klein ist:** Das Feld der Seitenantenne läuft quer durch die Falle. Ein längs liegender Chip sieht davon fast nichts, und diesen Fall deckt der Ring schon ab.
+
+**Die beiden Antennen koppeln, wenn die Seitenantenne nicht auf der Ringebene sitzt.** Koppelfaktor laut Modell (ohne Gitter):
+
+| Mitte der Seitenantenne vor der Ringebene | 0 cm | 3 cm | 5 cm | 8 cm | 12 cm |
+|---|---|---|---|---|---|
+| Koppelfaktor | 0 % | 2,7 % | 3,8 % | 3,3 % | 2,0 % |
+
+- **Mittig auf der Ringebene** heben sich die Felder auf, die Antennen beeinflussen sich nicht.
+- **Versetzt** zieht der Schwingkreis des gerade abgeschalteten Moduls Energie aus dem Ring. Bei einer Güte von ca. 25 (Abschätzung, ungeprüft) und 3–4 % Kopplung kann der Strom im Ring grob auf die Hälfte bis zwei Drittel fallen, falls der Schwingkreis des abgeschalteten Moduls geschlossen bleibt. Ob das beim ZC-134 so ist, ist nicht gemessen.
+- **Folge:** Die Seitenantenne gehört mit ihrer Mitte genau auf die Ringebene. Die Variante „8 cm davor“ liest zwar vor dem Ring etwas mehr, kostet aber womöglich Reichweite am Ring.
+
+**Preis der zweiten Antenne:** zweites Modul, mehr Strom, jede Antenne liest nur die halbe Zeit, ein weiteres Kabel in Reichweite der Katze.
+
+**Vorgehen:** Zuerst den Ring allein bauen und mit dem Test-Transponder längs, quer und senkrecht messen ([06](06-testplan.md), Schritt 5). Bleibt quer eine Lücke, das zweite Modul mit seiner Originalantenne links dazusetzen und die Reichweite des Rings einmal mit und einmal ohne angeschlossene Seitenantenne messen.
+
+**Kastenfalle:** Das Bild ist fast dasselbe (Chip links quer 84 % → 100 %, senkrecht 54 % → 70 %, Seitenantenne außen auf dem Polycarbonat). Ein Ring im Innenraum widerspricht dort aber der Vorgabe „Antennen außen“, siehe [08](08-erkennung-und-chippruefung.md).
+
 ## Bauvorschlag Ring
 
 - **Innendurchmesser 18–20 cm**, damit er nicht zu eng wirkt.
