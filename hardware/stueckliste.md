@@ -14,7 +14,7 @@ Status: **vorhanden**, **bestellt**, **kaufen**, **drucken** (Bambu A1, PETG ode
 | 2 | Lesemodule mit Antenne 100 × 100 mm | Typ, Spannung und Induktivität unbekannt | **vorhanden** (31.10.2026). Stufe 1 der Kastenfalle: Dach- und Seitenantenne ([08](../docs/08-erkennung-und-chippruefung.md)). Maße messen und im CAD eintragen (`mod_*`) |
 | 1 | Raspberry Pi Zero 2 W (U6) | | **vorhanden** |
 | 1 | LTE-Modem (U5) | Waveshare SIM7600G-H-4G-HAT mit LTE-Antenne | **vorhanden**. Power-LED ablöten |
-| 1 | Kamera | Raspberry Pi Camera Module 3 NoIR Wide | **kaufen**. Alternative mit Tagfarben: Arducam 8MP IMX219 IR-Cut (B0154) |
+| 1 | Kamera | Raspberry Pi Camera Module 3 NoIR Wide | **kaufen**. Alternative mit Tagfarben: Arducam 8MP IMX219 IR-Cut (B0154). Sind die Bilder mit 940 nm zu dunkel: Arducam B0423 (IMX462) |
 | 1 | Funkempfänger 433 MHz mit Lerncode (U7) | QIACHIP RX480E-4 | **kaufen** |
 | 2 | Handsender 433 MHz | QIACHIP TX118SA-4 | **kaufen**, einer als Reserve |
 | 1 | Step-down-Wandler 5 V / 3,2 A (U2) | Pololu D36V28F5 | **kaufen**. Kein LM2596- oder XL4015-Modul |
@@ -41,16 +41,16 @@ Status: **vorhanden**, **bestellt**, **kaufen**, **drucken** (Bambu A1, PETG ode
 | 1 | Schottky-Diode (D1) | SB540 oder 1N5822 | Freilauf am Hubmagneten |
 | 3 | IR-LED 940 nm (D3, D4, D5) | Vishay TSAL6200 | Lichtschranke hinten, Türschranke, Eingang A |
 | 3 | Fototransistor mit Tageslichtfilter (FT1, FT2, FT3) | Osram SFH 300 FA (5 mm) | Empfänger der Lichtschranken |
-| 4 | IR-LED 850 nm, Abstrahlwinkel ±20° oder mehr | | IR-Strahler der Kamera |
+| 4 | IR-LED 940 nm, 5 mm, breit abstrahlend | Vishay TSAL6400 (±25°) | IR-Strahler der Kamera, glimmt nicht (Entscheidung 12.11.2026). 2 mehr für einen dritten Strang, falls das Licht nicht reicht |
 | 1 | Satz SMD-Adapterplatinen | 5 × SOT-23/SOT-89, 1 × SO-8 auf 2,54-mm-Raster | für U1, Q1, Q3, Q4, Q5, Q6 |
 
 ## Widerstände
 
-Metallschicht, 0,25 W, außer R6 und R7. Am einfachsten ein Sortiment (E12) und die beiden 18-Ω-Widerstände einzeln.
+Metallschicht, 0,25 W, außer R6 und R7. Am einfachsten ein Sortiment (E12) und die beiden 27-Ω-Widerstände einzeln.
 
 | Menge | Wert | Wo |
 |---|---|---|
-| 2 | 18 Ω, 0,5 W | IR-Strahler (R6, R7) |
+| 2 | 27 Ω, 0,5 W | IR-Strahler (R6, R7), je Strang ca. 85 mA |
 | 3 | 68 Ω | IR-LEDs der Lichtschranken (R4, R4b, R4c) |
 | 3 | 100 Ω | Gates von Q2, Q3, Q5 |
 | 10 | 1 kΩ | Highside-Schalter (3), Lesemodul TX, Leuchtring, Modem RI und PWR, Pi TXD, RXD und GPIO 26 |
@@ -172,3 +172,4 @@ Die Falle selbst ist die Kastenfalle aus [`docs/07`](../docs/07-kastenfalle.md):
 | MCP1703A-3302 und 220 µF / 6,3 V | nur mit dem ESP32-S3-DevKitM-1, das 3,3 V direkt am 3V3-Pin bekommt |
 | Schottky-Diode VBUS | nur wenn das HAT über das USB-Kabel in den Pi zurückspeist (Prüfung in [10](../docs/10-schaltung.md)) |
 | Arducam 8MP IMX219 IR-Cut (B0154) | statt Camera Module 3 NoIR Wide, wenn der Verein bei Tag echte Fellfarben will |
+| Arducam B0423 (IMX462, Starlight, motorisierter IR-Filter) | statt Camera Module 3 NoIR Wide, wenn die Bilder mit 940 nm auch mit drittem LED-Strang zu dunkel sind. Kamerahaube größer (Platine 38 × 38 mm), Filter dauerhaft offen |
