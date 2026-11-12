@@ -2,7 +2,8 @@
 
 ## Ergebnis vorweg
 
-**Ein Ring um den Futternapf ist mit großem Abstand die beste Lösung.** Die Deckenmontage scheidet auch mit Abstand zum Gitter aus.
+- **Vereinsfalle mit Stahlgitter:** Ein Ring um den Futternapf ist mit großem Abstand die beste Lösung. Die Deckenmontage scheidet auch mit Abstand zum Gitter aus.
+- **Eigenbau-Falle ohne Gitter:** Eine **Zylinderspule um den Fallenkörper** ist die beste Lösung, eine Antenne reicht. Siehe [Eigenbau-Falle ohne Gitter](#eigenbau-falle-ohne-gitter).
 
 ## Simulationsergebnisse
 
@@ -109,11 +110,64 @@ Grobe Startwerte aus [`sim/feldmodell.py`](../sim/feldmodell.py), Kupferlackdrah
 
 Vorgehen: ein paar Windungen mehr wickeln, mit dem **LCR-Meter** messen, Windungen abnehmen bis ca. 580 µH, dann **im eingebauten Zustand** mit den Resonanzkondensatoren des Moduls abstimmen.
 
+**Anderes Modul:** Die Tabelle gilt für 580 µH. Für ein anderes Modul die Induktivität seiner Originalantenne messen und die Windungen mit `python3 kalibrierung.py --induktivitaet <µH>` bestimmen. Der Ring braucht mehr Draht als die Originalantenne, daher etwas dickeren Draht nehmen, damit der Gleichstromwiderstand nicht höher wird.
+
 ## Falls doch an Decke, Rückwand oder Seite
 
 - **Abstand zum Gitter** mindestens 3–4 cm, mehr ist besser. Alternativ **Ferritfolie** für 125/134 kHz zwischen Antenne und Gitter.
 - **Seitenmontage außen:** Das Gitter vor der Antenne durch eine **Polycarbonatplatte** ersetzen, mindestens doppelt so groß wie die Antenne, damit kein Metallrahmen eng um die Spule liegt.
 - Antenne **über bzw. hinter dem Köder** platzieren, denn dort senkt die Katze den Kopf.
+
+## Eigenbau-Falle ohne Gitter
+
+Holzrahmen, Seiten aus Plexiglas oder Polycarbonat (Stand 30.10.2026). Ohne Gitter darf die Spule **um den ganzen Fallenkörper** laufen. Sie liegt außen auf den Wänden, die Katze kommt nicht heran, und im Innenraum steht nichts, das scheue Katzen abschreckt. Das Feld läuft längs durch die Falle, also in Chiprichtung.
+
+Simulation mit [`sim/eigenbau.py`](../sim/eigenbau.py), Falle innen 82 × 37 × 37 cm, Kalibrierung auf die WL-134-Händlerangabe:
+
+| Variante | Fressen Median / Min | Kippwinkel | Laufbahnen ≥ 2 | Sitzpositionen ≥ 1 / ≥ 2 |
+|---|---|---|---|---|
+| Ring Ø 16 cm um den Napf | 21,6 / 9,1 | 84° | 22 % | 32 % / 22 % |
+| Rahmenspule (alle Windungen in einem Rahmen, 20 cm vor der Rückwand) | 4,4 / 3,9 | 75° | 100 % | 58 % / 43 % |
+| 3 Rahmen in Reihe | 3,2 / 3,1 | 71° | 100 % | 100 % / 100 % |
+| Zylinderspule 30 cm (hinterer Teil) | 6,0 / 5,4 | 79° | 100 % | 91 % / 74 % |
+| **Zylinderspule 57 cm** (15 cm hinter der Tür bis 10 cm vor der Rückwand) | **5,0 / 4,5** | **77°** | **100 %** | **100 % / 100 %** |
+
+- **Sitzpositionen:** Nacken irgendwo in der geschlossenen Falle, 8–22 cm hoch. Das zählt, weil das Lesegerät erst nach dem Auslösen aufwacht. Dann sitzt die Katze nicht unbedingt am Napf.
+- **Kippwinkel:** So weit darf der Chip gegen die Längsachse geneigt sein und wird beim Fressen überall noch gelesen.
+- **Verteilt wickeln statt bündeln:** Bei gleicher Induktivität passen verteilt mehr Windungen auf die Spule, das gibt mehr Feld (3 gebündelte Rahmen: Minimum 3,1, verteilt: 4,5).
+- **Kleinerer Querschnitt hilft:** Bei 30 × 30 cm liegen die großen Spulen ca. 30 % höher (`python3 eigenbau.py --falle 82x30x30`).
+
+### Wie stark muss das Modul sein?
+
+Die großen Spulen brauchen ein Modul, das die Händlerangabe annähernd erreicht. Nötige Freifeld-Reichweite des WL-134 (2 × 12 mm, längs, 97 × 97-mm-Antenne), damit die Feldreserve an allen Fresspositionen ≥ 2 ist:
+
+| Variante | Reichweite ab |
+|---|---|
+| Ring Ø 16 cm | 10 cm |
+| Zylinderspule 30 cm | 12,5 cm |
+| Zylinderspule 57 cm | 13,5 cm |
+| Rahmenspule | 14,3 cm |
+| 3 Rahmen | 15,5 cm |
+
+Der Nutzerbericht zum WL-134 (16–18 cm, siehe [04](04-hardware-konzept.md)) liegt darüber. **Entscheidung nach der Testbox-Messung** (`python3 eigenbau.py --antenne 97x97 --reichweite <cm>`): ab ca. 14 cm die Zylinderspule über die ganze Falle, zwischen 10 und 14 cm die Zylinderspule über den hinteren Teil oder den Ring um den Napf, unter 10 cm reicht das Modul nicht.
+
+### Wie viele Antennen?
+
+**Eine.** Die Zylinderspule liest Chips, die längs liegen, und bei Reserve 4,5 auch solche, die bis ca. 77° geneigt sind. Es fehlen nur Chips, die nahezu quer liegen. Dafür wäre ein **Seitenpaar** die zweite Antenne: je eine Spule an beiden Seitenwänden, in Reihe, Feld quer durch die Falle. Es liest quer liegende Chips auf allen Laufbahnen und an 65 % der Sitzpositionen, längs liegende gar nicht. Es braucht ein eigenes Modul, beide senden abwechselnd (ca. 300 ms), nie gleichzeitig. Nachrüsten erst, wenn beim Nachscannen mit dem Handlesegerät Chips auffallen, die das Gerät verpasst hat.
+
+### Bauhinweise
+
+- **Wicklung** (580 µH, Falle 82 × 37 × 37 cm): Zylinderspule 57 cm mit ca. 48 Windungen im Abstand von ca. 12 mm, ca. 75 m Draht. Der Draht ist viel länger als bei der Originalantenne, deshalb dicker nehmen (Kupferlackdraht 0,5–0,6 mm oder isolierte Litze 0,25 mm²), damit der Gleichstromwiderstand nicht über dem der Originalantenne liegt. Halt geben vier Eckleisten mit Kerben im Windungsabstand, aus Holz oder als gedruckte Kammleisten aus PETG.
+- **Abgleich:** ein paar Windungen mehr wickeln, mit dem LCR-Meter auf ca. 580 µH bringen (für das WL-134 werden im Forum 600–620 µH genannt) und im eingebauten Zustand mit den Kondensatoren des Moduls abstimmen.
+- **Außen und geschützt:** Der Draht liegt außen auf den Wänden, unter dem Boden in Nuten oder über Kufen, damit er beim Abstellen nicht scheuert. Gegen Wetter abdecken.
+- **Metall mindestens 20 cm von der Spule:** Türmechanik, Hubmagnet, Akku (die Zellen haben Stahlbecher) und Elektronik vor das vordere Spulenende setzen. Keine Alu-Leisten, kleine Schrauben stören kaum. **Napf aus Kunststoff oder Keramik, kein Edelstahl.**
+- **Zuleitung** zum Modul kurz und verdrillt, das Modul nahe am Spulenende.
+
+### Gehäuse und Tierschutz
+
+- **Polycarbonat statt Acrylglas:** Acryl kann brechen, wenn eine panische Katze dagegen springt, besonders bei Kälte. Polycarbonat (z. B. Makrolon) ist praktisch unzerbrechlich. Für draußen UV-beständige Platten nehmen.
+- **Belüftung:** Eine geschlossene durchsichtige Box heizt sich in der Sonne schnell auf. Reichlich Lüftungslöcher oder -schlitze vorsehen, die Falle in den Schatten stellen und nach dem Fang abdecken.
+- Plattenkanten in Nuten führen, keine scharfen Kanten im Innenraum.
 
 ## Annahmen der Simulation
 
@@ -121,6 +175,8 @@ Vorgehen: ein paar Windungen mehr wickeln, mit dem **LCR-Meter** messen, Windung
 - Nacken beim Fressen 15–22 cm vor der Rückwand und 9–16 cm hoch, Kopf um 30° gesenkt. Beim Laufen 17–24 cm hoch.
 - Chip liegt längs im Nacken.
 - Alle Spulen auf 580 µH abgestimmt.
-- Gitter als leitende Fläche mit k = 0,5–1,0.
+- Gitter als leitende Fläche mit k = 0,5–1,0. Eigenbau-Falle: kein Gitter, Spule 1 cm außerhalb der Innenmaße.
+- Sitzpositionen (Eigenbau): 10 cm hinter der Tür bis 10 cm vor der Rückwand, ±8 cm um die Mitte, 8–22 cm hoch, Chip längs.
+- Lesegrenze (Feldreserve 1) aus der WL-134-Händlerangabe. Für ein anderes Modul gelten alle Reserven mal dem Faktor, den [`sim/kalibrierung.py`](../sim/kalibrierung.py) aus der gemessenen Freifeld-Reichweite berechnet, siehe [09](09-testbox.md).
 
 **Diese Annahmen müssen mit Test-Transpondern überprüft werden**, siehe [06](06-testplan.md).

@@ -4,11 +4,11 @@ Die Simulation vergleicht nur Varianten. Ob das Konzept trägt, zeigen erst Mess
 
 ## Material
 
-- Lesemodul 134,2 kHz FDX-B (WL-134 und/oder RFIDRW-E-TTL)
-- **Bestellt (30.10.2026):** FDX-B-Lesemodul, Platine 26 × 26 mm, Antenne 74 × 54 × 1,5 mm, 5 V (alles Händlerangaben, Typbezeichnung und Datenblatt fehlen noch), siehe [04](04-hardware-konzept.md)
+- Lesemodul 134,2 kHz FDX-B (WL-134 und/oder RFIDRW-E-TTL). **Zum Testen bestellt (30.10.2026):** DONGKER-Modul, Platine 26 × 26 mm, Antenne 74 × 54 × 1,5 mm, 5 V (Händlerangaben, Datenblatt fehlt noch), siehe [04](04-hardware-konzept.md) und [09](09-testbox.md)
 - **Vorhanden (31.10.2026):** 2 Lesemodule 134,2 kHz (ZOCORFID ZC-134, Bauart WL-134) mit je einer Antenne 97 × 97 mm (anfangs als 100 × 100 mm notiert), Versorgung über einen 9-V-Eingang. Erster Test am 07.11.2026 siehe [Fehlersuche](#fehlersuche-reichweite-viel-zu-gering)
+- **Testbox** (Messschiene) für reproduzierbare Abstände, Bauplan und Messreihen in [09](09-testbox.md)
+- **Prüfstand** für Schritt 1 und 2: [`cad/ChipLeser_Pruefstand`](../cad/README.md) (Antennenhalter, Messschiene mit Skala, Transponder-Schlitten), das gedruckte Gegenstück zur Testbox
 - ESP32 ideaspark mit Display (58,4 × 31,4 mm) zum Anzeigen der Nummer, Firmware: [`firmware/tischtest`](../firmware/tischtest/README.md). Am Prüfstand: OLED-Variante (SSD1306, I2C an GPIO 21/22, 0x3C), USB-Seriell CH340
-- **Prüfstand** für Schritt 1 und 2: [`cad/ChipLeser_Pruefstand`](../cad/README.md) (Antennenhalter, Messschiene mit Skala, Transponder-Schlitten)
 - **Test-Transponder FDX-B**, möglichst beide Größen: 2 × 12 mm und **1,4 × 8 mm** (z. B. 10 Stück für ca. 32 €)
 - ESP32 oder USB-UART-Adapter zum Mitlesen
 - LCR-Meter, Kupferlackdraht ca. 0,3 mm
@@ -17,22 +17,59 @@ Die Simulation vergleicht nur Varianten. Ob das Konzept trägt, zeigen erst Mess
 
 ## Schritte
 
-1. **Tischtest:** Modul mit Originalantenne betreiben, Nummer per UART lesen. Format prüfen: Stimmt die Ausgabe mit der auf dem Transponder gedruckten 15-stelligen Nummer überein?
-2. **Freifeld-Reichweite:** Transponder auf der Antennenachse, längs und quer zur Achse ausgerichtet, je Chipgröße. Das ist die Kalibrierung des Modells: Händlerangabe 18 cm für 2 × 12 mm (WL-134). Kalibrieren nur mit einem 2 × 12-mm-Chip, Mini-Chips (1,4 × 8 mm) reichen deutlich weniger weit.
+1. **Tischtest:** Modul mit Originalantenne betreiben, Nummer per UART lesen. Format prüfen: Stimmt die Ausgabe mit der auf dem Transponder gedruckten 15-stelligen Nummer überein? Ablauf in [09](09-testbox.md), Abschnitt „Inbetriebnahme“.
+2. **Freifeld-Reichweite:** Transponder auf der Antennenachse, längs und quer zur Achse ausgerichtet, je Chipgröße. In der Testbox, Messreihen M1–M7 in [09](09-testbox.md). Das ist die Kalibrierung des Modells: `cd sim && python3 kalibrierung.py --reichweite <cm>`. Händlerangaben zum Vergleich: WL-134 18 cm (97 × 97 mm), DONGKER-ähnliches Modul ca. 4 cm (74 × 54 mm), jeweils 2 × 12 mm. Kalibrieren nur mit einem 2 × 12-mm-Chip, Mini-Chips (1,4 × 8 mm) reichen deutlich weniger weit.
 3. **Antenne in der Falle,** provisorisch an der geplanten Stelle, Abstand zum Gitter notieren. Abstimmung mit den Resonanzkondensatoren wiederholen.
 4. **Durchgangstest:** Transponder am Stab **waagerecht in Laufrichtung** in Nackenhöhe durch die Falle führen (17–24 cm hoch), außerdem in Fressposition (9–16 cm hoch, 15–22 cm vor der Rückwand).
-5. **Ring:** wickeln, auf ca. 580 µH abgleichen, einbauen, Schritt 4 wiederholen, zusätzlich mit dem Chip 0/5/10/15 cm vor der Ringebene. Den Chip dabei auch **quer und senkrecht** halten (gewanderter Chip). Bleibt dort eine Lücke, eine zweite Antenne links neben dem Napf erproben ([05](05-antenne.md#zweite-antenne-links-neben-dem-napf)) und die Reichweite des Rings mit und ohne angeschlossene zweite Antenne messen.
-6. **Stromaufnahme** messen: Lesen, Deep Sleep, Laufzeit mit dem Akku hochrechnen.
-7. **Temperatur:** Lesetest kalt (z. B. Kühlschrank), falls ein Modul mit 0 °C Untergrenze eingesetzt wird.
+5. **Ring:** wickeln, auf die Induktivität der Originalantenne des Moduls abgleichen (WL-134: ca. 580 µH, sonst `python3 kalibrierung.py --induktivitaet <µH>`), einbauen, Schritt 4 wiederholen, zusätzlich mit dem Chip 0/5/10/15 cm vor der Ringebene. Den Chip dabei auch **quer und senkrecht** halten (gewanderter Chip). Bleibt dort eine Lücke, eine zweite Antenne links neben dem Napf erproben ([05](05-antenne.md#zweite-antenne-links-neben-dem-napf)) und die Reichweite des Rings mit und ohne angeschlossene zweite Antenne messen.
+6. **Stromaufnahme** messen: Lesen, Deep Sleep, Laufzeit mit dem Akku hochrechnen. Für die Eigenbau-Falle zusätzlich die ganze Schaltung, Tabelle „Strom der Schaltung“ unten und [10](10-schaltung.md).
+7. **Temperatur:** Lesetest kalt (z. B. Kühlschrank), falls ein Modul mit 0 °C Untergrenze oder ohne Temperaturangabe (DONGKER) eingesetzt wird, siehe M7 in [09](09-testbox.md).
 
 ### Kastenfalle: Erkennung und Lesen vor dem Auslösen ([08](08-erkennung-und-chippruefung.md))
 
 8. **Lichtschranken auf dem Tisch:** 25 cm Strecke, unterbrechen mit der Hand und mit einem dünnen Stab (Bein), Ansprechzeit notieren. Mit Taschenlampe und in der Sonne prüfen, ob „frei“ stabil bleibt. LED-Strom so weit senken, wie es sicher geht.
-9. **Durch das Polycarbonat:** Kamera-Test durch zwei Platten, dann Schritt 8 mit den Platten im Strahl wiederholen.
+9. **Durch das Polycarbonat:** Kamera-Test durch zwei Platten, dann Schritt 8 mit den Platten im Strahl wiederholen. **Kamera im Dunkeln** mit dem 940-nm-Strahler durch das Dach: Ein Stofftier in 20–80 cm Abstand muss gut erkennbar sein. Sonst einen dritten LED-Strang ([10](10-schaltung.md#kamera-und-ir-strahler)). Mit der Arducam B0423 dabei prüfen, dass der IR-Sperrfilter offen bleibt und beim Einschalten nicht klickt, und das Objektiv auf ca. 45 cm scharf stellen. Platine, Filterblock und Objektiv messen und in `cad/Kastenfalle` eintragen (`kam_*`).
 10. **Module:** Zeit vom Einschalten bis zur ersten Lesung messen, sie bestimmt die Wechselzeit (Startwert 300 ms). Hörtest: Ohr an die Antenne, tickt es beim Wechseln?
 11. **Antennen außen** (Dach bei 50 cm hinter dem Stirnbrett; dazu die Bodenspule, als Alternative die linke Seitenwand bei 50 cm): Transponder am Stab, waagerecht längs, durch den Kasten führen, 10, 15 und 20 cm hoch, mittig und 5 cm links und rechts. Außerdem in Fressposition (9–16 cm hoch, 15–22 cm vor dem Heckbrett). Jede Antenne einmal mit und einmal ohne die zweite. Ergebnis gegen `python3 vergleich.py --kasten` halten. **Bodenspule** ([08](08-erkennung-und-chippruefung.md#antenne-im-boden-am-napf)), vor dem Fräsen: Antenne bzw. probeweise gewickelte Ringspule Ø 20 cm lose unter den Boden legen (Falle auf zwei Holzleisten), Mitte unter der Napfmitte und 4–5 cm davor. Transponder in Fressposition, waagerecht und 30° nach vorn unten geneigt. Einmal auf Holz oder Erde, einmal auf einem Blech. Ergebnis gegen `python3 vergleich.py --boden` halten.
 12. **Auslösen ohne Katze:** Magnet per ESP32 20-mal auslösen, dazu Neustarts und Akku ab- und anstecken: Der Magnet darf dabei nie zucken. Bedingung „A seit 2 s frei“ prüfen. **Schwanzschutz:** Schläuche 10, 20 und 25 mm dick unter die Tür legen und auslösen. Die Tür muss auf dem Anschlag stehen bleiben und darf keinen Schlauch berühren, der Riegel muss einrasten. Spalt unter der geschlossenen Tür messen, auch angehoben bis an den Riegel ([07](07-kastenfalle.md#schwanzschutz-nachrechnung)). Erst danach mit Tieren.
 13. **Probebetrieb A:** einige Nächte fangen und protokollieren: Lesung schon beim Hereinlaufen? Zeit am Napf (B unterbrochen), Lesungen je Besuch, Fehlauslösungen der Schranken. Daraus die Zeiten für Betriebsart B festlegen.
+
+## Moduldaten (gemessen)
+
+Aus der Inbetriebnahme, siehe [09](09-testbox.md).
+
+| Eigenschaft | DONGKER (Testmodul) | Bemerkung |
+|---|---|---|
+| Pinbelegung bestätigt | | |
+| Antenne: Maße, Widerstand (Ω), Induktivität (µH) | 74 × 54 mm, 11 Ω (02.11.2026), Induktivität ungemessen | siehe Messprotokoll |
+| Abstimmmöglichkeit (Lötbrücken, Trimmer) | | |
+| Strom ohne / mit Chip (mA), Spannung am Modul (V) | | |
+| TX-Ruhepegel (V) | 4,7 V an 5 V (31.10.2026) | Teiler 1 kΩ / 2 kΩ, siehe Messprotokoll |
+| Ausgabeverhalten (einmal / wiederholt, Takt) | | |
+| Datenformat: Rohdaten (Hex) und Nummer vom Aufkleber | | |
+| Fehllesungen in 5 min ohne Chip | | |
+
+## Strom der Schaltung (gemessen)
+
+Eigenbau-Falle, Schaltung aus [10](10-schaltung.md). Ruhestrom mit dem Multimeter im µA-Bereich zwischen Akku und Hauptschalter messen, die Sitzung im mA-Bereich mit Stoppuhr oder mit einem USB-Messgerät am 5-V-Ausgang.
+
+| Messung | Erwartet (Schätzung) | Gemessen | Bemerkung |
+|---|---|---|---|
+| Ruhestrom, Lichtschranke aus | < 50 µA | | |
+| Ruhestrom mit den drei gepulsten Lichtschranken | ca. 0,4 mA | | |
+| Lesen (Lesemodul und ESP32) | ca. 170 mA | | Modul notieren |
+| Kamera- und Funksitzung: Dauer, mittlerer Strom, Ladung | ca. 1,5 min, ca. 10 mAh | | Netzqualität notieren |
+| Bereitschaft: Modem eingebucht und schlafend, Pi aus | ca. 5–10 mA | | Power-LED des HATs entfernt? |
+| HAT an, Pi aus, USB gesteckt: Spannung am 5-V-Pin des Pi | 0 V | | sonst Schottky-Diode in der VBUS-Ader |
+| HAT an, Pi aus: Pegel an RI | ca. 3,3 V | | sonst 3,3 V vom Board an Pin 1 der HAT-Leiste |
+| Funkempfänger im FUNK-Betrieb | höchstens ca. 5 mA | | |
+| Reichweite der Fernbedienung vor Ort | | | in m, Gelände und Lage des Gehäuses notieren |
+| Türschranke: Tür fällt nicht, solange etwas in der Tür ist | Sperre greift in AUTO und FUNK | | mit Karton oder Holzklotz prüfen, nicht mit der Hand |
+| Aufnahme an Lichtschranke A: Zeit von der Unterbrechung bis zum ersten Videobild | 10–15 s mit schlankem System, 20–40 s mit Standardsystem | | Pi-Image und Startdienste notieren |
+| Aufnahme an Lichtschranke A ohne Fang: Ladung | ca. 8–10 mAh | | Dauer der Aufnahme notieren |
+| Nachts, Aufnahme läuft (IR-Strahler an): Werte ohne LED an hinten, Tür und A | unter 2/3 des Messbereichs, keine Schranke geblendet | | sonst R5, R5b, R5c anpassen oder Strahler anders ausrichten |
+| 5-V-Schiene aus, Pi aus | 0 µA | | Kontrolle: keine Rückspeisung über die UART |
+| Alle drei Lichtschranken in voller Sonne: Wert ohne LED | unter 2/3 des Messbereichs | | sonst R5, R5b bzw. R5c anpassen |
 
 ## Fehlersuche: Reichweite viel zu gering
 
@@ -95,15 +132,17 @@ Der absolute Wert ist weniger wichtig als der Vergleich:
 
 ## Messprotokoll
 
-| Datum | Modul | Antenne / Position | Abstand Gitter | Chip | Ausrichtung | Max. Leseabstand / Ergebnis | Bemerkung |
-|---|---|---|---|---|---|---|---|
-| 31.10.2026 | Testmodul 26 × 26 mm (Typ unbekannt) | Prüfstand, Originalantenne | – | keiner | – | Inbetriebnahme: Tischtest-Firmware geflasht, OLED erkannt, Lesefenster 8 s ohne Transponder: 0 Byte vom Modul | Ohne Transponder erwartet. Datenfluss Modul → ESP32 erst mit Transponder prüfbar |
-| 31.10.2026 | Testmodul 26 × 26 mm (Typ unbekannt) | – | – | – | – | TXD-Ruhepegel 4,7 V | Modul an 5 V vom ESP32. Über der Grenze von 3,6 V, daher Teiler 1 kΩ / 2 kΩ (≈ 3,1 V an GPIO 26) |
-| 31.10.2026 | keins (TXD abgezogen) | – | – | Testpaket 999 000000123456 | – | Selbsttest mit Brücke D25–D26: TEST OK, 30 Byte über UART (9600 Baud), 0 Prüfsummenfehler | ESP32-Seite geprüft: GPIO 26, UART, Parser, Display |
-| 31.10.2026 | – | – | – | – | – | Lesefenster öffnete sich bei 2 von 5 Neustarts ohne Tastendruck (nach 1,8 s und 3,4 s) | Ursache offen, vermutet: Störungen auf der Tasterleitung GPIO 27 (schwacher interner Pull-up). Bei den letzten 2 Neustarts nicht mehr aufgetreten |
-| 02.11.2026 | Testmodul 26 × 26 mm (Typ unbekannt) | Originalantenne 74 × 54 mm | – | – | – | Gleichstromwiderstand der Antenne 11 Ω | Spule durchgängig. Vorher kein Messwert, weil der Lack an den Drahtenden isolierte |
-| 02.11.2026 | Testmodul 26 × 26 mm (Typ unbekannt) | Prüfstand, Originalantenne | – | Typ nicht festgehalten | senkrecht zur Antenne (Anweisung) | 2 Lesefenster, 90 s und 60 s: 0 Byte vom Modul | Ob der Chip in beiden Fenstern davorlag, ist nicht bestätigt. Prüfung von J3, D26 und Modulstrom steht aus, Ursache offen |
-| 07.11.2026 | Modul mit 9-V-Eingang (eins der zwei, Typ unbekannt), 9 V Labornetzteil, ca. 0,15 A | mitgelieferte Antenne 100 × 100 mm, Tischtest | – | Glas 1,4 × 8 mm | Achse senkrecht zur Antennenebene, ca. 2 cm innerhalb des Rands | **1–3 mm**, Nummer gelesen | ESP32 per USB. Viel zu gering, siehe [Fehlersuche](#fehlersuche-reichweite-viel-zu-gering). Nicht zur Kalibrierung verwenden. Abgleich mit dem Aufdruck noch offen |
-| 07.11.2026 | ZC-134 (Bauart WL-134) | Originalantenne 97 × 97 mm, Tischaufbau | ohne Gitter | Nummer `901 021000239915`, Bauform nicht notiert | nicht notiert | 20 gültige Lesungen in etwa 4 Minuten, kein Prüfsummenfehler. Abstand nicht gemessen | Paketformat (30 Byte) und 9600 Baud am echten Modul bestätigt. TXD ca. 4,5–4,7 V, hinter dem Teiler 1 kΩ / 2 kΩ ca. 3 V. Das Modul meldet eine Nummer nur einmal je Annäherung |
-| 12.11.2026 | ZC-134 (Bauart WL-134) | Originalantenne 97 × 97 mm, Tischaufbau | ohne Gitter | nicht notiert | nicht notiert | Mit Labornetzteil deutlich geringere Reichweite als mit 9-V-Block. Abstände nicht gemessen | Das Netzteil stört den Empfänger (Typ nicht notiert). Für Messungen nur Batterie oder Akku direkt am Modul verwenden |
-| | | | | | | | |
+Reichweite d_max = größter Abstand mit mindestens 9 von 10 Lesungen, d_ein = erste Lesung bei langsamer Annäherung (Begriffe in [09](09-testbox.md)).
+
+| Datum | Messreihe | Modul | Antenne / Position | Abstand Gitter | Versorgung (U am Modul) | Chip (Größe, Nr.) | Ausrichtung, Versatz | d_ein / d_max / Ergebnis | Bemerkung |
+|---|---|---|---|---|---|---|---|---|---|
+| 31.10.2026 | – | Testmodul 26 × 26 mm (Typ unbekannt) | Prüfstand, Originalantenne | – | – | keiner | – | Inbetriebnahme: Tischtest-Firmware geflasht, OLED erkannt, Lesefenster 8 s ohne Transponder: 0 Byte vom Modul | Ohne Transponder erwartet. Datenfluss Modul → ESP32 erst mit Transponder prüfbar |
+| 31.10.2026 | – | Testmodul 26 × 26 mm (Typ unbekannt) | – | – | – | – | – | TXD-Ruhepegel 4,7 V | Modul an 5 V vom ESP32. Über der Grenze von 3,6 V, daher Teiler 1 kΩ / 2 kΩ (≈ 3,1 V an GPIO 26) |
+| 31.10.2026 | – | keins (TXD abgezogen) | – | – | – | Testpaket 999 000000123456 | – | Selbsttest mit Brücke D25–D26: TEST OK, 30 Byte über UART (9600 Baud), 0 Prüfsummenfehler | ESP32-Seite geprüft: GPIO 26, UART, Parser, Display |
+| 31.10.2026 | – | – | – | – | – | – | – | Lesefenster öffnete sich bei 2 von 5 Neustarts ohne Tastendruck (nach 1,8 s und 3,4 s) | Ursache offen, vermutet: Störungen auf der Tasterleitung GPIO 27 (schwacher interner Pull-up). Bei den letzten 2 Neustarts nicht mehr aufgetreten |
+| 02.11.2026 | – | Testmodul 26 × 26 mm (Typ unbekannt) | Originalantenne 74 × 54 mm | – | – | – | – | Gleichstromwiderstand der Antenne 11 Ω | Spule durchgängig. Vorher kein Messwert, weil der Lack an den Drahtenden isolierte |
+| 02.11.2026 | – | Testmodul 26 × 26 mm (Typ unbekannt) | Prüfstand, Originalantenne | – | – | Typ nicht festgehalten | senkrecht zur Antenne (Anweisung) | 2 Lesefenster, 90 s und 60 s: 0 Byte vom Modul | Ob der Chip in beiden Fenstern davorlag, ist nicht bestätigt. Prüfung von J3, D26 und Modulstrom steht aus, Ursache offen |
+| 07.11.2026 | – | Modul mit 9-V-Eingang (eins der zwei, Typ unbekannt), 9 V Labornetzteil, ca. 0,15 A | mitgelieferte Antenne 100 × 100 mm, Tischtest | – | – | Glas 1,4 × 8 mm | Achse senkrecht zur Antennenebene, ca. 2 cm innerhalb des Rands | **1–3 mm**, Nummer gelesen | ESP32 per USB. Viel zu gering, siehe [Fehlersuche](#fehlersuche-reichweite-viel-zu-gering). Nicht zur Kalibrierung verwenden. Abgleich mit dem Aufdruck noch offen |
+| 07.11.2026 | – | ZC-134 (Bauart WL-134) | Originalantenne 97 × 97 mm, Tischaufbau | ohne Gitter | – | Nummer `901 021000239915`, Bauform nicht notiert | nicht notiert | 20 gültige Lesungen in etwa 4 Minuten, kein Prüfsummenfehler. Abstand nicht gemessen | Paketformat (30 Byte) und 9600 Baud am echten Modul bestätigt. TXD ca. 4,5–4,7 V, hinter dem Teiler 1 kΩ / 2 kΩ ca. 3 V. Das Modul meldet eine Nummer nur einmal je Annäherung |
+| 12.11.2026 | – | ZC-134 (Bauart WL-134) | Originalantenne 97 × 97 mm, Tischaufbau | ohne Gitter | – | nicht notiert | nicht notiert | Mit Labornetzteil deutlich geringere Reichweite als mit 9-V-Block. Abstände nicht gemessen | Das Netzteil stört den Empfänger (Typ nicht notiert). Für Messungen nur Batterie oder Akku direkt am Modul verwenden |
+| | | | | | | | | | |

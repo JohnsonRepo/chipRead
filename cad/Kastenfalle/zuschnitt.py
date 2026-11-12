@@ -75,7 +75,8 @@ BLAETTER_PC = [
     dict(teil='Dach', stueck=1, X='+x', Y='+y', massstab=MASSSTAB_LANG,
          blick='von oben (Außenseite)',
          kanten={'links': 'Vorderkante (Tür vorn)', 'rechts': 'Hinterkante (Tür hinten)'},
-         hinweise=['Lochbild symmetrisch, Einbaulage beliebig.',
+         hinweise=['Lochbild nicht symmetrisch: Vorn rechts (in der Ansicht unten links) fehlen Löcher, '
+                   'dort sitzt die Kamerahaube. Vorderkante zur Tür vorn, Außenseite nach oben.',
                    'Liegt auf den Oberholmen, steckt vorn und hinten 6,5 mm tief in einer Nut.']),
     dict(teil='Seitenwand_links', stueck=1, X='-x', Y='+z', massstab=MASSSTAB_LANG,
          blick='von außen (links neben der Falle stehend)',
@@ -190,9 +191,10 @@ def _allgemein_sp(b, ev):
             z(ev('aussen_y - nut_y0'))),
         'Gestoppte Nuten (Oberfräse): Fräsermitte bis zum Maß fahren, das runde Ende liegt dahinter. '
         'Durchgehende Nuten gehen mit der Tischkreissäge.',
+    ] + ([
         'Boden: Die Kreisnut für die Ringspule des Chip-Lesers und ihre Zuleitungsnut liegen in der '
         'Unterseite (Blatt „Boden, Unterseite“), gleicher Fräser {} mm. Die Oberseite bleibt glatt.'.format(
-            z(ev('spule_nut_b'))),
+            z(ev('spule_nut_b')))] if b.kf.STUFE == 1 and b.kf.BODENSPULE else []) + [
         'Zuschnitt ±0,5, Nutlage ±0,3. Die Seitenwände stecken ringsum in den Nuten, die Nuten '
         'aneinanderstoßender Teile müssen fluchten.',
         'Die Zeichnung ist nicht zum Abmessen gedacht, es gelten die Maßzahlen.',
@@ -260,6 +262,8 @@ def auswerter(kf):
         return float(eval(re.sub(r'\bmm\b', '', ausdruck), {'__builtins__': {}}, werte))
 
     for eintrag in kf.PARAMETER:
+        if eintrag[2] != 'mm':
+            continue            # Winkel (Kamera) braucht der Zuschnitt nicht
         werte[eintrag[0]] = ev(eintrag[1])
     for name, ausdruck, _ in kf.ABGELEITET + kf.STELLUNG:
         werte[name] = ev(ausdruck)
@@ -330,7 +334,8 @@ def modell_aufzeichnen(kf):
     kf.verschraubung_bauen(b)
     kf.chipleser_referenz_bauen(b)
     kf.chipleser_aussen_bauen(b)
-    kf.bodenspule_bauen(b)
+    if kf.STUFE == 1 and kf.BODENSPULE:
+        kf.bodenspule_bauen(b)
     return b, ev
 
 
@@ -542,15 +547,20 @@ def folge(werte):
 
 def lage(loecher):
     xs, ys = {h.X for h in loecher}, {h.Y for h in loecher}
-    if len(xs) * len(ys) == len(loecher) and len(loecher) >= 4:
-        return 'X = {}; Y = {}'.format(folge(xs), folge(ys))
+    # Raster, in dem höchstens wenige Löcher fehlen (Dach unter der Kamerahaube)
+    fehlen = sorted({(x, y) for x in xs for y in ys} - {(h.X, h.Y) for h in loecher})
+    if len(loecher) >= 4 and len(fehlen) <= 4 and 4 * len(fehlen) < len(loecher):
+        text = 'X = {}; Y = {}'.format(folge(xs), folge(ys))
+        if fehlen:
+            text += '; ohne ' + ' und '.join('X {} | Y {}'.format(z(x), z(y)) for x, y in fehlen)
+        return text
     teile = []
     for h in sorted(loecher, key=lambda h: (h.X, h.Y)):
         zusatz = ''
         m = re.match(r'Lichtschranke_(\w+)', h.name)
         if m:
             zusatz = ' (Lichtschranke {})'.format(
-                {'A': 'A, Eingang', 'B': 'B, Napf'}.get(m.group(1), m.group(1)))
+                {'T': 'T, Tür', 'A': 'A, Eingang', 'B': 'B, Napf'}.get(m.group(1), m.group(1)))
         teile.append('X {} | Y {}{}'.format(z(h.X), z(h.Y), zusatz))
     return '; '.join(teile)
 
@@ -1332,6 +1342,11 @@ def main():
     kf = skript_laden()
     REVISION = kf.REVISION
     b, ev = modell_aufzeichnen(kf)
+    if not (kf.STUFE == 1 and kf.BODENSPULE):
+        # Ohne Bodenspule kein Blatt für die Unterseite und kein Hinweis darauf
+        BLAETTER_SP[:] = [c for c in BLAETTER_SP if not c.get('zusatz')]
+        BLAETTER_SP[0].pop('ohne_text', None)
+        BLAETTER_SP[0]['ohne'] = ()
     os.makedirs(AUSGABE, exist_ok=True)
     for satz in SAETZE:
         satz_schreiben(satz, b, ev)

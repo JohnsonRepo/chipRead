@@ -1,6 +1,6 @@
 # 07 – Eigene Kastenfalle: Gerüst und Auslösemechanik
 
-**Stand 12.11.2026: Planung, Rev. 13 des Modells (zweite Tür hinten statt Rückwand, Riegel per Hand, Lichtschranken-Bohrung Ø 9; jedes Teil eine eigene Komponente, einzeln als STEP exportierbar; Boden mit Stirn- und Heckbrett verschraubt; [Bodenspule](#bodenspule) des Chip-Lesers in der Unterseite des Bodens).** CAD-Modell: [`cad/Kastenfalle`](../cad/README.md#kastenfalle). Noch nichts gebaut oder gemessen. Das Polycarbonat liegt im Warenkorb, siehe [Bestellung](#bestellung-polycarbonat).
+**Stand 12.11.2026: Planung, Rev. 19 des Modells.** Rev. 19 führt zwei parallel entstandene Zweige zusammen. Gerüst: zweite Tür hinten statt Rückwand, Riegel per Hand, Lichtschranken-Bohrung Ø 9, jedes Teil eine eigene Komponente, einzeln als STEP exportierbar (Rev. 11), Boden mit Stirn- und Heckbrett verschraubt (Rev. 12), [Bodenspule](#bodenspule) des Chip-Lesers in der Unterseite des Bodens (Rev. 13). Elektronik: Elektronik auf dem Dach mit Gehäuse und Akkufach, Kamerahaube, Lesemodul-Gehäuse, Türschranke (Rev. 12); Lichtschranke A startet die Videoaufnahme (Rev. 13); Antennenhauben (Rev. 14); Abdeckungen der Lichtschranken (Rev. 15); Schalter für die Antenne, Spulenhalter der Rahmenspule und Kufen (Rev. 16); Stoß der Führungsschienen nicht mehr an einem Loch (Rev. 17); Kamerahaube für die Arducam B0423 mit IMX462 (Rev. 18). Neu in Rev. 19 ist nur der Schalter `BODENSPULE`. CAD-Modell: [`cad/Kastenfalle`](../cad/README.md#kastenfalle), Schaltung: [10](10-schaltung.md). Noch nichts gebaut oder gemessen. Das Polycarbonat liegt im Warenkorb, siehe [Bestellung](#bestellung-polycarbonat). **Seit Rev. 19 hat jede Seitenwand drei statt zwei Bohrungen (Türschranke T) und das Dach 68 statt 70 Lüftungslöcher.** Den Warenkorb mit den neuen Zeichnungen abgleichen.
 
 Die Falle des Vereins ([01](01-falle-bestand.md)) bleibt unverändert. Hier wird eine **eigene Kastenfalle** geplant.
 
@@ -14,6 +14,7 @@ Die Falle des Vereins ([01](01-falle-bestand.md)) bleibt unverändert. Hier wird
 - **Tür: eine einzelne Polycarbonatplatte** in einer Führung aus 3D-Druck- oder Aluminiumteilen
 - **Hinten eine zweite Tür statt der Rückwand**, um die Katze von beiden Seiten herauszuholen. Ohne automatischen Mechanismus, ein Riegel per Hand reicht
 - **Beim Schließen darf der Schwanz auf keinen Fall eingeklemmt werden** (siehe [Schwanzschutz](#schwanzschutz-nachrechnung))
+- **Akku und Elektronik in einem eigenen Gehäuse auf dem Dach**, in die Oberholme geschraubt, ohne die Lüftungslöcher zuzudecken. Der Akku lässt sich von außen wechseln, die Elektronik bleibt verschlossen (siehe [Elektronik auf dem Dach](#elektronik-auf-dem-dach-rev-12))
 
 ## Aufbau
 
@@ -70,15 +71,20 @@ Die Falle des Vereins ([01](01-falle-bestand.md)) bleibt unverändert. Hier wird
 
 | Wo | Stück | Spax | Einschraubtiefe | Spitze bleibt vor der Innenseite |
 |---|---|---|---|---|
-| Dach in die Oberholme, 20,5 mm vom Dachrand | 12 | **4 × 20** | 16 mm | 3 mm (Holm nur 19 mm dick) |
-| Führungsschienen in Stirn- und Heckbrett | 24 | 4 × 25 | 13 mm | 6 mm |
+| Dach in die Oberholme, 20,5 mm vom Dachrand | 7 | **4 × 20** | 16 mm | 3 mm (Holm nur 19 mm dick) |
+| Füße des Elektronikgehäuses durch die Dachlöcher bei 30 mm in die Oberholme (statt 2 Dachschrauben) | 2 | **4 × 30** | 16 mm | 3 mm |
+| Lesemodul-Gehäuse durch Sockel und Dachloch bei 444 mm links in den Oberholm (statt einer Dachschraube) | 1 | **4 × 25** | 16 mm | 3 mm |
+| Querträger der Antennenhaube durch die Dachlöcher bei 582 mm in die Oberholme (statt 2 Dachschrauben) | 2 | **4 × 25** | 15 mm | 4 mm |
+| Elektronikgehäuse von innen ins Stirnbrett | 2 | **4 × 16** | 13 mm | 6 mm vor der Vorderseite, an der die Tür läuft |
+| Führungsschienen in Stirn- und Heckbrett | 20 | 4 × 25 | 13 mm | 6 mm |
 | Führungsschienen durch Stirn- bzw. Heckbrett in die Oberholme | 4 | 4 × 50 | ca. 19 mm in den Holm | – |
 | Magnethalter von hinten ins Stirnbrett | 2 | **4 × 20** | 14 mm | 5 mm |
 | Boden von unten in Stirn- und Heckbrett, je Wange eine, 106 mm neben der Mitte | 4 | 4 × 50 Senkkopf | 31 mm in die Kante | – |
+| Nur Stufe 2: Kufen von unten in den Boden | 6 | **4 × 16** | 12 mm | 7 mm |
 
-Einkauf: **24 × Spax 4 × 25, 14 × Spax 4 × 20, 8 × Spax 4 × 50 (4 davon mit Senkkopf für den Boden), 12 Karosseriescheiben 4,3 × 15, 2 Steckbolzen Ø 5** (siehe [Hintere Tür](#hintere-tür-und-herausholen-der-katze)), jeweils ein paar mehr.
+Einkauf: **23 × Spax 4 × 25, 9 × Spax 4 × 20, 8 × Spax 4 × 50 (4 davon mit Senkkopf für den Boden), 2 × Spax 4 × 30, 2 × Spax 4 × 16, 7 Karosseriescheiben 4,3 × 15, 2 Steckbolzen Ø 5** (siehe [Hintere Tür](#hintere-tür-und-herausholen-der-katze)), jeweils ein paar mehr. Mit der Rahmenspule (Stufe 2) entfällt der Querträger der Antennenhaube: 2 × 4 × 25 weniger, 2 × 4 × 20 mehr, dazu 6 × 4 × 16 für die Kufen.
 
-Die Dachschrauben liegen mindestens 61 mm neben der Dachantenne, der Hubmagnet 41 cm davor. Die Bodenspule liegt 55 mm von den Bodenschrauben im Heckbrett entfernt. Nach dem Anbau die Antennen trotzdem abstimmen ([08](08-erkennung-und-chippruefung.md)).
+Die Dachschrauben liegen mindestens 61 mm neben der Dachantenne, der Hubmagnet 41 cm davor. Akku, Pi und HAT sitzen im Elektronikgehäuse 36 cm vor der Dachantenne. Die Bodenspule liegt 55 mm von den Bodenschrauben im Heckbrett entfernt. Bei der Rahmenspule (Stufe 2) liegt die nächste Dachschraube 57 mm neben der Wicklung, die Kufenschrauben 195 mm, Akku, Pi und HAT 43 cm davor. Nach dem Anbau die Antennen trotzdem abstimmen ([08](08-erkennung-und-chippruefung.md)).
 
 ### Bohrplan
 
@@ -93,14 +99,14 @@ Maße in mm, Lochmitte.
 
 | Teil | Löcher | ab Unterkante des Teils | quer |
 |---|---|---|---|
-| Führungsschiene, Abschnitt 1 (vorn und hinten je 2 ×, 243 × 46,5 × 12, unten 25 mm ohne Schlitz = Anschlag) | Ø 4,5 | 20, 121,5, 223, **240,5** (lange Schraube in den Oberholm) | 24,75 von der Außenkante |
-| Führungsschiene, Abschnitt 2 (vorn und hinten je 2 ×, 243 × 46,5 × 12) | Ø 4,5 | 20, 121,5, 223 | 24,75 von der Außenkante |
-| Führungsschiene hinten, zusätzlich für die Steckbolzen | Ø 5,5 | Abschnitt 1: 227,5 (offen halten), Abschnitt 2: 23 (= 266 über dem Boden, verriegelt) | 6 von der Innenkante (101 von der Mitte) |
+| Führungsschiene, Abschnitt 1 (vorn und hinten je 2 ×, 250 × 46,5 × 12, unten 25 mm ohne Schlitz = Anschlag) | Ø 4,5 | 20, 125, **240,5** (lange Schraube in den Oberholm) | 24,75 von der Außenkante |
+| Führungsschiene, Abschnitt 2 (vorn und hinten je 2 ×, 236 × 46,5 × 12) | Ø 4,5 | 20, 118, 216 | 24,75 von der Außenkante |
+| Führungsschiene hinten, zusätzlich für die Steckbolzen | Ø 5,5 | Abschnitt 1: 227,5 (offen halten), Abschnitt 2: 16 (= 266 über dem Boden, verriegelt) | 6 von der Innenkante (101 von der Mitte) |
 | Heckbrett, Sacklöcher für die Steckbolzen | Ø 5,5 × 8 tief, von außen | 227,5 und 266 über dem Boden | je 101 neben der Mitte |
 | Magnethalter, Wand am Stirnbrett | Ø 4,5 Schrauben, Ø 5,2 Stiftführung | 11 über der Unterseite | Stift mittig, Schrauben je 16 daneben |
 | Stirn- und Heckbrett, Unterkante | Ø 2,5 × 31 tief in die Kante, mittig in der Dicke. Beim Zusammenbau durch die Löcher im Boden bohren | – | je 106 neben der Mitte |
 
-Die Abschnitte stehen von unten nach oben auf dem Boden: Abschnitt 1 von 0 bis 243 mm, Abschnitt 2 bis 486 mm Höhe. Zwischen ca. 246 und 258 mm Höhe sitzt keine Schraube, dort liegt hinten im Stirnbrett die Nut für das Dach.
+Die Abschnitte stehen von unten nach oben auf dem Boden: Abschnitt 1 von 0 bis 250 mm, Abschnitt 2 bis 486 mm Höhe. Der Stoß liegt 7,25 mm über dem Loch der langen Schraube und 13,25 mm unter dem oberen Steckloch, und keine Türkante läuft über ihn (bis Rev. 16 lag er bei 243 mm, nur 0,25 mm über dem Schraubenloch). Zwischen ca. 246 und 258 mm Höhe sitzt keine Schraube, dort liegt hinten im Stirnbrett die Nut für das Dach.
 
 ## Montage
 
@@ -116,8 +122,12 @@ Die Abschnitte stehen von unten nach oben auf dem Boden: Abschnitt 1 von 0 bis 2
 8. Türunterkanten runden und entgraten, beide Türen von oben in die Schlitze schieben. Steckbolzen hinten in die oberen Löcher.
 9. Magnethalter hinten auf dem Dach an das Stirnbrett schrauben. Durch seine Stiftführung die **Riegelbohrung Ø 5,5 durch das Stirnbrett** bohren. Dann die vordere Tür so unterlegen, dass ihre Unterkante 230 mm über dem Boden liegt, und durch dieselbe Bohrung das **Riegelloch Ø 6 in die Tür** bohren. So fluchten alle Bohrungen.
 10. Magnet einsetzen und den Stift einfädeln.
+11. **Elektronik** ([unten](#elektronik-auf-dem-dach-rev-12)): Kamera hochkant an die Halteplatte der Kamerahaube schrauben, ihr Stecker zeigt zum Spalt an der linken Fachwand. Das Flachbandkabel durch den Spalt und den Schlitz nach oben führen, die IR-Strahler in die Seitenfächer, ihre Leitungen durch die Löcher daneben. Kamerahaube von innen an den Gehäuseboden schrauben. Die Dachschrauben bei 30 mm (links und rechts) herausdrehen, die Füße aufsetzen und mit Spax 4 × 30 durch die Dachlöcher in die Oberholme schrauben. Gehäuse aufsetzen, von innen mit 4 × M4 auf die Füße und mit 2 × Spax 4 × 16 ins Stirnbrett schrauben (mit der Bohrlehre anzeichnen, Ø 2,5 vorbohren). Links die Dachschraube bei 444 mm herausdrehen und das Lesemodul-Gehäuse mit Spax 4 × 25 an ihrer Stelle festschrauben.
+12. **Lichtschranken** ([unten](#abdeckungen-der-lichtschranken-rev-15)): LED bzw. Fototransistor von hinten in die Fassung der Abdeckung schieben, Kabel durch die Nut nach oben führen, Fassung und Nut mit schwarzem Heißkleber schließen. Moosgummi auf die Strebenenden, die Abdeckung schräg in die Vertiefung setzen, den Lichtkanal auf die Bohrung ausrichten und gerade drücken. Sender auf die eine Seite, Empfänger gegenüber.
+13. **Antenne, Stufe 1** ([unten](#antennenhauben-rev-14)): Dachantenne von unten in die Nut der Antennenhaube legen und mit Heißkleber fixieren. Die Dachschrauben bei 582 mm herausdrehen, die Haube aufsetzen und den Querträger mit Spax 4 × 25 durch die Dachlöcher festschrauben. Seitenantenne in die Seitenhaube legen, Moosgummi auf die Strebenenden kleben, die Haube schräg in die Vertiefung zwischen Boden und Oberholm setzen und gerade drücken. Beide Antennen danach abstimmen.
+14. **Antenne, Stufe 2** ([unten](#spulenhalter-der-rahmenspule-rev-16)), statt Schritt 13: Kufen von unten an den Boden schrauben (Spax 4 × 16, Ø 2,5 vorbohren). Die Kabelkanäle sind am Spulenhalter unterbrochen. Moosgummi auf die Zungenenden kleben, die unteren Träger um den Boden legen, die oberen um den Oberholm, dabei die Kabel von B in die Nut oben in der Zunge legen. Die Falle vorn und hinten auf zwei Böcke stellen, damit die Spule unter dem Kasten durchpasst. Den Anfang des Drahts durch das Loch im Träger oben links und den Kabelarm ziehen, 25 Windungen straff in die Nut legen, das Ende ebenso zurück. Deckel aufdrücken, Induktivität messen, Windungen anpassen, eingebaut abstimmen.
 
-**Eine Platte tauschen:** Magnethalter, Dachschrauben, vordere Bodenschrauben und die zwei langen Holmschrauben vorn lösen, Stirnbrett samt Führung abnehmen, Dach nach vorn herausziehen, Seitenwand nach vorn herausschieben.
+**Eine Platte tauschen:** Elektronikgehäuse samt Füßen, Lesemodul-Gehäuse, Antennenhauben, Magnethalter, Dachschrauben, vordere Bodenschrauben und die zwei langen Holmschrauben vorn lösen, Stirnbrett samt Führung abnehmen, Dach nach vorn herausziehen, Seitenwand nach vorn herausschieben. Die Spulenhalter der Stufe 2 bleiben dran: Dach und Seitenwand gleiten mit 0,5 mm Luft an ihnen vorbei.
 
 ## Tür und Führung
 
@@ -132,7 +142,7 @@ Die Abschnitte stehen von unten nach oben auf dem Boden: Abschnitt 1 von 0 bis 2
 ```
 
 - **Tür:** eine einzelne Polycarbonatplatte, 214 × 236 × 4 mm, Unterkante gerundet und entgratet. Gespannt hängt sie am Riegelstift, geschlossen steht sie auf dem Anschlag in den Führungen.
-- **Führungsschienen:** je Seite eine gedruckte Schiene (PETG) mit Schlitz 5 mm breit und 14 mm tief, vorn 4 mm Wand, hinten 3 mm Wand zum Stirnbrett. Die Tür gleitet auf PETG statt auf Spanplatte. Je Seite 2 Abschnitte à 243 mm, damit sie auf den A1 passen. Flach auf der Rückseite drucken, die vordere Wand überbrückt den Schlitz. Die Abschnitte stumpf stoßen und die Stoßkanten im Schlitz leicht anfasen, damit die Tür nicht hängen bleibt.
+- **Führungsschienen:** je Seite eine gedruckte Schiene (PETG) mit Schlitz 5 mm breit und 14 mm tief, vorn 4 mm Wand, hinten 3 mm Wand zum Stirnbrett. Die Tür gleitet auf PETG statt auf Spanplatte. Je Seite 2 Abschnitte (250 und 236 mm), damit sie auf den A1 passen. Flach auf der Rückseite drucken, die vordere Wand überbrückt den Schlitz. Die Abschnitte stumpf stoßen und die Stoßkanten im Schlitz leicht anfasen, damit die Tür nicht hängen bleibt.
 - **Aluminium** geht auch: ein U-Profil mit 5–6 mm lichter Weite je Seite, auf das Stirnbrett geschraubt (über eine Leiste oder einen gedruckten Halter). Dann die Parameter `fuehr_*` an das Profil anpassen. Gedruckt ist der Schlitz genauer, und es gibt kein Metall nahe der Tür.
 - **Anschlag statt Boden:** Der Schlitz endet 25 mm über dem Boden. Die Tür bleibt darauf stehen, unter ihr bleiben 25 mm frei ([Schwanzschutz](#schwanzschutz-nachrechnung)).
 - **Keine Schwelle.** Der Boden geht flach durch die Türebene, eine Schwelle wäre eine Scherstelle. Die Tür hält unten nur in den Führungen. Drückt die Katze dagegen, biegt sich die Unterkante in der Mitte grob 5 mm nach außen. Eine Öffnung, durch die sie passt, entsteht dabei nicht.
@@ -242,6 +252,60 @@ Schon eine mittelgroße Katze erreicht mit ausgestrecktem Schwanz die Tür. Mit 
 - **Anschlag dämpfen (optional):** Ein Streifen Moosgummi (1–2 mm) auf dem Anschlag im Schlitz macht das Aufsetzen leiser. Die Tür steht dann um diese Dicke höher. Damit der Riegel weiter einrastet, `sperr_spalt` um dieselbe Dicke vergrößern.
 - **Auslösen nur, wenn A seit 2 s frei ist** ([08](08-erkennung-und-chippruefung.md#auslösen)), damit die Katze ganz drin ist. Eine Lichtschranke nur für den Schwanz ist nicht mehr nötig.
 
+## Elektronik auf dem Dach (Rev. 12)
+
+Schaltung und Bedienung stehen in [10](10-schaltung.md), alle Kaufteile in [`hardware/stueckliste.md`](../hardware/stueckliste.md). Im CAD-Modell sind die Gehäuse Druckteile, die Elektronik steht als Platzhalter in der Gruppe `Elektronik`.
+
+```
+ Ansicht von hinten auf das Gehäuse (links im Bild die rechte Seite der Falle)
+
+  ┌──────────── Elektronikgehäuse 250 breit, 90 tief, 130 hoch ───────────┐ 443
+  │  Elektronikfach: HAT, Pi, Lochraster      ║  Akkufach: NP-F-Akku      │
+  │  Deckel: Taster mit Leuchtring, Schalter  ║  Klappe, Scharnier vorn   │
+  └─┬───────┬────────────────────────────────────────────────────┬──────┬─┘ 309
+    │  Fuß  │   ┌Kamerahaube┐  ┌Magnet┐                          │ Fuß  │    55 mm Luft
+  ━━┷━━━━━━━┷━━━┷━━━━━━━━━━━┷━━┷━━━━━━┷━━━━━━━━━━━━━━━━━━━━━━━━━━┷━━━━━━┷━━ Dach 254
+    Oberholm                                                       Oberholm
+```
+
+- **Wo:** vorn auf dem Dach, direkt hinter dem Stirnbrett. Von vorn ist das Gehäuse nicht zu sehen (Oberkante 443 mm, Stirnbrett 486 mm), nach vorn ragt nichts über die Falle. Hinten bleibt die Tür frei. Akku, Pi, HAT und Wandler sitzen 36 cm vor den Antennen.
+- **Lüftung:** Kein Teil liegt auf einem Lüftungsloch. Das Gehäuse steht auf zwei Füßen über den Oberholmen, 55 mm über dem Dach. Unter ihm liegen 3 Dachlöcher (erste Lochspalte) mit freier Luft darüber, das Gehäuse beschattet sie nur. Die Füße stehen über den Oberholmen. Unter der Kamerahaube entfallen ab Rev. 18 die zwei Dachlöcher vorn rechts (x = 50 mm, y = −80 und −40 mm), sie wären dort zugedeckt. Im Dach sind es damit 68 statt 70 Löcher, die Haube hat 21 mm Luft zum nächsten.
+- **Befestigung:** Die Füße sind durch die vorhandenen Dachlöcher bei 30 mm in die Oberholme geschraubt, Spax 4 × 30 statt 4 × 20 (siehe [Verschraubung](#verschraubung)). Das Gehäuse sitzt mit 4 × M4 in Gewindeeinsätzen auf den Füßen und ist von innen mit 2 × Spax 4 × 16 ins Stirnbrett geschraubt, die Spitze bleibt 6 mm vor der Vorderseite. Alle Schrauben sind nur bei offenem Gehäuse erreichbar. **Die Falle nicht am Gehäuse tragen.**
+- **Akkufach** (links): Der NP-F-Akku steckt senkrecht auf der Akkuplatte an der Trennwand, Platz bis NP-F970 (51 mm dick), darüber 44 mm zum Greifen. Klappe mit Scharnier vorn (Edelstahlstift Ø 3): Geöffnet lehnt sie am Stirnbrett, ein Neodym-Magnet 6 × 3 hält sie zu. Regenschürze an der Stirnseite, Ablauf Ø 5 im Boden. Die Akkuleitung geht durch die Trennwand ins Elektronikfach.
+- **Elektronikfach** (rechts): HAT und Pi nebeneinander auf 8-mm-Bolzen, darüber die Lochrasterplatine mit ESP32-Board, Wandler und Funkempfänger. LTE-Flachantenne innen an der Rückwand, die 433-MHz-Drahtantenne senkrecht innen an der Wand. Deckel mit 4 × M3 in Gewindeeinsätzen und Dichtband, darauf **Taster mit Leuchtring** und **Kippschalter AUTO/FUNK**, dazu der Aufkleber mit den Bedienschritten.
+- **Kabel:** Verschraubungen M12 im Boden (zum Hubmagneten und nach links) und in der rechten Stirnseite, ein Druckausgleichselement M12. Selbstklebende Kabelkanäle außen an den Oberholmen bis hinter Lichtschranke B, von dort senkrecht neben den Lüftungslöchern zu den Röhrchen. Links und rechts nur über das Gehäuse verbinden, keine Leiterschleife um den Kasten ([10](10-schaltung.md#aufbau)).
+- **Kamera** (Rev. 18): Arducam B0423 mit dem Sensor IMX462 ([10](10-schaltung.md#kamera-und-ir-strahler)), Platine 38 × 38 mm, Objektiv M12. Die Kamerahaube sitzt unter dem Gehäuse rechts neben dem Magnethalter und reicht bis 72 mm hinter das Stirnbrett (71 × 70 × 53 mm). Kamera und zwei IR-Strahler (je eine kleine Platine mit zwei 5-mm-LEDs, 940 nm) sind 45° nach hinten geneigt und blicken durch das Dach. Ihre Fächer sind bis aufs Dach getrennt (Moosgummi), sonst spiegeln sich die IR-LEDs im Polycarbonat. Die Kamera sitzt **hochkant**, die lange Bildseite längs der Falle. Laut Bericht sieht sie von 5° bis 78° gegen die Senkrechte: den Boden ab ca. 6 cm hinter dem Stirnbrett bis hinten und den Kopf einer Katze am Napf. Quer sieht sie an Lichtschranke A ca. 17 von 25 cm Breite, am Boden 23 cm. Gerechnet ist mit 80° × 45° (Arducam-Doku), die Produktseite nennt 90° × 74°. Sie filmt nur ins Innere.
+- **Kamera einbauen:** Die Platine sitzt mit M2-Schrauben auf 3-mm-Hülsen an der geneigten Halteplatte. Ihr Stecker zeigt zum 2-mm-Spalt an der linken Fachwand, dort läuft das Flachbandkabel nach oben und durch den Schlitz (24 × 3 mm) in Kopfplatte und Gehäuseboden zum Pi. Platine, Filterblock und Objektiv sind im Modell Platzhalter (`kam_pl`, `kam_pd`, `kam_fb`, `kam_fh`, `kam_ob`, `kam_oh`): **erst messen, dann die Haube drucken.**
+- **Lesemodule:** eigenes Gehäuse am linken Oberholm, 388 bis 500 mm hinter dem Stirnbrett, neben Dach- und Seitenantenne (kurze Zuleitungen) bzw. 20 mm vor dem Spulenhalter der Rahmenspule (Stufe 2, Zuleitung durch dessen Kabelarm und eine Kabeldurchführung hinten). Es hält an der vorhandenen Dachschraube bei 444 mm, sonst kommt kein Metall in Spulennähe. Platz für zwei Module bis 36 × 36 mm, Stufe 2 braucht eins.
+- **Türschranke T** (Entscheidung 05.11.2026, [10](10-schaltung.md#lichtschranken)): 25 mm hinter dem Stirnbrett, also 48 mm hinter der geschlossenen Tür, 80 mm hoch, Bohrungen Ø 8,5 in beiden Seitenwänden wie bei A und B. Solange sie belegt ist, fällt die Tür nicht. Den Schwanz am Boden schützt weiter der 25-mm-Spalt, die Türschranke schützt eine Katze, die erst halb drin ist, eine zweite Katze in der Tür und die Hände beim Aufstellen.
+- **Lichtschranke A** (Entscheidung 05.11.2026, [10](10-schaltung.md#kamera-und-ir-strahler)): 175 mm hinter dem Stirnbrett, startet eine Videoaufnahme. So sieht man, welches Tier hereinkommt und ob ein anderes Tier die Falle ausgelöst hat. Die Kamera sieht diese Stelle (Bericht ab Rev. 13).
+- **Drucken:** PETG, in der Sonne besser ASA, helle Farbe; die Kamerahaube schwarz. Das Gehäuse auf dem Boden stehend drucken, Deckel und Klappe flach. Das größte Teil ist 250 mm breit und passt auf den A1. **Erst drucken, wenn Akkuplatte, Board, Taster, Schalter und Kamera da sind**: Ihre Maße im Modell sind Platzhalter.
+- **Noch offen:** Maße der Kaufteile messen und eintragen. Lage des Reedkontakts für den Türkontakt.
+
+## Abdeckungen der Lichtschranken (Rev. 15)
+
+Sechs Abdeckungen, für Sender und Empfänger der Lichtschranken T, A und B auf beiden Seiten. Sie halten die Bauteile vor den Bohrungen, schirmen Streulicht ab und schützen Bauteile und Kabel vor Regen und Tieren. Ohne Schrauben, ohne neue Löcher, kein Lüftungsloch wird zugedeckt.
+
+```
+ Seitenwand von außen (Lichtschranke B)            Schnitt durch die Abdeckung
+
+        Oberholm                                      Seitenwand
+ ━━━━━━━━━━━━━━━━━━━━━━━━━━━                            ┃│
+   ○      ║║        ○  ← Lüftungslöcher                  ┃│┌───────────────┐
+          ║║ Strebe mit Kabelnut                         ┃│├ Kabel ────────┤
+          ║╚══════┐                                Bohrung ════ Lichtkanal ▐LED▌ Raum
+          ║  Steg │ ◉ Röhrchen vor der Bohrung           ┃│└───────────────┘
+          ║═══════┘                                     ┃│
+   ○      ║         ○                                   ┃│
+ ━━━━━━━━━━━━━━━━━━━━━━━━━━━ Boden
+```
+
+- **Jede Abdeckung ist zugleich das Röhrchen:** Ein Lichtkanal Ø 5 mm führt von der Bohrung in der Seitenwand nach außen, an seinem Ende sitzt die IR-LED bzw. der Fototransistor (5 mm) in einer Fassung, 21 mm hinter der Wand. Aus schwarzem PETG gedruckt schirmt die Abdeckung Streulicht ab ([10](10-schaltung.md#lichtschranken)). Eine M8-Fassung in der Bohrung braucht es nicht.
+- **Halt:** Eine Strebe reicht vom Boden bis zum Oberholm. Mit Moosgummi an den Enden ist die Abdeckung dazwischen eingeklemmt, wie die Antennenhaube. Die Streben stehen zwischen den Lochspalten: bei T und A direkt an der Lichtschranke, bei B 25 mm davor (625 mm), weil B genau in einer Lochspalte liegt. Ein Steg verbindet dort Strebe und Röhrchen.
+- **Kabel:** von der Fassung über dem Lichtkanal zurück zur Wand, in der Nut der Strebe nach oben und oben heraus zum Kabelkanal. Die Nut nach dem Verlegen mit schwarzem Heißkleber schließen, damit kein Licht von hinten an den Fototransistor kommt.
+- **Überstand:** Die Abdeckungen stehen 24 mm über das Holz, ca. 6 mm mehr als die bisherigen Röhrchen. Beim Tragen darauf achten.
+- **Drucken:** schwarzes PETG, liegend auf der Wandseite. Dann steht der Lichtkanal senkrecht und wird rund. Das größte Maß ist 229 mm.
+
 ## Zuschnittliste (Standardparameter)
 
 Die Maße folgen den Parametern im Fusion-Skript. Ändert sich etwas, steht die neue Liste im Validierungsbericht (Körper mit Abmessungen).
@@ -256,18 +320,32 @@ Die Maße folgen den Parametern im Fusion-Skript. Ändert sich etwas, steht die 
 | Stirnbrett | 1 | 486 hoch × 283 | Spanplatte 19 | Ausschnitt 190 × 220 unten mittig, Riegelbohrung Ø 5,5 durch, mittig in 266 mm Höhe. Hinten 2 Nuten senkrecht bis 239 mm Höhe, 1 Nut waagerecht für das Dach (249,5–254,5 mm hoch, 266 mm lang, mittig). Unten 2 Vorbohrungen Ø 2,5 in der Kante (beim Zusammenbau) |
 | Heckbrett | 1 | 486 hoch × 283 | Spanplatte 19 | wie das Stirnbrett: Ausschnitt 190 × 220 unten mittig, innen 2 Nuten senkrecht bis 239 mm Höhe und 1 Nut für das Dach. Statt der Riegelbohrung 4 Sacklöcher Ø 5,5 × 8 für die Steckbolzen (Bohrplan). Unten 2 Vorbohrungen Ø 2,5 in der Kante (beim Zusammenbau) |
 | Oberholm | 2 | 750 × 44 | Spanplatte 19 | unten 1 Nut längs, durchgehend |
-| Seitenwand | 2 | 763 × 244 | Polycarbonat 4 | je 28 Lüftungslöcher Ø 10 (2 Reihen), Lichtschranken A und B je Ø 9, keine Schraublöcher |
-| Dach | 1 | 763 × 263 | Polycarbonat 4 | 70 Lüftungslöcher Ø 10 (5 Reihen, Raster 50 × 40), 12 Schraublöcher Ø 7 |
+| Seitenwand | 2 | 763 × 244 | Polycarbonat 4 | je 28 Lüftungslöcher Ø 10 (2 Reihen), Lichtschranken T, A und B je Ø 9, keine Schraublöcher |
+| Dach | 1 | 763 × 263 | Polycarbonat 4 | 68 Lüftungslöcher Ø 10 (5 Reihen, Raster 50 × 40, vorn rechts unter der Kamerahaube 2 ausgelassen), 12 Schraublöcher Ø 7. Lochbild nicht symmetrisch, Einbaulage beachten |
 | Tür vorn | 1 | 214 breit × 236 hoch | Polycarbonat 4 | Loch Ø 6 mittig, 36 mm über der Unterkante (beim Einbau bohren). Unterkante runden |
 | Tür hinten | 1 | 214 breit × 236 hoch | Polycarbonat 4 | ohne Loch. Unterkante runden |
-| Führungsschiene | 8 | 243 × 46,5 × 12 | PETG-Druck | vorn und hinten je Seite 2 Abschnitte, hinten zusätzlich 2 Löcher Ø 5,5 für die Steckbolzen, Schlitz 5 × 14 mm, im unteren Abschnitt endet der Schlitz 25 mm über dem Boden (Anschlag). Schraublöcher Ø 4,5 (Bohrplan) |
+| Führungsschiene | 4 + 4 | 250 bzw. 236 × 46,5 × 12 | PETG-Druck | vorn und hinten je Seite 2 Abschnitte, hinten zusätzlich 2 Löcher Ø 5,5 für die Steckbolzen, Schlitz 5 × 14 mm, im unteren Abschnitt endet der Schlitz 25 mm über dem Boden (Anschlag). Schraublöcher Ø 4,5 (Bohrplan) |
 | Magnethalter | 1 | 42 × 44 × 23 | PETG-Druck | Stiftführung Ø 5,2, 2 Schraublöcher Ø 4,5 |
 | Riegelstift | 1 | Ø 5 × ca. 51 | Stahl | Spitze leicht gerundet, Verbindung zum Magnetanker je nach Magnet |
 | Steckbolzen | 2 | Ø 5, ca. 20 mm Schaft + Kopf/Ring | Stahl | z. B. Steckbolzen mit Ring oder 5-mm-Stahlstift mit umgebogenem Griff, an einer Schnur sichern |
+| Elektronikgehäuse | 1 | 90 × 250 × 136 | ASA oder PETG, hell | Akkufach und Elektronikfach, 4 Schraubdome für Einsätze M3, Gelenkaugen, Löcher für Verschraubungen ([Elektronik](#elektronik-auf-dem-dach-rev-12)) |
+| Deckel Elektronikfach | 1 | 90 × 164,5 × 4 | ASA oder PETG | Taster Ø 16, Kippschalter Ø 6,5, 4 × Ø 3,4 |
+| Klappe Akkufach | 1 | 96 × 87,5 × 16 | ASA oder PETG | Gelenkauge, Regenschürze, Magnettasche |
+| Fuß Elektronikgehäuse | 2 | 80 × 26,5 × 55 | ASA oder PETG | Senkung für Spax 4 × 30, 2 Einsätze M4 |
+| Kamerahaube | 1 | 71 × 70 × 53 | PETG schwarz | Kamerafach für die Arducam B0423 mit Kabelspalt, 2 IR-Fächer, geneigte Halteplatten, Kabelschlitz 24 × 3, 2 Einsätze M3 |
+| Lesemodul-Gehäuse und Deckel | 1 + 1 | 112 × 43 × 24 und 112 × 43 × 3 | ASA oder PETG | Sockel für Spax 4 × 25, 2 Einsätze M3, Kabeldurchführungen Ø 8: Stufe 1 drei (vorn, innen, außen), Stufe 2 zwei (vorn, hinten) |
+| Scharnierstift | 1 | Ø 3 × 81 | Edelstahl | Stab ablängen, entgraten |
+| Antennenhaube Dach | 1 | 150 × 236 × 12 | ASA oder PETG | Rahmen mit Nut über der Wicklung, innen offen, Querträger mit 2 Senkungen für Spax 4 × 25, Kabelarm ([Antennenhauben](#antennenhauben-rev-14)) |
+| Antennenhaube Seite | 1 | 112 × 229 × 12 | ASA oder PETG | Fach für die Seitenantenne, 2 Streben, Kabelnut, Ablauf |
+| Abdeckung Lichtschranke T und A | 4 | 24 × 229 × 36,5 | PETG schwarz | Röhrchen mit Lichtkanal Ø 5 und Fassung für das 5-mm-Bauteil, Strebe mit Kabelnut ([Abdeckungen](#abdeckungen-der-lichtschranken-rev-15)) |
+| Abdeckung Lichtschranke B | 2 | 42 × 229 × 36,5 | PETG schwarz | wie T und A, Strebe 25 mm davor mit Steg |
+| Spulenhalter (Träger) | 4 | 149 × 144 × 8, oben links mit Kabelarm 35 dick | ASA oder PETG | nur Stufe 2: je ein Viertel des Rings um den Kasten, Nut für Wicklung und Feder, Zunge mit Kabelnut. Oben links Loch Ø 3 für die Spulenenden und Kabelarm ([Spulenhalter](#spulenhalter-der-rahmenspule-rev-16)) |
+| Spulenhalter (Deckel) | 4 | L-förmig, bis 219 × 74, 4 dick mit Feder | ASA oder PETG | nur Stufe 2: Deckel mit Feder, Stöße 70 mm neben denen der Träger |
+| Kufe | 2 | 240 × 30 × 9,5 | ASA oder PETG | nur Stufe 2: quer unter dem Boden, je 3 Senkungen für Spax 4 × 16 |
 
 Alle Nuten für das Polycarbonat: 5 mm breit, 8 mm tief, Außenkante der Nut 12 mm von der Außenkante des Holzteils.
 
-**Außenmaße** des Kastens ca. 824 × 283 × 505 mm (Führung und Magnet liegen innerhalb). Die Röhrchen der Lichtschranken stehen seitlich noch je ca. 18 mm über das Holz. **Gewicht** ca. 11 kg, davon ca. 6,6 kg Spanplatte, 3,2 kg Polycarbonat und 1,2 kg gedruckte Führungen. Mit 16-mm-Platte wird sie leichter, dann werden aber die Nutwangen dünner.
+**Außenmaße** des Kastens ca. 824 × 283 × 505 mm (Führung und Magnet liegen innerhalb). Die Abdeckungen der Lichtschranken stehen seitlich je ca. 24 mm über das Holz, die Kabelkanäle ca. 12 mm. Mit der Rahmenspule (Stufe 2) steht die Falle auf zwei Kufen 9,5 mm höher, der Spulenhalter steht ringsum 7,5 mm über Holz und Dach. Das Elektronikgehäuse liegt innerhalb dieser Maße. **Gewicht** ca. 11 kg, davon ca. 6,6 kg Spanplatte, 3,2 kg Polycarbonat und 1,2 kg gedruckte Führungen. Dazu kommt die Elektronik mit Gehäuse und Akku, geschätzt 1–1,5 kg. Mit 16-mm-Platte wird sie leichter, dann werden aber die Nutwangen dünner.
 
 ## Bestellung Polycarbonat
 
@@ -319,21 +397,22 @@ Der Shop misst von der linken Kante und von der Unterkante der Platte bis zur Lo
 
 ## Tierschutz und Bau
 
-- **Lüftung:** 126 Löcher Ø 10 mm, nur im Polycarbonat: je Seitenwand eine Reihe unten und eine knapp unter den Oberholmen, im Dach fünf Reihen zwischen den Holmen. Zusammen ca. 99 cm² offen. Warme Luft zieht durchs Dach ab, frische kommt unten durch die Seiten nach. Das Heckbrett bleibt ohne Lüftungslöcher, Bohrungen in Spanplatte nehmen Nässe auf.
+- **Lüftung:** 124 Löcher Ø 10 mm, nur im Polycarbonat: je Seitenwand eine Reihe unten und eine knapp unter den Oberholmen, im Dach fünf Reihen zwischen den Holmen, ohne die zwei unter der Kamerahaube. Zusammen ca. 97 cm² offen. Warme Luft zieht durchs Dach ab, frische kommt unten durch die Seiten nach. Das Heckbrett bleibt ohne Lüftungslöcher, Bohrungen in Spanplatte nehmen Nässe auf.
 - **Sonne:** Mit durchsichtigem Dach heizt sich der Kasten in der Sonne schnell auf. Die Falle immer in den Schatten stellen und abdecken, das beruhigt die Katze auch. Die Abdeckung locker auflegen, sie darf die Dachlöcher nicht dicht verschließen.
 - **UV-geschütztes Polycarbonat** bestellen (UV-Schutzschicht nach außen). Ohne Schutz vergilbt es im Freien und wird spröde.
 - **Schwanz:** Ein ausgestreckter Schwanz kann bis unter die Tür reichen. Maßnahmen und Rechnung im Abschnitt [Schwanzschutz](#schwanzschutz-nachrechnung).
 - **Kanten:** Alle Polycarbonatkanten entgraten, die Türunterkante runden.
 - **Schrauben:** nur von außen setzen, sie dürfen nirgends in den Innenraum oder in den Türschlitz ragen. Senkköpfe im Bereich der Tür bündig versenken.
 - **Polycarbonat dehnt sich** bei Wärme (ca. 2 mm auf 765 mm bei 40 K). Dafür bleibt in den Nuten Luft, im Dach und in den Leisten Löcher Ø 7 mit Karosseriescheiben (siehe [Verschraubung](#verschraubung)).
-- **Lichtschranken:** Die Röhrchen stehen außen etwa 18 mm über das Holz. Beim Tragen darauf achten oder eine kleine Schutzkappe vorsehen.
+- **Lichtschranken:** Die Abdeckungen stehen außen etwa 24 mm über das Holz (Rev. 15). Beim Tragen darauf achten.
+- **Rahmenspule (Stufe 2):** Die Wicklung liegt geschlossen im Spulenhalter, außen am Kasten. Innen bleibt alles glatt, auch Marder und andere Tiere draußen kommen nicht an den Draht. Die Kufen halten die Spanplatte außerdem vom nassen Untergrund fern, das lohnt sich auch ohne Rahmenspule.
 - **Lüftungslöcher** kommen gebohrt vom Zuschnitt. Beide Seiten entgraten, damit sich keine Kralle an einem Grat verfängt. Selbst bohren nur mit einem scharfen Bohrer (Kunststoff- oder Stufenbohrer), langsam, Platte unterlegen.
 - **Nässe und Urin:** Spanplatte quillt. Beschichtete (melaminharzbeschichtete) Platte verwenden oder alles lackieren, die Schnittkanten besonders gut versiegeln. Auf den Boden eine herausnehmbare Unterlage legen. Langfristig wäre Siebdruckplatte robuster.
 - **Tür auf Maß bohren:** Die Riegelbohrung im Stirnbrett und das Riegelloch in der Tür erst nach dem Einbau bohren, von hinten **durch die Stiftführung des Magnethalters**. Die Tür dafür in der gespannten Stellung unterlegen (Unterkante 230 mm über dem Boden). So fluchten alle drei Bohrungen.
 
 ## Chip-Leser in dieser Falle
 
-**31.10.2026: Die Antennen sollen außen sitzen,** der Ring im Innenraum entfällt damit. Konzept mit Simulation, Lichtschranken und Auslösung in [08](08-erkennung-und-chippruefung.md). **12.11.2026 (Rev. 13): Dachantenne außen und eine Ringspule in der Unterseite des Bodens vor dem Napf** (Vorgabe: Antenne in den Boden fräsen, Boden bleibt glatt). Im CAD-Modell sitzen Dachantenne, Bodenspule und die Lichtschranken A und B als Platzhalter, die Seitenantenne (Alternative zur Bodenspule), Ring und Rahmenspule sind ausgeblendet.
+**31.10.2026: Die Antennen sollen außen sitzen,** der Ring im Innenraum entfällt damit. Konzept mit Simulation, Lichtschranken und Auslösung in [08](08-erkennung-und-chippruefung.md). **12.11.2026 (Rev. 13 im Zweig Gerüst): Dachantenne außen und eine Ringspule in der Unterseite des Bodens vor dem Napf** (Vorgabe: Antenne in den Boden fräsen, Boden bleibt glatt). Im CAD-Modell (ab Rev. 3) sitzen die Antennen und die Lichtschranken als Platzhalter außen, der Ring ist ausgeblendet. Ab Rev. 12 kommen die Türschranke T und das Lesemodul-Gehäuse am linken Oberholm dazu, ab Rev. 14 die Antennenhauben (unten). **Ab Rev. 16 wählt `STUFE` oben im Skript die Antenne:** 1 = Dachantenne mit Haube, dazu ab Rev. 19 mit `BODENSPULE = True` (Standard) die [Bodenspule](#bodenspule) oder mit `False` die Seitenantenne mit Haube; 2 = Rahmenspule mit Spulenhaltern und Kufen. Beide Stufen schließen sich aus, die Wahl fällt nach der Messung. Der [Ring um den Napf](#ring-um-den-napf-zum-vergleich) bleibt als Vergleich stehen.
 
 ### Bodenspule
 
@@ -353,12 +432,66 @@ Eine selbst gewickelte Ringspule liegt in einer Kreisnut in der **Unterseite** d
 - **Abgleichen, dann vergießen:** ein paar Windungen mehr wickeln, mit dem LCR-Meter auf die Induktivität der Originalantenne des Moduls abnehmen. Erst wenn die Spule am Modul liest, die Nuten mit Epoxidharz vergießen und bündig abziehen. Danach lässt sich nichts mehr ändern.
 - **Kabel:** kommt an der linken Bodenkante 10 mm vor dem Heckbrett heraus und läuft in der Ecke zwischen Seitenwand und Heckbrett nach oben zur Elektronik auf dem Dach. Dort steht das Holz 12,5 mm über, das Kabel liegt geschützt und außerhalb des Innenraums. Die Zuleitung gehört zum Schwingkreis: kurz halten, verdrillen, nach dem Verlegen nachstimmen.
 - **Einkauf:** ca. 25 m Kupferlackdraht 0,3 mm, Epoxidharz zum Vergießen, Lack für die Nuten.
-- **Untergrund:** Auf Blech (Ladefläche, Blechtisch, Gitterrost) liest die Bodenspule kaum ([08](08-erkennung-und-chippruefung.md#antenne-im-boden-am-napf)). Zwei Holzleisten als Kufen unter dem Boden geben Abstand und schützen den Kabelaustritt. Sie sind noch nicht im Modell.
+- **Untergrund:** Auf Blech (Ladefläche, Blechtisch, Gitterrost) liest die Bodenspule kaum ([08](08-erkennung-und-chippruefung.md#antenne-im-boden-am-napf)). Zwei Holzleisten als Kufen unter dem Boden geben Abstand und schützen den Kabelaustritt. Die Kufen der Stufe 2 passen dafür nicht unverändert: Die hintere liegt 705–735 mm hinter dem Stirnbrett unter der Kreisnut (537–743 mm), ihre Schrauben würden die Spule treffen. Kufen für die Bodenspule sind noch nicht im Modell.
 - **Erst messen, dann fräsen:** Die Induktivität der Originalantenne ist noch nicht gemessen. Vor dem Fräsen eine Probespule lose unter den Boden legen und mit dem Transponder testen ([06](06-testplan.md), Schritt 11).
 
-### Ring innen (entfällt, nur zum Vergleich)
+### Antennenhauben (Rev. 14)
 
-Die Punkte unten gelten für den Ring um den Napf und bleiben als Vergleich stehen.
+Die Hauben halten Dach- und Seitenantenne an der Stelle aus der Simulation ([08](08-erkennung-und-chippruefung.md)) und schützen sie vor Regen, Stößen und Tieren draußen. Sie sind aus PETG oder ASA, ohne Metall, lassen sich rückstandslos abnehmen und brauchen keine neuen Löcher im Polycarbonat. **Kein Lüftungsloch wird zugedeckt**, das prüft der Bericht.
+
+```
+ Dach, Draufsicht                              Seite links, Ansicht von außen
+
+ ┌─────────┐ Lesemodul-Gehäuse                    Oberholm
+ └────┬┬───┘                                  ━━━━━━━━━━━━━━━━━━━━━━━━
+      ││ Kabelarm                                ║║ ○      ║
+  ┌───┘└──────────┐   ┃                        ┌─╫╫────────╨──┐
+  │ ┌───────────┐ ├───┨ Querträger              │ ┌──────────┐ │
+  │ │  offen,   │ │   ┃ auf den                 │ │ Antenne  │ │
+  │ │ Lüftung   │ ├───┨ Dachschrauben           │ │          │ │
+  │ └───────────┘ │   ┃ bei 582 mm              │ └──────────┘ │
+  └───────────────┘   ┃                        └──╥────────╥──┘
+   Rahmen mit Nut                                  ║ ○      ║  Streben
+   über der Wicklung                            ━━━━━━━━━━━━━━━━━━━━━━━━ Boden
+```
+
+- **Dach:** Ein Rahmen mit Nut umschließt die Wicklung von oben, innen ist er offen. Er schwebt 4 mm über dem Dach, die Lüftungslöcher unter ihm bleiben offen wie bisher unter der Antenne. Zwei Arme führen zu einem Querträger hinter der Antenne. Er liegt zwischen zwei Lochspalten auf dem Dach und ist mit den vorhandenen Dachschrauben bei 582 mm in die Oberholme geschraubt (Spax 4 × 25 statt 4 × 20, 69 mm von der Antenne). Vorn stützen zwei Füße zwischen den Lochreihen. Ein Kabelarm führt die Zuleitung zum Lesemodul-Gehäuse. Die Abstandshalter unter der Antenne entfallen, die Haube hält sie in 5 mm Höhe.
+- **Seite** (nur mit `BODENSPULE = False`, mit der Bodenspule entfällt sie): Eine Haube in der Vertiefung zwischen Boden und Oberholm, außen bündig mit dem Holz. Die Antenne liegt in einem Fach vor der Seitenwand, Auflagen in den Ecken halten sie 2 mm vor dem Polycarbonat. Zwei Streben zwischen den Lochspalten reichen bis zum Boden und zum Oberholm. Mit Moosgummi an den Strebenenden ist die Haube dazwischen eingeklemmt, ganz ohne Schrauben. Die Zuleitung läuft in einer Nut der vorderen oberen Strebe nach oben zum Kabelkanal, unten hat das Fach einen Ablauf.
+- **Antenne einlegen:** mit ein paar Punkten Heißkleber in Nut bzw. Fach. Er lässt sich wieder lösen.
+- **Von innen** sieht die Katze die Wicklung weiter durch das Polycarbonat. Dafür sorgt wie geplant die Decke über der Falle.
+- **Stufe 2:** Die Rahmenspule ersetzt beide Antennen, dann entfallen die Hauben (`STUFE = 2`, [Spulenhalter](#spulenhalter-der-rahmenspule-rev-16)).
+- **Abmessungen** hängen an `ant_a`, `ant_w` und `ant_d`. Die Werte sind geschätzt, erst die Antennen messen, dann drucken.
+
+### Spulenhalter der Rahmenspule (Rev. 16)
+
+Für Stufe 2 ([08](08-erkennung-und-chippruefung.md#stufe-2-rahmenspule-um-den-kasten)) hält ein gedruckter Ring die Wicklung außen um den Kasten, 525 mm hinter dem Stirnbrett zwischen zwei Lochspalten. Im Modell mit `STUFE = 2` oben im Skript. Ohne Schrauben und ohne Metall, keine neuen Löcher, **kein Lüftungsloch wird zugedeckt** (14,5 mm Luft zum nächsten Loch).
+
+```
+ Querschnitt bei 525 mm, Blick von hinten        Ring im Schnitt über dem Dach
+
+ ┌────────────────┬─────────────────┐            vorn  ←  x  →  hinten
+ │┌────────────── Dach ────────────┐│            ┌──────┬──────────┬──┐
+ │└┬Oberholm┬            ┬Oberholm┬┘│            │      │Außenwand │  │
+ ├ │▐ Zunge │            │ Zunge ▌│ ┤ ← Stoß     │Rück- ├─────┬────┤De│
+ │ │▐       │  Innenraum │       ▌│ │            │wand  │Draht│Fe- │ck│
+ │ │▐       │            │       ▌│ │            │      │3 × 3│der │el│
+ │┌┴────────┴─── Boden ──┴────────┴┐│            │      ├─────┴────┤  │
+ │└────────────────────────────────┘│            │      │Innenwand │  │
+ └────────────────┬─────────────────┘            └──────┴──────────┴──┘
+   ▀▀▀ Kufen vorn und hinten, Ring 2 mm frei      ═══ Dach, 0,5 mm Luft ═══
+```
+
+- **Aufbau:** Vier Träger, je ein Viertel des Rings (149 × 144 × 8 mm), umgreifen Boden bzw. Oberholm mit 0,5 mm Luft. Jeder hat eine Nut, nach hinten offen: unten der Wickelraum 3 × 3 mm für den Draht, darüber die Feder des Deckels. An den Ecken ist die Innenwand gerundet (Radius 2 mm), der Draht knickt nicht. Vier Deckel (2 mm, L-förmig) schließen die Nut, ihre Feder klemmt über dem Draht. Die Stöße der Deckel liegen 70 mm neben denen der Träger, so hält jeder Deckel zwei Träger zusammen.
+- **Halt:** An den Seiten steckt jeder Träger mit einer Zunge in der Vertiefung zwischen Boden und Oberholm. Mit Moosgummi an den Enden ist der Ring dort eingeklemmt wie die Hauben. Die gewickelte Spule zieht ihn zusätzlich zusammen.
+- **Wicklung:** innen 287 × 277 mm, an der Drahtmitte 290 × 280 mm, Umfang 1,14 m. 25 Windungen Kupferlackdraht 0,3 mm brauchen mit Zuleitung ca. 29 m. Der Wickelraum (9 mm²) hat mehr als viermal so viel Platz wie der Draht. Die Spulenenden gehen durch ein Loch Ø 3 im Träger oben links und durch einen kurzen Kabelarm in die hintere Kabeldurchführung des Lesemodul-Gehäuses. Ein Lesemodul genügt, das zweite bleibt Ersatz.
+- **Kabel von B:** Der Kabelkanal ist am Spulenhalter unterbrochen, 15 mm Luft vor und hinter dem Ring. Die Kabel von B laufen dort in der Vertiefung unter der Wicklung durch, oben durch die Nut der Zunge (6 × 8 mm). Links und rechts bleiben getrennt.
+- **Kufen:** Unter dem Boden liegt der Ring 7,5 mm tief. Damit er nicht trägt, steht die Falle auf zwei Kufen quer unter dem Boden (240 × 30 × 9,5 mm), hinter bzw. vor den Bodenschrauben von Stirn- und Heckbrett, je 3 Spax 4 × 16 von unten. Der Ring bleibt 2 mm über dem Untergrund. Die Wicklung liegt geschlossen im Ring, auch auf weichem Boden wird sie nicht gequetscht.
+- **Stahl:** Hubmagnet und Steckbolzen 230 mm von der Spule, nächste Dachschraube 57 mm, Kufenschrauben 195 mm. Nach dem Anbau abstimmen.
+- **Drucken:** ASA oder PETG. Träger mit der Nut zum Druckbett (die 3 mm breite Nut wird überbrückt, der Kabelarm steht auf einem Sockel nach oben), Deckel mit der Feder nach oben, Kufen mit der Oberseite nach unten. Größtes Maß 240 mm. Die Feder ist 0,2 mm schmaler als die Nut (`sp_feder_spiel`). Sitzt sie zu locker, den Wert kleiner machen oder die Deckel mit ein paar Streifen Isolierband sichern.
+- **Abnehmen:** Deckel abziehen, Draht abwickeln, Träger herausnehmen, Kufen abschrauben. Unter dem Boden bleiben nur die sechs Schraublöcher der Kufen.
+- **Maße:** `rahmen_x`, `rahmen_t`, `rahmen_w`, `rahmen_abst`, `sp_*` und `kufe_*`. Erst messen (Testbox), dann entscheiden und drucken.
+
+### Ring um den Napf (zum Vergleich)
 
 - **Kein Stahlgitter:** Die Simulation ([05](05-antenne.md)) rechnet mit Gitterdämpfung k = 0,5–1. Hier gibt es kein Gitter, der Ring um den Napf hat also eher mehr Reserve. Prüfen per Messung (Testplan [06](06-testplan.md)).
 - **Ring passt:** Innen Ø 190 mm, außen ca. 214 mm. Seitlich bleiben je 18 mm, oben 31 mm Luft. Die Oberholme stören nicht: Wo sie beginnen (97,5 mm von der Mitte), ist der Ring nur 156 mm hoch, der Holm beginnt bei 231 mm. Ringebene 75 mm vor der Napfmitte, dazwischen 7,5 mm Luft zum Napf.
@@ -370,9 +503,9 @@ Die Punkte unten gelten für den Ring um den Napf und bleiben als Vergleich steh
 
 1. Annahmen oben bestätigen (Öffnung, Plattenstärke, Nutmaße, Lochgröße).
 2. **Hubmagnet auswählen** (Spannung, Hub ≥ 7 mm, Kraftkennlinie), dann `mag_*` und `riegel_hub` im Skript anpassen und den Magnethalter passend zum Lochbild machen. Haube gegen Regen.
-3. **Wer löst aus?** Funk, Lichtschranke oder der ESP32 des Chip-Lesers. Weil die Falle neu ist, kann der ESP32 den Magneten direkt schalten (MOSFET mit Freilaufdiode), ein Optokoppler wie bei der Vereinsfalle ist dann nicht nötig. Damit wäre auch „Lesen vor dem Auslösen“ möglich. Das entscheidet der Verein ([04](04-hardware-konzept.md)).
+3. **Wer löst aus?** Entschieden (05.11.2026, [10](10-schaltung.md)): Lichtschranke oder Funk, umschaltbar mit dem Kippschalter AUTO/FUNK, der ESP32 schaltet den Magneten. Ursprüngliche Frage: Funk, Lichtschranke oder der ESP32 des Chip-Lesers. Weil die Falle neu ist, kann der ESP32 den Magneten direkt schalten (MOSFET mit Freilaufdiode), ein Optokoppler wie bei der Vereinsfalle ist dann nicht nötig. Damit wäre auch „Lesen vor dem Auslösen“ möglich. Das entscheidet der Verein ([04](04-hardware-konzept.md)).
 4. **Entnahme der Katze:** vorn oder hinten, siehe [Hintere Tür](#hintere-tür-und-herausholen-der-katze). Erledigt mit Rev. 10. Die Transportbox des Vereins an der Öffnung (190 × 220 mm) ausprobieren.
-5. Griff zum Anheben der Tür. **Akku und Elektronik:** in ein eigenes Gehäuse, das auf dem Dach in die Oberholme geschraubt wird. Hinten ist jetzt die Tür. Die Dachlöcher dürfen dabei nicht zugedeckt werden.
+5. Griff zum Anheben der Tür. **Akku und Elektronik:** erledigt mit Rev. 12, Gehäuse vorn auf dem Dach, in die Oberholme geschraubt, kein Dachloch zugedeckt ([Elektronik auf dem Dach](#elektronik-auf-dem-dach-rev-12)). Offen sind noch die Maße der Kaufteile und die Abdeckungen der Lichtschranken.
 6. **Funktionstest** nach dem Bau: Tür 20-mal auslösen, jedes Mal prüfen, ob der Stift über der Tür einrastet. Mit einem Gegenstand von innen gegen die Tür drücken und hebeln.
 7. **Schwanzschutz:** Spalt unter der Tür (25 mm) mit dem kleinsten Tier prüfen, das gefangen werden soll, und mit Schwanzattrappen nachstellen ([06](06-testplan.md), Schritt 12).
 8. **Bodenspule:** Induktivität der Originalantenne messen und Vorversuch mit einer Probespule, bevor gefräst wird. Platz des zweiten Lesemoduls und Kabelweg festlegen. Kufen unter dem Boden ja oder nein.

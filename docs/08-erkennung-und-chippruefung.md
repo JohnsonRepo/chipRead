@@ -67,13 +67,14 @@ Der Chip sitzt links im Nacken und wandert oft Richtung linke Schulter ([03](03-
 
 ### Bauvorschlag Stufe 1: Dach und linke Seitenwand
 
-**Seit 12.11.2026 ist statt der Seitenantenne die [Bodenspule](#antenne-im-boden-am-napf) eingeplant.** Die Punkte zur Dachantenne, zu Modulen, Abstimmung und Wechselbetrieb gelten weiter, die zur Seitenantenne nur, falls sie doch gebaut wird. Im CAD-Modell ist sie ausgeblendet.
+**Seit 12.11.2026 ist statt der Seitenantenne die [Bodenspule](#antenne-im-boden-am-napf) eingeplant.** Die Punkte zur Dachantenne, zu Modulen, Abstimmung und Wechselbetrieb gelten weiter, die zur Seitenantenne nur, falls sie doch gebaut wird. Im CAD-Modell ist sie ausgeblendet (ab Rev. 19 Schalter `BODENSPULE = True`, mit `False` wird sie samt Haube gebaut).
 
 Im CAD-Modell der Kastenfalle ([`cad/Kastenfalle`](../cad/README.md#kastenfalle), ab Rev. 3) stehen beide Antennen und die Lichtschranken als Platzhalter (`REF_…`) an diesen Stellen. Lage und Maße sind Parameter (`ant_*`, `ls_*`, `rahmen_*`).
 
 - **Dachantenne** mittig auf dem Dach, Mitte 50 cm hinter dem Stirnbrett. **Auf Abstandshaltern (≥ 5 mm)**, damit die Lüftungslöcher im Dach frei bleiben. Ist die Antenne innen offen (nur Wicklung), verdeckt sie kaum Löcher. Ist sie eine geschlossene Platte, die Löcher darunter nicht als Lüftung mitzählen.
 - **Seitenantenne** an der linken Seitenwand, Mitte 50 cm hinter dem Stirnbrett, von 7 bis 17 cm Höhe. Sie liegt zwischen den beiden Lochreihen (3 cm und knapp 22 cm hoch) und verdeckt kein Loch.
 - **Halter** aus PETG oder ASA, **Kunststoffschrauben**, kein Metall in Spulennähe. In die vorhandenen Schraubstellen des Polycarbonats oder mit Klemmen, damit sie sich rückstandslos abnehmen lassen.
+  **Umgesetzt im CAD-Modell ab Rev. 14:** Antennenhauben für Dach und Seite, ohne Metall und ohne neue Löcher. Die Dachhaube hängt an einem Querträger auf den vorhandenen Dachschrauben, die Seitenhaube (nur ohne Bodenspule) ist zwischen Boden und Oberholm eingeklemmt. Beschreibung in [07](07-kastenfalle.md#antennenhauben-rev-14).
 - **Undurchsichtig verkleiden:** Polycarbonat ist durchsichtig, die Katze soll keine Antenne und kein Kabel sehen. Wie geplant die Falle abdecken (siehe [07](07-kastenfalle.md)).
 - **Module nah an den Antennen,** Zuleitungen kurz und verdrillt. **Akku** (Zellen mit Stahlbecher) und **Hubmagnet** mindestens 15 cm von den Antennen entfernt.
 - **Nach dem Anbau abstimmen.** Die Stahlschrauben des Daches in den Oberholmen liegen mindestens 61 mm neben der Dachantenne. Die Seitenwände haben keine Schrauben mehr (Rev. 5, in Nuten), die Seitenantenne sitzt in der Vertiefung zwischen den Holzteilen.
@@ -82,10 +83,11 @@ Im CAD-Modell der Kastenfalle ([`cad/Kastenfalle`](../cad/README.md#kastenfalle)
 
 ### Stufe 2: Rahmenspule um den Kasten
 
-- **Rechteckspule außen um Seitenwände, Dach und Boden**, Querschnitt ca. 26 × 28 cm. Startwert **25 Windungen** für 580 µH, Kupferlackdraht 0,3 mm, ca. 30 m. Mit dem LCR-Meter abgleichen, eingebaut nachstimmen.
-- **Lage 52,5 oder 57,5 cm hinter dem Stirnbrett**, also zwischen zwei Lochspalten der Seitenwände (Raster 5 cm).
-- In einer gedruckten Drahtführung. **Unter dem Boden** in einer Nut oder zwischen zwei Kufen, damit der Draht nicht gequetscht wird, wenn die Falle auf dem Boden steht.
-- Ein Modul, kein Wechselbetrieb. Das zweite Modul bleibt Ersatz.
+- **Rechteckspule außen um Seitenwände, Dach und Boden**, Startwert **25 Windungen** für 580 µH, Kupferlackdraht 0,3 mm, ca. 30 m. Mit dem LCR-Meter abgleichen, eingebaut nachstimmen.
+- **Lage 52,5 cm hinter dem Stirnbrett** (CAD, `rahmen_x`), zwischen zwei Lochspalten der Seitenwände (Raster 5 cm). 57,5 cm ginge auch.
+- **Spulenhalter** (CAD ab Rev. 16, [07](07-kastenfalle.md#spulenhalter-der-rahmenspule-rev-16)): ein gedruckter Ring aus vier Trägern mit Nut und vier Deckeln, ohne Schrauben, in der Vertiefung zwischen Boden und Oberholm eingeklemmt. Die Wicklung liegt geschlossen darin. **Unter dem Boden** trägt sie nicht: Die Falle steht auf **zwei Kufen**, der Ring bleibt 2 mm über dem Untergrund.
+- **Größe:** Im Modell misst die Wicklung an der Drahtmitte 290 × 280 mm, weil sie außen um das überstehende Holz läuft. Die Simulation rechnet mit 264 × 279 mm. An der Stelle des Modells sinkt die Reserve am Napf dadurch von 6,9 auf 6,5 (Median), beim Laufen und Fressen bleibt sie überall ≥ 2. Rechnerisch reichen 24 statt 25 Windungen, das gleicht der Abgleich aus.
+- Ein Modul, kein Wechselbetrieb. Das zweite Modul bleibt Ersatz. Die Spulenenden laufen durch einen Kabelarm in das Lesemodul-Gehäuse, die Kabel von Lichtschranke B unter der Wicklung durch die Vertiefung.
 
 ### Antenne im Boden am Napf
 
@@ -198,6 +200,8 @@ Bei der Kastenfalle schaltet der ESP32 den Hubmagneten direkt ([07](07-kastenfal
 5. Höchstens ein Auslösepuls pro Ereignis.
 6. **Gilt für jede Auslösung**, auch per Funk oder Taster: Der Magnet hängt immer am ESP32, und der prüft A, bevor er schaltet.
 
+**Ergänzung 05.11.2026 (Schaltung [10](10-schaltung.md), CAD Rev. 12):** Direkt hinter der Tür sitzt zusätzlich die **Türschranke T** (25 mm hinter dem Stirnbrett, 80 mm hoch). Solange sie belegt ist, fällt die Tür nicht, auch bei Funk. **A bleibt** (Entscheidung 05.11.2026) und startet eine Videoaufnahme, damit man sieht, welches Tier hereinkommt oder die Falle auslöst. Eingang GPIO 3, Ablauf in [10](10-schaltung.md#kamera-und-ir-strahler).
+
 **Nach dem Auslösen (Empfehlung):** Ein Türkontakt (Reed-Schalter an der Führung, Magnet in der Tür) meldet, ob die Tür auf dem Anschlag steht. Steht sie nach 1 s noch höher, klemmt sie in der Führung, und der Riegel ist nicht eingerastet. Dann sofort melden („Tür nicht zu, nachsehen“). Noch nicht im Modell.
 
 **Im Zweifel nicht auslösen.** Schlimmstenfalls wird eine Katze dann nicht gefangen, verletzt wird sie nie.
@@ -229,6 +233,8 @@ Beide liegen zwischen den Lochreihen der Seitenwände. Es gibt zwei Wege:
 **Auswertung:** Startwert alle 10 ms ein Paket von 0,6 ms (ca. 23 Schwingungen). **Burstlänge und Pausen gegen das Datenblatt des Empfängers prüfen**, das ist noch nicht geschehen. Fehlen 3 Pakete in Folge, gilt die Schranke als unterbrochen (30 ms, ein Katzenbein braucht länger). Kommen 5 in Folge an, gilt sie als frei.
 
 **Montage:** LED und Empfänger in kurzen schwarzen Röhrchen, außen an die Seitenwand geklemmt oder geschraubt. Das Röhrchen schirmt Streulicht und Spiegelungen an der Platte ab. Der breite Empfangswinkel des Empfängers macht die Ausrichtung unkritisch.
+
+**Umgesetzt im CAD-Modell ab Rev. 15:** Abdeckungen für Sender und Empfänger, die zugleich das Röhrchen sind (Lichtkanal Ø 5 mm, Bauteil am Ende). Sie sind zwischen Boden und Oberholm eingeklemmt, eine M8-Fassung in der Bohrung entfällt. Beschreibung in [07](07-kastenfalle.md#abdeckungen-der-lichtschranken-rev-15).
 
 **LED-Strom nur so hoch wie nötig.** Zu viel Licht kommt über Reflexionen an den Platten und am Fell um die Katze herum, die Schranke meldet dann nie „unterbrochen“.
 

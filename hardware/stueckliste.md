@@ -1,0 +1,177 @@
+# Stückliste Eigenbau-Falle (Kastenfalle)
+
+Stand 05.11.2026. Alle Teile für eine Falle, passend zum Schaltplan [`schaltplan.svg`](schaltplan.svg), zu [`docs/10`](../docs/10-schaltung.md) und zum CAD-Modell [`cad/Kastenfalle`](../cad/README.md#kastenfalle) (Rev. 12). Bezeichnungen wie Q4 oder R5 stehen so im Schaltplan. Holz, Polycarbonat und die Druckteile der Mechanik stehen in der Zuschnittliste von [`docs/07`](../docs/07-kastenfalle.md#zuschnittliste-standardparameter).
+
+Status: **vorhanden**, **bestellt**, **kaufen**, **drucken** (Bambu A1, PETG oder ASA), **optional**. Kleinteile wie Transistoren, Widerstände und LEDs lieber in 5er- oder 10er-Packungen kaufen, als Reserve.
+
+## Module
+
+| Menge | Teil | Beispiel | Status, Hinweis |
+|---|---|---|---|
+| 1 | ESP32-S3-Board (U3) | Soldered NULA DeepSleep ESP32-S3 | **kaufen**. Alternative: Espressif ESP32-S3-DevKitM-1 |
+| 1 | Lesemodul 134,2 kHz FDX-B (U4) | WL-134 mit 97 × 97-mm-Antenne | **kaufen**, Empfehlung. Endgültig nach der Messung in der Testbox ([04](../docs/04-hardware-konzept.md)) |
+| 1 | Testmodul | DONGKER 26 × 26 mm mit Antenne | **bestellt**, nur für Tischtest und Testbox |
+| 2 | Lesemodule mit Antenne 100 × 100 mm | Typ, Spannung und Induktivität unbekannt | **vorhanden** (31.10.2026). Stufe 1 der Kastenfalle: Dach- und Seitenantenne ([08](../docs/08-erkennung-und-chippruefung.md)). Maße messen und im CAD eintragen (`mod_*`) |
+| 1 | Raspberry Pi Zero 2 W (U6) | | **vorhanden** |
+| 1 | LTE-Modem (U5) | Waveshare SIM7600G-H-4G-HAT mit LTE-Antenne | **vorhanden**. Power-LED ablöten |
+| 1 | Kamera | Arducam B0423: 2 MP, IMX462 (Starlight), motorisierter IR-Sperrfilter, Objektiv M12 | **kaufen** (Entscheidung 12.11.2026). Die Kamerahaube ist ab Rev. 18 dafür ausgelegt, Platine 38 × 38 mm. IR-Sperrfilter dauerhaft offen ([10](../docs/10-schaltung.md#kamera-und-ir-strahler)). Maße messen und im CAD eintragen (`kam_*`) |
+| 1 | Funkempfänger 433 MHz mit Lerncode (U7) | QIACHIP RX480E-4 | **kaufen** |
+| 2 | Handsender 433 MHz | QIACHIP TX118SA-4 | **kaufen**, einer als Reserve |
+| 1 | Step-down-Wandler 5 V / 3,2 A (U2) | Pololu D36V28F5 | **kaufen**. Kein LM2596- oder XL4015-Modul |
+
+## Akku und Versorgung
+
+| Menge | Teil | Beispiel | Status, Hinweis |
+|---|---|---|---|
+| 2 | Kamera-Akku NP-F, 7,2 V | NP-F750 oder NP-F970, am besten mit USB-C-Buchse und Ladeanzeige (z. B. SmallRig, Viltrox) | **kaufen**. Einer steckt, einer lädt |
+| 1 | NP-F-Akkuplatte mit Kabelausgang | für Kamera-Rigs oder LED-Leuchten | **kaufen**. Maße im CAD eintragen (`platte_*`, Platzhalter 58 × 75 × 18). Ohne eingebauten Spannungswandler, die Akkuspannung muss direkt herauskommen |
+| 1 | USB-C-Ladegerät | Handy-Ladegerät | meist **vorhanden**. Sonst ein NP-F-Ladegerät |
+| 1 | Sicherung 5 A (F1) mit Halter | Kfz-Flachsicherung Mini, fliegender Halter | **kaufen**, dazu 2 Ersatzsicherungen |
+
+## Halbleiter
+
+| Menge | Teil | Typ | Wofür |
+|---|---|---|---|
+| 1 | Spannungsregler 4,0 V (U1) | MCP1703A-4002 (SOT-89 oder SOT-23) | Versorgung des Boards über VBAT |
+| 1 | P-MOSFET (Q4) | AO4407A (SO-8) | 5-V-Schiene |
+| 2 | P-MOSFET (Q1, Q6) | AO3401A (SOT-23) | Lesemodul, Pi |
+| 3 | N-MOSFET (Q1a, Q4a, Q6a) | 2N7000 (TO-92) | Ansteuerung der Highside-Schalter |
+| 1 | N-MOSFET (Q2) | IRLB8721 (TO-220) | Hubmagnet |
+| 2 | N-MOSFET (Q3, Q5) | AO3400A (SOT-23) | IR-LEDs der Lichtschranken, IR-Strahler der Kamera |
+| 1 | Schottky-Diode (D1) | SB540 oder 1N5822 | Freilauf am Hubmagneten |
+| 3 | IR-LED 940 nm (D3, D4, D5) | Vishay TSAL6200 | Lichtschranke hinten, Türschranke, Eingang A |
+| 3 | Fototransistor mit Tageslichtfilter (FT1, FT2, FT3) | Osram SFH 300 FA (5 mm) | Empfänger der Lichtschranken |
+| 4 | IR-LED 940 nm, 5 mm, breit abstrahlend | Vishay TSAL6400 (±25°) | IR-Strahler der Kamera, glimmt nicht (Entscheidung 12.11.2026). 2 mehr für einen dritten Strang, falls das Licht nicht reicht |
+| 1 | Satz SMD-Adapterplatinen | 5 × SOT-23/SOT-89, 1 × SO-8 auf 2,54-mm-Raster | für U1, Q1, Q3, Q4, Q5, Q6 |
+
+## Widerstände
+
+Metallschicht, 0,25 W, außer R6 und R7. Am einfachsten ein Sortiment (E12) und die beiden 27-Ω-Widerstände einzeln.
+
+| Menge | Wert | Wo |
+|---|---|---|
+| 2 | 27 Ω, 0,5 W | IR-Strahler (R6, R7), je Strang ca. 85 mA |
+| 3 | 68 Ω | IR-LEDs der Lichtschranken (R4, R4b, R4c) |
+| 3 | 100 Ω | Gates von Q2, Q3, Q5 |
+| 10 | 1 kΩ | Highside-Schalter (3), Lesemodul TX, Leuchtring, Modem RI und PWR, Pi TXD, RXD und GPIO 26 |
+| 1 | 1,8 kΩ | Spannungsteiler Lesemodul TX (nur bei 5-V-Pegel) |
+| 3 | 4,7 kΩ | Fototransistoren (R5, R5b, R5c) |
+| 15 | 100 kΩ | Highside-Schalter (6), Pulldowns an Gates und Eingängen (8), DTR am Modem |
+| 1 | 330 kΩ | Akkuspannung |
+| 2 | 1 MΩ | Akkuspannung, Türkontakt |
+
+## Kondensatoren
+
+| Menge | Wert | Wo |
+|---|---|---|
+| 1 | 1000 µF / 16 V, Elko | am Hubmagneten (C2) |
+| 1 | 1000 µF / 16 V, Elko low ESR | direkt am HAT (C5) |
+| 1 | 470 µF / 16 V, Elko | Akkuspannung (C1) |
+| 1 | 100 µF / 16 V, Elko | Lesemodul |
+| 2 | 1 µF, Keramik X7R, ≥ 16 V | Ein- und Ausgang von U1 |
+| 1 | 100 nF, Keramik | Akkuspannung, dazu einige als Reserve |
+
+## Bedienung, Sensoren, Aktor
+
+| Menge | Teil | Beispiel | Hinweis |
+|---|---|---|---|
+| 1 | Taster mit LED-Ring, wasserdicht (S1) | 16 mm, Schließer, LED für 3–6 V oder ohne Vorwiderstand | Taster „Scharf“, im Deckel des Elektronikfachs (Loch Ø 16) |
+| 1 | Kippschalter, wasserdicht, mit Schutzkappe (S2) | 1 Pol, Ein/Aus, Gewinde M6 | AUTO/FUNK, beschriften, im Deckel (Loch Ø 6,5) |
+| 1 | Reedkontakt mit Magnet | Tür- und Fensterkontakt im Kunststoffgehäuse | Türkontakt |
+| 1 | Hubmagnet 6 V (L1) | Zughubmagnet mit Rückstellfeder, stromlos ausgefahren | Hub ≥ 7 mm, Kraft am Hubanfang ≥ ca. 3 N ([07](../docs/07-kastenfalle.md#auslösemechanik-riegel-am-hubmagneten)). Maße dann im CAD eintragen (`mag_*`, `riegel_hub`) |
+
+## Pi und Kamera
+
+| Menge | Teil | Hinweis |
+|---|---|---|
+| 1 | microSD 16–32 GB, High Endurance | für Dauerbetrieb |
+| 1 | Kamerakabel für den Pi Zero, 22 Pole, ca. 15 cm | 22 auf 22 Pole, wenn die B0423 einen 22-poligen Stecker hat (laut Recherche), sonst 22 auf 15. Beim Auspacken prüfen, was beiliegt |
+| 1 | Micro-USB-OTG-Kabel, Stecker auf Stecker, kurz | Pi ↔ HAT |
+
+## Verdrahtung und Aufbau
+
+| Menge | Teil | Hinweis |
+|---|---|---|
+| 1 | Lochrasterplatine 100 × 160 mm | Steuerplatine mit Board, Transistoren und Klemmen, auf ca. 70 × 90 mm zuschneiden (Platz im Elektronikfach) |
+| 1 Satz | Stift- und Buchsenleisten 2,54 mm | Board und Adapterplatinen steckbar |
+| ca. 10 | Schraubklemmen 5,08 mm, 2- und 3-polig | Akku, Hubmagnet, Sensoren, Lesemodul, 5-V-Schiene |
+| 1 Satz | Dupont-Kabel | Leitungen zur 12-poligen Leiste des HATs |
+| je 2 m | Litze 0,5 mm², rot und schwarz | Akku, 5-V-Schiene, Hubmagnet |
+| ca. 6 m | Netzwerkkabel CAT 5e | verdrillte Paare für die drei Lichtschranken, Türkontakt und Lesemodul |
+| 1 Satz | Schrumpfschlauch, Kabelbinder | |
+| 1 | Steckbrett mit Steckkabeln | für den ersten Aufbau, ggf. **vorhanden** |
+
+## Gehäuse und Druckteile
+
+Gedruckt nach dem CAD-Modell [`cad/Kastenfalle`](../cad/README.md#kastenfalle) ab Rev. 12, Lage und Maße in [07, Elektronik auf dem Dach](../docs/07-kastenfalle.md#elektronik-auf-dem-dach-rev-12). Erst drucken, wenn die Kaufteile da und gemessen sind.
+
+| Menge | Teil | Status, Hinweis |
+|---|---|---|
+| 1 | Elektronikgehäuse mit Akkufach und Elektronikfach, 90 × 250 × 136 mm | **drucken**, ASA oder PETG, hell |
+| 1 | Deckel Elektronikfach mit Löchern für Taster und Kippschalter | **drucken** |
+| 1 | Klappe Akkufach mit Scharnier und Regenschürze | **drucken** |
+| 2 | Füße des Elektronikgehäuses | **drucken** |
+| 1 | Kamerahaube mit Kamerafach und 2 IR-Fächern, 71 × 70 × 53 mm | **drucken**, schwarz, erst wenn die Kamera da ist und gemessen wurde |
+| 1 + 1 | Lesemodul-Gehäuse mit Deckel | **drucken** |
+| 1 | Antennenhaube Dach: Rahmen über der Wicklung mit Querträger und Kabelarm | **drucken**, nur Stufe 1, ASA oder PETG |
+| 1 | Antennenhaube Seite mit Streben | **drucken**, nur Stufe 1, ASA oder PETG |
+| 4 + 4 | Spulenhalter der Rahmenspule: Träger mit Nut und Deckel mit Feder | **drucken**, nur Stufe 2, ASA oder PETG (CAD ab Rev. 16) |
+| 2 | Kufen unter dem Boden | **drucken**, nur Stufe 2, damit der Spulenhalter unten nicht trägt |
+| 1 | Bohrlehre für die Schrauben ins Stirnbrett | **drucken**, PLA, ca. 10 min |
+| 6 | Abdeckungen für Sender und Empfänger der Lichtschranken T, A und B, zugleich die Röhrchen | **drucken**, schwarzes PETG (CAD ab Rev. 15) |
+| 1 | Scharnierstift Edelstahl Ø 3 × 81 mm | **kaufen**, Stab ablängen und entgraten |
+| 2 | Neodym-Magnet 6 × 3 mm | **kaufen**, hält die Klappe zu |
+| 8 | Gewindeeinsätze M3 (z. B. ruthex RX-M3 × 5,7) | **kaufen**. 4 Deckel, 2 Kamerahaube, 2 Lesemodul-Gehäuse |
+| 4 | Gewindeeinsätze M4 (z. B. ruthex RX-M4 × 8,1) | **kaufen**. Füße |
+| 8 | Zylinderschrauben M3 × 8, Edelstahl | **kaufen** |
+| 4 | Zylinderschrauben M4 × 10, Edelstahl | **kaufen** |
+| 4 + 4 | Schrauben M2 × 8 und Abstandshülsen 3 mm (Kunststoff) | **kaufen**. Kamera an die Halteplatte der Kamerahaube, Lochbild an der Kamera messen |
+| 2 / 3 / 2 | Spax 4 × 30 / 4 × 25 / 4 × 16 | **kaufen**. Füße, Lesemodul-Gehäuse und Querträger der Antennenhaube statt fünf Dachschrauben, Gehäuse ins Stirnbrett. Stufe 2: Querträger entfällt (2 × 4 × 25 weniger), dazu 6 × 4 × 16 für die Kufen |
+| 3 | Kabelverschraubungen M12 (Kabel 3–6,5 mm) | **kaufen**. Hubmagnet, Kabel links, Kabel rechts |
+| 1 | Druckausgleichselement M12 | **kaufen**, gegen Kondenswasser |
+| 3 | Kabeldurchführungen PG7 oder Gummitüllen für Ø 8 | **kaufen**, am Lesemodul-Gehäuse (Stufe 2: 2) |
+| 1 | Moosgummi-Dichtband 3 × 10 mm, selbstklebend | **kaufen**. Deckel, Klappe, Unterkante der Kamerahaube, Strebenenden der Antennenhaube Seite und der Lichtschranken-Abdeckungen, Zungen der Spulenhalter |
+| 1 | Heißkleber, schwarz | Antennen in den Hauben fixieren, Fassungen und Kabelnuten der Lichtschranken-Abdeckungen lichtdicht schließen |
+| 2 × ca. 70 cm | Kabelkanal selbstklebend, ca. 15 × 12 mm | **kaufen**, außen an den Oberholmen |
+| 4 | Kammleisten für eine Zylinderspule | **drucken**, nur wenn die Spule gewählt wird |
+| nach Bedarf | Halter für den Reedkontakt | **drucken**, Lage noch offen |
+| 1 | Aufkleber mit den vier Bedienschritten und der Nummer der Falle | drucken oder laminieren, auf den Deckel |
+
+## Falle und Antennen
+
+Die Falle selbst ist die Kastenfalle aus [`docs/07`](../docs/07-kastenfalle.md): Spanplatte, Polycarbonat (5 Platten, 0,67 m², Zeichnungen in [`cad/Kastenfalle/zuschnitt`](../cad/Kastenfalle/zuschnitt/Zuschnitt_Polycarbonat.pdf)), gedruckte Führungen, Magnethalter, Riegelstift, Steckbolzen und Spax. Die Liste dort gilt.
+
+| Menge | Teil | Hinweis |
+|---|---|---|
+| 1 | Napf aus Kunststoff oder Keramik | kein Edelstahl |
+| – | Antennen Stufe 1: die zwei vorhandenen 100 × 100-mm-Antennen | Dach und linke Seitenwand, in den Antennenhauben (Druckteile oben). Maße messen und im CAD eintragen (`ant_*`) |
+| ca. 30 m | Kupferlackdraht 0,3 mm | nur für Stufe 2, Rahmenspule um den Kasten (ca. 25 Windungen) in den Spulenhaltern |
+| ca. 75 m | Kupferlackdraht 0,5–0,6 mm | nur für eine Zylinderspule über die Länge (`sim/eigenbau.py`) |
+| nach Bedarf | Kunststoffschrauben | Antennenhalter, kein Metall in Antennennähe |
+
+## Testen und Messen
+
+| Menge | Teil | Hinweis |
+|---|---|---|
+| je ≥ 3 | Test-Transponder FDX-B 2 × 12 mm und 1,4 × 8 mm | **kaufen**, z. B. 10 Stück für ca. 32 € ([06](../docs/06-testplan.md)) |
+| 1 | LCR-Meter | zum Abgleich der Spule auf ca. 580 µH, falls nicht vorhanden |
+| 1 | USB-UART-Adapter mit 5-V-Einstellung | Tischtest des Lesemoduls ([09](../docs/09-testbox.md)) |
+| 1 Satz | Material für die Testbox | Liste in [09](../docs/09-testbox.md), Abschnitt „Materialliste“ |
+
+## Dienste
+
+| Teil | Hinweis |
+|---|---|
+| SIM-Karte mit Daten, SMS-Flat und Telefonie | keine reine Daten-SIM, ca. 100–200 MB im Monat, SIM-PIN abschalten |
+| E-Mail-Postfach für die Falle | Versand der Fotos per SMTP |
+
+## Optional und Alternativen
+
+| Teil | Wann |
+|---|---|
+| MCP1703A-5002 und 2 × 1 µF | nur wenn das Lesemodul 5 V braucht (z. B. DONGKER), hinter Q1 |
+| MCP1703A-3302 und 220 µF / 6,3 V | nur mit dem ESP32-S3-DevKitM-1, das 3,3 V direkt am 3V3-Pin bekommt |
+| Schottky-Diode VBUS | nur wenn das HAT über das USB-Kabel in den Pi zurückspeist (Prüfung in [10](../docs/10-schaltung.md)) |
+| Raspberry Pi Camera Module 3 NoIR Wide | statt der B0423: Autofokus, 120° diagonal, kleinere Platine, im Infrarot weniger empfindlich. Kameramaße im CAD zurückstellen |
+| Arducam 8MP IMX219 IR-Cut (B0154) | statt der B0423, wenn der Verein bei Tag echte Fellfarben will |
+| M12-Objektiv mit kürzerer Brennweite | wenn die B0423 quer zu wenig von der Falle zeigt |
