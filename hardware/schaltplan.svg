@@ -859,7 +859,7 @@
 <polyline points="1800,870 1800,876" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
 <polyline points="1800,904 1800,910" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
 <rect x="1795" y="876" width="10" height="28" rx="0" style="fill:#ffffff;stroke:#1d2329;stroke-width:1.6"/>
-<text x="1812" y="894" text-anchor="start" style="font-size:11.5px;font-weight:400;fill:#1d2329">18 Ω</text>
+<text x="1812" y="894" text-anchor="start" style="font-size:11.5px;font-weight:400;fill:#1d2329">27 Ω</text>
 <polyline points="1800,910 1800,923" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
 <polyline points="1800,937 1800,950" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
 <polygon points="1792,923 1808,923 1800,937" style="fill:#ffffff;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round"/>
@@ -883,7 +883,7 @@
 <polyline points="1880,870 1880,876" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
 <polyline points="1880,904 1880,910" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
 <rect x="1875" y="876" width="10" height="28" rx="0" style="fill:#ffffff;stroke:#1d2329;stroke-width:1.6"/>
-<text x="1892" y="894" text-anchor="start" style="font-size:11.5px;font-weight:400;fill:#1d2329">18 Ω</text>
+<text x="1892" y="894" text-anchor="start" style="font-size:11.5px;font-weight:400;fill:#1d2329">27 Ω</text>
 <polyline points="1880,910 1880,923" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
 <polyline points="1880,937 1880,950" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
 <polygon points="1872,923 1888,923 1880,937" style="fill:#ffffff;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round"/>
@@ -904,7 +904,7 @@
 <polyline points="1720,996 1880,996" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
 <circle cx="1800" cy="996" r="3.3" style="fill:#1d2329"/>
 <text x="1915" y="940" text-anchor="start" style="font-size:11.5px;font-weight:400;fill:#66727e">IR-Strahler</text>
-<text x="1915" y="955" text-anchor="start" style="font-size:11.5px;font-weight:400;fill:#66727e">4 × 850 nm</text>
+<text x="1915" y="955" text-anchor="start" style="font-size:11.5px;font-weight:400;fill:#66727e">4 × 940 nm</text>
 <text x="1915" y="970" text-anchor="start" style="font-size:11.5px;font-weight:400;fill:#66727e">nur bei Aufnahmen</text>
 <circle cx="1716" cy="1020" r="18" style="fill:#ffffff;stroke:#1d2329;stroke-width:1.3"/>
 <polyline points="1690,1020 1706,1020" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>

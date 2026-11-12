@@ -371,7 +371,7 @@ PARAMETER = [
     ('taster_tief',     '32 mm',   'mm', 'Taster: Einbautiefe unter dem Deckel (Platzhalter)'),
     ('kipp_y',          '-12 mm',  'mm', 'Kippschalter AUTO/FUNK: Mitte (y)'),
     ('kipp_loch',       '6.5 mm',  'mm', 'Kippschalter mit Schutzkappe, Gewinde M6 (Platzhalter)'),
-    # Kamerahaube unter dem Gehäuse (Camera Module 3 NoIR Wide, IR-LEDs 850 nm)
+    # Kamerahaube unter dem Gehäuse (Camera Module 3 NoIR Wide, IR-LEDs 940 nm)
     ('kam_x0',          '1 mm',    'mm', 'Kamerahaube vorn (x), hinter dem Stirnbrett'),
     ('kam_x1',          '43 mm',   'mm', 'Kamerahaube hinten (x), vor der ersten Lochspalte im Dach'),
     ('kam_y1',          '-28 mm',  'mm', 'Kamerahaube zur Mitte hin (y), neben dem Magnethalter'),

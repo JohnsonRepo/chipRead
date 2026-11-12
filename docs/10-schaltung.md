@@ -39,7 +39,7 @@ Den vollständigen Schaltplan als Übersicht erzeugt [`hardware/schaltplan.py`](
             └─ Q6 ─► Pi Zero 2 W ............ ESP32, nur für Sitzungen
                        ├─ USB ──► Modem im HAT (Internet)
                        ├─ CSI ──► Kamera
-                       ├─ Q5 ───► IR-Strahler 850 nm
+                       ├─ Q5 ───► IR-Strahler 940 nm
                        └─ UART und „Pi ist aus“ ◄──► ESP32
 ```
 
@@ -173,7 +173,7 @@ Der ULP-Coprozessor des ESP32 taktet alle drei IR-LEDs gemeinsam und misst die d
 - Beim Scharfschalten muss die Türschranke frei sein.
 - Sie liegt weit vor den Antennen bzw. vor dem vorderen Ende einer Spule, also nicht zwischen den Windungen.
 
-R5, R5b und R5c so wählen (im Versuch 2,2–10 kΩ), dass der Wert ohne LED auch in voller Sonne und nachts bei eingeschaltetem IR-Strahler der Kamera unter ca. 2/3 des Messbereichs bleibt. Das ist wichtig, weil der Strahler während der Aufnahme an A leuchtet, während hinten und an der Tür gemessen wird. Das Röhrchen hilft dabei. Die Kamera leuchtet mit 850 nm, die Lichtschranken arbeiten mit 940 nm.
+R5, R5b und R5c so wählen (im Versuch 2,2–10 kΩ), dass der Wert ohne LED auch in voller Sonne und nachts bei eingeschaltetem IR-Strahler der Kamera unter ca. 2/3 des Messbereichs bleibt. Das ist wichtig, weil der Strahler während der Aufnahme an A leuchtet, während hinten und an der Tür gemessen wird. Das Röhrchen hilft dabei. Kamera und Lichtschranken leuchten beide mit 940 nm. Die Empfänger (SFH 300 FA, empfindlich etwa von 730 bis 1120 nm, am stärksten bei 880 nm) sehen den Strahler ohnehin, mit 850 nm wäre es kaum anders.
 
 ## Hubmagnet
 
@@ -326,12 +326,14 @@ Ist der Pi aus, erreicht ihn keine Telegram- oder WhatsApp-Nachricht. Deshalb we
 - **Erste Wahl: Camera Module 3 NoIR Wide.** 120° diagonal, Autofokus ab ca. 5 cm, HDR. Sie sieht die ganze Falle aus kurzer Entfernung.
 - Das Camera Module 3 NoIR ohne Wide (75°, Fokus ab ca. 10 cm) oder die Kamera v2 NoIR (Fixfokus, 62°, günstiger) gehen auch, zeigen aber weniger von der Falle.
 - **Tagfarben:** NoIR-Bilder sind bei Tag rotstichig. Soll der Verein die Fellfarbe sicher erkennen, ist eine **Tag-Nacht-Kamera mit umschaltbarem IR-Sperrfilter** besser, z. B. Arducam 8MP IMX219 mit IR-Cut (B0154). Sie schaltet laut Hersteller über einen Lichtsensor selbst um, läuft am Zero 2 W ohne zusätzlichen Treiber, hat manuellen Fokus, und das Zero-Kabel liegt bei. Ausprobieren, ob der IR-Strahler ihren Lichtsensor täuscht.
+- **Wenn die Bilder mit 940 nm zu dunkel sind** (auch mit drittem LED-Strang): eine Starlight-Kamera mit dem Sony-Sensor IMX462, z. B. Arducam B0423 (2 MP, 90 × 74°, motorisierter IR-Filter). Sie ist im nahen Infrarot deutlich empfindlicher. Die Platine misst aber 38 × 38 mm, die Kamerahaube muss größer werden. Der Filter klickt beim Schwenken: ihn dauerhaft offen lassen, sonst klickt es, wenn die Katze an A vorbeigeht und die Aufnahme startet. **Nicht geeignet** sind IMX462-Module mit festem IR-Sperrfilter wie die Arducam B0444, sie sehen kein IR-Licht.
 - **Kabel:** Der Zero braucht das schmale Kabel 22 auf 15 Pole. Beim Camera Module 3 liegt nur das normale bei, das Zero-Kabel in passender Länge extra bestellen.
 - Bei einem offiziellen Raspberry-Pi-Händler kaufen. Nach dem Anschließen zeigt `rpicam-hello --list-cameras` den Sensor, beim Camera Module 3 NoIR Wide `imx708_wide_noir`.
 
 **Betrieb:**
 
-- Nachts braucht jede Kamera IR-Licht. **Kein Weißlicht-Blitz**, das stresst die Katze. 850 nm glimmt schwach rot, 940 nm ist unsichtbar, gibt aber dunklere Bilder.
+- Nachts braucht jede Kamera IR-Licht, in der abgedeckten Falle gibt es kein Restlicht, das sich verstärken ließe. **Kein Weißlicht-Blitz**, das stresst die Katze.
+- **Strahler mit 940 nm** (Entscheidung 12.11.2026): Er glimmt nicht, die Katze sieht ihn nicht. 850-nm-LEDs glimmen schwach rot, ob Katzen das bemerken, ist nicht belegt. Wildkameras für scheue Tiere nehmen deshalb 940 nm („No Glow“). Die Bilder werden dunkler als mit 850 nm, in der Falle sind es aber nur 20–80 cm. Vorher testen ([06](06-testplan.md), Schritt 9).
 - Pumpt der Autofokus im IR-Licht, eine feste Linsenposition einstellen (`--lens-position`).
 - Kurze Videos nimmt der Pi mit `rpicam-vid` auf, 10 s sind ca. 2–5 MB.
 
@@ -348,8 +350,8 @@ Ist der Pi aus, erreicht ihn keine Telegram- oder WhatsApp-Nachricht. Deshalb we
 - **Vor dem Lesen:** Der Leser liest nie gleichzeitig mit Pi und Modem. Falls der Verein „Lesen vor dem Auslösen“ wählt, liest erst der Leser, und die Aufnahme beginnt danach.
 
 ```
- 5 V ── R6 18 Ω / 0,5 W ── IR-LED 850 nm ── IR-LED 850 nm ──┐
- 5 V ── R7 18 Ω / 0,5 W ── IR-LED 850 nm ── IR-LED 850 nm ──┤
+ 5 V ── R6 27 Ω / 0,5 W ── IR-LED 940 nm ── IR-LED 940 nm ──┐
+ 5 V ── R7 27 Ω / 0,5 W ── IR-LED 940 nm ── IR-LED 940 nm ──┤
                                                             │ D
                                                           ┌─┴──┐
  Pi Pin 33 (GPIO 13) ── 100 Ω ────────────────────────────┤ Q5 │  AO3400A
@@ -358,7 +360,7 @@ Ist der Pi aus, erreicht ihn keine Telegram- oder WhatsApp-Nachricht. Deshalb we
  GND ───────────────────────────────────────────────────────┘
 ```
 
-Je Strang ca. 100 mA. LEDs mit breitem Abstrahlwinkel (±20° oder mehr) nehmen. Der Strahler leuchtet nur während der Aufnahme.
+LEDs: Vishay TSAL6400 (940 nm, ±25°, 5 mm). Flussspannung ca. 1,35 V, höchstens 100 mA Dauerstrom, deshalb 27 Ω statt bisher 18 Ω: je Strang ca. 85 mA. Der Strahler leuchtet nur während der Aufnahme, nur ein und aus, keine PWM-Dimmung (sie würde die Messung der Lichtschranken und das Kamerabild stören). **Reicht das Licht nicht,** einen dritten Strang gleicher Art dazu.
 
 ### Software (später)
 
