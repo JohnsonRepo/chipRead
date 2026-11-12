@@ -21,11 +21,12 @@
 #     Dach und die Bohrlehre_Magnethalter (PLA, ausgeblendet).
 #   - Kaufteile: Riegelstift (Stahl), zwei Steckbolzen (Stahl).
 #   - Referenz: Hubmagnet als Platzhalter und die REF_-Teile für den
-#     Chip-Leser (docs/08): Futternapf, Dachantenne und
-#     Seitenantenne links (je 100 x 100 mm, außen; die Seitenantenne liegt in
-#     der Vertiefung zwischen den Holzteilen), Röhrchen der Lichtschranken
-#     A (Eingang) und B (Napf) außen an beiden Seitenwänden. Ausgeblendet: die
-#     Rahmenspule um den Kasten (Stufe 2) und die Ring-Antenne innen (entfällt).
+#     Chip-Leser (docs/08): Futternapf, Dachantenne (100 x 100 mm, außen),
+#     Bodenspule (Ringspule in einer Kreisnut in der Unterseite des Bodens,
+#     vor dem Napf), Röhrchen der Lichtschranken A (Eingang) und B (Napf)
+#     außen an beiden Seitenwänden. Ausgeblendet: die Seitenantenne links
+#     (Alternative zur Bodenspule), die Rahmenspule um den Kasten (Stufe 2)
+#     und die Ring-Antenne innen (entfällt).
 # Alle Komponenten liegen unverschoben im Ursprung der Falle und sind fixiert.
 # Bewegt wird über Parameter, nicht durch Ziehen.
 #
@@ -54,7 +55,7 @@
 import adsk.core, adsk.fusion, traceback, math, os
 
 SKRIPT_NAME = 'Kastenfalle'   # = Dateiname des Skripts
-REVISION = 12                 # bei jeder Änderung hochzählen
+REVISION = 13                 # bei jeder Änderung hochzählen
 # r2: Dach aus Polycarbonat statt Spanplatte, getragen von zwei Dachleisten
 #     (Spanplatte) oben innen. Lüftungslöcher nur noch in Polycarbonat
 #     (Seitenwände und Dach), Ø 10 statt 8, höchstens 30 mm. Rückwand ohne Löcher.
@@ -102,6 +103,11 @@ REVISION = 12                 # bei jeder Änderung hochzählen
 #     Türöffnung eine Spax 4 x 50 von unten (Loch im Boden, Vorbohrung in der
 #     Kante). Mehr passt nicht: außen liegt die Seitenwandnut, darüber die
 #     unterste Schraube der Führungsschiene.
+# r13: Bodenspule des Chip-Lesers (docs/08, sim/vergleich.py --boden): Kreisnut
+#     für eine selbst gewickelte Ringspule in der Unterseite des Bodens, Mitte
+#     vor der Napfmitte. Die Oberseite des Bodens bleibt unberührt. Dazu eine
+#     flache Zuleitungsnut vom hinteren Scheitel der Kreisnut zur linken
+#     Bodenkante. Die Spule ersetzt die Seitenantenne (jetzt ausgeblendet).
 
 BAURAUM_MM = 256.0            # Bambu Lab A1
 EPS = 1e-6                    # cm
@@ -202,6 +208,13 @@ PARAMETER = [
     ('ring_t',        '15 mm',  'mm', 'Ringrahmen in Laufrichtung'),
     ('ring_vor_napf', '75 mm',  'mm', 'Ringebene vor der Napfmitte (5–8 cm)'),
     ('ring_boden',    '5 mm',   'mm', 'Ring-Unterkante über Boden'),
+    # Bodenspule (docs/08): Ringspule in einer Kreisnut in der Unterseite des Bodens
+    ('spule_d',        '200 mm', 'mm', 'Bodenspule: Ø der Nutmitte (Fräszirkel: Radius spule_d / 2 bis Fräsermitte)'),
+    ('spule_vor_napf', '40 mm',  'mm', 'Bodenspule: Mitte vor der Napfmitte (sim/vergleich.py --boden)'),
+    ('spule_nut_b',    '5 mm',   'mm', 'Bodenspule: Nutbreite, gleicher Fräser wie die Nuten für das Polycarbonat'),
+    ('spule_rest',     '6 mm',   'mm', 'Bodenspule: Restdicke des Bodens über der Kreisnut'),
+    ('spule_zul_t',    '6 mm',   'mm', 'Bodenspule: Tiefe der Zuleitungsnut (kreuzt unter der Seitenwandnut)'),
+    ('spule_draht',    '3 mm',   'mm', 'Bodenspule: Wickelbündel am Nutgrund (Platzhalter, ca. 34 Wdg. 0,3 mm)'),
     # Antennen außen (docs/08), Lage aus der Simulation
     ('ant_a',          '100 mm', 'mm', 'Antenne Kantenlänge (vorhandene Antennen 100 x 100)'),
     ('ant_w',          '6 mm',   'mm', 'Antenne Wickelbreite (Platzhalter, messen)'),
@@ -274,6 +287,8 @@ ABGELEITET = [
     ('napf_x',           'innen_l - napf_abst',             'Napfmitte (x)'),
     ('ring_x',           'napf_x - ring_vor_napf',          'Ringebene (x)'),
     ('ring_z',           'ring_boden + ring_di / 2 + ring_w', 'Ringmitte (z)'),
+    ('spule_x',          'napf_x - spule_vor_napf',         'Mitte der Bodenspule (x)'),
+    ('spule_zul_x',      'spule_x + spule_d / 2',           'Zuleitungsnut (x): am hinteren Scheitel der Kreisnut'),
     ('ls_x',             'innen_l - ls_abst',               'Lichtschranke B (x)'),
     ('lueft_z2',         'holm_z0 - lueft_rand - lueft_d / 2',
                          'obere Lochreihe der Seitenwände (z), unter den Oberholmen'),
@@ -310,6 +325,7 @@ MATERIAL_GRUPPEN = [
                       'REF_LS_B_links', 'REF_LS_B_rechts']),
     ('Steel',        ['Riegelstift', 'REF_Hubmagnet', 'Steckbolzen_links', 'Steckbolzen_rechts']),
     ('ABS Plastic',  ['REF_Napf']),
+    ('Copper',       ['REF_Bodenspule']),
 ]
 # Durchsicht für das Polymerglas (0 = unsichtbar, 1 = deckend)
 DURCHSICHT = {
@@ -1031,6 +1047,33 @@ def chipleser_aussen_bauen(b):
     b.koerper('REF_Rahmenspule').isLightBulbOn = False
 
 
+def bodenspule_bauen(b):
+    """Ringspule des Chip-Lesers im Boden (docs/08): Kreisnut in der Unterseite,
+    die Oberseite des Bodens bleibt unberührt. Die Zuleitungsnut läuft vom
+    hinteren Scheitel der Kreisnut gerade zur linken Bodenkante und kreuzt flach
+    unter der Seitenwandnut; dort geht das Kabel in der Ecke zwischen Seitenwand
+    und Heckbrett nach oben. Der Draht ist ein REF_-Platzhalter am Nutgrund."""
+    mitte = {'x': 'spule_x', 'y': '0 mm'}
+    b.zylinder_achse('Spule_Kreisnut', 'z', mitte, 'spule_d + spule_nut_b',
+                     '-span_d - 1 mm', '-spule_rest', WEG, 'Boden',
+                     d_innen='spule_d - spule_nut_b')
+    b.quader('Spule_Zuleitung', 'spule_zul_x - spule_nut_b / 2', 'spule_zul_x + spule_nut_b / 2',
+             '0 mm', 'aussen_y + 1 mm', '-span_d - 1 mm', '-span_d + spule_zul_t', WEG, 'Boden')
+    b.zylinder_achse('REF_Bodenspule', 'z', mitte, 'spule_d + spule_draht',
+                     '-spule_rest - spule_draht', '-spule_rest', NEU, 'REF_Bodenspule',
+                     d_innen='spule_d - spule_draht')
+    # Die Bodenspule ersetzt die Seitenantenne, die bleibt als Alternative im Modell
+    b.koerper('REF_Antenne_Seite_links').isLightBulbOn = False
+
+
+def spule_windungen(d_mm, l_ziel=580e-6, r_buendel_mm=2.0):
+    """Startwert der Windungszahl einer Ringspule für l_ziel (WL-134: 580 µH),
+    wie sim/feldmodell.py. Immer mit dem LCR-Meter abgleichen."""
+    radius = d_mm / 2000.0
+    l1 = 4e-7 * math.pi * radius * (math.log(8 * radius / (r_buendel_mm / 1000.0)) - 2)
+    return math.sqrt(l_ziel / l1)
+
+
 def dachloecher_unter_antenne(b):
     """Dachlöcher unter der Dachantenne: (alle, davon unter der Wicklung)."""
     xs, ys = lueft_raster(b)
@@ -1241,7 +1284,7 @@ def hinweise_sammeln(b, anzahl_loecher):
     # Chip-Leser außen (docs/08)
     a0, a1 = mm('ant_x - ant_a / 2'), mm('ant_x + ant_a / 2')
     stahl = min(a0 - mm('mag_x0 + mag_l'), mm('innen_l + span_d - steck_tief') - a1)
-    h.append('{}Dach- und Seitenantenne {:.0f} x {:.0f} mm von {:.0f} bis {:.0f} mm hinter dem '
+    h.append('{}Dachantenne (und die ausgeblendete Seitenantenne) {:.0f} x {:.0f} mm von {:.0f} bis {:.0f} mm hinter dem '
              'Stirnbrett, {:.0f} mm vom nächsten Stahlteil (Hubmagnet vorn, Steckbolzen hinten; '
              'mind. 150)'.format(
                  ok(stahl >= 150), mm('ant_a'), mm('ant_a'), a0, a1, stahl))
@@ -1252,12 +1295,39 @@ def hinweise_sammeln(b, anzahl_loecher):
              'sie überschneiden sich im Modell.')
     s0, s1 = mm('ant_seite_z - ant_a / 2'), mm('ant_seite_z + ant_a / 2')
     reihe1, reihe2 = mm('lueft_z1 + lueft_d / 2'), mm('lueft_z2 - lueft_d / 2')
-    h.append('{}Seitenantenne links von {:.0f} bis {:.0f} mm Höhe, zwischen den Lochreihen '
+    h.append('{}Seitenantenne links (ausgeblendet) von {:.0f} bis {:.0f} mm Höhe, zwischen den Lochreihen '
              '(bis {:.0f} und ab {:.0f} mm)'.format(
                  ok(reihe1 < s0 and s1 < reihe2), s0, s1, reihe1, reihe2))
     ant_aussen = mm('pg_aussen + ant_seite_abst + ant_d')
     h.append('{}Seitenantenne liegt in der Vertiefung: Außenseite {:.1f} mm, Holz {:.1f} mm '
              'neben der Mitte'.format(ok(ant_aussen <= mm('aussen_y')), ant_aussen, mm('aussen_y')))
+    h.append('Seitenantenne links ist ausgeblendet: Die Bodenspule ersetzt sie (docs/08), sie bleibt '
+             'als Alternative im Modell.')
+    # Bodenspule: Kreisnut von unten, Abstände zu Seitenwandnut, Bodenschrauben und Heckbrett
+    sx, sr, nb = mm('spule_x'), mm('spule_d / 2'), mm('spule_nut_b')
+    zur_wandnut = mm('nut_y0') - sr - nb / 2
+    zur_schraube = (math.hypot(mm('innen_l + span_d / 2') - sx, mm('boden_schraube_y'))
+                    - sr - nb / 2 - mm('schraube_loch / 2'))
+    vor_heck = mm('innen_l') - (sx + sr + nb / 2)
+    h.append('{}Bodenspule: Kreisnut Ø {:.0f} (Nutmitte) x {:.0f} breit x {:.0f} tief in der Unterseite des '
+             'Bodens, Restdicke oben {:.0f} mm. Mitte {:.0f} mm hinter dem Stirnbrett, {:.0f} mm vor der '
+             'Napfmitte. {:.1f} mm bis zur Seitenwandnut, {:.0f} mm bis zur Bodenschraube im Heckbrett, '
+             '{:.1f} mm vor dem Heckbrett'.format(
+                 ok(mm('spule_rest') >= 5 and zur_wandnut >= 15 and zur_schraube >= 30 and vor_heck >= 5
+                    and mm('spule_draht') <= nb),
+                 mm('spule_d'), nb, mm('span_d - spule_rest'), mm('spule_rest'), sx,
+                 mm('spule_vor_napf'), zur_wandnut, zur_schraube, vor_heck))
+    steg = mm('span_d - nut_t - spule_zul_t')
+    zul_schraube = mm('innen_l + span_d / 2 - schraube_loch / 2') - mm('spule_zul_x + spule_nut_b / 2')
+    h.append('{}Zuleitungsnut {:.0f} x {:.0f} mm bei {:.0f} mm, vom hinteren Scheitel der Kreisnut zur '
+             'linken Bodenkante: {:.0f} mm Steg unter der Seitenwandnut, {:.1f} mm neben der Bodenschraube'.format(
+                 ok(steg >= 4 and zul_schraube >= 8 and mm('spule_zul_x + spule_nut_b / 2') <= mm('innen_l')),
+                 nb, mm('spule_zul_t'), mm('spule_zul_x'), steg, zul_schraube))
+    wdg = spule_windungen(mm('spule_d'))
+    h.append('Bodenspule wickeln: Startwert {:.0f} Windungen Kupferlackdraht 0,3 mm für 580 µH (ca. {:.0f} m '
+             'mit Zuleitung). Mit dem LCR-Meter auf die Induktivität der Originalantenne des Moduls '
+             'abgleichen, dann vergießen. Liest am Napf, nicht beim Hereinlaufen und kaum auf '
+             'Metalluntergrund (docs/08).'.format(wdg, wdg * math.pi * mm('spule_d') / 1000.0 + 1.5))
     zur_a = a0 - mm('ls_a_x + ls_rohr_d / 2')
     zur_b = mm('ls_x - ls_rohr_d / 2') - a1
     luft_rueck = mm('innen_l - napf_x - napf_d / 2')
@@ -1390,6 +1460,7 @@ def run(context):
         verschraubung_bauen(b)
         chipleser_referenz_bauen(b)
         chipleser_aussen_bauen(b)
+        bodenspule_bauen(b)
         bohrlehre_magnethalter(app, design, b)
 
         # 4) Material und Optik

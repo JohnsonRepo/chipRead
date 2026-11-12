@@ -1,6 +1,6 @@
 # 08 – Konzept: Katze erkennen und Chip prüfen, bevor die Falle auslöst
 
-**Stand 31.10.2026: Konzept für die eigene Kastenfalle ([07](07-kastenfalle.md)), nichts davon ist gebaut oder gemessen.** Zahlen aus der Simulation sind Vergleichswerte (siehe [05](05-antenne.md)), Händlerangaben sind ungeprüft.
+**Stand 12.11.2026: Konzept für die eigene Kastenfalle ([07](07-kastenfalle.md)), nichts davon ist gebaut oder gemessen. Neu: Statt der Seitenantenne ist eine Ringspule im Boden vor dem Napf eingeplant ([Antenne im Boden am Napf](#antenne-im-boden-am-napf)).** Zahlen aus der Simulation sind Vergleichswerte (siehe [05](05-antenne.md)), Händlerangaben sind ungeprüft.
 
 ## Aufgabe
 
@@ -15,8 +15,8 @@ Koordinaten wie im CAD-Modell: x ab Innenseite Stirnbrett (Tür) nach hinten, He
 ## Ergebnis vorweg
 
 1. **Erkennen mit zwei IR-Lichtschranken**, 940 nm, mit 38 kHz moduliert. Sender und Empfänger sitzen außen und **strahlen durch die Polycarbonat-Seitenwände**. **A** liegt hinter der Tür („Katze kommt rein“), **B** ist die im CAD-Modell schon vorgesehene Lichtschranke am Napf (65 cm, 10 cm hoch). Den Schwanz schützt keine Lichtschranke, sondern die Mechanik: Die Tür bleibt 25 mm über dem Boden stehen ([07](07-kastenfalle.md#schwanzschutz-nachrechnung)).
-2. **Antennen: eine auf dem Dach, eine an der linken Seitenwand**, beide mittig bei 50 cm. Unter dem nur 25 cm hohen Dach läuft die Katze geduckt, ihr Nacken ist dann nur wenige Zentimeter von der Dachantenne entfernt. **Die Dachantenne liest also schon beim Hereinlaufen.** Die Seitenantenne hilft beim Fressen und bei Katzen, die tief schleichen. Laut Simulation erreichen alle Laufbahnen Reserve ≥ 1, beim Fressen 86 % der Nackenpositionen. Sitzt der Chip wie üblich links, liest die Seitenantenne am Napf jede gerechnete Position (siehe [Chip links](#chip-links-warum-eine-antenne-an-die-linke-seite-gehört)).
-3. **Rückwand und Boden** lesen von außen fast nichts.
+2. **Antennen: eine auf dem Dach, dazu eine Ringspule im Boden vor dem Napf** (eingeplant am 12.11.2026, Rev. 13 des CAD-Modells). Unter dem nur 25 cm hohen Dach läuft die Katze geduckt, ihr Nacken ist dann nur wenige Zentimeter von der Dachantenne (Mitte bei 50 cm) entfernt. **Die Dachantenne liest also schon beim Hereinlaufen.** Die Bodenspule (Ø 20 cm, von unten in den Boden gefräst, Mitte 4 cm vor der Napfmitte) liest beim Fressen. Laut Simulation erreichen alle Laufbahnen und alle Nackenpositionen beim Fressen Reserve ≥ 1, auch mit links sitzendem Chip.
+3. **Bis 12.11.2026 geplant, jetzt Alternative: zweite Antenne an der linken Seitenwand** bei 50 cm. Mit ihr erreichen beim Fressen 86 % der Nackenpositionen Reserve ≥ 1 (siehe [Chip links](#chip-links-warum-eine-antenne-an-die-linke-seite-gehört)). **Rückwand und Boden** lesen mit der gekauften 100 × 100-Antenne von außen fast nichts.
 4. **Stufe 2: eine Rahmenspule außen um den Kasten**, wie bei einer Chip-Katzenklappe. Die Katze läuft durch die Spule hindurch. Laut Simulation überall Reserve ≥ 2, beim Fressen etwa viermal so viel wie Dach plus Seite. Dafür reicht ein Modul.
 5. **Auslösen:** Der ESP32 schaltet den Hubmagneten der Kastenfalle direkt. Betriebsart A fängt jede Katze und meldet die Nummer, Betriebsart B fängt nur Katzen ohne Chip. Was gilt, entscheidet der Verein (offene Entscheidung 3).
 
@@ -45,7 +45,7 @@ Mit `python3 vergleich.py --kasten` in [`sim/`](../sim/). Feldreserve 1 = Lesegr
 - **Dach:** Unter den quer laufenden Kanten der Spule zeigt das Feld längs zur Falle, also in Chiprichtung. Die Katze läuft 4–10 cm darunter durch. Beim Fressen ist der Nacken 9–16 cm tief, dort ist das Feld schwächer.
 - **Seitenwand:** Der Kasten ist nur 25 cm breit und hat kein Gitter, der Nacken ist also nur rund 13 cm von der Wand entfernt. In der Vereinsfalle (37 cm, Stahlgitter) fiel die Seitenwand deshalb durch, hier nicht.
 - **Rückwand:** 19 mm Spanplatte und der Napf liegen dazwischen, der Nacken ist 17–24 cm entfernt.
-- **Boden:** Das Feld steht senkrecht, der Chip liegt waagerecht.
+- **Boden:** Gerechnet ist hier die gekaufte Antenne unter der Platte bei 55 cm, also genau unter dem Nacken. Dort steht das Feld senkrecht, der Chip liegt waagerecht. Weiter hinten am Napf sieht es anders aus, siehe [unten](#antenne-im-boden-am-napf).
 - **Rahmenspule:** Im ganzen Querschnitt läuft das Feld längs zur Falle. Kopfhaltung und Laufweg spielen kaum eine Rolle.
 
 ### Chip links: Warum eine Antenne an die linke Seite gehört
@@ -67,6 +67,8 @@ Der Chip sitzt links im Nacken und wandert oft Richtung linke Schulter ([03](03-
 
 ### Bauvorschlag Stufe 1: Dach und linke Seitenwand
 
+**Seit 12.11.2026 ist statt der Seitenantenne die [Bodenspule](#antenne-im-boden-am-napf) eingeplant.** Die Punkte zur Dachantenne, zu Modulen, Abstimmung und Wechselbetrieb gelten weiter, die zur Seitenantenne nur, falls sie doch gebaut wird. Im CAD-Modell ist sie ausgeblendet.
+
 Im CAD-Modell der Kastenfalle ([`cad/Kastenfalle`](../cad/README.md#kastenfalle), ab Rev. 3) stehen beide Antennen und die Lichtschranken als Platzhalter (`REF_…`) an diesen Stellen. Lage und Maße sind Parameter (`ant_*`, `ls_*`, `rahmen_*`).
 
 - **Dachantenne** mittig auf dem Dach, Mitte 50 cm hinter dem Stirnbrett. **Auf Abstandshaltern (≥ 5 mm)**, damit die Lüftungslöcher im Dach frei bleiben. Ist die Antenne innen offen (nur Wicklung), verdeckt sie kaum Löcher. Ist sie eine geschlossene Platte, die Löcher darunter nicht als Lüftung mitzählen.
@@ -84,6 +86,60 @@ Im CAD-Modell der Kastenfalle ([`cad/Kastenfalle`](../cad/README.md#kastenfalle)
 - **Lage 52,5 oder 57,5 cm hinter dem Stirnbrett**, also zwischen zwei Lochspalten der Seitenwände (Raster 5 cm).
 - In einer gedruckten Drahtführung. **Unter dem Boden** in einer Nut oder zwischen zwei Kufen, damit der Draht nicht gequetscht wird, wenn die Falle auf dem Boden steht.
 - Ein Modul, kein Wechselbetrieb. Das zweite Modul bleibt Ersatz.
+
+### Antenne im Boden am Napf
+
+**Stand 12.11.2026: eingeplant als Ringspule Ø 20 cm, von unten in den Boden gefräst (Rev. 13 des CAD-Modells, Maße und Einbau in [07](07-kastenfalle.md#bodenspule)). Nichts gebaut, nichts gemessen.** Die Antenne wird in die Bodenplatte eingefräst, der Innenraum bleibt leer. Gerechnet mit `python3 vergleich.py --boden`. Die Napfmitte liegt 68 cm hinter dem Stirnbrett (7 cm vor dem Heckbrett), alle Zonen wie oben.
+
+| Variante | Fressen Median | ≥ 1 | ≥ 2 | Laufen ≥ 1 | Chip links, Fressen ≥ 1 |
+|---|---|---|---|---|---|
+| Dach, 1 Antenne (zum Vergleich) | 1,3 | 72 % | 21 % | 100 % | 65 % |
+| Dach + Seite links (bisheriger Plan) | 1,7 | 86 % | 38 % | 100 % | 100 % |
+| Gekaufte Antenne 100 × 100 genau unter der Napfmitte | 0,9 | 36–41 % | 2–4 % | 0 % | 29–33 % |
+| Gekaufte Antenne, Mitte 5 cm vor der Napfmitte | 1,2–1,4 | 69–77 % | 17–24 % | 0 % | 62–69 % |
+| Ringspule Ø 16 cm (39 Windungen), Mitte 4 cm vor der Napfmitte | 1,8 | 99 % | 42 % | 0 % | 95 % |
+| **Ringspule Ø 20 cm (34 Windungen), Mitte 4 cm vor der Napfmitte** | **2,1–2,3** | **100 %** | **55–64 %** | 14–20 % | **100 %** |
+| Dach + gekaufte Antenne im Boden (5 cm vor der Napfmitte) | 1,8 | 100 % | 38 % | 100 % | 100 % |
+| **Dach + Ringspule Ø 20 cm im Boden** | **2,4** | **100 %** | **76 %** | **100 %** | **100 %** |
+
+Bei Spannen gilt der kleinere Wert für die von unten eingefräste Spule (gerechnet mit der Spulenmitte 10 mm unter der Bodenoberseite, im Modell sind es 7–8 mm), der größere für die von oben eingefräste unter einem dünnen Deckel (4 mm). Einzelwerte gelten von unten. Die Windungszahlen gelten für 580 µH.
+
+**Was das heißt:**
+
+- **Genau unter dem Napf ist die gekaufte Antenne schlechter als auf dem Dach.** Über der Spulenmitte steht das Feld senkrecht. Erst über dem Spulenrand und davor kippen die Feldlinien nach vorn und passen dann zum schräg nach unten liegenden Chip. Der Nacken ist beim Fressen 8–15 cm vor der Napfmitte, dafür liegt die kleine Antenne zu weit hinten.
+- **5 cm weiter vorn** (Mitte unter dem vorderen Napfrand) erreicht sie am Napf etwa die Dachantenne.
+- **Eine größere, selbst gewickelte Spule im Boden ist am Napf klar besser** als Dach und als Dach plus Seite. Ø 20 cm passt in den 25 cm breiten Boden: Die Nut bleibt gut 2 cm von den Seitenwandnuten und 6 cm von den Bodenschrauben im Heckbrett entfernt.
+- **Beim Hereinlaufen liest der Boden nicht,** der Nacken ist dann 15–21 cm hoch. Dafür bleibt die Dachantenne nötig. Die Bodenspule ersetzt also die Seitenantenne, nicht das Dach.
+- **Kopfhaltung:** Mit waagerechtem Chip (0°) sinkt der Anteil ≥ 1 bei der Ringspule auf 68 %, bei 30° und 60° sind es 100 %. Dach und gekaufte Antenne im Boden liegen bei 0° unter 40 %.
+
+**Metall unter der Falle** (Ringspule Ø 20 cm von unten, ungünstigster Fall, geschlossene Blechfläche):
+
+| Untergrund | Fressen Median | ≥ 1 |
+|---|---|---|
+| Holz, Erde, Gras, Stein | 2,1 | 100 % |
+| Blech 10 cm unter dem Boden | 1,9 | 100 % |
+| Blech 5 cm unter dem Boden | 1,6 | 90 % |
+| Blech 2 cm unter dem Boden | 1,1 | 60 % |
+| Blech direkt unter dem Boden | 0,5 | 2 % |
+
+Auf einem Blechtisch, einer Ladefläche aus Metall oder einem Gitterrost liest die Bodenspule kaum. Die Dachantenne betrifft das nicht. Bewehrter Beton liegt dazwischen und ist nicht gerechnet.
+
+**Einbau, Boden bleibt glatt:**
+
+- **Von unten fräsen (so eingeplant).** Die Oberseite des Bodens bleibt unberührt: keine Fuge, keine Stufe, nichts für Krallen und Nässe. Restdicke oben 6 mm. Das kostet gegenüber dem Einbau von oben etwa 10 % Reserve.
+  - *Ringspule:* Kreisnut mit dem Fräszirkel, 5 mm breit (im Modell, 4–6 mm gehen), 13 mm tief. 34 Windungen Kupferlackdraht 0,3 mm sind nur ein Bündel von gut 2 mm. Dazu eine gerade Nut für die verdrillte Zuleitung bis zur Bodenkante. Erst abgleichen, dann mit Epoxidharz oder Heißkleber vergießen.
+  - *Gekaufte Antenne:* Tasche in Antennengröße plus 2 mm, Antenne satt in Silikon oder Montagekleber betten, damit sie die dünne Stelle stützt. Von unten ein Deckel aus 3–4 mm Kunststoff in einem Falz, bündig oder leicht vertieft, eingeklebt oder mit Kunststoffschrauben.
+  - Die Falle auf zwei Holzleisten als Kufen stellen, damit der Boden nicht auf der Spule aufliegt und Abstand zum Untergrund hat.
+- **Von oben, Draht in einer Nut:** Nut 4 mm breit und 4 mm tief, Draht einlegen, mit Epoxidharz leicht überfüllt vergießen, nach dem Aushärten plan abziehen und den Boden lackieren. Kein Deckel, also keine Kante. Die Beschichtung der Platte ist an der Nut aber durchbrochen und muss dicht versiegelt werden.
+- **Von oben mit Deckel** (gekaufte Antenne): Tasche plus umlaufender Falz 10 mm breit, genau so tief wie der Deckel dick ist, Deckel aus dem 4-mm-Polycarbonat einkleben und die Fuge bündig abziehen. Die Fuge liegt dann genau dort, wo Futter und Wasser hinkommen. Quillt die Spanplatte, entsteht doch eine Stufe. Deshalb nur zweite Wahl.
+- **Zusätzlich:** Die herausnehmbare Unterlage aus [07](07-kastenfalle.md) deckt alles ab. Sie muss flach durch beide Türebenen laufen, und die 25 mm unter der Tür gelten dann ab ihrer Oberseite.
+
+**Zu beachten:**
+
+- Eine selbst gewickelte Spule muss dieselbe Induktivität haben wie die Originalantenne des Moduls. Die ist bei den vorhandenen Modulen noch nicht gemessen (LCR-Meter).
+- Kein Metall in Spulennähe: Napf aus Kunststoff oder Keramik, Deckel mit Kunststoffschrauben. Die Stahlschrauben im Heckbrett und die M8-Fassungen der Lichtschranke B liegen 6 bzw. 11 cm entfernt, deshalb eingebaut nachstimmen.
+- Der Napf muss an seinem Platz bleiben (rutschfeste Unterseite, Platz markieren). Die Spule liest vor dem Napf, nicht darüber.
+- **Erst messen, dann fräsen:** Antenne oder eine probeweise gewickelte Spule lose unter den Boden legen (Falle auf zwei Leisten) und mit dem Transponder in Fresshaltung testen, siehe [06](06-testplan.md), Schritt 11.
 
 ## Ablauf
 
@@ -189,7 +245,7 @@ Beide liegen zwischen den Lochreihen der Seitenwände. Es gibt zwei Wege:
    │      └─ GPIO 33 ──► MOSFET ──► Hubmagnet (direkt am Akku, Freilaufdiode)
    │
    └──► 5-V-Linearregler (falls 5-V-Module) ──┬─► Schalter 1 ──► Modul 1 ── Dachantenne
-                                              └─► Schalter 2 ──► Modul 2 ── Seitenantenne
+                                              └─► Schalter 2 ──► Modul 2 ── Bodenspule
 ```
 
 **Pins (Vorschlag)**, frei bei OLED- und TFT-Variante, passend zur Tischtest-Firmware:
@@ -197,7 +253,7 @@ Beide liegen zwischen den Lochreihen der Seitenwände. Es gibt zwei Wege:
 | GPIO | Funktion |
 |---|---|
 | 26 | RX Modul 1 (Dach), über Spannungsteiler (wie Tischtest) |
-| 16 | RX Modul 2 (Seite), über Spannungsteiler |
+| 16 | RX Modul 2 (Boden), über Spannungsteiler |
 | 17 | Modul 1 ein (Highside-Schalter) |
 | 19 | Modul 2 ein (Highside-Schalter) |
 | 13 | IR-LED A (38 kHz) |

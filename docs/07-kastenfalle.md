@@ -1,6 +1,6 @@
 # 07 – Eigene Kastenfalle: Gerüst und Auslösemechanik
 
-**Stand 06.11.2026: Planung, Rev. 12 des Modells (zweite Tür hinten statt Rückwand, Riegel per Hand, Lichtschranken-Bohrung Ø 9; jedes Teil eine eigene Komponente, einzeln als STEP exportierbar; Boden mit Stirn- und Heckbrett verschraubt).** CAD-Modell: [`cad/Kastenfalle`](../cad/README.md#kastenfalle). Noch nichts gebaut oder gemessen. Das Polycarbonat liegt im Warenkorb, siehe [Bestellung](#bestellung-polycarbonat).
+**Stand 12.11.2026: Planung, Rev. 13 des Modells (zweite Tür hinten statt Rückwand, Riegel per Hand, Lichtschranken-Bohrung Ø 9; jedes Teil eine eigene Komponente, einzeln als STEP exportierbar; Boden mit Stirn- und Heckbrett verschraubt; [Bodenspule](#bodenspule) des Chip-Lesers in der Unterseite des Bodens).** CAD-Modell: [`cad/Kastenfalle`](../cad/README.md#kastenfalle). Noch nichts gebaut oder gemessen. Das Polycarbonat liegt im Warenkorb, siehe [Bestellung](#bestellung-polycarbonat).
 
 Die Falle des Vereins ([01](01-falle-bestand.md)) bleibt unverändert. Hier wird eine **eigene Kastenfalle** geplant.
 
@@ -56,7 +56,7 @@ Die Falle des Vereins ([01](01-falle-bestand.md)) bleibt unverändert. Hier wird
                                    ◄12►  Holz außen neben der Nut, steht 12,5 mm über
 ```
 
-- **Seitenwände** stecken ringsum in Nuten: unten im Boden, oben im Oberholm, vorn im Stirnbrett, hinten im Heckbrett. Außen bleiben 12 mm Holz stehen, das Holz steht also 12,5 mm über die Platte. Eine Wand oder ein Türrahmen trifft zuerst das Holz. Die Seitenantenne und die Lichtschranken sitzen in dieser Vertiefung auf dem Polycarbonat.
+- **Seitenwände** stecken ringsum in Nuten: unten im Boden, oben im Oberholm, vorn im Stirnbrett, hinten im Heckbrett. Außen bleiben 12 mm Holz stehen, das Holz steht also 12,5 mm über die Platte. Eine Wand oder ein Türrahmen trifft zuerst das Holz. Die Lichtschranken sitzen in dieser Vertiefung auf dem Polycarbonat, dort läuft auch das Kabel der Bodenspule nach oben.
 - **Dach** liegt auf den Oberholmen und ist seitlich 10 mm von den Außenkanten eingerückt. Vorn und hinten steckt es in einer Nut in Stirn- und Heckbrett. Es liegt bewusst nicht in einer Nut zwischen den Holmen, sonst entstünde oben eine Wanne, in der Regen steht und durch die Lüftungslöcher in die Falle läuft.
 - **Nuten:** 5 mm breit (Plattendicke + 1 mm), 8 mm tief, 12 mm von der Außenkante. Sie liegen alle in Plattenflächen, keine in einer Spanplattenkante, dort würde die Spanplatte ausbrechen. Am Nutgrund bleiben je Seite 1,5 mm Luft. Polycarbonat dehnt sich bei 40 K Temperaturunterschied auf dieser Länge um ca. 1 mm je Seite.
 - **Werkzeug:** Oberfräse mit 5-mm-Nutfräser oder Tischkreissäge (zwei Schnitte nebeneinander). Durchgehende Nuten (Boden, Oberholme) gehen auch mit der Säge. An Stirn- und Heckbrett enden die Nuten über der Seitenwand (bei 239 mm Höhe) bzw. neben dem Dach. Das geht am einfachsten mit der Oberfräse. Mit der Säge durchgehend nuten und den sichtbaren Rest oben mit einer Leiste füllen.
@@ -78,7 +78,7 @@ Die Falle des Vereins ([01](01-falle-bestand.md)) bleibt unverändert. Hier wird
 
 Einkauf: **24 × Spax 4 × 25, 14 × Spax 4 × 20, 8 × Spax 4 × 50 (4 davon mit Senkkopf für den Boden), 12 Karosseriescheiben 4,3 × 15, 2 Steckbolzen Ø 5** (siehe [Hintere Tür](#hintere-tür-und-herausholen-der-katze)), jeweils ein paar mehr.
 
-Die Dachschrauben liegen mindestens 61 mm neben der Dachantenne, der Hubmagnet 41 cm davor. Nach dem Anbau die Antennen trotzdem abstimmen ([08](08-erkennung-und-chippruefung.md)).
+Die Dachschrauben liegen mindestens 61 mm neben der Dachantenne, der Hubmagnet 41 cm davor. Die Bodenspule liegt 55 mm von den Bodenschrauben im Heckbrett entfernt. Nach dem Anbau die Antennen trotzdem abstimmen ([08](08-erkennung-und-chippruefung.md)).
 
 ### Bohrplan
 
@@ -88,6 +88,8 @@ Maße in mm, Lochmitte.
 |---|---|---|---|
 | Dach (763 × 263), Maße wie [bestellt](#bestellung-polycarbonat) | 2 Reihen à 6, Ø 7 | 37, 175, 313, 450, 588, 726 | je 21 vom Rand (110,5 von der Mitte; im Modell 20,5 und 111) |
 | Boden (824 × 283), Schrauben in Stirn- und Heckbrett | 4 × Ø 4,5, von unten ansenken | 27,5 und 796,5 (Mitte von Stirn- bzw. Heckbrett) | 35,5 vom Rand (106 von der Mitte) |
+| Boden, **Unterseite**: Kreisnut der [Bodenspule](#bodenspule) | Ø 200 (Nutmitte), 5 breit, 13 tief | Mitte 677 | Mitte 141,5 (Brettmitte) |
+| Boden, **Unterseite**: Zuleitungsnut | 5 breit, 6 tief | Fräsermitte 777 (hinterer Scheitel der Kreisnut) | von der Kreisnut bis zur linken Längskante |
 
 | Teil | Löcher | ab Unterkante des Teils | quer |
 |---|---|---|---|
@@ -101,6 +103,8 @@ Maße in mm, Lochmitte.
 Die Abschnitte stehen von unten nach oben auf dem Boden: Abschnitt 1 von 0 bis 243 mm, Abschnitt 2 bis 486 mm Höhe. Zwischen ca. 246 und 258 mm Höhe sitzt keine Schraube, dort liegt hinten im Stirnbrett die Nut für das Dach.
 
 ## Montage
+
+**Vorher, am losen Boden:** Kreisnut und Zuleitungsnut in die Unterseite fräsen, Spule wickeln, abgleichen und vergießen ([Bodenspule](#bodenspule)). Später lässt sich der Boden nur noch mit dem ganzen Kasten wenden. Das Kabel kommt an der linken Bodenkante heraus, 10 mm vor dem Heckbrett, und läuft dort in der Ecke zwischen Seitenwand und Heckbrett nach oben.
 
 1. Seitenwände und Dach kommen gebohrt vom Zuschnitt ([Bestellung](#bestellung-polycarbonat)). Alle Löcher und Kanten beidseitig entgraten, die Türunterkanten runden.
 2. Heckbrett auf den Boden stellen (Innenseite 37 mm vor der Hinterkante des Bodens), durch die zwei Löcher im Boden Ø 2,5 in die Kante vorbohren und von unten mit Spax 4 × 50 (Senkkopf) verschrauben.
@@ -244,11 +248,11 @@ Die Maße folgen den Parametern im Fusion-Skript. Ändert sich etwas, steht die 
 
 **Polycarbonat bestellen:** Zeichnungen mit allen Bohrungen in [`cad/Kastenfalle/zuschnitt/Zuschnitt_Polycarbonat.pdf`](../cad/Kastenfalle/zuschnitt/Zuschnitt_Polycarbonat.pdf), dazu je Teil eine DXF. Zusammen 5 Platten, 0,67 m², 142 Bohrungen. Das Riegelloch der vorderen Tür nicht mitbestellen, es wird beim Einbau gebohrt (Montage, Schritt 9).
 
-**Spanplatte:** Zeichnungen mit Ausschnitten, Nuten und Sacklöchern in [`cad/Kastenfalle/zuschnitt/Zuschnitt_Spanplatte.pdf`](../cad/Kastenfalle/zuschnitt/Zuschnitt_Spanplatte.pdf). Alle Seitenwandnuten liegen 12 bis 17 mm von der Außenkante, das ist eine Anschlageinstellung für alle Teile. Der Boden ist mit vier Spax von unten mit Stirn- und Heckbrett verschraubt (siehe [Verschraubung](#verschraubung)).
+**Spanplatte:** Zeichnungen mit Ausschnitten, Nuten und Sacklöchern in [`cad/Kastenfalle/zuschnitt/Zuschnitt_Spanplatte.pdf`](../cad/Kastenfalle/zuschnitt/Zuschnitt_Spanplatte.pdf). Alle Seitenwandnuten liegen 12 bis 17 mm von der Außenkante, das ist eine Anschlageinstellung für alle Teile. Der Boden ist mit vier Spax von unten mit Stirn- und Heckbrett verschraubt (siehe [Verschraubung](#verschraubung)). Die Kreisnut der [Bodenspule](#bodenspule) steht auf dem eigenen Blatt „Boden, Unterseite“.
 
 | Teil | Stück | Maß in mm | Material | Bearbeitung |
 |---|---|---|---|---|
-| Boden | 1 | 824 × 283 | Spanplatte 19 | ragt vorn und hinten je 18 mm über Stirn- bzw. Heckbrett (37 mm vor deren Innenseite), Führungen und Türen stehen darauf, flach durch die Türebenen. Kanten runden. Oben 2 Nuten längs, durchgehend. 4 Löcher Ø 4,5 für die Schrauben in Stirn- und Heckbrett, unten angesenkt |
+| Boden | 1 | 824 × 283 | Spanplatte 19 | ragt vorn und hinten je 18 mm über Stirn- bzw. Heckbrett (37 mm vor deren Innenseite), Führungen und Türen stehen darauf, flach durch die Türebenen. Kanten runden. Oben 2 Nuten längs, durchgehend. 4 Löcher Ø 4,5 für die Schrauben in Stirn- und Heckbrett, unten angesenkt. Unten Kreisnut Ø 200 × 5 × 13 für die Bodenspule und Zuleitungsnut 5 × 6 zur linken Kante |
 | Stirnbrett | 1 | 486 hoch × 283 | Spanplatte 19 | Ausschnitt 190 × 220 unten mittig, Riegelbohrung Ø 5,5 durch, mittig in 266 mm Höhe. Hinten 2 Nuten senkrecht bis 239 mm Höhe, 1 Nut waagerecht für das Dach (249,5–254,5 mm hoch, 266 mm lang, mittig). Unten 2 Vorbohrungen Ø 2,5 in der Kante (beim Zusammenbau) |
 | Heckbrett | 1 | 486 hoch × 283 | Spanplatte 19 | wie das Stirnbrett: Ausschnitt 190 × 220 unten mittig, innen 2 Nuten senkrecht bis 239 mm Höhe und 1 Nut für das Dach. Statt der Riegelbohrung 4 Sacklöcher Ø 5,5 × 8 für die Steckbolzen (Bohrplan). Unten 2 Vorbohrungen Ø 2,5 in der Kante (beim Zusammenbau) |
 | Oberholm | 2 | 750 × 44 | Spanplatte 19 | unten 1 Nut längs, durchgehend |
@@ -261,7 +265,7 @@ Die Maße folgen den Parametern im Fusion-Skript. Ändert sich etwas, steht die 
 | Riegelstift | 1 | Ø 5 × ca. 51 | Stahl | Spitze leicht gerundet, Verbindung zum Magnetanker je nach Magnet |
 | Steckbolzen | 2 | Ø 5, ca. 20 mm Schaft + Kopf/Ring | Stahl | z. B. Steckbolzen mit Ring oder 5-mm-Stahlstift mit umgebogenem Griff, an einer Schnur sichern |
 
-Alle Nuten: 5 mm breit, 8 mm tief, Außenkante der Nut 12 mm von der Außenkante des Holzteils.
+Alle Nuten für das Polycarbonat: 5 mm breit, 8 mm tief, Außenkante der Nut 12 mm von der Außenkante des Holzteils.
 
 **Außenmaße** des Kastens ca. 824 × 283 × 505 mm (Führung und Magnet liegen innerhalb). Die Röhrchen der Lichtschranken stehen seitlich noch je ca. 18 mm über das Holz. **Gewicht** ca. 11 kg, davon ca. 6,6 kg Spanplatte, 3,2 kg Polycarbonat und 1,2 kg gedruckte Führungen. Mit 16-mm-Platte wird sie leichter, dann werden aber die Nutwangen dünner.
 
@@ -329,7 +333,32 @@ Der Shop misst von der linken Kante und von der Unterkante der Platte bis zur Lo
 
 ## Chip-Leser in dieser Falle
 
-**Neu (31.10.2026): Die Antennen sollen außen sitzen,** der Ring im Innenraum entfällt damit. Konzept mit Simulation, Lichtschranken und Auslösung in [08](08-erkennung-und-chippruefung.md). Im CAD-Modell (ab Rev. 3) sitzen Dach- und Seitenantenne sowie die Lichtschranken A und B als Platzhalter außen, Ring und Rahmenspule sind ausgeblendet. Die Punkte unten gelten für den Ring und bleiben als Vergleich stehen.
+**31.10.2026: Die Antennen sollen außen sitzen,** der Ring im Innenraum entfällt damit. Konzept mit Simulation, Lichtschranken und Auslösung in [08](08-erkennung-und-chippruefung.md). **12.11.2026 (Rev. 13): Dachantenne außen und eine Ringspule in der Unterseite des Bodens vor dem Napf** (Vorgabe: Antenne in den Boden fräsen, Boden bleibt glatt). Im CAD-Modell sitzen Dachantenne, Bodenspule und die Lichtschranken A und B als Platzhalter, die Seitenantenne (Alternative zur Bodenspule), Ring und Rahmenspule sind ausgeblendet.
+
+### Bodenspule
+
+Eine selbst gewickelte Ringspule liegt in einer Kreisnut in der **Unterseite** des Bodens. Die Oberseite wird nicht angefasst: keine Fuge, keine Stufe, nichts für Krallen und Nässe. Warum diese Lage und Größe, steht in [08](08-erkennung-und-chippruefung.md#antenne-im-boden-am-napf). Zeichnung: Blatt „Boden, Unterseite“ in [`Zuschnitt_Spanplatte.pdf`](../cad/Kastenfalle/zuschnitt/Zuschnitt_Spanplatte.pdf).
+
+| | Maß | Parameter |
+|---|---|---|
+| Kreisnut, Ø der Nutmitte | 200 mm (Fräszirkel: Radius 100 bis Fräsermitte) | `spule_d` |
+| Nutbreite | 5 mm, gleicher Fräser wie die Nuten für das Polycarbonat | `spule_nut_b` |
+| Nuttiefe von unten | 13 mm, darüber bleiben 6 mm stehen | `spule_rest` |
+| Mitte | 640 mm hinter dem Stirnbrett (677 ab Vorderkante Boden), Brettmitte. Das sind 40 mm vor der Napfmitte | `spule_vor_napf` |
+| Zuleitungsnut | 5 breit, 6 tief, Fräsermitte 777 ab Vorderkante, vom hinteren Scheitel der Kreisnut gerade zur linken Längskante | `spule_zul_t` |
+
+- **Abstände:** 22 mm bis zur Seitenwandnut, 55 mm bis zu den Bodenschrauben im Heckbrett, 7,5 mm vor dem Heckbrett. Die Zuleitungsnut kreuzt unter der linken Seitenwandnut, dazwischen bleiben 5 mm Holz, deshalb ist sie nur 6 mm tief.
+- **Fräsen:** Brett mit der Unterseite nach oben, Kreisnut mit dem Fräszirkel in zwei bis drei Zustellungen. Frästiefe an einem Reststück einstellen und nachmessen. Das Loch für den Zirkeldorn höchstens 10 mm tief, es darf oben nicht durchkommen. Nuten danach lackieren, die Spanplatte ist dort offen.
+- **Wickeln:** Startwert **34 Windungen** Kupferlackdraht 0,3 mm für 580 µH (WL-134), an den Nutgrund gelegt. Das Bündel ist nur gut 2 mm dick. Anfang und Ende verdrillt durch die Zuleitungsnut führen.
+- **Abgleichen, dann vergießen:** ein paar Windungen mehr wickeln, mit dem LCR-Meter auf die Induktivität der Originalantenne des Moduls abnehmen. Erst wenn die Spule am Modul liest, die Nuten mit Epoxidharz vergießen und bündig abziehen. Danach lässt sich nichts mehr ändern.
+- **Kabel:** kommt an der linken Bodenkante 10 mm vor dem Heckbrett heraus und läuft in der Ecke zwischen Seitenwand und Heckbrett nach oben zur Elektronik auf dem Dach. Dort steht das Holz 12,5 mm über, das Kabel liegt geschützt und außerhalb des Innenraums. Die Zuleitung gehört zum Schwingkreis: kurz halten, verdrillen, nach dem Verlegen nachstimmen.
+- **Einkauf:** ca. 25 m Kupferlackdraht 0,3 mm, Epoxidharz zum Vergießen, Lack für die Nuten.
+- **Untergrund:** Auf Blech (Ladefläche, Blechtisch, Gitterrost) liest die Bodenspule kaum ([08](08-erkennung-und-chippruefung.md#antenne-im-boden-am-napf)). Zwei Holzleisten als Kufen unter dem Boden geben Abstand und schützen den Kabelaustritt. Sie sind noch nicht im Modell.
+- **Erst messen, dann fräsen:** Die Induktivität der Originalantenne ist noch nicht gemessen. Vor dem Fräsen eine Probespule lose unter den Boden legen und mit dem Transponder testen ([06](06-testplan.md), Schritt 11).
+
+### Ring innen (entfällt, nur zum Vergleich)
+
+Die Punkte unten gelten für den Ring um den Napf und bleiben als Vergleich stehen.
 
 - **Kein Stahlgitter:** Die Simulation ([05](05-antenne.md)) rechnet mit Gitterdämpfung k = 0,5–1. Hier gibt es kein Gitter, der Ring um den Napf hat also eher mehr Reserve. Prüfen per Messung (Testplan [06](06-testplan.md)).
 - **Ring passt:** Innen Ø 190 mm, außen ca. 214 mm. Seitlich bleiben je 18 mm, oben 31 mm Luft. Die Oberholme stören nicht: Wo sie beginnen (97,5 mm von der Mitte), ist der Ring nur 156 mm hoch, der Holm beginnt bei 231 mm. Ringebene 75 mm vor der Napfmitte, dazwischen 7,5 mm Luft zum Napf.
@@ -346,3 +375,4 @@ Der Shop misst von der linken Kante und von der Unterkante der Platte bis zur Lo
 5. Griff zum Anheben der Tür. **Akku und Elektronik:** in ein eigenes Gehäuse, das auf dem Dach in die Oberholme geschraubt wird. Hinten ist jetzt die Tür. Die Dachlöcher dürfen dabei nicht zugedeckt werden.
 6. **Funktionstest** nach dem Bau: Tür 20-mal auslösen, jedes Mal prüfen, ob der Stift über der Tür einrastet. Mit einem Gegenstand von innen gegen die Tür drücken und hebeln.
 7. **Schwanzschutz:** Spalt unter der Tür (25 mm) mit dem kleinsten Tier prüfen, das gefangen werden soll, und mit Schwanzattrappen nachstellen ([06](06-testplan.md), Schritt 12).
+8. **Bodenspule:** Induktivität der Originalantenne messen und Vorversuch mit einer Probespule, bevor gefräst wird. Platz des zweiten Lesemoduls und Kabelweg festlegen. Kufen unter dem Boden ja oder nein.

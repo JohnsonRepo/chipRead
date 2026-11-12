@@ -14,6 +14,7 @@ Aufruf:  python3 vergleich.py            (Standardtabellen)
          python3 vergleich.py --decke    (Decke: Abstand zum Gitter variieren)
          python3 vergleich.py --ring     (Ring: Größe und Kopfposition variieren)
          python3 vergleich.py --kasten   (Kastenfalle: Antennen außen)
+         python3 vergleich.py --boden    (Kastenfalle: Antenne im Boden am Napf)
 """
 import sys
 import numpy as np
@@ -208,6 +209,78 @@ def kasten_links():
               + " ".join(f"{v:14.0f}%" for v in fress))
 
 
+# Antenne im Boden am Napf (docs/08, Frage vom 12.11.2026). Spulenmitte unter der Bodenoberseite:
+# von oben eingefräst unter einem dünnen Deckel 4 mm, von unten eingefräst (6 mm Restdicke) 10 mm
+K_NAPF_X = KX - 0.07
+K_Z_OBEN, K_Z_UNTEN = -0.004, -0.010
+
+
+def k_boden(xc, z=K_Z_UNTEN):
+    """Gekaufte Antenne 100 x 100 mm flach im Boden."""
+    return Antenne(rechteck([xc, KYC, z], [1, 0, 0], [0, 1, 0], K_A, K_A), K_N)
+
+
+def k_boden_ring(xc, d, z=K_Z_UNTEN, blech=None):
+    """Selbst gewickelte Ringspule in einer Kreisnut im Boden. blech = Höhe einer
+    Metallfläche unter der Falle (Spiegelstrom, k = 1), None = kein Metall."""
+    spiegel, k = ((2, blech), 1.0) if blech is not None else (None, 0.0)
+    return Antenne(kreis([xc, KYC, z], [1, 0, 0], [0, 1, 0], d), windungen_kreis(d), spiegel, k)
+
+
+def kasten_boden():
+    """Antenne im Boden am Napf, verglichen mit Dach und Dach + Seite."""
+    napf = K_NAPF_X
+    ring = lambda z=K_Z_UNTEN: k_boden_ring(napf - 0.04, 0.20, z)
+    varianten = [
+        ("Dach x=50 (zum Vergleich)", [k_dach(0.50)]),
+        ("Dach + Seite links (Plan)", [k_dach(0.50), k_seite(0.50)]),
+        ("100x100 unter Napfmitte, von oben", [k_boden(napf, K_Z_OBEN)]),
+        ("100x100 unter Napfmitte, von unten", [k_boden(napf)]),
+        ("100x100 5 cm vor Napfmitte, von oben", [k_boden(napf - 0.05, K_Z_OBEN)]),
+        ("100x100 5 cm vor Napfmitte, von unten", [k_boden(napf - 0.05)]),
+        (f"Ring d=16, N={windungen_kreis(0.16):.0f}, 4 cm vor Napfmitte", [k_boden_ring(napf - 0.04, 0.16)]),
+        (f"Ring d=20, N={windungen_kreis(0.20):.0f}, von oben", [ring(K_Z_OBEN)]),
+        (f"Ring d=20, N={windungen_kreis(0.20):.0f}, von unten", [ring()]),
+        ("Dach + 100x100 im Boden (5 cm vor)", [k_dach(0.50), k_boden(napf - 0.05)]),
+        ("Dach + Ring d=20 im Boden", [k_dach(0.50), ring()]),
+    ]
+    print(f"\n== Kastenfalle: Antenne im Boden am Napf (Napfmitte x = {napf*100:.0f} cm) ==")
+    print("links = Chip 3-6 cm links der Mitte, längs, Anteil der Fresspositionen mit Reserve >= 1")
+    kopf = (f"{'Variante':38s} {'Fress Med':>9s} {'Min':>5s} {'>=1':>5s} {'>=2':>5s} | "
+            f"{'Lauf >=1':>8s} {'tief >=1':>8s} | {'links':>5s}")
+    print(kopf)
+
+    def zeile(name, antennen):
+        fress = lambda P: np.max([reserve([x], P, e) for x in antennen for e in (E_T, E_H)], axis=0)
+        lauf = lambda zone: np.max([reserve([x], zone[0], E_H) for x in antennen], axis=0).reshape(zone[1])
+        rf, rl, rt, rfl = fress(K_FRESS[0]), lauf(K_LAUF), lauf(K_TIEF), fress(K_FRESS_L[0])
+        print(f"{name:38s} {np.median(rf):9.2f} {rf.min():5.2f} {(rf >= 1).mean()*100:4.0f}% "
+              f"{(rf >= 2).mean()*100:4.0f}% | {(rl.max(axis=0) >= 1).mean()*100:7.0f}% "
+              f"{(rt.max(axis=0) >= 1).mean()*100:7.0f}% | {(rfl >= 1).mean()*100:4.0f}%")
+
+    for name, antennen in varianten:
+        zeile(name, antennen)
+
+    print("\n== Ring d=20 im Boden (von unten): Metallfläche unter der Falle, ungünstigster Fall k = 1 ==")
+    print(kopf)
+    unterseite = -0.019
+    for name, tiefer in (("kein Metall", None), ("Blech direkt unter dem Boden", 0.0),
+                         ("Blech 2 cm unter dem Boden", 0.02), ("Blech 5 cm unter dem Boden", 0.05),
+                         ("Blech 10 cm unter dem Boden", 0.10)):
+        blech = None if tiefer is None else unterseite - tiefer
+        zeile(name, [k_boden_ring(napf - 0.04, 0.20, blech=blech)])
+
+    print("\n== Neigung des Chips beim Fressen (Kopf gesenkt): Median / Anteil mit Reserve >= 1 ==")
+    for name, antennen in (("Dach x=50", [k_dach(0.50)]), ("100x100 5 cm vor Napfmitte", [k_boden(napf - 0.05)]),
+                           ("Ring d=20 im Boden", [ring()])):
+        teile = []
+        for grad in (0, 30, 60):
+            e = np.array([np.cos(np.radians(grad)), 0, -np.sin(np.radians(grad))])
+            r = np.max([reserve([x], K_FRESS[0], e) for x in antennen], axis=0)
+            teile.append(f"{grad:2d}°: {np.median(r):4.2f} / {(r >= 1).mean()*100:3.0f}%")
+        print(f"{name:28s} " + " | ".join(teile))
+
+
 if __name__ == "__main__":
     if "--decke" in sys.argv:
         decke_abstand()
@@ -216,6 +289,8 @@ if __name__ == "__main__":
     elif "--kasten" in sys.argv:
         kasten_varianten()
         kasten_links()
+    elif "--boden" in sys.argv:
+        kasten_boden()
     else:
         for s in (0.03, 0.05):
             for k in (1.0, 0.5):

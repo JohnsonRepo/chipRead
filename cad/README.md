@@ -42,7 +42,7 @@ Tischaufbau für das bestellte FDX-B-Lesemodul (Testplan Schritt 1 und 2, [`docs
 
 ## Kastenfalle
 
-Mechanik-Modell der **eigenen Kastenfalle** (Rev. 12), innen 750 × 250 × 250 mm. Konzept, Zuschnittliste und offene Punkte stehen in [`docs/07`](../docs/07-kastenfalle.md), der Chip-Leser außen am Kasten in [`docs/08`](../docs/08-erkennung-und-chippruefung.md).
+Mechanik-Modell der **eigenen Kastenfalle** (Rev. 13), innen 750 × 250 × 250 mm. Konzept, Zuschnittliste und offene Punkte stehen in [`docs/07`](../docs/07-kastenfalle.md), der Chip-Leser außen am Kasten in [`docs/08`](../docs/08-erkennung-und-chippruefung.md).
 
 ```
   Tür  Stirnbrett  Halter  Magnet (auf dem Dach)
@@ -56,18 +56,20 @@ Mechanik-Modell der **eigenen Kastenfalle** (Rev. 12), innen 750 × 250 × 250 m
 
 **STEP-Export:** Oben im Skript `STEP_EXPORT = True` setzen. Dann schreibt der Lauf je Teil eine Datei (`Boden.step`, `Fuehrung_vorn_links_1.step`, …), dazu die ganze Falle als `Kastenfalle.step`, nach `~/Desktop/FusionExport/Kastenfalle` (`EXPORT_ORDNER`). Die `REF_`-Platzhalter bekommen keine eigene Datei, die ausgeblendete Bohrlehre schon. Jedes Teil liegt in seiner Datei dort, wo es in der Falle sitzt, im Slicer also erst auf die Druckfläche legen. Standard ist aus, damit nicht jeder Lauf auf die Festplatte schreibt.
 
-**Zuschnitt-Zeichnungen Polycarbonat:** [`Kastenfalle/zuschnitt/Zuschnitt_Polycarbonat.pdf`](Kastenfalle/zuschnitt/Zuschnitt_Polycarbonat.pdf) (A4 quer, 5 Blätter: Bestellliste, Dach, Seitenwand links, Seitenwand rechts, Tür) und je Teil eine DXF 1:1 für Händler mit CNC. Alle Bohrungen als Koordinaten ab der linken unteren Ecke der Ansicht, Ansicht = Außenseite (UV-Schutz). Die Seitenwände sind Spiegelbilder, bei beidseitig UV-geschützter Platte sind sie gleich. Das Riegelloch der vorderen Tür wird nicht bestellt, sondern beim Einbau gebohrt. **Zuschnitt-Zeichnungen Spanplatte:** [`Kastenfalle/zuschnitt/Zuschnitt_Spanplatte.pdf`](Kastenfalle/zuschnitt/Zuschnitt_Spanplatte.pdf) (Zuschnittliste, Boden, Stirnbrett, Heckbrett, Oberholm) mit Türöffnung, Nuten (Breite, Tiefe, Seite, gestoppte Enden) und Sacklöchern, alle Maße ab dem Nullpunkt der Ansicht. Beide Sätze erzeugt `python3 Kastenfalle/zuschnitt.py` (nur Python, liest Maße, Nuten und Bohrungen direkt aus dem Fusion-Skript). Nach Änderungen am Modell neu erzeugen; das PDF entsteht aus der HTML-Datei über „Drucken → Als PDF“ (A4 quer, ohne Ränder).
+**Zuschnitt-Zeichnungen Polycarbonat:** [`Kastenfalle/zuschnitt/Zuschnitt_Polycarbonat.pdf`](Kastenfalle/zuschnitt/Zuschnitt_Polycarbonat.pdf) (A4 quer, 5 Blätter: Bestellliste, Dach, Seitenwand links, Seitenwand rechts, Tür) und je Teil eine DXF 1:1 für Händler mit CNC. Alle Bohrungen als Koordinaten ab der linken unteren Ecke der Ansicht, Ansicht = Außenseite (UV-Schutz). Die Seitenwände sind Spiegelbilder, bei beidseitig UV-geschützter Platte sind sie gleich. Das Riegelloch der vorderen Tür wird nicht bestellt, sondern beim Einbau gebohrt. **Zuschnitt-Zeichnungen Spanplatte:** [`Kastenfalle/zuschnitt/Zuschnitt_Spanplatte.pdf`](Kastenfalle/zuschnitt/Zuschnitt_Spanplatte.pdf) (6 Blätter: Zuschnittliste, Boden, Boden Unterseite, Stirnbrett, Heckbrett, Oberholm) mit Türöffnung, Nuten (Breite, Tiefe, Seite, gestoppte Enden), Sacklöchern und der Kreisnut der Bodenspule, alle Maße ab dem Nullpunkt der Ansicht. Die Unterseite des Bodens hat ein eigenes Blatt, damit beim Fräsen nichts gespiegelt werden muss. Beide Sätze erzeugt `python3 Kastenfalle/zuschnitt.py` (nur Python, liest Maße, Nuten und Bohrungen direkt aus dem Fusion-Skript). Nach Änderungen am Modell neu erzeugen; das PDF entsteht aus der HTML-Datei über „Drucken → Als PDF“ (A4 quer, ohne Ränder).
 
 | Teil (Komponente) | Material | Hinweis |
 |---|---|---|
-| `Boden`, `Stirnbrett`, `Heckbrett`, `Oberholm_*` | Spanplatte 19 mm | Gerüst, selbst sägen, mit Nuten für das Polycarbonat |
+| `Boden`, `Stirnbrett`, `Heckbrett`, `Oberholm_*` | Spanplatte 19 mm | Gerüst, selbst sägen, mit Nuten für das Polycarbonat. Im Boden unten die Kreisnut der Bodenspule und ihre Zuleitungsnut (`spule_*`, ab Rev. 13) |
 | `Dach`, `Seitenwand_*`, `Tuer`, `Tuer_hinten` | Polycarbonat 4 mm | Zuschnitt, im Modell durchsichtig. Seitenwände ringsum in Nuten, ohne Schrauben; Dach eingerückt aufgelegt, Schraublöcher Ø 7 (Bohrplan in [`docs/07`](../docs/07-kastenfalle.md#bohrplan)); beide mit Lüftungslöchern. Jede Tür ist eine einzelne Platte, hinten ohne Riegelloch. Geschlossen steht sie auf dem Anschlag in den Führungen, 25 mm über dem Boden, ohne Schwelle davor ([`docs/07`](../docs/07-kastenfalle.md#schwanzschutz-nachrechnung)) |
 | `Fuehrung_vorn_links_1` … `Fuehrung_hinten_rechts_2` | PETG | Führungsschienen mit Schlitz für die Türen, je Seite in Abschnitte geteilt, die auf den A1 passen (Anzahl beim Skriptlauf). Hinten mit Löchern für die Steckbolzen. Flach auf der Rückseite drucken |
 | `Magnethalter` | PETG | auf dem Dach hinter dem Stirnbrett |
 | `Riegelstift` | Stahl Ø 5 | |
 | `Steckbolzen_links`, `Steckbolzen_rechts` | Stahl Ø 5 | Riegel der hinteren Tür per Hand, Stellung `steck_z` |
 | `REF_Hubmagnet`, `REF_Napf` | | nur Platzhalter zum Prüfen der Lage |
-| `REF_Antenne_Dach`, `REF_Antenne_Seite_links` | | Chip-Leser Stufe 1: die zwei 100 × 100-mm-Antennen außen, Mitte 500 mm hinter dem Stirnbrett (Simulation `--kasten`) |
+| `REF_Antenne_Dach` | | Chip-Leser Stufe 1: Antenne 100 × 100 mm außen auf dem Dach, Mitte 500 mm hinter dem Stirnbrett (Simulation `--kasten`) |
+| `REF_Bodenspule` | Kupfer | Chip-Leser Stufe 1: Wickelbündel der Ringspule Ø 200 am Grund der Kreisnut in der Unterseite des Bodens (Simulation `--boden`, [`docs/07`](../docs/07-kastenfalle.md#bodenspule)) |
+| `REF_Antenne_Seite_links` (ausgeblendet) | | Alternative zur Bodenspule: zweite 100 × 100-mm-Antenne außen an der linken Seitenwand |
 | `REF_LS_A_*`, `REF_LS_B_*` | | Röhrchen der Lichtschranken außen vor den Bohrungen: A am Eingang, B am Napf |
 | `REF_Rahmenspule` (ausgeblendet) | | Chip-Leser Stufe 2: Drahtführung außen um den Kasten. Ersetzt Dach- und Seitenantenne, im Modell überschneiden sie sich |
 | `REF_Ring_Antenne` (ausgeblendet) | | Ring innen, entfällt, weil die Antennen außen sitzen. Nur zum Vergleich |
