@@ -37,4 +37,5 @@ Die Simulation vergleicht nur Varianten. Ob das Konzept trägt, zeigen erst Mess
 
 | Datum | Modul | Antenne / Position | Abstand Gitter | Chip | Ausrichtung | Max. Leseabstand / Ergebnis | Bemerkung |
 |---|---|---|---|---|---|---|---|
-| | | | | | | | |
+| 07.11.2026 | ZC-134 (Bauart WL-134) | Originalantenne 97 × 97 mm, Tischaufbau | ohne Gitter | Nummer `901 021000239915`, Bauform nicht notiert | nicht notiert | 20 gültige Lesungen in etwa 4 Minuten, kein Prüfsummenfehler. Abstand nicht gemessen | Paketformat (30 Byte) und 9600 Baud am echten Modul bestätigt. TXD ca. 4,5–4,7 V, hinter dem Teiler 1 kΩ / 2 kΩ ca. 3 V. Das Modul meldet eine Nummer nur einmal je Annäherung |
+| 12.11.2026 | ZC-134 (Bauart WL-134) | Originalantenne 97 × 97 mm, Tischaufbau | ohne Gitter | nicht notiert | nicht notiert | Mit Labornetzteil deutlich geringere Reichweite als mit 9-V-Block. Abstände nicht gemessen | Das Netzteil stört den Empfänger (Typ nicht notiert). Für Messungen nur Batterie oder Akku direkt am Modul verwenden |
