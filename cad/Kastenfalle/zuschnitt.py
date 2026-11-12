@@ -47,6 +47,8 @@ ZWECK = [
     (r'^Schraube_Boden_', 'Durchgang für die Spax in Stirn- bzw. Heckbrett, von unten ansenken (Senkkopf)'),
     (r'^Vorbohrung_Boden_', 'Vorbohrung für die Spax vom Boden. Beim Zusammenbau durch die Bohrung im Boden bohren'),
     (r'_Oeffnung$',       'Türöffnung'),
+    (r'^Spule_Kreisnut',  'für die Ringspule des Chip-Lesers (docs/08)'),
+    (r'^Spule_Zuleitung', 'Zuleitung der Ringspule, mündet in die Kreisnut'),
     (r'^Nut_.*_Dach$',    'für das Dach'),
     (r'^Nut_',            'für die Seitenwand'),
 ]
@@ -64,6 +66,10 @@ def zweck_von(name):
 # Beschriftung der Kanten, Hinweise. Modell: x = Länge (Tür vorn bei 0),
 # y = Breite (+y = links), z = Höhe. Die Ansicht zeigt die Seite, zu der X × Y
 # zeigt. Hinweise dürfen Funktionen (b, ev) -> Text sein.
+# ohne: was auf diesem Blatt nur grau angedeutet wird, weil die Maße auf einem
+# anderen Blatt desselben Teils stehen: 'hinten' = Bearbeitung der abgewandten
+# Seite, 'durch' = durchgehende Bohrungen und Ausschnitte. zusatz=True: weitere
+# Ansicht eines Teils, zählt in der Liste nicht als eigenes Teil.
 
 BLAETTER_PC = [
     dict(teil='Dach', stueck=1, X='+x', Y='+y', massstab=MASSSTAB_LANG,
@@ -102,6 +108,26 @@ def _lage_bretter(b, ev):
                 z(s[0] - x0), z(s[1] - x0), z(h[0] - x0), z(h[1] - x0)))
 
 
+def _spule_fraesen(b, ev):
+    return ('Brett mit der Unterseite nach oben auflegen. Die Oberseite bleibt unberührt: Über der '
+            'Kreisnut bleiben {} mm stehen, Frästiefe an einem Reststück einstellen und nachmessen. '
+            'Loch für den Dorn des Fräszirkels höchstens 10 tief.'.format(z(ev('spule_rest'))))
+
+
+def _spule_zuleitung(b, ev):
+    x0 = b.grund['Boden'][1][0][0]
+    return ('Zuleitungsnut N1: Fräsermitte X {} (hinterer Scheitel der Kreisnut), von der Kante bis in '
+            'die Kreisnut. Nur {} tief, sie kreuzt unter der Seitenwandnut ({} mm Steg).'.format(
+                z(ev('spule_zul_x') - x0), z(ev('spule_zul_t')),
+                z(ev('span_d - nut_t - spule_zul_t'))))
+
+
+def _spule_wickeln(b, ev):
+    return ('Spule: Startwert {:.0f} Windungen Kupferlackdraht 0,3 mm am Nutgrund, Zuleitung verdrillt '
+            'durch N1. Nuten vorher lackieren. Mit dem LCR-Meter abgleichen, erst dann mit Epoxidharz '
+            'vergießen und bündig abziehen.'.format(b.kf.spule_windungen(ev('spule_d'))))
+
+
 def _boden_schrauben(b, ev):
     return ('Von unten je Wange eine Spax {} × {} mit Senkkopf in Stirn- und Heckbrett. Löcher A unten '
             'ansenken, die Vorbohrung in der Kante beim Zusammenbau durch sie bohren.'.format(
@@ -112,10 +138,21 @@ BLAETTER_SP = [
     dict(teil='Boden', stueck=1, X='+x', Y='+y', massstab=MASSSTAB_LANG,
          blick='von oben', seiten={'vorn': 'oben', 'hinten': 'unten'},
          kanten={'links': 'Vorderkante (Tür vorn)', 'rechts': 'Hinterkante (Tür hinten)'},
+         ohne=('hinten',),
+         ohne_text='Grau gestrichelt: Kreisnut und Zuleitungsnut der Bodenspule in der Unterseite. '
+                   'Maße auf dem Blatt „Boden, Unterseite“.',
          hinweise=[_lage_bretter,
                    'Nuten durchgehend, gehen mit der Tischkreissäge.',
                    _boden_schrauben,
                    'Kanten runden, Schnittkanten versiegeln.']),
+    dict(teil='Boden', zusatz=True, titel='Boden, Unterseite', stueck=1, X='+x', Y='-y',
+         massstab=MASSSTAB_LANG, blick='von unten', seiten={'vorn': 'unten', 'hinten': 'oben'},
+         kanten={'links': 'Vorderkante (Tür vorn)', 'rechts': 'Hinterkante (Tür hinten)',
+                 'unten': 'linke Längskante der Falle (von der Tür vorn aus gesehen)'},
+         ohne=('hinten', 'durch'),
+         ohne_text='Grau: Seitenwandnuten der Oberseite und Bohrungen A. Maße auf dem Blatt „Boden“. '
+                   'Die Bohrungen A von dieser Seite ansenken.',
+         hinweise=[_spule_fraesen, _spule_zuleitung, _spule_wickeln]),
     dict(teil='Stirnbrett', stueck=1, X='+y', Y='+z', massstab=MASSSTAB_LANG,
          blick='von innen (Fallenraum)', seiten={'vorn': 'innen', 'hinten': 'außen'},
          kanten={'unten': 'Unterkante, steht auf dem Boden'},
@@ -146,13 +183,16 @@ def _allgemein_sp(b, ev):
         'oder lackieren, Spanplatte quillt bei Nässe.'.format(z(ev('span_d'))),
         'Maße in mm. Lage von Nuten, Ausschnitten und Bohrungen als Koordinaten ab dem Nullpunkt ⊕ '
         '(linke untere Ecke der Ansicht). Welche Seite die Ansicht zeigt, steht im Schriftfeld.',
-        'Alle Nuten {} breit und {} tief. Die Nuten für die Seitenwände liegen in Boden, Stirnbrett, '
+        'Die Nuten für das Polycarbonat sind {} breit und {} tief. Die Nuten für die Seitenwände liegen in Boden, Stirnbrett, '
         'Heckbrett und Oberholm immer {} bis {} mm von der Außenkante: eine Anschlageinstellung für '
         'alle Teile, immer von der Außenkante aus fräsen.'.format(
             z(ev('pg_d + nut_spiel')), z(ev('nut_t')), z(ev('aussen_y - nut_y1')),
             z(ev('aussen_y - nut_y0'))),
         'Gestoppte Nuten (Oberfräse): Fräsermitte bis zum Maß fahren, das runde Ende liegt dahinter. '
         'Durchgehende Nuten gehen mit der Tischkreissäge.',
+        'Boden: Die Kreisnut für die Ringspule des Chip-Lesers und ihre Zuleitungsnut liegen in der '
+        'Unterseite (Blatt „Boden, Unterseite“), gleicher Fräser {} mm. Die Oberseite bleibt glatt.'.format(
+            z(ev('spule_nut_b'))),
         'Zuschnitt ±0,5, Nutlage ±0,3. Die Seitenwände stecken ringsum in den Nuten, die Nuten '
         'aneinanderstoßender Teile müssen fluchten.',
         'Die Zeichnung ist nicht zum Abmessen gedacht, es gelten die Maßzahlen.',
@@ -257,7 +297,11 @@ class Aufzeichner:
     def zylinder_achse(self, name, achse, mitte, d, a0, a1, op, koerper,
                        d_innen=None, durch=False):
         bereich = (-1e9, 1e9) if durch else (self.ev(a0), self.ev(a1))
-        form = ('zylinder', achse, {m: self.ev(a) for m, a in mitte.items()}, self.ev(d), bereich)
+        mitte = {m: self.ev(a) for m, a in mitte.items()}
+        if d_innen:
+            form = ('ring', achse, mitte, self.ev(d), self.ev(d_innen), bereich)
+        else:
+            form = ('zylinder', achse, mitte, self.ev(d), bereich)
         self._ablegen(name, form, op, koerper)
 
     def loecher(self, name, achse, punkte, d, koerper):
@@ -286,6 +330,7 @@ def modell_aufzeichnen(kf):
     kf.verschraubung_bauen(b)
     kf.chipleser_referenz_bauen(b)
     kf.chipleser_aussen_bauen(b)
+    kf.bodenspule_bauen(b)
     return b, ev
 
 
@@ -332,6 +377,18 @@ class Flaeche:
         return 'Nut' if min(self.X1 - self.X0, self.Y1 - self.Y0) <= 20 else 'Tasche'
 
 
+class Ringnut:
+    """Kreisnut in einer Plattenfläche: Mitte, Ø außen und innen, Tiefe, Seite."""
+
+    def __init__(self, name, X, Y, d_aussen, d_innen, tiefe, seite):
+        self.name, self.X, self.Y = name, X, Y
+        self.d_aussen, self.d_innen = d_aussen, d_innen
+        self.d = (d_aussen + d_innen) / 2           # Nutmitte = Bahn der Fräsermitte
+        self.breite = (d_aussen - d_innen) / 2
+        self.tiefe, self.seite = tiefe, seite
+        self.zweck = zweck_von(name)
+
+
 ACHSE = {'x': 0, 'y': 1, 'z': 2}
 
 
@@ -342,9 +399,10 @@ def _vektor(a):
 
 
 def platte(b, teil, X, Y):
-    """Größe (L, H, Dicke), Bohrungen und Flächen (Nuten, Ausschnitte) eines
-    Plattenteils in der Ansicht. X/Y: Zeichnungsachse als Modellachse mit
-    Vorzeichen, z. B. '-x'. 'vorn' = Seite zum Betrachter."""
+    """Größe (L, H, Dicke), Bohrungen, Flächen (Nuten, Ausschnitte),
+    Kantenbohrungen und Kreisnuten eines Plattenteils in der Ansicht. X/Y:
+    Zeichnungsachse als Modellachse mit Vorzeichen, z. B. '-x'. 'vorn' = Seite
+    zum Betrachter."""
     art, box = b.grund[teil]
     assert art == 'quader', teil
     sx, ax = (1 if X[0] == '+' else -1), X[1]
@@ -366,9 +424,24 @@ def platte(b, teil, X, Y):
             return 'hinten'
         raise NotImplementedError('{}: Bearbeitung liegt innen in der Platte'.format(teil))
 
-    loecher, flaechen, kanten = [], [], []
+    loecher, flaechen, kanten, ringe = [], [], [], []
     for name, ziele, form in b.schnitte:
         if teil not in ziele:
+            continue
+        if form[0] == 'ring':
+            _, a, mitte, da, di, (a0, a1) = form
+            if a != an:
+                raise NotImplementedError('{}: Kreisnut {} liegt nicht in der Plattenfläche'.format(teil, name))
+            u0, u1 = max(a0, t0), min(a1, t1)
+            if u1 - u0 <= 1e-6:
+                continue
+            x, y = sx * mitte[ax] - ox, sy * mitte[ay] - oy
+            if not (da / 2 <= x <= L - da / 2 and da / 2 <= y <= H - da / 2):
+                raise ValueError('{}: Kreisnut {} schneidet die Kante'.format(teil, name))
+            if u0 <= t0 + 1e-6 and u1 >= t1 - 1e-6:
+                raise ValueError('{}: Kreisnut {} geht durch die Platte'.format(teil, name))
+            ringe.append(Ringnut(name, round(x, 3), round(y, 3), da, di, round(u1 - u0, 3),
+                                 seite(u0, u1)))
             continue
         if form[0] == 'zylinder' and form[1] != an:
             # Bohrung in eine Kante, liegt in der Plattenebene
@@ -420,15 +493,16 @@ def platte(b, teil, X, Y):
                                     round(ys[1], 3), None if durch else round(u1 - u0, 3),
                                     None if durch else seite(u0, u1)))
     flaechen.sort(key=lambda f: (f.tiefe is not None, f.Y0, f.X0))
-    return L, H, t1 - t0, loecher, flaechen, kanten
+    return L, H, t1 - t0, loecher, flaechen, kanten, ringe
 
 
-def signatur(L, H, dicke, loecher, flaechen, kanten):
+def signatur(L, H, dicke, loecher, flaechen, kanten, ringe):
     """Was gefertigt wird, zum Vergleich gleicher Teile (ohne Bohrungen beim Einbau)."""
     return (round(L, 3), round(H, 3), round(dicke, 3),
             sorted((h.X, h.Y, h.d, h.tiefe, h.seite) for h in loecher if not h.einbau),
             sorted((f.X0, f.X1, f.Y0, f.Y1, f.tiefe, f.seite) for f in flaechen),
-            sorted((k.achse, k.pos, k.von, k.bis, k.d, k.dicke_pos) for k in kanten if not k.einbau))
+            sorted((k.achse, k.pos, k.von, k.bis, k.d, k.dicke_pos) for k in kanten if not k.einbau),
+            sorted((r.X, r.Y, r.d_aussen, r.d_innen, r.tiefe, r.seite) for r in ringe))
 
 
 def kanten_gruppen(kanten):
@@ -678,12 +752,25 @@ def lochstil(h, erste):
 
 
 def blatt_teil(satz, b, ev, cfg, blatt, n_blatt):
-    L, H, dicke, loecher, flaechen, kanten = platte(b, cfg['teil'], cfg['X'], cfg['Y'])
+    L, H, dicke, loecher, flaechen, kanten, ringe = platte(b, cfg['teil'], cfg['X'], cfg['Y'])
     for anderes in cfg.get('gleich', []):
         teil2, X2, Y2 = (anderes, cfg['X'], cfg['Y']) if isinstance(anderes, str) else anderes
-        if signatur(*platte(b, teil2, X2, Y2)) != signatur(L, H, dicke, loecher, flaechen, kanten):
+        if signatur(*platte(b, teil2, X2, Y2)) != signatur(L, H, dicke, loecher, flaechen, kanten, ringe):
             raise ValueError('{} und {} sind nicht gleich'.format(cfg['teil'], teil2))
     s = cfg['massstab']
+    # Was dieses Blatt nur andeutet (cfg['ohne']): Die Maße stehen auf einem
+    # anderen Blatt desselben Teils. Für die Liste zählt alles.
+    alles = dict(loecher=loecher, flaechen=flaechen, ringe=ringe)
+    ohne = set(cfg.get('ohne', ()))
+
+    def angedeutet(e):
+        return ((e.seite == 'hinten' and 'hinten' in ohne) or
+                (e.tiefe is None and 'durch' in ohne))
+
+    nur_angedeutet = [e for e in loecher + flaechen + ringe if angedeutet(e)]
+    loecher = [h for h in loecher if not angedeutet(h)]
+    flaechen = [f for f in flaechen if not angedeutet(f)]
+    ringe = [r for r in ringe if not angedeutet(r)]
     gr = gruppen(loecher)
     bemasst = [g for g in gr if not g[0].einbau]
     seiten_text = cfg.get('seiten', {})
@@ -760,6 +847,17 @@ def blatt_teil(satz, b, ev, cfg, blatt, n_blatt):
                 else:
                     setzen('rechts', wert, f.X1)
 
+    # Kreisnuten: Mitte an die nähere Seite
+    for r in ringe:
+        if r.Y <= H / 2 + 1e-6:
+            setzen('unten', r.X, r.Y - r.d_aussen / 2)
+        else:
+            setzen('oben', r.X, r.Y + r.d_aussen / 2)
+        if r.X <= L / 2 + 1e-6:
+            setzen('links', r.Y, r.X - r.d_aussen / 2)
+        else:
+            setzen('rechts', r.Y, r.X + r.d_aussen / 2)
+
     svg = Svg()
     rahmen(svg)
 
@@ -826,6 +924,45 @@ def blatt_teil(satz, b, ev, cfg, blatt, n_blatt):
                      fett=True, anker='end' if links else 'start')
         else:
             svg.text(fx0 + 0.35 * bw, fy0 - 0.8, kenn, groesse=2.2, fett=True, anker='middle')
+
+    # Nur angedeutet: Bearbeitung, die auf einem anderen Blatt bemaßt ist
+    grau = '#8a8a8a'
+    for e in nur_angedeutet:
+        if isinstance(e, Flaeche):
+            (fx0, fy1), (fx1, fy0) = P(e.X0, e.Y0), P(e.X1, e.Y1)
+            svg.rechteck(fx0, fy0, fx1 - fx0, fy1 - fy0, w=DUENN, farbe=grau, strich='0.8 0.5')
+        elif isinstance(e, Ringnut):
+            px, py = P(e.X, e.Y)
+            for d in (e.d_aussen, e.d_innen):
+                svg.kreis(px, py, d / 2 / s, w=DUENN, farbe=grau, strich='0.8 0.5')
+        else:
+            px, py = P(e.X, e.Y)
+            svg.kreis(px, py, e.d / 2 / s, w=DUENN, farbe=grau)
+
+    # Kreisnuten: Band, Mittellinien, Durchmesser der Nutmitte
+    kennung_r = {id(r): 'K' if len(ringe) == 1 else 'K{}'.format(k + 1) for k, r in enumerate(ringe)}
+    for r in ringe:
+        px, py = P(r.X, r.Y)
+        ra, ri, rm = r.d_aussen / 2 / s, r.d_innen / 2 / s, r.d / 2 / s
+        strich = None
+        if r.seite == 'vorn':
+            svg.kreis(px, py, rm, w=ra - ri, farbe='#cfcfcf')
+        else:
+            strich = '1 0.6'
+        svg.kreis(px, py, ra, w=DUENN, strich=strich)
+        svg.kreis(px, py, ri, w=DUENN, strich=strich)
+        c = ra + 2.5
+        svg.linie(px - c, py, px + c, py, w=0.1, farbe='#555', strich='4 0.8 0.5 0.8')
+        svg.linie(px, py - c, px, py + c, w=0.1, farbe='#555', strich='4 0.8 0.5 0.8')
+        winkel = 35
+        dx, dy = math.cos(math.radians(winkel)), -math.sin(math.radians(winkel))
+        svg.linie(px - rm * dx, py - rm * dy, px + rm * dx, py + rm * dy)
+        svg.pfeil(px + rm * dx, py + rm * dy, dx, dy)
+        svg.pfeil(px - rm * dx, py - rm * dy, -dx, -dy)
+        svg.text(px + 0.5 * rm * dx + 0.9 * dy, py + 0.5 * rm * dy - 0.9 * dx, 'Ø {}'.format(z(r.d)),
+                 anker='middle', drehung=-winkel)
+        svg.text(px - 0.72 * ra - 1.2, py - 0.72 * ra - 1.0, kennung_r[id(r)], groesse=3.0, fett=True,
+                 anker='end')
 
     # Nullpunkt
     svg.kreis(x0, y1, 1.2, w=DUENN, fuellung='#fff')
@@ -915,13 +1052,13 @@ def blatt_teil(satz, b, ev, cfg, blatt, n_blatt):
         ty = max(yl + 10, y1 + 30)
         tx, tb = RAND + 3, W - 2 * RAND - 118
         ende = H_SEITE - RAND - 2
-    if flaechen:
+    if flaechen or ringe:
         kopf = 'Bearbeitung'
     else:
         kopf = 'Bohrungen (alle durchgehend)' if loecher else 'Bohrungen'
     svg.text(tx, ty, kopf, groesse=3.0, fett=True)
     ty += 5
-    if not flaechen and not kanten and not [h for h in loecher if not h.einbau]:
+    if not flaechen and not ringe and not kanten and not [h for h in loecher if not h.einbau]:
         svg.text(tx, ty, 'keine zu bestellen', groesse=2.5)
         ty += 4.5
 
@@ -932,6 +1069,19 @@ def blatt_teil(satz, b, ev, cfg, blatt, n_blatt):
                      farbe='#666' if grau else '#000')
             ty += 3.8
         ty += 1.2
+
+    for r in ringe:
+        if r.seite == 'vorn':
+            svg.kreis(tx + 2, ty - 0.9, 1.3, w=0.7, farbe='#cfcfcf')
+        for radius in (0.95, 1.65):
+            svg.kreis(tx + 2, ty - 0.9, radius, w=DUENN, strich=None if r.seite == 'vorn' else '0.6 0.4')
+        kopf = '{}  Kreisnut Ø {} (Nutmitte), {} breit, {} tief, {}, {}'.format(
+            kennung_r[id(r)], z(r.d), z(r.breite), z(r.tiefe), seiten_text.get(r.seite, r.seite), r.zweck)
+        zeilen_schreiben(umbrechen(kopf, (tb - 8) / FETT, 2.5) + umbrechen(
+            'Lage: Mitte X {} | Y {}. Fräszirkel: Radius {} bis Fräsermitte, Fräser Ø {}. Außen Ø {}, '
+            'innen Ø {}, darüber bleiben {} mm stehen.'.format(
+                z(r.X), z(r.Y), z(r.d / 2), z(r.breite), z(r.d_aussen), z(r.d_innen),
+                z(dicke - r.tiefe)), tb - 8, 2.5))
 
     for f in flaechen:
         kenn = kennung_f[id(f)]
@@ -983,6 +1133,10 @@ def blatt_teil(satz, b, ev, cfg, blatt, n_blatt):
                                                   folge([k.pos for k in g])), tb - 8, 2.5)
         zeilen_schreiben(zeilen, grau=k0.einbau)
 
+    if nur_angedeutet and cfg.get('ohne_text'):
+        svg.rechteck(tx + 0.6, ty - 2.3, 2.8, 2.8, w=DUENN, farbe=grau, strich='0.8 0.5')
+        zeilen_schreiben(umbrechen(cfg['ohne_text'], tb - 8, 2.5), grau=True)
+
     ty += 1.5
     svg.text(tx, ty, 'Hinweise', groesse=3.0, fett=True)
     ty += 4.6
@@ -1002,10 +1156,12 @@ def blatt_teil(satz, b, ev, cfg, blatt, n_blatt):
         ('{} × {} × {} mm, {}'.format(z(L), z(H), z(dicke), satz['material_kurz']), False),
         ('Ansicht {}, Maßstab 1:{} auf A4'.format(cfg['blick'], s) if len(cfg['blick']) < 30
          else 'Ansicht {}'.format(cfg['blick']), False),
-        _zeile_masse(cfg, flaechen, s),
+        _zeile_masse(cfg, flaechen or ringe, s),
     ], blatt, n_blatt)
     return svg.svg(), dict(teil=cfg['teil'], titel=titel, stueck=cfg['stueck'], L=L, H=H, dicke=dicke,
-                           loecher=loecher, flaechen=flaechen, gruppen=gr, kanten_gruppen=kgr)
+                           loecher=alles['loecher'], flaechen=alles['flaechen'], ringe=alles['ringe'],
+                           gruppen=gruppen(alles['loecher']), kanten_gruppen=kgr,
+                           seiten=seiten_text, zusatz=cfg.get('zusatz', False))
 
 
 def _zeile_masse(cfg, flaechen, s):
@@ -1021,9 +1177,15 @@ def bearbeitung_kurz(satz, info):
     for f in info['flaechen']:
         if f.art == 'Ausschnitt':
             texte.append('Ausschnitt {} × {}'.format(z(f.X1 - f.X0), z(f.Y1 - f.Y0)))
-    nuten = [f for f in info['flaechen'] if f.art != 'Ausschnitt']
-    if nuten:
-        texte.append('{} Nut{}'.format(len(nuten), 'en' if len(nuten) > 1 else ''))
+    for seite in ('vorn', 'hinten'):
+        teile = ['Kreisnut Ø {}'.format(z(r.d)) for r in info['ringe'] if r.seite == seite]
+        nuten = [f for f in info['flaechen'] if f.art != 'Ausschnitt' and f.seite == seite]
+        if nuten:
+            teile.append('{} Nut{}'.format(len(nuten), 'en' if len(nuten) > 1 else ''))
+        if teile and seite == 'hinten':
+            teile[0] = '{} {}'.format(info['seiten'].get('hinten', 'Rückseite'), teile[0])
+        if teile:
+            texte.append(' und '.join(teile))
     einbau = []
     for g in info['gruppen']:
         h = g[0]
@@ -1065,24 +1227,28 @@ def blatt_uebersicht(satz, b, ev, infos, n_blatt):
         svg.text(xx + 1.5, y, kopf, groesse=2.8, fett=True)
     flaeche = 0.0
     loecher_ges = 0
-    for k, info in enumerate(infos):
+    teile = [(k, info) for k, info in enumerate(infos) if not info['zusatz']]
+    for pos, (k, info) in enumerate(teile):
         y += zh
         bestellt = [h for h in info['loecher'] if not h.einbau]
         a = info['L'] * info['H'] / 1e6 * info['stueck']
         flaeche += a
         loecher_ges += len(bestellt) * info['stueck']
-        werte = [str(k + 1), info['titel'], str(info['stueck']),
+        blaetter = [k + 2] + [j + 2 for j, i2 in enumerate(infos)
+                              if i2['zusatz'] and i2['teil'] == info['teil']]
+        werte = [str(pos + 1), info['titel'], str(info['stueck']),
                  '{} × {} × {}'.format(z(info['L']), z(info['H']), z(info['dicke'])),
-                 bearbeitung_kurz(satz, info), str(k + 2), '{:.3f} m²'.format(a).replace('.', ',')]
+                 bearbeitung_kurz(satz, info), ', '.join(map(str, blaetter)),
+                 '{:.3f} m²'.format(a).replace('.', ',')]
         svg.rechteck(x, y - 5, xs[-1] - x, zh, w=DUENN)
         for wert, xx, (_, breite) in zip(werte, xs, spalten):
             if textbreite(wert, 2.8) > breite - 2:
                 raise ValueError('Übersicht: "{}" passt nicht in die Spalte'.format(wert))
             svg.text(xx + 1.5, y, wert, groesse=2.8)
     for xx in xs:
-        svg.linie(xx, y - 5 - zh * len(infos), xx, y - 5 + zh, w=DUENN)
+        svg.linie(xx, y - 5 - zh * len(teile), xx, y - 5 + zh, w=DUENN)
     y += zh
-    stueck = sum(i['stueck'] for i in infos)
+    stueck = sum(i['stueck'] for _, i in teile)
     svg.text(x + 1.5, y, satz['summe'].format(stueck=stueck, flaeche=flaeche, loecher=loecher_ges)
              .replace('.', ','), groesse=2.8, fett=True)
     y += 12
@@ -1135,7 +1301,7 @@ def satz_schreiben(satz, b, ev):
         seiten.append(svg)
         infos.append(info)
         if satz['dxf']:
-            if info['flaechen'] or info['kanten_gruppen']:
+            if info['flaechen'] or info['kanten_gruppen'] or info['ringe']:
                 raise NotImplementedError('DXF nur für Platten mit Bohrungen')
             dxf(os.path.join(AUSGABE, cfg['teil'] + '.dxf'), info['L'], info['H'], info['loecher'])
     seiten.insert(0, blatt_uebersicht(satz, b, ev, infos, n_blatt))
@@ -1154,6 +1320,8 @@ def satz_schreiben(satz, b, ev):
         f.write('\n'.join(html))
     print(satz['titel'])
     for info in infos:
+        if info['zusatz']:
+            continue
         print('  {:30s} {} × {:>5} × {:>5} × {:>2}  {}'.format(
             info['titel'], info['stueck'], z(info['L']), z(info['H']), z(info['dicke']),
             bearbeitung_kurz(satz, info)))
