@@ -14,17 +14,20 @@ Aufruf:  python3 vergleich.py            (Standardtabellen)
          python3 vergleich.py --decke    (Decke: Abstand zum Gitter variieren)
          python3 vergleich.py --ring     (Ring: Größe und Kopfposition variieren)
          python3 vergleich.py --kasten   (Kastenfalle: Antennen außen)
+         python3 vergleich.py --ring-seite   (Ring plus Rechteckantenne links daneben)
 """
 import sys
 import numpy as np
 from feldmodell import (Antenne, rechteck, kreis, windungen_quadrat,
-                        windungen_rechteck, windungen_kreis, B_TH)
+                        windungen_rechteck, windungen_kreis, schleifen_feld, B_TH, L_ZIEL)
 
 LX, LY, LZ = 0.82, 0.37, 0.37   # Falle innen [m]
 YC = LY / 2
 
 E_H = np.array([1.0, 0, 0])                                            # Chip waagerecht längs
 E_T = np.array([np.cos(np.radians(30)), 0, -np.sin(np.radians(30))])  # Kopf 30° gesenkt
+E_Q = np.array([0, 1.0, 0])                                            # Chip quer (gewandert oder gedreht)
+E_S = np.array([0, 0, 1.0])                                            # Chip senkrecht
 
 
 def raster(xr, yr, zr, n=(9, 7, 7)):
@@ -191,7 +194,7 @@ def kasten_links():
                  ("Dach + Seite links (Plan)", [k_dach(0.50), k_seite(0.50)]),
                  ("2x Seite links x=38/52", [k_seite(0.38), k_seite(0.52)]),
                  ("2x Dach x=38/52", [k_dach(0.38), k_dach(0.52)])]
-    lagen = (("längs", E_H), ("quer", np.array([0, 1.0, 0])), ("senkrecht", np.array([0, 0, 1.0])))
+    lagen = (("längs", E_H), ("quer", E_Q), ("senkrecht", E_S))
     print("\n== Kastenfalle: Chip 3-6 cm links der Körpermitte, Anteil mit Reserve >= 1 ==")
     print("Fressen längs: Kopf gesenkt oder waagerecht, wie in der Haupttabelle")
     print(f"{'Variante':28s} " + " ".join(f"{'Lauf ' + n:>14s}" for n, _ in lagen) + " | "
@@ -208,6 +211,72 @@ def kasten_links():
               + " ".join(f"{v:14.0f}%" for v in fress))
 
 
+def koppelfaktor(sender, empfaenger, n=41):
+    """Koppelfaktor k = M / L zweier auf 580 µH abgestimmter Antennen, ohne Gitter.
+    Fluss der Senderschleife durch die Fläche der (rechteckigen) Empfängerschleife."""
+    p0, p1, _, p3 = empfaenger.punkte
+    u, v = p1 - p0, p3 - p0
+    s = (np.arange(n) + 0.5) / n
+    S, T = np.meshgrid(s, s, indexing="ij")
+    P = (p0 + S[..., None] * u + T[..., None] * v).reshape(-1, 3)
+    fluss = (schleifen_feld(P, sender.punkte) @ np.cross(u, v)).mean()   # u x v trägt die Fläche
+    return abs(fluss) * sender.N * empfaenger.N / L_ZIEL
+
+
+def ring_seite():
+    """Ring um den Napf, dazu eine 97x97-Antenne links neben dem Napf, abwechselnd betrieben.
+    Ausgabe: Anteil der Nackenpositionen mit Reserve >= 1 (in Klammern >= 2).
+    Spalten: Ring allein, Seitenantenne allein, beide (Seitenantenne mittig auf der
+    Ringebene), beide (Seitenantenne 8 cm vor der Ringebene)."""
+    d, a = 0.20, 0.097
+    N, N97 = windungen_kreis(d), windungen_quadrat(a)
+
+    def verein(k):
+        ring = Antenne(kreis([0.68, YC, d/2 + 0.02], [0, 1, 0], [0, 0, 1], d), N, (0, LX), k)
+        return ring, lambda dx: Antenne(rechteck([0.68 + dx, LY - 0.05, 0.12], [1, 0, 0], [0, 0, 1], a, a),
+                                        N97, (1, LY), k)
+
+    kasten = (Antenne(kreis([0.605, KYC, 0.112], [0, 1, 0], [0, 0, 1], d), N),
+              lambda dx: k_seite(0.605 + dx))
+    # Titel, x der Ringebene, Fallenmitte y, y der Seitenantenne, Breite innen, (Ring, Seite(dx))
+    faelle = [("Vereinsfalle, Seitenantenne innen 5 cm vor dem Gitter, k=1.0", 0.68, YC, LY - 0.05, LY, verein(1.0)),
+              ("Vereinsfalle, Seitenantenne innen 5 cm vor dem Gitter, k=0.5", 0.68, YC, LY - 0.05, LY, verein(0.5)),
+              ("Kastenfalle, Seitenantenne außen links (Ring innen nur zum Vergleich)",
+               0.605, KYC, K_Y_LINKS, KY, kasten)]
+
+    def anteil(antennen, P, lagen, schwelle):
+        """Je Lage zählt die beste Antenne und die günstigste Richtung, dann Mittel über die Lagen."""
+        return np.mean([(np.max([reserve([x], P, e) for x in antennen for e in lage], axis=0) >= schwelle).mean()
+                        for lage in lagen]) * 100
+
+    laengs, quer, senkrecht = [[E_H, E_T]], [[E_Q]], [[E_S]]
+    for titel, xr, yc, y_ant, breite, (ring, seite) in faelle:
+        im_ring, davor = (xr - 0.06, xr + 0.02), (xr - 0.20, xr - 0.10)
+        links = (yc + 0.03, yc + 0.06)                      # Chip links der Körpermitte
+        y_max = min(yc + breite/2 - 0.04, y_ant - 0.03)     # der Nacken kommt nicht bis an die Antenne
+        zonen = [
+            ("Kopf im Ring, Chip mittig, längs", raster(im_ring, (yc - 0.04, yc + 0.04), (0.07, 0.14)), laengs),
+            ("Kopf im Ring, Chip links, längs", raster(im_ring, links, (0.07, 0.14), (9, 4, 7)), laengs),
+            ("Kopf im Ring, Chip links, quer", raster(im_ring, links, (0.07, 0.14), (9, 4, 7)), quer),
+            ("Kopf im Ring, Chip links, senkrecht", raster(im_ring, links, (0.07, 0.14), (9, 4, 7)), senkrecht),
+            ("10-20 cm vor dem Ring, längs", raster(davor, (yc - 0.05, yc + 0.05), (0.10, 0.20), (11, 7, 7)), laengs),
+            ("10-20 cm vor dem Ring, quer", raster(davor, (yc - 0.05, yc + 0.05), (0.10, 0.20), (11, 7, 7)), quer),
+            ("30 cm um den Ring, Lage beliebig", raster((xr - 0.22, xr + 0.08), (yc - breite/2 + 0.04, y_max),
+                                                        (0.08, 0.20), (16, 9, 7)), [[E_H], [E_Q], [E_S]]),
+        ]
+        saetze = ([ring], [seite(0.0)], [ring, seite(0.0)], [ring, seite(-0.08)])
+        print(f"\n== {titel} ==")
+        print(f"{'Nacken, Chiplage':36s} {'nur Ring':>12s} {'nur Seite':>12s} {'Ring+Seite':>12s} {'Seite 8 vor':>12s}")
+        for name, (P, _), lagen in zonen:
+            print(f"{name:36s} " + " ".join(
+                f"{anteil(x, P, lagen, 1):4.0f}% ({anteil(x, P, lagen, 2):3.0f}%)" for x in saetze))
+
+    print("\n== Koppelfaktor Ring - Seitenantenne (ohne Gitter), Seitenantenne x cm vor der Ringebene ==")
+    for name, (ring, seite) in (("Vereinsfalle", verein(0.0)), ("Kastenfalle", kasten)):
+        print(f"{name:14s} " + " | ".join(f"{abs(dx)*100:.0f} cm: {koppelfaktor(ring, seite(dx))*100:.1f} %"
+                                          for dx in (0.0, -0.03, -0.05, -0.08, -0.12)))
+
+
 if __name__ == "__main__":
     if "--decke" in sys.argv:
         decke_abstand()
@@ -216,6 +285,8 @@ if __name__ == "__main__":
     elif "--kasten" in sys.argv:
         kasten_varianten()
         kasten_links()
+    elif "--ring-seite" in sys.argv:
+        ring_seite()
     else:
         for s in (0.03, 0.05):
             for k in (1.0, 0.5):
