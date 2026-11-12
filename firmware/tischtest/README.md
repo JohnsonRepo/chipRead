@@ -29,16 +29,17 @@ Das Modul hat zwei Stiftleisten: J1 mit 6 Stiften und gegenüber J3 mit 2 Stifte
 | Kontakt 1 | GPIO 27 |
 | Kontakt 2 | GND |
 
-**TXD-Pegel zuerst messen.** Die ESP32-Eingänge vertragen höchstens 3,3 V. Modul an seine Betriebsspannung und GND anschließen, TXD noch offen lassen und die Spannung zwischen TXD und GND messen (in Ruhe liegt eine UART-Leitung auf High). Dann so an GPIO 26:
+**TXD-Pegel zuerst messen.** Die ESP32-Eingänge vertragen höchstens 3,6 V (VDD + 0,3 V), sicher sind 3,3 V. High erkennen sie erst ab etwa 2,5 V (0,75 × VDD). Modul an seine Betriebsspannung und GND anschließen, TXD noch offen lassen und die Spannung zwischen TXD und GND messen (in Ruhe liegt eine UART-Leitung auf High). Dann so an GPIO 26:
 
 | TXD in Ruhe | Verbindung | Am GPIO 26 |
 |---|---|---|
 | bis 3,3 V | direkt | wie gemessen |
-| um 5 V | TXD → 1 kΩ → GPIO 26, GPIO 26 → 2 kΩ → GND | 3,3 V |
+| 3,3–4,3 V | TXD → 1 kΩ → GPIO 26, GPIO 26 → 4,7 kΩ → GND (oder 2,2 kΩ / 10 kΩ) | 2,7–3,5 V |
+| um 5 V (Testmodul 26 × 26 mm an 5 V: 4,7 V gemessen, 31.10.2026) | TXD → 1 kΩ → GPIO 26, GPIO 26 → 2 kΩ → GND | 3,3 V (bei 4,7 V etwa 3,1 V) |
 | um 6 V (Module mit 100 × 100-Antenne an 9 V, gemessen) | TXD → 1 kΩ → GPIO 26, GPIO 26 → 1 kΩ → GND | 3,0 V |
 | um 9 V | TXD → 2 kΩ → GPIO 26, GPIO 26 → 1 kΩ → GND | 3,0 V |
 
-Den Teiler nach der Messung wählen, nicht nach der Versorgung: Ein 9-V-Modul kann intern mit 5 V arbeiten, dann bekäme der ESP32 mit dem 9-V-Teiler nur 1,7 V und liest nichts. **Nach dem Umbau am GPIO 26 nachmessen: 2,7–3,3 V.** Mehr als 3,6 V ist zu viel.
+Den Teiler nach der Messung wählen, nicht nach der Versorgung: Ein 9-V-Modul kann intern mit 5 V arbeiten, dann bekäme der ESP32 mit dem 9-V-Teiler nur 1,7 V und liest nichts. Ebenso käme der 1-kΩ/2-kΩ-Teiler bei 3,7 V nur auf 2,5 V, genau auf die Schaltschwelle, und der Empfang wäre unzuverlässig. **Nach dem Umbau am GPIO 26 nachmessen: 2,7–3,3 V.** Mehr als 3,6 V ist zu viel.
 
 Unabhängig vom Pegel, robuster für den Akkubetrieb: Schottkydiode (z. B. BAT85), Kathode an TXD, Anode an GPIO 26, dazu 10 kΩ von GPIO 26 nach 3V3. Ist TXD high, sperrt die Diode und der Widerstand zieht auf 3,3 V. Ist TXD low, zieht die Diode auf etwa 0,3 V.
 
@@ -102,9 +103,16 @@ Der Parser (`lib/fdxb`) erkennt zwei Formate:
 
 Welches Format das bestellte Modul nutzt, ist **nicht bestätigt**. Zeigt das Display „Daten, Format?“, bitte die `roh`-Zeilen aus dem seriellen Monitor sichern, dann lässt sich der Parser anpassen. Kommt nur Zeichensalat, mit `baud 19200` oder `baud 115200` probieren.
 
+## Am Prüfstand bestätigt (31.10.2026)
+
+- **Display:** Das Board am Prüfstand ist die OLED-Variante. Gefunden wird ein SSD1306 an SDA 21, SCL 22, Adresse 0x3C.
+- **USB:** Seriell-Wandler CH340 (USB-ID 1A86:7523). macOS bringt den Treiber mit, der Port heißt `/dev/cu.usbserial-…`. PlatformIO findet ihn beim Flashen selbst.
+- Flashen, Start und die Konsolenbefehle `start`/`stop`/`test` funktionieren.
+- **Selbsttest** mit Brücke D25–D26: `TEST OK`. Alle 30 Byte des Testpakets kamen bei 9600 Baud über GPIO 26 an, ohne Prüfsummenfehler. Empfangspin, UART, Parser und Display sind damit geprüft.
+
 ## Ungeprüfte Annahmen
 
-- **OLED-Pins:** gesucht wird an SDA/SCL 21/22, 4/15 (Reset 16) und 5/4, Adresse 0x3C oder 0x3D. Der serielle Monitor meldet beim Start, was gefunden wurde.
+- **OLED-Pins** anderer Boards: gesucht wird an SDA/SCL 21/22, 4/15 (Reset 16) und 5/4, Adresse 0x3C oder 0x3D. Der serielle Monitor meldet beim Start, was gefunden wurde.
 - **TFT-Pins** (ideaspark 1,14"): SCLK 18, CS 15, DC 2, RST 4, Hintergrundlicht 32 stammen aus dem Herstellerhandbuch. MOSI 23 ist der ESP32-Standard und nicht bestätigt.
 - Steht das Bild auf dem Kopf: `OLED_DREHUNG` bzw. `TFT_DREHUNG` in `src/config.h` ändern.
 - GPIO 26 und 27 sind bei beiden Display-Varianten frei. Falls das Board sie nicht herausführt, in `src/config.h` andere Pins eintragen.
