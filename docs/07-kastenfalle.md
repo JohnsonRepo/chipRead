@@ -1,6 +1,6 @@
 # 07 – Eigene Kastenfalle: Gerüst und Auslösemechanik
 
-**Stand 12.11.2026: Planung, Rev. 19 des Modells.** Rev. 19 führt zwei parallel entstandene Zweige zusammen. Gerüst: zweite Tür hinten statt Rückwand, Riegel per Hand, Lichtschranken-Bohrung Ø 9, jedes Teil eine eigene Komponente, einzeln als STEP exportierbar (Rev. 11), Boden mit Stirn- und Heckbrett verschraubt (Rev. 12), [Bodenspule](#bodenspule) des Chip-Lesers in der Unterseite des Bodens (Rev. 13). Elektronik: Elektronik auf dem Dach mit Gehäuse und Akkufach, Kamerahaube, Lesemodul-Gehäuse, Türschranke (Rev. 12); Lichtschranke A startet die Videoaufnahme (Rev. 13); Antennenhauben (Rev. 14); Abdeckungen der Lichtschranken (Rev. 15); Schalter für die Antenne, Spulenhalter der Rahmenspule und Kufen (Rev. 16); Stoß der Führungsschienen nicht mehr an einem Loch (Rev. 17); Kamerahaube für die Arducam B0423 mit IMX462 (Rev. 18). Neu in Rev. 19 ist nur der Schalter `BODENSPULE`. CAD-Modell: [`cad/Kastenfalle`](../cad/README.md#kastenfalle), Schaltung: [10](10-schaltung.md). Noch nichts gebaut oder gemessen. Das Polycarbonat liegt im Warenkorb, siehe [Bestellung](#bestellung-polycarbonat). **Seit Rev. 19 hat jede Seitenwand drei statt zwei Bohrungen (Türschranke T) und das Dach 68 statt 70 Lüftungslöcher.** Den Warenkorb mit den neuen Zeichnungen abgleichen.
+**Stand 12.11.2026: Planung, Rev. 20 des Modells (Bodenspule Ø 160 statt 200 mm).** Rev. 19 führt zwei parallel entstandene Zweige zusammen. Gerüst: zweite Tür hinten statt Rückwand, Riegel per Hand, Lichtschranken-Bohrung Ø 9, jedes Teil eine eigene Komponente, einzeln als STEP exportierbar (Rev. 11), Boden mit Stirn- und Heckbrett verschraubt (Rev. 12), [Bodenspule](#bodenspule) des Chip-Lesers in der Unterseite des Bodens (Rev. 13). Elektronik: Elektronik auf dem Dach mit Gehäuse und Akkufach, Kamerahaube, Lesemodul-Gehäuse, Türschranke (Rev. 12); Lichtschranke A startet die Videoaufnahme (Rev. 13); Antennenhauben (Rev. 14); Abdeckungen der Lichtschranken (Rev. 15); Schalter für die Antenne, Spulenhalter der Rahmenspule und Kufen (Rev. 16); Stoß der Führungsschienen nicht mehr an einem Loch (Rev. 17); Kamerahaube für die Arducam B0423 mit IMX462 (Rev. 18). Neu in Rev. 19 ist nur der Schalter `BODENSPULE`. CAD-Modell: [`cad/Kastenfalle`](../cad/README.md#kastenfalle), Schaltung: [10](10-schaltung.md). Noch nichts gebaut oder gemessen. Das Polycarbonat liegt im Warenkorb, siehe [Bestellung](#bestellung-polycarbonat). **Seit Rev. 19 hat jede Seitenwand drei statt zwei Bohrungen (Türschranke T) und das Dach 68 statt 70 Lüftungslöcher.** Den Warenkorb mit den neuen Zeichnungen abgleichen.
 
 Die Falle des Vereins ([01](01-falle-bestand.md)) bleibt unverändert. Hier wird eine **eigene Kastenfalle** geplant.
 
@@ -84,7 +84,7 @@ Die Falle des Vereins ([01](01-falle-bestand.md)) bleibt unverändert. Hier wird
 
 Einkauf: **23 × Spax 4 × 25, 9 × Spax 4 × 20, 8 × Spax 4 × 50 (4 davon mit Senkkopf für den Boden), 2 × Spax 4 × 30, 2 × Spax 4 × 16, 7 Karosseriescheiben 4,3 × 15, 2 Steckbolzen Ø 5** (siehe [Hintere Tür](#hintere-tür-und-herausholen-der-katze)), jeweils ein paar mehr. Mit der Rahmenspule (Stufe 2) entfällt der Querträger der Antennenhaube: 2 × 4 × 25 weniger, 2 × 4 × 20 mehr, dazu 6 × 4 × 16 für die Kufen.
 
-Die Dachschrauben liegen mindestens 61 mm neben der Dachantenne, der Hubmagnet 41 cm davor. Akku, Pi und HAT sitzen im Elektronikgehäuse 36 cm vor der Dachantenne. Die Bodenspule liegt 55 mm von den Bodenschrauben im Heckbrett entfernt. Bei der Rahmenspule (Stufe 2) liegt die nächste Dachschraube 57 mm neben der Wicklung, die Kufenschrauben 195 mm, Akku, Pi und HAT 43 cm davor. Nach dem Anbau die Antennen trotzdem abstimmen ([08](08-erkennung-und-chippruefung.md)).
+Die Dachschrauben liegen mindestens 61 mm neben der Dachantenne, der Hubmagnet 41 cm davor. Akku, Pi und HAT sitzen im Elektronikgehäuse 36 cm vor der Dachantenne. Die Bodenspule liegt 75 mm von den Bodenschrauben im Heckbrett entfernt. Bei der Rahmenspule (Stufe 2) liegt die nächste Dachschraube 57 mm neben der Wicklung, die Kufenschrauben 195 mm, Akku, Pi und HAT 43 cm davor. Nach dem Anbau die Antennen trotzdem abstimmen ([08](08-erkennung-und-chippruefung.md)).
 
 ### Bohrplan
 
@@ -94,8 +94,8 @@ Maße in mm, Lochmitte.
 |---|---|---|---|
 | Dach (763 × 263), Maße wie [bestellt](#bestellung-polycarbonat) | 2 Reihen à 6, Ø 7 | 37, 175, 313, 450, 588, 726 | je 21 vom Rand (110,5 von der Mitte; im Modell 20,5 und 111) |
 | Boden (824 × 283), Schrauben in Stirn- und Heckbrett | 4 × Ø 4,5, von unten ansenken | 27,5 und 796,5 (Mitte von Stirn- bzw. Heckbrett) | 35,5 vom Rand (106 von der Mitte) |
-| Boden, **Unterseite**: Kreisnut der [Bodenspule](#bodenspule) | Ø 200 (Nutmitte), 5 breit, 13 tief | Mitte 677 | Mitte 141,5 (Brettmitte) |
-| Boden, **Unterseite**: Zuleitungsnut | 5 breit, 6 tief | Fräsermitte 777 (hinterer Scheitel der Kreisnut) | von der Kreisnut bis zur linken Längskante |
+| Boden, **Unterseite**: Kreisnut der [Bodenspule](#bodenspule) | Ø 160 (Nutmitte), 5 breit, 13 tief | Mitte 677 | Mitte 141,5 (Brettmitte) |
+| Boden, **Unterseite**: Zuleitungsnut | 5 breit, 6 tief | Fräsermitte 757 (hinterer Scheitel der Kreisnut) | von der Kreisnut bis zur linken Längskante |
 
 | Teil | Löcher | ab Unterkante des Teils | quer |
 |---|---|---|---|
@@ -110,7 +110,7 @@ Die Abschnitte stehen von unten nach oben auf dem Boden: Abschnitt 1 von 0 bis 2
 
 ## Montage
 
-**Vorher, am losen Boden:** Kreisnut und Zuleitungsnut in die Unterseite fräsen, Spule wickeln, abgleichen und vergießen ([Bodenspule](#bodenspule)). Später lässt sich der Boden nur noch mit dem ganzen Kasten wenden. Das Kabel kommt an der linken Bodenkante heraus, 10 mm vor dem Heckbrett, und läuft dort in der Ecke zwischen Seitenwand und Heckbrett nach oben.
+**Vorher, am losen Boden:** Kreisnut und Zuleitungsnut in die Unterseite fräsen, Spule wickeln, abgleichen und vergießen ([Bodenspule](#bodenspule)). Später lässt sich der Boden nur noch mit dem ganzen Kasten wenden. Das Kabel kommt an der linken Bodenkante heraus, 30 mm vor dem Heckbrett, und läuft dort in der Vertiefung nach oben.
 
 1. Seitenwände und Dach kommen gebohrt vom Zuschnitt ([Bestellung](#bestellung-polycarbonat)). Alle Löcher und Kanten beidseitig entgraten, die Türunterkanten runden.
 2. Heckbrett auf den Boden stellen (Innenseite 37 mm vor der Hinterkante des Bodens), durch die zwei Löcher im Boden Ø 2,5 in die Kante vorbohren und von unten mit Spax 4 × 50 (Senkkopf) verschrauben.
@@ -316,7 +316,7 @@ Die Maße folgen den Parametern im Fusion-Skript. Ändert sich etwas, steht die 
 
 | Teil | Stück | Maß in mm | Material | Bearbeitung |
 |---|---|---|---|---|
-| Boden | 1 | 824 × 283 | Spanplatte 19 | ragt vorn und hinten je 18 mm über Stirn- bzw. Heckbrett (37 mm vor deren Innenseite), Führungen und Türen stehen darauf, flach durch die Türebenen. Kanten runden. Oben 2 Nuten längs, durchgehend. 4 Löcher Ø 4,5 für die Schrauben in Stirn- und Heckbrett, unten angesenkt. Unten Kreisnut Ø 200 × 5 × 13 für die Bodenspule und Zuleitungsnut 5 × 6 zur linken Kante |
+| Boden | 1 | 824 × 283 | Spanplatte 19 | ragt vorn und hinten je 18 mm über Stirn- bzw. Heckbrett (37 mm vor deren Innenseite), Führungen und Türen stehen darauf, flach durch die Türebenen. Kanten runden. Oben 2 Nuten längs, durchgehend. 4 Löcher Ø 4,5 für die Schrauben in Stirn- und Heckbrett, unten angesenkt. Unten Kreisnut Ø 160 × 5 × 13 für die Bodenspule und Zuleitungsnut 5 × 6 zur linken Kante |
 | Stirnbrett | 1 | 486 hoch × 283 | Spanplatte 19 | Ausschnitt 190 × 220 unten mittig, Riegelbohrung Ø 5,5 durch, mittig in 266 mm Höhe. Hinten 2 Nuten senkrecht bis 239 mm Höhe, 1 Nut waagerecht für das Dach (249,5–254,5 mm hoch, 266 mm lang, mittig). Unten 2 Vorbohrungen Ø 2,5 in der Kante (beim Zusammenbau) |
 | Heckbrett | 1 | 486 hoch × 283 | Spanplatte 19 | wie das Stirnbrett: Ausschnitt 190 × 220 unten mittig, innen 2 Nuten senkrecht bis 239 mm Höhe und 1 Nut für das Dach. Statt der Riegelbohrung 4 Sacklöcher Ø 5,5 × 8 für die Steckbolzen (Bohrplan). Unten 2 Vorbohrungen Ø 2,5 in der Kante (beim Zusammenbau) |
 | Oberholm | 2 | 750 × 44 | Spanplatte 19 | unten 1 Nut längs, durchgehend |
@@ -420,19 +420,19 @@ Eine selbst gewickelte Ringspule liegt in einer Kreisnut in der **Unterseite** d
 
 | | Maß | Parameter |
 |---|---|---|
-| Kreisnut, Ø der Nutmitte | 200 mm (Fräszirkel: Radius 100 bis Fräsermitte) | `spule_d` |
+| Kreisnut, Ø der Nutmitte | 160 mm (Fräszirkel: Radius 80 bis Fräsermitte, die Nutkanten liegen bei 77,5 und 82,5 mm), bis Rev. 19 200 mm | `spule_d` |
 | Nutbreite | 5 mm, gleicher Fräser wie die Nuten für das Polycarbonat | `spule_nut_b` |
 | Nuttiefe von unten | 13 mm, darüber bleiben 6 mm stehen | `spule_rest` |
 | Mitte | 640 mm hinter dem Stirnbrett (677 ab Vorderkante Boden), Brettmitte. Das sind 40 mm vor der Napfmitte | `spule_vor_napf` |
-| Zuleitungsnut | 5 breit, 6 tief, Fräsermitte 777 ab Vorderkante, vom hinteren Scheitel der Kreisnut gerade zur linken Längskante | `spule_zul_t` |
+| Zuleitungsnut | 5 breit, 6 tief, Fräsermitte 757 ab Vorderkante, vom hinteren Scheitel der Kreisnut gerade zur linken Längskante | `spule_zul_t` |
 
-- **Abstände:** 22 mm bis zur Seitenwandnut, 55 mm bis zu den Bodenschrauben im Heckbrett, 7,5 mm vor dem Heckbrett. Die Zuleitungsnut kreuzt unter der linken Seitenwandnut, dazwischen bleiben 5 mm Holz, deshalb ist sie nur 6 mm tief.
+- **Abstände:** 42 mm bis zur Seitenwandnut, 75 mm bis zu den Bodenschrauben im Heckbrett, 27,5 mm vor dem Heckbrett. Die Zuleitungsnut kreuzt unter der linken Seitenwandnut, dazwischen bleiben 5 mm Holz, deshalb ist sie nur 6 mm tief.
 - **Fräsen:** Brett mit der Unterseite nach oben, Kreisnut mit dem Fräszirkel in zwei bis drei Zustellungen. Frästiefe an einem Reststück einstellen und nachmessen. Das Loch für den Zirkeldorn höchstens 10 mm tief, es darf oben nicht durchkommen. Nuten danach lackieren, die Spanplatte ist dort offen.
-- **Wickeln:** Startwert **34 Windungen** Kupferlackdraht 0,3 mm für 580 µH (WL-134), an den Nutgrund gelegt. Das Bündel ist nur gut 2 mm dick. Anfang und Ende verdrillt durch die Zuleitungsnut führen.
+- **Wickeln:** Startwert **39 Windungen** Kupferlackdraht 0,3 mm für 580 µH (WL-134), an den Nutgrund gelegt. Das Bündel ist nur gut 2 mm dick. Anfang und Ende verdrillt durch die Zuleitungsnut führen.
 - **Abgleichen, dann vergießen:** ein paar Windungen mehr wickeln, mit dem LCR-Meter auf die Induktivität der Originalantenne des Moduls abnehmen. Erst wenn die Spule am Modul liest, die Nuten mit Epoxidharz vergießen und bündig abziehen. Danach lässt sich nichts mehr ändern.
-- **Kabel:** kommt an der linken Bodenkante 10 mm vor dem Heckbrett heraus und läuft in der Ecke zwischen Seitenwand und Heckbrett nach oben zur Elektronik auf dem Dach. Dort steht das Holz 12,5 mm über, das Kabel liegt geschützt und außerhalb des Innenraums. Die Zuleitung gehört zum Schwingkreis: kurz halten, verdrillen, nach dem Verlegen nachstimmen.
+- **Kabel:** kommt an der linken Bodenkante 30 mm vor dem Heckbrett heraus und läuft in der Vertiefung nach oben, am Oberholm 50 mm nach vorn bis zum Kabelkanal und darin zur Elektronik auf dem Dach. Dort steht das Holz 12,5 mm über, das Kabel liegt geschützt und außerhalb des Innenraums. Die Zuleitung gehört zum Schwingkreis: kurz halten, verdrillen, nach dem Verlegen nachstimmen.
 - **Einkauf:** ca. 25 m Kupferlackdraht 0,3 mm, Epoxidharz zum Vergießen, Lack für die Nuten.
-- **Untergrund:** Auf Blech (Ladefläche, Blechtisch, Gitterrost) liest die Bodenspule kaum ([08](08-erkennung-und-chippruefung.md#antenne-im-boden-am-napf)). Zwei Holzleisten als Kufen unter dem Boden geben Abstand und schützen den Kabelaustritt. Die Kufen der Stufe 2 passen dafür nicht unverändert: Die hintere liegt 705–735 mm hinter dem Stirnbrett unter der Kreisnut (537–743 mm), ihre Schrauben würden die Spule treffen. Kufen für die Bodenspule sind noch nicht im Modell.
+- **Untergrund:** Auf Blech (Ladefläche, Blechtisch, Gitterrost) liest die Bodenspule kaum ([08](08-erkennung-und-chippruefung.md#antenne-im-boden-am-napf)). Zwei Holzleisten als Kufen unter dem Boden geben Abstand und schützen den Kabelaustritt. Die Kufen der Stufe 2 passen dafür nicht unverändert: Die hintere liegt 705–735 mm hinter dem Stirnbrett unter der Kreisnut (558–723 mm), ihre Schrauben würden die Spule treffen. Kufen für die Bodenspule sind noch nicht im Modell.
 - **Erst messen, dann fräsen:** Die Induktivität der Originalantenne ist noch nicht gemessen. Vor dem Fräsen eine Probespule lose unter den Boden legen und mit dem Transponder testen ([06](06-testplan.md), Schritt 11).
 
 ### Antennenhauben (Rev. 14)

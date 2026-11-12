@@ -83,7 +83,7 @@ Halter für den Lesetest an einer Katze (Rev. 1). Ein einziges Druckteil mit dem
 
 ## Kastenfalle
 
-Modell der **eigenen Kastenfalle** (Rev. 19), innen 750 × 250 × 250 mm, mit der Elektronik auf dem Dach. Konzept, Zuschnittliste und offene Punkte stehen in [`docs/07`](../docs/07-kastenfalle.md), der Chip-Leser außen am Kasten in [`docs/08`](../docs/08-erkennung-und-chippruefung.md), die Schaltung in [`docs/10`](../docs/10-schaltung.md).
+Modell der **eigenen Kastenfalle** (Rev. 20), innen 750 × 250 × 250 mm, mit der Elektronik auf dem Dach. Konzept, Zuschnittliste und offene Punkte stehen in [`docs/07`](../docs/07-kastenfalle.md), der Chip-Leser außen am Kasten in [`docs/08`](../docs/08-erkennung-und-chippruefung.md), die Schaltung in [`docs/10`](../docs/10-schaltung.md).
 
 ```
   Tür  Stirnbrett  Halter  Magnet (auf dem Dach)
@@ -111,7 +111,7 @@ Modell der **eigenen Kastenfalle** (Rev. 19), innen 750 × 250 × 250 mm, mit de
 | `Steckbolzen_links`, `Steckbolzen_rechts` | Stahl Ø 5 | Riegel der hinteren Tür per Hand, Stellung `steck_z` |
 | `REF_Hubmagnet`, `REF_Napf` | | nur Platzhalter zum Prüfen der Lage |
 | `REF_Antenne_Dach` | | nur Stufe 1: Antenne 100 × 100 mm außen auf dem Dach, Mitte 500 mm hinter dem Stirnbrett (Simulation `--kasten`) |
-| `REF_Bodenspule` | Kupfer | nur Stufe 1 mit `BODENSPULE = True`: Wickelbündel der Ringspule Ø 200 am Grund der Kreisnut in der Unterseite des Bodens (Simulation `--boden`, [`docs/07`](../docs/07-kastenfalle.md#bodenspule)) |
+| `REF_Bodenspule` | Kupfer | nur Stufe 1 mit `BODENSPULE = True`: Wickelbündel der Ringspule Ø 160 (ab Rev. 20, vorher 200) am Grund der Kreisnut in der Unterseite des Bodens (Simulation `--boden`, [`docs/07`](../docs/07-kastenfalle.md#bodenspule)) |
 | `REF_Antenne_Seite_links` | | nur Stufe 1: zweite 100 × 100-mm-Antenne außen an der linken Seitenwand, mit Haube. Mit `BODENSPULE = True` ausgeblendet und ohne Haube (Alternative zur Bodenspule) |
 | `REF_LS_A_*`, `REF_LS_B_*` | | Sender bzw. Empfänger der Lichtschranken (5-mm-Bauteil am Ende des Röhrchens in der Abdeckung, ab Rev. 15; davor das Röhrchen selbst): A am Eingang (startet die Videoaufnahme, ab Rev. 13), B am Napf |
 | `REF_Rahmenspule` | | nur Stufe 2: die Wicklung der Rahmenspule im Wickelraum der Spulenhalter, ersetzt Dach- und Seitenantenne |
