@@ -45,7 +45,8 @@ BLAETTER = [
     dict(teil='Dach', stueck=1, X='+x', Y='+y', massstab=MASSSTAB_LANG,
          blick='von oben (Außenseite)',
          kanten={'links': 'Vorderkante (Tür vorn)', 'rechts': 'Hinterkante (Tür hinten)'},
-         hinweise=['Lochbild symmetrisch, Einbaulage beliebig.',
+         hinweise=['Lochbild nicht symmetrisch: Vorn rechts (in der Ansicht unten links) fehlen Löcher, '
+                   'dort sitzt die Kamerahaube. Vorderkante zur Tür vorn, Außenseite nach oben.',
                    'Liegt auf den Oberholmen, steckt vorn und hinten 6,5 mm tief in einer Nut.']),
     dict(teil='Seitenwand_links', stueck=1, X='-x', Y='+z', massstab=MASSSTAB_LANG,
          blick='von außen (links neben der Falle stehend)',
@@ -250,8 +251,13 @@ def folge(werte):
 
 def lage(loecher):
     xs, ys = {h.X for h in loecher}, {h.Y for h in loecher}
-    if len(xs) * len(ys) == len(loecher) and len(loecher) >= 4:
-        return 'X = {}; Y = {}'.format(folge(xs), folge(ys))
+    # Raster, in dem höchstens wenige Löcher fehlen (Dach unter der Kamerahaube)
+    fehlen = sorted({(x, y) for x in xs for y in ys} - {(h.X, h.Y) for h in loecher})
+    if len(loecher) >= 4 and len(fehlen) <= 4 and 4 * len(fehlen) < len(loecher):
+        text = 'X = {}; Y = {}'.format(folge(xs), folge(ys))
+        if fehlen:
+            text += '; ohne ' + ' und '.join('X {} | Y {}'.format(z(x), z(y)) for x, y in fehlen)
+        return text
     teile = []
     for h in sorted(loecher, key=lambda h: (h.X, h.Y)):
         zusatz = ''

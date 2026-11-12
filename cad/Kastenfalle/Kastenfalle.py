@@ -55,10 +55,11 @@
 #   AUTO/FUNK. Es steht auf zwei Füßen über den Oberholmen, geh_luft über dem
 #   Dach, kein Teil deckt ein Lüftungsloch zu. Die Füße sind durch vorhandene
 #   Dachlöcher in die Oberholme geschraubt, das Gehäuse zusätzlich ins
-#   Stirnbrett. Darunter sitzen der Magnethalter und die Kamerahaube im
-#   lochfreien Streifen hinter dem Stirnbrett: Die Kamera blickt schräg nach
-#   hinten durch das Dach in die Falle. Die Lesemodule sitzen in einem eigenen
-#   Gehäuse am linken Oberholm neben den Antennen.
+#   Stirnbrett. Darunter sitzen der Magnethalter und die Kamerahaube direkt
+#   hinter dem Stirnbrett: Die Kamera (Arducam B0423, Rev. 18) blickt schräg
+#   nach hinten durch das Dach in die Falle, die Dachlöcher unter der Haube
+#   entfallen. Die Lesemodule sitzen in einem eigenen Gehäuse am linken
+#   Oberholm neben den Antennen.
 #
 # Antenne (STUFE unten, Rev. 16): Stufe 1 baut Dach- und Seitenantenne mit
 #   ihren Hauben, Stufe 2 die Rahmenspule in einem Ring aus Spulenhaltern um
@@ -83,7 +84,7 @@
 import adsk.core, adsk.fusion, traceback, math, os
 
 SKRIPT_NAME = 'Kastenfalle'   # = Dateiname des Skripts
-REVISION = 17                 # bei jeder Änderung hochzählen
+REVISION = 18                 # bei jeder Änderung hochzählen
 # r2: Dach aus Polycarbonat statt Spanplatte, getragen von zwei Dachleisten
 #     (Spanplatte) oben innen. Lüftungslöcher nur noch in Polycarbonat
 #     (Seitenwände und Dach), Ø 10 statt 8, höchstens 30 mm. Rückwand ohne Löcher.
@@ -160,6 +161,14 @@ REVISION = 17                 # bei jeder Änderung hochzählen
 #     Oberholm. Jetzt sucht das Skript die Stelle mit dem größten Abstand zu
 #     dieser Schraube und den Stecklöchern (mind. fuehr_stoss_rand), mit den
 #     Standardmaßen 250 mm. Abschnitte 250 und 236 mm statt 2 x 243.
+# r18: Kamerahaube für die Arducam B0423 (IMX462, Platine 38 x 38 mm,
+#     motorisierter IR-Sperrfilter, Objektiv M12) statt Camera Module 3. Die
+#     Kamera sitzt hochkant (lange Bildseite längs der Falle), mit Filterblock
+#     im Platzhalter. Haube bis x = 72 mm statt 43, die zwei Dachlöcher unter
+#     ihr entfallen (dachloecher, auch im Zuschnitt). Kamerafach 42 mm mit Spalt
+#     für das Flachbandkabel an der linken Wand, IR-Fächer 10 mm, IR-Strahler
+#     als Platine mit zwei 5-mm-LEDs (ir_b, ir_d). Gehäuse 10 mm höher
+#     (geh_luft 55 mm), damit die größere Kamera unter die Kopfplatte passt.
 
 BAURAUM_MM = 256.0            # Bambu Lab A1
 EPS = 1e-6                    # cm
@@ -306,7 +315,7 @@ PARAMETER = [
     ('geh_l',           '90 mm',   'mm', 'Elektronikgehäuse längs (x): liegt am Stirnbrett an, endet vor der zweiten Lochspalte im Dach'),
     ('geh_b',           '250 mm',  'mm', 'Elektronikgehäuse quer (y), passt auf den A1'),
     ('geh_h',           '130 mm',  'mm', 'Elektronikgehäuse hoch, ohne Deckel'),
-    ('geh_luft',        '45 mm',   'mm', 'Gehäuseboden über dem Dach: Luft über den Lüftungslöchern, darunter Magnethalter und Kamerahaube'),
+    ('geh_luft',        '55 mm',   'mm', 'Gehäuseboden über dem Dach: Luft über den Lüftungslöchern, darunter Magnethalter und Kamerahaube'),
     ('geh_wand',        '3 mm',    'mm', 'Wand- und Bodenstärke Elektronikgehäuse'),
     ('trenn_y',         '40 mm',   'mm', 'Mitte der Trennwand (y): links das Akkufach, rechts das Elektronikfach'),
     ('trenn_d',         '6 mm',    'mm', 'Trennwand, trägt Deckel und Klappe je zur Hälfte'),
@@ -371,27 +380,32 @@ PARAMETER = [
     ('taster_tief',     '32 mm',   'mm', 'Taster: Einbautiefe unter dem Deckel (Platzhalter)'),
     ('kipp_y',          '-12 mm',  'mm', 'Kippschalter AUTO/FUNK: Mitte (y)'),
     ('kipp_loch',       '6.5 mm',  'mm', 'Kippschalter mit Schutzkappe, Gewinde M6 (Platzhalter)'),
-    # Kamerahaube unter dem Gehäuse (Camera Module 3 NoIR Wide, IR-LEDs 940 nm)
+    # Kamerahaube unter dem Gehäuse (Rev. 18: Arducam B0423 mit IMX462, hochkant;
+    # IR-LEDs 940 nm). Kameramaße sind Platzhalter, bis die Kamera da ist.
     ('kam_x0',          '1 mm',    'mm', 'Kamerahaube vorn (x), hinter dem Stirnbrett'),
-    ('kam_x1',          '43 mm',   'mm', 'Kamerahaube hinten (x), vor der ersten Lochspalte im Dach'),
-    ('kam_y1',          '-28 mm',  'mm', 'Kamerahaube zur Mitte hin (y), neben dem Magnethalter'),
-    ('kam_fach',        '28 mm',   'mm', 'Kamerafach quer'),
-    ('ir_fach',         '16 mm',   'mm', 'IR-Fach quer, je eins links und rechts der Kamera'),
+    ('kam_x1',          '72 mm',   'mm', 'Kamerahaube hinten (x); die Dachlöcher unter ihr entfallen'),
+    ('kam_y1',          '-26 mm',  'mm', 'Kamerahaube zur Mitte hin (y), neben dem Magnethalter'),
+    ('kam_fach',        '42 mm',   'mm', 'Kamerafach quer: Platine und Spalt für das Flachbandkabel'),
+    ('ir_fach',         '10 mm',   'mm', 'IR-Fach quer, je eins links und rechts der Kamera'),
     ('kam_wand',        '2 mm',    'mm', 'Wände der Kamerahaube, bis aufs Dach: keine Spiegelung der IR-LEDs'),
     ('kam_deckel',      '8 mm',    'mm', 'Kopfplatte der Kamerahaube (Gewindeeinsätze M3)'),
     ('kam_dicht',       '2 mm',    'mm', 'Spalt Kamerahaube–Dach für Moosgummi gegen Streulicht'),
     ('kam_neigung',     '45 deg',  'deg', 'Kamera und IR-Strahler nach hinten geneigt (0 = senkrecht nach unten); Lage beim Skriptlauf fest'),
-    ('kam_ox',          '23 mm',   'mm', 'Mitte der Objektivfront (x): weiter vorn sieht die Kamera weiter nach hinten'),
+    ('kam_ox',          '41 mm',   'mm', 'Mitte der Objektivfront (x): weiter vorn sieht die Kamera weiter nach hinten'),
     ('kam_luft',        '1 mm',    'mm', 'tiefste Stelle von Kamera und IR-Strahlern über dem Dach'),
-    ('kam_pl',          '25 mm',   'mm', 'Kamera: Platine in der Neigungsebene (Camera Module 3: 25 x 24)'),
-    ('kam_pb',          '24 mm',   'mm', 'Kamera: Platine quer'),
-    ('kam_pd',          '2.4 mm',  'mm', 'Kamera: Platine mit Bauteilen'),
-    ('kam_ob',          '9 mm',    'mm', 'Kamera: Objektivblock, Kantenlänge (Platzhalter)'),
-    ('kam_oh',          '12.4 mm', 'mm', 'Kamera: Gesamthöhe Platine und Objektiv (Camera Module 3 Wide)'),
+    ('kam_pl',          '38 mm',   'mm', 'Kamera: Platine in der Neigungsebene (B0423: 38 x 38)'),
+    ('kam_pb',          '38 mm',   'mm', 'Kamera: Platine quer'),
+    ('kam_pd',          '3 mm',    'mm', 'Kamera: Platine mit Bauteilen (Platzhalter)'),
+    ('kam_fb',          '30 mm',   'mm', 'Kamera: Block des IR-Sperrfilters mit Motor, Kantenlänge (Platzhalter)'),
+    ('kam_fh',          '11 mm',   'mm', 'Kamera: Gesamthöhe Platine und Filterblock (Platzhalter)'),
+    ('kam_ob',          '15 mm',   'mm', 'Kamera: Objektivhalter M12 mit Objektiv, Kantenlänge (Platzhalter)'),
+    ('kam_oh',          '27 mm',   'mm', 'Kamera: Gesamthöhe Platine, Filterblock und Objektiv (Platzhalter)'),
     ('kam_halter_abst', '3 mm',    'mm', 'Halteplatte hinter der Platine (M2-Abstandshülsen)'),
     ('kam_halter_d',    '3 mm',    'mm', 'Halteplatte dick'),
-    ('ir_l',            '14 mm',   'mm', 'IR-Strahler: Platine mit 2 LEDs, Kantenlänge (Platzhalter)'),
-    ('ir_d',            '5 mm',    'mm', 'IR-Strahler: Platine mit LEDs hoch (Platzhalter)'),
+    ('kam_kabel',       '2 mm',    'mm', 'Spalt zwischen Halteplatte und linker Fachwand für das Flachbandkabel'),
+    ('ir_l',            '14 mm',   'mm', 'IR-Strahler: Platine mit zwei 5-mm-LEDs in der Neigungsebene (Platzhalter)'),
+    ('ir_b',            '8 mm',    'mm', 'IR-Strahler: Platine quer (Platzhalter)'),
+    ('ir_d',            '10.5 mm', 'mm', 'IR-Strahler: Platine mit LEDs hoch, TSAL6400 8,7 mm (Platzhalter)'),
     # Lesemodul-Gehäuse am linken Oberholm, neben Dach- und Seitenantenne
     ('lm_x0',           '396 mm',  'mm', 'Lesemodul-Gehäuse vorn (x); die Dachschraube bei 444 mm hält es'),
     ('lm_l',            '96 mm',   'mm', 'Lesemodul-Gehäuse längs: zwei Module, dazwischen der Schraubensockel'),
@@ -608,7 +622,11 @@ STIRN_SCHRAUBEN_Y = ('-100 mm', '20 mm')
 FUSS_EINSATZ_X = ('fuss_x0 + 10 mm', 'fuss_x1 - 13 mm')
 # Gewindeeinsätze M3 in der Kopfplatte der Kamerahaube (x, y)
 KAM_EINSATZ = (('kam_x0 + 6 mm', 'ir_y_r'), ('kam_x1 - 6 mm', 'ir_y_l'))
-KAMERA_BILDFELD = 67          # Grad in der Neigungsebene, Camera Module 3 Wide (102 x 67)
+# Bildfeld der Arducam B0423 (Objektiv M12, 4,3 mm), hochkant eingebaut: die
+# lange Bildseite längs der Falle. Laut Arducam-Doku 80° x 45°, die
+# Produktseite nennt 90° x 74°. Ungeprüft, mit der kleineren Angabe gerechnet.
+KAMERA_BILDFELD = 80          # Grad in der Neigungsebene (längs der Falle)
+KAMERA_QUER = 45              # Grad quer zur Falle
 
 NEU = adsk.fusion.FeatureOperations.NewBodyFeatureOperation
 DAZU = adsk.fusion.FeatureOperations.JoinFeatureOperation
@@ -1292,15 +1310,38 @@ def lueft_raster(b):
     return xs, ys
 
 
+def unter_kamerahaube(b, x, y):
+    """Liegt das Dachloch bei (x, y) in cm unter der Kamerahaube oder näher als
+    1 mm an ihr?"""
+    r = b.wert('lueft_d / 2 + 1 mm')
+    return (x + r > b.wert('kam_x0') and x - r < b.wert('kam_x1') and
+            y + r > b.wert('kam_y0') and y - r < b.wert('kam_y1'))
+
+
+def dach_ausnahmen(b):
+    """Dachlöcher des Rasters, die entfallen (x, y in cm): die unter der
+    Kamerahaube. Dort wären sie zugedeckt (Rev. 18)."""
+    xs, ys = lueft_raster(b)
+    return [(x, y) for y in ys for x in xs if unter_kamerahaube(b, x, y)]
+
+
+def dachloecher(b):
+    """Lüftungslöcher im Dach (x, y in cm): das Raster ohne die Löcher unter der
+    Kamerahaube. Eine Quelle für Modell, Bericht und Zuschnitt."""
+    xs, ys = lueft_raster(b)
+    return [(x, y) for y in ys for x in xs if not unter_kamerahaube(b, x, y)]
+
+
 def lueftung_bauen(b):
     """Lüftungslöcher nur im Polycarbonat: zwei Reihen in jeder Seitenwand
     (unten und knapp unter den Oberholmen) und ein Feld im Dach zwischen den
-    Oberholmen. Gibt (Löcher Seitenwände gesamt, Löcher Dach) zurück."""
-    xs, ys = lueft_raster(b)
+    Oberholmen, ohne die Löcher unter der Kamerahaube. Gibt (Löcher
+    Seitenwände gesamt, Löcher Dach) zurück."""
+    xs, _ = lueft_raster(b)
     seite = [{'x': x, 'z': z} for z in (b.wert('lueft_z1'), b.wert('lueft_z2')) for x in xs]
     b.loecher('Lueftung_Seitenwaende', 'y', seite, 'lueft_d',
               ['Seitenwand_links', 'Seitenwand_rechts'])
-    dach = [{'x': x, 'y': y} for y in ys for x in xs]
+    dach = [{'x': x, 'y': y} for x, y in dachloecher(b)]
     if dach:
         b.loecher('Lueftung_Dach', 'z', dach, 'lueft_d', ['Dach'])
     return 2 * len(seite), len(dach)
@@ -1415,17 +1456,15 @@ def chipleser_aussen_bauen(b):
 
 def dachloecher_unter_antenne(b):
     """Dachlöcher unter der Dachantenne: (alle, davon unter der Wicklung)."""
-    xs, ys = lueft_raster(b)
     r = b.wert('lueft_d') / 2
     ax, aussen, innen = b.wert('ant_x'), b.wert('ant_a / 2'), b.wert('ant_a / 2 - ant_w')
     unter = wicklung = 0
-    for x in xs:
-        for y in ys:
-            dx, dy = abs(x - ax), abs(y)
-            if dx < aussen + r and dy < aussen + r:
-                unter += 1
-                if not (dx + r <= innen and dy + r <= innen):
-                    wicklung += 1
+    for x, y in dachloecher(b):
+        dx, dy = abs(x - ax), abs(y)
+        if dx < aussen + r and dy < aussen + r:
+            unter += 1
+            if not (dx + r <= innen and dy + r <= innen):
+                wicklung += 1
     return unter, wicklung
 
 
@@ -1523,14 +1562,21 @@ def kamera_lage(b):
     boden = w('dach_oben + kam_luft')
     h0, h1 = -w('kam_halter_abst + kam_halter_d'), -w('kam_halter_abst')
     pl, pd, ob, oh = w('kam_pl'), w('kam_pd'), w('kam_ob'), w('kam_oh')
-    # Kamera, Ursprung = Mitte der Platinenrückseite
+    fb, fh = w('kam_fb'), w('kam_fh')
+    # Kamera, Ursprung = Mitte der Platinenrückseite. Auf der Platine der Block
+    # des IR-Sperrfilters, darauf Objektivhalter und Objektiv.
+    bloecke = [(-pl / 2, pl / 2, 0, pd), (-ob / 2, ob / 2, pd, oh)]
+    if fh > pd:
+        bloecke.append((-fb / 2, fb / 2, pd, fh))
     ox = w('kam_ox') - oh * a[0]
-    oz = boden - min(tiefste(-pl / 2, pl / 2, 0, pd), tiefste(-ob / 2, ob / 2, pd, oh))
+    oz = boden - min(tiefste(*k) for k in bloecke)
     lage = {'platine': ecken(-pl / 2, pl / 2, 0, pd, ox, oz),
             'objektiv': ecken(-ob / 2, ob / 2, pd - 0.05, oh, ox, oz),
             'halter': ecken(-pl / 2, pl / 2, h0, h1, ox, oz),
             'linse': (ox + oh * a[0], oz + oh * a[1]),
             'neigung': th}
+    if fh > pd:
+        lage['filter'] = ecken(-fb / 2, fb / 2, pd - 0.05, fh, ox, oz)
     # IR-Strahler, gleich geneigt
     il, idk = w('ir_l'), w('ir_d')
     ix = w('kam_ox') - idk * a[0]
@@ -1673,12 +1719,13 @@ def gehaeuse_bauen(b):
 
 
 def kamera_bauen(b):
-    """Kamerahaube unter dem Gehäuse, im lochfreien Streifen hinter dem
-    Stirnbrett neben dem Magnethalter: in der Mitte das Kamerafach, links und
-    rechts je ein IR-Fach. Die Wände gehen bis aufs Dach (Moosgummi), damit
-    sich die IR-LEDs nicht im Dach spiegeln. Kamera und IR-Strahler sind um
-    kam_neigung nach hinten geneigt und blicken schräg durch das Dach in die
-    Falle. Die Haube ist von innen an den Gehäuseboden geschraubt."""
+    """Kamerahaube unter dem Gehäuse, hinter dem Stirnbrett neben dem
+    Magnethalter: in der Mitte das Kamerafach, links und rechts je ein IR-Fach.
+    Die Dachlöcher unter der Haube entfallen (dachloecher). Die Wände gehen bis
+    aufs Dach (Moosgummi), damit sich die IR-LEDs nicht im Dach spiegeln.
+    Kamera (Arducam B0423, hochkant) und IR-Strahler sind um kam_neigung nach
+    hinten geneigt und blicken schräg durch das Dach in die Falle. Die Haube
+    ist von innen an den Gehäuseboden geschraubt."""
     haube, geh = 'Kamerahaube', 'Gehaeuse_Elektronik'
     b.quader(haube, 'kam_x0', 'kam_x1', 'kam_y0', 'kam_y1', 'kam_z0', 'geh_z0', NEU, haube)
     faecher = (('IR_rechts', 'kam_y0 + kam_wand', 'kam_y0 + kam_wand + ir_fach', 'ir_halter'),
@@ -1687,26 +1734,32 @@ def kamera_bauen(b):
     for fach, y0, y1, _ in faecher:
         b.quader('Kamerahaube_Fach_' + fach, 'kam_x0 + kam_wand', 'kam_x1 - kam_wand', y0, y1,
                  'kam_z0 - 1 mm', 'geh_z0 - kam_deckel', WEG, haube)
-    # Geneigte Halteplatten, seitlich an den Fachwänden angebunden
+    # Geneigte Halteplatten, seitlich an den Fachwänden angebunden. Im Kamerafach
+    # bleibt an der linken Wand ein Spalt für das Flachbandkabel: Die Kamera
+    # wird so eingebaut, dass ihr Stecker zu diesem Spalt zeigt.
     lage = kamera_lage(b)
     for fach, y0, y1, teil in faecher:
+        ende = 'kam_fy1 - kam_kabel' if fach == 'Kamera' else '({}) + 0.5 mm'.format(y1)
         b.prisma('Kamerahaube_Halter_' + fach, 'y', lage[teil], '({}) - 0.5 mm'.format(y0),
-                 '({}) + 0.5 mm'.format(y1), DAZU, haube)
+                 ende, DAZU, haube)
     # Kamera und IR-Strahler (Platzhalter)
     b.prisma('REF_Kamera', 'y', lage['platine'], 'kam_cy - kam_pb / 2', 'kam_cy + kam_pb / 2',
              NEU, 'REF_Kamera')
+    if 'filter' in lage:
+        b.prisma('REF_Kamera_Filter', 'y', lage['filter'], 'kam_cy - kam_fb / 2',
+                 'kam_cy + kam_fb / 2', DAZU, 'REF_Kamera')
     b.prisma('REF_Kamera_Objektiv', 'y', lage['objektiv'], 'kam_cy - kam_ob / 2',
              'kam_cy + kam_ob / 2', DAZU, 'REF_Kamera')
     for seite, y in (('rechts', 'ir_y_r'), ('links', 'ir_y_l')):
         name = 'REF_IR_LED_' + seite
-        b.prisma(name, 'y', lage['ir'], '{} - ir_l / 2'.format(y), '{} + ir_l / 2'.format(y), NEU, name)
-    # Schlitz für das Kamerakabel und Löcher für die IR-Leitungen durch
-    # Kopfplatte und Gehäuseboden
+        b.prisma(name, 'y', lage['ir'], '{} - ir_b / 2'.format(y), '{} + ir_b / 2'.format(y), NEU, name)
+    # Schlitz für das Kamerakabel (an der linken Fachwand, über dem Spalt) und
+    # Löcher für die IR-Leitungen durch Kopfplatte und Gehäuseboden
     z0, z1 = 'geh_z0 - kam_deckel - 1 mm', 'geh_boden_z + 1 mm'
-    b.quader('Schlitz_Kamerakabel', 'kam_x0 + 8 mm', 'kam_x0 + 32 mm', 'kam_cy + 8 mm',
-             'kam_cy + 11 mm', z0, z1, WEG, [haube, geh])
+    b.quader('Schlitz_Kamerakabel', 'kam_x0 + kam_wand', 'kam_x0 + kam_wand + 24 mm', 'kam_fy1 - 3 mm',
+             'kam_fy1', z0, z1, WEG, [haube, geh])
     for seite, y in (('rechts', 'ir_y_r'), ('links', 'ir_y_l')):
-        b.zylinder('Loch_IR_' + seite, 'kam_x0 + 19 mm', y, '4 mm', z0, z1, WEG, [haube, geh])
+        b.zylinder('Loch_IR_' + seite, 'kam_ox - 4 mm', y, '4 mm', z0, z1, WEG, [haube, geh])
     # Verschraubung mit dem Gehäuseboden: Gewindeeinsätze M3 in der Kopfplatte
     for k, (x, y) in enumerate(KAM_EINSATZ):
         b.zylinder('Kamerahaube_Einsatz_{}'.format(k + 1), x, y, 'm3_einsatz',
@@ -1893,7 +1946,8 @@ def hinweise_antennen(b):
     mm, w = b.mm, b.wert
     ok = lambda bedingung: '' if bedingung else '! '
     h = []
-    xs, ys = lueft_raster(b)
+    xs, _ = lueft_raster(b)
+    dach = dachloecher(b)
     r = w('lueft_d') / 2
     # Dach: was auf dem Dach aufliegt (Querträger, Stützen), gegen die Dachlöcher
     xt = antennen_traeger_x(b)
@@ -1901,9 +1955,9 @@ def hinweise_antennen(b):
     if xt is not None:
         tx0, tx1 = xt - w('ah_traeger_b / 2'), xt + w('ah_traeger_b / 2')
         ty = w('(holm_y0 + nut_y0) / 2 + 7 mm')
-        zu += [(x, y) for x in xs for y in ys if x + r > tx0 and x - r < tx1 and abs(y) - r < ty]
+        zu += [(x, y) for x, y in dach if x + r > tx0 and x - r < tx1 and abs(y) - r < ty]
     sx, sy, sr = w('ant_x - ah_aussen - ah_wand / 2'), w('ah_stuetze_y'), w('ah_stuetze_d / 2')
-    zu += [(x, y) for x in xs for y in ys for vz in (1, -1) if math.hypot(x - sx, y - vz * sy) < r + sr]
+    zu += [(x, y) for x, y in dach for vz in (1, -1) if math.hypot(x - sx, y - vz * sy) < r + sr]
     schwebt = mm('ah_z0 - dach_oben')
     h.append('{}Antennenhaube Dach: Rahmen mit Nut über der Wicklung, innen offen, {:.0f} mm über dem Dach. Zwei '
              'Arme zum Querträger bei x = {} mm, zwei Stützen vorn, Kabelarm zum Lesemodul-Gehäuse. Dachlöcher '
@@ -2209,13 +2263,13 @@ def hinweise_rahmenspule(b):
     mm, w = b.mm, b.wert
     ok = lambda bedingung: '' if bedingung else '! '
     h = []
-    xs, ys = lueft_raster(b)
+    xs, _ = lueft_raster(b)
     r = w('lueft_d') / 2
     x0, x2 = w('sp_x0'), w('sp_x2')
     # Lüftungslöcher: Ring (Dach und Seitenwände) und Kabelarm (Dach)
     loch_frei = min(max(x0 - (x + r), (x - r) - x2) for x in xs) * 10
     ax0, ay0, ay1 = w('lm_x1 + sp_arm_luft'), w('sp_arm_y - sp_arm_b / 2'), w('sp_arm_y + sp_arm_b / 2')
-    arm_zu = [(x, y) for x in xs for y in ys if x + r > ax0 and x - r < x0 and y + r > ay0 and y - r < ay1]
+    arm_zu = [(x, y) for x, y in dachloecher(b) if x + r > ax0 and x - r < x0 and y + r > ay0 and y - r < ay1]
     h.append('{}Spulenhalter der Rahmenspule (Stufe 2) von {:.1f} bis {:.1f} mm hinter dem Stirnbrett: ein Ring '
              'aus 4 Trägern und 4 Deckeln um den Kasten, {:.1f} mm stark. {:.1f} mm Luft zum nächsten '
              'Lüftungsloch, Löcher zugedeckt: {}'.format(ok(loch_frei >= 3 and not arm_zu), x0 * 10, x2 * 10,
@@ -2346,17 +2400,21 @@ def hinweise_elektronik(b):
              'Stirnbretts: von vorn nicht zu sehen'.format(
                  ok(oben + 2 <= mm('portal_h')), mm('geh_l'), mm('geh_b'), mm('geh_h'), mm('geh_luft'),
                  oben, mm('portal_h') - oben))
-    xs, ys = lueft_raster(b)
+    xs, _ = lueft_raster(b)
+    dach, weg = dachloecher(b), dach_ausnahmen(b)
     r = w('lueft_d') / 2
     halter_oben = mm('stift_z + mag_h / 2 + halter_oben')
-    vor_loch = min(xs) * 10 - mm('lueft_d / 2') - mm('kam_x1')
+    kam_rand = [mm(n) for n in ('kam_x0', 'kam_x1', 'kam_y0', 'kam_y1')]
+    loch_frei = min(abstand_rechteck(x * 10, y * 10, *kam_rand) for x, y in dach) - r * 10
     h.append('{}Unter dem Gehäuse: Magnethalter {:.0f} mm unter dem Gehäuseboden, Kamerahaube {:.0f} mm neben '
-             'dem Magnethalter und {:.0f} mm vor der ersten Lochspalte im Dach'.format(
-                 ok(mm('geh_z0') - halter_oben >= 10 and mm('-kam_y1 - halter_y') >= 3 and vor_loch >= 1),
-                 mm('geh_z0') - halter_oben, mm('-kam_y1 - halter_y'), vor_loch))
-    zu = sorted({name for name, x0, x1, y0, y1 in auflage_flaechen(b) for x in xs for y in ys
+             'dem Magnethalter. Unter der Haube entfallen {} Dachlöcher ({}), {:.0f} mm Luft zum nächsten'.format(
+                 ok(mm('geh_z0') - halter_oben >= 10 and mm('-kam_y1 - halter_y') >= 3 and loch_frei >= 1),
+                 mm('geh_z0') - halter_oben, mm('-kam_y1 - halter_y'), len(weg),
+                 ', '.join('x {:.0f} / y {:.0f}'.format(x * 10, y * 10) for x, y in weg) or 'keins',
+                 loch_frei))
+    zu = sorted({name for name, x0, x1, y0, y1 in auflage_flaechen(b) for x, y in dach
                  if x + r > x0 and x - r < x1 and y + r > y0 and y - r < y1})
-    unter = sum(1 for x in xs for y in ys if x - r < w('geh_x1') and abs(y) - r < w('geh_y'))
+    unter = sum(1 for x, y in dach if x - r < w('geh_x1') and abs(y) - r < w('geh_y'))
     h.append('{}Dachlöcher: {}; {} liegen unter dem Gehäuse mit {:.0f} mm Luft darüber'.format(
         ok(not zu), 'keins zugedeckt' if not zu else 'ZUGEDECKT von ' + ', '.join(zu), unter, mm('geh_luft')))
     # Akkufach und Elektronikfach
@@ -2403,9 +2461,19 @@ def hinweise_elektronik(b):
     th = math.degrees(lage['neigung'])
     ab, bis = max(0.0, th - KAMERA_BILDFELD / 2.0), min(grenze, th + KAMERA_BILDFELD / 2.0)
     kopf = math.degrees(math.atan2(mm('napf_x') - lx, lz - 100))
-    teile = lage['platine'] + lage['objektiv'] + lage['halter'] + lage['ir'] + lage['ir_halter']
+    teile = (lage['platine'] + lage.get('filter', []) + lage['objektiv'] + lage['halter'] + lage['ir'] +
+             lage['ir_halter'])
     drin = all(w('kam_x0') <= p['x'] <= w('kam_x1 - kam_wand') and
                w('dach_oben') < p['z'] <= w('geh_z0 - kam_deckel') for p in teile)
+    seitlich = mm('(kam_fach - kam_pb) / 2')
+    quer_ok = (seitlich >= mm('kam_kabel') and mm('kam_fb') <= mm('kam_fach') and
+               mm('kam_ob') <= mm('kam_fach') and mm('ir_b') <= mm('ir_fach'))
+    h.append('{}Kamera Arducam B0423 (IMX462) hochkant: Platine {:.0f} x {:.0f} mm im Fach {:.0f} mm breit, {:.0f} mm '
+             'Spalt an der linken Fachwand für das Flachbandkabel (Stecker zum Spalt), Schlitz 24 x 3 mm durch '
+             'Kopfplatte und Gehäuseboden. IR-Strahler {:.0f} mm breit in Fächern von {:.0f} mm. Kamerahaube '
+             '{:.0f} x {:.0f} x {:.0f} mm'.format(
+                 ok(quer_ok), mm('kam_pl'), mm('kam_pb'), mm('kam_fach'), mm('kam_kabel'), mm('ir_b'),
+                 mm('ir_fach'), mm('kam_x1 - kam_x0'), mm('kam_y1 - kam_y0'), mm('geh_z0 - kam_z0')))
     h.append('{}Kamera {:.0f}° nach hinten geneigt, Objektiv {:.1f} mm über dem Dach bei x = {:.0f} mm. Sicht '
              'durch das Dach von {:.0f}° bis {:.0f}° gegen die Senkrechte (Bildfeld {}°, Haubenwand {:.0f}°): '
              'Boden von ca. {:.0f} bis {:.0f} mm, Kopf der Katze am Napf bei {:.0f}°{}'.format(
@@ -2413,8 +2481,16 @@ def hinweise_elektronik(b):
                  lx + lz * math.tan(math.radians(ab)), min(lx + lz * math.tan(math.radians(bis)), mm('innen_l')),
                  kopf, '' if kopf <= bis else ' – außerhalb'))
     a_winkel = math.degrees(math.atan2(mm('ls_a_x') - lx, lz - mm('ls_z')))
+
+    def quer(x, z):
+        """Breite des Bildfelds quer zur Falle an der Stelle (x, z) in mm."""
+        tiefe = (x - lx) * math.sin(lage['neigung']) - (z - lz) * math.cos(lage['neigung'])
+        return 2 * tiefe * math.tan(math.radians(KAMERA_QUER / 2.0))
+
     h.append('{}Lichtschranke A startet die Videoaufnahme: ihre Stelle liegt bei {:.0f}° im Bildfeld der '
-             'Kamera'.format(ok(ab <= a_winkel <= bis), a_winkel))
+             'Kamera. Quer ({}°) sieht sie dort ca. {:.0f} von {:.0f} mm Breite, am Boden {:.0f} mm'.format(
+                 ok(ab <= a_winkel <= bis), a_winkel, KAMERA_QUER, min(quer(mm('ls_a_x'), mm('ls_z')), mm('innen_b')),
+                 mm('innen_b'), min(quer(mm('ls_a_x'), 0.0), mm('innen_b'))))
     # Lesemodul-Gehäuse
     schraube = lesemodul_schraube(b)
     if STUFE == 1:

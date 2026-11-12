@@ -14,7 +14,7 @@ Status: **vorhanden**, **bestellt**, **kaufen**, **drucken** (Bambu A1, PETG ode
 | 2 | Lesemodule mit Antenne 100 × 100 mm | Typ, Spannung und Induktivität unbekannt | **vorhanden** (31.10.2026). Stufe 1 der Kastenfalle: Dach- und Seitenantenne ([08](../docs/08-erkennung-und-chippruefung.md)). Maße messen und im CAD eintragen (`mod_*`) |
 | 1 | Raspberry Pi Zero 2 W (U6) | | **vorhanden** |
 | 1 | LTE-Modem (U5) | Waveshare SIM7600G-H-4G-HAT mit LTE-Antenne | **vorhanden**. Power-LED ablöten |
-| 1 | Kamera | Raspberry Pi Camera Module 3 NoIR Wide | **kaufen**. Alternative mit Tagfarben: Arducam 8MP IMX219 IR-Cut (B0154). Sind die Bilder mit 940 nm zu dunkel: Arducam B0423 (IMX462) |
+| 1 | Kamera | Arducam B0423: 2 MP, IMX462 (Starlight), motorisierter IR-Sperrfilter, Objektiv M12 | **kaufen** (Entscheidung 12.11.2026). Die Kamerahaube ist ab Rev. 18 dafür ausgelegt, Platine 38 × 38 mm. IR-Sperrfilter dauerhaft offen ([10](../docs/10-schaltung.md#kamera-und-ir-strahler)). Maße messen und im CAD eintragen (`kam_*`) |
 | 1 | Funkempfänger 433 MHz mit Lerncode (U7) | QIACHIP RX480E-4 | **kaufen** |
 | 2 | Handsender 433 MHz | QIACHIP TX118SA-4 | **kaufen**, einer als Reserve |
 | 1 | Step-down-Wandler 5 V / 3,2 A (U2) | Pololu D36V28F5 | **kaufen**. Kein LM2596- oder XL4015-Modul |
@@ -85,7 +85,7 @@ Metallschicht, 0,25 W, außer R6 und R7. Am einfachsten ein Sortiment (E12) und 
 | Menge | Teil | Hinweis |
 |---|---|---|
 | 1 | microSD 16–32 GB, High Endurance | für Dauerbetrieb |
-| 1 | Pi-Zero-Kamerakabel 22 auf 15 Pole | Länge nach Einbaulage. Beim Camera Module 3 extra kaufen, bei Arducam B0154 liegt es bei |
+| 1 | Kamerakabel für den Pi Zero, 22 Pole, ca. 15 cm | 22 auf 22 Pole, wenn die B0423 einen 22-poligen Stecker hat (laut Recherche), sonst 22 auf 15. Beim Auspacken prüfen, was beiliegt |
 | 1 | Micro-USB-OTG-Kabel, Stecker auf Stecker, kurz | Pi ↔ HAT |
 
 ## Verdrahtung und Aufbau
@@ -111,7 +111,7 @@ Gedruckt nach dem CAD-Modell [`cad/Kastenfalle`](../cad/README.md#kastenfalle) a
 | 1 | Deckel Elektronikfach mit Löchern für Taster und Kippschalter | **drucken** |
 | 1 | Klappe Akkufach mit Scharnier und Regenschürze | **drucken** |
 | 2 | Füße des Elektronikgehäuses | **drucken** |
-| 1 | Kamerahaube mit Kamerafach und 2 IR-Fächern | **drucken**, schwarz |
+| 1 | Kamerahaube mit Kamerafach und 2 IR-Fächern, 71 × 70 × 53 mm | **drucken**, schwarz, erst wenn die Kamera da ist und gemessen wurde |
 | 1 + 1 | Lesemodul-Gehäuse mit Deckel | **drucken** |
 | 1 | Antennenhaube Dach: Rahmen über der Wicklung mit Querträger und Kabelarm | **drucken**, nur Stufe 1, ASA oder PETG |
 | 1 | Antennenhaube Seite mit Streben | **drucken**, nur Stufe 1, ASA oder PETG |
@@ -125,6 +125,7 @@ Gedruckt nach dem CAD-Modell [`cad/Kastenfalle`](../cad/README.md#kastenfalle) a
 | 4 | Gewindeeinsätze M4 (z. B. ruthex RX-M4 × 8,1) | **kaufen**. Füße |
 | 8 | Zylinderschrauben M3 × 8, Edelstahl | **kaufen** |
 | 4 | Zylinderschrauben M4 × 10, Edelstahl | **kaufen** |
+| 4 + 4 | Schrauben M2 × 8 und Abstandshülsen 3 mm (Kunststoff) | **kaufen**. Kamera an die Halteplatte der Kamerahaube, Lochbild an der Kamera messen |
 | 2 / 3 / 2 | Spax 4 × 30 / 4 × 25 / 4 × 16 | **kaufen**. Füße, Lesemodul-Gehäuse und Querträger der Antennenhaube statt fünf Dachschrauben, Gehäuse ins Stirnbrett. Stufe 2: Querträger entfällt (2 × 4 × 25 weniger), dazu 6 × 4 × 16 für die Kufen |
 | 3 | Kabelverschraubungen M12 (Kabel 3–6,5 mm) | **kaufen**. Hubmagnet, Kabel links, Kabel rechts |
 | 1 | Druckausgleichselement M12 | **kaufen**, gegen Kondenswasser |
@@ -171,5 +172,6 @@ Die Falle selbst ist die Kastenfalle aus [`docs/07`](../docs/07-kastenfalle.md):
 | MCP1703A-5002 und 2 × 1 µF | nur wenn das Lesemodul 5 V braucht (z. B. DONGKER), hinter Q1 |
 | MCP1703A-3302 und 220 µF / 6,3 V | nur mit dem ESP32-S3-DevKitM-1, das 3,3 V direkt am 3V3-Pin bekommt |
 | Schottky-Diode VBUS | nur wenn das HAT über das USB-Kabel in den Pi zurückspeist (Prüfung in [10](../docs/10-schaltung.md)) |
-| Arducam 8MP IMX219 IR-Cut (B0154) | statt Camera Module 3 NoIR Wide, wenn der Verein bei Tag echte Fellfarben will |
-| Arducam B0423 (IMX462, Starlight, motorisierter IR-Filter) | statt Camera Module 3 NoIR Wide, wenn die Bilder mit 940 nm auch mit drittem LED-Strang zu dunkel sind. Kamerahaube größer (Platine 38 × 38 mm), Filter dauerhaft offen |
+| Raspberry Pi Camera Module 3 NoIR Wide | statt der B0423: Autofokus, 120° diagonal, kleinere Platine, im Infrarot weniger empfindlich. Kameramaße im CAD zurückstellen |
+| Arducam 8MP IMX219 IR-Cut (B0154) | statt der B0423, wenn der Verein bei Tag echte Fellfarben will |
+| M12-Objektiv mit kürzerer Brennweite | wenn die B0423 quer zu wenig von der Falle zeigt |

@@ -321,20 +321,21 @@ Ist der Pi aus, erreicht ihn keine Telegram- oder WhatsApp-Nachricht. Deshalb we
 
 ### Kamera und IR-Strahler
 
-**Kauf** (eine NoIR-Kamera ist noch nicht vorhanden):
+**Kauf** (Entscheidung des Entwicklers 12.11.2026: Starlight-Kamera mit IMX462, die Kamerahaube ist ab Rev. 18 dafür ausgelegt):
 
-- **Erste Wahl: Camera Module 3 NoIR Wide.** 120° diagonal, Autofokus ab ca. 5 cm, HDR. Sie sieht die ganze Falle aus kurzer Entfernung.
-- Das Camera Module 3 NoIR ohne Wide (75°, Fokus ab ca. 10 cm) oder die Kamera v2 NoIR (Fixfokus, 62°, günstiger) gehen auch, zeigen aber weniger von der Falle.
-- **Tagfarben:** NoIR-Bilder sind bei Tag rotstichig. Soll der Verein die Fellfarbe sicher erkennen, ist eine **Tag-Nacht-Kamera mit umschaltbarem IR-Sperrfilter** besser, z. B. Arducam 8MP IMX219 mit IR-Cut (B0154). Sie schaltet laut Hersteller über einen Lichtsensor selbst um, läuft am Zero 2 W ohne zusätzlichen Treiber, hat manuellen Fokus, und das Zero-Kabel liegt bei. Ausprobieren, ob der IR-Strahler ihren Lichtsensor täuscht.
-- **Wenn die Bilder mit 940 nm zu dunkel sind** (auch mit drittem LED-Strang): eine Starlight-Kamera mit dem Sony-Sensor IMX462, z. B. Arducam B0423 (2 MP, 90 × 74°, motorisierter IR-Filter). Sie ist im nahen Infrarot deutlich empfindlicher. Die Platine misst aber 38 × 38 mm, die Kamerahaube muss größer werden. Der Filter klickt beim Schwenken: ihn dauerhaft offen lassen, sonst klickt es, wenn die Katze an A vorbeigeht und die Aufnahme startet. **Nicht geeignet** sind IMX462-Module mit festem IR-Sperrfilter wie die Arducam B0444, sie sehen kein IR-Licht.
-- **Kabel:** Der Zero braucht das schmale Kabel 22 auf 15 Pole. Beim Camera Module 3 liegt nur das normale bei, das Zero-Kabel in passender Länge extra bestellen.
-- Bei einem offiziellen Raspberry-Pi-Händler kaufen. Nach dem Anschließen zeigt `rpicam-hello --list-cameras` den Sensor, beim Camera Module 3 NoIR Wide `imx708_wide_noir`.
+- **Arducam B0423:** 2 MP, Sony-Sensor IMX462, motorisierter IR-Sperrfilter, Objektiv M12 mit 4,3 mm. Im nahen Infrarot deutlich empfindlicher als das Camera Module 3, mit 940 nm also hellere Nachtbilder. Platine 38 × 38 mm. Bildfeld laut Arducam-Doku 80° × 45°, die Produktseite nennt 90° × 74° (ungeprüft, das Modell rechnet mit der kleineren Angabe). Die Kamera sitzt **hochkant** in der Haube, die lange Bildseite längs der Falle ([07](07-kastenfalle.md#elektronik-auf-dem-dach-rev-12)). Das Bild dreht der Dienst auf dem Pi vor dem Versand um 90°.
+- **IR-Sperrfilter:** Er schaltet laut Hersteller selbst um und klickt dabei. In der Falle soll er dauerhaft offen bleiben (Nachtstellung), sonst klickt es womöglich, wenn die Kamera beim Start an A umschaltet und die Katze gerade hereinkommt. Wie man ihn festhält (Lichtsensor abdecken, Motor in Nachtstellung abklemmen oder per Software), beim Tischtest klären. Mit offenem Filter sind Tagbilder rotstichig wie bei einer NoIR-Kamera.
+- **Objektiv:** M12, wechselbar, kein Autofokus. Beim Einbau auf die Mitte der Falle scharf stellen (ca. 45 cm) und den Objektivring mit einem Tropfen Kleber sichern. Zeigt die Kamera quer zu wenig von der Falle, ein M12-Objektiv mit kürzerer Brennweite nehmen.
+- **Nicht geeignet** sind IMX462-Module mit festem IR-Sperrfilter wie die Arducam B0444, sie sehen kein IR-Licht.
+- **Alternativen:** Camera Module 3 NoIR Wide (120° diagonal, Autofokus, Platine 25 × 24 mm, im Infrarot weniger empfindlich) oder für echte Tagfarben die Arducam 8MP IMX219 mit IR-Cut (B0154). Dann die Kameramaße im CAD-Skript zurückstellen (`kam_*`, Rev. 17).
+- **Kabel:** Der Zero hat einen 22-poligen Kameraanschluss. Hat die Kamera ebenfalls 22 Pole (bei der B0423 laut Recherche so), braucht es ein Kabel 22 auf 22 Pole, sonst 22 auf 15. Länge ca. 15 cm. Beim Auspacken prüfen, welcher Stecker verbaut ist und was beiliegt.
+- **Einrichten:** Den Eintrag für den Sensor in `/boot/firmware/config.txt` nach der Arducam-Anleitung setzen (für den IMX462 ein `dtoverlay`). Danach zeigt `rpicam-hello --list-cameras` den Sensor.
 
 **Betrieb:**
 
 - Nachts braucht jede Kamera IR-Licht, in der abgedeckten Falle gibt es kein Restlicht, das sich verstärken ließe. **Kein Weißlicht-Blitz**, das stresst die Katze.
 - **Strahler mit 940 nm** (Entscheidung 12.11.2026): Er glimmt nicht, die Katze sieht ihn nicht. 850-nm-LEDs glimmen schwach rot, ob Katzen das bemerken, ist nicht belegt. Wildkameras für scheue Tiere nehmen deshalb 940 nm („No Glow“). Die Bilder werden dunkler als mit 850 nm, in der Falle sind es aber nur 20–80 cm. Vorher testen ([06](06-testplan.md), Schritt 9).
-- Pumpt der Autofokus im IR-Licht, eine feste Linsenposition einstellen (`--lens-position`).
+- Die B0423 hat keinen Autofokus, das Objektiv bleibt fest eingestellt (siehe oben).
 - Kurze Videos nimmt der Pi mit `rpicam-vid` auf, 10 s sind ca. 2–5 MB.
 
 **Aufnahme an Lichtschranke A** (Entscheidung 05.11.2026): Damit man sieht, welches Tier hereinkommt und ob ein anderes Tier als die gesuchte Katze die Falle auslöst.
@@ -468,7 +469,7 @@ ESP32-S3, GPIO-Nummern des Chips. Welche davon das gekaufte Board herausführt, 
 | 10 | 15 (RXD) | UART vom ESP32 |
 | 33 | 13 | IR-Strahler (Q5) |
 | 37 | 26 | „Pi ist aus“ |
-| CSI | – | Kamera, Zero-Kabel |
+| CSI | – | Kamera, Kabel mit 22 Polen am Zero |
 | USB (Daten) | – | Modem im HAT |
 
 Das HAT steckt nicht auf dem Pi, die Stiftleiste des Pi ist frei für diese Leitungen.
@@ -556,11 +557,11 @@ Bei der Vorgabe von 30 h reicht **jeder NP-F-Akku** mit großer Reserve, auch be
 
 Die Lage aller Teile steht im CAD-Modell der Kastenfalle (`cad/Kastenfalle`, ab Rev. 12) und in [07, Elektronik auf dem Dach](07-kastenfalle.md#elektronik-auf-dem-dach-rev-12).
 
-- **Elektronikgehäuse** (gedruckt, ASA oder PETG, hell, verschraubt) vorn auf dem Dach direkt hinter dem Stirnbrett, auf zwei Füßen 45 mm über dem Dach, in die Oberholme und ins Stirnbrett geschraubt. Kein Lüftungsloch wird zugedeckt. Links das **Akkufach** mit Klappe (NP-F-Akku auf der Akkuplatte), rechts das **Elektronikfach**: HAT und Pi nebeneinander, darüber die Lochrasterplatine mit ESP32-Board, Wandler und Funkempfänger. Auf dem Deckel Taster mit Leuchtring und Kippschalter AUTO/FUNK. Akku, Pi und HAT sitzen 36 cm vor den Antennen. Kabel durch Verschraubungen M12, ein Druckausgleichselement gegen Kondenswasser.
+- **Elektronikgehäuse** (gedruckt, ASA oder PETG, hell, verschraubt) vorn auf dem Dach direkt hinter dem Stirnbrett, auf zwei Füßen 55 mm über dem Dach, in die Oberholme und ins Stirnbrett geschraubt. Kein Lüftungsloch wird zugedeckt, unter der Kamerahaube entfallen zwei. Links das **Akkufach** mit Klappe (NP-F-Akku auf der Akkuplatte), rechts das **Elektronikfach**: HAT und Pi nebeneinander, darüber die Lochrasterplatine mit ESP32-Board, Wandler und Funkempfänger. Auf dem Deckel Taster mit Leuchtring und Kippschalter AUTO/FUNK. Akku, Pi und HAT sitzen 36 cm vor den Antennen. Kabel durch Verschraubungen M12, ein Druckausgleichselement gegen Kondenswasser.
 - **Lesemodule** in einem eigenen kleinen Gehäuse am linken Oberholm neben Dach- und Seitenantenne, Zuleitungen zu den Antennen kurz und verdrillt. Zur Elektronik führt ein 4-adriges Kabel im Kabelkanal.
 - **Lichtschranken:** Türschranke T 25 mm hinter dem Stirnbrett, B 100 mm vor dem Heckbrett. Sender und Empfänger außen an den Seitenwänden in gedruckten Abdeckungen, die zugleich die Röhrchen sind, je ein verdrilltes Kabelpaar zum Gehäuse. Die Kabel laufen in Kabelkanälen außen an den Oberholmen, links und rechts getrennt.
 - **Keine Leiterschleife um den Fallenkörper.** Ein Kabel, das einmal um die Falle läuft, wirkt wie eine Windung der Spule. Das gilt etwa für eine Hinleitung über die linke und eine Rückleitung über die rechte Seite, oder eine Masseleitung zwischen Sender und Empfänger. Darin wird die 134-kHz-Spannung des Lesers induziert, und als geschlossene Schleife entzieht sie dem Leser Energie. Sender und Empfänger nur über das Elektronikgehäuse verbinden. Dasselbe gilt für Metallbänder und Winkel rund um die Falle.
-- **Kamera** vorn oben in der Kamerahaube unter dem Elektronikgehäuse, 45° nach hinten geneigt, Blick durch das Dach in die Falle. Sie sieht von 12° bis 77° gegen die Senkrechte, also den Boden ab ca. 8 cm hinter dem Stirnbrett bis hinten und den Kopf einer Katze am Napf. Das Objektiv sitzt 4 mm über dem Dach, die zwei IR-Strahler daneben in eigenen Fächern, deren Wände bis aufs Dach reichen (Moosgummi), sonst spiegeln sie sich in der Scheibe. Das Kamerakabel bleibt kurz. **Nur ins Falleninnere filmen** (Datenschutz, keine Passanten).
+- **Kamera** (Arducam B0423, hochkant) vorn oben in der Kamerahaube unter dem Elektronikgehäuse, 45° nach hinten geneigt, Blick durch das Dach in die Falle. Sie sieht von 5° bis 78° gegen die Senkrechte, also den Boden ab ca. 6 cm hinter dem Stirnbrett bis hinten und den Kopf einer Katze am Napf. Quer sieht sie an Lichtschranke A ca. 17 von 25 cm Breite. Das Objektiv sitzt ca. 6 mm über dem Dach, die zwei IR-Strahler daneben in eigenen Fächern, deren Wände bis aufs Dach reichen (Moosgummi), sonst spiegeln sie sich in der Scheibe. Das Kamerakabel bleibt kurz. **Nur ins Falleninnere filmen** (Datenschutz, keine Passanten).
 - **LTE-Antenne** innen an der Rückwand des Elektronikfachs (Kunststoff), mit etwas Abstand zu Akku und Platinen. Ist der Empfang zu schwach, außen und außer Reichweite der Katze. Die GNSS-Antenne des HATs wird nicht gebraucht.
 - **Masse sternförmig** am Akku-Minus hinter der Schutzplatine: Hubmagnet, Wandler und ESP32 mit Leser bekommen je eine eigene Leitung. Das Kabel zum Hubmagneten verdrillen.
 
@@ -570,7 +571,7 @@ Die vollständige Stückliste mit Mengen, Status (vorhanden, bestellt, kaufen, d
 
 ## Offen und zu prüfen
 
-1. **Bestellen:** Kamera (Camera Module 3 NoIR Wide oder Tag-Nacht-Kamera) und ESP32-S3-Board (NULA DeepSleep). Danach die Pinbelegung an das Pinout des Boards anpassen.
+1. **Bestellen:** Kamera (Arducam B0423) mit passendem Kabel und ESP32-S3-Board (NULA DeepSleep). Danach die Pinbelegung an das Pinout des Boards anpassen, Platine, Filterblock und Objektiv der Kamera messen und in `cad/Kastenfalle` eintragen.
 2. **HAT prüfen**, siehe „Pi und HAT“: Rückspeisung über USB, 3,3-V-Seite ohne Pi, Strom in der Bereitschaft. Jumper und Belegung der 12-poligen Leiste im Waveshare-Wiki bzw. Schaltplan nachsehen.
 3. **Benachrichtigung (entschieden 05.11.2026): SMS und E-Mail.** Liste der Nummern und E-Mail-Adressen anlegen, Postfach für die Falle einrichten.
 4. **Betriebsart:** Pi schläft, SMS weckt. Mit SMS und E-Mail braucht es keinen dauerhaft eingeschalteten Pi.

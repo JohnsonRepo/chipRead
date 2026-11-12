@@ -727,7 +727,7 @@ def kamera_funk():
     gnd(1650, 1084)
     # Kamera
     line((2030, 820), (2030, 1030))
-    kasten(1930, 1030, 140, 60, "Kamera", ["Camera Module 3", "NoIR Wide, Zero-Kabel"], titel_y=18)
+    kasten(1930, 1030, 140, 60, "Kamera", ["Arducam B0423", "IMX462, Kabel 22-pol."], titel_y=18)
 
 
 def funk():
