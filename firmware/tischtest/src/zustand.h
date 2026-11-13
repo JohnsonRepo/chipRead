@@ -14,8 +14,10 @@ struct Zustand {
   static constexpr uint8_t ROH_MAX = 14;
 
   bool lesen = false;            // Lesefenster offen
+  bool ohne_limit = false;       // das Fenster läuft bis zum Stopp
+  bool app_verbunden = false;    // die iOS-App ist per Bluetooth verbunden
   uint32_t rest_s = 0;           // Restzeit des Fensters
-  uint32_t fenster_s = 0;        // eingestellte Fensterlänge
+  uint32_t fenster_s = 0;        // eingestellte Fensterlänge, 0 = ohne Zeitlimit
   uint32_t lesungen = 0;         // gültige Lesungen im Fenster
   uint32_t fehler = 0;           // Prüfsummenfehler im Fenster
   uint32_t rohbytes = 0;         // empfangene Bytes im Fenster

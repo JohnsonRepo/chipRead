@@ -11,12 +11,18 @@
 //
 // Selbsttest ohne Modul und ohne Chip: Brücke GPIO 25 -> GPIO 26, dann "test"
 // über USB oder beim Einschalten den Taster halten. Siehe README.
+//
+// Über Bluetooth LE steuert die iOS-App (ios/ChipLeser) das Lesefenster und
+// zeigt die gelesenen Nummern. Jede Lesung steht dazu im Verlauf und wird
+// nachgeliefert, wenn das Telefon zwischendurch weg war. Protokoll: lib/funk.
 
 #include <Arduino.h>
 #include <ctype.h>
 #include <fdxb.h>
+#include <funk.h>
 
 #include "anzeige.h"
+#include "bluetooth.h"
 #include "config.h"
 #include "zustand.h"
 
@@ -27,6 +33,9 @@ fdxb::Parser parser;
 Zustand z;
 uint32_t fenster_ende_ms = 0;
 uint32_t modul_baud = MODUL_BAUD;
+
+funk::Verlauf verlauf;        // alle Lesungen seit dem Einschalten bzw. Leeren, für die App
+uint16_t start_kennung = 0;   // bei jedem Einschalten neu, daran erkennt die App einen Neustart
 
 constexpr uint16_t TEST_LAND = 999;  // 999 = Testchip nach ISO 11784
 constexpr uint64_t TEST_ID = 123456;
@@ -61,9 +70,11 @@ void rohLog(uint8_t b, uint32_t jetzt) {
 
 // --- Lesefenster ---------------------------------------------------------------
 
-void fensterStarten(uint32_t jetzt) {
-  fenster_ende_ms = jetzt + z.fenster_s * 1000;
-  z.rest_s = z.fenster_s;
+// dauer_s = 0: ohne Zeitlimit, das Fenster bleibt bis zum Stopp offen
+void fensterStarten(uint32_t jetzt, uint32_t dauer_s) {
+  z.ohne_limit = dauer_s == 0;
+  fenster_ende_ms = jetzt + dauer_s * 1000;
+  z.rest_s = dauer_s;
   zeitstempel(jetzt);
   if (z.lesen) {
     Serial.println("Lesefenster verlängert");
@@ -75,11 +86,15 @@ void fensterStarten(uint32_t jetzt) {
   parser.zuruecksetzen();
   while (Serial2.available()) Serial2.read();  // Daten von vor dem Fenster verwerfen
   if (MODUL_EIN_PIN >= 0) digitalWrite(MODUL_EIN_PIN, HIGH);
-  Serial.printf("Lesefenster offen (%lu s)\n", static_cast<unsigned long>(z.fenster_s));
+  if (z.ohne_limit)
+    Serial.println("Lesefenster offen (ohne Zeitlimit)");
+  else
+    Serial.printf("Lesefenster offen (%lu s)\n", static_cast<unsigned long>(dauer_s));
 }
 
 void fensterBeenden(uint32_t jetzt, const char* grund) {
   z.lesen = false;
+  z.ohne_limit = false;
   z.rest_s = 0;
   if (MODUL_EIN_PIN >= 0) digitalWrite(MODUL_EIN_PIN, LOW);
   rohLogAusgeben();
@@ -89,10 +104,24 @@ void fensterBeenden(uint32_t jetzt, const char* grund) {
                 static_cast<unsigned long>(z.fehler), static_cast<unsigned long>(z.rohbytes));
 }
 
+void lesungSenden(const funk::Lesung& l, bool wiederholung) {
+  uint8_t paket[funk::LESUNG_LAENGE];
+  funk::lesungPacken(l, millis(), wiederholung, paket);
+  bluetooth::lesungSenden(paket);
+}
+
 void nummerGelesen(const fdxb::Nummer& n, uint32_t jetzt) {
   if (test_laeuft && n.land == TEST_LAND && n.id == TEST_ID) test_empfangen = true;
   z.lesungen++;
   z.letzte_lesung_ms = jetzt;
+
+  funk::Lesung l;
+  l.ms = jetzt;
+  l.land = n.land;
+  l.id = n.id;
+  l.tier = n.tier;
+  l.zusatzdaten = n.zusatzdaten;
+  lesungSenden(verlauf.anhaengen(l), false);
 
   // In die Liste einsortieren, neueste zuerst; bei voller Liste fällt die älteste raus
   uint8_t i = 0;
@@ -176,7 +205,7 @@ bool pegelFolgt() {
 }
 
 void selbsttest(uint32_t jetzt) {
-  if (!z.lesen) fensterStarten(jetzt);
+  if (!z.lesen) fensterStarten(jetzt, z.fenster_s);
   uint8_t paket[fdxb::PAKET_LAENGE];
   fdxb::paketBauen(TEST_LAND, TEST_ID, true, paket);
 
@@ -252,7 +281,7 @@ void tasterPruefen(uint32_t jetzt) {
       if (t.stabil) {
         t.gedrueckt_seit_ms = jetzt;
         t.lang_erledigt = false;
-        fensterStarten(jetzt);
+        fensterStarten(jetzt, z.fenster_s);
       }
     }
     if (t.stabil && !t.lang_erledigt && jetzt - t.gedrueckt_seit_ms >= LANG_DRUECKEN_MS) {
@@ -264,7 +293,9 @@ void tasterPruefen(uint32_t jetzt) {
 
 // --- USB-Konsole ---------------------------------------------------------------
 
-void hilfe() { Serial.println("Befehle: start | stop | test | fenster <s> | baud <n>"); }
+void hilfe() {
+  Serial.println("Befehle: start | stop | test | fenster <s> (0 = ohne Zeitlimit) | baud <n> | leeren");
+}
 
 void befehl(const char* s, uint32_t jetzt) {
   unsigned long wert;
@@ -272,15 +303,21 @@ void befehl(const char* s, uint32_t jetzt) {
     modul_baud = wert;
     Serial2.updateBaudRate(wert);
     Serial.printf("Modul-Baudrate jetzt %lu\n", wert);
-  } else if (sscanf(s, "fenster %lu", &wert) == 1 && wert > 0) {
+  } else if (sscanf(s, "fenster %lu", &wert) == 1) {
     z.fenster_s = wert;
-    Serial.printf("Lesefenster jetzt %lu s\n", wert);
+    if (wert == 0)
+      Serial.println("Lesefenster jetzt ohne Zeitlimit");
+    else
+      Serial.printf("Lesefenster jetzt %lu s\n", wert);
   } else if (strcmp(s, "start") == 0) {
-    fensterStarten(jetzt);
+    fensterStarten(jetzt, z.fenster_s);
   } else if (strcmp(s, "test") == 0) {
     selbsttest(jetzt);
   } else if (strcmp(s, "stop") == 0) {
     if (z.lesen) fensterBeenden(jetzt, "Konsole");
+  } else if (strcmp(s, "leeren") == 0) {
+    verlauf.leeren();
+    Serial.println("Verlauf geleert");
   } else {
     hilfe();
   }
@@ -299,6 +336,97 @@ void konsolePruefen(uint32_t jetzt) {
     } else if (konsole_n < sizeof(konsole) - 1) {
       konsole[konsole_n++] = c;
     }
+  }
+}
+
+// --- App (Bluetooth) -----------------------------------------------------------
+
+bool app_war_verbunden = false;
+bool wiedergabe = false;          // der Verlauf wird gerade nachgeliefert
+uint16_t wiedergabe_seq = 0;
+uint32_t wiedergabe_ms = 0;
+uint8_t status_gesendet[funk::STATUS_LAENGE];
+uint32_t status_ms = 0;
+
+void appBefehl(const funk::Befehl& b, uint32_t jetzt) {
+  switch (b.art) {
+    case funk::Art::Start:
+      zeitstempel(jetzt);
+      Serial.println("App: Start");
+      fensterStarten(jetzt, b.hat_wert ? b.wert : z.fenster_s);
+      break;
+    case funk::Art::Stopp:
+      zeitstempel(jetzt);
+      Serial.println("App: Stopp");
+      if (z.lesen) fensterBeenden(jetzt, "App");
+      break;
+    case funk::Art::Verlauf:
+      wiedergabe_seq = verlauf.abSeq(b.hat_wert ? b.wert : verlauf.ersteSeq());
+      wiedergabe = wiedergabe_seq != verlauf.naechsteSeq();
+      break;
+    case funk::Art::Leeren:
+      verlauf.leeren();
+      wiedergabe = false;
+      zeitstempel(jetzt);
+      Serial.println("App: Verlauf geleert");
+      break;
+    case funk::Art::Selbsttest:
+      zeitstempel(jetzt);
+      Serial.println("App: Selbsttest");
+      selbsttest(jetzt);
+      break;
+    case funk::Art::Unbekannt:
+      break;
+  }
+}
+
+void appVerarbeiten(uint32_t jetzt) {
+  if (!BLUETOOTH_EIN) return;
+  bool verbunden = bluetooth::verbunden();
+  if (verbunden != app_war_verbunden) {
+    app_war_verbunden = verbunden;
+    z.app_verbunden = verbunden;
+    wiedergabe = false;
+    zeitstempel(jetzt);
+    Serial.println(verbunden ? "App verbunden" : "App getrennt");
+  }
+
+  funk::Befehl b;
+  while (bluetooth::befehlHolen(b)) appBefehl(b, jetzt);
+
+  // Verlauf nachliefern: eine Lesung alle 25 ms, damit der Sendepuffer nicht überläuft
+  if (wiedergabe && jetzt - wiedergabe_ms >= 25) {
+    wiedergabe_ms = jetzt;
+    funk::Lesung l;
+    if (verbunden && verlauf.hole(wiedergabe_seq, l)) {
+      lesungSenden(l, true);
+      wiedergabe_seq++;
+      if (wiedergabe_seq == verlauf.naechsteSeq()) wiedergabe = false;
+    } else {
+      wiedergabe = false;
+    }
+  }
+
+  // Status bei jeder Änderung, im Lesefenster also etwa einmal je Sekunde
+  if (jetzt - status_ms < 100) return;
+  status_ms = jetzt;
+  funk::Status s;
+  s.lesen = z.lesen;
+  s.ohne_limit = z.ohne_limit;
+  s.daten = z.rohbytes > 0;
+  s.modulschalter = MODUL_EIN_PIN >= 0;
+  s.start_kennung = start_kennung;
+  s.rest_s = z.rest_s;
+  s.fenster_s = z.fenster_s;
+  s.erste_seq = verlauf.ersteSeq();
+  s.naechste_seq = verlauf.naechsteSeq();
+  s.fehler = z.fehler;
+  s.generation = verlauf.generation();
+  uint8_t paket[funk::STATUS_LAENGE];
+  funk::statusPacken(s, paket);
+  if (memcmp(paket, status_gesendet, sizeof(paket)) != 0) {
+    memcpy(status_gesendet, paket, sizeof(paket));
+    bluetooth::statusSetzen(paket);
   }
 }
 
@@ -330,6 +458,12 @@ void setup() {
   anzeige.begin();
   Serial.printf("Modul-TXD an GPIO %d, %lu Baud. Taster an GPIO %d oder BOOT.\n", MODUL_RX_PIN,
                 static_cast<unsigned long>(MODUL_BAUD), TASTER_PIN);
+  if (BLUETOOTH_EIN) {
+    bluetooth::starten();
+    start_kennung = static_cast<uint16_t>(esp_random());
+    memset(status_gesendet, 0xFF, sizeof(status_gesendet));  // erzwingt den ersten Status
+    Serial.printf("Bluetooth: Dienst gestartet, Name \"%s\" (App ios/ChipLeser)\n", funk::GERAETENAME);
+  }
   hilfe();
   if (selbsttest_beim_start) selbsttest(millis());
 }
@@ -342,13 +476,14 @@ void loop() {
   uartVerarbeiten(jetzt);
   if (log_n > 0 && jetzt - log_letztes_ms > 20) rohLogAusgeben();
 
-  if (z.lesen) {
+  if (z.lesen && !z.ohne_limit) {
     int32_t rest_ms = static_cast<int32_t>(fenster_ende_ms - jetzt);
     if (rest_ms <= 0)
       fensterBeenden(jetzt, "Zeit abgelaufen");
     else
       z.rest_s = (rest_ms + 999) / 1000;
   }
+  appVerarbeiten(jetzt);
 
   static uint32_t letzte_anzeige_ms = 0;
   if (jetzt - letzte_anzeige_ms >= 100) {
