@@ -2,7 +2,7 @@
 
 Chip-Lesegerät für eine Lebendfalle eines Tierschutzvereins. Wenn eine Streunerkatze in die Falle geht, soll ihre **Mikrochipnummer** (ISO 11784/11785, FDX-B, 134,2 kHz) automatisch ausgelesen und angezeigt oder verschickt werden.
 
-## Stand (05.11.2026)
+## Stand (13.11.2026)
 
 - ✅ **Lichtschranke der Falle repariert:** gebrochene Lötstelle am Empfänger nachgelötet, die Falle funktioniert wieder. Isolierung und Zugentlastung sind noch offen.
 - ✅ **Konzept Chip-Leser:** LF-Lesemodul + ESP32 + eigener Akku, angebunden per Optokoppler am Hubmagneten.
@@ -14,7 +14,8 @@ Chip-Lesegerät für eine Lebendfalle eines Tierschutzvereins. Wenn eine Streune
 - 📝 **Konzept Erkennung vor dem Auslösen (31.10.2026):** für die Kastenfalle. IR-Lichtschranken und die zwei 100-mm-Antennen sitzen außen (Dach und linke Seitenwand), der ESP32 löst den Hubmagneten selbst aus ([`docs/08`](docs/08-erkennung-und-chippruefung.md)). Noch nichts gebaut.
 - ✅ **Schaltung der Eigenbau-Falle geplant (05.11.2026):** ESP32 mit gepulsten Lichtschranken, Hubmagnet und Leser, dazu Kamera und LTE über Pi Zero 2 W und SIM7600G-H-HAT, nur bei Bedarf eingeschaltet, Fernstart per SMS oder Anruf, Benachrichtigung per SMS und E-Mail, wechselbarer Kamera-Akku, Funkfernbedienung für die Handauslösung, Türschranke als Sicherung, Videoaufnahme, sobald ein Tier hereinkommt ([`docs/10`](docs/10-schaltung.md)).
 - 🛠️ **Elektronik im CAD-Modell (05.–12.11.2026, Rev. 12–18):** Elektronikgehäuse vorn auf dem Dach mit Akkufach und Klappe, Kamerahaube mit IR-Strahlern für die Starlight-Kamera Arducam B0423 (Rev. 18), Lesemodul-Gehäuse neben den Antennen, Türschranke hinter der Tür, Hauben für Dach- und Seitenantenne, Abdeckungen der Lichtschranken. Für die Rahmenspule (Stufe 2, per Schalter im Skript) Spulenhalter um den Kasten und Kufen. Kein Lüftungsloch wird zugedeckt, unter der Kamerahaube entfallen zwei ([`docs/07`](docs/07-kastenfalle.md#elektronik-auf-dem-dach-rev-12)).
-- ⏳ **Nächster Schritt:** Test-Transponder besorgen, Tischtest, Testbox bauen und messen. Danach die Antenne der Kastenfalle wählen, anbauen bzw. wickeln und testen. Kamera (Arducam B0423), ESP32-S3-Board und NP-F-Akkus bestellen, die Schaltung auf dem Steckbrett aufbauen und den Strom messen.
+- 📝 **Teststation ohne Falle (13.11.2026):** zwei Spanplatten mit von unten eingefräster Antenne, von denen die eigenen Katzen fressen. Eine mit der gekauften Antenne 100 × 100 mm, eine mit einer Ringspule Ø 160 mm auf einem herausnehmbaren Spulenträger. Sie liefern die Reichweite des Moduls und zeigen, ob beim Fressen gelesen wird. CAD-Skript, Fräsplan und Simulation sind fertig, gebaut ist nichts ([`docs/11`](docs/11-teststation-fraesen.md)).
+- ⏳ **Nächster Schritt:** Test-Transponder besorgen, Tischtest, Testbox bauen und messen, die zwei Testplatten fräsen und messen. Danach die Antenne der Kastenfalle wählen, anbauen bzw. wickeln und testen. Kamera (Arducam B0423), ESP32-S3-Board und NP-F-Akkus bestellen, die Schaltung auf dem Steckbrett aufbauen und den Strom messen.
 - ❓ **Offen:** Modulwahl, Ausgabe an der Vereinsfalle, Lesen vor dem Auslösen (Verein), ob die Kastenfalle ohne Netz scharf gehen darf (Verein).
 
 ## Inhalt
@@ -32,11 +33,12 @@ Chip-Lesegerät für eine Lebendfalle eines Tierschutzvereins. Wenn eine Streune
 | [`docs/08-erkennung-und-chippruefung.md`](docs/08-erkennung-und-chippruefung.md) | Konzept Kastenfalle: Katze per IR-Lichtschranke erkennen, Chip mit Antennen außen prüfen, erst dann auslösen |
 | [`docs/09-testbox.md`](docs/09-testbox.md) | Testbox: Bauplan, Verdrahtung, Messablauf, Auswertung |
 | [`docs/10-schaltung.md`](docs/10-schaltung.md) | Schaltung der Eigenbau-Falle: Lichtschranken, Hubmagnet, Leser, Kamera und LTE, Pinbelegung, Strombilanz |
+| [`docs/11-teststation-fraesen.md`](docs/11-teststation-fraesen.md) | Teststation ohne Falle: zwei Spanplatten mit eingefräster Antenne, Erwartung des Modells, Messablauf mit Test-Transponder und Katzen |
 | [`docs/quellen.md`](docs/quellen.md) | Datenblätter und Quellen |
-| [`cad/`](cad/README.md) | Fusion-Skripte: Prüfstand für das Lesemodul, Kastenfalle mit Elektronikgehäuse, Zuschnitt und Prüfung ohne Fusion |
+| [`cad/`](cad/README.md) | Fusion-Skripte: Prüfstand für das Lesemodul, Halter für den Katzentest, Testplatten mit eingefräster Antenne samt Fräsplan, Kastenfalle mit Elektronikgehäuse, Zuschnitt und Prüfung ohne Fusion |
 | [`firmware/tischtest/`](firmware/tischtest/README.md) | ESP32-Firmware für den Tischtest: Chipnummer live aufs Display |
 | [`hardware/`](hardware/) | Schaltplan der Eigenbau-Falle als Übersicht (`schaltplan.svg`, erzeugt mit `schaltplan.py`) und Stückliste (`stueckliste.md`) |
-| [`sim/`](sim/) | Feldmodell (Python/numpy) zum Vergleich von Antennenpositionen, Eigenbau-Varianten, Kastenfalle, Kalibrierung mit Messwerten |
+| [`sim/`](sim/) | Feldmodell (Python/numpy) zum Vergleich von Antennenpositionen, Eigenbau-Varianten, Kastenfalle, Testplatten, Kalibrierung mit Messwerten |
 | `docs/fotos/` | Fotos der Falle und der Sensoren |
 
 ## Simulation ausführen

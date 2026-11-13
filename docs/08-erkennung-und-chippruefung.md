@@ -142,6 +142,7 @@ Auf einem Blechtisch, einer Ladefläche aus Metall oder einem Gitterrost liest d
 - Kein Metall in Spulennähe: Napf aus Kunststoff oder Keramik, Deckel mit Kunststoffschrauben. Die Stahlschrauben im Heckbrett und die M8-Fassungen der Lichtschranke B liegen 6 bzw. 11 cm entfernt, deshalb eingebaut nachstimmen.
 - Der Napf muss an seinem Platz bleiben (rutschfeste Unterseite, Platz markieren). Die Spule liest vor dem Napf, nicht darüber.
 - **Erst messen, dann fräsen:** Antenne oder eine probeweise gewickelte Spule lose unter den Boden legen (Falle auf zwei Leisten) und mit dem Transponder in Fresshaltung testen, siehe [06](06-testplan.md), Schritt 11.
+- **Teststation ohne Falle (geplant 13.11.2026):** zwei Spanplatten mit eingefräster Antenne, von denen die eigenen Katzen fressen, eine mit der gekauften Antenne, eine mit einer Ringspule Ø 16 cm. Sie liefern die Reichweite des Moduls und prüfen, ob die selbst gewickelte Spule so viel Feld trägt wie hier angenommen. Beschreibung in [11](11-teststation-fraesen.md), Rechnung mit `python3 teststation.py`.
 
 ## Ablauf
 

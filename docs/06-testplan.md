@@ -8,6 +8,7 @@ Die Simulation vergleicht nur Varianten. Ob das Konzept trägt, zeigen erst Mess
 - **Vorhanden (31.10.2026):** 2 Lesemodule 134,2 kHz (ZOCORFID ZC-134, Bauart WL-134) mit je einer Antenne 97 × 97 mm (anfangs als 100 × 100 mm notiert), Versorgung über einen 9-V-Eingang. Erster Test am 07.11.2026 siehe [Fehlersuche](#fehlersuche-reichweite-viel-zu-gering)
 - **Testbox** (Messschiene) für reproduzierbare Abstände, Bauplan und Messreihen in [09](09-testbox.md)
 - **Prüfstand** für Schritt 1 und 2: [`cad/ChipLeser_Pruefstand`](../cad/README.md) (Antennenhalter, Messschiene mit Skala, Transponder-Schlitten), das gedruckte Gegenstück zur Testbox
+- **Zwei Testplatten** für Schritt 14–17 (geplant 13.11.2026): Spanplatte 450 × 250 × 19 mm mit eingefräster Antenne, eine mit der gekauften Antenne 100 × 100 mm, eine mit einer Ringspule Ø 160 mm, dazu Chipwinkel für den Transponder. Bau und Messablauf in [11](11-teststation-fraesen.md), CAD in [`cad/ChipLeser_Fraestest`](../cad/README.md#chipleser_fraestest)
 - ESP32 ideaspark mit Display (58,4 × 31,4 mm) zum Anzeigen der Nummer, Firmware: [`firmware/tischtest`](../firmware/tischtest/README.md). Am Prüfstand: OLED-Variante (SSD1306, I2C an GPIO 21/22, 0x3C), USB-Seriell CH340
 - **Test-Transponder FDX-B**, möglichst beide Größen: 2 × 12 mm und **1,4 × 8 mm** (z. B. 10 Stück für ca. 32 €)
 - ESP32 oder USB-UART-Adapter zum Mitlesen
@@ -30,9 +31,18 @@ Die Simulation vergleicht nur Varianten. Ob das Konzept trägt, zeigen erst Mess
 8. **Lichtschranken auf dem Tisch:** 25 cm Strecke, unterbrechen mit der Hand und mit einem dünnen Stab (Bein), Ansprechzeit notieren. Mit Taschenlampe und in der Sonne prüfen, ob „frei“ stabil bleibt. LED-Strom so weit senken, wie es sicher geht.
 9. **Durch das Polycarbonat:** Kamera-Test durch zwei Platten, dann Schritt 8 mit den Platten im Strahl wiederholen. **Kamera im Dunkeln** mit dem 940-nm-Strahler durch das Dach: Ein Stofftier in 20–80 cm Abstand muss gut erkennbar sein. Sonst einen dritten LED-Strang ([10](10-schaltung.md#kamera-und-ir-strahler)). Mit der Arducam B0423 dabei prüfen, dass der IR-Sperrfilter offen bleibt und beim Einschalten nicht klickt, und das Objektiv auf ca. 45 cm scharf stellen. Platine, Filterblock und Objektiv messen und in `cad/Kastenfalle` eintragen (`kam_*`).
 10. **Module:** Zeit vom Einschalten bis zur ersten Lesung messen, sie bestimmt die Wechselzeit (Startwert 300 ms). Hörtest: Ohr an die Antenne, tickt es beim Wechseln?
-11. **Antennen außen** (Dach bei 50 cm hinter dem Stirnbrett; dazu die Bodenspule, als Alternative die linke Seitenwand bei 50 cm): Transponder am Stab, waagerecht längs, durch den Kasten führen, 10, 15 und 20 cm hoch, mittig und 5 cm links und rechts. Außerdem in Fressposition (9–16 cm hoch, 15–22 cm vor dem Heckbrett). Jede Antenne einmal mit und einmal ohne die zweite. Ergebnis gegen `python3 vergleich.py --kasten` halten. **Bodenspule** ([08](08-erkennung-und-chippruefung.md#antenne-im-boden-am-napf)), vor dem Fräsen: Antenne bzw. probeweise gewickelte Ringspule Ø 20 cm lose unter den Boden legen (Falle auf zwei Holzleisten), Mitte unter der Napfmitte und 4–5 cm davor. Transponder in Fressposition, waagerecht und 30° nach vorn unten geneigt. Einmal auf Holz oder Erde, einmal auf einem Blech. Ergebnis gegen `python3 vergleich.py --boden` halten.
+11. **Antennen außen** (Dach bei 50 cm hinter dem Stirnbrett; dazu die Bodenspule, als Alternative die linke Seitenwand bei 50 cm): Transponder am Stab, waagerecht längs, durch den Kasten führen, 10, 15 und 20 cm hoch, mittig und 5 cm links und rechts. Außerdem in Fressposition (9–16 cm hoch, 15–22 cm vor dem Heckbrett). Jede Antenne einmal mit und einmal ohne die zweite. Ergebnis gegen `python3 vergleich.py --kasten` halten. **Bodenspule** ([08](08-erkennung-und-chippruefung.md#antenne-im-boden-am-napf)), vor dem Fräsen: Antenne bzw. probeweise gewickelte Ringspule Ø 20 cm lose unter den Boden legen (Falle auf zwei Holzleisten), Mitte unter der Napfmitte und 4–5 cm davor. Transponder in Fressposition, waagerecht und 30° nach vorn unten geneigt. Einmal auf Holz oder Erde, einmal auf einem Blech. Ergebnis gegen `python3 vergleich.py --boden` halten. Vorab und ohne Falle geht das mit den zwei Testplatten aus Schritt 14–17.
 12. **Auslösen ohne Katze:** Magnet per ESP32 20-mal auslösen, dazu Neustarts und Akku ab- und anstecken: Der Magnet darf dabei nie zucken. Bedingung „A seit 2 s frei“ prüfen. **Schwanzschutz:** Schläuche 10, 20 und 25 mm dick unter die Tür legen und auslösen. Die Tür muss auf dem Anschlag stehen bleiben und darf keinen Schlauch berühren, der Riegel muss einrasten. Spalt unter der geschlossenen Tür messen, auch angehoben bis an den Riegel ([07](07-kastenfalle.md#schwanzschutz-nachrechnung)). Erst danach mit Tieren.
 13. **Probebetrieb A:** einige Nächte fangen und protokollieren: Lesung schon beim Hereinlaufen? Zeit am Napf (B unterbrochen), Lesungen je Besuch, Fehlauslösungen der Schranken. Daraus die Zeiten für Betriebsart B festlegen.
+
+### Frästest: Antenne in der Platte, Katze frisst ohne Falle ([11](11-teststation-fraesen.md))
+
+Zwei Testplatten mit von unten eingefräster Antenne: Platte R mit der gekauften Antenne 100 × 100 mm, Platte K mit einer Ringspule Ø 160 mm. Sie nehmen die Messung für die Bodenspule aus Schritt 11 vorweg. Ablauf und Erwartungswerte in [11](11-teststation-fraesen.md), Werte in die Tabellen [Frästest (gemessen)](#frästest-gemessen).
+
+14. **Antennen frei auf dem Tisch:** Widerstand und Induktivität der Originalantenne messen, den Ring darauf abgleichen. Chip senkrecht über der Antennenmitte, von oben absenken, Höhe der ersten Lesung notieren. Für die Originalantenne ist das die Freifeld-Reichweite, also auch ein Wert für Schritt 2.
+15. **Lesekarte in der Platte:** an den Messpunkten P1 bis P6 den Chip im Chipwinkel von oben absenken, senkrecht, längs waagerecht und längs 30° geneigt, an P6 auch quer. Je dreimal, mittleren Wert eintragen. Mindestens P1 senkrecht und P3 geneigt an beiden Platten.
+16. **Einflüsse:** P1 senkrecht auf dem Boden des Testraums und auf einem 20 cm hohen Karton (Metall im Boden), mit frischer und gebrauchter Batterie, mit und ohne ESP32, Platte R gegen den freien Aufbau.
+17. **Fresstest:** je Katze Chipnummer, Chiplage und Nackenhöhe beim Fressen notieren. Je Platte und Napfmarke (0, 5, 10) mindestens 5 Besuche: gelesen ja oder nein, Zeit bis zur Lesung, Haltung. Nur unter Aufsicht. Auswertung mit `cd sim && python3 teststation.py --hoehe <cm>` (P1 senkrecht an Platte R).
 
 ## Moduldaten (gemessen)
 
@@ -70,6 +80,68 @@ Eigenbau-Falle, Schaltung aus [10](10-schaltung.md). Ruhestrom mit dem Multimete
 | Nachts, Aufnahme läuft (IR-Strahler an): Werte ohne LED an hinten, Tür und A | unter 2/3 des Messbereichs, keine Schranke geblendet | | sonst R5, R5b, R5c anpassen oder Strahler anders ausrichten |
 | 5-V-Schiene aus, Pi aus | 0 µA | | Kontrolle: keine Rückspeisung über die UART |
 | Alle drei Lichtschranken in voller Sonne: Wert ohne LED | unter 2/3 des Messbereichs | | sonst R5, R5b bzw. R5c anpassen |
+
+## Frästest (gemessen)
+
+Zu Schritt 14–17, Ablauf in [11](11-teststation-fraesen.md). „Modell“ ist die Vorhersage von `python3 teststation.py` mit der ungeprüften Händlerangabe (18 cm). Sie liegt vermutlich zu hoch. Mit dem ersten Messwert an P1 neu rechnen (`--hoehe`) und die Modellzeilen ersetzen.
+
+**Antennen** (Schritt 14):
+
+| | Platte R: Originalantenne | Platte K: Ring Ø 160 |
+|---|---|---|
+| Maße der Wicklung (außen, Breite, Dicke) | | Spulenträger, mittlerer Ø 160,8 mm |
+| Windungen | – | Startwert 39, gewickelt …, nach dem Abgleich … |
+| Gleichstromwiderstand (Ω) | | |
+| Induktivität mit Zuleitung (µH) | | |
+| Länge der Zuleitung (mm) | | |
+| Modul (1 oder 2), Versorgung, Spannung am Modul unter Last (V) | | |
+| frei auf dem Tisch: Chip senkrecht über der Mitte, Höhe der ersten Lesung (cm) | | |
+
+**Lesekarte** (Schritt 15): Höhe der Chipmitte über der Platte bei der ersten Lesung in cm, Chip von oben abgesenkt. Chip (Größe, Nummer): …
+
+| Platte R | P1 (X 270) | P2 (X 245) | P3 (X 220) | P4 (X 190) | P5 (X 160) | P6 (4 cm links von P1) |
+|---|---|---|---|---|---|---|
+| senkrecht, Modell | 17,2 | 16,9 | 15,9 | 13,1 | 3,7 | 16,4 |
+| senkrecht, gemessen | | | | | | |
+| längs waagerecht, Modell | 0 | 9,9 | 11,9 | 12,5 | 11,7 | 0 |
+| längs waagerecht, gemessen | | | | | | |
+| längs 30° geneigt, Modell | 13,1 | 14,6 | 15,1 | 14,6 | 12,9 | 12,1 |
+| längs 30° geneigt, gemessen | | | | | | |
+| quer waagerecht, Modell | 0 | 0 | 0 | 0 | 0 | 11,3 |
+| quer waagerecht, gemessen | | | | | | |
+
+| Platte K | P1 (X 270) | P2 (X 230) | P3 (X 190) | P4 (X 160) | P5 (X 130) | P6 (4 cm links von P1) |
+|---|---|---|---|---|---|---|
+| senkrecht, Modell | 20,2 | 19,6 | 17,3 | 12,8 | 4,2 | 19,6 |
+| senkrecht, gemessen | | | | | | |
+| längs waagerecht, Modell | 0 | 12,1 | 14,3 | 14,4 | 13,4 | 0 |
+| längs waagerecht, gemessen | | | | | | |
+| längs 30° geneigt, Modell | 15,2 | 17,3 | 17,5 | 16,6 | 14,5 | 14,4 |
+| längs 30° geneigt, gemessen | | | | | | |
+| quer waagerecht, Modell | 0 | 0 | 0 | 0 | 0 | 12,1 |
+| quer waagerecht, gemessen | | | | | | |
+
+**Einflüsse** (Schritt 16), jeweils P1 senkrecht:
+
+| Messung | Platte | Höhe (cm) | Bemerkung |
+|---|---|---|---|
+| auf dem Boden des Testraums | | | Bodenbelag notieren |
+| auf einem 20 cm hohen Karton | | | gleich wie am Boden heißt: kein Metall im Boden |
+| frische Batterie / gebrauchte Batterie | | | Spannung am Modul unter Last |
+| ohne ESP32 / mit ESP32 | | | |
+| Platte R eingebaut + 0,75 cm gegen frei auf dem Tisch | R | | Erwartung: gleich |
+
+**Katzen** (Schritt 17):
+
+| Katze | Chipnummer | Chip: Größe, Lage | Nackenhöhe beim Fressen (cm) | Bemerkung |
+|---|---|---|---|---|
+| | | | | |
+
+**Fresstest** (Schritt 17). Modell: Anteil der Nackenpositionen mit Reserve ≥ 1 bei Napfmarke 0 / 5 / 10: Platte R 35 / 69 / 55 %, Platte K 85 / 99 / 83 %.
+
+| Datum | Platte | Napfmarke | Katze | Besuche | davon gelesen | Zeit bis zur Lesung (s) | Haltung, Napf oder Teller | Spannung am Modul (V) | Bemerkung |
+|---|---|---|---|---|---|---|---|---|---|
+| | | | | | | | | | |
 
 ## Fehlersuche: Reichweite viel zu gering
 

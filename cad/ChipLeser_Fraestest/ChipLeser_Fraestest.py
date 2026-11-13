@@ -37,7 +37,9 @@
 # beim Skriptlauf gesetzt. Nach Änderungen an nut_b, nut_spalt, ring_d, rest,
 # sp_* oder winkel_h die Werte oben im Skript eintragen und neu ausführen.
 #
-# Ohne Fusion prüfen: python3 pruefen.py. Fräszeichnung: python3 fraesplan.py.
+# Ohne Fusion prüfen: python3 pruefen.py (Maße, Überschneidungen, Bericht) und
+# python3 trockenlauf.py (run() gegen eine Attrappe der Fusion-API).
+# Fräszeichnung: python3 fraesplan.py.
 # Daneben gehört die gleichnamige .manifest-Datei.
 
 import adsk.core, adsk.fusion, traceback, math, os

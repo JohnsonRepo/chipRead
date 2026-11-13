@@ -7,6 +7,8 @@ Reihenfolge wie im Skript) und prüft:
 
   - dass jeder Bereich von klein nach groß angegeben ist (sonst bricht Fusion
     bei der Bemaßung ab) und jedes Teil mit einem Grundkörper beginnt
+  - dass jeder Schnitt Material trifft und jeder Anbau den Körper berührt
+    (ein Schnitt ins Leere bricht in Fusion ab)
   - Überschneidungen zwischen allen Teilen auf einem Raster von 0,25–2 mm
   - dass Füllstück und Spulenträger ganz in der Platte stecken und nichts
     unter der Plattenunterseite herausschaut
@@ -15,6 +17,9 @@ Reihenfolge wie im Skript) und prüft:
   - die Druckteile gegen den Bauraum des A1
   - den Bericht des Skripts (Zeilen mit "!" sind Fehler, bis auf die zwei
     festen Hinweise zum Messen und zur Sicherheit)
+
+Der Teil des Skripts, der mit Fusion spricht, läuft hier nicht. Den prüft
+trockenlauf.py.
 
 Aufruf:  python3 pruefen.py        (nur Python 3, keine Pakete)
 Rückgabe 1, wenn etwas nicht passt. Nach Änderungen am Skript laufen lassen.
@@ -231,7 +236,49 @@ def ueberschneidungen(b):
     return fehler
 
 
-def einbau_pruefen(b, w):
+def stuetzstellen(lo, hi, n=22, rand=0.02):
+    """Koordinaten je Achse: Raster im Bereich, dazu Lagen dicht innen an beiden Grenzen."""
+    achsen = []
+    for a, c in zip(lo, hi):
+        k = max(1, min(n, int(math.ceil((c - a) / 0.25))))
+        achsen.append(sorted({a + rand, c - rand} | {a + (i + 0.5) * (c - a) / k for i in range(k)}))
+    return achsen
+
+
+def wirkung_pruefen(b):
+    """Jedes Feature gegen den Stand des Körpers davor: Ein Schnitt muss Material
+    treffen, ein Anbau den Körper berühren oder durchdringen."""
+    fehler = []
+    for name, teil in sorted(b.teile.items()):
+        stand = Teil(name)
+        for op, form, feature in teil.ops:
+            if op == 'NEU':
+                stand.ops.append((op, form, feature))
+                continue
+            (x0, x1), (y0, y1), (z0, z1) = huelle(form)
+            lo, hi = [x0, y0, z0], [x1, y1, z1]
+            if op == 'WEG':
+                # auf den Körper beschneiden, sonst liegt das Raster bei langen Schnitten daneben
+                slo, shi = aabb(stand)
+                lo, hi = [max(a, c) for a, c in zip(lo, slo)], [min(a, c) for a, c in zip(hi, shi)]
+                trifft = all(c - a > 1e-6 for a, c in zip(lo, hi)) and any(
+                    drin(form, q) and im_teil(stand, q) for q in itertools.product(*stuetzstellen(lo, hi)))
+                if not trifft:
+                    fehler.append('{}: Schnitt {} trifft kein Material'.format(name, feature))
+            else:
+                # Berührung: Punkte dicht außerhalb der Form liegen im Körper, oder beide durchdringen sich
+                d = 0.05
+                achsen = stuetzstellen([a - d for a in lo], [c + d for c in hi], rand=d / 2)
+                if not any(im_teil(stand, q) for q in itertools.product(*achsen)):
+                    fehler.append('{}: Anbau {} berührt den Körper nicht'.format(name, feature))
+            stand.ops.append((op, form, feature))
+    print('\nWirkung der Features (Schnitt trifft Material, Anbau berührt):', 'passt' if not fehler else '')
+    for f in fehler:
+        print('  FEHLER', f)
+    return len(fehler)
+
+
+def einbau_pruefen(b, w, stationen):
     """Lagen, die sich aus den Hüllen ablesen lassen."""
     fehler = []
     boden, grund = w['z_u'], -w['rest']
@@ -244,8 +291,8 @@ def einbau_pruefen(b, w):
         lo, _ = aabb(t)
         if lo[2] < boden - 1e-6:
             fehler.append('{} reicht unter den Boden: z {:.2f}'.format(name, lo[2]))
-    for s, _, _, _ in b_stationen:
-        (_, plo), (_, phi) = [(0, aabb(b.teile['Platte_' + s])[k]) for k in (0, 1)]
+    for s, _, _, _ in stationen:
+        plo, phi = aabb(b.teile['Platte_' + s])
         for name in ('Elektronikhalter_' + s, 'Haube_' + s, 'REF_Lesemodul_' + s, 'REF_Batterie_' + s):
             lo, hi = aabb(b.teile[name])
             if not (hi[1] <= plo[1] + 1e-6 or lo[1] >= phi[1] - 1e-6):
@@ -285,11 +332,9 @@ def ueberhang_pruefen(b):
 
 
 def main():
-    global b_stationen
     mod = laden()
     ev, werte = auswerter(mod)
     b = modell(mod, ev)
-    b_stationen = mod.STATIONEN
     print('{} Rev. {}: {} Parameter, {} Teile'.format(
         mod.SKRIPT_NAME, mod.REVISION, len(mod.PARAMETER) + len(mod.ABGELEITET), len(b.teile)))
     namen = [e[0] for e in mod.PARAMETER] + [e[0] for e in mod.ABGELEITET]
@@ -305,7 +350,8 @@ def main():
             n, *[hi[k] - lo[k] for k in range(3)], lo[0], hi[0], lo[1], hi[1], lo[2], hi[2]))
 
     fehler += ueberschneidungen(b)
-    fehler += einbau_pruefen(b, werte)
+    fehler += wirkung_pruefen(b)
+    fehler += einbau_pruefen(b, werte, mod.STATIONEN)
     fehler += ueberhang_pruefen(b)
 
     print('\nDruckteile gegen den Bauraum des A1 ({:.0f} mm, erlaubt {:.0f}):'.format(

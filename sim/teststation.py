@@ -20,6 +20,8 @@ Ausgabe:
   Nackenhöhe   Anteil der Nackenpositionen mit Reserve >= 1, je Höhe.
   Untergrund   Metall unter der Platte (Spiegelstrom, ungünstigster Fall).
   Kastenfalle  die Zeilen aus vergleich.py --boden mit derselben Kalibrierung.
+  Bedeutung    ohne Messwert: was eine an Platte R gemessene Lesehöhe für das
+               Fressen an beiden Platten und in der Kastenfalle heißt.
 
 Kalibrierung wie in feldmodell.py (WL-134-Händlerangabe, ungeprüft). Mit einem
 Messwert gilt stattdessen die Messung:
@@ -43,7 +45,7 @@ from vergleich import (reserve, E_T, E_H, E_Q, E_S, K_FRESS, K_FRESS_L, K_LAUF, 
 SPAN_D = 0.019        # Spanplatte
 REST = 0.006          # Restdicke über Tasche und Kreisnut
 Z_R = -(REST + 0.0015)    # Mitte der gekauften Antenne (3 mm dick, liegt am Taschengrund)
-Z_K = -(REST + 0.0021)    # Mitte des Wickelbündels im Spulenträger (Flansch 0,8 mm)
+Z_K = -(REST + 0.0020)    # Mitte des Wickelbündels im Spulenträger (Flansch 0,8 mm + halbes Bündel 1,2 mm)
 RING_D = 0.160            # Nutmitte der Kreisnut
 
 NAPF = (0.0, 0.05, 0.10)  # Napfmitte hinter der Antennenmitte: Marken 0, 5, 10 auf der Platte
@@ -176,6 +178,35 @@ def untergrund(a, b, d, f):
               f"{(fressen(k, fresszone(0.05), f) >= 1).mean()*100:12.0f}%")
 
 
+def nacken_bis(ant, f, napf=0.05):
+    """Höchste Nackenhöhe [m], in der noch mindestens die Hälfte der Positionen gelesen wird."""
+    beste = 0.0
+    for h in np.arange(0.03, 0.2501, 0.005):
+        P = raster((napf - 0.15, napf - 0.08), (-0.05, 0.05), (h, h), (9, 7, 1))
+        if (fressen(ant, P, f) >= 1).mean() >= 0.5:
+            beste = h
+    return beste
+
+
+def bedeutung(a, b, d):
+    """Was ein Messwert an Platte R (Chip senkrecht über der Mitte, P1) für das Fressen heißt."""
+    ref, r, k = originalantenne(a, b), antenne_r(a, b), antenne_k(d)
+    ring = [k_dach(0.50), k_boden_ring(K_NAPF_X - 0.04, 0.20)]
+    print("\n== Was der Messwert bedeutet: Platte R, Chip senkrecht über der Mitte (P1) ==")
+    print("Fressen: Anteil der Nackenpositionen mit Reserve >= 1, Napf an Marke 5. Nacken bis: so hoch darf der")
+    print("Nacken liegen, damit noch die Hälfte der Positionen gelesen wird. Falle: Dach + Ring d=20 im Boden.")
+    print(f"{'R an P1':>8s} {'Freifeld':>9s} {'Faktor':>7s} | {'K an P1':>8s} | {'Fressen R':>9s} {'K':>5s} | "
+          f"{'Nacken bis R':>12s} {'K':>8s} | {'Falle':>6s}")
+    bis = lambda h: f"{h*100:.1f} cm" if h else "unter 3"
+    for h in (0.04, 0.06, 0.08, 0.10, 0.12, 0.14, 0.16, 0.18 + Z_R):
+        f = B_TH / feld(ref, h - Z_R)[0]
+        falle = f * np.max([reserve([x], K_FRESS[0], e) for x in ring for e in (E_T, E_H)], axis=0)
+        print(f"{h*100:5.1f} cm {(h - Z_R)*100:6.1f} cm {f:7.3f} | {lesehoehe(k, 0, 0, E_S, f)*100:5.1f} cm | "
+              f"{(fressen(r, fresszone(0.05), f) >= 1).mean()*100:8.0f}% "
+              f"{(fressen(k, fresszone(0.05), f) >= 1).mean()*100:4.0f}% | "
+              f"{bis(nacken_bis(r, f)):>12s} {bis(nacken_bis(k, f)):>8s} | {(falle >= 1).mean()*100:5.0f}%")
+
+
 def kastenfalle(f):
     """Zeilen aus vergleich.py --boden mit der Kalibrierung f."""
     ring = lambda d: k_boden_ring(K_NAPF_X - 0.04, d)
@@ -238,3 +269,5 @@ if __name__ == "__main__":
     if blech is None:
         untergrund(a, b, d, f)
     kastenfalle(f)
+    if reichweite is None and blech is None:
+        bedeutung(a, b, d)

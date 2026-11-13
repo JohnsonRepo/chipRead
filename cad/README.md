@@ -81,6 +81,50 @@ Halter für den Lesetest an einer Katze (Rev. 1). Ein einziges Druckteil mit dem
 4. **Abstand:** Nacken und Antenne so nah wie möglich, am besten unter 10 cm. Laut Modell (ungemessen) ist die Feldreserve dort etwa 4,5, bei 15 cm nur noch 1,6.
 5. Ergebnis in `docs/06-testplan.md` eintragen: Abstand, Höhe, Haltung der Katze, ob die LED geblinkt hat.
 
+## ChipLeser_Fraestest
+
+Zwei Teststationen ohne Falle (Rev. 1, geplant 13.11.2026): Spanplatten 450 × 250 × 19 mm mit von unten eingefräster Antenne, auf denen eine Katze frisst. Aufgabe, Erwartung des Modells und Messablauf stehen in [`docs/11`](../docs/11-teststation-fraesen.md).
+
+```
+ Platte R, Schnitt                         Platte K, Schnitt durch die Kreisnut
+
+ ════════════════════════════  6 mm        ═══════════════════════  6 mm
+ ═══╗ ▓▓ ┌──────────┐ ▓▓ ╔═══              ════╗ ┌──┐ ╔═══════════
+    ║ ░░ │   Kern   │ ░░ ║   ▓ Antenne         ║ │▓▓│ ║   ▓ Wicklung im
+    ║ ┌──┴──────────┴──┐ ║   ░ Moosgummi       ║ │ ╱  ║     Spulenträger
+ ═══╝ └── Füllstück ───┘ ╚═══              ════╝ │    ╚═══════════
+```
+
+| Körper | Druck | Hinweis |
+|---|---|---|
+| `Platte_R`, `Platte_K` | – | Spanplatte, selbst fräsen nach dem [Fräsplan](ChipLeser_Fraestest/fraesplan/Fraesplan.pdf). R: Tasche 102 × 102 mm und Zuleitungsnut. K: Kreisnut Ø 160 × 5 mm, Zuleitungsnut, Zirkelloch. Alles 13 mm tief von unten, oben bleiben 6 mm |
+| `Fuellstueck_R` (101 × 101 × 12,7 mm) | Unterseite nach unten, PLA | steckt unter der Antenne in der Tasche, bündig mit der Plattenunterseite. Der Kern im Inneren der Antenne stützt die dünne Stelle, die Ecken sind ausgespart (Fräserradius, Schacht für die Zuleitung) |
+| `Spulentraeger_K` (Ø 164 × 12,7 mm) | **flacher Flansch nach unten** (im Modell oben), PLA | Ring mit Wickelraum nach außen, der schräge Flansch ist ein 45°-Überhang. Steckt mit 0,5 mm Luft je Seite in der Kreisnut, der Steg reicht bis zur Plattenunterseite |
+| `Wickelkern` (Ø 166 × 14,6 mm) | Lippe nach unten, PLA | Rad zum Wickeln: Spulenträger auf den Kranz stecken, Achse (M8 oder Stift) durch die Nabe, ein Stift im Kurbelloch dreht |
+| `Elektronikhalter_R`, `_K` (239 × 46 × 18 mm, **2 × drucken**) | auf dem Boden, PLA | an der Plattenkante rechts von der Katze. Lesemodul auf vier Eckauflagen über dem Kabelschlitz, Kabelkanal, Wanne für den 9-V-Block. Flansch mit 2 Löchern für Schrauben 3,5 × 20 in die Plattenkante |
+| `Haube_R`, `_K` (41 × 41 × 27 mm, **2 × drucken**) | auf der Decke, helles PLA | über Lesemodul und Kabelschlitz, damit die Antennenanschlüsse unerreichbar sind. Lose aufgesetzt, mit Klebeband sichern |
+| `Chipwinkel` (47 × 27 × 20 mm) | auf einer Dreiecksfläche, PLA | Dreieck 30°/60°/90° mit Kreuznut im Inkreismittelpunkt, oben für 2 × 12 mm, unten für 1,4 × 8 mm. Die Chipmitte liegt auf jeder Auflagefläche 10 mm hoch |
+| `Bohrlehre_Elektronikhalter` (ausgeblendet) | bei Bedarf | Streifen so breit wie die Platte dick ist, zwei Löcher für die Schrauben in der Plattenkante |
+| `REF_Antenne_R`, `REF_Spule_K`, `REF_Napf_*`, `REF_Lesemodul_*`, `REF_Batterie_*` | | nur Platzhalter |
+
+**Chipwinkel benutzen:** Lange Kathete unten: Chip waagerecht (in der Quernut senkrecht). Hypotenuse unten: 30° geneigt (Quernut: 60°). Kurze Kathete unten: senkrecht. Chip mit Klebeband sichern.
+
+**Vor dem Fräsen und Drucken messen** (alle Maße als Parameter, oben im Skript eintragen):
+
+- `ant_a`, `ant_w`, `ant_d` = 100, 6 und 3 mm: Antenne außen, Breite und Dicke der Wicklung, alles geschätzt. Die Tasche wird `ant_a` + 2 mm groß.
+- **Zuleitung der gekauften Antenne:** Sie muss von der Antennenecke ca. 14 cm weit bis zum Modul reichen, der Bericht nennt den Wert.
+- `nut_b` = 5 mm: Fräser für die Kreisnut. Der Spulenträger wird `nut_b` − 1 mm dick. **Erst den Spulenträger drucken, dann eine Probenut fräsen.**
+- `rest` = 6 mm, `span_d` = 19 mm: wie beim Boden der Kastenfalle (`spule_rest`).
+- `mod_bauhoehe` = 12 mm: Bauteile über der Platine des Lesemoduls, bestimmt die Höhe der Haube. `mod_b`, `modul_hoehe`: wie am Prüfstand Rev. 6.
+- `draht_d` = 0,3 mm: Kupferlackdraht. Der Bericht rechnet Windungen (Startwert 39 für 580 µH, 43 wickeln und abnehmen), Drahtlänge und Füllung des Wickelraums.
+- `bat_abst` = 170 mm: Die Batterie liegt mindestens 15 cm von der Wicklung, deshalb ist der Halter 239 mm lang. Der Batterieclip muss auf ca. 19 cm verlängert werden.
+
+**Zusammenbau:** Antenne bzw. Spulenträger von unten einlegen, Zuleitung in die Nut, Füllstück einsetzen, Klebeband darüber. Elektronikhalter mit dem Kabelschlitz an den Austritt der Nut halten, die Zuleitung liegt dabei schon im Schlitz, dann anschrauben. Modul mit der Bauteilseite nach oben auf die Eckauflagen, Haube auf, Kabel zur Batterie in den Kanal, abkleben. Die Platte liegt flach auf dem Boden, nichts steht unten über.
+
+**Live an den Parametern** hängen Quader, Zylinder und Ringe. Der Querschnitt des Spulenträgers und der Chipwinkel werden beim Skriptlauf gesetzt: nach Änderungen an `nut_b`, `nut_spalt`, `ring_d`, `rest`, `sp_*` oder `winkel_h` die Werte oben im Skript eintragen und neu ausführen.
+
+**Prüfen ohne Fusion:** `python3 ChipLeser_Fraestest/pruefen.py` baut das Modell ohne Fusion nach und meldet Überschneidungen, verdrehte Bereiche, Schnitte ins Leere, Teile, die unten oder über der Platte herausschauen, den Überhang des Spulenträgers, den Bauraum des A1 und den Bericht des Skripts. `python3 ChipLeser_Fraestest/trockenlauf.py` führt zusätzlich `run()` vollständig aus, gegen eine Attrappe der Fusion-API: Es findet Tippfehler und falsche Aufrufe im Fusion-Teil und vergleicht jede Extrusion mit dem Prüfmodell. Einen Lauf in Fusion ersetzt das nicht. **Fräsplan:** `python3 ChipLeser_Fraestest/fraesplan.py` schreibt `fraesplan/Fraesplan.html` (5 Blätter A4 quer: Übersicht, Platte R und K von unten, Oberseite mit Napfmarken und Messpunkten, Schnitte), das PDF entsteht daraus über „Drucken → Als PDF“ (A4 quer, ohne Ränder). Beide lesen die Maße direkt aus dem Fusion-Skript, nach Änderungen neu laufen lassen. **STL:** `STL_EXPORT = True` oben im Skript schreibt die Druckteile nach `~/Desktop/FusionExport/ChipLeser_Fraestest`.
+
 ## Kastenfalle
 
 Modell der **eigenen Kastenfalle** (Rev. 19), innen 750 × 250 × 250 mm, mit der Elektronik auf dem Dach. Konzept, Zuschnittliste und offene Punkte stehen in [`docs/07`](../docs/07-kastenfalle.md), der Chip-Leser außen am Kasten in [`docs/08`](../docs/08-erkennung-und-chippruefung.md), die Schaltung in [`docs/10`](../docs/10-schaltung.md).
