@@ -367,7 +367,8 @@ def blatt_r(m, blatt, n):
         'Oberseite bleibt unberührt.',
         'Frästiefe an einem Reststück einstellen und nachmessen. Lieber 0,5 mm zu tief als zu flach: '
         'Das Füllstück darf unten nicht überstehen.',
-        'Tasche mit Anschlagleisten oder einem Rahmen fräsen, der Grund muss eben sein.',
+        'Tasche mit Anschlagleisten oder einem Rahmen fräsen, der Grund muss eben sein. Die Ecken '
+        'werden rund: Antenne probeweise einlegen, bei Bedarf die Ecken nachstechen.',
         'Nut N bis in die Tasche durchfräsen, sie mündet in die Taschenecke. Kanten brechen, die '
         'Zuleitung ist dünner Lackdraht.',
         'Antenne so drehen, dass ihre Zuleitung an dieser Ecke herauskommt.',

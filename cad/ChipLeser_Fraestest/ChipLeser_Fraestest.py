@@ -20,7 +20,7 @@
 #     der Chip waagerecht, 30° (60°) geneigt oder senkrecht, die Chipmitte
 #     immer gleich hoch über der Unterlage.
 #   - Bohrlehre_Elektronikhalter (ausgeblendet): Schraublöcher in der
-#     Plattenkante.
+#     Plattenkante, bezogen auf die Mitte der Zuleitungsnut.
 #   - REF_...: Platzhalter für Antenne, Wicklung, Napf, Lesemodul, Batterie.
 #
 # Koordinaten: x = Laufrichtung der Katze (Vorderkante der Platte bei x = 0,
@@ -105,7 +105,7 @@ PARAMETER = [
     ('zentrum_d',  '4 mm',   'mm', 'Loch für den Dorn des Fräszirkels'),
     ('zentrum_t',  '8 mm',   'mm', 'Tiefe des Zirkellochs (darf oben nicht durchkommen)'),
     # Wickelkern
-    ('wk_spiel',     '0.3 mm', 'mm', 'Wickelkern: Spiel im Spulenträger, diametral'),
+    ('wk_spiel',     '0.4 mm', 'mm', 'Wickelkern: Spiel im Spulenträger, diametral'),
     ('wk_rand',      '3 mm',   'mm', 'Wickelkern: Kranzdicke'),
     ('wk_lippe',     '1.6 mm', 'mm', 'Wickelkern: Lippe, auf der der Spulenträger aufliegt'),
     ('wk_h',         '13 mm',  'mm', 'Wickelkern: Kranzhöhe über der Lippe'),
@@ -769,8 +769,10 @@ def alles_bauen(b):
 
 def bohrlehre_bauen(app, design, b):
     """Lehre für die zwei Schrauben in der Plattenkante: Streifen so breit wie
-    die Spanplatte dick ist, die Löcher auf seiner Mittellinie. Bündig an Ober-
-    und Unterseite der Platte anlegen, anzeichnen, vorbohren."""
+    die Spanplatte dick ist, drei Löcher auf seiner Mittellinie. Das Loch am
+    Ende gehört über die Mitte der Zuleitungsnut, die zwei anderen sind die
+    Schrauben. Bündig an Ober- und Unterseite der Platte anlegen, anzeichnen,
+    vorbohren."""
     root = b.root
     e_in = root.constructionPlanes.createInput()
     e_in.setByOffset(root.xYConstructionPlane, VI('z_u - 40 mm'))
@@ -778,7 +780,8 @@ def bohrlehre_bauen(app, design, b):
     ebene.name = 'Ebene_Bohrlehre'
     ebene.isLightBulbOn = False
     y = b.wert('kante_k - eh_b / 2')
-    punkte = [(b.wert('zul_x_k - schraube_1'), y), (b.wert('zul_x_k - schraube_2'), y)]
+    punkte = [(b.wert('zul_x_k'), y), (b.wert('zul_x_k - schraube_1'), y),
+              (b.wert('zul_x_k - schraube_2'), y)]
     return bohrlehre_erzeugen(app, design, root, ebene, punkte, 'Elektronikhalter',
                               loch_mm=3.0, dicke_mm=2.0, rand_mm=b.mm('span_d') / 2)
 
@@ -939,7 +942,8 @@ def hinweise_halter(b):
         bat, mod, schraube = metallabstaende(b, s, mitte, kante, xz)
         vorn = mm(xz) - mm('schraube_2 + eh_ueber')
         h.append('{}Platte {}: Halter von X {:.0f} bis {:.0f}. Abstand zur Wicklung: Batterie {:.0f} mm '
-                 '(mind. 150), Lesemodul {:.0f} mm, Schrauben 3,5 x 20 {:.0f} mm (mind. 55)'.format(
+                 '(mind. 150), Lesemodul {:.0f} mm, Schrauben 3,5 x 20 {:.0f} mm (mind. 55). Kante mittig '
+                 '2,5 mm vorbohren'.format(
                      ok(bat >= 150 and schraube >= 55 and vorn >= 0 and mm(xz) + mm('haube_a') + 2 <= mm('platte_l')),
                      s, vorn, mm(xz) + mm('haube_a') + 2, bat, mod, schraube))
     # Zuleitung: Eckschacht bzw. Kerbe -> Nut -> Flansch -> hoch zur Platine -> Lötpunkt

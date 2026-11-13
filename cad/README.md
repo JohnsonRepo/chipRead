@@ -104,7 +104,7 @@ Zwei Teststationen ohne Falle (Rev. 1, geplant 13.11.2026): Spanplatten 450 × 2
 | `Elektronikhalter_R`, `_K` (239 × 46 × 18 mm, **2 × drucken**) | auf dem Boden, PLA | an der Plattenkante rechts von der Katze. Lesemodul auf vier Eckauflagen über dem Kabelschlitz, Kabelkanal, Wanne für den 9-V-Block. Flansch mit 2 Löchern für Schrauben 3,5 × 20 in die Plattenkante |
 | `Haube_R`, `_K` (41 × 41 × 27 mm, **2 × drucken**) | auf der Decke, helles PLA | über Lesemodul und Kabelschlitz, damit die Antennenanschlüsse unerreichbar sind. Lose aufgesetzt, mit Klebeband sichern |
 | `Chipwinkel` (47 × 27 × 20 mm) | auf einer Dreiecksfläche, PLA | Dreieck 30°/60°/90° mit Kreuznut im Inkreismittelpunkt, oben für 2 × 12 mm, unten für 1,4 × 8 mm. Die Chipmitte liegt auf jeder Auflagefläche 10 mm hoch |
-| `Bohrlehre_Elektronikhalter` (ausgeblendet) | bei Bedarf | Streifen so breit wie die Platte dick ist, zwei Löcher für die Schrauben in der Plattenkante |
+| `Bohrlehre_Elektronikhalter` (ausgeblendet) | bei Bedarf | Streifen so breit wie die Platte dick ist. Das Loch am Ende gehört über die Mitte der Zuleitungsnut, die zwei anderen sind die Schrauben in der Plattenkante (2,5 mm vorbohren) |
 | `REF_Antenne_R`, `REF_Spule_K`, `REF_Napf_*`, `REF_Lesemodul_*`, `REF_Batterie_*` | | nur Platzhalter |
 
 **Chipwinkel benutzen:** Lange Kathete unten: Chip waagerecht (in der Quernut senkrecht). Hypotenuse unten: 30° geneigt (Quernut: 60°). Kurze Kathete unten: senkrecht. Chip mit Klebeband sichern.
