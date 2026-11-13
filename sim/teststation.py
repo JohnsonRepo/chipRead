@@ -113,17 +113,22 @@ def selbsttest(a, b):
     return True
 
 
+def messpunkte(halb):
+    """Messpunkte P1 bis P5 der Lesekarte auf der Mittellinie, wie im Fräsplan
+    (cad/ChipLeser_Fraestest/fraesplan.py). halb = halbe Antennengröße [m]."""
+    return (("P1 Mitte", 0.0), ("P2 halb zum Rand", -halb / 2), ("P3 vorderer Rand", -halb),
+            ("P4 3 cm davor", -halb - 0.03), ("P5 6 cm davor", -halb - 0.06))
+
+
 def lesekarte(name, ant, halb, f):
-    """halb = halbe Antennengröße [m], für die Messpunkte Mitte, Rand und davor."""
-    punkte = (("Mitte", 0.0), ("halb zum Rand", -halb / 2), ("über dem vorderen Rand", -halb),
-              ("3 cm vor dem Rand", -halb - 0.03), ("6 cm vor dem Rand", -halb - 0.06))
+    punkte = messpunkte(halb)
     print(f"\n== Lesekarte {name}: erste Lesung beim Absenken, Höhe der Chipmitte über der Platte in cm ==")
     print(f"{'Messpunkt (x in cm)':30s}" + "".join(f"{n:>19s}" for n, _ in LAGEN))
     for pn, x in punkte:
         print(f"{pn + f' ({x*100:+.1f})':30s}"
               + "".join(f"{lesehoehe(ant, x, 0.0, e, f)*100:19.1f}" for _, e in LAGEN))
-    y = 0.045
-    print(f"{f'Mitte, {y*100:.1f} cm links':30s}"
+    y = 0.04
+    print(f"{f'P6 Mitte, {y*100:.0f} cm links':30s}"
           + "".join(f"{lesehoehe(ant, 0.0, y, e, f)*100:19.1f}" for _, e in LAGEN))
     xs = np.linspace(-0.20, 0.0, 201)
     for ln, e in (LAGEN[1], LAGEN[2]):
@@ -221,7 +226,7 @@ if __name__ == "__main__":
     ant_r, ant_k = antenne_r(a, b, blech), antenne_k(d, blech)
     name_r, name_k = f"R ({arg.antenne} mm)", f"K (Ring Ø {arg.ring:.0f} mm)"
     print(f"Windungen: Originalantenne {ant_r.N:.0f} (Modell), Ring Ø {arg.ring:.0f} mm {ant_k.N:.0f} für 580 µH")
-    lesekarte(name_r, ant_r, a / 2, f)
+    lesekarte(name_r, ant_r, round(a / 2, 2), f)     # 97 mm im Modell, außen 100 mm: Rand bei 5 cm
     lesekarte(name_k, ant_k, d / 2, f)
     hr, hk = lesehoehe(ant_r, 0, 0, E_S, f), lesehoehe(ant_k, 0, 0, E_S, f)
     print(f"\nVergleich K zu R, Chip senkrecht über der Mitte: {hk*100:.1f} cm zu {hr*100:.1f} cm "
