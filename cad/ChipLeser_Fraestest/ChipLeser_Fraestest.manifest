@@ -1,0 +1,10 @@
+{
+    "autodeskProduct": "Fusion360",
+    "type": "script",
+    "author": "Johnson",
+    "description": {
+        "": "Zwei Teststationen für den Chip-Leser: Spanplatte mit Tasche für die Antenne 100 x 100 mm samt Füllstück, Spanplatte mit Kreisnut Ø 160 mm samt herausnehmbarem Spulenträger und Wickelkern, Elektronikhalter mit Haube für Lesemodul und 9-V-Block an der Plattenkante, Chipwinkel für den Test-Transponder"
+    },
+    "supportedOS": "windows|mac",
+    "editEnabled": true
+}
