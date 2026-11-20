@@ -1,30 +1,28 @@
 # Teststation.py – Druckteile der Teststation am Napf (docs/11)
 #
-# Aufbau (Vorgabe 20.11.2026): Die Spule (97er-Antenne des ZC-134, hohle Drahtspule
-# 100 x 100 x 1,8 mm) steht um 45° geneigt mit der unteren Kante in einem gelaserten
-# Schlitz der Spanplatte. Ein Einsatz hält sie, die Abdeckung klemmt den Einsatz auf
-# die Platte, ist oben glatt und hat einen Rand für eine Silikonmatte. Darauf steht
-# der Napf. An der rechten Seite hängt die Elektronikbox (Spax in die Plattenkante).
+# Aufbau (Vorgabe 20.11.2026, Fusion-Skizze des Entwicklers): Die Abdeckung steckt
+# mit ihren Wänden in einer gelaserten Rechtecknut der Spanplatte. Oben ist sie glatt
+# und hat einen Rand für eine Silikonmatte, darauf steht der Napf. Innen hat sie zwei
+# parallele Schrägen (45°), dazwischen sitzt die Spule (97er-Antenne des ZC-134, hohle
+# Drahtspule 100 x 100 x 1,8 mm) über ihre ganze Länge. Die untere Spulenkante steckt
+# in einer gelaserten Treppe der Platte, die obere stößt fast an die Decke: Die Spule
+# ist eingeklemmt. An der rechten Seite hängt die Elektronikbox (Spax in die Plattenkante).
 #
 # Erzeugt ein neues Dokument (Bauteil, mehrere Körper):
-#   - Abdeckung: Haube über die ganze Platte, mit Schürze um die Plattenkante,
-#     glatter Decke und Rand für die Matte, Anschlagwand hinter dem Einsatz,
-#     Durchlass für die Zuleitung zur Box an der rechten Seite
-#   - Einsatz_45: zwei Wangen mit 45°-Nut für die Seiten der Spule, zwei Stege
-#     unten. Um 180° gedreht gilt er für die andere Kipprichtung:
-#       Schlitz 1 (Mitte): hohe Kante vorn, zur Katze
-#       Schlitz 2 (vorn):  hohe Kante hinten, unter dem Napf
+#   - Abdeckung_vorn:   Spule steigt zur Katze an (hohe Kante vorn), Treppe 1
+#   - Abdeckung_hinten: Spule steigt nach hinten an (hohe Kante hinten), Treppe 2,
+#                       im Modell neben die Platte gerückt
 #   - Elektronikbox und Elektronikbox_Deckel: Lesemodul, ESP32, 9-V-Akku, NP-F750
-#   - REF_Platte, REF_Spule, REF_Napf: nur zur Ansicht, nicht drucken
+#   - REF_Platte (mit Nut und Treppen), REF_Spule, REF_Napf: nur zur Ansicht
 #
 # Koordinaten (mm): x ab der Vorderkante der Platte (Seite der Katze) zum Napf,
 # y nach rechts aus Sicht der Katze (Plattenmitte y = 0), z nach oben,
-# Plattenoberseite z = 0, Boden z = -PLATTE_D. Der Einsatz steht für Schlitz 1.
+# Plattenoberseite z = 0, Boden z = -PLATTE_D.
 #
-# Die Lage der geneigten Spule und der Schlitze kommt aus laser.py im selben
-# Ordner (lage()), damit Platte und Druckteile zusammenpassen. Außerhalb von
-# Fusion gestartet (python3 cad/Teststation/Teststation.py) rechnet das Skript
-# nur die Maße und prüft Abstände und Bauraum, ohne Geometrie.
+# Lage der Spule, Treppen und Nut kommen aus laser.py im selben Ordner (lage()),
+# damit Platte und Druckteile zusammenpassen. Außerhalb von Fusion gestartet
+# (python3 cad/Teststation/Teststation.py) rechnet das Skript nur die Maße und
+# prüft Abstände und Bauraum, ohne Geometrie.
 #
 # Daneben gehört die gleichnamige .manifest-Datei.
 
@@ -40,45 +38,39 @@ except ImportError:            # außerhalb von Fusion: nur Maßprüfung
     adsk = None
 
 SKRIPT_NAME = 'Teststation'    # = Dateiname des Skripts
-REVISION = 2                   # bei jeder Änderung hochzählen
+REVISION = 3                   # bei jeder Änderung hochzählen
 # r1: Keile ±30/±45° vor der Platte (verworfen 20.11.2026).
-# r2: Neuer Aufbau nach Vorgabe: Spule 45° unter dem Napf, Schlitz in der Platte,
-#     drehbarer Einsatz, Abdeckung mit Rand für die Silikonmatte, Elektronikbox
-#     an der Seite mit Spax.
+# r2: Haube mit Schürze und drehbarem Einsatz, gerade Schlitze (verworfen 20.11.2026).
+# r3: Nach der Fusion-Skizze des Entwicklers: Abdeckung steckt in einer Rechtecknut,
+#     Schrägschlitz für die Spule in der Abdeckung, Treppe für die untere Spulenkante,
+#     je Kipprichtung eine Abdeckung. Box ohne Flansch direkt an der Plattenkante.
 
 BAURAUM_MM = 256.0             # Bambu Lab A1
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import laser as L              # Maße und Lage der Spule, eine Quelle für Platte und Druck
 
-LAGE_VORN = L.lage('vorn')     # Schlitz 1
-LAGE_HINTEN = L.lage('hinten') # Schlitz 2
 PLATTE_L, PLATTE_B, PLATTE_D = L.PLATTE_L, L.PLATTE_B, L.PLATTE_D
 YM = PLATTE_B / 2
 
 # --- Spiele (druckgerecht.md) -------------------------------------------------
-SPIEL_GLEIT = 0.2
 SPIEL_LOCKER = 0.4
 
 # --- Abdeckung ----------------------------------------------------------------
-HAUBE_WAND = 2.4
-HAUBE_SPIEL = 0.2         # je Seite um die Platte
-SCHUERZE = 8.0            # so weit greift die Haube über die Plattenkante
+WAND = 2.0                # Wand in der Rechtecknut (Nut 2,4 mm)
+WAND_LUFT_UNTEN = 0.2     # Wand endet so weit über dem Grund der Nut
 DECKE = 4.0               # glatte Oberseite, trägt Matte und Napf
 RAND_H = 4.0              # Rand um die Silikonmatte
-EINSATZ_LUFT_OBEN = 1.5   # Spule bis zur Decke
-KLEMMUNG = 0.2            # Einsatz so viel höher als der Innenraum: wird geklemmt
-ANSCHLAG_LUFT = 1.0       # Einsatz bis zur Anschlagwand
-KABEL_X = (20.0, 70.0)    # Durchlass für die Zuleitung, rechte Seite
-KABEL_Z = 12.0            # Höhe des Durchlasses über der Platte
-
-# --- Einsatz ------------------------------------------------------------------
-NUT_SPIEL = 0.4           # Nut in der Wange: Dicke der Spule + Spiel (gesamt)
-NUT_TIEFE_SPIEL = 0.3     # Wange bis zur Spule, innen und außen
-WANGE_WAND = 2.4          # Wand hinter der Nut
-WANGE_OBEN = 12.0         # Auflage der Decke oben auf jeder Wange
-STEG_H = 6.0
-STEG_HINTEN_LUFT = 1.1    # Steg hinter der Spule bis zur Spule (bei z = 0)
+RAND_B = 2.4
+DECKE_LUFT = 0.3          # obere Spulenkante bis zur Decke
+SCHLITZ_SPIEL = 0.15      # je Seite zwischen Spule und Schräge
+SCHRAEGE_D = 2.4          # Dicke der beiden Schrägen
+SCHLITZ_Y_SPIEL = 0.3     # Spule bis zur Wange
+WANGE = 2.4               # Wangen schließen den Schlitz seitlich
+FENSTER_RAND = 12.0       # rechte Wange nur unten und oben so hoch, dazwischen Fenster für die Zuleitung
+KABEL_X = (20.0, 70.0)    # Durchlass für die Zuleitung, rechte Wand
+KABEL_Z = 12.0
+VERSATZ_HINTEN = 200.0    # Abdeckung_hinten im Modell so weit in +y daneben
 
 # --- Elektronikbox ------------------------------------------------------------
 # Innenmaße für NP-F750 (ca. 70 x 38 x 38), 9-V-Block (48,5 x 26,5 x 17,5),
@@ -87,17 +79,16 @@ STEG_HINTEN_LUFT = 1.1    # Steg hinter der Spule bis zur Spule (bei z = 0)
 BOX_INNEN = (150.0, 64.0, 45.0)   # x, y, z
 BOX_WAND = 2.4
 BOX_BODEN = 2.0
-BOX_LUFT = 0.4            # Box bis zur Abdeckung
-FLANSCH_D = 3.0           # Flansch zwischen Box und Plattenkante, unter der Schürze
+BOX_LUFT = 0.4            # Box bis zur Plattenkante
 SPAX_X = (25.0, 77.5, 130.0)
-SPAX_LOCH = 4.5           # Spax 4 x 30
+SPAX_LOCH = 4.5           # Spax 4 x 30, Mitte der Plattendicke
 DECKEL_D = 2.0
 KRAGEN_H = 3.0
 
 MATTE_D = 2.0             # nur für die Ansicht und die Napfhöhe (Annahme)
 NAPF_D, NAPF_H = 130.0, 30.0
 
-MATERIAL_PRAEFIX = [('Abdeckung', 'PETG'), ('Einsatz', 'PETG'), ('Elektronikbox', 'PETG'),
+MATERIAL_PRAEFIX = [('Abdeckung', 'PETG'), ('Elektronikbox', 'PETG'),
                     ('REF_Platte', 'Spanplatte'), ('REF_Napf', 'Aluminum 6061'), ('REF_Spule', 'Copper')]
 
 
@@ -106,105 +97,106 @@ MATERIAL_PRAEFIX = [('Abdeckung', 'PETG'), ('Einsatz', 'PETG'), ('Elektronikbox'
 # =============================================================================
 
 def masse():
-    lv = LAGE_VORN
-    innen_h = math.ceil((lv['hoechster_punkt'] + EINSATZ_LUFT_OBEN) * 2) / 2   # auf 0,5 mm
-    e_vorn, e_hinten = lv['einsatz']
-    y_innen = L.SPULE_AUSSEN / 2 - L.SPULE_BUENDEL - NUT_TIEFE_SPIEL
-    y_nut = L.SPULE_AUSSEN / 2 + NUT_TIEFE_SPIEL
+    lv = L.lage('vorn')
+    innen_h = lv['hoechster_punkt'] + DECKE_LUFT
+    wand_aussen = L.RING_RAND + (L.RING_BREITE - WAND) / 2
     m = dict(
-        innen_h=innen_h,
-        einsatz_h=innen_h + KLEMMUNG,
-        haube_x=(-HAUBE_SPIEL - HAUBE_WAND, PLATTE_L + HAUBE_SPIEL + HAUBE_WAND),
-        haube_y=YM + HAUBE_SPIEL + HAUBE_WAND,
-        innen_x=(-HAUBE_SPIEL, PLATTE_L + HAUBE_SPIEL), innen_y=YM + HAUBE_SPIEL,
-        decke_z=innen_h + DECKE, oben_z=innen_h + DECKE + RAND_H,
-        e_vorn=e_vorn, e_hinten=e_hinten,
-        anschlag_x=(e_hinten + ANSCHLAG_LUFT, e_hinten + ANSCHLAG_LUFT + HAUBE_WAND),
-        y_innen=y_innen, y_nut=y_nut, y_aussen=y_nut + WANGE_WAND,
-        box_y0=YM + HAUBE_SPIEL + HAUBE_WAND + BOX_LUFT,
+        innen_h=innen_h, decke_z=innen_h + DECKE, oben_z=innen_h + DECKE + RAND_H,
+        wand_x=(wand_aussen, PLATTE_L - wand_aussen), wand_y=YM - wand_aussen,
+        wand_z0=-(L.RING_TIEFE - WAND_LUFT_UNTEN),
+        y_schlitz=L.SPULE_AUSSEN / 2 + SCHLITZ_Y_SPIEL,
+        box_y0=YM + BOX_LUFT,
     )
+    m['y_wange'] = m['y_schlitz'] + WANGE
     m['box_y1'] = m['box_y0'] + 2 * BOX_WAND + BOX_INNEN[1]
     m['box_z1'] = -PLATTE_D + BOX_BODEN + BOX_INNEN[2]
-    m['spax_z'] = (-PLATTE_D + -SCHUERZE) / 2
+    m['spax_z'] = -PLATTE_D / 2
     m['napf_unten'] = m['decke_z'] + MATTE_D
+    m['matte'] = (PLATTE_L - 2 * RAND_B, PLATTE_B - 2 * RAND_B)
     return m
 
 
-def wange_polygon(m):
-    """Umriss einer Wange in der xz-Ebene (Einsatz für Schlitz 1, hohe Kante vorn)."""
-    return [(m['e_hinten'], 0.0), (m['e_vorn'], 0.0), (m['e_vorn'], m['einsatz_h']),
-            (m['e_vorn'] + WANGE_OBEN, m['einsatz_h'])]
+def _clip(poly, achse, wert, behalte_groesser):
+    """Sutherland-Hodgman: Polygon (Liste von (x, z)) an der Geraden achse = wert schneiden."""
+    i_a = 0 if achse == 'x' else 1
+    rein = (lambda p: p[i_a] >= wert - 1e-9) if behalte_groesser else (lambda p: p[i_a] <= wert + 1e-9)
+    aus = []
+    for i in range(len(poly)):
+        a, b = poly[i - 1], poly[i]
+        if rein(b):
+            if not rein(a):
+                t = (wert - a[i_a]) / (b[i_a] - a[i_a])
+                aus.append((a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])))
+            aus.append(b)
+        elif rein(a):
+            t = (wert - a[i_a]) / (b[i_a] - a[i_a])
+            aus.append((a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])))
+    return aus
 
 
-def nut_polygon(lage, verlaengerung=120.0):
-    """Band um die Spulenebene (Dicke + Spiel), von unterhalb der Platte bis über den Einsatz."""
+def band(lage, d0, d1, z0=0.0, z1=None, m=None):
+    """Streifen parallel zur Spulenebene, von d0 bis d1 entlang n (ab der Mittelebene der
+    Spule), geschnitten auf z0..z1 und auf den Innenraum zwischen den Wänden."""
+    m = m or masse()
+    z1 = m['innen_h'] + 0.5 if z1 is None else z1
     s, n = lage['s'], lage['n']
-    h = (L.SPULE_DICKE + NUT_SPIEL) / 2
-    u0, z0 = lage['u0'], lage['z0']
-    a = (u0 - 5 * s[0], z0 - 5 * s[1])
-    b = (u0 + verlaengerung * s[0], z0 + verlaengerung * s[1])
-    return [(a[0] - h * n[0], a[1] - h * n[1]), (a[0] + h * n[0], a[1] + h * n[1]),
-            (b[0] + h * n[0], b[1] + h * n[1]), (b[0] - h * n[0], b[1] - h * n[1])]
+    u0, zz = lage['u0'], lage['z0']
+    p = lambda d, t: (u0 + d * n[0] + t * s[0], zz + d * n[1] + t * s[1])
+    poly = [p(d0, -30), p(d1, -30), p(d1, 160), p(d0, 160)]
+    poly = _clip(poly, 'z', z0, True)
+    poly = _clip(poly, 'z', z1, False)
+    poly = _clip(poly, 'x', m['wand_x'][0] + WAND - 0.5, True)
+    poly = _clip(poly, 'x', m['wand_x'][1] - WAND + 0.5, False)
+    return poly
 
 
-def _abstand_linie(p, a, b):
-    """Vorzeichenbehafteter Abstand von p zur Geraden a -> b (positiv links)."""
-    dx, dz = b[0] - a[0], b[1] - a[1]
-    return ((p[0] - a[0]) * dz - (p[1] - a[1]) * dx) / math.hypot(dx, dz)
+def schraegen(lage, m=None):
+    """(Schräge unten, Schräge oben, Schlitz) als Polygone in der xz-Ebene."""
+    h = L.SPULE_DICKE / 2
+    a = h + SCHLITZ_SPIEL
+    return (band(lage, -a - SCHRAEGE_D, -a, m=m), band(lage, a, a + SCHRAEGE_D, m=m), band(lage, -a, a, m=m))
 
 
 def pruefen():
     """Abstände und Bauraum ohne Fusion. Gibt (zeilen, fehler) zurück."""
     m = masse()
-    lv = LAGE_VORN
     zeilen, fehler = [], []
-    zeilen.append('Spule {:.0f}° geneigt, oberste Kante {:.1f} mm über der Platte, Innenhöhe der '
-                  'Abdeckung {:.1f} mm, Einsatz {:.1f} mm (klemmt {:.1f} mm)'.format(
-                      L.KIPPWINKEL, lv['hoechster_punkt'], m['innen_h'], m['einsatz_h'], KLEMMUNG))
+    zeilen.append('Spule {:.0f}° geneigt, oberste Kante {:.1f} mm über der Platte, Decke innen bei {:.1f} mm, '
+                  'Treppe {:.1f} mm tief'.format(L.KIPPWINKEL, L.lage('vorn')['hoechster_punkt'], m['innen_h'],
+                                                L.TREPPE_TIEFE))
     zeilen.append('Napf steht {:.0f} mm über der Platte, {:.0f} mm über dem Boden (Matte {:.0f} mm angenommen)'.format(
         m['napf_unten'], m['napf_unten'] + PLATTE_D, MATTE_D))
-    for name, l in (('Schlitz 1, hohe Kante vorn', LAGE_VORN), ('Schlitz 2, hohe Kante hinten', LAGE_HINTEN)):
-        zeilen.append('{}: Schlitz x = {:.2f}-{:.2f}, Spulenmitte {:.0f} mm hinter der Vorderkante, '
-                      '{:.0f} mm über der Platte'.format(name, l['schlitz'][0], l['schlitz'][1],
-                                                          l['mitte_u'], l['mitte_z']))
-
-    # Spule liegt mit Abstand in der Wange
-    p1, _, _, p4 = wange_polygon(m)
-    s, n, h = lv['s'], lv['n'], L.SPULE_DICKE / 2
-    oben_hinten = (lv['u0'] + L.SPULE_AUSSEN * s[0] + h * n[0], lv['z0'] + L.SPULE_AUSSEN * s[1] + h * n[1])
-    rand_oben = -_abstand_linie(oben_hinten, p1, p4)
-    # Rückseite der Spule bei z = 0
-    unten_hinten = (lv['u0'] + h * n[0], lv['z0'] + h * n[1])
-    u_bei_null = unten_hinten[0] + (0 - unten_hinten[1]) * s[0] / s[1]
-    rand_unten = -_abstand_linie((u_bei_null, 0.0), p1, p4)
-    zeilen.append('Spule in der Wange: {:.1f} mm Fleisch oben, {:.1f} mm unten'.format(rand_oben, rand_unten))
-    if min(rand_oben, rand_unten) < 3:
-        fehler.append('Wange zu schmal um die Spule')
-    steg_x = u_bei_null + STEG_HINTEN_LUFT
-    if steg_x > m['e_hinten'] - 3:
-        fehler.append('Hinterer Steg zu schmal')
-    if lv['oben_z'] + h > m['innen_h'] - 0.5:
-        fehler.append('Spule stößt an die Decke')
-    if m['e_vorn'] < -HAUBE_SPIEL + 0.5:
-        fehler.append('Einsatz steht über die Plattenkante')
-    if m['y_aussen'] > m['innen_y'] - 1:
-        fehler.append('Einsatz breiter als die Abdeckung innen')
-
-    # Bauraum
+    for ziffer, l in L.TREPPEN:
+        unten, oben, schlitz = schraegen(l, m)
+        if len(unten) < 3 or len(oben) < 3:
+            fehler.append('Treppe {}: Schräge leer'.format(ziffer))
+            continue
+        z_u = min(p[1] for p in unten)
+        zeilen.append('Abdeckung für Treppe {} (hohe Kante {}): Schlitz von z = {:.1f} bis {:.1f} mm, '
+                      'Spulenmitte {:.0f} mm hinter der Vorderkante, {:.0f} mm hoch'.format(
+                          ziffer, l['richtung'], min(p[1] for p in schlitz), max(p[1] for p in schlitz),
+                          l['mitte_u'], l['mitte_z']))
+        if z_u > 0.01:
+            fehler.append('Treppe {}: untere Schräge erreicht die Platte nicht'.format(ziffer))
+        # Spule darf nicht in die Wände ragen
+        h = L.SPULE_DICKE / 2
+        xs = [l['u0'] + d * l['n'][0] + t * l['s'][0] for d in (-h, h) for t in (0, L.SPULE_AUSSEN)]
+        if min(xs) < m['wand_x'][0] + WAND + 0.5 or max(xs) > m['wand_x'][1] - WAND - 0.5:
+            fehler.append('Treppe {}: Spule stößt an die Wand'.format(ziffer))
+    if m['y_wange'] > m['wand_y'] - WAND - 1:
+        fehler.append('Wangen stoßen an die Seitenwände')
     teile = {
-        'Abdeckung': (m['haube_x'][1] - m['haube_x'][0], 2 * m['haube_y'], SCHUERZE + m['oben_z']),
-        'Einsatz_45': (m['e_hinten'] - m['e_vorn'], 2 * m['y_aussen'], m['einsatz_h']),
-        'Elektronikbox': (PLATTE_L, m['box_y1'] - m['box_y0'] + FLANSCH_D, m['box_z1'] + PLATTE_D),
+        'Abdeckung': (PLATTE_L, PLATTE_B, m['oben_z'] - m['wand_z0']),
+        'Elektronikbox': (PLATTE_L, m['box_y1'] - m['box_y0'], m['box_z1'] + PLATTE_D),
     }
     for name, g in teile.items():
         zeilen.append('{}: {:.0f} x {:.0f} x {:.0f} mm'.format(name, *g))
         if max(g) > BAURAUM_MM - 6:
             fehler.append('{} passt nicht auf den A1'.format(name))
-    zeilen.append('Matte: auf {:.0f} x {:.0f} mm zuschneiden, Rand {:.0f} mm hoch'.format(
-        m['innen_x'][1] - m['innen_x'][0], 2 * m['innen_y'], RAND_H))
-    if not (-PLATTE_D + 5 < m['spax_z'] < -SCHUERZE - 3):
-        fehler.append('Spax-Löcher zu dicht an Schürze oder Boden')
-    if NAPF_D > 2 * m['innen_y']:
+    zeilen.append('Matte: auf {:.0f} x {:.0f} mm zuschneiden, Rand {:.0f} mm hoch'.format(*m['matte'], RAND_H))
+    if not (-PLATTE_D + 6 < m['spax_z'] < -6):
+        fehler.append('Spax-Löcher zu dicht an Ober- oder Unterseite der Platte')
+    if NAPF_D > min(m['matte']):
         fehler.append('Napf passt nicht in den Rand')
     return zeilen, fehler
 
@@ -344,6 +336,9 @@ class Bauer:
 
     def profil_xz(self, name, punkte_xz, y0, y1, op=None, koerper=None):
         """Polygon in der xz-Ebene, in y von y0 bis y1 extrudiert (symmetrisch um die Mitte)."""
+        if len(punkte_xz) < 3:
+            self.warnungen.append('{}: leeres Profil, übersprungen'.format(name))
+            return None
         ym, laenge = (y0 + y1) / 2, abs(y1 - y0)
         sk = self.skizze(self.ebene_xz(ym), name)
         self.polygon(sk, [(x, ym, z) for x, z in punkte_xz])
@@ -422,46 +417,37 @@ def _kante_bei(kante, z=None, x=None, y=None, tol=0.05):
     return True
 
 
-def abdeckung_bauen(b, m):
-    x0, x1 = m['haube_x']
-    xi0, xi1 = m['innen_x']
-    ya, yi = m['haube_y'], m['innen_y']
-    haube = b.quader('Abdeckung', x0, x1, -ya, ya, -SCHUERZE, m['oben_z'])
-    b.quader('Abdeckung_Innenraum', xi0, xi1, -yi, yi, -SCHUERZE - 1, m['innen_h'], WEG, haube)
-    b.quader('Abdeckung_Mattenfeld', xi0, xi1, -yi, yi, m['decke_z'], m['oben_z'] + 1, WEG, haube)
-    ax0, ax1 = m['anschlag_x']
-    b.quader('Abdeckung_Anschlag', ax0, ax1, -yi - 0.5, yi + 0.5, 0, m['innen_h'] + 0.5, DAZU, haube)
-    b.quader('Abdeckung_Kabel', KABEL_X[0], KABEL_X[1], yi - 1, ya + 1, -SCHUERZE - 1, KABEL_Z, WEG, haube)
+def abdeckung_bauen(b, m, name, lage, dy):
+    """Eine Abdeckung für die Spulenlage `lage`, um dy in y verschoben."""
+    wx0, wx1 = m['wand_x']
+    wy = m['wand_y']
+    h = m['innen_h']
+    # Decke über die ganze Platte, Rand für die Matte
+    ab = b.quader(name, 0, PLATTE_L, dy - YM, dy + YM, h, m['oben_z'])
+    b.quader(name + '_Mattenfeld', RAND_B, PLATTE_L - RAND_B, dy - YM + RAND_B, dy + YM - RAND_B,
+             m['decke_z'], m['oben_z'] + 1, WEG, ab)
+    # Wände, die in der Rechtecknut stecken
+    b.quader(name + '_Wand', wx0, wx1, dy - wy, dy + wy, m['wand_z0'], h + 0.5, DAZU, ab)
+    b.quader(name + '_Wand_innen', wx0 + WAND, wx1 - WAND, dy - wy + WAND, dy + wy - WAND,
+             m['wand_z0'] - 1, h, WEG, ab)
+    # Schrägen oben und unten, über die Breite der Spule mit den Wangen
+    unten, oben, schlitz = schraegen(lage, m)
+    for teil, poly in (('Schraege_unten', unten), ('Schraege_oben', oben)):
+        b.profil_xz(name + '_' + teil, poly, dy - m['y_wange'], dy + m['y_wange'], DAZU, ab)
+    # Wangen schließen den Schlitz seitlich. Rechts nur unten und oben, dazwischen ein
+    # Fenster, durch das die Zuleitung der Spule nach außen kommt.
+    b.profil_xz(name + '_Wange_links', schlitz, dy - m['y_wange'], dy - m['y_schlitz'], DAZU, ab)
+    for teil, z0, z1 in (('unten', 0.0, FENSTER_RAND), ('oben', h - FENSTER_RAND, h + 0.5)):
+        stueck = _clip(_clip(schlitz, 'z', z0, True), 'z', z1, False)
+        b.profil_xz(name + '_Wange_rechts_' + teil, stueck, dy + m['y_schlitz'], dy + m['y_wange'], DAZU, ab)
+    # Durchlass für die Zuleitung in der rechten Wand
+    b.quader(name + '_Kabel', KABEL_X[0], KABEL_X[1], dy + wy - WAND - 1, dy + wy + 1,
+             m['wand_z0'] - 1, KABEL_Z, WEG, ab)
     # Oberkante des Rands und senkrechte Außenecken runden (Katze)
-    b.kanten_runden(haube, lambda k: _kante_bei(k, z=m['oben_z']), 0.8, 'Rand oben')
-    b.kanten_runden(haube, lambda k: any(_kante_bei(k, x=xx, y=yy) for xx in (x0, x1) for yy in (-ya, ya)),
-                    3.0, 'Außenecken')
-    return haube
-
-
-def einsatz_bauen(b, m):
-    wange = wange_polygon(m)
-    nut = nut_polygon(LAGE_VORN)
-    einsatz = None
-    for seite in (1, -1):
-        y0, y1 = seite * m['y_innen'], seite * m['y_aussen']
-        if einsatz is None:
-            einsatz = b.profil_xz('Einsatz_45', wange, y0, y1)
-        else:
-            b.profil_xz('Einsatz_Wange_links', wange, y0, y1, DAZU, einsatz)
-    # Stege unten, vor und hinter der Spule
-    lv = LAGE_VORN
-    h = L.SPULE_DICKE / 2
-    unten_hinten = (lv['u0'] + h * lv['n'][0], lv['z0'] + h * lv['n'][1])
-    u_null = unten_hinten[0] - unten_hinten[1] * lv['s'][0] / lv['s'][1]
-    b.quader('Einsatz_Steg_hinten', u_null + STEG_HINTEN_LUFT, m['e_hinten'], -m['y_aussen'], m['y_aussen'],
-             0, STEG_H, DAZU, einsatz)
-    b.quader('Einsatz_Steg_vorn', m['e_vorn'], m['e_vorn'] + 6.0, -m['y_aussen'], m['y_aussen'],
-             0, STEG_H, DAZU, einsatz)
-    # Nut für die Seiten der Spule, zur Innenseite der Wange offen
-    for seite in (1, -1):
-        b.profil_xz('Einsatz_Nut', nut, seite * (m['y_innen'] - 1.0), seite * m['y_nut'], WEG, einsatz)
-    return einsatz
+    b.kanten_runden(ab, lambda k: _kante_bei(k, z=m['oben_z']), 0.8, name + ' Rand oben')
+    b.kanten_runden(ab, lambda k: any(_kante_bei(k, x=xx, y=yy) for xx in (0, PLATTE_L)
+                                      for yy in (dy - YM, dy + YM)), 3.0, name + ' Außenecken')
+    return ab
 
 
 def box_bauen(b, m):
@@ -470,10 +456,8 @@ def box_bauen(b, m):
     box = b.quader('Elektronikbox', 0, PLATTE_L, y0, y1, z0, z1)
     b.quader('Elektronikbox_Innen', BOX_WAND, PLATTE_L - BOX_WAND, y0 + BOX_WAND, y1 - BOX_WAND,
              z0 + BOX_BODEN, z1 + 1, WEG, box)
-    # Flansch unter der Schürze bis an die Plattenkante
-    b.quader('Elektronikbox_Flansch', 10, PLATTE_L - 10, YM, y0 + 0.5, z0 + 1, -SCHUERZE - 1, DAZU, box)
     for x in SPAX_X:
-        b.loch_y('Elektronikbox_Spax', x, m['spax_z'], SPAX_LOCH, YM - 1, y0 + BOX_WAND + 1, box)
+        b.loch_y('Elektronikbox_Spax', x, m['spax_z'], SPAX_LOCH, y0 - 1, y0 + BOX_WAND + 1, box)
     # Durchlass für die Zuleitung, gegenüber dem Durchlass der Abdeckung
     b.quader('Elektronikbox_Kabel', KABEL_X[0], KABEL_X[1], y0 - 1, y0 + BOX_WAND + 1, -2, z1 + 1, WEG, box)
 
@@ -496,7 +480,7 @@ def spule_bauen(b, lage):
     sp = b.quader('REF_Spule', 0, a, -a / 2, a / 2, -d / 2, d / 2)
     b.quader('REF_Spule_innen', (a - i) / 2, (a + i) / 2, -i / 2, i / 2, -d, d, WEG, sp)
     try:
-        # +x der flachen Spule soll in Fallrichtung s zeigen, Ursprung auf die untere Kante
+        # +x der flachen Spule soll in Richtung s zeigen, Ursprung auf die untere Kante
         s = lage['s']
         winkel = math.atan2(-s[1], s[0])        # Drehung um +y: x -> (cos w, 0, -sin w)
         mat = adsk.core.Matrix3D.create()
@@ -520,17 +504,28 @@ def spule_bauen(b, lage):
 
 
 def referenz_bauen(b, m):
-    b.quader('REF_Platte', 0, PLATTE_L, -YM, YM, -PLATTE_D, 0)
+    platte = b.quader('REF_Platte', 0, PLATTE_L, -YM, YM, -PLATTE_D, 0)
+    # Rechtecknut
+    r0, r1 = L.RING_RAND, L.RING_RAND + L.RING_BREITE
+    b.quader('REF_Nut_aussen', r0, PLATTE_L - r0, -YM + r0, YM - r0, -L.RING_TIEFE, 1, WEG, platte)
+    innen = b.quader('REF_Nut_Insel', r1, PLATTE_L - r1, -YM + r1, YM - r1, -L.RING_TIEFE, 0)
+    try:
+        werkzeuge = adsk.core.ObjectCollection.create()
+        werkzeuge.add(innen)
+        ci = b.feats.combineFeatures.createInput(platte, werkzeuge)
+        ci.operation = DAZU
+        b.feats.combineFeatures.add(ci)
+    except:
+        b.warnungen.append('REF_Platte: Nut nur angedeutet')
+    # Treppen, je Stufe ein Schnitt
+    for ziffer, l in L.TREPPEN:
+        for k, (z_o, z_u, lo, hi) in enumerate(l['stufen']):
+            b.quader('REF_Treppe_{}_{}'.format(ziffer, k + 1), lo, hi, L.TREPPE_V[0] - YM, L.TREPPE_V[1] - YM,
+                     z_u, z_o + 0.01, WEG, b.root.bRepBodies.itemByName('REF_Platte'))
     napf = b.zylinder('REF_Napf', PLATTE_L / 2, 0, NAPF_D, m['napf_unten'], m['napf_unten'] + NAPF_H)
     b.zylinder('REF_Napf_innen', PLATTE_L / 2, 0, NAPF_D - 4, m['napf_unten'] + 2, m['napf_unten'] + NAPF_H + 1,
                WEG, napf)
-    spule_bauen(b, LAGE_VORN)
-    # Schlitze in der Referenzplatte
-    platte = b.root.bRepBodies.itemByName('REF_Platte')
-    for lage in (LAGE_VORN, LAGE_HINTEN):
-        lo, hi = lage['schlitz']
-        b.quader('REF_Schlitz', lo, hi, L.SCHLITZ_V[0] - YM, L.SCHLITZ_V[1] - YM, -L.SCHLITZ_TIEFE, 1,
-                 WEG, platte)
+    spule_bauen(b, L.lage('vorn'))
 
 
 def run(context):
@@ -555,8 +550,8 @@ def run(context):
         m = masse()
 
         referenz_bauen(b, m)
-        einsatz_bauen(b, m)
-        abdeckung_bauen(b, m)
+        abdeckung_bauen(b, m, 'Abdeckung_vorn', L.lage('vorn'), 0.0)
+        abdeckung_bauen(b, m, 'Abdeckung_hinten', L.lage('hinten'), VERSATZ_HINTEN)
         box_bauen(b, m)
 
         for i in range(root.bRepBodies.count):
@@ -565,22 +560,23 @@ def run(context):
                 if k.name.startswith(praefix):
                     material_zuweisen(app, design, k, mat)
                     break
-        # Abdeckung halb durchsichtig, damit Einsatz und Spule zu sehen sind
         try:
-            root.bRepBodies.itemByName('Abdeckung').opacity = 0.35
+            root.bRepBodies.itemByName('Abdeckung_vorn').opacity = 0.35   # Spule sichtbar
         except:
             pass
         app.activeViewport.fit()
 
         hinweise = zeilen + [
             '',
-            'Drucken (PETG, ohne Stützen): Abdeckung kopfüber auf dem Rand, Einsatz stehend auf den Stegen, '
-            'Box auf dem Boden, Deckel flach.',
-            'Einsatz für Schlitz 2 (hohe Kante hinten) um 180° drehen, sonst gleich.',
-            'Box: 3 Spax 4 x 30 von innen durch Wand und Flansch in die Plattenkante, vorbohren Ø 2,5.',
+            'Drucken (PETG, ohne Stützen): Abdeckungen kopfüber auf dem Rand, die Schrägen stehen dann 45° '
+            'über; Box auf dem Boden, Deckel flach.',
+            'Zusammenbau: Abdeckung kopfüber, Spule von unten in den Schlitz schieben, bis sie an der Decke '
+            'anstößt, Zuleitung durch das Fenster rechts, Abdeckung aufsetzen: Die Wände gehen in die Nut, '
+            'die untere Spulenkante in die Treppe.',
+            'Box: 3 Spax 4 x 30 von innen in die Plattenkante, vorbohren Ø 2,5.',
             'Annahmen, vor dem Druck prüfen: Innenmaße der Box für NP-F750, 9-V-Block, Modul und ESP32 '
             '({:.0f} x {:.0f} x {:.0f} mm), Matte {:.0f} mm dick.'.format(*BOX_INNEN, MATTE_D),
-            'Spule erst in der Passprobe aus laser.py prüfen. REF_-Körper nicht drucken.',
+            'Treppe erst in der Passprobe aus laser.py prüfen. REF_-Körper nicht drucken.',
         ] + b.warnungen
         validierungs_bericht(app, design, ui, hinweise)
     except:

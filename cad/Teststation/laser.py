@@ -1,23 +1,28 @@
 """laser.py – G-Code für die Teststation am Napf (Diodenlaser, GRBL 1.1, CNCjs).
 
-Aufbau (Vorgabe 20.11.2026): Die Spule steht um 45° geneigt mit ihrer unteren Kante
-in einem gelaserten Schlitz der Spanplatte. Ein gedruckter Einsatz hält sie, eine
-gedruckte Abdeckung klemmt den Einsatz und ist oben glatt, mit Rand für die
-Silikonmatte, darauf der Napf. Der Einsatz lässt sich drehen: Schlitz 1 (Mitte)
-für „hohe Kante vorn“ (zur Katze), Schlitz 2 (vorn) für „hohe Kante hinten“.
+Aufbau (Vorgabe 20.11.2026, Fusion-Skizze des Entwicklers): Die gedruckte Abdeckung
+steckt mit ihren Wänden in einer gelaserten Rechtecknut der Spanplatte. Oben ist sie
+glatt und hat einen Rand für die Silikonmatte, darauf der Napf. Innen hat sie zwei
+parallele Schrägen (45°), dazwischen sitzt die Spule. Die untere Spulenkante steckt in
+einer gelaserten Treppe: Jede Stufe ist ein Laserdurchgang tief, so liegt die Spule
+„schräg auf fast schräg“ und ist eingeklemmt. Zwei Treppen für die zwei Kipprichtungen,
+je Kipprichtung eine eigene Abdeckung:
+  Treppe 1 (Mitte): hohe Kante vorn, zur Katze
+  Treppe 2 (vorn):  hohe Kante hinten, unter dem Napf
 
 Erzeugt im Ordner gcode/ neben diesem Skript:
 
   1_materialtest.nc       Reststück derselben Spanplatte: Felder bei verschiedener
                           Leistung, Geschwindigkeit und Zahl der Durchgänge
-  2_passprobe.nc          Reststück: zwei kurze Schlitze (Sollmaß und 0,3 mm breiter),
-                          die untere Spulenkante probehalber einstellen
-  3_platte_markierung.nc  Platte: Mittelstriche, Ziffern 1 und 2 an den Schlitzen
-  4_platte_schlitze.nc    Platte: Schlitz 1 und Schlitz 2
+  2_passprobe.nc          Reststück: zwei 30 mm lange Treppen (Sollmaß und 0,3 mm
+                          weiter), die Spulenkante probehalber einstellen
+  3_platte_markierung.nc  Platte: Mittelstriche, Ziffern 1 und 2 an den Treppen
+  4_platte_nut.nc         Platte: Rechtecknut für die Wände der Abdeckung
+  5_platte_treppen.nc     Platte: Treppe 1 und Treppe 2
   teststation.svg         Vorschau im Maßstab 1:1
 
-Die Geometrie der geneigten Spule (lage()) nutzt auch das Fusion-Skript
-Teststation.py, damit Schlitze und Einsatz zusammenpassen.
+Die Geometrie der geneigten Spule (lage(), treppe()) nutzen auch das Fusion-Skript
+Teststation.py und sim/teststation.py, damit Platte, Druck und Modell zusammenpassen.
 
 Nur Standardbibliothek. Aufruf:  python3 cad/Teststation/laser.py
 
@@ -33,7 +38,7 @@ der linken Kante. Auf der Maschine: X = -u, Y = v.
 
 Alle Werte für Leistung, Geschwindigkeit und Tiefe sind Startwerte, nicht gemessen.
 Nach dem Materialtest TIEFE_JE_DURCHGANG, KERF, NUT_F und NUT_S eintragen und das
-Skript neu laufen lassen.
+Skript neu laufen lassen. Die Stufenhöhe der Treppe ist TIEFE_JE_DURCHGANG.
 """
 import math
 import os
@@ -50,20 +55,21 @@ SPULE_DICKE = 1.8         # quer zur Spulenebene
 SPULE_BUENDEL = (SPULE_AUSSEN - SPULE_INNEN) / 2   # Breite der Wicklung in der Ebene
 KIPPWINKEL = 45.0         # Vorgabe 20.11.2026
 
-# --- Schlitz -------------------------------------------------------------------------
-SCHLITZ_TIEFE = 1.5       # die untere Spulenkante sitzt so tief in der Platte
-SCHLITZ_SPIEL = 0.25      # je Seite
-SCHLITZ_UEBERLAENGE = 1.0 # je Ende über die Spule hinaus
+# --- Treppe für die untere Spulenkante ----------------------------------------------
+TREPPE_TIEFE = 3.0        # die unterste Spulenkante sitzt so tief in der Platte
+TREPPE_SPIEL = 0.2        # je Seite
+TREPPE_UEBERLAENGE = 1.0  # je Ende über die Spule hinaus
+SPULE_VORN = 10.0         # vorderster Punkt von Spule bzw. Treppe ab der Vorderkante (3,6 mm Steg zur Nut)
 
-# --- Einsatz (gedruckt, Teststation.py), bestimmt die Lage der Schlitze ----------------
-EINSATZ_VORN = 1.0        # Abstand Einsatz - Plattenvorderkante
-EINSATZ_VOR_SPULE = 4.0   # Einsatz reicht so weit vor die Spule
-EINSATZ_HINTER_SPULE = 6.0  # und so weit hinter die untere Spulenkante
+# --- Rechtecknut für die Wände der Abdeckung -------------------------------------------
+RING_RAND = 4.0           # Abstand Außenkante der Nut - Plattenkante
+RING_BREITE = 2.4         # Wand 2,0 mm + Spiel
+RING_TIEFE = 1.0
 
 # --- Laser (Startwerte, ungeprüft) ------------------------------------------------
 KERF = 0.15               # Breite einer gelaserten Linie
 BAHNABSTAND = 0.12        # Abstand der Bahnen beim Ausräumen
-TIEFE_JE_DURCHGANG = 0.3  # aus dem Materialtest
+TIEFE_JE_DURCHGANG = 0.3  # aus dem Materialtest, zugleich Stufenhöhe der Treppe
 Z_NACHFUEHREN = True      # Fokus je Durchgang um TIEFE_JE_DURCHGANG absenken
 NUT_F, NUT_S = 600, 1000  # mm/min, S von 1000
 MARK_F, MARK_S = 3000, 300
@@ -85,60 +91,90 @@ AUSGABE = os.path.join(HIER, "gcode")
 # Geneigte Spule: Querschnitt in der u-z-Ebene (z = 0 ist die Plattenoberseite)
 # =============================================================================
 
-def _querschnitt(u0, z0, s, n):
-    """Wicklung an der unteren Kante als Band entlang der Spulenebene: Viereck aus
-    der unteren Außenkante (Mitte u0, z0), halbe Dicke je Seite, 200 mm lang."""
+def _band(u0, z0, s, n, laenge=200.0):
+    """Wicklung als Band entlang der Spulenebene: Viereck ab der unteren Außenkante
+    (Mitte u0, z0), halbe Dicke je Seite. n zeigt zur Oberseite der Spule."""
     h = SPULE_DICKE / 2
-    a = (u0 - h * n[0], z0 - h * n[1])
-    b = (u0 + h * n[0], z0 + h * n[1])
-    return [a, b, (b[0] + 200 * s[0], b[1] + 200 * s[1]), (a[0] + 200 * s[0], a[1] + 200 * s[1])]
+    a = (u0 - h * n[0], z0 - h * n[1])     # Unterseite
+    b = (u0 + h * n[0], z0 + h * n[1])     # Oberseite
+    return [a, b, (b[0] + laenge * s[0], b[1] + laenge * s[1]), (a[0] + laenge * s[0], a[1] + laenge * s[1])]
 
 
-def _u_bereich_unter_null(poly):
-    """u-Bereich des Polygons unterhalb von z = 0 (dort steckt die Spule im Schlitz)."""
+def _u_bereich(poly, z_unten, z_oben):
+    """u-Bereich des Polygons zwischen z_unten und z_oben."""
     us = []
-    for i in range(len(poly)):
-        (u1, z1), (u2, z2) = poly[i], poly[(i + 1) % len(poly)]
-        if z1 <= 0:
+    n = len(poly)
+    for i in range(n):
+        (u1, z1), (u2, z2) = poly[i], poly[(i + 1) % n]
+        if z_unten <= z1 <= z_oben:
             us.append(u1)
-        if (z1 < 0) != (z2 < 0):
-            t = -z1 / (z2 - z1)
-            us.append(u1 + t * (u2 - u1))
+        for zg in (z_unten, z_oben):
+            if (z1 - zg) * (z2 - zg) < 0:
+                t = (zg - z1) / (z2 - z1)
+                us.append(u1 + t * (u2 - u1))
     return min(us), max(us)
 
 
+def _treppe_roh(u0, z0, s, n, unten_seite):
+    """Treppe als Liste von (z_oben, z_unten, u_lo, u_hi) je Laserdurchgang.
+    Die Grube muss von oben offen sein: Auf der Seite der Spulenoberseite ist die
+    Wand senkrecht (über die ganze Tiefe so weit wie die Spule unten reicht), auf der
+    Seite der Spulenunterseite folgt sie in Stufen der Spule. unten_seite: -1, wenn
+    die Unterseite der Spule zu kleinem u zeigt."""
+    band = _band(u0, z0, s, n)
+    t = TIEFE_JE_DURCHGANG
+    k_max = max(1, int(math.ceil(TREPPE_TIEFE / t - 1e-9)))
+    lo_ganz, hi_ganz = _u_bereich(band, -TREPPE_TIEFE, 0.0)
+    stufen = []
+    for k in range(k_max):
+        z_o, z_u = -k * t, -min((k + 1) * t, TREPPE_TIEFE)
+        lo, hi = _u_bereich(band, -TREPPE_TIEFE, z_o)     # alles, was unterhalb von z_o liegt
+        if unten_seite < 0:
+            stufen.append((z_o, z_u, lo - TREPPE_SPIEL, hi_ganz + TREPPE_SPIEL))
+        else:
+            stufen.append((z_o, z_u, lo_ganz - TREPPE_SPIEL, hi + TREPPE_SPIEL))
+    return stufen
+
+
 def lage(richtung):
-    """Lage von Spule, Schlitz und Einsatz für richtung "vorn" (hohe Kante zur Katze)
-    oder "hinten" (hohe Kante zum Napfrand hinten). Alle Maße in mm, u ab Vorderkante."""
+    """Lage der 45°-Spule für richtung "vorn" (hohe Kante zur Katze, Treppe 1) oder
+    "hinten" (hohe Kante hinten, Treppe 2). Maße in mm, u ab Vorderkante, z = 0
+    Plattenoberseite. s zeigt in der Spulenebene von der unteren zur oberen Kante,
+    n zur Oberseite der Spule (von der Treppe weg)."""
     w = math.radians(KIPPWINKEL)
     c, sn = math.cos(w), math.sin(w)
     h = SPULE_DICKE / 2
-    # Berechnet für "vorn": die Spule steigt zur Katze (-u) an
-    s, n = (-c, sn), (sn, c)
-    z0 = -SCHLITZ_TIEFE + h * c                       # tiefster Punkt auf dem Schlitzgrund
-    vorderste = SPULE_AUSSEN * c + h * sn             # obere Kante vor u0
-    u0 = EINSATZ_VORN + EINSATZ_VOR_SPULE + vorderste
-    e_vorn, e_hinten = EINSATZ_VORN, u0 + EINSATZ_HINTER_SPULE
-    lo, hi = _u_bereich_unter_null(_querschnitt(u0, z0, s, n))
-    lo, hi = lo - SCHLITZ_SPIEL, hi + SCHLITZ_SPIEL
+    z0 = -TREPPE_TIEFE + h * c                    # tiefster Punkt auf dem Grund der Treppe
+    if richtung == "vorn":
+        s, n = (-c, sn), (sn, c)                  # steigt zur Katze (-u) an
+        vorderste = SPULE_AUSSEN * c + h * sn     # obere Kante vor u0
+        u0 = SPULE_VORN + vorderste
+        unten_seite = -1                          # Unterseite der Spule zeigt nach vorn (-u)
+    else:
+        s, n = (c, sn), (-sn, c)                  # steigt nach hinten (+u) an
+        # vorderster Punkt der Treppe (Oberseite der Spule auf dem Grund) auf SPULE_VORN
+        u0 = 0.0
+        lo, _ = _u_bereich(_band(u0, z0, s, n), -TREPPE_TIEFE, 0.0)
+        u0 = SPULE_VORN + TREPPE_SPIEL + (u0 - lo)
+        unten_seite = 1
+    stufen = _treppe_roh(u0, z0, s, n, unten_seite)
     oben_z = z0 + SPULE_AUSSEN * sn + h * c
-    oben_u = u0 - SPULE_AUSSEN * c
-    spiegel = (lambda u: e_vorn + e_hinten - u) if richtung == "hinten" else (lambda u: u)
-    if richtung == "hinten":
-        s, n = (c, sn), (-sn, c)
-        lo, hi = spiegel(hi), spiegel(lo)
     return dict(
         richtung=richtung, winkel=KIPPWINKEL, s=s, n=n,
-        u0=spiegel(u0), z0=z0,                        # Mitte der unteren Außenkante
-        schlitz=(lo, hi), schlitz_breite=hi - lo,
-        oben_u=spiegel(oben_u), oben_z=oben_z,        # Mitte der oberen Außenkante
+        u0=u0, z0=z0,                                       # Mitte der unteren Außenkante
+        stufen=stufen,                                      # Treppe je Laserdurchgang
+        treppe=(min(st[2] for st in stufen), max(st[3] for st in stufen)),
+        oben_u=u0 + SPULE_AUSSEN * s[0], oben_z=oben_z,     # Mitte der oberen Außenkante
         hoechster_punkt=oben_z,
-        einsatz=(e_vorn, e_hinten),                   # Fußabdruck des Einsatzes (für beide gleich)
-        mitte_u=spiegel(u0 - SPULE_AUSSEN / 2 * c), mitte_z=z0 + SPULE_AUSSEN / 2 * sn,
+        mitte_u=u0 + SPULE_AUSSEN / 2 * s[0], mitte_z=z0 + SPULE_AUSSEN / 2 * s[1],
     )
 
 
-SCHLITZE = [("1", lage("vorn")), ("2", lage("hinten"))]   # Ziffer auf der Platte, Lage
+TREPPEN = [("1", lage("vorn")), ("2", lage("hinten"))]   # Ziffer auf der Platte, Lage
+
+MV = PLATTE_B / 2
+TREPPE_V = (MV - SPULE_AUSSEN / 2 - TREPPE_UEBERLAENGE, MV + SPULE_AUSSEN / 2 + TREPPE_UEBERLAENGE)
+RING_MITTE = RING_RAND + RING_BREITE / 2          # Mittellinie der Nut ab Plattenkante
 
 
 # =============================================================================
@@ -165,10 +201,21 @@ def bahnen_streifen(u0, v0, u1, v1, breite):
     return bahnen
 
 
-def schlitz_bahnen(lo, hi, v0, v1):
-    """Schlitz zwischen u = lo und u = hi, von v0 bis v1."""
+def streifen_u(lo, hi, v0, v1):
+    """Fläche zwischen u = lo und u = hi, von v0 bis v1, Bahnen parallel zu v."""
     um = (lo + hi) / 2
     return bahnen_streifen(um, v0, um, v1, hi - lo)
+
+
+def rechteck_ring(rand, breite):
+    """Nut entlang eines Rechtecks, Außenkante `rand` von den Plattenkanten:
+    konzentrische Rechtecke von innen nach außen."""
+    n = max(1, int(math.ceil((breite - KERF) / BAHNABSTAND)))
+    bahnen = []
+    for i in range(n + 1):
+        d = rand + KERF / 2 + (breite - KERF) * i / n     # Abstand der Bahn von der Kante
+        bahnen.append([(d, d), (PLATTE_L - d, d), (PLATTE_L - d, PLATTE_B - d), (d, PLATTE_B - d), (d, d)])
+    return bahnen
 
 
 # Siebensegment-Ziffern für die Beschriftung (Höhe h)
@@ -195,43 +242,52 @@ def textbreite(zeichen, h=4.0):
 
 
 # =============================================================================
-# Platte
+# Jobs: (Bahnen, F, S, Durchgänge, Beschreibung, Fokus-Versatz des ersten Durchgangs)
 # =============================================================================
 
-MV = PLATTE_B / 2
-SCHLITZ_V = (MV - SPULE_AUSSEN / 2 - SCHLITZ_UEBERLAENGE, MV + SPULE_AUSSEN / 2 + SCHLITZ_UEBERLAENGE)
+def treppe_jobs(l, v0, v1, weiter=0.0, name="Treppe"):
+    """Je Stufe ein Job mit einem Durchgang, Fokus auf der Tiefe der Stufe."""
+    jobs = []
+    for k, (z_o, z_u, lo, hi) in enumerate(l["stufen"]):
+        bahnen = streifen_u(lo - weiter / 2, hi + weiter / 2, v0, v1)
+        jobs.append((bahnen, NUT_F, NUT_S, 1, f"{name}, Stufe {k + 1}: u {lo:.2f}-{hi:.2f}", -z_o))
+    return jobs
 
 
-def platte_schlitze():
-    bahnen = []
-    for _, l in SCHLITZE:
-        bahnen += schlitz_bahnen(l["schlitz"][0], l["schlitz"][1], *SCHLITZ_V)
-    return bahnen
+def platte_treppen():
+    jobs = []
+    for ziffer, l in TREPPEN:
+        jobs += treppe_jobs(l, *TREPPE_V, name=f"Treppe {ziffer}")
+    return jobs
+
+
+def ring_durchgaenge():
+    return max(1, int(math.ceil(RING_TIEFE / TIEFE_JE_DURCHGANG - 1e-9)))
 
 
 def platte_markierung():
-    r = RAND_FREI
-    vorn_bis = min(r + 5, SCHLITZE[1][1]["schlitz"][0] - 1.5)   # vorn nicht in Schlitz 2
-    bahnen = [linie(r, MV, vorn_bis, MV), linie(PLATTE_L - r - 5, MV, PLATTE_L - r, MV)]   # Mittelstriche
-    for ziffer, l in SCHLITZE:
-        um = sum(l["schlitz"]) / 2
-        # Ziffer links neben dem Schlitzende (v klein), mittig zum Schlitz
-        bahnen += text(um + textbreite(ziffer) / 2, SCHLITZ_V[0] - 8, ziffer)
+    r = RING_RAND - 1.0
+    bahnen = [linie(RAND_FREI, MV, r, MV), linie(PLATTE_L - r, MV, PLATTE_L - RAND_FREI, MV)]   # Mittelstriche
+    for ziffer, l in TREPPEN:
+        um = sum(l["treppe"]) / 2
+        bahnen += text(um + textbreite(ziffer) / 2, TREPPE_V[0] - 7, ziffer)
     return bahnen
 
 
 def pruefe_platte():
     """Abstände prüfen, bevor G-Code entsteht."""
     fehler = []
-    (_, l1), (_, l2) = SCHLITZE
-    if l2["schlitz"][0] < 5:
-        fehler.append("Schlitz 2 nur {:.1f} mm von der Vorderkante (mindestens 5 mm)".format(l2["schlitz"][0]))
-    if l1["einsatz"][1] > PLATTE_L - 20:
-        fehler.append("Einsatz reicht zu weit nach hinten")
-    if SCHLITZ_V[0] < 10:
-        fehler.append("Schlitz zu dicht an der Seitenkante")
-    if l1["schlitz"][0] < l2["schlitz"][1] + 10:
-        fehler.append("Schlitze zu dicht beieinander")
+    ring_innen = RING_RAND + RING_BREITE
+    (_, l1), (_, l2) = TREPPEN
+    for ziffer, l in TREPPEN:
+        if l["treppe"][0] < ring_innen + 3:
+            fehler.append(f"Treppe {ziffer} reicht in die Rechtecknut")
+    if l1["treppe"][0] < l2["treppe"][1] + 10:
+        fehler.append("Treppen zu dicht beieinander")
+    if TREPPE_V[0] < ring_innen + 6:
+        fehler.append("Treppe zu dicht an der seitlichen Nut")
+    if TREPPE_TIEFE > PLATTE_D - 15:
+        fehler.append("Treppe zu tief für die Platte")
     if fehler:
         raise SystemExit("Platte passt nicht:\n  " + "\n  ".join(fehler))
 
@@ -241,7 +297,6 @@ def pruefe_platte():
 # =============================================================================
 
 def materialtest():
-    """Liefert [(Bahnen, F, S, Durchgänge, Beschreibung)]."""
     fl, fb = TEST_FELD
     jobs = []
     u0, v0 = 16.0, 8.0          # vorn 16 mm frei für die Zeilenbeschriftung
@@ -253,7 +308,7 @@ def materialtest():
         for j, s in enumerate(TEST_S):
             u = u0 + j * du
             bahnen = bahnen_streifen(u, v + fb / 2, u + fl, v + fb / 2, fb)
-            jobs.append((bahnen, f, s, 1, f"Feld F{f} S{s}, 1 Durchgang"))
+            jobs.append((bahnen, f, s, 1, f"Feld F{f} S{s}, 1 Durchgang", 0.0))
     for j, s in enumerate(TEST_S):
         beschriftung += text(u0 + j * du + fl / 2 + textbreite(str(s // 10)) / 2, v0 + len(TEST_F) * dv, str(s // 10))
     u = u0 + len(TEST_S) * du + 4
@@ -261,26 +316,25 @@ def materialtest():
     for i, n in enumerate(TEST_TIEFE):
         v = v0 + i * dv
         bahnen = bahnen_streifen(u, v + fb / 2, u + fl, v + fb / 2, fb)
-        jobs.append((bahnen, f, s, n, f"Feld F{f} S{s}, {n} Durchgänge"))
+        jobs.append((bahnen, f, s, n, f"Feld F{f} S{s}, {n} Durchgänge", 0.0))
         beschriftung += text(u + fl + 3 + textbreite(str(n)), v, str(n))
-    jobs.insert(0, (beschriftung, MARK_F, MARK_S, 1, "Beschriftung"))
+    jobs.insert(0, (beschriftung, MARK_F, MARK_S, 1, "Beschriftung", 0.0))
     return jobs
 
 
 def passprobe():
-    """Zwei 30 mm lange Schlitze: Sollbreite und 0,3 mm breiter, beschriftet 1 und 2."""
-    b = SCHLITZE[0][1]["schlitz_breite"]
-    bahnen, beschriftung = [], []
-    for i, breite in enumerate((b, b + 0.3)):
-        um = 12 + i * 15
-        bahnen += schlitz_bahnen(um - breite / 2, um + breite / 2, 8, 38)
+    """Zwei 30 mm lange Stücke von Treppe 1: Sollmaß und 0,3 mm weiter, beschriftet 1 und 2.
+    Auf dem Reststück liegen sie bei u = 10 bzw. 25 mm (verschoben, gleiche Form)."""
+    l = TREPPEN[0][1]
+    lo, hi = l["treppe"]
+    jobs, beschriftung = [], []
+    for i, weiter in enumerate((0.0, 0.3)):
+        versatz = 10 + i * 15 - lo
+        verschoben = dict(l, stufen=[(a, b, c + versatz, d + versatz) for a, b, c, d in l["stufen"]])
+        jobs += treppe_jobs(verschoben, 8, 38, weiter, name=f"Probe {i + 1}")
+        um = (lo + hi) / 2 + versatz
         beschriftung += text(um + textbreite(str(i + 1)) / 2, 42, str(i + 1))
-    return [(beschriftung, MARK_F, MARK_S, 1, "Beschriftung"),
-            (bahnen, NUT_F, NUT_S, durchgaenge(), "Schlitze in voller Tiefe")]
-
-
-def durchgaenge():
-    return max(1, int(math.ceil(SCHLITZ_TIEFE / TIEFE_JE_DURCHGANG - 1e-9)))
+    return [(beschriftung, MARK_F, MARK_S, 1, "Beschriftung", 0.0)] + jobs
 
 
 # =============================================================================
@@ -288,7 +342,7 @@ def durchgaenge():
 # =============================================================================
 
 def gcode(name, jobs, hinweise):
-    """jobs: [(Bahnen, F, S, Durchgänge, Beschreibung)]. Gibt (Text, Sekunden) zurück."""
+    """jobs: [(Bahnen, F, S, Durchgänge, Beschreibung, Fokus-Versatz)]. Gibt (Text, Sekunden)."""
     z = ["; ChipRead Teststation: " + name,
          "; erzeugt von cad/Teststation/laser.py, nicht von Hand ändern",
          "; Vorher: Homing, Werkstück an den Anschlag, Autofokus (Z0 = Oberfläche),",
@@ -297,11 +351,11 @@ def gcode(name, jobs, hinweise):
     z += ["; " + h for h in hinweise]
     z += ["G21 G90 G54 G17", "M5 S0", "G0 Z0"]
     zeit, pos = 0.0, (0.0, 0.0)
-    for bahnen, f, s, n, text_ in jobs:
+    for bahnen, f, s, n, text_, versatz in jobs:
         z.append(f"; --- {text_}: F{f} S{s}, {n} Durchgang/Durchgänge")
         for k in range(n):
-            if n > 1:
-                tiefe = k * TIEFE_JE_DURCHGANG if Z_NACHFUEHREN else 0.0
+            tiefe = (versatz + k * TIEFE_JE_DURCHGANG) if Z_NACHFUEHREN else 0.0
+            if n > 1 or tiefe:
                 z.append(f"; Durchgang {k + 1}/{n}" + (f", Fokus {tiefe:.2f} mm tiefer" if tiefe else ""))
                 z.append(f"G0 Z{-tiefe:.3f}")
             z.append("M4 S0")
@@ -343,18 +397,22 @@ def svg(teile):
     return "\n".join(out)
 
 
+def alle_bahnen(jobs):
+    return [b for j in jobs for b in j[0]]
+
+
 def main():
     pruefe_platte()
     os.makedirs(AUSGABE, exist_ok=True)
-    for alt in ("4_platte_nut.nc",):      # Datei des früheren Aufbaus (flache Ringnut)
+    for alt in ("4_platte_schlitze.nc",):      # Datei des vorigen Aufbaus (gerade Schlitze)
         if os.path.exists(os.path.join(AUSGABE, alt)):
             os.remove(os.path.join(AUSGABE, alt))
-    n = durchgaenge()
-    schlitze = platte_schlitze()
+    ring = rechteck_ring(RING_RAND, RING_BREITE)
+    treppen = platte_treppen()
     mark = platte_markierung()
     test = materialtest()
     probe = passprobe()
-    (_, l1), (_, l2) = SCHLITZE
+    (_, l1), (_, l2) = TREPPEN
 
     dateien = [
         ("1_materialtest.nc", "Materialtest (Reststück, mind. 110 x 60 mm)", test,
@@ -363,38 +421,45 @@ def main():
           f"Fokus je Durchgang {TIEFE_JE_DURCHGANG} mm tiefer.",
           "Messen: Tiefe (Tiefenmaß) und Breite jedes Feldes, Brandspuren notieren."]),
         ("2_passprobe.nc", "Passprobe (Reststück, mind. 45 x 50 mm)", probe,
-         [f"Schlitz 1: Sollbreite {l1['schlitz_breite']:.2f} mm, Schlitz 2: 0,3 mm breiter, je {SCHLITZ_TIEFE} mm tief.",
-          "Spulenkante unter 45° einstellen: Sie muss ohne Druck bis auf den Grund gehen."]),
-        ("3_platte_markierung.nc", "Platte: Markierung", [(mark, MARK_F, MARK_S, 1, "Mittelstriche, Ziffern")],
+         [f"Zwei Stücke von Treppe 1, {TREPPE_TIEFE} mm tief, Nr. 2 ist 0,3 mm weiter.",
+          "Spulenkante unter 45° hineinstellen: Sie muss mit der Unterseite auf den Stufen liegen."]),
+        ("3_platte_markierung.nc", "Platte: Markierung", [(mark, MARK_F, MARK_S, 1, "Mittelstriche, Ziffern", 0.0)],
          [f"Platte {PLATTE_L:.0f} x {PLATTE_B:.0f} x {PLATTE_D:.0f} mm, Vorderkante (Katze) rechts am Anschlag."]),
-        ("4_platte_schlitze.nc", "Platte: Schlitze für die untere Spulenkante", [
-            (schlitze, NUT_F, NUT_S, n, "Schlitz 1 und 2")],
-         [f"Schlitze {l1['schlitz_breite']:.2f} mm breit, {SCHLITZ_TIEFE} mm tief: {n} Durchgänge zu "
-          f"{TIEFE_JE_DURCHGANG} mm.",
+        ("4_platte_nut.nc", "Platte: Rechtecknut für die Wände der Abdeckung",
+         [(ring, NUT_F, NUT_S, ring_durchgaenge(), "Rechtecknut", 0.0)],
+         [f"Nut {RING_BREITE} mm breit, {RING_TIEFE} mm tief, Außenkante {RING_RAND} mm von der Plattenkante.",
+          "Nach jedem Durchgang Glut prüfen. Zwischendurch pausieren ist erlaubt."]),
+        ("5_platte_treppen.nc", "Platte: Treppen für die untere Spulenkante", treppen,
+         [f"Treppe 1 und 2, {TREPPE_TIEFE} mm tief, Stufe {TIEFE_JE_DURCHGANG} mm (ein Durchgang je Stufe).",
+          "Die Stufen liegen unter der Spule, die Gegenseite ist senkrecht.",
           "Nach jedem Durchgang Glut prüfen. Zwischendurch pausieren ist erlaubt."]),
     ]
     print("Teststation, Laserdateien in", os.path.relpath(AUSGABE))
+    gesamt = 0.0
     for datei, name, jobs, hinweise in dateien:
         txt, sek = gcode(name, jobs, hinweise)
         with open(os.path.join(AUSGABE, datei), "w") as fh:
             fh.write(txt)
         print(f"  {datei:24s} {sek / 60:5.1f} min (geschätzt, ohne Beschleunigung)")
+        if datei.startswith(("3", "4", "5")):
+            gesamt += sek
+    print(f"  Platte zusammen          {gesamt / 60:5.1f} min")
 
     teile = [
         ("Platte von oben, Lage wie auf der Maschine (Anschlag rechts unten), 1:1", PLATTE_L, PLATTE_B,
-         [(schlitze, "#b04000", 0.12), (mark, "black", 0.3)]),
-        ("Materialtest", 110, 60, [(sum((j[0] for j in test), []), "#b04000", 0.12)]),
-        ("Passprobe", 45, 50, [(probe[0][0], "black", 0.3), (probe[1][0], "#b04000", 0.12)]),
+         [(ring, "#b04000", 0.12), (alle_bahnen(treppen), "#b04000", 0.12), (mark, "black", 0.3)]),
+        ("Materialtest", 110, 60, [(alle_bahnen(test), "#b04000", 0.12)]),
+        ("Passprobe", 45, 50, [(probe[0][0], "black", 0.3), (alle_bahnen(probe[1:]), "#b04000", 0.12)]),
     ]
     with open(os.path.join(AUSGABE, "teststation.svg"), "w") as fh:
         fh.write(svg(teile))
 
-    print(f"\nSpule {KIPPWINKEL:.0f}° geneigt, Schlitze {l1['schlitz_breite']:.2f} mm breit, {SCHLITZ_TIEFE} mm tief, "
-          f"v = {SCHLITZ_V[0]:.1f} bis {SCHLITZ_V[1]:.1f} mm")
-    for ziffer, l in SCHLITZE:
-        print(f"  Schlitz {ziffer} (hohe Kante {l['richtung']}): u = {l['schlitz'][0]:.2f} bis {l['schlitz'][1]:.2f} mm, "
+    print(f"\nSpule {KIPPWINKEL:.0f}° geneigt, Treppen {TREPPE_TIEFE} mm tief, v = {TREPPE_V[0]:.1f} bis {TREPPE_V[1]:.1f} mm")
+    for ziffer, l in TREPPEN:
+        print(f"  Treppe {ziffer} (hohe Kante {l['richtung']}): u = {l['treppe'][0]:.2f} bis {l['treppe'][1]:.2f} mm "
+              f"(oben), Grund {l['stufen'][-1][2]:.2f} bis {l['stufen'][-1][3]:.2f} mm, "
               f"obere Spulenkante bei u = {l['oben_u']:.1f} mm, {l['oben_z']:.1f} mm über der Platte")
-    print(f"  Einsatz: u = {l1['einsatz'][0]:.1f} bis {l1['einsatz'][1]:.1f} mm (beide Richtungen)")
+    print(f"  Rechtecknut: Außenkante {RING_RAND} mm von der Plattenkante, {RING_BREITE} breit, {RING_TIEFE} tief")
     print(f"Auf der Maschine: X von {-PLATTE_L:.0f} bis 0, Y von 0 bis {PLATTE_B:.0f} mm")
 
 

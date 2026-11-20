@@ -42,7 +42,7 @@ struct AufbauAnsicht: View {
                          + "Erst umbauen, dann hier umschalten.")
                 }
                 if aufbauten.isEmpty {
-                    Button("Vorlagen anlegen (45°, Schlitz 1 und 2)") {
+                    Button("Vorlagen anlegen (45°, Treppe 1 und 2)") {
                         for a in Aufbau.vorlagen() { kontext.insert(a) }
                         try? kontext.save()
                     }
@@ -62,8 +62,8 @@ struct AufbauAnsicht: View {
     private func beschreibung(_ a: Aufbau) -> String {
         let lage: String
         switch a.richtung {
-        case 1: lage = "Spule \(a.winkel)°, hohe Kante hinten (Schlitz 2)"
-        case -1: lage = "Spule \(a.winkel)°, hohe Kante vorn (Schlitz 1)"
+        case 1: lage = "Spule \(a.winkel)°, hohe Kante hinten (Treppe 2)"
+        case -1: lage = "Spule \(a.winkel)°, hohe Kante vorn (Treppe 1)"
         default: lage = a.winkel == 0 ? "Spule flach" : "Spule \(a.winkel)°"
         }
         return "\(lage) · Napf: \(a.napf)"
@@ -86,8 +86,8 @@ struct AufbauBearbeiten: View {
             Form {
                 TextField("Name (höchstens 16 Zeichen fürs Display)", text: $name)
                 Picker("Lage", selection: $richtung) {
-                    Text("Hohe Kante vorn (Schlitz 1)").tag(-1)
-                    Text("Hohe Kante hinten (Schlitz 2)").tag(1)
+                    Text("Hohe Kante vorn (Treppe 1)").tag(-1)
+                    Text("Hohe Kante hinten (Treppe 2)").tag(1)
                     Text("Flach").tag(0)
                 }
                 if richtung != 0 {

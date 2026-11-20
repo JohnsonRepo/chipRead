@@ -18,7 +18,7 @@ python3 vergleich.py --kasten  # Kastenfalle: Antennen außen, dazu Chip links (
 python3 vergleich.py --boden   # Kastenfalle: Antenne im Boden am Napf, Metall unter der Falle (docs/08)
 python3 vergleich.py --ring-seite  # Ring plus Rechteckantenne links neben dem Napf (docs/05)
 python3 schwanz.py             # Kastenfalle: Spalte an der Tür, Reichweite des Schwanzes, Wucht (docs/07)
-python3 teststation.py        # Teststation am Napf: Spule 45° im Schlitz unter dem Napf, dazu allgemeine Varianten (docs/11)
+python3 teststation.py        # Teststation am Napf: Spule 45° im Schrägschlitz unter dem Napf, dazu allgemeine Varianten (docs/11)
 python3 teststation.py --reichweite 12   # mit gemessener Freifeld-Reichweite in cm
 ```
 

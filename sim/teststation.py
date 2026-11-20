@@ -16,10 +16,11 @@ einem Napf beliebiger Größe (--napf).
 
 Teil 2 (gebaute Station, Aufbau vom 20.11.2026, Maße direkt aus
 cad/Teststation/laser.py und Teststation.py): Platte 155 x 135 x 25 mm, die Spule
-steht 45° geneigt in einem Schlitz der Platte, die Abdeckung darüber trägt Matte
-und Napf (Ø 13 cm, Mitte über der Plattenmitte). Schlitz 1: hohe Kante vorn (zur
-Katze), Schlitz 2: hohe Kante hinten. Der Napf steht dadurch ca. 10 cm hoch, die
-Nackenzone ist deshalb zusätzlich tiefer angenommen (4-11 cm über dem Napfboden).
+steht 45° geneigt im Schrägschlitz der Abdeckung, ihre untere Kante in einer
+gelaserten Treppe. Die Abdeckung trägt Matte und Napf (Ø 13 cm, Mitte über der
+Plattenmitte). Treppe 1: hohe Kante vorn (zur Katze), Treppe 2: hohe Kante hinten.
+Der Napf steht dadurch ca. 10 cm hoch, die Nackenzone ist deshalb zusätzlich tiefer
+angenommen (4-11 cm über dem Napfboden).
 
 Nicht im Modell: ein Napf aus Metall. Aluminium ist bei 134 kHz ein guter
 Leiter und schirmt bzw. verstimmt die Antenne, siehe docs/11.
@@ -77,7 +78,7 @@ def gekippt(grad, kante):
 
 
 def station(richtung_spule):
-    """Spule im Schlitz der gebauten Station, Koordinaten relativ zu Napfmitte und Napfboden."""
+    """Spule in der gebauten Station, Koordinaten relativ zu Napfmitte und Napfboden."""
     l = LASER.lage(richtung_spule)
     napf_u, napf_z = LASER.PLATTE_L / 2, DRUCK.masse()["napf_unten"]
     mitte = np.array([(l["mitte_u"] - napf_u) / 1000, 0, (l["mitte_z"] - napf_z) / 1000])
@@ -131,10 +132,10 @@ def main():
         oben = A * np.sin(np.radians(abs(grad))) * 100
         zeile(f"{grad:+3d}°, Oberkante {oben:3.1f} cm hoch", gekippt(grad, rand), skal)
 
-    print("\nTEIL 2: gebaute Station, Spule 45° im Schlitz unter dem Napf (cad/Teststation)")
+    print("\nTEIL 2: gebaute Station, Spule 45° im Schrägschlitz unter dem Napf (cad/Teststation)")
     m = DRUCK.masse()
     kopf(f"Napfboden {m['napf_unten']:.0f} mm über der Platte, z relativ zum Napfboden", ZONEN_ERHOEHT)
-    for name, r in (("Schlitz 1, hohe Kante vorn", "vorn"), ("Schlitz 2, hohe Kante hinten", "hinten")):
+    for name, r in (("Treppe 1, hohe Kante vorn", "vorn"), ("Treppe 2, hohe Kante hinten", "hinten")):
         ant, mitte = station(r)
         zeile(f"{name}", ant, skal, ZONEN_ERHOEHT)
     # Vergleich, so nicht gebaut: Spule flach direkt unter der Decke, gleiche Mitte
