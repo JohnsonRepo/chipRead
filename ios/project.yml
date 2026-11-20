@@ -1,0 +1,45 @@
+# XcodeGen-Projekt der ChipRead-App (Teststation am Napf).
+#   brew install xcodegen
+#   cd ios && xcodegen generate && open ChipRead.xcodeproj
+# Das erzeugte ChipRead.xcodeproj nicht einchecken, es entsteht aus dieser Datei.
+name: ChipRead
+options:
+  bundleIdPrefix: de.chipread
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    # Eigenes Team in Xcode unter Signing & Capabilities wählen
+    CODE_SIGN_STYLE: Automatic
+targets:
+  ChipRead:
+    type: application
+    platform: iOS
+    sources:
+      - ChipRead
+    info:
+      path: ChipRead/Info.plist
+      properties:
+        CFBundleDisplayName: ChipRead
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        NSBluetoothAlwaysUsageDescription: "ChipRead verbindet sich per Bluetooth mit der Teststation am Napf und lädt die gelesenen Chipnummern."
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: de.chipread.ChipRead
+        TARGETED_DEVICE_FAMILY: "1"
+    scheme:
+      testTargets:
+        - ChipReadTests
+  ChipReadTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - ChipReadTests
+    dependencies:
+      - target: ChipRead

@@ -1,0 +1,5 @@
+# entsteht mit xcodegen generate
+ChipRead.xcodeproj/
+ChipRead/Info.plist
+xcuserdata/
+DerivedData/
