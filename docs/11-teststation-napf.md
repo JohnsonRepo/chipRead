@@ -1,101 +1,107 @@
 # 11 – Teststation am Napf (Planung 20.11.2026)
 
-Ein Fressplatz für die eigenen Katzen: Spanplatte mit gelaserter Nut für die Antenne, darauf der Napf. Davor steht für die schrägen Varianten ein gedruckter Keil mit der Antenne. Ein ESP32 liest das Lesemodul aus, speichert jede Lesung und gibt sie per Bluetooth (BLE) an eine iPhone-App. So lässt sich an echten Katzen messen, **welche Lage und welcher Kippwinkel der Antenne beim Fressen zuverlässig lesen**. Das ist die Messung, die dem Feldmodell fehlt (die Nackenhöhe ist geschätzt). Für die Kastenfalle beantwortet sie, ob eine Antenne im Boden reicht oder eine schräge am Napf besser ist ([07](07-kastenfalle.md), [08](08-erkennung-und-chippruefung.md)).
+Ein Fressplatz für die eigenen Katzen: In einer Spanplatte steht die Antenne um 45° geneigt mit ihrer unteren Kante in einem gelaserten Schlitz. Eine gedruckte Abdeckung klemmt sie ein, ist oben glatt und hat einen Rand für eine Silikonmatte, darauf steht der Napf. An der Seite hängt eine Kunststoffbox mit Lesemodul, ESP32 und Akkus. Der ESP32 speichert jede Lesung und gibt sie per Bluetooth (BLE) an eine iPhone-App. So lässt sich an echten Katzen messen, **ob und wie zuverlässig eine geneigte Antenne unter dem Napf beim Fressen liest**. Das ist die Messung, die dem Feldmodell fehlt (die Nackenhöhe ist geschätzt), und sie hilft bei der Antennenwahl für die Kastenfalle ([07](07-kastenfalle.md), [08](08-erkennung-und-chippruefung.md)).
 
-**Stand 20.11.2026:** Geschrieben, noch nichts gebaut: Laser-Skript (`cad/Teststation/laser.py`), Druckteile (`cad/Teststation/Teststation.py`), Firmware (`firmware/teststation`, baut, 14 Tests bestanden) und App (`ios/`, Logik unter Linux getestet, noch nicht in Xcode gebaut). Offene Punkte [am Ende](#noch-offen).
+**Stand 20.11.2026:** Aufbau nach Vorgabe vom 20.11.2026 (ersetzt die Keile vor der Platte vom selben Tag). Geschrieben, noch nichts gebaut: Laser-Skript (`cad/Teststation/laser.py`), Druckteile (`cad/Teststation/Teststation.py`, in Fusion noch nicht gelaufen), Firmware (`firmware/teststation`, baut, 14 Tests bestanden) und App (`ios/`, Logik unter Linux getestet, noch nicht in Xcode gebaut). Offene Punkte [am Ende](#noch-offen).
 
 ## Festgelegt (Angaben und Entscheidungen vom 20.11.2026)
 
 | Punkt | Festlegung |
 |---|---|
+| Aufbau | Spule **45° geneigt**, untere Kante in einem **gelaserten Schlitz** der Platte, **Abdeckung** klemmt sie ein, oben glatt mit **Rand für eine Silikonmatte**, darauf der Napf. **Kunststoffbox an der Seite**, mit Spax an der Platte |
+| Kipprichtung | **beide**, der Einsatz ist umsteckbar: Schlitz 1 für „hohe Kante vorn“ (zur Katze), Schlitz 2 für „hohe Kante hinten“ |
 | Reichweite | ca. **15 cm** Freifeld mit dem ZC-134 und der 97er-Antenne (Chipgröße und Batterie noch nicht notiert) |
 | Antenne | **hohle Drahtspule**, außen 100 mm, innen 97 mm, **1,8 mm dick** |
-| Laser | läuft, Air Assist und Absaugung vorhanden |
-| Napf | Ø 13 cm, 3 cm hoch, **Aluminium** (siehe [Metallnapf](#metallnapf)) |
-| G-Code | aus einem Skript im Repo |
+| Laser | läuft, Air Assist und Absaugung vorhanden, G-Code aus einem Skript im Repo |
 | Platte | Spanplatte **155 × 135 × 25 mm** (155 mm in Laufrichtung der Katze) |
-| Neigung | **30–45°** (Vorgabe), beide Kipprichtungen |
-| Strom | Lesemodul an einem **9-V-Li-Ion-Akku 3800 mWh**, ESP32 über USB an einem **NP-F750 mit 5-V-USB-Ausgang**. Die Station muss nur einige Stunden laufen |
-| Steuerung | **ESP32 vom Prüfstand** (ideaspark mit OLED). Der Arduino Uno R3 hat kein Bluetooth, die App bräuchte dann ein Zusatzmodul |
+| Napf | Ø 13 cm, 3 cm hoch, **Aluminium** (siehe [Metallnapf](#metallnapf)) |
+| Matte | wird nach dem Rand zugeschnitten (155 × 135 mm) |
+| Box | **9-V-Li-Ion-Akku** (Modul) und **NP-F750 mit 5-V-USB-Ausgang** (ESP32), dazu Lesemodul und ESP32 |
+| Steuerung | **ESP32 vom Prüfstand** (ideaspark mit OLED). Der Arduino Uno R3 hat kein Bluetooth |
 | Betrieb | Dauerbetrieb, Anwesenheitssensor VL53L0X eventuell später |
 | Katzen | mehr als 8, Chip bei allen links im Nacken |
 | App | iOS 17, Projekt per XcodeGen im Repo |
 
-## Was das Modell sagt
-
-`python3 sim/teststation.py --reichweite 15`, Teil 2 (gebaute Station). Grobes Modell: Median der Feldreserve / Anteil der Nackenpositionen mit Reserve ≥ 1, Chip längs, Kopf 0° oder 30° gesenkt. Ohne Metallnapf gerechnet.
-
-| Antenne | Nacken wie angenommen | 3 cm weiter vorn | 3 cm höher | Chip links |
-|---|---|---|---|---|
-| flach in der Nut, 2,8 cm vor der Napfmitte | 0,74 / 27 % | 0,55 / 10 % | 0,50 / 4 % | 0,68 / 20 % |
-| Keil +30° | 1,30 / 62 % | 1,23 / 61 % | 0,62 / 26 % | 1,09 / 54 % |
-| Keil +45° | 2,15 / 81 % | 1,86 / 76 % | 0,93 / 45 % | 1,70 / 75 % |
-| Keil −30° | 1,11 / 58 % | 1,54 / 77 % | 0,63 / 22 % | 0,97 / 48 % |
-| Keil −45° | 1,83 / 80 % | 2,54 / 98 % | 0,97 / 47 % | 1,52 / 73 % |
-
-+ = napfseitige Kante oben (die Fläche schaut zur Katze), − = katzenseitige Kante oben. Keil wie gedruckt (`Teststation.py`): Schrägfläche 118 mm, Spule mittig, Spulenmitte 130 mm (45°) bzw. 139 mm (30°) vor der Napfmitte.
-
-Folgerungen:
-
-- **Die Keile sind die eigentliche Messung, die flache Nut ist der Vergleich.** Auf der kleinen Platte liegt die flache Antenne fast unter dem Napf, dort liest sie laut Modell schlecht. Sie zeigt trotzdem, was eine Antenne im Boden der Kastenfalle bringt.
-- **45° ist besser als 30°.** Der Gewinn kommt vor allem daher, dass die hohe Kante näher an den Nacken rückt.
-- Die **Nackenhöhe** verschiebt alles stärker als der Winkel. Genau das soll die Station an echten Katzen zeigen.
-- War die 15-cm-Messung mit dem kleinen Chip (1,4 × 8 mm), reicht der große weiter und alle Werte steigen.
-- **Ein Keil ist nötig, die Dicke der Spule spielt dafür keine Rolle:** Bei 30° steht die hohe Kante 97 mm × sin 30° = 49 mm über der niedrigen, bei 45° 69 mm.
-
-### Metallnapf
-
-Aluminium leitet bei 134 kHz sehr gut. Im Napfboden entstehen Wirbelströme, die das Feld darüber schwächen und die Antenne verstimmen. Bei der flachen Antenne liegt der Napf über rund 80 % der Spulenfläche. Das Modell bildet das nicht ab. **Für die Messung einen Napf aus Kunststoff oder Keramik in gleicher Größe nehmen** (in der Kastenfalle ist ohnehin einer aus Kunststoff oder Keramik geplant). Den Alunapf einmal im Stabtest gegenprüfen (mit und ohne Napf), das zeigt den Effekt.
-
 ## Aufbau
 
 ```
- Seitenansicht, Keil +45° (Katze kommt von links)
+ Schnitt längs, maßstäblich (2 mm je Zeichen waagerecht, 7 mm je Zeile senkrecht)
+ Einsatz in Schlitz 1, Spule ╲ steigt zur Katze (links) an, ┃ = Anschlagwand
 
-                     Antenne in der Schrägfläche, darüber ein Deckel
-                   ╱│
-                 ╱  │ 69 mm über der Platte
-               ╱    │
-             ╱      │══╗ Lasche mit 2 Passstiften
-           ╱  Keil  │  ║   ╭──────Napf Ø 130──────╮
-  ═══════╧══════════╧══╩═══╧═══════════════════════╧═══ Platte 155 × 25 mm
-  Boden              ↑ Vorderkante der Platte
+         ╭─────────────── Napf Ø 130 auf der Silikonmatte ────────────────╮
+  ┌═══════════════════════════════════════════════════════════════════════════════┐
+  │   ╲                                      ┃                                    │
+  │      ╲                                   ┃                                    │
+  │          ╲                               ┃                                    │
+  │             ╲                            ┃                                    │
+  │                 ╲                        ┃                                    │
+  │                    ╲                     ┃                                    │
+  │                        ╲                 ┃                                    │
+  │                           ╲              ┃                                    │
+  │                               ╲          ┃                                    │
+  │                                  ╲       ┃                                    │
+  │                                      ╲   ┃                                    │
+══╧════2═════════════════════════════════1════════════════════════════════════════╧═
+       Schlitz 2                         Schlitz 1                      Platte 155 × 25 mm
 ```
+
+Mit dem Einsatz in Schlitz 2 (um 180° gedreht) steht die Spule spiegelbildlich: untere Kante vorn bei 2, obere Kante über Schlitz 1.
 
 Plattenkoordinaten: u = Abstand von der Vorderkante (Seite der Katze), v = Abstand von der linken Kante (aus Sicht der Katze).
 
-| Element | Lage | Bemerkung |
+| Teil | Lage, Maße | Bemerkung |
 |---|---|---|
-| Napf Ø 130 | Mitte u = 88 mm, mittig | 2 mm vor der Hinterkante, Kreis gelasert. Gegen Rutschen eine dünne Antirutschmatte oder doppelseitiges Klebeband |
-| Nut für die Spule | Außenkante bei u = 10 mm, mittig | 2,0 mm breit, 2,0 mm tief, Ecken nach der Spule gerundet. Antennenmitte 28 mm vor der Napfmitte |
-| Zuleitungsnut | u = 98 mm zur rechten Kante, 3 mm breit | Austrittsstelle an der Spule messen (`ZULEITUNG_U`) |
-| Passstiftlöcher | u = 17 mm, v = 32,5 / 102,5 mm, Ø 5, 12 mm tief | 2,8 mm Holz zur Nut. Liegen in der Spule, nicht in der Nut |
-| Keil | vor der Platte auf dem Boden, Lasche auf der Platte | Schrägfläche 118 × 118 mm mit derselben Nut wie die Platte, Deckel 1,2 mm mit vier Stiften. Je Winkel und Richtung ein Druck (+30, +45, −30, −45). Steht 83 mm (45°) bzw. 102 mm (30°) vor der Platte, die Spule reicht bis 77–80 mm bzw. 54–57 mm über die Platte. Details in [`cad/Teststation/README.md`](../cad/Teststation/README.md#druckteile) |
-| Lesemodul | Box neben der Platte rechts | Originalzuleitung der Antenne, nicht kürzen |
-| ESP32 und NP-F | hinter dem Napf, mindestens 30 cm von der Antenne | |
+| Schlitz 1 | u = 73,96–77,23 mm, v = 16,5–118,5 mm, 1,5 mm tief | untere Spulenkante, Spule steigt nach vorn zur Katze an. Ziffer 1 daneben |
+| Schlitz 2 | u = 6,11–9,39 mm, sonst gleich | untere Spulenkante vorn, Spule steigt nach hinten unter den Napf an. Ziffer 2 |
+| Spule | 45°, oberste Kante 70,5 mm über der Platte, Mitte ca. 41 mm hinter der Vorderkante und 34 mm hoch | in beiden Richtungen in der vorderen Hälfte, unter der vorderen Napfhälfte |
+| Einsatz | u = 1–82 mm, 105 mm breit, 72,2 mm hoch | zwei Wangen mit 45°-Nut für die Spulenseiten, zwei Stege unten. Für Schlitz 2 um 180° drehen. 0,2 mm höher als der Innenraum, wird von der Decke geklemmt |
+| Abdeckung | 160 × 140 × 88 mm | Haube über die ganze Platte, Schürze 8 mm um die Plattenkante, Innenhöhe 72 mm, Decke 4 mm, Rand 4 mm. Anschlagwand hinter dem Einsatz, Durchlass für die Zuleitung rechts |
+| Napf | auf der Matte, Napfboden ca. 78 mm über der Platte, **ca. 10 cm über dem Boden** | Matte 2 mm angenommen |
+| Elektronikbox | rechts neben der Platte auf dem Boden, 155 × 72 × 47 mm, innen 150 × 64 × 45 mm | Flansch unter der Schürze, 3 Spax 4 × 30 von innen in die Plattenkante (Ø 2,5 vorbohren). Durchlass für die Zuleitung gegenüber dem der Abdeckung. Deckel mit Kragen |
 
-Für die Messung auf dem Keil wird die Spule aus der Nut genommen. Eine zweite Spule im Feld, auch ohne Strom, verstimmt die erste.
+**Sicherheit für die Katzen:** Spule, Einsatz und Zuleitung liegen ganz unter der Abdeckung, kein Kabel ist erreichbar. Rand und Außenecken der Abdeckung sind gerundet. Die drei Spax sitzen in der Box. Das 134-kHz-Feld ist so schwach wie bei einem Lesegerät beim Tierarzt.
 
-**Sicherheit für die Katzen:** kein Kabel erreichbar (Zuleitung in der Nut unter Klebeband, Kabel zur Box in einer Abdeckleiste), alle Kanten am Keil gerundet, kein Metall in Reichweite. Der Keil muss stehen bleiben, wenn sich eine Katze daraufstützt. Das 134-kHz-Feld ist so schwach wie bei einem Lesegerät beim Tierarzt.
+## Was das Modell sagt
+
+`python3 sim/teststation.py --reichweite 15`, Teil 2. Die Maße kommen direkt aus `laser.py` und `Teststation.py`. Grobes Modell: Median der Feldreserve / Anteil der Nackenpositionen mit Reserve ≥ 1, Chip längs, Kopf 0° oder 30° gesenkt. Ohne Metallnapf gerechnet. Weil der Napf ca. 10 cm hoch steht, ist die Nackenzone zusätzlich tiefer angenommen.
+
+| Spule | Nacken 9–16 cm über dem Napfboden (wie am Boden) | Nacken 4–11 cm (erhöhter Napf) | erhöht, Chip links |
+|---|---|---|---|
+| Schlitz 1, hohe Kante vorn | 0,36 / 1 % | 0,92 / 45 % | 0,83 / 39 % |
+| Schlitz 2, hohe Kante hinten | 0,36 / 0 % | 0,86 / 41 % | 0,75 / 32 % |
+| zum Vergleich, so nicht gebaut: flach direkt unter der Decke | 0,72 / 25 % | 1,92 / 93 % | 1,64 / 87 % |
+
+Folgerungen:
+
+- **Der Abstand zum Nacken entscheidet.** Unter dem Napf liegt der Nacken 10–20 cm von der Spule entfernt. Bei 45° liegt die Hälfte der Spule tief unten, weiter weg als eine flache Spule direkt unter der Decke.
+- Die beiden Kipprichtungen liegen im Modell nah beieinander, „hohe Kante vorn“ etwas besser.
+- Das Modell kennt die echte Kopfhaltung nicht. Wie hoch der Nacken am erhöhten Napf liegt, zeigt erst die Messung.
+- War die 15-cm-Messung mit dem kleinen Chip (1,4 × 8 mm), reicht der große weiter und alle Werte steigen.
+
+### Metallnapf
+
+Aluminium leitet bei 134 kHz sehr gut. Im Napfboden entstehen Wirbelströme, die das Feld darüber schwächen und die Antenne verstimmen. Hier liegt der Napfboden nur ca. 7 mm über der oberen Spulenkante und über dem größten Teil der Spule. Das Modell bildet das nicht ab. **Für die Messung einen Napf aus Kunststoff oder Keramik in gleicher Größe nehmen** (in der Kastenfalle ist ohnehin einer aus Kunststoff oder Keramik geplant). Den Alunapf einmal im Stabtest gegenprüfen, das zeigt den Effekt. Die App hat dafür eigene Aufbauten.
 
 ## Lasern mit CNCjs
 
-CNCjs schickt nur G-Code an GRBL, die Kontur entsteht vorher. `python3 cad/Teststation/laser.py` erzeugt sie aus den Maßen oben im Skript. Ablauf und Dateien in [`cad/Teststation/README.md`](../cad/Teststation/README.md).
+CNCjs schickt nur G-Code an GRBL, die Kontur entsteht vorher. `python3 cad/Teststation/laser.py` erzeugt sie aus den Maßen oben im Skript. Ablauf in [`cad/Teststation/README.md`](../cad/Teststation/README.md).
 
 | Datei | Werkstück | Zeit (Schätzung) |
 |---|---|---|
 | `1_materialtest.nc` | Reststück derselben Platte, ≥ 110 × 60 mm | ca. 20 min |
-| `2_passprobe.nc` | Reststück ≥ 120 × 120 mm: Umriss zum Auflegen der Spule, eine Ecke der Nut in voller Tiefe | ca. 2 min |
-| `3_platte_markierung.nc` | Platte: Napfkreis, Mittelstriche, Körner für die Passstifte | ca. 1 min |
-| `4_platte_nut.nc` | Platte: Nut für die Spule und Zuleitung | ca. 85 min mit den Startwerten |
+| `2_passprobe.nc` | Reststück ≥ 45 × 50 mm: zwei kurze Schlitze, Sollmaß und 0,3 mm breiter | ca. 15 min |
+| `3_platte_markierung.nc` | Platte: Mittelstriche, Ziffern 1 und 2 | unter 1 min |
+| `4_platte_schlitze.nc` | Platte: Schlitz 1 und 2, je 3,27 × 102 mm, 1,5 mm tief | ca. 50 min mit den Startwerten |
 
-Konventionen des Engravers (Repo `JohnsonRepo/engraver`): Nullpunkt G54 an der Innenecke des Anschlags vorn rechts, das Werkstück liegt bei X ≤ 0 und Y ≥ 0. `$32=1`, `$30=1000`, `M4`. Z0 ist der Fokus auf der Oberfläche (Autofokus, 25 mm vorher einlernen). Die Nut senkt den Fokus je Durchgang um die gemessene Tiefe ab. Die Platte liegt mit der Vorderkante (Katze) rechts am Anschlag, mit der linken Kante vorn.
+**Warum der Schlitz 3,3 mm breit ist:** Der Laser schneidet nur senkrecht. Eine um 45° geneigte Spule (1,8 mm dick) braucht im Schlitz waagerecht ihre Dicke geteilt durch sin 45° plus die Schlitztiefe, dazu 0,25 mm Spiel je Seite. `lage()` in `laser.py` rechnet das aus, das Fusion-Skript nutzt dieselbe Funktion.
 
-**Sicherheit:** Spanplatte enthält Leim. Beim Lasern entstehen Rauch und Formaldehyd, die Nut kann glimmen. Nur rohe Platte, Absaugung und Air Assist an, dabeibleiben, Schutzbrille für 450 nm.
+Konventionen des Engravers (Repo `JohnsonRepo/engraver`): Nullpunkt G54 an der Innenecke des Anschlags vorn rechts, das Werkstück liegt bei X ≤ 0 und Y ≥ 0. `$32=1`, `$30=1000`, `M4`. Z0 ist der Fokus auf der Oberfläche (Autofokus, 25 mm vorher einlernen). Mehrere Durchgänge senken den Fokus je Durchgang um die gemessene Tiefe ab. Die Platte liegt mit der Vorderkante (Katze) rechts am Anschlag, mit der linken Kante vorn.
+
+**Sicherheit:** Spanplatte enthält Leim. Beim Lasern entstehen Rauch und Formaldehyd, die Schlitze können glimmen. Nur rohe Platte, Absaugung und Air Assist an, dabeibleiben, Schutzbrille für 450 nm.
 
 ## Elektronik und Verkabelung
 
-Zwei getrennte Akkus: Das Modul hängt allein am 9-V-Akku, ohne Regler. Der ESP32 läuft über sein USB-Kabel am NP-F750. Verbunden sind beide Seiten nur über die Datenleitung.
+Zwei getrennte Akkus in der Box: Das Modul hängt allein am 9-V-Akku, ohne Regler. Der ESP32 läuft über sein USB-Kabel am NP-F750. Verbunden sind beide Seiten nur über die Datenleitung. Die Zuleitung der Spule läuft durch die Durchlässe von Abdeckung und Box zum Modul.
 
 **Variante A, gemeinsame Masse** (wie am Prüfstand, dort geprüft):
 
@@ -123,13 +129,13 @@ Zwei getrennte Akkus: Das Modul hängt allein am 9-V-Akku, ohne Regler. Der ESP3
 
 Keine Verbindung der Massen. Der Optokoppler kehrt das Signal um, die Firmware empfängt dann invertiert (Einstellung `MODUL_RX_INVERTIERT`). Kommen Prüfsummenfehler, R3 auf 2,2 kΩ verkleinern. Fällt TXD mit angeschlossenem R2 unter ca. 3 V, R2 auf 2,2 kΩ erhöhen.
 
-**Prüfen, welche Variante nötig ist:** Reichweite einmal mit dem Modul allein messen (Lese-LED am Modul), dann mit angeschlossenem ESP32 am NP-F. Sinkt sie, Variante B.
+**Prüfen, welche Variante nötig ist:** Reichweite einmal mit dem Modul allein messen (Lese-LED am Modul), dann mit eingeschaltetem ESP32 und NP-F in der Box. Sinkt sie, Variante B, und den NP-F mit seinem USB-Wandler ans hintere Ende der Box legen.
 
 | Punkt | Hinweis |
 |---|---|
-| 9-V-Li-Ion-Akku | Viele Akkus dieser Bauart erzeugen die 9 V mit einem eingebauten Spannungswandler. Der kann auf 134 kHz stören (wie das Labornetzteil am 12.11.). Wurden die 15 cm mit diesem Akku gemessen, passt es. Sonst einmal gegen einen Alkaline-Block vergleichen |
-| Laufzeit | Modul ca. 120–150 mA (Händler bzw. Labornetzteil am 07.11.), also ca. 1,1–1,4 W: der Akku hält etwa 2,5–3,5 h. Der NP-F750 reicht für den ESP32 deutlich länger |
-| Abstand | ESP32, NP-F und USB-Kabel mindestens 30 cm von der Antenne |
+| Nähe zur Spule | Die Box sitzt direkt an der Platte, die Elektronik ist nur ca. 2–10 cm von der Spule entfernt (Vorgabe). Schaltwandler (USB-Ausgang des NP-F, ggf. im 9-V-Akku) können stören, deshalb der Vergleich oben |
+| 9-V-Li-Ion-Akku | Viele Akkus dieser Bauart erzeugen die 9 V mit einem eingebauten Spannungswandler. Wurden die 15 cm mit diesem Akku gemessen, passt es. Sonst einmal gegen einen Alkaline-Block vergleichen |
+| Laufzeit | Modul ca. 120–150 mA (Händler bzw. Labornetzteil am 07.11.), also ca. 1,1–1,4 W: der 9-V-Akku hält etwa 2,5–3,5 h. Der NP-F750 reicht für den ESP32 deutlich länger |
 | RXD | Das Modul meldet eine Nummer nur einmal je Annäherung (07.11.). Für „wie lange war der Chip lesbar“ soll RXD dreimal pro Sekunde kurz auf Low, dann kommt die Nummer wiederholt. Erst den Ruhepegel an RXD messen, dann anschließen: Variante A über einen 2N7000 (Drain an RXD, Source an GND, Gate über 220 Ω an GPIO 33, 100 kΩ Gate–GND), Variante B über einen zweiten PC817 |
 | Später | VL53L0X am I2C-Bus des OLED (Adresse 0x29), zählt Besuche auch ohne Lesung |
 
@@ -141,7 +147,7 @@ Neues PlatformIO-Projekt, nutzt `lib/fdxb` aus dem Tischtest mit (`lib_extra_dir
 - **Besuche:** Lesungen derselben Nummer mit weniger als 30 s Abstand ergeben einen Besuch (Beginn, Ende, Zahl der Lesungen, Aufbau).
 - **Speicher:** Besuche im Flash (LittleFS), überleben Akkuwechsel und Neustart.
 - **Zeit:** Die App stellt beim Verbinden die Uhr. Ereignisse davor werden umgerechnet, solange kein Neustart dazwischen lag.
-- **Aufbau:** Die App setzt die aktuelle Konfiguration (flach oder Keil, Winkel, Richtung, Napf). Jedes Ereignis trägt deren Nummer.
+- **Aufbau:** Die App setzt die aktuelle Konfiguration (Schlitz bzw. Kipprichtung, Napf). Jedes Ereignis trägt deren Nummer.
 - **OLED:** letzte Nummer, Besuche seit dem Start, BLE-Status, Aufbau.
 - **BLE (NimBLE):** ein Dienst mit drei Merkmalen, Nachrichten als kurzes JSON (unter 180 Byte), damit sie sich auch mit nRF Connect oder LightBlue lesen lassen.
 
@@ -160,24 +166,24 @@ SwiftUI, CoreBluetooth, SwiftData, iOS 17, Projekt per XcodeGen.
 | Live | Verbindung, letzte Nummer groß, Katzenname, Land (276 = Deutschland, 9xx = Hersteller, 999 = Testchip), Punkt bei laufender Lesung |
 | Verlauf | Besuche nach Tag, Filter nach Katze und Aufbau. Beim Verbinden holt die App alles Neue |
 | Katzen | Nummer einer Katze zuordnen. Unbekannte Nummern fallen auf |
-| Aufbau | aktuelle Konfiguration wählen, geht an die Station |
+| Aufbau | Vorlagen: 45° in Schlitz 1 bzw. 2, je mit Kunststoff- und Alunapf. Die Auswahl geht an die Station |
 | Auswertung | je Aufbau und Katze: Besuche, Lesungen je Besuch, Dauer |
 | Export | CSV über das Teilen-Menü, für [06](06-testplan.md) |
 
 ## Messablauf
 
-1. **Stabtest je Aufbau:** Testchip am Holzstab in Fressposition, 9, 12 und 15 cm hoch, 8 und 15 cm vor der Napfmitte, längs, 0° und 30° geneigt. Ergebnis in [06](06-testplan.md). Einmal mit dem Alunapf, einmal mit Kunststoff.
+1. **Stabtest je Aufbau:** Testchip am Holzstab über dem Napf in Fressposition, 4, 8 und 12 cm über dem Napfboden, 6 und 13 cm vor der Napfmitte, längs, 0° und 30° geneigt. Einmal mit dem Alunapf, einmal mit Kunststoff. Ergebnis in [06](06-testplan.md).
 2. **Katzen:** Die App lernt die Nummern beim ersten Lesen, dann Namen zuordnen. Mit dem Heimtierausweis abgleichen.
-3. **Je Aufbau einige Fütterungen**, Reihenfolge: flach, +45°, −45°, +30°, −30°. Ohne Sensor notieren, welche Katzen gefressen haben, sonst fehlen die Besuche ohne Lesung. Ob die Katzen über den Keil fressen, zeigt sich dabei.
+3. **Je Aufbau einige Fütterungen**, Reihenfolge: Schlitz 1, Schlitz 2. Ohne Sensor notieren, welche Katzen gefressen haben, sonst fehlen die Besuche ohne Lesung.
 4. **Auswertung:** Lesequote je Aufbau. Weicht sie vom Modell ab, die Nackenzone in `sim/` anpassen.
 
 ## Umsetzung
 
 | # | Schritt | Wer | Stand |
 |---|---|---|---|
-| 1 | `cad/Teststation/laser.py`: Materialtest, Passprobe, Platte | Claude | fertig |
-| 2 | Materialtest lasern und messen, Werte eintragen, Passprobe, Platte lasern, Löcher bohren | du | |
-| 3 | `cad/Teststation/Teststation.py`: Keile ±30/±45°, Deckel, Passstifte, Modulbox, Kabelleiste | Claude | geschrieben, in Fusion noch nicht gelaufen |
+| 1 | `cad/Teststation/laser.py`: Materialtest, Passprobe, Schlitze | Claude | fertig |
+| 2 | Materialtest lasern und messen, Werte eintragen, Passprobe, Platte lasern | du | |
+| 3 | `cad/Teststation/Teststation.py`: Abdeckung, Einsatz 45°, Elektronikbox mit Deckel | Claude | geschrieben, in Fusion noch nicht gelaufen |
 | 4 | `firmware/teststation` mit BLE und Verlauf | Claude | baut, 14 Tests bestanden, am Board ungeprüft |
 | 5 | iOS-App (`ios/`) | Claude, Bauen in Xcode: du | Logik getestet, Oberfläche ungebaut |
 | 6 | Verkabeln (Variante A), Reichweite mit und ohne ESP32 vergleichen | du | |
@@ -185,7 +191,8 @@ SwiftUI, CoreBluetooth, SwiftData, iOS 17, Projekt per XcodeGen.
 
 ## Noch offen
 
-1. **Eckradius der Spule** (außen) messen und in `laser.py` eintragen (`SPULE_ECKRADIUS`, angenommen 4 mm). Die Passprobe zeigt, ob er stimmt.
-2. **Wo verlässt die Zuleitung die Spule** (Abstand von einer Ecke), und wie lang ist sie bis zum Modul? Bestimmt `ZULEITUNG_U` und den Platz der Modulbox.
-3. **15 cm Reichweite:** mit welchem Chip (2 × 12 oder 1,4 × 8 mm) und mit welcher Batterie gemessen?
-4. **Napf:** Gibt es einen Kunststoff- oder Keramiknapf in ähnlicher Größe?
+1. **Zuleitung der Spule:** Wo verlässt sie die Spule, und wie lang ist sie bis zum Modul? Der Durchlass in Abdeckung und Box liegt bei u = 20–70 mm auf der rechten Seite.
+2. **Box:** Innenmaße 150 × 64 × 45 mm sind aus Händlermaßen geschätzt (NP-F750 ca. 70 × 38 × 38 mm). Mit den echten Teilen vergleichen, bevor die Box gedruckt wird.
+3. **Matte:** Dicke (angenommen 2 mm) bestimmt nur die Napfhöhe, der Rand ist 4 mm hoch.
+4. **15 cm Reichweite:** mit welchem Chip (2 × 12 oder 1,4 × 8 mm) und mit welcher Batterie gemessen?
+5. **Napf:** Gibt es einen Kunststoff- oder Keramiknapf in ähnlicher Größe?

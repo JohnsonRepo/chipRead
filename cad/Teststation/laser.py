@@ -1,15 +1,23 @@
 """laser.py – G-Code für die Teststation am Napf (Diodenlaser, GRBL 1.1, CNCjs).
 
+Aufbau (Vorgabe 20.11.2026): Die Spule steht um 45° geneigt mit ihrer unteren Kante
+in einem gelaserten Schlitz der Spanplatte. Ein gedruckter Einsatz hält sie, eine
+gedruckte Abdeckung klemmt den Einsatz und ist oben glatt, mit Rand für die
+Silikonmatte, darauf der Napf. Der Einsatz lässt sich drehen: Schlitz 1 (Mitte)
+für „hohe Kante vorn“ (zur Katze), Schlitz 2 (vorn) für „hohe Kante hinten“.
+
 Erzeugt im Ordner gcode/ neben diesem Skript:
 
-  1_materialtest.nc      Reststück derselben Spanplatte: Nut-Felder bei verschiedener
-                         Leistung, Geschwindigkeit und Zahl der Durchgänge
-  2_passprobe.nc         Reststück: Umriss der Spule als Linie (Spule auflegen) und
-                         eine Ecke der Nut in voller Tiefe (Spule einlegen)
-  3_platte_markierung.nc Platte: Napfkreis, Mittelstriche, Vorbohrungen für die
-                         Passstifte der Keile
-  4_platte_nut.nc        Platte: Nut für die Antenne und Zuleitungsnut
-  teststation.svg        Vorschau im Maßstab 1:1 (Platte und Materialtest)
+  1_materialtest.nc       Reststück derselben Spanplatte: Felder bei verschiedener
+                          Leistung, Geschwindigkeit und Zahl der Durchgänge
+  2_passprobe.nc          Reststück: zwei kurze Schlitze (Sollmaß und 0,3 mm breiter),
+                          die untere Spulenkante probehalber einstellen
+  3_platte_markierung.nc  Platte: Mittelstriche, Ziffern 1 und 2 an den Schlitzen
+  4_platte_schlitze.nc    Platte: Schlitz 1 und Schlitz 2
+  teststation.svg         Vorschau im Maßstab 1:1
+
+Die Geometrie der geneigten Spule (lage()) nutzt auch das Fusion-Skript
+Teststation.py, damit Schlitze und Einsatz zusammenpassen.
 
 Nur Standardbibliothek. Aufruf:  python3 cad/Teststation/laser.py
 
@@ -35,29 +43,22 @@ PLATTE_L = 155.0          # entlang der Katze (u)
 PLATTE_B = 135.0          # quer (v)
 PLATTE_D = 25.0           # Dicke, für den Autofokus einlernen
 
-# --- Napf (Angabe 20.11.2026: Ø 13 cm, 3 cm hoch) -------------------------------
-NAPF_D = 130.0
-NAPF_RAND_HINTEN = 2.0    # Abstand Napf - Hinterkante der Platte
-NAPF_U = PLATTE_L - NAPF_RAND_HINTEN - NAPF_D / 2      # Napfmitte = 88 mm
-
 # --- Spule (Antenne des ZC-134, Angabe 20.11.2026) ------------------------------
-SPULE_AUSSEN = 100.0
+SPULE_AUSSEN = 100.0      # Kantenlänge außen
 SPULE_INNEN = 97.0
-SPULE_DICKE = 1.8
-SPULE_ECKRADIUS = 4.0     # Außenradius der Ecken: ANNAHME, an der Spule messen
-SPULE_VORN = 10.0         # Abstand Spulenaußenkante - Plattenvorderkante
+SPULE_DICKE = 1.8         # quer zur Spulenebene
+SPULE_BUENDEL = (SPULE_AUSSEN - SPULE_INNEN) / 2   # Breite der Wicklung in der Ebene
+KIPPWINKEL = 45.0         # Vorgabe 20.11.2026
 
-# --- Nut ---------------------------------------------------------------------------
-NUT_SPIEL = 0.25          # je Seite
-NUT_TIEFE = 2.0           # Spule 1,8 mm, oben 0,2 mm für Klebeband oder Deckel
-ZULEITUNG_U = 98.0        # wo die Zuleitung die Spule verlässt (u der Nutmitte): MESSEN
-ZULEITUNG_KANTE = "rechts"  # Plattenkante, an der die Zuleitung austritt: "links"/"rechts"
-ZULEITUNG_B = 3.0         # Breite der Zuleitungsnut
+# --- Schlitz -------------------------------------------------------------------------
+SCHLITZ_TIEFE = 1.5       # die untere Spulenkante sitzt so tief in der Platte
+SCHLITZ_SPIEL = 0.25      # je Seite
+SCHLITZ_UEBERLAENGE = 1.0 # je Ende über die Spule hinaus
 
-# --- Passstifte der Keile -------------------------------------------------------------
-STIFT_U = 17.0            # zwischen Nut (endet bei 11,75) und Napfrand (23)
-STIFT_V_ABSTAND = 70.0    # Mitte zu Mitte, symmetrisch zur Mittellinie
-STIFT_BOHRUNG = 5.0       # Bohrer, die Vorbohrung ist nur ein Körner
+# --- Einsatz (gedruckt, Teststation.py), bestimmt die Lage der Schlitze ----------------
+EINSATZ_VORN = 1.0        # Abstand Einsatz - Plattenvorderkante
+EINSATZ_VOR_SPULE = 4.0   # Einsatz reicht so weit vor die Spule
+EINSATZ_HINTER_SPULE = 6.0  # und so weit hinter die untere Spulenkante
 
 # --- Laser (Startwerte, ungeprüft) ------------------------------------------------
 KERF = 0.15               # Breite einer gelaserten Linie
@@ -66,7 +67,6 @@ TIEFE_JE_DURCHGANG = 0.3  # aus dem Materialtest
 Z_NACHFUEHREN = True      # Fokus je Durchgang um TIEFE_JE_DURCHGANG absenken
 NUT_F, NUT_S = 600, 1000  # mm/min, S von 1000
 MARK_F, MARK_S = 3000, 300
-KOERNER_F, KOERNER_S, KOERNER_DURCHGAENGE = 300, 1000, 4
 EILGANG = 3000            # nur für die Zeitschätzung (G0)
 RAND_FREI = 1.5           # kein Strahl näher an der Plattenkante (Anschlag)
 
@@ -82,47 +82,76 @@ AUSGABE = os.path.join(HIER, "gcode")
 
 
 # =============================================================================
-# Geometrie: Bahnen als Listen von Punkten (u, v) in Plattenkoordinaten
+# Geneigte Spule: Querschnitt in der u-z-Ebene (z = 0 ist die Plattenoberseite)
 # =============================================================================
 
-def rundes_rechteck(mu, mv, a, b, r, schritt=0.5):
-    """Geschlossener Umriss: Mitte (mu, mv), Seiten a x b, Eckradius r (0 = scharf)."""
-    r = max(0.0, min(r, a / 2, b / 2))
-    hu, hv = a / 2 - r, b / 2 - r
-    pkt = []
-    for cu, cv, w0 in ((hu, -hv, -90), (hu, hv, 0), (-hu, hv, 90), (-hu, -hv, 180)):
-        n = max(1, int(math.ceil(r * math.pi / 2 / schritt))) if r > 0 else 1
-        for i in range(n + 1):
-            w = math.radians(w0 + 90 * i / n)
-            pkt.append((mu + cu + r * math.cos(w), mv + cv + r * math.sin(w)))
-    pkt.append(pkt[0])
-    return pkt
+def _querschnitt(u0, z0, s, n):
+    """Wicklung an der unteren Kante als Band entlang der Spulenebene: Viereck aus
+    der unteren Außenkante (Mitte u0, z0), halbe Dicke je Seite, 200 mm lang."""
+    h = SPULE_DICKE / 2
+    a = (u0 - h * n[0], z0 - h * n[1])
+    b = (u0 + h * n[0], z0 + h * n[1])
+    return [a, b, (b[0] + 200 * s[0], b[1] + 200 * s[1]), (a[0] + 200 * s[0], a[1] + 200 * s[1])]
 
 
-def kreis(mu, mv, d, schritt=0.5):
-    n = max(12, int(math.ceil(math.pi * d / schritt)))
-    return [(mu + d / 2 * math.cos(2 * math.pi * i / n), mv + d / 2 * math.sin(2 * math.pi * i / n))
-            for i in range(n + 1)]
+def _u_bereich_unter_null(poly):
+    """u-Bereich des Polygons unterhalb von z = 0 (dort steckt die Spule im Schlitz)."""
+    us = []
+    for i in range(len(poly)):
+        (u1, z1), (u2, z2) = poly[i], poly[(i + 1) % len(poly)]
+        if z1 <= 0:
+            us.append(u1)
+        if (z1 < 0) != (z2 < 0):
+            t = -z1 / (z2 - z1)
+            us.append(u1 + t * (u2 - u1))
+    return min(us), max(us)
 
+
+def lage(richtung):
+    """Lage von Spule, Schlitz und Einsatz für richtung "vorn" (hohe Kante zur Katze)
+    oder "hinten" (hohe Kante zum Napfrand hinten). Alle Maße in mm, u ab Vorderkante."""
+    w = math.radians(KIPPWINKEL)
+    c, sn = math.cos(w), math.sin(w)
+    h = SPULE_DICKE / 2
+    # Berechnet für "vorn": die Spule steigt zur Katze (-u) an
+    s, n = (-c, sn), (sn, c)
+    z0 = -SCHLITZ_TIEFE + h * c                       # tiefster Punkt auf dem Schlitzgrund
+    vorderste = SPULE_AUSSEN * c + h * sn             # obere Kante vor u0
+    u0 = EINSATZ_VORN + EINSATZ_VOR_SPULE + vorderste
+    e_vorn, e_hinten = EINSATZ_VORN, u0 + EINSATZ_HINTER_SPULE
+    lo, hi = _u_bereich_unter_null(_querschnitt(u0, z0, s, n))
+    lo, hi = lo - SCHLITZ_SPIEL, hi + SCHLITZ_SPIEL
+    oben_z = z0 + SPULE_AUSSEN * sn + h * c
+    oben_u = u0 - SPULE_AUSSEN * c
+    spiegel = (lambda u: e_vorn + e_hinten - u) if richtung == "hinten" else (lambda u: u)
+    if richtung == "hinten":
+        s, n = (c, sn), (-sn, c)
+        lo, hi = spiegel(hi), spiegel(lo)
+    return dict(
+        richtung=richtung, winkel=KIPPWINKEL, s=s, n=n,
+        u0=spiegel(u0), z0=z0,                        # Mitte der unteren Außenkante
+        schlitz=(lo, hi), schlitz_breite=hi - lo,
+        oben_u=spiegel(oben_u), oben_z=oben_z,        # Mitte der oberen Außenkante
+        hoechster_punkt=oben_z,
+        einsatz=(e_vorn, e_hinten),                   # Fußabdruck des Einsatzes (für beide gleich)
+        mitte_u=spiegel(u0 - SPULE_AUSSEN / 2 * c), mitte_z=z0 + SPULE_AUSSEN / 2 * sn,
+    )
+
+
+SCHLITZE = [("1", lage("vorn")), ("2", lage("hinten"))]   # Ziffer auf der Platte, Lage
+
+
+# =============================================================================
+# Bahnen als Listen von Punkten (u, v) in Plattenkoordinaten
+# =============================================================================
 
 def linie(u0, v0, u1, v1):
     return [(u0, v0), (u1, v1)]
 
 
-def bahnen_ringnut(mu, mv, seite_mitte, r_mitte, breite):
-    """Ringnut mit rundem Rechteck als Mittellinie: konzentrische Bahnen von innen nach außen.
-    Die äußersten Bahnen liegen KERF/2 innerhalb der Nutkante."""
-    d0 = -breite / 2 + KERF / 2
-    n = max(1, int(math.ceil((breite - KERF) / BAHNABSTAND)))
-    bahnen = []
-    for i in range(n + 1):
-        d = d0 + (breite - KERF) * i / n
-        bahnen.append(rundes_rechteck(mu, mv, seite_mitte + 2 * d, seite_mitte + 2 * d, r_mitte + d))
-    return bahnen
-
-
 def bahnen_streifen(u0, v0, u1, v1, breite):
-    """Gerade Nut von (u0, v0) nach (u1, v1), Breite quer dazu, Bahnen im Zickzack."""
+    """Gerade Nut von (u0, v0) nach (u1, v1), Breite quer dazu, Bahnen im Zickzack.
+    Die äußersten Bahnen liegen KERF/2 innerhalb der Nutkante."""
     lu, lv = u1 - u0, v1 - v0
     laenge = math.hypot(lu, lv)
     qu, qv = -lv / laenge, lu / laenge
@@ -136,17 +165,13 @@ def bahnen_streifen(u0, v0, u1, v1, breite):
     return bahnen
 
 
-def spirale(mu, mv, d, abstand=0.12):
-    """Gefüllter Kreis (Körner für die Bohrung)."""
-    pkt, r, w = [], 0.0, 0.0
-    while r < d / 2 - KERF / 2:
-        pkt.append((mu + r * math.cos(w), mv + r * math.sin(w)))
-        w += 0.3
-        r = abstand * w / (2 * math.pi)
-    return [pkt]
+def schlitz_bahnen(lo, hi, v0, v1):
+    """Schlitz zwischen u = lo und u = hi, von v0 bis v1."""
+    um = (lo + hi) / 2
+    return bahnen_streifen(um, v0, um, v1, hi - lo)
 
 
-# Siebensegment-Ziffern für die Beschriftung des Materialtests (Höhe h)
+# Siebensegment-Ziffern für die Beschriftung (Höhe h)
 SEGMENTE = {"a": ((0, 2), (1, 2)), "b": ((1, 2), (1, 1)), "c": ((1, 1), (1, 0)), "d": ((0, 0), (1, 0)),
             "e": ((0, 0), (0, 1)), "f": ((0, 1), (0, 2)), "g": ((0, 1), (1, 1))}
 ZIFFERN = {"0": "abcdef", "1": "bc", "2": "abdeg", "3": "abcdg", "4": "bcfg", "5": "acdfg",
@@ -174,68 +199,41 @@ def textbreite(zeichen, h=4.0):
 # =============================================================================
 
 MV = PLATTE_B / 2
-ANT_MU = SPULE_VORN + SPULE_AUSSEN / 2
-SEITE_MITTE = (SPULE_AUSSEN + SPULE_INNEN) / 2
-R_MITTE = SPULE_ECKRADIUS - (SPULE_AUSSEN - SPULE_INNEN) / 4
-NUT_B = (SPULE_AUSSEN - SPULE_INNEN) / 2 + 2 * NUT_SPIEL
-STIFTE = [(STIFT_U, MV - STIFT_V_ABSTAND / 2), (STIFT_U, MV + STIFT_V_ABSTAND / 2)]
+SCHLITZ_V = (MV - SPULE_AUSSEN / 2 - SCHLITZ_UEBERLAENGE, MV + SPULE_AUSSEN / 2 + SCHLITZ_UEBERLAENGE)
 
 
-def platte_nut():
-    bahnen = bahnen_ringnut(ANT_MU, MV, SEITE_MITTE, R_MITTE, NUT_B)
-    v_spule = MV + SPULE_AUSSEN / 2 if ZULEITUNG_KANTE == "rechts" else MV - SPULE_AUSSEN / 2
-    # Die Nut endet 0,3 mm vor der Kante: An der linken Kante liegt der Anschlag, und ein
-    # Strahl über die Kante hinaus träfe ihn. Den Rest mit dem Cutter abstechen.
-    v_kante = PLATTE_B - 0.3 if ZULEITUNG_KANTE == "rechts" else 0.3
-    v_start = v_spule - math.copysign(NUT_B, v_kante - v_spule)   # beginnt in der Ringnut
-    bahnen += bahnen_streifen(ZULEITUNG_U, v_start, ZULEITUNG_U, v_kante, ZULEITUNG_B)
+def platte_schlitze():
+    bahnen = []
+    for _, l in SCHLITZE:
+        bahnen += schlitz_bahnen(l["schlitz"][0], l["schlitz"][1], *SCHLITZ_V)
     return bahnen
 
 
 def platte_markierung():
-    bahnen = [kreis(NAPF_U, MV, NAPF_D + 1.0)]
-    bahnen += [linie(RAND_FREI, MV, RAND_FREI + 5, MV),               # Mittelstriche an den Kanten
-               linie(PLATTE_L - RAND_FREI - 5, MV, PLATTE_L - RAND_FREI, MV)]
-    for su, sv in STIFTE:
-        bahnen += [linie(su - 4, sv, su + 4, sv), linie(su, sv - 4, su, sv + 4)]
-    bahnen += [linie(NAPF_U - 5, MV, NAPF_U + 5, MV), linie(NAPF_U, MV - 5, NAPF_U, MV + 5)]
-    return bahnen
-
-
-def platte_koerner():
-    bahnen = []
-    for su, sv in STIFTE:
-        bahnen += spirale(su, sv, 1.5)
+    r = RAND_FREI
+    vorn_bis = min(r + 5, SCHLITZE[1][1]["schlitz"][0] - 1.5)   # vorn nicht in Schlitz 2
+    bahnen = [linie(r, MV, vorn_bis, MV), linie(PLATTE_L - r - 5, MV, PLATTE_L - r, MV)]   # Mittelstriche
+    for ziffer, l in SCHLITZE:
+        um = sum(l["schlitz"]) / 2
+        # Ziffer links neben dem Schlitzende (v klein), mittig zum Schlitz
+        bahnen += text(um + textbreite(ziffer) / 2, SCHLITZ_V[0] - 8, ziffer)
     return bahnen
 
 
 def pruefe_platte():
     """Abstände prüfen, bevor G-Code entsteht."""
-    nut_vorn = SPULE_VORN - NUT_SPIEL
-    nut_innen_vorn = SPULE_VORN + (SPULE_AUSSEN - SPULE_INNEN) / 2 + NUT_SPIEL
-    nut_hinten = SPULE_VORN + SPULE_AUSSEN + NUT_SPIEL
-    napf_vorn = NAPF_U - NAPF_D / 2
     fehler = []
-    if nut_vorn < 5:
-        fehler.append(f"Nut nur {nut_vorn:.1f} mm von der Vorderkante (mindestens 5 mm)")
-    if (PLATTE_B - SPULE_AUSSEN) / 2 - NUT_SPIEL < 5:
-        fehler.append("Nut zu dicht an den Seitenkanten")
-    if nut_hinten > PLATTE_L - 5:
-        fehler.append("Nut zu dicht an der Hinterkante")
-    if STIFT_U - STIFT_BOHRUNG / 2 - nut_innen_vorn < 2:
-        fehler.append(f"Passstift zu dicht an der Nut ({STIFT_U - STIFT_BOHRUNG / 2 - nut_innen_vorn:.1f} mm)")
-    if STIFT_U + STIFT_BOHRUNG / 2 > napf_vorn - 2:
-        fehler.append("Passstift unter dem Napf")
-    if abs(STIFT_V_ABSTAND / 2) + STIFT_BOHRUNG / 2 > SPULE_INNEN / 2 - NUT_SPIEL - 2:
-        fehler.append("Passstift trifft die seitliche Nut")
-    if not SPULE_VORN + 15 < ZULEITUNG_U < SPULE_VORN + SPULE_AUSSEN - 5:
-        fehler.append("Zuleitung nicht an der Seite der Spule")
-    if R_MITTE < 0:
-        fehler.append("Eckradius kleiner als die halbe Wickelbreite")
+    (_, l1), (_, l2) = SCHLITZE
+    if l2["schlitz"][0] < 5:
+        fehler.append("Schlitz 2 nur {:.1f} mm von der Vorderkante (mindestens 5 mm)".format(l2["schlitz"][0]))
+    if l1["einsatz"][1] > PLATTE_L - 20:
+        fehler.append("Einsatz reicht zu weit nach hinten")
+    if SCHLITZ_V[0] < 10:
+        fehler.append("Schlitz zu dicht an der Seitenkante")
+    if l1["schlitz"][0] < l2["schlitz"][1] + 10:
+        fehler.append("Schlitze zu dicht beieinander")
     if fehler:
         raise SystemExit("Platte passt nicht:\n  " + "\n  ".join(fehler))
-    return dict(nut_vorn=nut_vorn, nut_innen_vorn=nut_innen_vorn, napf_vorn=napf_vorn,
-                antenne_vor_napf=NAPF_U - ANT_MU)
 
 
 # =============================================================================
@@ -270,29 +268,19 @@ def materialtest():
 
 
 def passprobe():
-    """Umriss der Spule als Linie (Mittellinie der Wicklung) und eine Nut-Ecke in voller Tiefe."""
-    mu, mv = 8 + SPULE_AUSSEN / 2, 8 + SPULE_AUSSEN / 2
-    umriss = [rundes_rechteck(mu, mv, SPULE_AUSSEN, SPULE_AUSSEN, SPULE_ECKRADIUS),
-              rundes_rechteck(mu, mv, SPULE_INNEN, SPULE_INNEN, max(0.0, SPULE_ECKRADIUS - 1.5))]
-    # Ecke: Ringnut, auf eine Ecke von 35 x 35 mm beschnitten
-    ecke = []
-    grenze = mu + SEITE_MITTE / 2 - 35, mv + SEITE_MITTE / 2 - 35
-    for b in bahnen_ringnut(mu, mv, SEITE_MITTE, R_MITTE, NUT_B):
-        stueck = []
-        for p in b:
-            if p[0] >= grenze[0] and p[1] >= grenze[1]:
-                stueck.append(p)
-            elif stueck:
-                ecke.append(stueck)
-                stueck = []
-        if stueck:
-            ecke.append(stueck)
-    return [(umriss, MARK_F, MARK_S, 1, "Umriss der Spule (außen und innen)"),
-            (ecke, NUT_F, NUT_S, durchgaenge(), "Nut-Ecke in voller Tiefe")]
+    """Zwei 30 mm lange Schlitze: Sollbreite und 0,3 mm breiter, beschriftet 1 und 2."""
+    b = SCHLITZE[0][1]["schlitz_breite"]
+    bahnen, beschriftung = [], []
+    for i, breite in enumerate((b, b + 0.3)):
+        um = 12 + i * 15
+        bahnen += schlitz_bahnen(um - breite / 2, um + breite / 2, 8, 38)
+        beschriftung += text(um + textbreite(str(i + 1)) / 2, 42, str(i + 1))
+    return [(beschriftung, MARK_F, MARK_S, 1, "Beschriftung"),
+            (bahnen, NUT_F, NUT_S, durchgaenge(), "Schlitze in voller Tiefe")]
 
 
 def durchgaenge():
-    return max(1, int(math.ceil(NUT_TIEFE / TIEFE_JE_DURCHGANG - 1e-9)))
+    return max(1, int(math.ceil(SCHLITZ_TIEFE / TIEFE_JE_DURCHGANG - 1e-9)))
 
 
 # =============================================================================
@@ -356,14 +344,17 @@ def svg(teile):
 
 
 def main():
-    masse = pruefe_platte()
+    pruefe_platte()
     os.makedirs(AUSGABE, exist_ok=True)
+    for alt in ("4_platte_nut.nc",):      # Datei des früheren Aufbaus (flache Ringnut)
+        if os.path.exists(os.path.join(AUSGABE, alt)):
+            os.remove(os.path.join(AUSGABE, alt))
     n = durchgaenge()
-    nut = platte_nut()
+    schlitze = platte_schlitze()
     mark = platte_markierung()
-    koerner = platte_koerner()
     test = materialtest()
     probe = passprobe()
+    (_, l1), (_, l2) = SCHLITZE
 
     dateien = [
         ("1_materialtest.nc", "Materialtest (Reststück, mind. 110 x 60 mm)", test,
@@ -371,17 +362,15 @@ def main():
           f"Rechte Spalte: F{TEST_TIEFE_FS[0]} S{TEST_TIEFE_FS[1]} mit 2/4/6 Durchgängen, "
           f"Fokus je Durchgang {TIEFE_JE_DURCHGANG} mm tiefer.",
           "Messen: Tiefe (Tiefenmaß) und Breite jedes Feldes, Brandspuren notieren."]),
-        ("2_passprobe.nc", "Passprobe (Reststück, mind. 120 x 120 mm)", probe,
-         ["Spule auf den Umriss legen: Passen Außenmaß und Ecken?",
-          "Ecke der Nut in voller Tiefe: Spule einlegen, sie muss ohne Druck bündig liegen."]),
-        ("3_platte_markierung.nc", "Platte: Markierung und Körner", [
-            (mark, MARK_F, MARK_S, 1, "Napfkreis, Mittelstriche, Kreuze"),
-            (koerner, KOERNER_F, KOERNER_S, KOERNER_DURCHGAENGE, "Körner für die Passstifte")],
-         [f"Platte {PLATTE_L:.0f} x {PLATTE_B:.0f} x {PLATTE_D:.0f} mm, Vorderkante (Katze) rechts am Anschlag.",
-          f"Danach Passstiftlöcher Ø {STIFT_BOHRUNG:.0f} mm, 12 mm tief, an den Körnern bohren."]),
-        ("4_platte_nut.nc", "Platte: Nut für die Antenne", [
-            (nut, NUT_F, NUT_S, n, "Ringnut und Zuleitungsnut")],
-         [f"Nut {NUT_B:.2f} mm breit, {NUT_TIEFE:.1f} mm tief: {n} Durchgänge zu {TIEFE_JE_DURCHGANG} mm.",
+        ("2_passprobe.nc", "Passprobe (Reststück, mind. 45 x 50 mm)", probe,
+         [f"Schlitz 1: Sollbreite {l1['schlitz_breite']:.2f} mm, Schlitz 2: 0,3 mm breiter, je {SCHLITZ_TIEFE} mm tief.",
+          "Spulenkante unter 45° einstellen: Sie muss ohne Druck bis auf den Grund gehen."]),
+        ("3_platte_markierung.nc", "Platte: Markierung", [(mark, MARK_F, MARK_S, 1, "Mittelstriche, Ziffern")],
+         [f"Platte {PLATTE_L:.0f} x {PLATTE_B:.0f} x {PLATTE_D:.0f} mm, Vorderkante (Katze) rechts am Anschlag."]),
+        ("4_platte_schlitze.nc", "Platte: Schlitze für die untere Spulenkante", [
+            (schlitze, NUT_F, NUT_S, n, "Schlitz 1 und 2")],
+         [f"Schlitze {l1['schlitz_breite']:.2f} mm breit, {SCHLITZ_TIEFE} mm tief: {n} Durchgänge zu "
+          f"{TIEFE_JE_DURCHGANG} mm.",
           "Nach jedem Durchgang Glut prüfen. Zwischendurch pausieren ist erlaubt."]),
     ]
     print("Teststation, Laserdateien in", os.path.relpath(AUSGABE))
@@ -393,19 +382,19 @@ def main():
 
     teile = [
         ("Platte von oben, Lage wie auf der Maschine (Anschlag rechts unten), 1:1", PLATTE_L, PLATTE_B,
-         [(nut, "#b04000", 0.12), (mark, "black", 0.3), (koerner, "red", 0.3)]),
+         [(schlitze, "#b04000", 0.12), (mark, "black", 0.3)]),
         ("Materialtest", 110, 60, [(sum((j[0] for j in test), []), "#b04000", 0.12)]),
-        ("Passprobe", 116, 116, [(probe[0][0], "black", 0.3), (probe[1][0], "#b04000", 0.12)]),
+        ("Passprobe", 45, 50, [(probe[0][0], "black", 0.3), (probe[1][0], "#b04000", 0.12)]),
     ]
     with open(os.path.join(AUSGABE, "teststation.svg"), "w") as fh:
         fh.write(svg(teile))
 
-    print(f"\nNut: {NUT_B:.2f} mm breit, {NUT_TIEFE:.1f} mm tief, {len(bahnen_ringnut(0, 0, SEITE_MITTE, R_MITTE, NUT_B))} Bahnen, "
-          f"Vorderkante {masse['nut_vorn']:.2f} mm von der Plattenkante")
-    print(f"Antennenmitte {masse['antenne_vor_napf']:.1f} mm vor der Napfmitte (sim/teststation.py: FLACH_X)")
-    print(f"Napfmitte {NAPF_U:.1f} mm hinter der Vorderkante, Napfrand vorn bei {masse['napf_vorn']:.1f} mm")
-    print(f"Passstifte bei u = {STIFT_U:.1f} mm, v = {STIFTE[0][1]:.1f} / {STIFTE[1][1]:.1f} mm, "
-          f"{STIFT_U - STIFT_BOHRUNG / 2 - masse['nut_innen_vorn']:.1f} mm Wand zur Nut")
+    print(f"\nSpule {KIPPWINKEL:.0f}° geneigt, Schlitze {l1['schlitz_breite']:.2f} mm breit, {SCHLITZ_TIEFE} mm tief, "
+          f"v = {SCHLITZ_V[0]:.1f} bis {SCHLITZ_V[1]:.1f} mm")
+    for ziffer, l in SCHLITZE:
+        print(f"  Schlitz {ziffer} (hohe Kante {l['richtung']}): u = {l['schlitz'][0]:.2f} bis {l['schlitz'][1]:.2f} mm, "
+              f"obere Spulenkante bei u = {l['oben_u']:.1f} mm, {l['oben_z']:.1f} mm über der Platte")
+    print(f"  Einsatz: u = {l1['einsatz'][0]:.1f} bis {l1['einsatz'][1]:.1f} mm (beide Richtungen)")
     print(f"Auf der Maschine: X von {-PLATTE_L:.0f} bis 0, Y von 0 bis {PLATTE_B:.0f} mm")
 
 

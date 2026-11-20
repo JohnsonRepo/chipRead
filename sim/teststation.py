@@ -1,4 +1,4 @@
-"""Teststation am Napf: 97er-Antenne flach in der Platte oder gekippt auf einem Keil.
+"""Teststation am Napf: 97er-Antenne flach, gekippt vor dem Napf oder 45° unter dem Napf.
 
 Grobes Modell wie in vergleich.py (Biot-Savart, Feldreserve 1 = Händlerangabe
 WL-134, 2 x 12-mm-Chip auf 18 cm). Es vergleicht Lage und Kippwinkel, absolute
@@ -14,11 +14,12 @@ vorn und 3 cm höher, dazu mit dem Chip links im Nacken (3-6 cm links).
 Teil 1 (allgemein): Antenne flach an verschiedenen Stellen, Keil direkt vor
 einem Napf beliebiger Größe (--napf).
 
-Teil 2 (gebaute Station, Maße wie cad/Teststation/laser.py und Teststation.py):
-Platte 155 x 135 x 25 mm, Napf Ø 13 cm, Antenne flach in der Nut oder auf einem
-gedruckten Keil vor der Platte (Schrägfläche 118 mm, Spule mittig darauf).
-Positiver Winkel: napfseitige Kante oben, die Fläche schaut zur Katze.
-Negativer Winkel: katzenseitige Kante oben.
+Teil 2 (gebaute Station, Aufbau vom 20.11.2026, Maße direkt aus
+cad/Teststation/laser.py und Teststation.py): Platte 155 x 135 x 25 mm, die Spule
+steht 45° geneigt in einem Schlitz der Platte, die Abdeckung darüber trägt Matte
+und Napf (Ø 13 cm, Mitte über der Plattenmitte). Schlitz 1: hohe Kante vorn (zur
+Katze), Schlitz 2: hohe Kante hinten. Der Napf steht dadurch ca. 10 cm hoch, die
+Nackenzone ist deshalb zusätzlich tiefer angenommen (4-11 cm über dem Napfboden).
 
 Nicht im Modell: ein Napf aus Metall. Aluminium ist bei 134 kHz ein guter
 Leiter und schirmt bzw. verstimmt die Antenne, siehe docs/11.
@@ -36,18 +37,12 @@ A = 0.097                # Mittelmaß der Wicklung (außen 100, innen 97 mm, Ang
 N = windungen_quadrat(A)
 OBEN = -0.0009           # flach: Antenne 1,8 mm dick, Oberkante bündig mit der Platte
 
-# Gebaute Station, wie cad/Teststation/laser.py (Maße in m, ab der Plattenvorderkante)
-PLATTE_L = 0.155
-NAPF_D = 0.130
-NAPF_U = PLATTE_L - NAPF_D / 2 - 0.002     # Napfmitte, 2 mm vor der Hinterkante
-ANT_U = 0.010 + 0.050                      # Antennenmitte: Außenkante 10 mm hinter der Vorderkante
-KANTE_X = -NAPF_U                          # Vorderkante der Platte relativ zur Napfmitte
-FLACH_X = ANT_U - NAPF_U                   # Antennenmitte relativ zur Napfmitte
-# Keil wie cad/Teststation/Teststation.py: Schrägfläche 118 mm, Spule mittig darauf.
-# "+": niedrige Kante zur Katze auf Höhe der Plattenoberseite, hohe an der Platte.
-# "-": niedrige Kante an der Platte, 3 mm hoch (bündig mit der Lasche).
-KEIL_FLAECHE = 0.118
-LASCHE_D = 0.003
+# Gebaute Station: Maße aus cad/Teststation (eine Quelle für Laser, Druck und Modell)
+import os
+import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "cad", "Teststation"))
+import laser as LASER          # noqa: E402
+import Teststation as DRUCK    # noqa: E402
 
 
 def richtung(grad):
@@ -81,16 +76,12 @@ def gekippt(grad, kante):
     return Antenne(rechteck(mitte, u, [0, 1, 0], A, A), N)
 
 
-def keil(grad, kante=KANTE_X):
-    """Antenne auf dem gedruckten Keil (Teststation.py), Mitte der Spule = Mitte der Fläche."""
-    t = np.radians(abs(grad))
-    c, s = np.cos(t), np.sin(t)
-    if grad > 0:
-        unten, e = np.array([kante - KEIL_FLAECHE * c, 0, 0]), np.array([c, 0, s])
-    else:
-        unten, e = np.array([kante, 0, LASCHE_D]), np.array([-c, 0, s])
-    mitte = unten + e * KEIL_FLAECHE / 2
-    return Antenne(rechteck(mitte, e, [0, 1, 0], A, A), N), mitte
+def station(richtung_spule):
+    """Spule im Schlitz der gebauten Station, Koordinaten relativ zu Napfmitte und Napfboden."""
+    l = LASER.lage(richtung_spule)
+    napf_u, napf_z = LASER.PLATTE_L / 2, DRUCK.masse()["napf_unten"]
+    mitte = np.array([(l["mitte_u"] - napf_u) / 1000, 0, (l["mitte_z"] - napf_z) / 1000])
+    return Antenne(rechteck(mitte, [l["s"][0], 0, l["s"][1]], [0, 1, 0], A, A), N), mitte
 
 
 def kennzahl(ant, P, skal):
@@ -99,14 +90,19 @@ def kennzahl(ant, P, skal):
     return np.median(r), (r >= 1).mean()
 
 
-def zeile(name, ant, skal):
-    teile = [f"{m:4.2f} / {q*100:3.0f} %" for m, q in (kennzahl(ant, P, skal) for _, P in ZONEN)]
+ZONEN_ERHOEHT = (("Nacken 9-16 cm", nacken()),
+                 ("erhöht 4-11 cm", nacken(dx=0.02, dz=-0.05)),
+                 ("erhöht, links", nacken(dx=0.02, dz=-0.05, y=(0.03, 0.06))))
+
+
+def zeile(name, ant, skal, zonen=ZONEN):
+    teile = [f"{m:4.2f} / {q*100:3.0f} %" for m, q in (kennzahl(ant, P, skal) for _, P in zonen)]
     print(f"{name:34s}" + "".join(f"{t:>17s}" for t in teile))
 
 
-def kopf(titel):
+def kopf(titel, zonen=ZONEN):
     print(f"\n== {titel} ==")
-    print(f"{'':34s}" + "".join(f"{n:>17s}" for n, _ in ZONEN))
+    print(f"{'':34s}" + "".join(f"{n:>17s}" for n, _ in zonen))
 
 
 def main():
@@ -135,13 +131,17 @@ def main():
         oben = A * np.sin(np.radians(abs(grad))) * 100
         zeile(f"{grad:+3d}°, Oberkante {oben:3.1f} cm hoch", gekippt(grad, rand), skal)
 
-    print("\nTEIL 2: gebaute Station (Platte 155 x 135 mm, Napf Ø 13 cm, Maße wie cad/Teststation/laser.py)")
-    kopf(f"Napfmitte {NAPF_U*1000:.0f} mm hinter der Plattenvorderkante")
-    zeile(f"flach in der Nut, x = {FLACH_X*100:4.1f} cm", flach(FLACH_X), skal)
-    for grad in (-45, -30, 30, 45):
-        ant, mitte = keil(grad)
-        zeile(f"Keil {grad:+3d}°, Mitte {-mitte[0]*100:4.1f} cm vor, {mitte[2]*100:3.1f} hoch", ant, skal)
-    print("\n+ = napfseitige Kante oben (Fläche schaut zur Katze), - = katzenseitige Kante oben")
+    print("\nTEIL 2: gebaute Station, Spule 45° im Schlitz unter dem Napf (cad/Teststation)")
+    m = DRUCK.masse()
+    kopf(f"Napfboden {m['napf_unten']:.0f} mm über der Platte, z relativ zum Napfboden", ZONEN_ERHOEHT)
+    for name, r in (("Schlitz 1, hohe Kante vorn", "vorn"), ("Schlitz 2, hohe Kante hinten", "hinten")):
+        ant, mitte = station(r)
+        zeile(f"{name}", ant, skal, ZONEN_ERHOEHT)
+    # Vergleich, so nicht gebaut: Spule flach direkt unter der Decke, gleiche Mitte
+    z = (m["innen_h"] - 1 - m["napf_unten"]) / 1000
+    zeile("Vergleich: flach unter der Decke", Antenne(rechteck([mitte[0], 0, z], [1, 0, 0], [0, 1, 0], A, A), N),
+          skal, ZONEN_ERHOEHT)
+    print("\nNacken 9-16 cm: wie bei einem Napf am Boden. Erhöht 4-11 cm: Annahme für den Napf auf der Abdeckung.")
 
 
 if __name__ == "__main__":

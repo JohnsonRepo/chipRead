@@ -67,9 +67,9 @@ final class Besuch {
 final class Aufbau {
     @Attribute(.unique) var nummer: Int
     var name: String
-    /// 0 = flach in der Nut, sonst Kippwinkel des Keils in Grad
+    /// 0 = flach, sonst Neigung der Spule in Grad
     var winkel: Int
-    /// +1 = napfseitige Kante oben, -1 = katzenseitige Kante oben, 0 = flach
+    /// -1 = hohe Kante vorn zur Katze (Schlitz 1), +1 = hohe Kante hinten (Schlitz 2), 0 = flach
     var richtung: Int
     var napf: String
     var notiz: String
@@ -87,14 +87,14 @@ final class Aufbau {
     /// Kurzname für das OLED der Station
     var kurzname: String { StationBefehl.displayName(name) }
 
-    /// Die Aufbauten aus docs/11: flach in der Nut, Keile ±30° und ±45°
+    /// Die Aufbauten aus docs/11: Spule 45° im Schlitz 1 bzw. 2, jeweils mit dem
+    /// Napf aus Kunststoff und zum Vergleich mit dem Alunapf
     static func vorlagen() -> [Aufbau] {
         [
-            Aufbau(nummer: 1, name: "Flach in der Nut", winkel: 0, richtung: 0),
-            Aufbau(nummer: 2, name: "Keil +45", winkel: 45, richtung: 1),
-            Aufbau(nummer: 3, name: "Keil -45", winkel: 45, richtung: -1),
-            Aufbau(nummer: 4, name: "Keil +30", winkel: 30, richtung: 1),
-            Aufbau(nummer: 5, name: "Keil -30", winkel: 30, richtung: -1),
+            Aufbau(nummer: 1, name: "45 Kante vorn", winkel: 45, richtung: -1),
+            Aufbau(nummer: 2, name: "45 Kante hinten", winkel: 45, richtung: 1),
+            Aufbau(nummer: 3, name: "45 vorn Alu", winkel: 45, richtung: -1, napf: "Aluminium"),
+            Aufbau(nummer: 4, name: "45 hinten Alu", winkel: 45, richtung: 1, napf: "Aluminium"),
         ]
     }
 }

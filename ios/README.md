@@ -25,7 +25,7 @@ In Xcode unter *Signing & Capabilities* das eigene Team wählen, eventuell die B
 | Live | Verbindung, letzte Nummer mit Land und Katzenname, grüner Punkt, solange gelesen wird, Katzen gerade am Napf, Status der Station. Menü: Uhr stellen, Besuche abholen, ganzen Verlauf neu laden, Selbsttest, Verlauf auf der Station löschen |
 | Verlauf | Besuche nach Tag, Filter nach Katze und Aufbau, CSV-Export über das Teilen-Menü |
 | Katzen | unbekannte Nummern antippen und benennen, Katzen bearbeiten oder löschen |
-| Aufbau | Aufbauten anlegen (Vorlagen: flach, Keil ±30°, ±45°), antippen schickt den Aufbau an die Station |
+| Aufbau | Aufbauten anlegen (Vorlagen: Spule 45° in Schlitz 1 oder 2, je mit Kunststoff- und Alunapf), antippen schickt den Aufbau an die Station |
 | Auswertung | je Aufbau: Besuche, Katzen, Lesungen und Dauer je Besuch (Median), Besuche mit nur einer Lesung, aufgeteilt nach Katze |
 
 ## Ablauf
