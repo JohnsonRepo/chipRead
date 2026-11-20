@@ -4,6 +4,10 @@ Python-Skripte für Autodesk Fusion. Jedes Skript liegt mit seiner `.manifest`-D
 
 Installation auf dem Mac: Ordner nach `~/Library/Application Support/Autodesk/Autodesk Fusion 360/API/Scripts/` kopieren, dann *Dienstprogramme → Skripte und Zusatzmodule → Ausführen*.
 
+## Teststation
+
+Teststation am Napf ([`docs/11`](../docs/11-teststation-napf.md)): `Teststation/laser.py` erzeugt den G-Code für den Diodenlaser (Materialtest, Passprobe, Nut für die 97er-Antenne in der Spanplatte). Anleitung in [`Teststation/README.md`](Teststation/README.md).
+
 ## ChipLeser_Pruefstand
 
 Tischaufbau für FDX-B-Lesemodule (Testplan Schritt 1 und 2, [`docs/06`](../docs/06-testplan.md)). Ab Rev. 5 für das Modul der WL-134-Bauart (ZOCORFID ZC-134) mit der großen Antenne (Händler: 97 × 97 mm, Antennennut ab Rev. 6 **100,5 mm** lang): Die Elektronik sitzt auf einem eigenen Träger, weil die Schiene sonst nicht auf den A1 passt und die Leiterplatten zu dicht an der großen Spule lägen.
