@@ -40,7 +40,7 @@ except ImportError:            # außerhalb von Fusion: nur Maßprüfung
     adsk = None
 
 SKRIPT_NAME = 'Teststation'    # = Dateiname des Skripts
-REVISION = 6                   # bei jeder Änderung hochzählen
+REVISION = 7                   # bei jeder Änderung hochzählen
 # r1: Keile ±30/±45° vor der Platte (verworfen 20.11.2026).
 # r2: Haube mit Schürze und drehbarem Einsatz, gerade Schlitze (verworfen 20.11.2026).
 # r3: Nach der Fusion-Skizze des Entwicklers: Abdeckung steckt in einer Rechtecknut,
@@ -53,6 +53,10 @@ REVISION = 6                   # bei jeder Änderung hochzählen
 # r6: Spule 20 mm tiefer in der Platte (Vorgabe 20.11.2026, 45° bleibt): Grube aus
 #     Schacht, Ecken und Treppen unter den Seiten (laser.py). Abdeckung und Napf sinken
 #     mit, Decke innen bei 52,3 mm. REF_Platte zeigt die neue Grube.
+# r7: Passprobe 20.11.2026 (Schacht 4,5 mm breit, nur 10 mm tief): Schacht 2 mm,
+#     40 Stufen zu 0,5 mm (laser.py). Eckradius 5 mm gemessen. Decke 0,5 mm über der
+#     Spule. Mit GRUBE_TIEFE_GEMESSEN in laser.py folgen Spule, Abdeckung und Napf der
+#     gemessenen Tiefe. Stufenprofil ohne doppelte Punkte (Fusion bricht sonst ab).
 
 BAURAUM_MM = 256.0             # Bambu Lab A1
 
@@ -88,7 +92,7 @@ WAND_LUFT_UNTEN = 0.2     # Wand endet so weit über dem Grund der Nut
 DECKE = 4.0               # glatte Oberseite, trägt Matte und Napf
 RAND_H = 4.0              # Rand um die Silikonmatte
 RAND_B = 2.4
-DECKE_LUFT = 0.3          # obere Spulenkante bis zur Decke
+DECKE_LUFT = 0.5          # obere Spulenkante bis zur Decke (die Spule hält Schlitz plus Schacht)
 SCHLITZ_SPIEL = 0.15      # je Seite zwischen Spule und Schräge
 SCHRAEGE_D = 2.4          # Dicke der beiden Schrägen
 SCHLITZ_Y_SPIEL = 0.3     # Spule bis zur Wange
@@ -183,13 +187,35 @@ def schraegen(lage, m=None):
     return (band(lage, -a - SCHRAEGE_D, -a, m=m), band(lage, a, a + SCHRAEGE_D, m=m), band(lage, -a, a, m=m))
 
 
+def _vereinfachen(punkte, eps=1e-4):
+    """Geschlossenes Polygon ohne doppelte und ohne Punkte auf einer Geraden
+    (Fusion lehnt Linien der Länge null ab)."""
+    p = []
+    for q in punkte:
+        if not p or abs(q[0] - p[-1][0]) > eps or abs(q[1] - p[-1][1]) > eps:
+            p.append(q)
+    if len(p) > 1 and abs(p[0][0] - p[-1][0]) <= eps and abs(p[0][1] - p[-1][1]) <= eps:
+        p.pop()
+    geaendert = True
+    while geaendert and len(p) > 3:
+        geaendert = False
+        for i in range(len(p)):
+            a, b, c = p[i - 1], p[i], p[(i + 1) % len(p)]
+            if abs((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])) <= eps:
+                del p[i]
+                geaendert = True
+                break
+    return p
+
+
 def pruefen():
     """Abstände und Bauraum ohne Fusion. Gibt (zeilen, fehler) zurück."""
     m = masse()
     zeilen, fehler = [], []
     zeilen.append('Spule {:.0f}° geneigt, oberste Kante {:.1f} mm über der Platte, Decke innen bei {:.1f} mm, '
-                  'Grube {:.1f} mm tief'.format(L.KIPPWINKEL, L.lage('vorn')['hoechster_punkt'], m['innen_h'],
-                                                L.TREPPE_TIEFE))
+                  'Grube {:.1f} mm tief{}'.format(L.KIPPWINKEL, L.lage('vorn')['hoechster_punkt'], m['innen_h'],
+                                                  L.lage('vorn')['tiefe'],
+                                                  ' (gemessen)' if L.GRUBE_TIEFE_GEMESSEN else ''))
     zeilen.append('Napf steht {:.0f} mm über der Platte, {:.0f} mm über dem Boden (Matte {:.0f} mm angenommen)'.format(
         m['napf_unten'], m['napf_unten'] + PLATTE_D, MATTE_D))
     for ziffer, l in L.TREPPEN:
@@ -557,7 +583,7 @@ def referenz_bauen(b, m):
             b.quader('REF_Ecke_' + ziffer, lo, hi, v0, v1, boden, 0.01, WEG, platte)
         links = [(d['seite'][0], z) for d in dg for z in (d['z_o'], d['z_u'])]
         rechts = [(d['seite'][1], z) for d in reversed(dg) for z in (d['z_u'], d['z_o'])]
-        profil = [(links[0][0], 0.01)] + links + rechts + [(rechts[-1][0], 0.01)]
+        profil = _vereinfachen([(links[0][0], 0.01)] + links + rechts + [(rechts[-1][0], 0.01)])
         for vz in (1, -1):
             v0, v1 = sorted((vz * bd['seite'][0], vz * bd['seite'][1]))
             b.profil_xz('REF_Treppe_' + ziffer, profil, v0, v1, WEG, platte)

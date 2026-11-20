@@ -4,11 +4,12 @@ Aufbau (Vorgabe 20.11.2026, Fusion-Skizze des Entwicklers): Die gedruckte Abdeck
 steckt mit ihren Wänden in einer gelaserten Rechtecknut der Spanplatte. Oben ist sie
 glatt und hat einen Rand für die Silikonmatte, darauf der Napf. Innen hat sie zwei
 parallele Schrägen (45°), dazwischen sitzt die Spule. Die untere Spulenkante steckt in
-einer gelaserten Treppe: Jede Stufe ist ein Laserdurchgang tief, so liegt die Spule
-„schräg auf fast schräg“ und ist eingeklemmt. Zwei Treppen für die zwei Kipprichtungen,
-je Kipprichtung eine eigene Abdeckung:
-  Treppe 1 (Mitte): hohe Kante vorn, zur Katze
-  Treppe 2 (vorn):  hohe Kante hinten, unter dem Napf
+einer gelaserten Grube, 20 mm tief (Vorgabe 20.11.2026: Spule tiefer, 45° bleibt):
+ein schmaler Schacht für die untere Wicklung, Treppen unter den Seiten, jede Stufe ein
+Laserdurchgang. Zwei Gruben für die zwei Kipprichtungen, je Kipprichtung eine eigene
+Abdeckung:
+  Grube 1 (Mitte): hohe Kante vorn, zur Katze
+  Grube 2 (vorn):  hohe Kante hinten, unter dem Napf
 
 Erzeugt im Ordner gcode/ neben diesem Skript:
 
@@ -16,7 +17,7 @@ Erzeugt im Ordner gcode/ neben diesem Skript:
                           Leistung, Geschwindigkeit und Zahl der Durchgänge
   2_passprobe.nc          Reststück: Endstück von Grube 1 (30 mm lang) in voller Tiefe:
                           schafft der Laser den Schacht, passt die Spulenecke?
-  3_platte_markierung.nc  Platte: Mittelstriche, Ziffern 1 und 2 an den Treppen
+  3_platte_markierung.nc  Platte: Mittelstriche, Ziffern 1 und 2 an den Gruben
   4_platte_nut.nc         Platte: Rechtecknut für die Wände der Abdeckung
   5_platte_grube1.nc      Platte: Grube 1 (Schacht 20 mm, Treppen unter den Seiten)
   6_platte_grube2.nc      Platte: Grube 2
@@ -38,9 +39,9 @@ Plattenkoordinaten: u = Abstand von der Vorderkante (zum Napf hin), v = Abstand 
 der linken Kante. Auf der Maschine: X = -u, Y = v.
 
 Leistung, Geschwindigkeit und Tiefe je Durchgang stammen aus dem Materialtest vom
-20.11.2026 (600 mm/min, 100 %, 0,8 mm je Durchgang). Tiefen von Nut und Treppe sind
-ganze Vielfache davon, die Stufenhöhe der Treppe ist TIEFE_JE_DURCHGANG. Ändern sich
-die Werte, hier eintragen und das Skript neu laufen lassen.
+20.11.2026 (600 mm/min, 100 %, 0,8 mm je Durchgang). In der tiefen Grube geht der
+Fokus je Durchgang nur GRUBE_STUFE tiefer, weniger als der Laser abträgt (siehe dort).
+Ändern sich die Werte, hier eintragen und das Skript neu laufen lassen.
 """
 import math
 import os
@@ -59,11 +60,12 @@ KIPPWINKEL = 45.0         # Vorgabe 20.11.2026
 
 # --- Laser (Materialtest 20.11.2026, Spanplatte 25 mm) ----------------------------
 # Gemessen: 600 mm/min bei 100 % ist die beste Einstellung, 0,8 mm Tiefe je Durchgang,
-# Fokus je Durchgang tiefer (Z) funktioniert. KERF ist noch der Startwert.
-KERF = 0.15               # Breite einer gelaserten Linie (Startwert, nicht gemessen)
+# Fokus je Durchgang tiefer (Z) funktioniert.
+KERF = 0.15               # Breite einer Linie in der flachen Nut (Startwert, nicht gemessen)
+KERF_GRUBE = 0.65         # gemessen 20.11.2026: Schacht mit Bahnen über 3,85 mm kam 4,5 mm breit
 BAHNABSTAND = 0.12        # Abstand der Bahnen beim Ausräumen
-TIEFE_JE_DURCHGANG = 0.8  # gemessen 20.11.2026, zugleich Stufenhöhe der Treppe
-Z_NACHFUEHREN = True      # Fokus je Durchgang um TIEFE_JE_DURCHGANG absenken
+TIEFE_JE_DURCHGANG = 0.8  # gemessen 20.11.2026 (flach, bis ca. 3 mm Tiefe), für die Nut
+Z_NACHFUEHREN = True      # Fokus je Durchgang absenken (Nut: TIEFE_JE_DURCHGANG, Grube: GRUBE_STUFE)
 NUT_F, NUT_S = 600, 1000  # mm/min, S von 1000 (gemessen 20.11.2026: beste Einstellung)
 MARK_F, MARK_S = 3000, 300
 EILGANG = 3000            # nur für die Zeitschätzung (G0)
@@ -73,12 +75,24 @@ EILGANG = 3000            # nur für die Zeitschätzung (G0)
 # was die hohle Spule braucht: ein senkrechter Schacht über die ganze Länge für die
 # untere Kante, Treppen unter den beiden Seiten und etwas mehr Platz an den Ecken.
 # Die Spule wird senkrecht von oben eingesetzt.
-TREPPE_STUFEN = 25
-TREPPE_TIEFE = TREPPE_STUFEN * TIEFE_JE_DURCHGANG   # 20 mm: so tief sitzt die unterste Spulenkante
+#
+# Fokus in der Tiefe (Passprobe 20.11.2026: 25 Durchgänge mit je 0,8 mm Fokus tiefer
+# ergaben nur 10 mm): Senkt man den Fokus je Durchgang um mehr, als der Laser abträgt,
+# läuft der Fokus dem Grund davon, der Fleck am Grund wird größer, der Abtrag kleiner,
+# das schaukelt sich auf. Senkt man ihn um weniger, eilt der Grund dem Fokus etwas
+# voraus, der Abtrag sinkt, bis er gleich der Stufe ist: Das regelt sich selbst.
+# Deshalb GRUBE_STUFE deutlich unter den gemessenen 0,8 mm.
+GRUBE_STUFE = 0.5         # Fokus je Durchgang tiefer, zugleich Stufenhöhe der Treppe
+TREPPE_STUFEN = 40
+TREPPE_TIEFE = TREPPE_STUFEN * GRUBE_STUFE   # 20 mm: so tief sitzt die unterste Spulenkante
+GRUBE_TIEFE_GEMESSEN = None   # nach dem Lasern: Tiefe des Schachts in mm eintragen, dann
+                              # sitzen Spule, Abdeckung und Napf im Modell auf dieser Tiefe
+PAUSE_ALLE = 10           # Pause (M0) nach so vielen Durchgängen: Kohle saugen, Tiefe messen
 TREPPE_SPIEL = 0.2        # je Seite
 TREPPE_UEBERLAENGE = 1.0  # je Ende über die Spule hinaus
-SPULE_ECKRADIUS = 5.0     # Außenradius der Spulenecken: ANNAHME, an der Spule messen
-SCHACHT_MIN_BREITE = 4.0  # Schacht nicht schmaler: der Strahl ist 20 mm über dem Fokus breit
+SPULE_ECKRADIUS = 5.0     # Außenradius der Spulenecken, gemessen 20.11.2026
+SCHACHT_BREITE = 2.0      # Vorgabe 20.11.2026 (1,8–2 mm reichen, 4,5 mm waren zu viel)
+SCHACHT_SPIEL_MIN = 0.1   # je Seite mindestens zwischen Wicklung und Schachtwand
 SPULE_VORN = 10.0         # vorderster Punkt von Spule bzw. Grube ab der Vorderkante (3,6 mm Steg zur Nut)
 
 # --- Rechtecknut für die Wände der Abdeckung -------------------------------------------
@@ -135,18 +149,14 @@ def _bereiche(u0, z0, s, n, unten_seite):
        Seite: Treppe unter der Seite der Spule, Stufe = ein Durchgang, Gegenwand senkrecht
     Die Grube ist von oben offen, die Spule lässt sich senkrecht einsetzen.
     unten_seite: -1, wenn die Unterseite der Spule zu kleinem u zeigt."""
-    D, t, sp = TREPPE_TIEFE, TIEFE_JE_DURCHGANG, TREPPE_SPIEL
+    D, t, sp = TREPPE_TIEFE, GRUBE_STUFE, TREPPE_SPIEL
 
     def bereich(laenge):
         lo, hi = _u_bereich(_band(u0, z0, s, n, laenge), -D - 1, 0.0)
         return lo - sp, hi + sp
 
-    sch_lo, sch_hi = bereich(SPULE_BUENDEL)
-    if sch_hi - sch_lo < SCHACHT_MIN_BREITE:          # zur Seite ohne Spule verbreitern
-        if unten_seite < 0:
-            sch_lo = sch_hi - SCHACHT_MIN_BREITE
-        else:
-            sch_hi = sch_lo + SCHACHT_MIN_BREITE
+    uc = u0 + SPULE_BUENDEL / 2 * s[0]                # Mitte der unteren Wicklung
+    sch_lo, sch_hi = uc - SCHACHT_BREITE / 2, uc + SCHACHT_BREITE / 2
     ecke_lo, ecke_hi = bereich(SPULE_ECKRADIUS + SPULE_BUENDEL)
     ecke = (min(ecke_lo, sch_lo), max(ecke_hi, sch_hi))
     band = _band(u0, z0, s, n)
@@ -175,6 +185,18 @@ def rechtecke(durchgang, baender, mv):
     return r
 
 
+def buendel_halb(richtung_e):
+    """Halbe Ausdehnung des Wicklungsbündels in Richtung richtung_e (Einheitsvektor in
+    der u-z-Ebene). Querschnitt gerundet, als Ellipse gerechnet: SPULE_BUENDEL in der
+    Spulenebene, SPULE_DICKE quer dazu. Unter 45° ist das Bündel waagerecht 1,66 mm
+    breit, passend zur Angabe des Entwicklers (1,8–2 mm reichen)."""
+    w = math.radians(KIPPWINKEL)
+    s, n = (math.cos(w), math.sin(w)), (-math.sin(w), math.cos(w))
+    ps = s[0] * richtung_e[0] + s[1] * richtung_e[1]
+    pn = n[0] * richtung_e[0] + n[1] * richtung_e[1]
+    return math.hypot(SPULE_BUENDEL / 2 * ps, SPULE_DICKE / 2 * pn)
+
+
 def lage(richtung):
     """Lage der 45°-Spule für richtung "vorn" (hohe Kante zur Katze, Grube 1) oder
     "hinten" (hohe Kante hinten, Grube 2). Maße in mm, u ab Vorderkante, z = 0
@@ -183,7 +205,8 @@ def lage(richtung):
     w = math.radians(KIPPWINKEL)
     c, sn = math.cos(w), math.sin(w)
     h = SPULE_DICKE / 2
-    z0 = -TREPPE_TIEFE + h * c                    # tiefster Punkt auf dem Grund der Grube
+    # tiefster Punkt der unteren Wicklung (Ellipse um ihre Mitte) auf dem Grund der Grube
+    z0 = -TREPPE_TIEFE - SPULE_BUENDEL / 2 * sn + buendel_halb((0.0, 1.0))
     if richtung == "vorn":
         s, n = (-c, sn), (sn, c)                  # steigt zur Katze (-u) an
         vorderste = SPULE_AUSSEN * c + h * sn     # obere Kante vor u0
@@ -197,10 +220,14 @@ def lage(richtung):
         u0 = SPULE_VORN - min(min(d["mitte"][0], d["ecke"][0], d["seite"][0]) for d in probe)
     durchgaenge, baender = _bereiche(u0, z0, s, n, unten_seite)
     oben = durchgaenge[0]
-    oben_z = z0 + SPULE_AUSSEN * sn + h * c
+    z0_soll = z0
+    if GRUBE_TIEFE_GEMESSEN:                      # Spule steht senkrecht im Schacht: nur z ändert sich
+        z0 += TREPPE_TIEFE - GRUBE_TIEFE_GEMESSEN
+    oben_z = z0 + SPULE_AUSSEN * sn + h * c       # als Rechteck gerechnet: etwas Luft zur Decke
     return dict(
         richtung=richtung, winkel=KIPPWINKEL, s=s, n=n,
-        u0=u0, z0=z0,                                       # Mitte der unteren Außenkante
+        u0=u0, z0=z0, z0_soll=z0_soll,                      # Mitte der unteren Außenkante
+        tiefe=GRUBE_TIEFE_GEMESSEN or TREPPE_TIEFE,         # so tief steht die Spule
         durchgaenge=durchgaenge, baender=baender,           # Grube je Laserdurchgang
         treppe=(min(oben["mitte"][0], oben["seite"][0]), max(oben["mitte"][1], oben["seite"][1])),
         oben_u=u0 + SPULE_AUSSEN * s[0], oben_z=oben_z,     # Mitte der oberen Außenkante
@@ -210,38 +237,48 @@ def lage(richtung):
 
 
 def spule_in_grube(l, mv):
-    """Prüft an Punkten der Spule (untere Wicklung, Ecken, Seiten), dass alles unter der
-    Plattenoberseite in der Grube liegt. Gibt eine Liste von Fehlern zurück."""
+    """Prüft am Querschnitt der Wicklung (Ellipse, siehe buendel_halb) entlang der ganzen
+    Spule (untere Wicklung, Ecken, Seiten), dass alles unter der Plattenoberseite in der
+    Grube liegt und die Spule beim senkrechten Einsetzen nirgends ansteht. Geprüft wird
+    die geplante Lage (z0_soll). Gibt eine Liste von Fehlern zurück."""
     s, n, h = l["s"], l["n"], SPULE_DICKE / 2
     a, r, b = SPULE_AUSSEN / 2, SPULE_ECKRADIUS, SPULE_BUENDEL
-    punkte = []                                   # (s, q) in der Spulenebene, q quer
-    for q in [i * 2.0 - a for i in range(51)]:
-        for ss in (0.0, b):
-            punkte.append((ss, q))                # untere Wicklung
-    for ss in [i * 1.0 for i in range(40)]:
-        for q in (a, a - b, -a, -(a - b)):
-            punkte.append((ss, q))                # Seiten
-    for i in range(19):                           # Ecken: Außen- und Innenrand
+    rc = r - b / 2                                # Radius der Mittellinie in der Ecke
+    mitten = []                                   # (s, q, Normale in der Ebene (ms, mq))
+    for i in range(41):
+        q = -(a - r) + 2 * (a - r) * i / 40
+        mitten.append((b / 2, q, (-1.0, 0.0)))    # untere Wicklung
+    for i in range(19):                           # Ecken
         phi = math.radians(i * 5)
-        for rr in (r, max(0.0, r - b)):
-            for vz in (1, -1):
-                punkte.append((r - rr * math.cos(phi), vz * (a - r + rr * math.sin(phi))))
+        for vz in (1, -1):
+            mitten.append((r - rc * math.cos(phi), vz * (a - r + rc * math.sin(phi)),
+                           (-math.cos(phi), vz * math.sin(phi))))
+    for i in range(36):                           # Seiten
+        for vz in (1, -1):
+            mitten.append((r + i * 1.0, vz * (a - b / 2), (0.0, float(vz))))
     fehler = []
-    for ss, q in punkte:
-        for d in (-h, h):
-            x = l["u0"] + d * n[0] + ss * s[0]
-            z = l["z0"] + d * n[1] + ss * s[1]
-            v = mv + q
+    for ss, q, (ms, mq) in mitten:
+        for k in range(24):
+            psi = 2 * math.pi * k / 24
+            e_s, d = b / 2 * math.cos(psi), h * math.sin(psi)
+            p_s, p_q = ss + e_s * ms, q + e_s * mq
+            x = l["u0"] + d * n[0] + p_s * s[0]
+            z = l["z0_soll"] + d * n[1] + p_s * s[1]
+            v = mv + p_q
             if z >= 0:
                 continue
             if z < -TREPPE_TIEFE - 1e-6:
-                fehler.append(f"Spule unter dem Grund bei s={ss:.1f}, q={q:.1f}")
+                fehler.append(f"Spule unter dem Grund bei s={p_s:.1f}, q={p_q:.1f}")
                 continue
-            k = min(int(-z / TIEFE_JE_DURCHGANG), len(l["durchgaenge"]) - 1)
-            drin = any(lo - 1e-6 <= x <= hi + 1e-6 and v0 - 1e-6 <= v <= v1 + 1e-6
-                       for lo, hi, v0, v1 in rechtecke(l["durchgaenge"][k], l["baender"], mv))
-            if not drin:
-                fehler.append(f"Spule stößt an die Grube bei s={ss:.1f}, q={q:.1f}, z={z:.1f}")
+            # beim Einsetzen fährt der Punkt senkrecht durch alle Durchgänge darüber
+            for dg in l["durchgaenge"][:min(int(-z / GRUBE_STUFE), len(l["durchgaenge"]) - 1) + 1]:
+                if not any(lo - 1e-6 <= x <= hi + 1e-6 and v0 - 1e-6 <= v <= v1 + 1e-6
+                           for lo, hi, v0, v1 in rechtecke(dg, l["baender"], mv)):
+                    fehler.append(f"Spule stößt an die Grube bei s={p_s:.1f}, q={p_q:.1f}, z={z:.1f}")
+                    break
+    sp_schacht = (SCHACHT_BREITE / 2 - buendel_halb((1.0, 0.0)))
+    if sp_schacht < SCHACHT_SPIEL_MIN - 1e-9:
+        fehler.append(f"Schacht zu schmal: {sp_schacht:.2f} mm Spiel je Seite")
     return fehler
 
 
@@ -325,20 +362,20 @@ def textbreite(zeichen, h=4.0):
 # Jobs: (Bahnen, F, S, Durchgänge, Beschreibung, Fokus-Versatz des ersten Durchgangs)
 # =============================================================================
 
-def rechteck_bahnen(lo, hi, v0, v1, umkehren=False):
+def rechteck_bahnen(lo, hi, v0, v1, umkehren=False, kerf=KERF):
     """Fläche u = lo..hi, v = v0..v1 im Zickzack, Bahnen entlang der längeren Seite,
     die äußersten Bahnen KERF/2 innen. Die Rechtecke einer Grube berühren sich nur an
     den Kanten, so trifft der Laser keine Stelle doppelt."""
     if hi - lo >= v1 - v0:          # Bahnen entlang u, Schritt in v
-        n = max(0, int(math.floor((v1 - v0 - KERF) / BAHNABSTAND + 1e-9)))
-        vs = [v0 + KERF / 2 + i * BAHNABSTAND for i in range(n + 1)]
-        bahnen = [[(lo + KERF / 2, v), (hi - KERF / 2, v)] if i % 2 == 0 else
-                  [(hi - KERF / 2, v), (lo + KERF / 2, v)] for i, v in enumerate(vs)]
+        n = max(0, int(math.floor((v1 - v0 - kerf) / BAHNABSTAND + 1e-9)))
+        vs = [v0 + kerf / 2 + i * BAHNABSTAND for i in range(n + 1)]
+        bahnen = [[(lo + kerf / 2, v), (hi - kerf / 2, v)] if i % 2 == 0 else
+                  [(hi - kerf / 2, v), (lo + kerf / 2, v)] for i, v in enumerate(vs)]
     else:                            # Bahnen entlang v, Schritt in u
-        n = max(0, int(math.floor((hi - lo - KERF) / BAHNABSTAND + 1e-9)))
-        us = [lo + KERF / 2 + i * BAHNABSTAND for i in range(n + 1)]
-        bahnen = [[(u, v0 + KERF / 2), (u, v1 - KERF / 2)] if i % 2 == 0 else
-                  [(u, v1 - KERF / 2), (u, v0 + KERF / 2)] for i, u in enumerate(us)]
+        n = max(0, int(math.floor((hi - lo - kerf) / BAHNABSTAND + 1e-9)))
+        us = [lo + kerf / 2 + i * BAHNABSTAND for i in range(n + 1)]
+        bahnen = [[(u, v0 + kerf / 2), (u, v1 - kerf / 2)] if i % 2 == 0 else
+                  [(u, v1 - kerf / 2), (u, v0 + kerf / 2)] for i, u in enumerate(us)]
     return bahnen[::-1] if umkehren else bahnen
 
 
@@ -359,8 +396,15 @@ def grube_jobs(l, mv, name, u_versatz=0.0, v_fenster=None):
             rects.reverse()
         bahnen = []
         for r in rects:
-            bahnen += rechteck_bahnen(*r, umkehren=bool(k % 2))
+            bahnen += rechteck_bahnen(*r, umkehren=bool(k % 2), kerf=KERF_GRUBE)
         jobs.append((bahnen, NUT_F, NUT_S, 1, f"{name}, Stufe {k + 1}", -d["z_o"]))
+        if PAUSE_ALLE and (k + 1) % PAUSE_ALLE == 0 and k + 1 < len(l["durchgaenge"]):
+            soll = -d["z_u"]
+            jobs.append((None, 0, 0, 0, [
+                f"PAUSE nach Durchgang {k + 1} von {len(l['durchgaenge'])}: Schacht soll jetzt ca. {soll:.1f} mm tief sein.",
+                "Kohle aus dem Schacht saugen, Tiefe mit dem Tiefenmaß messen und notieren.",
+                f"Liegt sie mehr als 1 mm unter {soll:.1f} mm, abbrechen: Der Laser kommt nicht hinterher.",
+                f"Ist sie schon über {TREPPE_TIEFE:.0f} mm, abbrechen: tief genug. Sonst in CNCjs fortsetzen."], 0.0))
     return jobs
 
 
@@ -444,10 +488,8 @@ def passprobe():
     u_versatz = 10.0 - lo
     v_versatz = 8.0 - fenster[0]
     jobs = []
-    for bahnen, f, s_, n, t_, z in grube_jobs(l, MV + v_versatz, "Probe", u_versatz,
-                                              (fenster[0] + v_versatz, fenster[1] + v_versatz)):
-        jobs.append((bahnen, f, s_, n, t_, z))
-    return jobs
+    return grube_jobs(l, MV + v_versatz, "Probe", u_versatz,
+                      (fenster[0] + v_versatz, fenster[1] + v_versatz))
 
 
 # =============================================================================
@@ -465,6 +507,9 @@ def gcode(name, jobs, hinweise):
     z += ["G21 G90 G54 G17", "M5 S0", "G0 Z0"]
     zeit, pos = 0.0, (0.0, 0.0)
     for bahnen, f, s, n, text_, versatz in jobs:
+        if bahnen is None:                        # Pause: Laser aus, Kopf hoch und zur Ecke
+            z += ["M5 S0", "G0 Z0", "G0 X0 Y0"] + ["; " + t for t in text_] + ["M0"]
+            continue
         z.append(f"; --- {text_}: F{f} S{s}, {n} {'Durchgang' if n == 1 else 'Durchgänge'}")
         for k in range(n):
             tiefe = (versatz + k * TIEFE_JE_DURCHGANG) if Z_NACHFUEHREN else 0.0
@@ -511,7 +556,7 @@ def svg(teile):
 
 
 def alle_bahnen(jobs):
-    return [b for j in jobs for b in j[0]]
+    return [b for j in jobs if j[0] is not None for b in j[0]]
 
 
 def main():
@@ -535,8 +580,10 @@ def main():
           f"Fokus je Durchgang {TIEFE_JE_DURCHGANG} mm tiefer.",
           "Messen: Tiefe (Tiefenmaß) und Breite jedes Feldes, Brandspuren notieren."]),
         ("2_passprobe.nc", "Passprobe (Reststück, mind. 50 x 45 mm)", probe,
-         [f"Endstück von Grube 1 (30 mm lang: Schacht, Ecke, Seite), {TREPPE_TIEFE:.0f} mm tief.",
-          "Prüfen: Reicht der Schacht bis auf den Grund? Spulenecke unter 45° von oben einsetzen:",
+         [f"Endstück von Grube 1 (30 mm lang: Schacht, Ecke, Seite), {TREPPE_TIEFE:.0f} mm tief,",
+          f"{TREPPE_STUFEN} Durchgänge, Fokus je Durchgang {GRUBE_STUFE} mm tiefer, Schacht {SCHACHT_BREITE} mm breit.",
+          f"Alle {PAUSE_ALLE} Durchgänge Pause (M0): Kohle saugen, Tiefe messen, dann fortsetzen.",
+          "Am Ende: Tiefe und Breite des Schachts messen. Spulenecke unter 45° von oben einsetzen:",
           "Sie muss bis auf den Grund gehen und mit der Seite auf den Stufen liegen."]),
         ("3_platte_markierung.nc", "Platte: Markierung", [(mark, MARK_F, MARK_S, 1, "Mittelstriche, Ziffern", 0.0)],
          [f"Platte {PLATTE_L:.0f} x {PLATTE_B:.0f} x {PLATTE_D:.0f} mm, Vorderkante (Katze) rechts am Anschlag."]),
@@ -545,13 +592,15 @@ def main():
          [f"Nut {RING_BREITE} mm breit, {RING_TIEFE} mm tief, Außenkante {RING_RAND} mm von der Plattenkante.",
           "Nach jedem Durchgang Glut prüfen. Zwischendurch pausieren ist erlaubt."]),
         ("5_platte_grube1.nc", "Platte: Grube 1 (hohe Kante vorn, Abdeckung_vorn)", gruben[0],
-         [f"Grube 1, {TREPPE_TIEFE:.0f} mm tief, {TREPPE_STUFEN} Durchgänge zu {TIEFE_JE_DURCHGANG} mm.",
-          "Schacht für die untere Wicklung über die ganze Länge, Treppen unter den Seiten der Spule.",
-          "Nach jedem Durchgang Glut prüfen, Kohle aus dem Schacht saugen. Pausieren ist erlaubt."]),
+         [f"Grube 1, {TREPPE_TIEFE:.0f} mm tief, {TREPPE_STUFEN} Durchgänge, Fokus je Durchgang {GRUBE_STUFE} mm tiefer.",
+          f"Schacht {SCHACHT_BREITE} mm breit über die ganze Länge, Treppen unter den Seiten der Spule.",
+          f"Alle {PAUSE_ALLE} Durchgänge Pause (M0): Kohle saugen, Tiefe messen, dann fortsetzen.",
+          "Glut im Schacht beobachten."]),
         ("6_platte_grube2.nc", "Platte: Grube 2 (hohe Kante hinten, Abdeckung_hinten)", gruben[1],
-         [f"Grube 2, {TREPPE_TIEFE:.0f} mm tief, {TREPPE_STUFEN} Durchgänge zu {TIEFE_JE_DURCHGANG} mm.",
-          "Schacht für die untere Wicklung über die ganze Länge, Treppen unter den Seiten der Spule.",
-          "Nach jedem Durchgang Glut prüfen, Kohle aus dem Schacht saugen. Pausieren ist erlaubt."]),
+         [f"Grube 2, {TREPPE_TIEFE:.0f} mm tief, {TREPPE_STUFEN} Durchgänge, Fokus je Durchgang {GRUBE_STUFE} mm tiefer.",
+          f"Schacht {SCHACHT_BREITE} mm breit über die ganze Länge, Treppen unter den Seiten der Spule.",
+          f"Alle {PAUSE_ALLE} Durchgänge Pause (M0): Kohle saugen, Tiefe messen, dann fortsetzen.",
+          "Glut im Schacht beobachten."]),
     ]
     print("Teststation, Laserdateien in", os.path.relpath(AUSGABE))
     gesamt = 0.0
@@ -573,14 +622,17 @@ def main():
     with open(os.path.join(AUSGABE, "teststation.svg"), "w") as fh:
         fh.write(svg(teile))
 
-    print(f"\nSpule {KIPPWINKEL:.0f}° geneigt, Gruben {TREPPE_TIEFE:.1f} mm tief ({TREPPE_STUFEN} Stufen), "
+    print(f"\nSpule {KIPPWINKEL:.0f}° geneigt, Gruben {TREPPE_TIEFE:.1f} mm tief ({TREPPE_STUFEN} Stufen zu {GRUBE_STUFE} mm), "
           f"v = {TREPPE_V[0]:.1f} bis {TREPPE_V[1]:.1f} mm")
     for ziffer, l in TREPPEN:
         d0, dn = l["durchgaenge"][0], l["durchgaenge"][-1]
         print(f"  Grube {ziffer} (hohe Kante {l['richtung']}): oben u = {l['treppe'][0]:.2f} bis {l['treppe'][1]:.2f} mm, "
               f"Schacht u = {dn['mitte'][0]:.2f} bis {dn['mitte'][1]:.2f} mm ({dn['mitte'][1] - dn['mitte'][0]:.1f} breit), "
               f"Seiten oben u = {d0['seite'][0]:.2f} bis {d0['seite'][1]:.2f} mm")
-        print(f"      obere Spulenkante bei u = {l['oben_u']:.1f} mm, {l['oben_z']:.1f} mm über der Platte")
+        print(f"      obere Spulenkante bei u = {l['oben_u']:.1f} mm, {l['oben_z']:.1f} mm über der Platte"
+              + (f" (Grube gemessen {GRUBE_TIEFE_GEMESSEN} mm)" if GRUBE_TIEFE_GEMESSEN else ""))
+    print(f"  Wicklung unter {KIPPWINKEL:.0f}° waagerecht {2 * buendel_halb((1.0, 0.0)):.2f} mm breit, "
+          f"Schacht {SCHACHT_BREITE} mm (Spiel {SCHACHT_BREITE / 2 - buendel_halb((1.0, 0.0)):.2f} je Seite)")
     print(f"  Rechtecknut: Außenkante {RING_RAND} mm von der Plattenkante, {RING_BREITE} breit, {RING_TIEFE} tief")
     print(f"Auf der Maschine: X von {-PLATTE_L:.0f} bis 0, Y von 0 bis {PLATTE_B:.0f} mm")
 

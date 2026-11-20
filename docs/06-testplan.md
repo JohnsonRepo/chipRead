@@ -157,5 +157,8 @@ Diodenlaser des Entwicklers (LASER TREE 4 W, Repo `engraver`), roher Spanplatten
 | 20.11.2026 | Raster 300/600/1200 mm/min × 60/80/100 %, je 1 Durchgang | **600 mm/min bei 100 % am besten** (Angabe des Entwicklers) | 300 mm/min verkohlt stark (dicke Kohlekruste, Foto), 1200 mm/min trägt wenig ab |
 | 20.11.2026 | 600 mm/min, 100 %, 1 Durchgang | **0,8 mm tief** | wird `TIEFE_JE_DURCHGANG` und Stufenhöhe der Treppe |
 | 20.11.2026 | 600 mm/min, 100 %, 2/4/6 Durchgänge, Fokus je Durchgang tiefer | Absenken über Z funktioniert (Angabe des Entwicklers) | Einzelwerte nicht notiert |
-| offen | Breite eines Feldes (Soll 4,0 mm) | – | ergibt `KERF` (Breite − 4,0 + 0,15), bis dahin Startwert 0,15 mm |
+| offen | Breite eines Feldes (Soll 4,0 mm) | – | ergibt `KERF` für die flache Nut (Breite − 4,0 + 0,15), bis dahin Startwert 0,15 mm |
+| 20.11.2026 | Passprobe Grube 1 (Stand mit 4-mm-Schacht): 25 Durchgänge, 600 mm/min, 100 %, Fokus je Durchgang 0,8 mm tiefer, Bahnen über 3,85 mm Breite | **Schacht 4,5 mm breit, nur 10 mm tief** (Soll 20 mm) | Breite ergibt `KERF_GRUBE` = 0,65 mm. Tiefe: Der Fokus lief dem Grund davon (Soll 0,8 mm je Durchgang, im Mittel 0,4 mm abgetragen). Neu: Fokus je Durchgang nur 0,5 mm tiefer (`GRUBE_STUFE`), 40 Durchgänge, Pause alle 10. Schacht 2 mm (Vorgabe: 1,8–2 mm reichen) |
+| 20.11.2026 | Eckradius der Spule (97er-Antenne), außen | **5 mm** | wie angenommen, `SPULE_ECKRADIUS` |
+| offen | Passprobe mit 2-mm-Schacht und 0,5 mm je Durchgang: Tiefe nach 10/20/30/40 Durchgängen, Breite oben, Spule bis auf den Grund? | – | Tiefe am Ende in `GRUBE_TIEFE_GEMESSEN` (`laser.py`), dann Fusion-Skript neu |
 
