@@ -147,3 +147,15 @@ Reichweite d_max = größter Abstand mit mindestens 9 von 10 Lesungen, d_ein = e
 | 12.11.2026 | – | ZC-134 (Bauart WL-134) | Originalantenne 97 × 97 mm, Tischaufbau | ohne Gitter | – | nicht notiert | nicht notiert | Mit Labornetzteil deutlich geringere Reichweite als mit 9-V-Block. Abstände nicht gemessen | Das Netzteil stört den Empfänger (Typ nicht notiert). Für Messungen nur Batterie oder Akku direkt am Modul verwenden |
 | bis 20.11.2026 | – | ZC-134 (Bauart WL-134) | Originalantenne 97 × 97 mm (hohle Drahtspule, außen 100, innen 97, 1,8 mm dick) | ohne Gitter | nicht notiert (Batterie) | nicht notiert | nicht notiert | **ca. 15 cm** (Angabe 20.11.2026, Messart nicht notiert) | Noch nicht zur Kalibrierung: Chipgröße, Batterie und ob d_max oder d_ein fehlen. Für die Teststation vorläufig `python3 sim/teststation.py --reichweite 15` ([11](11-teststation-napf.md)) |
 | | | | | | | | | | |
+
+## Laser: Materialtest für die Teststation
+
+Diodenlaser des Entwicklers (LASER TREE 4 W, Repo `engraver`), roher Spanplatten-Rest 25 mm, Datei `cad/Teststation/gcode/1_materialtest.nc`, Air Assist und Absaugung an. Werte stehen in `cad/Teststation/laser.py`.
+
+| Datum | Einstellung | Ergebnis | Bemerkung |
+|---|---|---|---|
+| 20.11.2026 | Raster 300/600/1200 mm/min × 60/80/100 %, je 1 Durchgang | **600 mm/min bei 100 % am besten** (Angabe des Entwicklers) | 300 mm/min verkohlt stark (dicke Kohlekruste, Foto), 1200 mm/min trägt wenig ab |
+| 20.11.2026 | 600 mm/min, 100 %, 1 Durchgang | **0,8 mm tief** | wird `TIEFE_JE_DURCHGANG` und Stufenhöhe der Treppe |
+| 20.11.2026 | 600 mm/min, 100 %, 2/4/6 Durchgänge, Fokus je Durchgang tiefer | Absenken über Z funktioniert (Angabe des Entwicklers) | Einzelwerte nicht notiert |
+| offen | Breite eines Feldes (Soll 4,0 mm) | – | ergibt `KERF` (Breite − 4,0 + 0,15), bis dahin Startwert 0,15 mm |
+

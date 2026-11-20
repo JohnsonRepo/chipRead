@@ -36,9 +36,10 @@ Lage der Platte auf der Maschine: Vorderkante (Seite der Katze) rechts am Anschl
 Plattenkoordinaten: u = Abstand von der Vorderkante (zum Napf hin), v = Abstand von
 der linken Kante. Auf der Maschine: X = -u, Y = v.
 
-Alle Werte für Leistung, Geschwindigkeit und Tiefe sind Startwerte, nicht gemessen.
-Nach dem Materialtest TIEFE_JE_DURCHGANG, KERF, NUT_F und NUT_S eintragen und das
-Skript neu laufen lassen. Die Stufenhöhe der Treppe ist TIEFE_JE_DURCHGANG.
+Leistung, Geschwindigkeit und Tiefe je Durchgang stammen aus dem Materialtest vom
+20.11.2026 (600 mm/min, 100 %, 0,8 mm je Durchgang). Tiefen von Nut und Treppe sind
+ganze Vielfache davon, die Stufenhöhe der Treppe ist TIEFE_JE_DURCHGANG. Ändern sich
+die Werte, hier eintragen und das Skript neu laufen lassen.
 """
 import math
 import os
@@ -55,8 +56,21 @@ SPULE_DICKE = 1.8         # quer zur Spulenebene
 SPULE_BUENDEL = (SPULE_AUSSEN - SPULE_INNEN) / 2   # Breite der Wicklung in der Ebene
 KIPPWINKEL = 45.0         # Vorgabe 20.11.2026
 
+# --- Laser (Materialtest 20.11.2026, Spanplatte 25 mm) ----------------------------
+# Gemessen: 600 mm/min bei 100 % ist die beste Einstellung, 0,8 mm Tiefe je Durchgang,
+# Fokus je Durchgang tiefer (Z) funktioniert. KERF ist noch der Startwert.
+KERF = 0.15               # Breite einer gelaserten Linie (Startwert, nicht gemessen)
+BAHNABSTAND = 0.12        # Abstand der Bahnen beim Ausräumen
+TIEFE_JE_DURCHGANG = 0.8  # gemessen 20.11.2026, zugleich Stufenhöhe der Treppe
+Z_NACHFUEHREN = True      # Fokus je Durchgang um TIEFE_JE_DURCHGANG absenken
+NUT_F, NUT_S = 600, 1000  # mm/min, S von 1000 (gemessen 20.11.2026: beste Einstellung)
+MARK_F, MARK_S = 3000, 300
+EILGANG = 3000            # nur für die Zeitschätzung (G0)
+
 # --- Treppe für die untere Spulenkante ----------------------------------------------
-TREPPE_TIEFE = 3.0        # die unterste Spulenkante sitzt so tief in der Platte
+# Tiefe = ganze Zahl von Durchgängen, jede Stufe ist ein Durchgang
+TREPPE_STUFEN = 4
+TREPPE_TIEFE = TREPPE_STUFEN * TIEFE_JE_DURCHGANG   # 3,2 mm: so tief sitzt die unterste Spulenkante
 TREPPE_SPIEL = 0.2        # je Seite
 TREPPE_UEBERLAENGE = 1.0  # je Ende über die Spule hinaus
 SPULE_VORN = 10.0         # vorderster Punkt von Spule bzw. Treppe ab der Vorderkante (3,6 mm Steg zur Nut)
@@ -64,16 +78,9 @@ SPULE_VORN = 10.0         # vorderster Punkt von Spule bzw. Treppe ab der Vorder
 # --- Rechtecknut für die Wände der Abdeckung -------------------------------------------
 RING_RAND = 4.0           # Abstand Außenkante der Nut - Plattenkante
 RING_BREITE = 2.4         # Wand 2,0 mm + Spiel
-RING_TIEFE = 1.0
+RING_DURCHGAENGE = 2
+RING_TIEFE = RING_DURCHGAENGE * TIEFE_JE_DURCHGANG  # 1,6 mm
 
-# --- Laser (Startwerte, ungeprüft) ------------------------------------------------
-KERF = 0.15               # Breite einer gelaserten Linie
-BAHNABSTAND = 0.12        # Abstand der Bahnen beim Ausräumen
-TIEFE_JE_DURCHGANG = 0.3  # aus dem Materialtest, zugleich Stufenhöhe der Treppe
-Z_NACHFUEHREN = True      # Fokus je Durchgang um TIEFE_JE_DURCHGANG absenken
-NUT_F, NUT_S = 600, 1000  # mm/min, S von 1000
-MARK_F, MARK_S = 3000, 300
-EILGANG = 3000            # nur für die Zeitschätzung (G0)
 RAND_FREI = 1.5           # kein Strahl näher an der Plattenkante (Anschlag)
 
 # --- Materialtest ---------------------------------------------------------------------
@@ -262,7 +269,7 @@ def platte_treppen():
 
 
 def ring_durchgaenge():
-    return max(1, int(math.ceil(RING_TIEFE / TIEFE_JE_DURCHGANG - 1e-9)))
+    return RING_DURCHGAENGE
 
 
 def platte_markierung():

@@ -19,19 +19,19 @@ Die Dateien landen in `gcode/`. Alle Maße und Laserwerte stehen oben im Skript.
 
 | | Lage (u ab Vorderkante, v ab linker Kante) | Zweck |
 |---|---|---|
-| Rechtecknut | Außenkante 4 mm von den Plattenkanten, 2,4 mm breit, 1 mm tief | Wände der Abdeckung (2 mm) |
-| Treppe 1 | u = 77,5–82,2 mm oben, 80,2–82,2 mm am Grund | untere Spulenkante, Abdeckung_vorn (hohe Kante zur Katze) |
-| Treppe 2 | u = 10,0–14,7 mm oben, 10,0–12,0 mm am Grund | untere Spulenkante, Abdeckung_hinten (hohe Kante hinten) |
+| Rechtecknut | Außenkante 4 mm von den Plattenkanten, 2,4 mm breit, 1,6 mm tief (2 Durchgänge) | Wände der Abdeckung (2 mm) |
+| Treppe 1 | u = 77,3–82,2 mm oben, 79,7–82,2 mm am Grund | untere Spulenkante, Abdeckung_vorn (hohe Kante zur Katze) |
+| Treppe 2 | u = 10,0–14,9 mm oben, 10,0–12,5 mm am Grund | untere Spulenkante, Abdeckung_hinten (hohe Kante hinten) |
 
-Beide Treppen sind 3 mm tief und reichen über v = 16,5–118,5 mm. Jede Stufe ist ein Laserdurchgang (`TIEFE_JE_DURCHGANG`, Startwert 0,3 mm). Mit jeder Stufe rückt die Fläche in Richtung der Spule, die Unterseite der Spule liegt so auf den Stufenkanten. Die Gegenwand ist senkrecht, denn die Grube muss von oben offen sein. Neben den Treppen sind die Ziffern 1 und 2 eingebrannt.
+Beide Treppen haben 4 Stufen, sind 3,2 mm tief und reichen über v = 16,5–118,5 mm. Jede Stufe ist ein Laserdurchgang (`TIEFE_JE_DURCHGANG`, laut Materialtest 0,8 mm bei 600 mm/min und 100 %). Mit jeder Stufe rückt die Fläche in Richtung der Spule, die Unterseite der Spule liegt so auf den Stufenkanten. Die Gegenwand ist senkrecht, denn die Grube muss von oben offen sein. Neben den Treppen sind die Ziffern 1 und 2 eingebrannt.
 
 ## Reihenfolge
 
-1. **Materialtest** (`1_materialtest.nc`) auf einem Reststück derselben Spanplatte, mindestens 110 × 60 mm. Neun Felder 15 × 4 mm: Zeilen = Vorschub 300/600/1200 mm/min (beschriftet 3/6/12), Spalten = Leistung 60/80/100 %. Die Spalte ganz links hat 2/4/6 Durchgänge bei 600 mm/min und 100 %, der Fokus geht je Durchgang 0,3 mm tiefer.
+1. **Materialtest** (erledigt 20.11.2026: 600 mm/min bei 100 %, 0,8 mm je Durchgang, Werte in `laser.py` und [`docs/06`](../../docs/06-testplan.md#laser-materialtest-für-die-teststation)), Datei `1_materialtest.nc`, auf einem Reststück derselben Spanplatte, mindestens 110 × 60 mm. Neun Felder 15 × 4 mm: Zeilen = Vorschub 300/600/1200 mm/min (beschriftet 3/6/12), Spalten = Leistung 60/80/100 %. Die Spalte ganz links hat 2/4/6 Durchgänge bei 600 mm/min und 100 %, der Fokus geht je Durchgang 0,3 mm tiefer.
    - Je Feld messen: Tiefe mit dem Tiefenmaß des Messschiebers, Breite oben, Brandspuren und Glut.
    - Eintragen in `laser.py`: `NUT_F`, `NUT_S` (die schnellste Einstellung ohne starke Brandspuren), `TIEFE_JE_DURCHGANG` (Tiefe eines Durchgangs bei dieser Einstellung; bei 600 mm/min und 100 % genauer aus der linken Spalte: Tiefe nach 4 Durchgängen geteilt durch 4), `KERF` (gemessene Breite minus 4,0 mm plus 0,15 mm). Werte auch in [`docs/06`](../../docs/06-testplan.md) eintragen.
 2. **Passprobe** (`2_passprobe.nc`) auf einem Reststück mindestens 45 × 50 mm: zwei 30 mm lange Stücke von Treppe 1, Nr. 1 in Sollmaß, Nr. 2 0,3 mm weiter. Eine Kante der Spule unter 45° hineinstellen: Sie muss bis auf den Grund gehen und mit der Unterseite auf den Stufen liegen. Passt nur Nr. 2, `TREPPE_SPIEL` um 0,15 erhöhen.
-3. **Platte** 155 × 135 × 25 mm: `3_platte_markierung.nc`, `4_platte_nut.nc`, `5_platte_treppen.nc`. Mit den Startwerten zusammen ca. 2,8 h.
+3. **Platte** 155 × 135 × 25 mm: `3_platte_markierung.nc`, `4_platte_nut.nc`, `5_platte_treppen.nc`. Zusammen ca. 1,3 h. Danach die Kohle aus Nut und Treppen bürsten.
 
 ## An der Maschine
 
@@ -64,4 +64,4 @@ Beide Treppen sind 3 mm tief und reichen über v = 16,5–118,5 mm. Jede Stufe i
 
 **Zusammenbau:** Abdeckung kopfüber hinlegen, Spule von unten in den Schlitz zwischen den Schrägen schieben, bis sie an der Decke anstößt. Zuleitung durch das Fenster der rechten Wange und den Durchlass der Wand führen. Abdeckung umdrehen und aufsetzen: Die Wände gehen in die Rechtecknut, die untere Spulenkante in die Treppe. Box rechts an die Platte stellen und von innen mit drei Spax 4 × 30 in die Plattenkante schrauben (Ø 2,5 vorbohren). Matte in den Rand, Napf darauf.
 
-Ohne Fusion prüft `python3 cad/Teststation/Teststation.py` Abstände und Bauraum. Annahmen: Innenmaße der Box (aus Händlermaßen), Matte 2 mm. Das Skript ist ohne Fusion geschrieben und nur gegen eine Attrappe der API gelaufen: Meldungen beim ersten Lauf bitte zurückgeben.
+Ohne Fusion prüft `python3 cad/Teststation/Teststation.py` Abstände und Bauraum. Annahmen: Innenmaße der Box (aus Händlermaßen), Matte 2 mm. Das Skript läuft in Fusion (Rev. 5). Es lädt `laser.py` bei jedem Lauf frisch aus seinem Ordner, weil Fusion Module zwischen den Läufen behält.

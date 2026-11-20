@@ -4,7 +4,7 @@
 ;         Air Assist und Absaugung an, Schutzbrille, Makro Rahmen.
 ; Nie unbeaufsichtigt lasern.
 ; Felder 15 x 4 mm. Zeilen: F in 100 mm/min (3/6/12), Spalten: S in % (60/80/100).
-; Rechte Spalte: F600 S1000 mit 2/4/6 Durchgängen, Fokus je Durchgang 0.3 mm tiefer.
+; Rechte Spalte: F600 S1000 mit 2/4/6 Durchgängen, Fokus je Durchgang 0.8 mm tiefer.
 ; Messen: Tiefe (Tiefenmaß) und Breite jedes Feldes, Brandspuren notieren.
 G21 G90 G54 G17
 M5 S0
@@ -1290,8 +1290,8 @@ G0 X-104.000 Y11.925
 G1 F600 S1000
 G1 X-89.000 Y11.925
 M5 S0
-; Durchgang 2/2, Fokus 0.30 mm tiefer
-G0 Z-0.300
+; Durchgang 2/2, Fokus 0.80 mm tiefer
+G0 Z-0.800
 M4 S0
 G0 X-89.000 Y8.075
 G1 F600 S1000
@@ -1504,8 +1504,8 @@ G0 X-104.000 Y23.925
 G1 F600 S1000
 G1 X-89.000 Y23.925
 M5 S0
-; Durchgang 2/4, Fokus 0.30 mm tiefer
-G0 Z-0.300
+; Durchgang 2/4, Fokus 0.80 mm tiefer
+G0 Z-0.800
 M4 S0
 G0 X-89.000 Y20.075
 G1 F600 S1000
@@ -1610,8 +1610,8 @@ G0 X-104.000 Y23.925
 G1 F600 S1000
 G1 X-89.000 Y23.925
 M5 S0
-; Durchgang 3/4, Fokus 0.60 mm tiefer
-G0 Z-0.600
+; Durchgang 3/4, Fokus 1.60 mm tiefer
+G0 Z-1.600
 M4 S0
 G0 X-89.000 Y20.075
 G1 F600 S1000
@@ -1716,8 +1716,8 @@ G0 X-104.000 Y23.925
 G1 F600 S1000
 G1 X-89.000 Y23.925
 M5 S0
-; Durchgang 4/4, Fokus 0.90 mm tiefer
-G0 Z-0.900
+; Durchgang 4/4, Fokus 2.40 mm tiefer
+G0 Z-2.400
 M4 S0
 G0 X-89.000 Y20.075
 G1 F600 S1000
@@ -1930,8 +1930,8 @@ G0 X-104.000 Y35.925
 G1 F600 S1000
 G1 X-89.000 Y35.925
 M5 S0
-; Durchgang 2/6, Fokus 0.30 mm tiefer
-G0 Z-0.300
+; Durchgang 2/6, Fokus 0.80 mm tiefer
+G0 Z-0.800
 M4 S0
 G0 X-89.000 Y32.075
 G1 F600 S1000
@@ -2036,8 +2036,8 @@ G0 X-104.000 Y35.925
 G1 F600 S1000
 G1 X-89.000 Y35.925
 M5 S0
-; Durchgang 3/6, Fokus 0.60 mm tiefer
-G0 Z-0.600
+; Durchgang 3/6, Fokus 1.60 mm tiefer
+G0 Z-1.600
 M4 S0
 G0 X-89.000 Y32.075
 G1 F600 S1000
@@ -2142,8 +2142,8 @@ G0 X-104.000 Y35.925
 G1 F600 S1000
 G1 X-89.000 Y35.925
 M5 S0
-; Durchgang 4/6, Fokus 0.90 mm tiefer
-G0 Z-0.900
+; Durchgang 4/6, Fokus 2.40 mm tiefer
+G0 Z-2.400
 M4 S0
 G0 X-89.000 Y32.075
 G1 F600 S1000
@@ -2248,8 +2248,8 @@ G0 X-104.000 Y35.925
 G1 F600 S1000
 G1 X-89.000 Y35.925
 M5 S0
-; Durchgang 5/6, Fokus 1.20 mm tiefer
-G0 Z-1.200
+; Durchgang 5/6, Fokus 3.20 mm tiefer
+G0 Z-3.200
 M4 S0
 G0 X-89.000 Y32.075
 G1 F600 S1000
@@ -2354,8 +2354,8 @@ G0 X-104.000 Y35.925
 G1 F600 S1000
 G1 X-89.000 Y35.925
 M5 S0
-; Durchgang 6/6, Fokus 1.50 mm tiefer
-G0 Z-1.500
+; Durchgang 6/6, Fokus 4.00 mm tiefer
+G0 Z-4.000
 M4 S0
 G0 X-89.000 Y32.075
 G1 F600 S1000

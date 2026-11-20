@@ -39,7 +39,7 @@ except ImportError:            # außerhalb von Fusion: nur Maßprüfung
     adsk = None
 
 SKRIPT_NAME = 'Teststation'    # = Dateiname des Skripts
-REVISION = 4                   # bei jeder Änderung hochzählen
+REVISION = 5                   # bei jeder Änderung hochzählen
 # r1: Keile ±30/±45° vor der Platte (verworfen 20.11.2026).
 # r2: Haube mit Schürze und drehbarem Einsatz, gerade Schlitze (verworfen 20.11.2026).
 # r3: Nach der Fusion-Skizze des Entwicklers: Abdeckung steckt in einer Rechtecknut,
@@ -47,6 +47,8 @@ REVISION = 4                   # bei jeder Änderung hochzählen
 #     je Kipprichtung eine Abdeckung. Box ohne Flansch direkt an der Plattenkante.
 # r4: laser.py bei jedem Lauf aus dem Skriptordner laden. Fusion behält Module
 #     zwischen den Läufen, "import laser" lieferte eine alte Fassung ohne lage().
+# r5: Maße nach dem Materialtest (laser.py): 0,8 mm je Durchgang, Treppe 3,2 mm
+#     (4 Stufen), Rechtecknut 1,6 mm. Decke innen damit bei 69,1 mm.
 
 BAURAUM_MM = 256.0             # Bambu Lab A1
 

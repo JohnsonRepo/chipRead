@@ -2,7 +2,7 @@
 
 Ein Fressplatz für die eigenen Katzen: Eine gedruckte Abdeckung steckt mit ihren Wänden in einer gelaserten Rechtecknut der Spanplatte. Innen hält sie die Antenne um 45° geneigt zwischen zwei Schrägen, die untere Antennenkante sitzt in einer gelaserten Treppe. Oben ist die Abdeckung glatt und hat einen Rand für eine Silikonmatte, darauf steht der Napf. An der Seite hängt eine Kunststoffbox mit Lesemodul, ESP32 und Akkus. Der ESP32 speichert jede Lesung und gibt sie per Bluetooth (BLE) an eine iPhone-App. So lässt sich an echten Katzen messen, **ob und wie zuverlässig eine geneigte Antenne unter dem Napf beim Fressen liest**. Das ist die Messung, die dem Feldmodell fehlt (die Nackenhöhe ist geschätzt), und sie hilft bei der Antennenwahl für die Kastenfalle ([07](07-kastenfalle.md), [08](08-erkennung-und-chippruefung.md)).
 
-**Stand 20.11.2026:** Aufbau nach der Fusion-Skizze des Entwicklers vom 20.11.2026. Er ersetzt die Keile vor der Platte und die Haube mit Einsatz vom selben Tag. Geschrieben, noch nichts gebaut: Laser-Skript (`cad/Teststation/laser.py`), Druckteile (`cad/Teststation/Teststation.py`, in Fusion noch nicht gelaufen), Firmware (`firmware/teststation`, baut, 14 Tests bestanden) und App (`ios/`, Logik unter Linux getestet, noch nicht in Xcode gebaut). Offene Punkte [am Ende](#noch-offen).
+**Stand 20.11.2026:** Aufbau nach der Fusion-Skizze des Entwicklers vom 20.11.2026. Er ersetzt die Keile vor der Platte und die Haube mit Einsatz vom selben Tag. Geschrieben, noch nichts gebaut: Laser-Skript (`cad/Teststation/laser.py`), Druckteile (`cad/Teststation/Teststation.py`, läuft in Fusion), Materialtest gemessen, Firmware (`firmware/teststation`, baut, 14 Tests bestanden) und App (`ios/`, Logik unter Linux getestet, noch nicht in Xcode gebaut). Offene Punkte [am Ende](#noch-offen).
 
 ## Festgelegt (Angaben und Entscheidungen vom 20.11.2026)
 
@@ -52,11 +52,11 @@ Plattenkoordinaten: u = Abstand von der Vorderkante (Seite der Katze), v = Absta
 
 | Teil | Lage, Maße | Bemerkung |
 |---|---|---|
-| Rechtecknut | Außenkante 4 mm von den Plattenkanten, 2,4 mm breit, 1 mm tief | darin stecken die 2 mm dicken Wände der Abdeckung |
-| Treppe 1 | u = 77,5–82,2 mm oben, am Grund 80,2–82,2 mm, v = 16,5–118,5 mm, 3 mm tief | untere Spulenkante von Abdeckung_vorn. Stufen von 0,3 mm (ein Laserdurchgang) unter der Spule, Gegenwand senkrecht. Ziffer 1 daneben |
-| Treppe 2 | u = 10,0–14,7 mm oben, am Grund 10,0–12,0 mm, sonst gleich | untere Spulenkante von Abdeckung_hinten, spiegelbildlich. Ziffer 2 |
-| Spule | 45°, oberste Kante 69 mm über der Platte, Mitte ca. 46 mm hinter der Vorderkante und 33 mm hoch | zwischen den Schrägen (0,15 mm Spiel je Seite), untere Kante auf dem Grund der Treppe, obere 0,3 mm unter der Decke: eingeklemmt |
-| Abdeckung | 155 × 135 × 78 mm, je Kipprichtung eine | Decke bündig mit der Platte, 4 mm dick, Rand 4 mm. Wände 2 mm in der Nut, innen 69 mm hoch. Zwei Schrägen 2,4 mm, seitlich mit Wangen geschlossen. Die rechte Wange hat ein Fenster für die Zuleitung, die rechte Wand einen Durchlass (u = 20–70 mm) |
+| Rechtecknut | Außenkante 4 mm von den Plattenkanten, 2,4 mm breit, 1,6 mm tief (2 Durchgänge) | darin stecken die 2 mm dicken Wände der Abdeckung |
+| Treppe 1 | u = 77,3–82,2 mm oben, am Grund 79,7–82,2 mm, v = 16,5–118,5 mm, 3,2 mm tief | untere Spulenkante von Abdeckung_vorn. Vier Stufen von 0,8 mm (je ein Laserdurchgang) unter der Spule, Gegenwand senkrecht. Ziffer 1 daneben |
+| Treppe 2 | u = 10,0–14,9 mm oben, am Grund 10,0–12,5 mm, sonst gleich | untere Spulenkante von Abdeckung_hinten, spiegelbildlich. Ziffer 2 |
+| Spule | 45°, oberste Kante 68,8 mm über der Platte, Mitte ca. 46 mm hinter der Vorderkante und 33 mm hoch | zwischen den Schrägen (0,15 mm Spiel je Seite), untere Kante auf dem Grund der Treppe, obere 0,3 mm unter der Decke: eingeklemmt |
+| Abdeckung | 155 × 135 × 78 mm, je Kipprichtung eine | Decke bündig mit der Platte, 4 mm dick, Rand 4 mm. Wände 2 mm in der Nut, innen 69,1 mm hoch. Zwei Schrägen 2,4 mm, seitlich mit Wangen geschlossen. Die rechte Wange hat ein Fenster für die Zuleitung, die rechte Wand einen Durchlass (u = 20–70 mm) |
 | Napf | auf der Matte, Napfboden ca. 75 mm über der Platte, **ca. 10 cm über dem Boden** | Matte 2 mm angenommen, auf 150 × 130 mm zuschneiden |
 | Elektronikbox | rechts direkt an der Plattenkante auf dem Boden, 155 × 69 × 47 mm, innen 150 × 64 × 45 mm | 3 Spax 4 × 30 von innen in die Mitte der Plattenkante (Ø 2,5 vorbohren). Durchlass für die Zuleitung gegenüber dem der Abdeckung. Deckel mit Kragen |
 
@@ -92,12 +92,12 @@ CNCjs schickt nur G-Code an GRBL, die Kontur entsteht vorher. `python3 cad/Tests
 | Datei | Werkstück | Zeit (Schätzung) |
 |---|---|---|
 | `1_materialtest.nc` | Reststück derselben Platte, ≥ 110 × 60 mm | ca. 20 min |
-| `2_passprobe.nc` | Reststück ≥ 45 × 50 mm: zwei 30 mm lange Stücke von Treppe 1, Sollmaß und 0,3 mm weiter | ca. 30 min |
+| `2_passprobe.nc` | Reststück ≥ 45 × 50 mm: zwei 30 mm lange Stücke von Treppe 1, Sollmaß und 0,3 mm weiter | ca. 13 min |
 | `3_platte_markierung.nc` | Platte: Mittelstriche, Ziffern 1 und 2 | unter 1 min |
-| `4_platte_nut.nc` | Platte: Rechtecknut für die Wände der Abdeckung | ca. 70 min mit den Startwerten |
-| `5_platte_treppen.nc` | Platte: Treppe 1 und 2, je 3 mm tief | ca. 95 min mit den Startwerten |
+| `4_platte_nut.nc` | Platte: Rechtecknut für die Wände der Abdeckung, 2 Durchgänge | ca. 36 min |
+| `5_platte_treppen.nc` | Platte: Treppe 1 und 2, je 4 Stufen, 3,2 mm tief | ca. 42 min |
 
-**Die Treppe:** Der Laser schneidet nur senkrecht und jeder Durchgang trägt ca. 0,3 mm ab. Deshalb wird jede Stufe ein Durchgang: Mit jeder Stufe rückt die Fläche um 0,3 mm in Richtung der Spule, so liegt deren Unterseite auf den Stufenkanten („fast schräg“). Die Gegenwand bleibt senkrecht, sonst wäre die Grube von oben nicht zu erreichen. Tiefer als ca. 3–4 mm lohnt sich nicht: Die Spule steht 69 mm hoch, und jeder Millimeter Tiefe kostet viel Laserzeit. Die Stufenhöhe ist `TIEFE_JE_DURCHGANG` aus dem Materialtest. `lage()` in `laser.py` rechnet Treppen und Spulenlage aus, das Fusion-Skript und `sim/teststation.py` nutzen dieselbe Funktion.
+**Die Treppe:** Der Laser schneidet nur senkrecht. Laut Materialtest (20.11.2026, [06](06-testplan.md#laser-materialtest-für-die-teststation)) trägt ein Durchgang bei 600 mm/min und 100 % 0,8 mm ab. Deshalb wird jede Stufe ein Durchgang: Mit jeder Stufe rückt die Fläche um 0,8 mm in Richtung der Spule, so liegt deren Unterseite auf den Stufenkanten („fast schräg“). Vier Stufen ergeben 3,2 mm Tiefe. Die Gegenwand bleibt senkrecht, sonst wäre die Grube von oben nicht zu erreichen. Tiefen von Nut und Treppe sind in `laser.py` ganze Vielfache von `TIEFE_JE_DURCHGANG`. `lage()` rechnet Treppen und Spulenlage aus, das Fusion-Skript und `sim/teststation.py` nutzen dieselbe Funktion. Die Kohleschicht in Nut und Treppen vor dem Einsetzen mit einer Bürste ausbürsten.
 
 Konventionen des Engravers (Repo `JohnsonRepo/engraver`): Nullpunkt G54 an der Innenecke des Anschlags vorn rechts, das Werkstück liegt bei X ≤ 0 und Y ≥ 0. `$32=1`, `$30=1000`, `M4`. Z0 ist der Fokus auf der Oberfläche (Autofokus, 25 mm vorher einlernen). Mit jeder Stufe bzw. jedem Durchgang geht der Fokus um die Tiefe eines Durchgangs nach unten. Die Platte liegt mit der Vorderkante (Katze) rechts am Anschlag, mit der linken Kante vorn.
 
@@ -186,8 +186,8 @@ SwiftUI, CoreBluetooth, SwiftData, iOS 17, Projekt per XcodeGen.
 | # | Schritt | Wer | Stand |
 |---|---|---|---|
 | 1 | `cad/Teststation/laser.py`: Materialtest, Passprobe, Rechtecknut, Treppen | Claude | fertig |
-| 2 | Materialtest lasern und messen, Werte eintragen, Passprobe, Platte lasern | du | |
-| 3 | `cad/Teststation/Teststation.py`: Abdeckung_vorn und Abdeckung_hinten mit Schrägschlitz, Elektronikbox mit Deckel | Claude | geschrieben, in Fusion noch nicht gelaufen |
+| 2 | Materialtest lasern und messen (erledigt 20.11.: 600 mm/min, 100 %, 0,8 mm je Durchgang), Passprobe, Platte lasern | du | Materialtest fertig |
+| 3 | `cad/Teststation/Teststation.py`: Abdeckung_vorn und Abdeckung_hinten mit Schrägschlitz, Elektronikbox mit Deckel | Claude | läuft in Fusion (Rev. 5), noch nicht gedruckt |
 | 4 | `firmware/teststation` mit BLE und Verlauf | Claude | baut, 14 Tests bestanden, am Board ungeprüft |
 | 5 | iOS-App (`ios/`) | Claude, Bauen in Xcode: du | Logik getestet, Oberfläche ungebaut |
 | 6 | Verkabeln (Variante A), Reichweite mit und ohne ESP32 vergleichen | du | |
