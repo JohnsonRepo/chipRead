@@ -6,7 +6,7 @@ Installation auf dem Mac: Ordner nach `~/Library/Application Support/Autodesk/Au
 
 ## Teststation
 
-Teststation am Napf ([`docs/11`](../docs/11-teststation-napf.md)): `Teststation/laser.py` erzeugt den G-Code für den Diodenlaser (Materialtest, Passprobe, Schlitze für die 97er-Antenne in der Spanplatte), `Teststation/Teststation.py` die Druckteile (Abdeckung mit Rand für die Silikonmatte, Einsatz für die 45° geneigte Spule, Elektronikbox). Anleitung in [`Teststation/README.md`](Teststation/README.md).
+Teststation am Napf ([`docs/11`](../docs/11-teststation-napf.md)): `Teststation/laser.py` erzeugt den G-Code für den Diodenlaser (Materialtest, Passprobe, Rechtecknut und Treppen in der Spanplatte), `Teststation/Teststation.py` die Druckteile (je Kipprichtung eine Abdeckung mit Schrägschlitz für die 45° geneigte Spule und Rand für die Silikonmatte, Elektronikbox). Anleitung in [`Teststation/README.md`](Teststation/README.md).
 
 ## ChipLeser_Pruefstand
 
