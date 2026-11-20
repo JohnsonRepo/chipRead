@@ -26,6 +26,7 @@
 #
 # Daneben gehört die gleichnamige .manifest-Datei.
 
+import importlib.util
 import math
 import os
 import sys
@@ -38,17 +39,36 @@ except ImportError:            # außerhalb von Fusion: nur Maßprüfung
     adsk = None
 
 SKRIPT_NAME = 'Teststation'    # = Dateiname des Skripts
-REVISION = 3                   # bei jeder Änderung hochzählen
+REVISION = 4                   # bei jeder Änderung hochzählen
 # r1: Keile ±30/±45° vor der Platte (verworfen 20.11.2026).
 # r2: Haube mit Schürze und drehbarem Einsatz, gerade Schlitze (verworfen 20.11.2026).
 # r3: Nach der Fusion-Skizze des Entwicklers: Abdeckung steckt in einer Rechtecknut,
 #     Schrägschlitz für die Spule in der Abdeckung, Treppe für die untere Spulenkante,
 #     je Kipprichtung eine Abdeckung. Box ohne Flansch direkt an der Plattenkante.
+# r4: laser.py bei jedem Lauf aus dem Skriptordner laden. Fusion behält Module
+#     zwischen den Läufen, "import laser" lieferte eine alte Fassung ohne lage().
 
 BAURAUM_MM = 256.0             # Bambu Lab A1
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import laser as L              # Maße und Lage der Spule, eine Quelle für Platte und Druck
+
+def _laser_laden():
+    """laser.py aus dem Ordner dieses Skripts frisch laden. Nicht über import: Fusion
+    hält den Python-Interpreter zwischen den Läufen am Leben, ein früher geladenes
+    Modul namens laser (alte Fassung oder ein anderes Skript) bliebe sonst stehen."""
+    pfad = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'laser.py')
+    if not os.path.isfile(pfad):
+        raise RuntimeError('laser.py fehlt neben Teststation.py ({}). Beide Dateien in denselben '
+                           'Ordner legen.'.format(pfad))
+    spec = importlib.util.spec_from_file_location('chipread_teststation_laser', pfad)
+    modul = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(modul)
+    for name in ('lage', 'TREPPEN', 'TREPPE_V', 'RING_RAND'):
+        if not hasattr(modul, name):
+            raise RuntimeError('{} hat kein {}: alte laser.py? Ordner aus dem Repo neu kopieren.'.format(pfad, name))
+    return modul
+
+
+L = _laser_laden()             # Maße und Lage der Spule, eine Quelle für Platte und Druck
 
 PLATTE_L, PLATTE_B, PLATTE_D = L.PLATTE_L, L.PLATTE_B, L.PLATTE_D
 YM = PLATTE_B / 2
