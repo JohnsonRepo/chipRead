@@ -160,5 +160,5 @@ Diodenlaser des Entwicklers (LASER TREE 4 W, Repo `engraver`), roher Spanplatten
 | offen | Breite eines Feldes (Soll 4,0 mm) | – | ergibt `KERF` für die flache Nut (Breite − 4,0 + 0,15), bis dahin Startwert 0,15 mm |
 | 20.11.2026 | Passprobe Grube 1 (Stand mit 4-mm-Schacht): 25 Durchgänge, 600 mm/min, 100 %, Fokus je Durchgang 0,8 mm tiefer, Bahnen über 3,85 mm Breite | **Schacht 4,5 mm breit, nur 10 mm tief** (Soll 20 mm) | Breite ergibt `KERF_GRUBE` = 0,65 mm. Tiefe: Der Fokus lief dem Grund davon (Soll 0,8 mm je Durchgang, im Mittel 0,4 mm abgetragen). Neu: Fokus je Durchgang nur 0,5 mm tiefer (`GRUBE_STUFE`), 40 Durchgänge, Pause alle 10. Schacht 2 mm (Vorgabe: 1,8–2 mm reichen) |
 | 20.11.2026 | Eckradius der Spule (97er-Antenne), außen | **5 mm** | wie angenommen, `SPULE_ECKRADIUS` |
-| offen | Passprobe mit 2-mm-Schacht und 0,5 mm je Durchgang: Tiefe nach 10/20/30/40 Durchgängen, Breite oben, Spule bis auf den Grund? | – | Tiefe am Ende in `GRUBE_TIEFE_GEMESSEN` (`laser.py`), dann Fusion-Skript neu |
+| offen | Passprobe mit Fräsnut (6 mm, 20 mm tief) und gelaserten Stufen, 0,5 mm je Durchgang: Tiefe der tiefsten Stufe nach 10/20/30 Durchgängen, Spule bis auf den Grund? | – | Tiefe der Fräsnut in `GRUBE_TIEFE_GEMESSEN` (`laser.py`), dann Fusion-Skript neu |
 

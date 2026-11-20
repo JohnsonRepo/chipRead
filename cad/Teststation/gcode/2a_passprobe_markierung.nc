@@ -1,0 +1,89 @@
+; ChipRead Teststation: Passprobe, Teil 1: Umriss der Fräsnut (Reststück)
+; erzeugt von cad/Teststation/laser.py, nicht von Hand ändern
+; Vorher: Homing, Werkstück an den Anschlag, Autofokus (Z0 = Oberfläche),
+;         Air Assist und Absaugung an, Schutzbrille, Makro Rahmen.
+; Nie unbeaufsichtigt lasern.
+; Reststück derselben Platte, groß genug zum sicheren Fräsen (z. B. 150 x 100 mm), am Anschlag.
+; Nach dem Fräsen das Reststück wieder genau an den Anschlag legen (gleiche Ecke, gleiche Seite oben).
+; Fräsnut 6 mm, 20 mm tief, an den Kreuzen eintauchen.
+G21 G90 G54 G17
+M5 S0
+G0 Z0
+; --- Umriss Fräsnut, Kreuze an den Eintauchpunkten: F3000 S300, 1 Durchgang
+M4 S0
+G0 X-25.644 Y10.000
+G1 F3000 S300
+G1 X-25.644 Y40.000
+G0 X-31.644 Y10.000
+G1 F3000 S300
+G1 X-31.644 Y40.000
+G0 X-25.644 Y10.000
+G1 F3000 S300
+G1 X-25.670 Y9.608
+G1 X-25.747 Y9.224
+G1 X-25.873 Y8.852
+G1 X-26.046 Y8.500
+G1 X-26.264 Y8.174
+G1 X-26.523 Y7.879
+G1 X-26.818 Y7.620
+G1 X-27.144 Y7.402
+G1 X-27.496 Y7.228
+G1 X-27.868 Y7.102
+G1 X-28.253 Y7.026
+G1 X-28.644 Y7.000
+G1 X-29.036 Y7.026
+G1 X-29.421 Y7.102
+G1 X-29.792 Y7.228
+G1 X-30.144 Y7.402
+G1 X-30.471 Y7.620
+G1 X-30.766 Y7.879
+G1 X-31.024 Y8.174
+G1 X-31.242 Y8.500
+G1 X-31.416 Y8.852
+G1 X-31.542 Y9.224
+G1 X-31.619 Y9.608
+G1 X-31.644 Y10.000
+G0 X-27.144 Y10.000
+G1 F3000 S300
+G1 X-30.144 Y10.000
+G0 X-28.644 Y8.500
+G1 F3000 S300
+G1 X-28.644 Y11.500
+G0 X-25.644 Y40.000
+G1 F3000 S300
+G1 X-25.670 Y40.392
+G1 X-25.747 Y40.776
+G1 X-25.873 Y41.148
+G1 X-26.046 Y41.500
+G1 X-26.264 Y41.826
+G1 X-26.523 Y42.121
+G1 X-26.818 Y42.380
+G1 X-27.144 Y42.598
+G1 X-27.496 Y42.772
+G1 X-27.868 Y42.898
+G1 X-28.253 Y42.974
+G1 X-28.644 Y43.000
+G1 X-29.036 Y42.974
+G1 X-29.421 Y42.898
+G1 X-29.792 Y42.772
+G1 X-30.144 Y42.598
+G1 X-30.471 Y42.380
+G1 X-30.766 Y42.121
+G1 X-31.024 Y41.826
+G1 X-31.242 Y41.500
+G1 X-31.416 Y41.148
+G1 X-31.542 Y40.776
+G1 X-31.619 Y40.392
+G1 X-31.644 Y40.000
+G0 X-27.144 Y40.000
+G1 F3000 S300
+G1 X-30.144 Y40.000
+G0 X-28.644 Y38.500
+G1 F3000 S300
+G1 X-28.644 Y41.500
+M5 S0
+G0 Z0
+M5 S0
+G0 Z0
+G0 X0 Y0
+M2

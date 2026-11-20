@@ -40,7 +40,7 @@ except ImportError:            # außerhalb von Fusion: nur Maßprüfung
     adsk = None
 
 SKRIPT_NAME = 'Teststation'    # = Dateiname des Skripts
-REVISION = 7                   # bei jeder Änderung hochzählen
+REVISION = 8                   # bei jeder Änderung hochzählen
 # r1: Keile ±30/±45° vor der Platte (verworfen 20.11.2026).
 # r2: Haube mit Schürze und drehbarem Einsatz, gerade Schlitze (verworfen 20.11.2026).
 # r3: Nach der Fusion-Skizze des Entwicklers: Abdeckung steckt in einer Rechtecknut,
@@ -57,6 +57,9 @@ REVISION = 7                   # bei jeder Änderung hochzählen
 #     40 Stufen zu 0,5 mm (laser.py). Eckradius 5 mm gemessen. Decke 0,5 mm über der
 #     Spule. Mit GRUBE_TIEFE_GEMESSEN in laser.py folgen Spule, Abdeckung und Napf der
 #     gemessenen Tiefe. Stufenprofil ohne doppelte Punkte (Fusion bricht sonst ab).
+# r8: Fräsnut statt Schacht (Vorschlag des Entwicklers 20.11.2026, laser.py
+#     GRUBE_FRAESEN): REF_Platte zeigt je Grube die gefräste Nut (6 mm, runde Enden) und
+#     nur die Stufen, die der Laser daneben ausräumt.
 
 BAURAUM_MM = 256.0             # Bambu Lab A1
 
@@ -72,7 +75,7 @@ def _laser_laden():
     spec = importlib.util.spec_from_file_location('chipread_teststation_laser', pfad)
     modul = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(modul)
-    for name in ('lage', 'TREPPEN', 'TREPPE_V', 'RING_RAND'):
+    for name in ('lage', 'TREPPEN', 'TREPPE_V', 'RING_RAND', 'fraesnut', 'rest_u'):
         if not hasattr(modul, name):
             raise RuntimeError('{} hat kein {}: alte laser.py? Ordner aus dem Repo neu kopieren.'.format(pfad, name))
     return modul
@@ -569,20 +572,35 @@ def referenz_bauen(b, m):
         b.feats.combineFeatures.add(ci)
     except:
         b.warnungen.append('REF_Platte: Nut nur angedeutet')
-    # Gruben: Schacht in der Mitte und an den Ecken als Quader, Treppen unter den Seiten
-    # als Stufenprofil (gleiche Daten wie der G-Code)
+    # Gruben: Schacht bzw. Fräsnut, Ecken als Quader, Treppen unter den Seiten als
+    # Stufenprofil (gleiche Daten wie der G-Code, rest_u zieht die Fräsnut ab)
     for ziffer, l in L.TREPPEN:
         platte = b.root.bRepBodies.itemByName('REF_Platte')
         dg, bd = l['durchgaenge'], l['baender']
         boden = dg[-1]['z_u']
-        lo, hi = dg[0]['mitte']
-        b.quader('REF_Schacht_' + ziffer, lo, hi, -bd['mitte'][1], bd['mitte'][1], boden, 0.01, WEG, platte)
-        lo, hi = dg[0]['ecke']
-        for vz in (1, -1):
-            v0, v1 = sorted((vz * bd['ecke'][0], vz * bd['ecke'][1]))
-            b.quader('REF_Ecke_' + ziffer, lo, hi, v0, v1, boden, 0.01, WEG, platte)
-        links = [(d['seite'][0], z) for d in dg for z in (d['z_o'], d['z_u'])]
-        rechts = [(d['seite'][1], z) for d in reversed(dg) for z in (d['z_u'], d['z_o'])]
+        if L.GRUBE_FRAESEN:
+            u_lo, u_hi, v_lo, v_hi = L.fraesnut(l, L.MV)
+            b.quader('REF_Fraesnut_' + ziffer, u_lo, u_hi, v_lo - L.MV, v_hi - L.MV, boden, 0.01, WEG, platte)
+            for vv in (v_lo, v_hi):
+                b.zylinder('REF_Fraesnut_' + ziffer, (u_lo + u_hi) / 2, vv - L.MV, L.FRAESER_D, boden, 0.01, WEG, platte)
+        else:
+            lo, hi = dg[0]['mitte']
+            b.quader('REF_Schacht_' + ziffer, lo, hi, -bd['mitte'][1], bd['mitte'][1], boden, 0.01, WEG, platte)
+        for lo, hi in L.rest_u(*dg[0]['ecke'], l=l):
+            for vz in (1, -1):
+                v0, v1 = sorted((vz * bd['ecke'][0], vz * bd['ecke'][1]))
+                b.quader('REF_Ecke_' + ziffer, lo, hi, v0, v1, boden, 0.01, WEG, platte)
+        # Stufen: je Durchgang das Stück, das der Laser unter der Seite ausräumt
+        stufen = []
+        for d in dg:
+            st = L.rest_u(*d['seite'], l=l)
+            if not st:
+                break
+            stufen.append((min(a for a, _ in st), max(c for _, c in st), d['z_o'], d['z_u']))
+        if not stufen:
+            continue
+        links = [(lo, z) for lo, _, z_o, z_u in stufen for z in (z_o, z_u)]
+        rechts = [(hi, z) for _, hi, z_o, z_u in reversed(stufen) for z in (z_u, z_o)]
         profil = _vereinfachen([(links[0][0], 0.01)] + links + rechts + [(rechts[-1][0], 0.01)])
         for vz in (1, -1):
             v0, v1 = sorted((vz * bd['seite'][0], vz * bd['seite'][1]))

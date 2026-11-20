@@ -15,12 +15,17 @@ Erzeugt im Ordner gcode/ neben diesem Skript:
 
   1_materialtest.nc       Reststück derselben Spanplatte: Felder bei verschiedener
                           Leistung, Geschwindigkeit und Zahl der Durchgänge
-  2_passprobe.nc          Reststück: Endstück von Grube 1 (30 mm lang) in voller Tiefe:
-                          schafft der Laser den Schacht, passt die Spulenecke?
-  3_platte_markierung.nc  Platte: Mittelstriche, Ziffern 1 und 2 an den Gruben
+  Mit GRUBE_FRAESEN = True (Standard) fräst die Oberfräse je Grube eine gerade Nut auf
+  volle Tiefe, der Laser markiert sie vorher und lasert danach nur die Stufen:
+  2a_passprobe_markierung.nc  Reststück: Umriss der Fräsnut für das Endstück von Grube 1
+  2b_passprobe_stufen.nc      Reststück, nach dem Fräsen: Stufen des Endstücks
+  3_platte_markierung.nc  Platte: Mittelstriche, Ziffern 1 und 2, Umriss der Fräsnuten
+                          mit Kreuzen für die Vorbohrungen
   4_platte_nut.nc         Platte: Rechtecknut für die Wände der Abdeckung
-  5_platte_grube1.nc      Platte: Grube 1 (Schacht 20 mm, Treppen unter den Seiten)
-  6_platte_grube2.nc      Platte: Grube 2
+  5_platte_stufen1.nc     Platte, nach dem Fräsen: Stufen von Grube 1
+  6_platte_stufen2.nc     Platte, nach dem Fräsen: Stufen von Grube 2
+  Mit GRUBE_FRAESEN = False lasert der Laser alles (2_passprobe.nc, 5_platte_grube1.nc,
+  6_platte_grube2.nc).
   teststation.svg         Vorschau im Maßstab 1:1
 
 Die Geometrie der geneigten Spule (lage(), treppe()) nutzen auch das Fusion-Skript
@@ -93,6 +98,18 @@ TREPPE_UEBERLAENGE = 1.0  # je Ende über die Spule hinaus
 SPULE_ECKRADIUS = 5.0     # Außenradius der Spulenecken, gemessen 20.11.2026
 SCHACHT_BREITE = 2.0      # Vorgabe 20.11.2026 (1,8–2 mm reichen, 4,5 mm waren zu viel)
 SCHACHT_SPIEL_MIN = 0.1   # je Seite mindestens zwischen Wicklung und Schachtwand
+
+# --- Fräsen statt Lasern (Vorschlag des Entwicklers 20.11.2026) ---------------------------
+# Die Oberfräse fräst je Grube eine gerade Nut auf volle Tiefe (Tiefenanschlag), der Laser
+# markiert sie vorher (Umriss, Kreuze für die Vorbohrungen) und lasert danach nur noch die
+# Stufen unter den Seiten der Spule. Die Außenkante der Nut (gegenüber den Stufen) liegt
+# an der Außenkante des Schachts, zu den Stufen hin ist die Nut so breit wie der Fräser.
+# Die Breite stört nicht: Die Spule halten Schrägschlitz, Grund und Decke. Je breiter der
+# Fräser, desto mehr von den tiefen Ecken und Stufen nimmt er mit.
+GRUBE_FRAESEN = True
+FRAESER_D = 6.0           # vorhanden 3, 4, 5, 6 mm. Die Schneidenlänge muss TREPPE_TIEFE schaffen
+LASER_IN_NUT = 0.5        # Stufen reichen so weit in die Fräsnut (kein Steg, falls die Nut etwas versetzt ist)
+REST_MIN = 0.5            # schmalere Reste neben der Fräsnut lasert der Laser nicht (die Prüfung zeigt, ob das geht)
 SPULE_VORN = 10.0         # vorderster Punkt von Spule bzw. Grube ab der Vorderkante (3,6 mm Steg zur Nut)
 
 # --- Rechtecknut für die Wände der Abdeckung -------------------------------------------
@@ -197,6 +214,42 @@ def buendel_halb(richtung_e):
     return math.hypot(SPULE_BUENDEL / 2 * ps, SPULE_DICKE / 2 * pn)
 
 
+def fraesnut(l, mv):
+    """Fräsnut einer Grube: (u_lo, u_hi, v_lo, v_hi), auf voller Breite von v_lo bis v_hi.
+    Der Fräser taucht bei v_lo und v_hi auf der Mittellinie ein, die runden Enden reichen
+    FRAESER_D / 2 darüber hinaus."""
+    sch_lo, sch_hi = l["durchgaenge"][-1]["mitte"]
+    if l["richtung"] == "vorn":                   # Stufen bei kleinerem u
+        u_lo, u_hi = sch_hi - FRAESER_D, sch_hi
+    else:
+        u_lo, u_hi = sch_lo, sch_lo + FRAESER_D
+    a = SPULE_AUSSEN / 2 + TREPPE_UEBERLAENGE
+    return u_lo, u_hi, mv - a, mv + a
+
+
+def rest_u(lo, hi, l, mv=None):
+    """u-Bereich lo..hi ohne die Fräsnut: Liste der Stücke, die der Laser ausräumt
+    (bis LASER_IN_NUT in die Nut hinein). Reste unter REST_MIN fallen weg."""
+    if not GRUBE_FRAESEN:
+        return [(lo, hi)]
+    t_lo, t_hi, _, _ = fraesnut(l, MV if mv is None else mv)
+    if hi <= t_lo or lo >= t_hi:
+        return [(lo, hi)]
+    stuecke = []
+    if t_lo - lo >= REST_MIN:
+        stuecke.append((lo, t_lo + LASER_IN_NUT))
+    if hi - t_hi >= REST_MIN:
+        stuecke.append((t_hi - LASER_IN_NUT, hi))
+    return stuecke
+
+
+def laser_rechtecke(d, l, mv):
+    """Was der Laser in Durchgang d ausräumt: die Rechtecke der Grube, mit Fräsnut ohne
+    deren Bereich (rest_u)."""
+    return [(a, b, v0, v1) for lo, hi, v0, v1 in rechtecke(d, l["baender"], mv)
+            for a, b in rest_u(lo, hi, l, mv)]
+
+
 def lage(richtung):
     """Lage der 45°-Spule für richtung "vorn" (hohe Kante zur Katze, Grube 1) oder
     "hinten" (hohe Kante hinten, Grube 2). Maße in mm, u ab Vorderkante, z = 0
@@ -272,11 +325,14 @@ def spule_in_grube(l, mv):
                 continue
             # beim Einsetzen fährt der Punkt senkrecht durch alle Durchgänge darüber
             for dg in l["durchgaenge"][:min(int(-z / GRUBE_STUFE), len(l["durchgaenge"]) - 1) + 1]:
+                frei = laser_rechtecke(dg, l, mv) + ([fraesnut(l, mv)] if GRUBE_FRAESEN else [])
                 if not any(lo - 1e-6 <= x <= hi + 1e-6 and v0 - 1e-6 <= v <= v1 + 1e-6
-                           for lo, hi, v0, v1 in rechtecke(dg, l["baender"], mv)):
+                           for lo, hi, v0, v1 in frei):
                     fehler.append(f"Spule stößt an die Grube bei s={p_s:.1f}, q={p_q:.1f}, z={z:.1f}")
                     break
     sp_schacht = (SCHACHT_BREITE / 2 - buendel_halb((1.0, 0.0)))
+    if GRUBE_FRAESEN and FRAESER_D < SCHACHT_BREITE:
+        fehler.append(f"Fräser {FRAESER_D} mm schmaler als der Schacht ({SCHACHT_BREITE} mm)")
     if sp_schacht < SCHACHT_SPIEL_MIN - 1e-9:
         fehler.append(f"Schacht zu schmal: {sp_schacht:.2f} mm Spiel je Seite")
     return fehler
@@ -381,16 +437,20 @@ def rechteck_bahnen(lo, hi, v0, v1, umkehren=False, kerf=KERF):
 
 def grube_jobs(l, mv, name, u_versatz=0.0, v_fenster=None):
     """Je Durchgang ein Job, Fokus auf der Tiefe des Durchgangs. v_fenster schneidet
-    die Grube in v zu (für die Passprobe)."""
+    die Grube in v zu (für die Passprobe). Mit Fräsnut nur die Stufen daneben, die Jobs
+    enden mit dem letzten Durchgang, der noch etwas auszuräumen hat."""
     jobs = []
+    n_ges = len([d for d in l["durchgaenge"] if laser_rechtecke(d, l, mv)])
     for k, d in enumerate(l["durchgaenge"]):
         rects = []
-        for lo, hi, v0, v1 in rechtecke(d, l["baender"], mv):
+        for lo, hi, v0, v1 in laser_rechtecke(d, l, mv):
             if v_fenster:
                 v0, v1 = max(v0, v_fenster[0]), min(v1, v_fenster[1])
                 if v1 <= v0:
                     continue
             rects.append((lo + u_versatz, hi + u_versatz, v0, v1))
+        if not rects:
+            break
         rects.sort(key=lambda r: r[2])               # quer über die Platte der Reihe nach
         if k % 2:
             rects.reverse()
@@ -398,13 +458,19 @@ def grube_jobs(l, mv, name, u_versatz=0.0, v_fenster=None):
         for r in rects:
             bahnen += rechteck_bahnen(*r, umkehren=bool(k % 2), kerf=KERF_GRUBE)
         jobs.append((bahnen, NUT_F, NUT_S, 1, f"{name}, Stufe {k + 1}", -d["z_o"]))
-        if PAUSE_ALLE and (k + 1) % PAUSE_ALLE == 0 and k + 1 < len(l["durchgaenge"]):
+        if PAUSE_ALLE and (k + 1) % PAUSE_ALLE == 0 and k + 1 < n_ges:
             soll = -d["z_u"]
+            if GRUBE_FRAESEN:
+                wo = "Die tiefste Stufe neben der Fräsnut soll"
+                ende = "Sonst in CNCjs fortsetzen."
+            else:
+                wo = "Der Schacht soll"
+                ende = f"Ist sie schon über {TREPPE_TIEFE:.0f} mm, abbrechen: tief genug. Sonst in CNCjs fortsetzen."
             jobs.append((None, 0, 0, 0, [
-                f"PAUSE nach Durchgang {k + 1} von {len(l['durchgaenge'])}: Schacht soll jetzt ca. {soll:.1f} mm tief sein.",
-                "Kohle aus dem Schacht saugen, Tiefe mit dem Tiefenmaß messen und notieren.",
+                f"PAUSE nach Durchgang {k + 1} von {n_ges}: {wo} jetzt ca. {soll:.1f} mm tief sein.",
+                "Kohle heraussaugen, Tiefe mit dem Tiefenmaß messen und notieren.",
                 f"Liegt sie mehr als 1 mm unter {soll:.1f} mm, abbrechen: Der Laser kommt nicht hinterher.",
-                f"Ist sie schon über {TREPPE_TIEFE:.0f} mm, abbrechen: tief genug. Sonst in CNCjs fortsetzen."], 0.0))
+                ende], 0.0))
     return jobs
 
 
@@ -419,12 +485,25 @@ def ring_durchgaenge():
     return RING_DURCHGAENGE
 
 
+def fraes_umriss(u_lo, u_hi, v_lo, v_hi, kreuz=1.5):
+    """Umriss einer Fräsnut (gerade Kanten, runde Enden) und Kreuze an den Eintauchpunkten."""
+    r, um = (u_hi - u_lo) / 2, (u_lo + u_hi) / 2
+    bahnen = [linie(u_lo, v_lo, u_lo, v_hi), linie(u_hi, v_lo, u_hi, v_hi)]
+    for vm, vz in ((v_lo, -1), (v_hi, 1)):
+        bahnen.append([(um - r * math.cos(math.pi * i / 24), vm + vz * r * math.sin(math.pi * i / 24))
+                       for i in range(25)])
+        bahnen += [linie(um - kreuz, vm, um + kreuz, vm), linie(um, vm - kreuz, um, vm + kreuz)]
+    return bahnen
+
+
 def platte_markierung():
     r = RING_RAND - 1.0
     bahnen = [linie(RAND_FREI, MV, r, MV), linie(PLATTE_L - r, MV, PLATTE_L - RAND_FREI, MV)]   # Mittelstriche
     for ziffer, l in TREPPEN:
         um = sum(l["treppe"]) / 2
         bahnen += text(um + textbreite(ziffer) / 2, TREPPE_V[0] - 6.5, ziffer)
+        if GRUBE_FRAESEN:
+            bahnen += fraes_umriss(*fraesnut(l, MV))
     return bahnen
 
 
@@ -441,6 +520,14 @@ def pruefe_platte():
         fehler.append("Gruben zu dicht beieinander")
     if TREPPE_V[0] < ring_innen + 6:
         fehler.append("Grube zu dicht an der seitlichen Nut")
+    if GRUBE_FRAESEN:
+        for ziffer, l in TREPPEN:
+            u_lo, u_hi, v_lo, v_hi = fraesnut(l, MV)
+            if min(u_lo, PLATTE_L - u_hi) < ring_innen + 3 or v_lo - FRAESER_D / 2 < ring_innen + 3:
+                fehler.append(f"Fräsnut {ziffer} zu dicht an der Rechtecknut")
+        (a1, b1, _, _), (a2, b2, _, _) = fraesnut(l1, MV), fraesnut(l2, MV)
+        if a1 < b2 + 10:
+            fehler.append("Fräsnuten zu dicht beieinander")
     if TREPPE_TIEFE > PLATTE_D - 4:
         fehler.append("Grube zu tief für die Platte (mindestens 4 mm Boden)")
     if fehler:
@@ -477,19 +564,31 @@ def materialtest():
     return jobs
 
 
-def passprobe():
-    """Endstück von Grube 1 (30 mm: Schacht, Ecke und Seite) auf einem Reststück,
-    in voller Tiefe. Zeigt, ob der Laser den 20-mm-Schacht schafft und die Ecke der
-    Spule hineinpasst."""
+def _probe_lage():
+    """Endstück von Grube 1 (30 mm) auf dem Reststück: (Lage, mv, u-Versatz, v-Fenster)."""
     l = TREPPEN[0][1]
     lo, hi = l["treppe"]
     v_ende = MV + SPULE_AUSSEN / 2 + TREPPE_UEBERLAENGE
     fenster = (v_ende - 30.0, v_ende)
     u_versatz = 10.0 - lo
-    v_versatz = 8.0 - fenster[0]
-    jobs = []
-    return grube_jobs(l, MV + v_versatz, "Probe", u_versatz,
-                      (fenster[0] + v_versatz, fenster[1] + v_versatz))
+    v_versatz = 10.0 - fenster[0]
+    return l, MV + v_versatz, u_versatz, (fenster[0] + v_versatz, fenster[1] + v_versatz)
+
+
+def passprobe():
+    """Endstück von Grube 1 (30 mm: Schacht bzw. Fräsnut, Ecke und Seite) auf einem
+    Reststück, in voller Tiefe. Zeigt, ob der Laser die Tiefe schafft und die Ecke der
+    Spule hineinpasst."""
+    l, mv, u_versatz, fenster = _probe_lage()
+    return grube_jobs(l, mv, "Probe", u_versatz, fenster)
+
+
+def passprobe_markierung():
+    """Umriss der Fräsnut für die Passprobe: vom Anfang des Endstücks (dort eintauchen)
+    bis zu seinem Ende."""
+    l, mv, u_versatz, fenster = _probe_lage()
+    u_lo, u_hi, v_lo, v_hi = fraesnut(l, mv)
+    return fraes_umriss(u_lo + u_versatz, u_hi + u_versatz, fenster[0], v_hi)
 
 
 # =============================================================================
@@ -562,7 +661,10 @@ def alle_bahnen(jobs):
 def main():
     pruefe_platte()
     os.makedirs(AUSGABE, exist_ok=True)
-    for alt in ("4_platte_schlitze.nc", "5_platte_treppen.nc"):   # Dateien früherer Stände
+    alte = ["4_platte_schlitze.nc", "5_platte_treppen.nc"]       # Dateien früherer Stände
+    alte += (["2_passprobe.nc", "5_platte_grube1.nc", "6_platte_grube2.nc"] if GRUBE_FRAESEN else
+             ["2a_passprobe_markierung.nc", "2b_passprobe_stufen.nc", "5_platte_stufen1.nc", "6_platte_stufen2.nc"])
+    for alt in alte:
         if os.path.exists(os.path.join(AUSGABE, alt)):
             os.remove(os.path.join(AUSGABE, alt))
     ring = rechteck_ring(RING_RAND, RING_BREITE)
@@ -573,35 +675,60 @@ def main():
     probe = passprobe()
     (_, l1), (_, l2) = TREPPEN
 
+    stufen_hinweis = [f"Fokus je Durchgang {GRUBE_STUFE} mm tiefer. Alle {PAUSE_ALLE} Durchgänge Pause (M0):",
+                      "Kohle saugen, Tiefe messen, dann in CNCjs fortsetzen. Glut beobachten."]
     dateien = [
         ("1_materialtest.nc", "Materialtest (Reststück, mind. 110 x 60 mm)", test,
          ["Felder 15 x 4 mm. Zeilen: F in 100 mm/min (3/6/12), Spalten: S in % (60/80/100).",
           f"Rechte Spalte: F{TEST_TIEFE_FS[0]} S{TEST_TIEFE_FS[1]} mit 2/4/6 Durchgängen, "
           f"Fokus je Durchgang {TIEFE_JE_DURCHGANG} mm tiefer.",
           "Messen: Tiefe (Tiefenmaß) und Breite jedes Feldes, Brandspuren notieren."]),
-        ("2_passprobe.nc", "Passprobe (Reststück, mind. 50 x 45 mm)", probe,
-         [f"Endstück von Grube 1 (30 mm lang: Schacht, Ecke, Seite), {TREPPE_TIEFE:.0f} mm tief,",
-          f"{TREPPE_STUFEN} Durchgänge, Fokus je Durchgang {GRUBE_STUFE} mm tiefer, Schacht {SCHACHT_BREITE} mm breit.",
-          f"Alle {PAUSE_ALLE} Durchgänge Pause (M0): Kohle saugen, Tiefe messen, dann fortsetzen.",
-          "Am Ende: Tiefe und Breite des Schachts messen. Spulenecke unter 45° von oben einsetzen:",
-          "Sie muss bis auf den Grund gehen und mit der Seite auf den Stufen liegen."]),
-        ("3_platte_markierung.nc", "Platte: Markierung", [(mark, MARK_F, MARK_S, 1, "Mittelstriche, Ziffern", 0.0)],
-         [f"Platte {PLATTE_L:.0f} x {PLATTE_B:.0f} x {PLATTE_D:.0f} mm, Vorderkante (Katze) rechts am Anschlag."]),
+    ]
+    if GRUBE_FRAESEN:
+        pm = passprobe_markierung()
+        dateien += [
+            ("2a_passprobe_markierung.nc", "Passprobe, Teil 1: Umriss der Fräsnut (Reststück)",
+             [(pm, MARK_F, MARK_S, 1, "Umriss Fräsnut, Kreuze an den Eintauchpunkten", 0.0)],
+             [f"Reststück derselben Platte, groß genug zum sicheren Fräsen (z. B. 150 x 100 mm), am Anschlag.",
+              "Nach dem Fräsen das Reststück wieder genau an den Anschlag legen (gleiche Ecke, gleiche Seite oben).",
+              f"Fräsnut {FRAESER_D:.0f} mm, {TREPPE_TIEFE:.0f} mm tief, an den Kreuzen eintauchen."]),
+            ("2b_passprobe_stufen.nc", "Passprobe, Teil 2: Stufen (nach dem Fräsen)", probe,
+             ["Erst die Nut fräsen, dann das Reststück wieder an den Anschlag, Autofokus.",
+              "Endstück von Grube 1 (30 mm lang): Stufen und Ecke neben der Fräsnut."] + stufen_hinweis +
+             ["Am Ende: Spulenecke unter 45° von oben einsetzen. Sie muss bis auf den Grund",
+              "gehen und mit der Seite auf den Stufen liegen."]),
+        ]
+    else:
+        dateien += [
+            ("2_passprobe.nc", "Passprobe (Reststück, mind. 50 x 45 mm)", probe,
+             [f"Endstück von Grube 1 (30 mm lang: Schacht, Ecke, Seite), {TREPPE_TIEFE:.0f} mm tief,",
+              f"Schacht {SCHACHT_BREITE} mm breit."] + stufen_hinweis +
+             ["Am Ende: Tiefe und Breite des Schachts messen. Spulenecke unter 45° von oben einsetzen:",
+              "Sie muss bis auf den Grund gehen und mit der Seite auf den Stufen liegen."]),
+        ]
+    dateien += [
+        ("3_platte_markierung.nc", "Platte: Markierung",
+         [(mark, MARK_F, MARK_S, 1, "Mittelstriche, Ziffern" + (", Umriss der Fräsnuten" if GRUBE_FRAESEN else ""), 0.0)],
+         [f"Platte {PLATTE_L:.0f} x {PLATTE_B:.0f} x {PLATTE_D:.0f} mm, Vorderkante (Katze) rechts am Anschlag."] +
+         ([f"Fräsnuten: Umriss {FRAESER_D:.0f} mm breit, Kreuze = Eintauchpunkte (vorbohren)."] if GRUBE_FRAESEN else [])),
         ("4_platte_nut.nc", "Platte: Rechtecknut für die Wände der Abdeckung",
          [(ring, NUT_F, NUT_S, ring_durchgaenge(), "Rechtecknut", 0.0)],
          [f"Nut {RING_BREITE} mm breit, {RING_TIEFE} mm tief, Außenkante {RING_RAND} mm von der Plattenkante.",
           "Nach jedem Durchgang Glut prüfen. Zwischendurch pausieren ist erlaubt."]),
-        ("5_platte_grube1.nc", "Platte: Grube 1 (hohe Kante vorn, Abdeckung_vorn)", gruben[0],
-         [f"Grube 1, {TREPPE_TIEFE:.0f} mm tief, {TREPPE_STUFEN} Durchgänge, Fokus je Durchgang {GRUBE_STUFE} mm tiefer.",
-          f"Schacht {SCHACHT_BREITE} mm breit über die ganze Länge, Treppen unter den Seiten der Spule.",
-          f"Alle {PAUSE_ALLE} Durchgänge Pause (M0): Kohle saugen, Tiefe messen, dann fortsetzen.",
-          "Glut im Schacht beobachten."]),
-        ("6_platte_grube2.nc", "Platte: Grube 2 (hohe Kante hinten, Abdeckung_hinten)", gruben[1],
-         [f"Grube 2, {TREPPE_TIEFE:.0f} mm tief, {TREPPE_STUFEN} Durchgänge, Fokus je Durchgang {GRUBE_STUFE} mm tiefer.",
-          f"Schacht {SCHACHT_BREITE} mm breit über die ganze Länge, Treppen unter den Seiten der Spule.",
-          f"Alle {PAUSE_ALLE} Durchgänge Pause (M0): Kohle saugen, Tiefe messen, dann fortsetzen.",
-          "Glut im Schacht beobachten."]),
     ]
+    for nr, (ziffer, l), jobs, wo in ((5, TREPPEN[0], gruben[0], "hohe Kante vorn, Abdeckung_vorn"),
+                                     (6, TREPPEN[1], gruben[1], "hohe Kante hinten, Abdeckung_hinten")):
+        if GRUBE_FRAESEN:
+            dateien.append((f"{nr}_platte_stufen{ziffer}.nc", f"Platte: Stufen von Grube {ziffer} ({wo}), nach dem Fräsen", jobs,
+                            [f"Erst die Fräsnut {ziffer} fräsen ({FRAESER_D:.0f} mm, {TREPPE_TIEFE:.0f} mm tief), "
+                             "dann Platte wieder an den Anschlag, Autofokus.",
+                             f"Stufen unter den Seiten der Spule und Ecken neben der Fräsnut, "
+                             f"{len([j for j in jobs if j[0] is not None])} Durchgänge."] + stufen_hinweis))
+        else:
+            dateien.append((f"{nr}_platte_grube{ziffer}.nc", f"Platte: Grube {ziffer} ({wo})", jobs,
+                            [f"Grube {ziffer}, {TREPPE_TIEFE:.0f} mm tief, {TREPPE_STUFEN} Durchgänge.",
+                             f"Schacht {SCHACHT_BREITE} mm breit über die ganze Länge, Treppen unter den Seiten der Spule."]
+                            + stufen_hinweis))
     print("Teststation, Laserdateien in", os.path.relpath(AUSGABE))
     gesamt = 0.0
     for datei, name, jobs, hinweise in dateien:
@@ -617,7 +744,8 @@ def main():
         ("Platte von oben, Lage wie auf der Maschine (Anschlag rechts unten), 1:1", PLATTE_L, PLATTE_B,
          [(ring, "#b04000", 0.12), (alle_bahnen(treppen), "#b04000", 0.12), (mark, "black", 0.3)]),
         ("Materialtest", 110, 60, [(alle_bahnen(test), "#b04000", 0.12)]),
-        ("Passprobe", 50, 45, [(alle_bahnen(probe), "#b04000", 0.12)]),
+        ("Passprobe", 50, 50, [(alle_bahnen(probe), "#b04000", 0.12)] +
+         ([(passprobe_markierung(), "black", 0.3)] if GRUBE_FRAESEN else [])),
     ]
     with open(os.path.join(AUSGABE, "teststation.svg"), "w") as fh:
         fh.write(svg(teile))
@@ -627,10 +755,18 @@ def main():
     for ziffer, l in TREPPEN:
         d0, dn = l["durchgaenge"][0], l["durchgaenge"][-1]
         print(f"  Grube {ziffer} (hohe Kante {l['richtung']}): oben u = {l['treppe'][0]:.2f} bis {l['treppe'][1]:.2f} mm, "
-              f"Schacht u = {dn['mitte'][0]:.2f} bis {dn['mitte'][1]:.2f} mm ({dn['mitte'][1] - dn['mitte'][0]:.1f} breit), "
+              f"{'Platz für die Wicklung' if GRUBE_FRAESEN else 'Schacht'} u = {dn['mitte'][0]:.2f} bis {dn['mitte'][1]:.2f} mm ({dn['mitte'][1] - dn['mitte'][0]:.1f} breit), "
               f"Seiten oben u = {d0['seite'][0]:.2f} bis {d0['seite'][1]:.2f} mm")
         print(f"      obere Spulenkante bei u = {l['oben_u']:.1f} mm, {l['oben_z']:.1f} mm über der Platte"
               + (f" (Grube gemessen {GRUBE_TIEFE_GEMESSEN} mm)" if GRUBE_TIEFE_GEMESSEN else ""))
+    if GRUBE_FRAESEN:
+        for ziffer, l in TREPPEN:
+            u_lo, u_hi, v_lo, v_hi = fraesnut(l, MV)
+            n = len([j for j in grube_jobs(l, MV, "") if j[0] is not None])
+            kante = u_hi if l["richtung"] == "vorn" else u_lo
+            print(f"  Fräsnut {ziffer}: u = {u_lo:.2f} bis {u_hi:.2f} mm ({FRAESER_D:.0f} mm, Außenkante u = {kante:.2f}), "
+                  f"eintauchen bei v = {v_lo:.1f} und {v_hi:.1f} mm, {TREPPE_TIEFE:.1f} mm tief; "
+                  f"Laser danach {n} Durchgänge bis {n * GRUBE_STUFE:.1f} mm")
     print(f"  Wicklung unter {KIPPWINKEL:.0f}° waagerecht {2 * buendel_halb((1.0, 0.0)):.2f} mm breit, "
           f"Schacht {SCHACHT_BREITE} mm (Spiel {SCHACHT_BREITE / 2 - buendel_halb((1.0, 0.0)):.2f} je Seite)")
     print(f"  Rechtecknut: Außenkante {RING_RAND} mm von der Plattenkante, {RING_BREITE} breit, {RING_TIEFE} tief")
