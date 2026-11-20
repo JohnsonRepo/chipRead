@@ -465,7 +465,7 @@ def gcode(name, jobs, hinweise):
     z += ["G21 G90 G54 G17", "M5 S0", "G0 Z0"]
     zeit, pos = 0.0, (0.0, 0.0)
     for bahnen, f, s, n, text_, versatz in jobs:
-        z.append(f"; --- {text_}: F{f} S{s}, {n} {"Durchgang" if n == 1 else "Durchgänge"}")
+        z.append(f"; --- {text_}: F{f} S{s}, {n} {'Durchgang' if n == 1 else 'Durchgänge'}")
         for k in range(n):
             tiefe = (versatz + k * TIEFE_JE_DURCHGANG) if Z_NACHFUEHREN else 0.0
             if n > 1 or tiefe:
