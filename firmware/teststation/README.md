@@ -1,0 +1,124 @@
+# Teststation-Firmware
+
+Liest das Lesemodul ZC-134 im Dauerbetrieb, fasst die Lesungen zu Besuchen zusammen, speichert sie im Flash und gibt sie per Bluetooth LE an die iPhone-App ([`ios/`](../../ios/README.md)). Plan, Aufbau und Messablauf: [`docs/11`](../../docs/11-teststation-napf.md).
+
+Board: das ideaspark-ESP32 mit 0,96"-OLED vom Prüfstand. Der Parser `lib/fdxb` kommt aus dem [Tischtest](../tischtest/README.md) und ist dort am echten Modul geprüft.
+
+## Verkabelung
+
+Zwei getrennte Akkus: Das Modul hängt allein am 9-V-Akku, ohne Regler. Der ESP32 läuft über sein USB-Kabel am NP-F750 (5-V-Ausgang). ESP32, NP-F und USB-Kabel mindestens 30 cm von der Antenne entfernt.
+
+**Variante A, gemeinsame Masse** (Standard, wie am Prüfstand):
+
+| Lesemodul ZC-134 | nach | Hinweis |
+|---|---|---|
+| +5-9V | 9-V-Akku + (über Schalter) | kein Regler |
+| GND | 9-V-Akku − **und** ESP32 GND | gemeinsame Masse, sonst kommt kein Signal an |
+| TXD | BAT85: Kathode an TXD, Anode an GPIO 26. Dazu 10 kΩ von GPIO 26 nach 3V3 | pegelunabhängig, der ESP32 sieht 3,3 V bzw. ca. 0,3 V |
+| RXD | frei | siehe unten |
+| ANT1, ANT2 | Antenne | Originalzuleitung, Polung egal |
+
+| ESP32 | nach |
+|---|---|
+| USB | NP-F750, 5-V-Ausgang |
+| GPIO 27 | Taster nach GND (kurz: Anzeige wechseln, beim Einschalten halten: Selbsttest) |
+| GPIO 21 / 22 | OLED (auf dem Board) |
+
+**Variante B, ohne gemeinsame Masse:** Falls die Reichweite sinkt, sobald der ESP32 angeschlossen ist (Vergleich mit der Lese-LED am Modul allein).
+
+| PC817 | nach |
+|---|---|
+| Pin 1 (Anode) | über 1 kΩ an TXD des Moduls |
+| Pin 2 (Kathode) | GND des Moduls |
+| Pin 4 (Kollektor) | GPIO 26, dazu 4,7 kΩ nach 3V3 |
+| Pin 3 (Emitter) | GND des ESP32 |
+
+Dann in `src/config.h` `MODUL_RX_INVERTIERT = true` setzen. Prüfsummenfehler: 4,7 kΩ auf 2,2 kΩ verkleinern. Fällt TXD mit dem Optokoppler unter ca. 3 V, 1 kΩ auf 2,2 kΩ erhöhen.
+
+**RXD (wiederholte Ausgabe):** Das Modul meldet eine Nummer nur einmal je Annäherung. Laut Händler gibt es sie erneut aus, wenn RXD kurz auf Low geht. Erst den Ruhepegel an RXD messen. Dann Variante A über einen 2N7000 (Drain an RXD, Source an GND, Gate über 220 Ω an GPIO 33, 100 kΩ von Gate nach GND), Variante B über einen zweiten PC817. In `config.h` `RXD_PIN = 33`. Die Firmware zieht RXD dann etwa dreimal pro Sekunde für 50 ms auf Low.
+
+## Flashen
+
+Im Ordner `firmware/teststation`:
+
+```bash
+pio run -e esp32 -t upload
+```
+
+```bash
+pio device monitor -e esp32
+```
+
+```bash
+pio test -e native
+```
+
+Die Tests prüfen Besuchslogik und Nachrichten ohne Hardware.
+
+## Bedienung
+
+- Einschalten genügt: Das Modul liest dauernd, die Station speichert jeden Besuch.
+- **OLED:** oben `BLE` (App verbunden), `UHR` (Uhr gestellt), `A3` (Aufbau 3), rechts die Zahl der Besuche seit dem Start. Darunter die letzte Nummer: Land, dann zweimal 6 Ziffern, unten die Lesungen im Besuch und wie lange die letzte her ist. Der **Punkt** rechts oben leuchtet, solange der Chip gelesen wird.
+- **Taster kurz:** Übersicht (Aufbau, Besuche, Lesungen, Prüfsummenfehler) und zurück.
+- **Selbsttest:** Brücke GPIO 25 → GPIO 26, Modul-TXD abziehen, beim Einschalten den Taster halten (oder `test` in der Konsole oder in der App). `TEST OK` heißt: Empfang, Parser, Besuch und BLE-Meldung arbeiten. Der Testchip 999 000000123456 landet dabei als Besuch im Verlauf.
+- **USB-Konsole** (115200 Baud): `status`, `test`, `zeit <unix>`, `aufbau <n> [name]`, `verlauf`, `loeschen`.
+
+## Besuche
+
+Lesungen derselben Nummer mit weniger als 30 s Abstand ergeben einen Besuch. Er endet 30 s nach der letzten Lesung, beim Wechsel des Aufbaus oder wenn mehr als 4 Katzen gleichzeitig offen sind (dann der älteste). Erst dann steht er im Flash (36 Byte, bis zu 4000 Besuche, danach fällt die ältere Hälfte weg). Fällt der Strom während eines Besuchs aus, fehlt dieser eine Besuch.
+
+Die Station hat keine Uhr. Sie zählt die Starts und die Sekunden seit dem Start. Stellt die App die Uhr, merkt sich die Station die Unix-Zeit dieses Starts (für die letzten 16 Starts). Besuche aus Starts ohne gestellte Uhr haben `von` = 0, die App zeigt sie dann mit der Startnummer.
+
+## Protokoll (BLE)
+
+Name `ChipRead-Station`. Ein Dienst, drei Merkmale, Nachrichten als JSON unter 180 Byte (iOS handelt eine MTU von 185 aus).
+
+| Merkmal | UUID | Art |
+|---|---|---|
+| Dienst | `b6b03b2d-402c-4c0c-a0c9-38d733c83e7b` | |
+| `status` | `148f17e8-d497-4443-a4c0-b0036cddd692` | lesen, melden (alle 5 s und nach jedem Befehl) |
+| `daten` | `25642039-a4f5-4db8-a1ef-b5861746d1b4` | melden |
+| `befehl` | `a41a8f1c-7584-47b4-bdbf-c1bf6d4436d3` | schreiben (mit Antwort) |
+
+Von der Station:
+
+```json
+{"t":"status","fw":"1.0","up":812,"uhr":1,"boot":3,"a":2,"name":"Keil +45","bes":57,"next":61,"les":930,"err":0,"offen":1}
+{"t":"lesung","nr":"276098100123456","zeit":1763650012,"s":812,"boot":3,"a":2,"id":60,"n":5}
+{"t":"besuch","id":57,"nr":"276098100123456","von":1763650100,"bis":1763650142,"vs":100,"bs":142,"boot":3,"n":14,"a":2,"offen":0}
+{"t":"ende","next":61}
+```
+
+| Feld | Bedeutung |
+|---|---|
+| `up`, `s` | Sekunden seit dem Start |
+| `uhr` | 1 = Uhr gestellt |
+| `boot` | Nummer des Starts |
+| `a`, `name` | Aufbau (Nummer und Kurzname, von der App gesetzt) |
+| `bes` | gespeicherte Besuche, `next` = nächste Besuchs-ID |
+| `les`, `err` | Lesungen und Prüfsummenfehler seit dem Start |
+| `zeit`, `von`, `bis` | Unix-Zeit, 0 = Uhr für diesen Start unbekannt |
+| `vs`, `bs` | Beginn und Ende in Sekunden seit dem Start |
+| `id`, `n` | Besuchs-ID und Zahl der Lesungen im Besuch |
+| `offen` | 1 = Besuch läuft noch (nur in Live-Meldungen) |
+
+Eine `lesung` kommt bei jeder Lesung, ein `besuch` mit `offen: 0`, wenn ein Besuch endet. Auf `verlauf_ab` schickt die Station alle gespeicherten Besuche ab dieser ID als `besuch` und zum Schluss `ende`.
+
+An die Station (Merkmal `befehl`):
+
+```json
+{"zeit":1763650000}
+{"aufbau":2,"name":"Keil +45"}
+{"verlauf_ab":0}
+{"loeschen":true}
+{"test":true}
+{"status":true}
+```
+
+Mit nRF Connect oder LightBlue lässt sich das ohne App prüfen: verbinden, `daten` und `status` abonnieren, Befehle als UTF-8-Text schreiben.
+
+## Ungeprüft
+
+- RXD-Verhalten des ZC-134 (Händlerangabe).
+- Reichweite mit angeschlossenem ESP32 und NP-F (Variante A gegen B).
+- NimBLE-Arduino 1.4.2 mit iOS 17: gebaut, noch nicht am iPhone getestet.
