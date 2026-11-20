@@ -8,7 +8,7 @@
 G21 G90 G54 G17
 M5 S0
 G0 Z0
-; --- Rechtecknut: F600 S1000, 2 Durchgang/Durchgänge
+; --- Rechtecknut: F600 S1000, 2 Durchgänge
 ; Durchgang 1/2
 G0 Z-0.000
 M4 S0

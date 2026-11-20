@@ -16,10 +16,10 @@ einem Napf beliebiger Größe (--napf).
 
 Teil 2 (gebaute Station, Aufbau vom 20.11.2026, Maße direkt aus
 cad/Teststation/laser.py und Teststation.py): Platte 155 x 135 x 25 mm, die Spule
-steht 45° geneigt im Schrägschlitz der Abdeckung, ihre untere Kante in einer
-gelaserten Treppe. Die Abdeckung trägt Matte und Napf (Ø 13 cm, Mitte über der
-Plattenmitte). Treppe 1: hohe Kante vorn (zur Katze), Treppe 2: hohe Kante hinten.
-Der Napf steht dadurch ca. 10 cm hoch, die Nackenzone ist deshalb zusätzlich tiefer
+steht 45° geneigt im Schrägschlitz der Abdeckung, ihre untere Kante 20 mm tief
+in einer gelaserten Grube. Die Abdeckung trägt Matte und Napf (Ø 13 cm, Mitte über
+der Plattenmitte). Grube 1: hohe Kante vorn (zur Katze), Grube 2: hohe Kante hinten.
+Der Napf steht dadurch ca. 8 cm hoch, die Nackenzone ist deshalb zusätzlich tiefer
 angenommen (4-11 cm über dem Napfboden).
 
 Nicht im Modell: ein Napf aus Metall. Aluminium ist bei 134 kHz ein guter
@@ -135,7 +135,7 @@ def main():
     print("\nTEIL 2: gebaute Station, Spule 45° im Schrägschlitz unter dem Napf (cad/Teststation)")
     m = DRUCK.masse()
     kopf(f"Napfboden {m['napf_unten']:.0f} mm über der Platte, z relativ zum Napfboden", ZONEN_ERHOEHT)
-    for name, r in (("Treppe 1, hohe Kante vorn", "vorn"), ("Treppe 2, hohe Kante hinten", "hinten")):
+    for name, r in (("Grube 1, hohe Kante vorn", "vorn"), ("Grube 2, hohe Kante hinten", "hinten")):
         ant, mitte = station(r)
         zeile(f"{name}", ant, skal, ZONEN_ERHOEHT)
     # Vergleich, so nicht gebaut: Spule flach direkt unter der Decke, gleiche Mitte

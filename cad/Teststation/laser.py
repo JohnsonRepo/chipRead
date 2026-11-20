@@ -14,11 +14,12 @@ Erzeugt im Ordner gcode/ neben diesem Skript:
 
   1_materialtest.nc       Reststück derselben Spanplatte: Felder bei verschiedener
                           Leistung, Geschwindigkeit und Zahl der Durchgänge
-  2_passprobe.nc          Reststück: zwei 30 mm lange Treppen (Sollmaß und 0,3 mm
-                          weiter), die Spulenkante probehalber einstellen
+  2_passprobe.nc          Reststück: Endstück von Grube 1 (30 mm lang) in voller Tiefe:
+                          schafft der Laser den Schacht, passt die Spulenecke?
   3_platte_markierung.nc  Platte: Mittelstriche, Ziffern 1 und 2 an den Treppen
   4_platte_nut.nc         Platte: Rechtecknut für die Wände der Abdeckung
-  5_platte_treppen.nc     Platte: Treppe 1 und Treppe 2
+  5_platte_grube1.nc      Platte: Grube 1 (Schacht 20 mm, Treppen unter den Seiten)
+  6_platte_grube2.nc      Platte: Grube 2
   teststation.svg         Vorschau im Maßstab 1:1
 
 Die Geometrie der geneigten Spule (lage(), treppe()) nutzen auch das Fusion-Skript
@@ -67,13 +68,18 @@ NUT_F, NUT_S = 600, 1000  # mm/min, S von 1000 (gemessen 20.11.2026: beste Einst
 MARK_F, MARK_S = 3000, 300
 EILGANG = 3000            # nur für die Zeitschätzung (G0)
 
-# --- Treppe für die untere Spulenkante ----------------------------------------------
-# Tiefe = ganze Zahl von Durchgängen, jede Stufe ist ein Durchgang
-TREPPE_STUFEN = 4
-TREPPE_TIEFE = TREPPE_STUFEN * TIEFE_JE_DURCHGANG   # 3,2 mm: so tief sitzt die unterste Spulenkante
+# --- Grube für die untere Spulenkante (Vorgabe 20.11.2026: Spule tiefer, 45° bleibt) ---
+# Tiefe = ganze Zahl von Durchgängen, jede Stufe ist ein Durchgang. Gelasert wird nur,
+# was die hohle Spule braucht: ein senkrechter Schacht über die ganze Länge für die
+# untere Kante, Treppen unter den beiden Seiten und etwas mehr Platz an den Ecken.
+# Die Spule wird senkrecht von oben eingesetzt.
+TREPPE_STUFEN = 25
+TREPPE_TIEFE = TREPPE_STUFEN * TIEFE_JE_DURCHGANG   # 20 mm: so tief sitzt die unterste Spulenkante
 TREPPE_SPIEL = 0.2        # je Seite
 TREPPE_UEBERLAENGE = 1.0  # je Ende über die Spule hinaus
-SPULE_VORN = 10.0         # vorderster Punkt von Spule bzw. Treppe ab der Vorderkante (3,6 mm Steg zur Nut)
+SPULE_ECKRADIUS = 5.0     # Außenradius der Spulenecken: ANNAHME, an der Spule messen
+SCHACHT_MIN_BREITE = 4.0  # Schacht nicht schmaler: der Strahl ist 20 mm über dem Fokus breit
+SPULE_VORN = 10.0         # vorderster Punkt von Spule bzw. Grube ab der Vorderkante (3,6 mm Steg zur Nut)
 
 # --- Rechtecknut für die Wände der Abdeckung -------------------------------------------
 RING_RAND = 4.0           # Abstand Außenkante der Nut - Plattenkante
@@ -122,36 +128,62 @@ def _u_bereich(poly, z_unten, z_oben):
     return min(us), max(us)
 
 
-def _treppe_roh(u0, z0, s, n, unten_seite):
-    """Treppe als Liste von (z_oben, z_unten, u_lo, u_hi) je Laserdurchgang.
-    Die Grube muss von oben offen sein: Auf der Seite der Spulenoberseite ist die
-    Wand senkrecht (über die ganze Tiefe so weit wie die Spule unten reicht), auf der
-    Seite der Spulenunterseite folgt sie in Stufen der Spule. unten_seite: -1, wenn
-    die Unterseite der Spule zu kleinem u zeigt."""
-    band = _band(u0, z0, s, n)
-    t = TIEFE_JE_DURCHGANG
-    k_max = max(1, int(math.ceil(TREPPE_TIEFE / t - 1e-9)))
-    lo_ganz, hi_ganz = _u_bereich(band, -TREPPE_TIEFE, 0.0)
-    stufen = []
-    for k in range(k_max):
-        z_o, z_u = -k * t, -min((k + 1) * t, TREPPE_TIEFE)
-        lo, hi = _u_bereich(band, -TREPPE_TIEFE, z_o)     # alles, was unterhalb von z_o liegt
+def _bereiche(u0, z0, s, n, unten_seite):
+    """Grube je Laserdurchgang. Drei Bänder quer zur Spule (v ab Plattenmitte):
+       Mitte: nur der Schacht für die untere Wicklung, senkrecht bis zum Grund
+       Ecke:  Schacht so breit wie die gerundete Ecke der Spule
+       Seite: Treppe unter der Seite der Spule, Stufe = ein Durchgang, Gegenwand senkrecht
+    Die Grube ist von oben offen, die Spule lässt sich senkrecht einsetzen.
+    unten_seite: -1, wenn die Unterseite der Spule zu kleinem u zeigt."""
+    D, t, sp = TREPPE_TIEFE, TIEFE_JE_DURCHGANG, TREPPE_SPIEL
+
+    def bereich(laenge):
+        lo, hi = _u_bereich(_band(u0, z0, s, n, laenge), -D - 1, 0.0)
+        return lo - sp, hi + sp
+
+    sch_lo, sch_hi = bereich(SPULE_BUENDEL)
+    if sch_hi - sch_lo < SCHACHT_MIN_BREITE:          # zur Seite ohne Spule verbreitern
         if unten_seite < 0:
-            stufen.append((z_o, z_u, lo - TREPPE_SPIEL, hi_ganz + TREPPE_SPIEL))
+            sch_lo = sch_hi - SCHACHT_MIN_BREITE
         else:
-            stufen.append((z_o, z_u, lo_ganz - TREPPE_SPIEL, hi + TREPPE_SPIEL))
-    return stufen
+            sch_hi = sch_lo + SCHACHT_MIN_BREITE
+    ecke_lo, ecke_hi = bereich(SPULE_ECKRADIUS + SPULE_BUENDEL)
+    ecke = (min(ecke_lo, sch_lo), max(ecke_hi, sch_hi))
+    band = _band(u0, z0, s, n)
+    lo_ganz, hi_ganz = _u_bereich(band, -D, 0.0)
+    a = SPULE_AUSSEN / 2
+    v_seite = (a - SPULE_BUENDEL - sp, a + TREPPE_UEBERLAENGE)
+    v_ecke = (a - SPULE_ECKRADIUS - sp - 0.5, v_seite[0])
+    k_max = TREPPE_STUFEN
+    durchgaenge = []
+    for k in range(k_max):
+        z_o, z_u = -k * t, -min((k + 1) * t, D)
+        lo, hi = _u_bereich(band, -D, z_o)            # alles, was unterhalb von z_o liegt
+        seite = (lo - sp, hi_ganz + sp) if unten_seite < 0 else (lo_ganz - sp, hi + sp)
+        seite = (min(seite[0], ecke[0]), max(seite[1], ecke[1]))
+        durchgaenge.append(dict(z_o=z_o, z_u=z_u, mitte=(sch_lo, sch_hi), ecke=ecke, seite=seite))
+    return durchgaenge, dict(mitte=(0.0, v_ecke[0]), ecke=v_ecke, seite=v_seite)
+
+
+def rechtecke(durchgang, baender, mv):
+    """Rechtecke (u_lo, u_hi, v_lo, v_hi) eines Durchgangs in Plattenkoordinaten."""
+    r = [(*durchgang["mitte"], mv - baender["mitte"][1], mv + baender["mitte"][1])]
+    for name in ("ecke", "seite"):
+        v0, v1 = baender[name]
+        r.append((*durchgang[name], mv + v0, mv + v1))
+        r.append((*durchgang[name], mv - v1, mv - v0))
+    return r
 
 
 def lage(richtung):
-    """Lage der 45°-Spule für richtung "vorn" (hohe Kante zur Katze, Treppe 1) oder
-    "hinten" (hohe Kante hinten, Treppe 2). Maße in mm, u ab Vorderkante, z = 0
+    """Lage der 45°-Spule für richtung "vorn" (hohe Kante zur Katze, Grube 1) oder
+    "hinten" (hohe Kante hinten, Grube 2). Maße in mm, u ab Vorderkante, z = 0
     Plattenoberseite. s zeigt in der Spulenebene von der unteren zur oberen Kante,
     n zur Oberseite der Spule (von der Treppe weg)."""
     w = math.radians(KIPPWINKEL)
     c, sn = math.cos(w), math.sin(w)
     h = SPULE_DICKE / 2
-    z0 = -TREPPE_TIEFE + h * c                    # tiefster Punkt auf dem Grund der Treppe
+    z0 = -TREPPE_TIEFE + h * c                    # tiefster Punkt auf dem Grund der Grube
     if richtung == "vorn":
         s, n = (-c, sn), (sn, c)                  # steigt zur Katze (-u) an
         vorderste = SPULE_AUSSEN * c + h * sn     # obere Kante vor u0
@@ -159,28 +191,69 @@ def lage(richtung):
         unten_seite = -1                          # Unterseite der Spule zeigt nach vorn (-u)
     else:
         s, n = (c, sn), (-sn, c)                  # steigt nach hinten (+u) an
-        # vorderster Punkt der Treppe (Oberseite der Spule auf dem Grund) auf SPULE_VORN
-        u0 = 0.0
-        lo, _ = _u_bereich(_band(u0, z0, s, n), -TREPPE_TIEFE, 0.0)
-        u0 = SPULE_VORN + TREPPE_SPIEL + (u0 - lo)
         unten_seite = 1
-    stufen = _treppe_roh(u0, z0, s, n, unten_seite)
+        # vorderster Punkt der Grube auf SPULE_VORN
+        probe, _ = _bereiche(0.0, z0, s, n, unten_seite)
+        u0 = SPULE_VORN - min(min(d["mitte"][0], d["ecke"][0], d["seite"][0]) for d in probe)
+    durchgaenge, baender = _bereiche(u0, z0, s, n, unten_seite)
+    oben = durchgaenge[0]
     oben_z = z0 + SPULE_AUSSEN * sn + h * c
     return dict(
         richtung=richtung, winkel=KIPPWINKEL, s=s, n=n,
         u0=u0, z0=z0,                                       # Mitte der unteren Außenkante
-        stufen=stufen,                                      # Treppe je Laserdurchgang
-        treppe=(min(st[2] for st in stufen), max(st[3] for st in stufen)),
+        durchgaenge=durchgaenge, baender=baender,           # Grube je Laserdurchgang
+        treppe=(min(oben["mitte"][0], oben["seite"][0]), max(oben["mitte"][1], oben["seite"][1])),
         oben_u=u0 + SPULE_AUSSEN * s[0], oben_z=oben_z,     # Mitte der oberen Außenkante
         hoechster_punkt=oben_z,
         mitte_u=u0 + SPULE_AUSSEN / 2 * s[0], mitte_z=z0 + SPULE_AUSSEN / 2 * s[1],
     )
 
 
+def spule_in_grube(l, mv):
+    """Prüft an Punkten der Spule (untere Wicklung, Ecken, Seiten), dass alles unter der
+    Plattenoberseite in der Grube liegt. Gibt eine Liste von Fehlern zurück."""
+    s, n, h = l["s"], l["n"], SPULE_DICKE / 2
+    a, r, b = SPULE_AUSSEN / 2, SPULE_ECKRADIUS, SPULE_BUENDEL
+    punkte = []                                   # (s, q) in der Spulenebene, q quer
+    for q in [i * 2.0 - a for i in range(51)]:
+        for ss in (0.0, b):
+            punkte.append((ss, q))                # untere Wicklung
+    for ss in [i * 1.0 for i in range(40)]:
+        for q in (a, a - b, -a, -(a - b)):
+            punkte.append((ss, q))                # Seiten
+    for i in range(19):                           # Ecken: Außen- und Innenrand
+        phi = math.radians(i * 5)
+        for rr in (r, max(0.0, r - b)):
+            for vz in (1, -1):
+                punkte.append((r - rr * math.cos(phi), vz * (a - r + rr * math.sin(phi))))
+    fehler = []
+    for ss, q in punkte:
+        for d in (-h, h):
+            x = l["u0"] + d * n[0] + ss * s[0]
+            z = l["z0"] + d * n[1] + ss * s[1]
+            v = mv + q
+            if z >= 0:
+                continue
+            if z < -TREPPE_TIEFE - 1e-6:
+                fehler.append(f"Spule unter dem Grund bei s={ss:.1f}, q={q:.1f}")
+                continue
+            k = min(int(-z / TIEFE_JE_DURCHGANG), len(l["durchgaenge"]) - 1)
+            drin = any(lo - 1e-6 <= x <= hi + 1e-6 and v0 - 1e-6 <= v <= v1 + 1e-6
+                       for lo, hi, v0, v1 in rechtecke(l["durchgaenge"][k], l["baender"], mv))
+            if not drin:
+                fehler.append(f"Spule stößt an die Grube bei s={ss:.1f}, q={q:.1f}, z={z:.1f}")
+    return fehler
+
+
 TREPPEN = [("1", lage("vorn")), ("2", lage("hinten"))]   # Ziffer auf der Platte, Lage
 
 MV = PLATTE_B / 2
 TREPPE_V = (MV - SPULE_AUSSEN / 2 - TREPPE_UEBERLAENGE, MV + SPULE_AUSSEN / 2 + TREPPE_UEBERLAENGE)
+
+
+def grube_flaeche(l, mv=None):
+    """Fläche der Grube an der Oberfläche (für die Vorschau), Rechtecke des ersten Durchgangs."""
+    return rechtecke(l["durchgaenge"][0], l["baender"], MV if mv is None else mv)
 RING_MITTE = RING_RAND + RING_BREITE / 2          # Mittellinie der Nut ab Plattenkante
 
 
@@ -252,19 +325,49 @@ def textbreite(zeichen, h=4.0):
 # Jobs: (Bahnen, F, S, Durchgänge, Beschreibung, Fokus-Versatz des ersten Durchgangs)
 # =============================================================================
 
-def treppe_jobs(l, v0, v1, weiter=0.0, name="Treppe"):
-    """Je Stufe ein Job mit einem Durchgang, Fokus auf der Tiefe der Stufe."""
+def rechteck_bahnen(lo, hi, v0, v1, umkehren=False):
+    """Fläche u = lo..hi, v = v0..v1 im Zickzack, Bahnen entlang der längeren Seite,
+    die äußersten Bahnen KERF/2 innen. Die Rechtecke einer Grube berühren sich nur an
+    den Kanten, so trifft der Laser keine Stelle doppelt."""
+    if hi - lo >= v1 - v0:          # Bahnen entlang u, Schritt in v
+        n = max(0, int(math.floor((v1 - v0 - KERF) / BAHNABSTAND + 1e-9)))
+        vs = [v0 + KERF / 2 + i * BAHNABSTAND for i in range(n + 1)]
+        bahnen = [[(lo + KERF / 2, v), (hi - KERF / 2, v)] if i % 2 == 0 else
+                  [(hi - KERF / 2, v), (lo + KERF / 2, v)] for i, v in enumerate(vs)]
+    else:                            # Bahnen entlang v, Schritt in u
+        n = max(0, int(math.floor((hi - lo - KERF) / BAHNABSTAND + 1e-9)))
+        us = [lo + KERF / 2 + i * BAHNABSTAND for i in range(n + 1)]
+        bahnen = [[(u, v0 + KERF / 2), (u, v1 - KERF / 2)] if i % 2 == 0 else
+                  [(u, v1 - KERF / 2), (u, v0 + KERF / 2)] for i, u in enumerate(us)]
+    return bahnen[::-1] if umkehren else bahnen
+
+
+def grube_jobs(l, mv, name, u_versatz=0.0, v_fenster=None):
+    """Je Durchgang ein Job, Fokus auf der Tiefe des Durchgangs. v_fenster schneidet
+    die Grube in v zu (für die Passprobe)."""
     jobs = []
-    for k, (z_o, z_u, lo, hi) in enumerate(l["stufen"]):
-        bahnen = streifen_u(lo - weiter / 2, hi + weiter / 2, v0, v1)
-        jobs.append((bahnen, NUT_F, NUT_S, 1, f"{name}, Stufe {k + 1}: u {lo:.2f}-{hi:.2f}", -z_o))
+    for k, d in enumerate(l["durchgaenge"]):
+        rects = []
+        for lo, hi, v0, v1 in rechtecke(d, l["baender"], mv):
+            if v_fenster:
+                v0, v1 = max(v0, v_fenster[0]), min(v1, v_fenster[1])
+                if v1 <= v0:
+                    continue
+            rects.append((lo + u_versatz, hi + u_versatz, v0, v1))
+        rects.sort(key=lambda r: r[2])               # quer über die Platte der Reihe nach
+        if k % 2:
+            rects.reverse()
+        bahnen = []
+        for r in rects:
+            bahnen += rechteck_bahnen(*r, umkehren=bool(k % 2))
+        jobs.append((bahnen, NUT_F, NUT_S, 1, f"{name}, Stufe {k + 1}", -d["z_o"]))
     return jobs
 
 
 def platte_treppen():
     jobs = []
     for ziffer, l in TREPPEN:
-        jobs += treppe_jobs(l, *TREPPE_V, name=f"Treppe {ziffer}")
+        jobs += grube_jobs(l, MV, f"Grube {ziffer}")
     return jobs
 
 
@@ -277,7 +380,7 @@ def platte_markierung():
     bahnen = [linie(RAND_FREI, MV, r, MV), linie(PLATTE_L - r, MV, PLATTE_L - RAND_FREI, MV)]   # Mittelstriche
     for ziffer, l in TREPPEN:
         um = sum(l["treppe"]) / 2
-        bahnen += text(um + textbreite(ziffer) / 2, TREPPE_V[0] - 7, ziffer)
+        bahnen += text(um + textbreite(ziffer) / 2, TREPPE_V[0] - 6.5, ziffer)
     return bahnen
 
 
@@ -288,13 +391,14 @@ def pruefe_platte():
     (_, l1), (_, l2) = TREPPEN
     for ziffer, l in TREPPEN:
         if l["treppe"][0] < ring_innen + 3:
-            fehler.append(f"Treppe {ziffer} reicht in die Rechtecknut")
+            fehler.append(f"Grube {ziffer} reicht in die Rechtecknut")
+        fehler += [f"Grube {ziffer}: {f}" for f in spule_in_grube(l, MV)[:5]]
     if l1["treppe"][0] < l2["treppe"][1] + 10:
-        fehler.append("Treppen zu dicht beieinander")
+        fehler.append("Gruben zu dicht beieinander")
     if TREPPE_V[0] < ring_innen + 6:
-        fehler.append("Treppe zu dicht an der seitlichen Nut")
-    if TREPPE_TIEFE > PLATTE_D - 15:
-        fehler.append("Treppe zu tief für die Platte")
+        fehler.append("Grube zu dicht an der seitlichen Nut")
+    if TREPPE_TIEFE > PLATTE_D - 4:
+        fehler.append("Grube zu tief für die Platte (mindestens 4 mm Boden)")
     if fehler:
         raise SystemExit("Platte passt nicht:\n  " + "\n  ".join(fehler))
 
@@ -330,18 +434,20 @@ def materialtest():
 
 
 def passprobe():
-    """Zwei 30 mm lange Stücke von Treppe 1: Sollmaß und 0,3 mm weiter, beschriftet 1 und 2.
-    Auf dem Reststück liegen sie bei u = 10 bzw. 25 mm (verschoben, gleiche Form)."""
+    """Endstück von Grube 1 (30 mm: Schacht, Ecke und Seite) auf einem Reststück,
+    in voller Tiefe. Zeigt, ob der Laser den 20-mm-Schacht schafft und die Ecke der
+    Spule hineinpasst."""
     l = TREPPEN[0][1]
     lo, hi = l["treppe"]
-    jobs, beschriftung = [], []
-    for i, weiter in enumerate((0.0, 0.3)):
-        versatz = 10 + i * 15 - lo
-        verschoben = dict(l, stufen=[(a, b, c + versatz, d + versatz) for a, b, c, d in l["stufen"]])
-        jobs += treppe_jobs(verschoben, 8, 38, weiter, name=f"Probe {i + 1}")
-        um = (lo + hi) / 2 + versatz
-        beschriftung += text(um + textbreite(str(i + 1)) / 2, 42, str(i + 1))
-    return [(beschriftung, MARK_F, MARK_S, 1, "Beschriftung", 0.0)] + jobs
+    v_ende = MV + SPULE_AUSSEN / 2 + TREPPE_UEBERLAENGE
+    fenster = (v_ende - 30.0, v_ende)
+    u_versatz = 10.0 - lo
+    v_versatz = 8.0 - fenster[0]
+    jobs = []
+    for bahnen, f, s_, n, t_, z in grube_jobs(l, MV + v_versatz, "Probe", u_versatz,
+                                              (fenster[0] + v_versatz, fenster[1] + v_versatz)):
+        jobs.append((bahnen, f, s_, n, t_, z))
+    return jobs
 
 
 # =============================================================================
@@ -359,7 +465,7 @@ def gcode(name, jobs, hinweise):
     z += ["G21 G90 G54 G17", "M5 S0", "G0 Z0"]
     zeit, pos = 0.0, (0.0, 0.0)
     for bahnen, f, s, n, text_, versatz in jobs:
-        z.append(f"; --- {text_}: F{f} S{s}, {n} Durchgang/Durchgänge")
+        z.append(f"; --- {text_}: F{f} S{s}, {n} {"Durchgang" if n == 1 else "Durchgänge"}")
         for k in range(n):
             tiefe = (versatz + k * TIEFE_JE_DURCHGANG) if Z_NACHFUEHREN else 0.0
             if n > 1 or tiefe:
@@ -411,11 +517,12 @@ def alle_bahnen(jobs):
 def main():
     pruefe_platte()
     os.makedirs(AUSGABE, exist_ok=True)
-    for alt in ("4_platte_schlitze.nc",):      # Datei des vorigen Aufbaus (gerade Schlitze)
+    for alt in ("4_platte_schlitze.nc", "5_platte_treppen.nc"):   # Dateien früherer Stände
         if os.path.exists(os.path.join(AUSGABE, alt)):
             os.remove(os.path.join(AUSGABE, alt))
     ring = rechteck_ring(RING_RAND, RING_BREITE)
-    treppen = platte_treppen()
+    gruben = [grube_jobs(l, MV, f"Grube {ziffer}") for ziffer, l in TREPPEN]
+    treppen = gruben[0] + gruben[1]
     mark = platte_markierung()
     test = materialtest()
     probe = passprobe()
@@ -427,19 +534,24 @@ def main():
           f"Rechte Spalte: F{TEST_TIEFE_FS[0]} S{TEST_TIEFE_FS[1]} mit 2/4/6 Durchgängen, "
           f"Fokus je Durchgang {TIEFE_JE_DURCHGANG} mm tiefer.",
           "Messen: Tiefe (Tiefenmaß) und Breite jedes Feldes, Brandspuren notieren."]),
-        ("2_passprobe.nc", "Passprobe (Reststück, mind. 45 x 50 mm)", probe,
-         [f"Zwei Stücke von Treppe 1, {TREPPE_TIEFE} mm tief, Nr. 2 ist 0,3 mm weiter.",
-          "Spulenkante unter 45° hineinstellen: Sie muss mit der Unterseite auf den Stufen liegen."]),
+        ("2_passprobe.nc", "Passprobe (Reststück, mind. 50 x 45 mm)", probe,
+         [f"Endstück von Grube 1 (30 mm lang: Schacht, Ecke, Seite), {TREPPE_TIEFE:.0f} mm tief.",
+          "Prüfen: Reicht der Schacht bis auf den Grund? Spulenecke unter 45° von oben einsetzen:",
+          "Sie muss bis auf den Grund gehen und mit der Seite auf den Stufen liegen."]),
         ("3_platte_markierung.nc", "Platte: Markierung", [(mark, MARK_F, MARK_S, 1, "Mittelstriche, Ziffern", 0.0)],
          [f"Platte {PLATTE_L:.0f} x {PLATTE_B:.0f} x {PLATTE_D:.0f} mm, Vorderkante (Katze) rechts am Anschlag."]),
         ("4_platte_nut.nc", "Platte: Rechtecknut für die Wände der Abdeckung",
          [(ring, NUT_F, NUT_S, ring_durchgaenge(), "Rechtecknut", 0.0)],
          [f"Nut {RING_BREITE} mm breit, {RING_TIEFE} mm tief, Außenkante {RING_RAND} mm von der Plattenkante.",
           "Nach jedem Durchgang Glut prüfen. Zwischendurch pausieren ist erlaubt."]),
-        ("5_platte_treppen.nc", "Platte: Treppen für die untere Spulenkante", treppen,
-         [f"Treppe 1 und 2, {TREPPE_TIEFE} mm tief, Stufe {TIEFE_JE_DURCHGANG} mm (ein Durchgang je Stufe).",
-          "Die Stufen liegen unter der Spule, die Gegenseite ist senkrecht.",
-          "Nach jedem Durchgang Glut prüfen. Zwischendurch pausieren ist erlaubt."]),
+        ("5_platte_grube1.nc", "Platte: Grube 1 (hohe Kante vorn, Abdeckung_vorn)", gruben[0],
+         [f"Grube 1, {TREPPE_TIEFE:.0f} mm tief, {TREPPE_STUFEN} Durchgänge zu {TIEFE_JE_DURCHGANG} mm.",
+          "Schacht für die untere Wicklung über die ganze Länge, Treppen unter den Seiten der Spule.",
+          "Nach jedem Durchgang Glut prüfen, Kohle aus dem Schacht saugen. Pausieren ist erlaubt."]),
+        ("6_platte_grube2.nc", "Platte: Grube 2 (hohe Kante hinten, Abdeckung_hinten)", gruben[1],
+         [f"Grube 2, {TREPPE_TIEFE:.0f} mm tief, {TREPPE_STUFEN} Durchgänge zu {TIEFE_JE_DURCHGANG} mm.",
+          "Schacht für die untere Wicklung über die ganze Länge, Treppen unter den Seiten der Spule.",
+          "Nach jedem Durchgang Glut prüfen, Kohle aus dem Schacht saugen. Pausieren ist erlaubt."]),
     ]
     print("Teststation, Laserdateien in", os.path.relpath(AUSGABE))
     gesamt = 0.0
@@ -448,7 +560,7 @@ def main():
         with open(os.path.join(AUSGABE, datei), "w") as fh:
             fh.write(txt)
         print(f"  {datei:24s} {sek / 60:5.1f} min (geschätzt, ohne Beschleunigung)")
-        if datei.startswith(("3", "4", "5")):
+        if datei.startswith(("3", "4", "5", "6")):
             gesamt += sek
     print(f"  Platte zusammen          {gesamt / 60:5.1f} min")
 
@@ -456,16 +568,19 @@ def main():
         ("Platte von oben, Lage wie auf der Maschine (Anschlag rechts unten), 1:1", PLATTE_L, PLATTE_B,
          [(ring, "#b04000", 0.12), (alle_bahnen(treppen), "#b04000", 0.12), (mark, "black", 0.3)]),
         ("Materialtest", 110, 60, [(alle_bahnen(test), "#b04000", 0.12)]),
-        ("Passprobe", 45, 50, [(probe[0][0], "black", 0.3), (alle_bahnen(probe[1:]), "#b04000", 0.12)]),
+        ("Passprobe", 50, 45, [(alle_bahnen(probe), "#b04000", 0.12)]),
     ]
     with open(os.path.join(AUSGABE, "teststation.svg"), "w") as fh:
         fh.write(svg(teile))
 
-    print(f"\nSpule {KIPPWINKEL:.0f}° geneigt, Treppen {TREPPE_TIEFE} mm tief, v = {TREPPE_V[0]:.1f} bis {TREPPE_V[1]:.1f} mm")
+    print(f"\nSpule {KIPPWINKEL:.0f}° geneigt, Gruben {TREPPE_TIEFE:.1f} mm tief ({TREPPE_STUFEN} Stufen), "
+          f"v = {TREPPE_V[0]:.1f} bis {TREPPE_V[1]:.1f} mm")
     for ziffer, l in TREPPEN:
-        print(f"  Treppe {ziffer} (hohe Kante {l['richtung']}): u = {l['treppe'][0]:.2f} bis {l['treppe'][1]:.2f} mm "
-              f"(oben), Grund {l['stufen'][-1][2]:.2f} bis {l['stufen'][-1][3]:.2f} mm, "
-              f"obere Spulenkante bei u = {l['oben_u']:.1f} mm, {l['oben_z']:.1f} mm über der Platte")
+        d0, dn = l["durchgaenge"][0], l["durchgaenge"][-1]
+        print(f"  Grube {ziffer} (hohe Kante {l['richtung']}): oben u = {l['treppe'][0]:.2f} bis {l['treppe'][1]:.2f} mm, "
+              f"Schacht u = {dn['mitte'][0]:.2f} bis {dn['mitte'][1]:.2f} mm ({dn['mitte'][1] - dn['mitte'][0]:.1f} breit), "
+              f"Seiten oben u = {d0['seite'][0]:.2f} bis {d0['seite'][1]:.2f} mm")
+        print(f"      obere Spulenkante bei u = {l['oben_u']:.1f} mm, {l['oben_z']:.1f} mm über der Platte")
     print(f"  Rechtecknut: Außenkante {RING_RAND} mm von der Plattenkante, {RING_BREITE} breit, {RING_TIEFE} tief")
     print(f"Auf der Maschine: X von {-PLATTE_L:.0f} bis 0, Y von 0 bis {PLATTE_B:.0f} mm")
 

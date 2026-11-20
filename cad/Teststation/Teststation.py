@@ -5,21 +5,22 @@
 # und hat einen Rand für eine Silikonmatte, darauf steht der Napf. Innen hat sie zwei
 # parallele Schrägen (45°), dazwischen sitzt die Spule (97er-Antenne des ZC-134, hohle
 # Drahtspule 100 x 100 x 1,8 mm) über ihre ganze Länge. Die untere Spulenkante steckt
-# in einer gelaserten Treppe der Platte, die obere stößt fast an die Decke: Die Spule
-# ist eingeklemmt. An der rechten Seite hängt die Elektronikbox (Spax in die Plattenkante).
+# in einer gelaserten Grube der Platte (20 mm tief: Schacht für die untere Wicklung,
+# Treppen unter den Seiten), die obere stößt fast an die Decke: Die Spule ist eingeklemmt.
+# An der rechten Seite hängt die Elektronikbox (Spax in die Plattenkante).
 #
 # Erzeugt ein neues Dokument (Bauteil, mehrere Körper):
-#   - Abdeckung_vorn:   Spule steigt zur Katze an (hohe Kante vorn), Treppe 1
-#   - Abdeckung_hinten: Spule steigt nach hinten an (hohe Kante hinten), Treppe 2,
+#   - Abdeckung_vorn:   Spule steigt zur Katze an (hohe Kante vorn), Grube 1
+#   - Abdeckung_hinten: Spule steigt nach hinten an (hohe Kante hinten), Grube 2,
 #                       im Modell neben die Platte gerückt
 #   - Elektronikbox und Elektronikbox_Deckel: Lesemodul, ESP32, 9-V-Akku, NP-F750
-#   - REF_Platte (mit Nut und Treppen), REF_Spule, REF_Napf: nur zur Ansicht
+#   - REF_Platte (mit Nut und Gruben), REF_Spule, REF_Napf: nur zur Ansicht
 #
 # Koordinaten (mm): x ab der Vorderkante der Platte (Seite der Katze) zum Napf,
 # y nach rechts aus Sicht der Katze (Plattenmitte y = 0), z nach oben,
 # Plattenoberseite z = 0, Boden z = -PLATTE_D.
 #
-# Lage der Spule, Treppen und Nut kommen aus laser.py im selben Ordner (lage()),
+# Lage der Spule, Gruben und Nut kommen aus laser.py im selben Ordner (lage()),
 # damit Platte und Druckteile zusammenpassen. Außerhalb von Fusion gestartet
 # (python3 cad/Teststation/Teststation.py) rechnet das Skript nur die Maße und
 # prüft Abstände und Bauraum, ohne Geometrie.
@@ -39,7 +40,7 @@ except ImportError:            # außerhalb von Fusion: nur Maßprüfung
     adsk = None
 
 SKRIPT_NAME = 'Teststation'    # = Dateiname des Skripts
-REVISION = 5                   # bei jeder Änderung hochzählen
+REVISION = 6                   # bei jeder Änderung hochzählen
 # r1: Keile ±30/±45° vor der Platte (verworfen 20.11.2026).
 # r2: Haube mit Schürze und drehbarem Einsatz, gerade Schlitze (verworfen 20.11.2026).
 # r3: Nach der Fusion-Skizze des Entwicklers: Abdeckung steckt in einer Rechtecknut,
@@ -49,6 +50,9 @@ REVISION = 5                   # bei jeder Änderung hochzählen
 #     zwischen den Läufen, "import laser" lieferte eine alte Fassung ohne lage().
 # r5: Maße nach dem Materialtest (laser.py): 0,8 mm je Durchgang, Treppe 3,2 mm
 #     (4 Stufen), Rechtecknut 1,6 mm. Decke innen damit bei 69,1 mm.
+# r6: Spule 20 mm tiefer in der Platte (Vorgabe 20.11.2026, 45° bleibt): Grube aus
+#     Schacht, Ecken und Treppen unter den Seiten (laser.py). Abdeckung und Napf sinken
+#     mit, Decke innen bei 52,3 mm. REF_Platte zeigt die neue Grube.
 
 BAURAUM_MM = 256.0             # Bambu Lab A1
 
@@ -184,27 +188,27 @@ def pruefen():
     m = masse()
     zeilen, fehler = [], []
     zeilen.append('Spule {:.0f}° geneigt, oberste Kante {:.1f} mm über der Platte, Decke innen bei {:.1f} mm, '
-                  'Treppe {:.1f} mm tief'.format(L.KIPPWINKEL, L.lage('vorn')['hoechster_punkt'], m['innen_h'],
+                  'Grube {:.1f} mm tief'.format(L.KIPPWINKEL, L.lage('vorn')['hoechster_punkt'], m['innen_h'],
                                                 L.TREPPE_TIEFE))
     zeilen.append('Napf steht {:.0f} mm über der Platte, {:.0f} mm über dem Boden (Matte {:.0f} mm angenommen)'.format(
         m['napf_unten'], m['napf_unten'] + PLATTE_D, MATTE_D))
     for ziffer, l in L.TREPPEN:
         unten, oben, schlitz = schraegen(l, m)
         if len(unten) < 3 or len(oben) < 3:
-            fehler.append('Treppe {}: Schräge leer'.format(ziffer))
+            fehler.append('Grube {}: Schräge leer'.format(ziffer))
             continue
         z_u = min(p[1] for p in unten)
-        zeilen.append('Abdeckung für Treppe {} (hohe Kante {}): Schlitz von z = {:.1f} bis {:.1f} mm, '
+        zeilen.append('Abdeckung für Grube {} (hohe Kante {}): Schlitz von z = {:.1f} bis {:.1f} mm, '
                       'Spulenmitte {:.0f} mm hinter der Vorderkante, {:.0f} mm hoch'.format(
                           ziffer, l['richtung'], min(p[1] for p in schlitz), max(p[1] for p in schlitz),
                           l['mitte_u'], l['mitte_z']))
         if z_u > 0.01:
-            fehler.append('Treppe {}: untere Schräge erreicht die Platte nicht'.format(ziffer))
+            fehler.append('Grube {}: untere Schräge erreicht die Platte nicht'.format(ziffer))
         # Spule darf nicht in die Wände ragen
         h = L.SPULE_DICKE / 2
         xs = [l['u0'] + d * l['n'][0] + t * l['s'][0] for d in (-h, h) for t in (0, L.SPULE_AUSSEN)]
         if min(xs) < m['wand_x'][0] + WAND + 0.5 or max(xs) > m['wand_x'][1] - WAND - 0.5:
-            fehler.append('Treppe {}: Spule stößt an die Wand'.format(ziffer))
+            fehler.append('Grube {}: Spule stößt an die Wand'.format(ziffer))
     if m['y_wange'] > m['wand_y'] - WAND - 1:
         fehler.append('Wangen stoßen an die Seitenwände')
     teile = {
@@ -539,11 +543,24 @@ def referenz_bauen(b, m):
         b.feats.combineFeatures.add(ci)
     except:
         b.warnungen.append('REF_Platte: Nut nur angedeutet')
-    # Treppen, je Stufe ein Schnitt
+    # Gruben: Schacht in der Mitte und an den Ecken als Quader, Treppen unter den Seiten
+    # als Stufenprofil (gleiche Daten wie der G-Code)
     for ziffer, l in L.TREPPEN:
-        for k, (z_o, z_u, lo, hi) in enumerate(l['stufen']):
-            b.quader('REF_Treppe_{}_{}'.format(ziffer, k + 1), lo, hi, L.TREPPE_V[0] - YM, L.TREPPE_V[1] - YM,
-                     z_u, z_o + 0.01, WEG, b.root.bRepBodies.itemByName('REF_Platte'))
+        platte = b.root.bRepBodies.itemByName('REF_Platte')
+        dg, bd = l['durchgaenge'], l['baender']
+        boden = dg[-1]['z_u']
+        lo, hi = dg[0]['mitte']
+        b.quader('REF_Schacht_' + ziffer, lo, hi, -bd['mitte'][1], bd['mitte'][1], boden, 0.01, WEG, platte)
+        lo, hi = dg[0]['ecke']
+        for vz in (1, -1):
+            v0, v1 = sorted((vz * bd['ecke'][0], vz * bd['ecke'][1]))
+            b.quader('REF_Ecke_' + ziffer, lo, hi, v0, v1, boden, 0.01, WEG, platte)
+        links = [(d['seite'][0], z) for d in dg for z in (d['z_o'], d['z_u'])]
+        rechts = [(d['seite'][1], z) for d in reversed(dg) for z in (d['z_u'], d['z_o'])]
+        profil = [(links[0][0], 0.01)] + links + rechts + [(rechts[-1][0], 0.01)]
+        for vz in (1, -1):
+            v0, v1 = sorted((vz * bd['seite'][0], vz * bd['seite'][1]))
+            b.profil_xz('REF_Treppe_' + ziffer, profil, v0, v1, WEG, platte)
     napf = b.zylinder('REF_Napf', PLATTE_L / 2, 0, NAPF_D, m['napf_unten'], m['napf_unten'] + NAPF_H)
     b.zylinder('REF_Napf_innen', PLATTE_L / 2, 0, NAPF_D - 4, m['napf_unten'] + 2, m['napf_unten'] + NAPF_H + 1,
                WEG, napf)
@@ -594,11 +611,11 @@ def run(context):
             'über; Box auf dem Boden, Deckel flach.',
             'Zusammenbau: Abdeckung kopfüber, Spule von unten in den Schlitz schieben, bis sie an der Decke '
             'anstößt, Zuleitung durch das Fenster rechts, Abdeckung aufsetzen: Die Wände gehen in die Nut, '
-            'die untere Spulenkante in die Treppe.',
+            'die untere Spulenkante in die Grube.',
             'Box: 3 Spax 4 x 30 von innen in die Plattenkante, vorbohren Ø 2,5.',
             'Annahmen, vor dem Druck prüfen: Innenmaße der Box für NP-F750, 9-V-Block, Modul und ESP32 '
             '({:.0f} x {:.0f} x {:.0f} mm), Matte {:.0f} mm dick.'.format(*BOX_INNEN, MATTE_D),
-            'Treppe erst in der Passprobe aus laser.py prüfen. REF_-Körper nicht drucken.',
+            'Grube erst in der Passprobe aus laser.py prüfen. REF_-Körper nicht drucken.',
         ] + b.warnungen
         validierungs_bericht(app, design, ui, hinweise)
     except:

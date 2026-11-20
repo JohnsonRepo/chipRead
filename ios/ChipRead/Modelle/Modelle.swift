@@ -69,7 +69,7 @@ final class Aufbau {
     var name: String
     /// 0 = flach, sonst Neigung der Spule in Grad
     var winkel: Int
-    /// -1 = hohe Kante vorn zur Katze (Treppe 1), +1 = hohe Kante hinten (Treppe 2), 0 = flach
+    /// -1 = hohe Kante vorn zur Katze (Grube 1), +1 = hohe Kante hinten (Grube 2), 0 = flach
     var richtung: Int
     var napf: String
     var notiz: String
@@ -87,7 +87,7 @@ final class Aufbau {
     /// Kurzname für das OLED der Station
     var kurzname: String { StationBefehl.displayName(name) }
 
-    /// Die Aufbauten aus docs/11: Spule 45° in Treppe 1 bzw. 2 (je eine Abdeckung), jeweils mit dem
+    /// Die Aufbauten aus docs/11: Spule 45° in Grube 1 bzw. 2 (je eine Abdeckung), jeweils mit dem
     /// Napf aus Kunststoff und zum Vergleich mit dem Alunapf
     static func vorlagen() -> [Aufbau] {
         [

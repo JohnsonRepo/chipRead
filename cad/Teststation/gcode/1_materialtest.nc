@@ -9,7 +9,7 @@
 G21 G90 G54 G17
 M5 S0
 G0 Z0
-; --- Beschriftung: F3000 S300, 1 Durchgang/Durchgänge
+; --- Beschriftung: F3000 S300, 1 Durchgang
 M4 S0
 G0 X-6.000 Y12.000
 G1 F3000 S300
@@ -229,7 +229,7 @@ G1 F3000 S300
 G1 X-107.000 Y34.000
 M5 S0
 G0 Z0
-; --- Feld F300 S600, 1 Durchgang: F300 S600, 1 Durchgang/Durchgänge
+; --- Feld F300 S600, 1 Durchgang: F300 S600, 1 Durchgang
 M4 S0
 G0 X-16.000 Y8.075
 G1 F300 S600
@@ -335,7 +335,7 @@ G1 F300 S600
 G1 X-16.000 Y11.925
 M5 S0
 G0 Z0
-; --- Feld F300 S800, 1 Durchgang: F300 S800, 1 Durchgang/Durchgänge
+; --- Feld F300 S800, 1 Durchgang: F300 S800, 1 Durchgang
 M4 S0
 G0 X-39.000 Y8.075
 G1 F300 S800
@@ -441,7 +441,7 @@ G1 F300 S800
 G1 X-39.000 Y11.925
 M5 S0
 G0 Z0
-; --- Feld F300 S1000, 1 Durchgang: F300 S1000, 1 Durchgang/Durchgänge
+; --- Feld F300 S1000, 1 Durchgang: F300 S1000, 1 Durchgang
 M4 S0
 G0 X-62.000 Y8.075
 G1 F300 S1000
@@ -547,7 +547,7 @@ G1 F300 S1000
 G1 X-62.000 Y11.925
 M5 S0
 G0 Z0
-; --- Feld F600 S600, 1 Durchgang: F600 S600, 1 Durchgang/Durchgänge
+; --- Feld F600 S600, 1 Durchgang: F600 S600, 1 Durchgang
 M4 S0
 G0 X-16.000 Y20.075
 G1 F600 S600
@@ -653,7 +653,7 @@ G1 F600 S600
 G1 X-16.000 Y23.925
 M5 S0
 G0 Z0
-; --- Feld F600 S800, 1 Durchgang: F600 S800, 1 Durchgang/Durchgänge
+; --- Feld F600 S800, 1 Durchgang: F600 S800, 1 Durchgang
 M4 S0
 G0 X-39.000 Y20.075
 G1 F600 S800
@@ -759,7 +759,7 @@ G1 F600 S800
 G1 X-39.000 Y23.925
 M5 S0
 G0 Z0
-; --- Feld F600 S1000, 1 Durchgang: F600 S1000, 1 Durchgang/Durchgänge
+; --- Feld F600 S1000, 1 Durchgang: F600 S1000, 1 Durchgang
 M4 S0
 G0 X-62.000 Y20.075
 G1 F600 S1000
@@ -865,7 +865,7 @@ G1 F600 S1000
 G1 X-62.000 Y23.925
 M5 S0
 G0 Z0
-; --- Feld F1200 S600, 1 Durchgang: F1200 S600, 1 Durchgang/Durchgänge
+; --- Feld F1200 S600, 1 Durchgang: F1200 S600, 1 Durchgang
 M4 S0
 G0 X-16.000 Y32.075
 G1 F1200 S600
@@ -971,7 +971,7 @@ G1 F1200 S600
 G1 X-16.000 Y35.925
 M5 S0
 G0 Z0
-; --- Feld F1200 S800, 1 Durchgang: F1200 S800, 1 Durchgang/Durchgänge
+; --- Feld F1200 S800, 1 Durchgang: F1200 S800, 1 Durchgang
 M4 S0
 G0 X-39.000 Y32.075
 G1 F1200 S800
@@ -1077,7 +1077,7 @@ G1 F1200 S800
 G1 X-39.000 Y35.925
 M5 S0
 G0 Z0
-; --- Feld F1200 S1000, 1 Durchgang: F1200 S1000, 1 Durchgang/Durchgänge
+; --- Feld F1200 S1000, 1 Durchgang: F1200 S1000, 1 Durchgang
 M4 S0
 G0 X-62.000 Y32.075
 G1 F1200 S1000
@@ -1183,7 +1183,7 @@ G1 F1200 S1000
 G1 X-62.000 Y35.925
 M5 S0
 G0 Z0
-; --- Feld F600 S1000, 2 Durchgänge: F600 S1000, 2 Durchgang/Durchgänge
+; --- Feld F600 S1000, 2 Durchgänge: F600 S1000, 2 Durchgänge
 ; Durchgang 1/2
 G0 Z-0.000
 M4 S0
@@ -1397,7 +1397,7 @@ G1 F600 S1000
 G1 X-89.000 Y11.925
 M5 S0
 G0 Z0
-; --- Feld F600 S1000, 4 Durchgänge: F600 S1000, 4 Durchgang/Durchgänge
+; --- Feld F600 S1000, 4 Durchgänge: F600 S1000, 4 Durchgänge
 ; Durchgang 1/4
 G0 Z-0.000
 M4 S0
@@ -1823,7 +1823,7 @@ G1 F600 S1000
 G1 X-89.000 Y23.925
 M5 S0
 G0 Z0
-; --- Feld F600 S1000, 6 Durchgänge: F600 S1000, 6 Durchgang/Durchgänge
+; --- Feld F600 S1000, 6 Durchgänge: F600 S1000, 6 Durchgänge
 ; Durchgang 1/6
 G0 Z-0.000
 M4 S0

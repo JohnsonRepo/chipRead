@@ -1,6 +1,6 @@
 # 11 – Teststation am Napf (Planung 20.11.2026)
 
-Ein Fressplatz für die eigenen Katzen: Eine gedruckte Abdeckung steckt mit ihren Wänden in einer gelaserten Rechtecknut der Spanplatte. Innen hält sie die Antenne um 45° geneigt zwischen zwei Schrägen, die untere Antennenkante sitzt in einer gelaserten Treppe. Oben ist die Abdeckung glatt und hat einen Rand für eine Silikonmatte, darauf steht der Napf. An der Seite hängt eine Kunststoffbox mit Lesemodul, ESP32 und Akkus. Der ESP32 speichert jede Lesung und gibt sie per Bluetooth (BLE) an eine iPhone-App. So lässt sich an echten Katzen messen, **ob und wie zuverlässig eine geneigte Antenne unter dem Napf beim Fressen liest**. Das ist die Messung, die dem Feldmodell fehlt (die Nackenhöhe ist geschätzt), und sie hilft bei der Antennenwahl für die Kastenfalle ([07](07-kastenfalle.md), [08](08-erkennung-und-chippruefung.md)).
+Ein Fressplatz für die eigenen Katzen: Eine gedruckte Abdeckung steckt mit ihren Wänden in einer gelaserten Rechtecknut der Spanplatte. Innen hält sie die Antenne um 45° geneigt zwischen zwei Schrägen, die untere Antennenkante sitzt 20 mm tief in einer gelaserten Grube. Oben ist die Abdeckung glatt und hat einen Rand für eine Silikonmatte, darauf steht der Napf. An der Seite hängt eine Kunststoffbox mit Lesemodul, ESP32 und Akkus. Der ESP32 speichert jede Lesung und gibt sie per Bluetooth (BLE) an eine iPhone-App. So lässt sich an echten Katzen messen, **ob und wie zuverlässig eine geneigte Antenne unter dem Napf beim Fressen liest**. Das ist die Messung, die dem Feldmodell fehlt (die Nackenhöhe ist geschätzt), und sie hilft bei der Antennenwahl für die Kastenfalle ([07](07-kastenfalle.md), [08](08-erkennung-und-chippruefung.md)).
 
 **Stand 20.11.2026:** Aufbau nach der Fusion-Skizze des Entwicklers vom 20.11.2026. Er ersetzt die Keile vor der Platte und die Haube mit Einsatz vom selben Tag. Geschrieben, noch nichts gebaut: Laser-Skript (`cad/Teststation/laser.py`), Druckteile (`cad/Teststation/Teststation.py`, läuft in Fusion), Materialtest gemessen, Firmware (`firmware/teststation`, baut, 14 Tests bestanden) und App (`ios/`, Logik unter Linux getestet, noch nicht in Xcode gebaut). Offene Punkte [am Ende](#noch-offen).
 
@@ -8,8 +8,8 @@ Ein Fressplatz für die eigenen Katzen: Eine gedruckte Abdeckung steckt mit ihre
 
 | Punkt | Festlegung |
 |---|---|
-| Aufbau | **Abdeckung steckt in einer gelaserten Rechtecknut**, oben glatt mit **Rand für eine Silikonmatte**, darauf der Napf. Innen zwei **parallele 45°-Schrägen**, dazwischen die Spule. Ihre untere Kante sitzt in einer **gelaserten Treppe** („schräg auf fast schräg“). **Kunststoffbox an der Seite**, mit Spax an der Platte |
-| Kipprichtung | **beide**: Treppe 1 für „hohe Kante vorn“ (zur Katze), Treppe 2 für „hohe Kante hinten“, je eine Abdeckung |
+| Aufbau | **Abdeckung steckt in einer gelaserten Rechtecknut**, oben glatt mit **Rand für eine Silikonmatte**, darauf der Napf. Innen zwei **parallele 45°-Schrägen**, dazwischen die Spule. Ihre untere Kante sitzt in einer **gelaserten Grube, 20 mm tief** (Schacht für die untere Wicklung, Treppen unter den Seiten, „schräg auf fast schräg“). **Spule tiefer, 45° bleibt, der Napf sinkt mit** (Vorgabe 20.11.2026). **Kunststoffbox an der Seite**, mit Spax an der Platte |
+| Kipprichtung | **beide**: Grube 1 für „hohe Kante vorn“ (zur Katze), Grube 2 für „hohe Kante hinten“, je eine Abdeckung |
 | Reichweite | ca. **15 cm** Freifeld mit dem ZC-134 und der 97er-Antenne (Chipgröße und Batterie noch nicht notiert) |
 | Antenne | **hohle Drahtspule**, außen 100 mm, innen 97 mm, **1,8 mm dick** |
 | Laser | läuft, Air Assist und Absaugung vorhanden, G-Code aus einem Skript im Repo |
@@ -25,59 +25,61 @@ Ein Fressplatz für die eigenen Katzen: Eine gedruckte Abdeckung steckt mit ihre
 ## Aufbau
 
 ```
- Schnitt längs, maßstäblich (2 mm je Zeichen waagerecht, 7 mm je Zeile senkrecht)
- Abdeckung_vorn: Spule █ zwischen den Schrägen ╲, steigt zur Katze (links) an
+ Schnitt längs durch eine Seite der Spule, waagerecht 2 mm je Zeichen
+ Abdeckung_vorn: Spule █ zwischen den Schrägen ╲, steigt zur Katze (links) an,
+ in der Platte ▒ steht die untere Spule auf der Treppe
 
        ╭─────────────── Napf Ø 130 auf der Silikonmatte ────────────────╮
  ┌═════════════════════════════════════════════════════════════════════════════┐
-    │ █ ╲                                                                   │
-    │   ╲█ ╲                                                                │
-    │      ╲ █ ╲                                                            │
-    │          ╲█ ╲                                                         │
-    │             ╲ █ ╲                                                     │
-    │                 ╲█ ╲                                                  │
-    │                    ╲ █ ╲                                              │
-    │                        ╲█ ╲                                           │
-    │                           ╲ █ ╲                                       │
-    │                               ╲█ ╲                                    │
-    │                                 ╲ █ ╲                                 │
-════╨══2═════════════════════════════════1══════════════════════════════════╨═════
-      Treppe 2                          Treppe 1                     Platte 155 × 25 mm
- ╨ = Wände der Abdeckung in der Rechtecknut
+    │ ╲█ ╲                                                                  │
+    │    ╲ █ ╲                                                              │
+    │        ╲█ ╲                                                           │
+    │           ╲ █ ╲                                                       │
+    │               ╲█ ╲                                                    │
+    │                  ╲ █ ╲                                                │
+    │                      ╲█ ╲                                             │
+    │                         ╲ █ ╲                                         │
+════╨═══════════════════════════════════════════════════════════════════════╨═════
+ ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒ █        ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒
+ ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒ █     ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒
+ ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒ █  ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒
+ ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒
+ ╨ = Wände der Abdeckung in der Rechtecknut. Über der Platte 7 mm je Zeile, in der Platte 6 mm.
 ```
 
-Abdeckung_hinten ist spiegelbildlich: untere Spulenkante in Treppe 2 vorn, obere Kante über Treppe 1. In beiden Fällen liegt die Spule unter der vorderen Napfhälfte.
+Abdeckung_hinten ist spiegelbildlich: untere Spulenkante in Grube 2 vorn, obere Kante über Grube 1. In beiden Fällen liegt die Spule unter der vorderen Napfhälfte.
 
 Plattenkoordinaten: u = Abstand von der Vorderkante (Seite der Katze), v = Abstand von der linken Kante (aus Sicht der Katze).
 
 | Teil | Lage, Maße | Bemerkung |
 |---|---|---|
 | Rechtecknut | Außenkante 4 mm von den Plattenkanten, 2,4 mm breit, 1,6 mm tief (2 Durchgänge) | darin stecken die 2 mm dicken Wände der Abdeckung |
-| Treppe 1 | u = 77,3–82,2 mm oben, am Grund 79,7–82,2 mm, v = 16,5–118,5 mm, 3,2 mm tief | untere Spulenkante von Abdeckung_vorn. Vier Stufen von 0,8 mm (je ein Laserdurchgang) unter der Spule, Gegenwand senkrecht. Ziffer 1 daneben |
-| Treppe 2 | u = 10,0–14,9 mm oben, am Grund 10,0–12,5 mm, sonst gleich | untere Spulenkante von Abdeckung_hinten, spiegelbildlich. Ziffer 2 |
-| Spule | 45°, oberste Kante 68,8 mm über der Platte, Mitte ca. 46 mm hinter der Vorderkante und 33 mm hoch | zwischen den Schrägen (0,15 mm Spiel je Seite), untere Kante auf dem Grund der Treppe, obere 0,3 mm unter der Decke: eingeklemmt |
-| Abdeckung | 155 × 135 × 78 mm, je Kipprichtung eine | Decke bündig mit der Platte, 4 mm dick, Rand 4 mm. Wände 2 mm in der Nut, innen 69,1 mm hoch. Zwei Schrägen 2,4 mm, seitlich mit Wangen geschlossen. Die rechte Wange hat ein Fenster für die Zuleitung, die rechte Wand einen Durchlass (u = 20–70 mm) |
-| Napf | auf der Matte, Napfboden ca. 75 mm über der Platte, **ca. 10 cm über dem Boden** | Matte 2 mm angenommen, auf 150 × 130 mm zuschneiden |
+| Grube 1 | oben u = 60,5–82,2 mm, v = 16,5–118,5 mm, 20 mm tief (25 Durchgänge zu 0,8 mm) | untere Spulenkante von Abdeckung_vorn. **Schacht** über die ganze Länge für die untere Wicklung, u = 78,2–82,2 mm (4 mm breit, damit der Strahl am Grund ankommt), an den **Ecken** breiter (Spulenecke mit Radius 5 mm angenommen), unter den beiden **Seiten** der Spule eine **Treppe** mit Stufen von 0,8 mm, Gegenwand senkrecht. Ziffer 1 daneben |
+| Grube 2 | oben u = 10,0–31,7 mm, Schacht u = 10,0–14,0 mm, sonst gleich | untere Spulenkante von Abdeckung_hinten, spiegelbildlich. Ziffer 2 |
+| Spule | 45°, unterste Kante 20 mm in der Platte, oberste 52 mm über der Platte, Mitte ca. 46 mm hinter der Vorderkante und 16 mm hoch | zwischen den Schrägen (0,15 mm Spiel je Seite), untere Kante auf dem Grund der Treppe, obere 0,3 mm unter der Decke: eingeklemmt |
+| Abdeckung | 155 × 135 × 62 mm, je Kipprichtung eine | Decke bündig mit der Platte, 4 mm dick, Rand 4 mm. Wände 2 mm in der Nut, innen 52,3 mm hoch. Zwei Schrägen 2,4 mm, seitlich mit Wangen geschlossen. Die rechte Wange hat ein Fenster für die Zuleitung, die rechte Wand einen Durchlass (u = 20–70 mm) |
+| Napf | auf der Matte, Napfboden ca. 58 mm über der Platte, **ca. 8 cm über dem Boden** | Matte 2 mm angenommen, auf 150 × 130 mm zuschneiden |
 | Elektronikbox | rechts direkt an der Plattenkante auf dem Boden, 155 × 69 × 47 mm, innen 150 × 64 × 45 mm | 3 Spax 4 × 30 von innen in die Mitte der Plattenkante (Ø 2,5 vorbohren). Durchlass für die Zuleitung gegenüber dem der Abdeckung. Deckel mit Kragen |
 
-**Zusammenbau:** Abdeckung kopfüber hinlegen, Spule von unten in den Schlitz zwischen den Schrägen schieben, bis sie an der Decke anstößt. Die Zuleitung durch das Fenster der rechten Wange und den Durchlass der Wand führen. Abdeckung umdrehen und aufsetzen: Die Wände gehen in die Rechtecknut, die untere Spulenkante in die Treppe.
+**Zusammenbau:** Abdeckung kopfüber hinlegen, Spule von unten in den Schlitz zwischen den Schrägen schieben, bis sie an der Decke anstößt. Die Zuleitung durch das Fenster der rechten Wange und den Durchlass der Wand führen. Abdeckung umdrehen und aufsetzen: Die Wände gehen in die Rechtecknut, die untere Spulenkante in die Grube. Die Spule geht dabei senkrecht nach unten, dafür ist die Grube von oben offen.
 
 **Sicherheit für die Katzen:** Spule und Zuleitung liegen unter der Abdeckung. Zwischen Abdeckung und Box bleibt nur ein Spalt von ca. 4 mm, durch den die Zuleitung zur Box läuft. Rand und Außenecken der Abdeckung sind gerundet, die drei Spax sitzen in der Box. Das 134-kHz-Feld ist so schwach wie bei einem Lesegerät beim Tierarzt.
 
 ## Was das Modell sagt
 
-`python3 sim/teststation.py --reichweite 15`, Teil 2. Die Maße kommen direkt aus `laser.py` und `Teststation.py`. Grobes Modell: Median der Feldreserve / Anteil der Nackenpositionen mit Reserve ≥ 1, Chip längs, Kopf 0° oder 30° gesenkt. Ohne Metallnapf gerechnet. Weil der Napf ca. 10 cm hoch steht, ist die Nackenzone zusätzlich tiefer angenommen.
+`python3 sim/teststation.py --reichweite 15`, Teil 2. Die Maße kommen direkt aus `laser.py` und `Teststation.py`. Grobes Modell: Median der Feldreserve / Anteil der Nackenpositionen mit Reserve ≥ 1, Chip längs, Kopf 0° oder 30° gesenkt. Ohne Metallnapf gerechnet. Weil der Napf ca. 8 cm hoch steht, ist die Nackenzone zusätzlich tiefer angenommen.
 
 | Spule | Nacken 9–16 cm über dem Napfboden (wie am Boden) | Nacken 4–11 cm (erhöhter Napf) | erhöht, Chip links |
 |---|---|---|---|
-| Treppe 1, hohe Kante vorn | 0,35 / 0 % | 0,86 / 41 % | 0,79 / 36 % |
-| Treppe 2, hohe Kante hinten | 0,37 / 0 % | 0,87 / 42 % | 0,77 / 33 % |
+| Grube 1, hohe Kante vorn | 0,35 / 0 % | 0,86 / 41 % | 0,79 / 36 % |
+| Grube 2, hohe Kante hinten | 0,37 / 0 % | 0,87 / 42 % | 0,77 / 33 % |
 | zum Vergleich, so nicht gebaut: flach direkt unter der Decke | 0,71 / 22 % | 1,88 / 91 % | 1,58 / 85 % |
 
 Folgerungen:
 
 - **Der Abstand zum Nacken entscheidet.** Unter dem Napf liegt der Nacken 10–20 cm von der Spule entfernt. Bei 45° liegt die Hälfte der Spule tief unten, weiter weg als eine flache Spule direkt unter der Decke.
 - Die beiden Kipprichtungen liegen im Modell gleichauf.
+- Die tiefere Lage (20 statt 3,2 mm) ändert am Lesen nichts: Spule, Abdeckung und Napf sinken gemeinsam um knapp 17 mm. Der Napf steht dafür niedriger.
 - Das Modell kennt die echte Kopfhaltung nicht. Wie hoch der Nacken am erhöhten Napf liegt, zeigt erst die Messung.
 - War die 15-cm-Messung mit dem kleinen Chip (1,4 × 8 mm), reicht der große weiter und alle Werte steigen.
 
@@ -92,16 +94,17 @@ CNCjs schickt nur G-Code an GRBL, die Kontur entsteht vorher. `python3 cad/Tests
 | Datei | Werkstück | Zeit (Schätzung) |
 |---|---|---|
 | `1_materialtest.nc` | Reststück derselben Platte, ≥ 110 × 60 mm | ca. 20 min |
-| `2_passprobe.nc` | Reststück ≥ 45 × 50 mm: zwei 30 mm lange Stücke von Treppe 1, Sollmaß und 0,3 mm weiter | ca. 13 min |
+| `2_passprobe.nc` | Reststück ≥ 50 × 45 mm: Endstück von Grube 1 (30 mm lang, Schacht, Ecke, Seite) in voller Tiefe | ca. 52 min |
 | `3_platte_markierung.nc` | Platte: Mittelstriche, Ziffern 1 und 2 | unter 1 min |
 | `4_platte_nut.nc` | Platte: Rechtecknut für die Wände der Abdeckung, 2 Durchgänge | ca. 36 min |
-| `5_platte_treppen.nc` | Platte: Treppe 1 und 2, je 4 Stufen, 3,2 mm tief | ca. 42 min |
+| `5_platte_grube1.nc` | Platte: Grube 1, 20 mm tief | ca. 2,7 h |
+| `6_platte_grube2.nc` | Platte: Grube 2, 20 mm tief | ca. 2,7 h |
 
-**Die Treppe:** Der Laser schneidet nur senkrecht. Laut Materialtest (20.11.2026, [06](06-testplan.md#laser-materialtest-für-die-teststation)) trägt ein Durchgang bei 600 mm/min und 100 % 0,8 mm ab. Deshalb wird jede Stufe ein Durchgang: Mit jeder Stufe rückt die Fläche um 0,8 mm in Richtung der Spule, so liegt deren Unterseite auf den Stufenkanten („fast schräg“). Vier Stufen ergeben 3,2 mm Tiefe. Die Gegenwand bleibt senkrecht, sonst wäre die Grube von oben nicht zu erreichen. Tiefen von Nut und Treppe sind in `laser.py` ganze Vielfache von `TIEFE_JE_DURCHGANG`. `lage()` rechnet Treppen und Spulenlage aus, das Fusion-Skript und `sim/teststation.py` nutzen dieselbe Funktion. Die Kohleschicht in Nut und Treppen vor dem Einsetzen mit einer Bürste ausbürsten.
+**Die Grube:** Der Laser schneidet nur senkrecht, ein Durchgang trägt laut Materialtest (20.11.2026, [06](06-testplan.md#laser-materialtest-für-die-teststation)) 0,8 mm ab, die Grube ist also 25 Durchgänge tief. Gelasert wird nur, was die hohle Spule braucht: ein **Schacht** für die untere Wicklung über die ganze Länge, an den **Ecken** etwas breiter, und unter den beiden **Seiten** eine **Treppe** (jede Stufe ein Durchgang, die Spule liegt auf den Stufenkanten, „fast schräg“). Die Gegenwand ist senkrecht, die Grube von oben offen, die Spule geht senkrecht hinein. Der Schacht ist 4 mm breit statt der knapp 3 mm, die die Wicklung braucht: 20 mm über dem Fokus ist der Strahl schon einige Millimeter breit und würde sonst an den Wänden hängen bleiben (`SCHACHT_MIN_BREITE`). Der Schacht kostet den Großteil der Zeit, zusammen ca. 2,7 h je Grube. **Erst die Passprobe lasern:** Sie zeigt, ob 0,8 mm je Durchgang auch tief im Schacht erreicht werden, und ob die Spulenecke passt. Tiefen von Nut und Grube sind in `laser.py` ganze Vielfache von `TIEFE_JE_DURCHGANG`, die Tiefe der Grube stellt `TREPPE_STUFEN` ein. `lage()` rechnet Grube und Spulenlage aus, das Fusion-Skript und `sim/teststation.py` nutzen dieselbe Funktion. Kohle zwischendurch aus dem Schacht saugen und am Ende ausbürsten.
 
 Konventionen des Engravers (Repo `JohnsonRepo/engraver`): Nullpunkt G54 an der Innenecke des Anschlags vorn rechts, das Werkstück liegt bei X ≤ 0 und Y ≥ 0. `$32=1`, `$30=1000`, `M4`. Z0 ist der Fokus auf der Oberfläche (Autofokus, 25 mm vorher einlernen). Mit jeder Stufe bzw. jedem Durchgang geht der Fokus um die Tiefe eines Durchgangs nach unten. Die Platte liegt mit der Vorderkante (Katze) rechts am Anschlag, mit der linken Kante vorn.
 
-**Sicherheit:** Spanplatte enthält Leim. Beim Lasern entstehen Rauch und Formaldehyd, Nut und Treppen können glimmen. Nur rohe Platte, Absaugung und Air Assist an, dabeibleiben, Schutzbrille für 450 nm.
+**Sicherheit:** Spanplatte enthält Leim. Beim Lasern entstehen Rauch und Formaldehyd, Nut und Gruben können glimmen, tief im Schacht sieht man Glut schlechter. Nur rohe Platte, Absaugung und Air Assist an, dabeibleiben, Schutzbrille für 450 nm.
 
 ## Elektronik und Verkabelung
 
@@ -151,7 +154,7 @@ Neues PlatformIO-Projekt, nutzt `lib/fdxb` aus dem Tischtest mit (`lib_extra_dir
 - **Besuche:** Lesungen derselben Nummer mit weniger als 30 s Abstand ergeben einen Besuch (Beginn, Ende, Zahl der Lesungen, Aufbau).
 - **Speicher:** Besuche im Flash (LittleFS), überleben Akkuwechsel und Neustart.
 - **Zeit:** Die App stellt beim Verbinden die Uhr. Ereignisse davor werden umgerechnet, solange kein Neustart dazwischen lag.
-- **Aufbau:** Die App setzt die aktuelle Konfiguration (Treppe bzw. Kipprichtung, Napf). Jedes Ereignis trägt deren Nummer.
+- **Aufbau:** Die App setzt die aktuelle Konfiguration (Grube bzw. Kipprichtung, Napf). Jedes Ereignis trägt deren Nummer.
 - **OLED:** letzte Nummer, Besuche seit dem Start, BLE-Status, Aufbau.
 - **BLE (NimBLE):** ein Dienst mit drei Merkmalen, Nachrichten als kurzes JSON (unter 180 Byte), damit sie sich auch mit nRF Connect oder LightBlue lesen lassen.
 
@@ -170,7 +173,7 @@ SwiftUI, CoreBluetooth, SwiftData, iOS 17, Projekt per XcodeGen.
 | Live | Verbindung, letzte Nummer groß, Katzenname, Land (276 = Deutschland, 9xx = Hersteller, 999 = Testchip), Punkt bei laufender Lesung |
 | Verlauf | Besuche nach Tag, Filter nach Katze und Aufbau. Beim Verbinden holt die App alles Neue |
 | Katzen | Nummer einer Katze zuordnen. Unbekannte Nummern fallen auf |
-| Aufbau | Vorlagen: 45° in Treppe 1 bzw. 2, je mit Kunststoff- und Alunapf. Die Auswahl geht an die Station |
+| Aufbau | Vorlagen: 45° in Grube 1 bzw. 2, je mit Kunststoff- und Alunapf. Die Auswahl geht an die Station |
 | Auswertung | je Aufbau und Katze: Besuche, Lesungen je Besuch, Dauer |
 | Export | CSV über das Teilen-Menü, für [06](06-testplan.md) |
 
@@ -178,14 +181,14 @@ SwiftUI, CoreBluetooth, SwiftData, iOS 17, Projekt per XcodeGen.
 
 1. **Stabtest je Aufbau:** Testchip am Holzstab über dem Napf in Fressposition, 4, 8 und 12 cm über dem Napfboden, 6 und 13 cm vor der Napfmitte, längs, 0° und 30° geneigt. Einmal mit dem Alunapf, einmal mit Kunststoff. Ergebnis in [06](06-testplan.md).
 2. **Katzen:** Die App lernt die Nummern beim ersten Lesen, dann Namen zuordnen. Mit dem Heimtierausweis abgleichen.
-3. **Je Aufbau einige Fütterungen**, Reihenfolge: Treppe 1 (Abdeckung_vorn), Treppe 2 (Abdeckung_hinten). Ohne Sensor notieren, welche Katzen gefressen haben, sonst fehlen die Besuche ohne Lesung.
+3. **Je Aufbau einige Fütterungen**, Reihenfolge: Grube 1 (Abdeckung_vorn), Grube 2 (Abdeckung_hinten). Ohne Sensor notieren, welche Katzen gefressen haben, sonst fehlen die Besuche ohne Lesung.
 4. **Auswertung:** Lesequote je Aufbau. Weicht sie vom Modell ab, die Nackenzone in `sim/` anpassen.
 
 ## Umsetzung
 
 | # | Schritt | Wer | Stand |
 |---|---|---|---|
-| 1 | `cad/Teststation/laser.py`: Materialtest, Passprobe, Rechtecknut, Treppen | Claude | fertig |
+| 1 | `cad/Teststation/laser.py`: Materialtest, Passprobe, Rechtecknut, Gruben 20 mm | Claude | fertig |
 | 2 | Materialtest lasern und messen (erledigt 20.11.: 600 mm/min, 100 %, 0,8 mm je Durchgang), Passprobe, Platte lasern | du | Materialtest fertig |
 | 3 | `cad/Teststation/Teststation.py`: Abdeckung_vorn und Abdeckung_hinten mit Schrägschlitz, Elektronikbox mit Deckel | Claude | läuft in Fusion (Rev. 5), noch nicht gedruckt |
 | 4 | `firmware/teststation` mit BLE und Verlauf | Claude | baut, 14 Tests bestanden, am Board ungeprüft |
@@ -195,8 +198,9 @@ SwiftUI, CoreBluetooth, SwiftData, iOS 17, Projekt per XcodeGen.
 
 ## Noch offen
 
-1. **Zuleitung der Spule:** Wo verlässt sie die Spule, und wie lang ist sie bis zum Modul? Das Fenster der rechten Wange liegt zwischen 12 mm über der Platte und 12 mm unter der Decke, der Durchlass in Abdeckung und Box bei u = 20–70 mm auf der rechten Seite.
-2. **Box:** Innenmaße 150 × 64 × 45 mm sind aus Händlermaßen geschätzt (NP-F750 ca. 70 × 38 × 38 mm). Mit den echten Teilen vergleichen, bevor die Box gedruckt wird.
-3. **Matte:** Dicke (angenommen 2 mm) bestimmt nur die Napfhöhe, der Rand ist 4 mm hoch.
-4. **15 cm Reichweite:** mit welchem Chip (2 × 12 oder 1,4 × 8 mm) und mit welcher Batterie gemessen?
-5. **Napf:** Gibt es einen Kunststoff- oder Keramiknapf in ähnlicher Größe?
+1. **Eckradius der Spule** (außen) messen, angenommen 5 mm (`SPULE_ECKRADIUS` in `laser.py`). Er bestimmt, wie breit die Grube an den Ecken wird. Die Passprobe zeigt, ob er reicht.
+2. **Zuleitung der Spule:** Wo verlässt sie die Spule, und wie lang ist sie bis zum Modul? Das Fenster der rechten Wange liegt zwischen 12 mm über der Platte und 12 mm unter der Decke, der Durchlass in Abdeckung und Box bei u = 20–70 mm auf der rechten Seite.
+3. **Box:** Innenmaße 150 × 64 × 45 mm sind aus Händlermaßen geschätzt (NP-F750 ca. 70 × 38 × 38 mm). Mit den echten Teilen vergleichen, bevor die Box gedruckt wird.
+4. **Matte:** Dicke (angenommen 2 mm) bestimmt nur die Napfhöhe, der Rand ist 4 mm hoch.
+5. **15 cm Reichweite:** mit welchem Chip (2 × 12 oder 1,4 × 8 mm) und mit welcher Batterie gemessen?
+6. **Napf:** Gibt es einen Kunststoff- oder Keramiknapf in ähnlicher Größe?
