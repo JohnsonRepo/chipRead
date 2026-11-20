@@ -1,0 +1,10 @@
+{
+    "autodeskProduct": "Fusion360",
+    "type": "script",
+    "author": "Johnson",
+    "description": {
+        "": "Teststation am Napf: Keile ±30/±45° für die 97er-Antenne mit Nut und Deckel, Passstifte, Modulbox, Kabelleiste"
+    },
+    "supportedOS": "windows|mac",
+    "editEnabled": true
+}

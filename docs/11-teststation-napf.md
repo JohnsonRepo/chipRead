@@ -2,7 +2,7 @@
 
 Ein Fressplatz für die eigenen Katzen: Spanplatte mit gelaserter Nut für die Antenne, darauf der Napf. Davor steht für die schrägen Varianten ein gedruckter Keil mit der Antenne. Ein ESP32 liest das Lesemodul aus, speichert jede Lesung und gibt sie per Bluetooth (BLE) an eine iPhone-App. So lässt sich an echten Katzen messen, **welche Lage und welcher Kippwinkel der Antenne beim Fressen zuverlässig lesen**. Das ist die Messung, die dem Feldmodell fehlt (die Nackenhöhe ist geschätzt). Für die Kastenfalle beantwortet sie, ob eine Antenne im Boden reicht oder eine schräge am Napf besser ist ([07](07-kastenfalle.md), [08](08-erkennung-und-chippruefung.md)).
 
-**Stand 20.11.2026:** Laser-Skript fertig (`cad/Teststation/laser.py`, noch nicht gelasert). Keile, Firmware und App folgen. Offene Punkte [am Ende](#noch-offen).
+**Stand 20.11.2026:** Geschrieben, noch nichts gebaut: Laser-Skript (`cad/Teststation/laser.py`), Druckteile (`cad/Teststation/Teststation.py`), Firmware (`firmware/teststation`, baut, 14 Tests bestanden) und App (`ios/`, Logik unter Linux getestet, noch nicht in Xcode gebaut). Offene Punkte [am Ende](#noch-offen).
 
 ## Festgelegt (Angaben und Entscheidungen vom 20.11.2026)
 
@@ -28,12 +28,12 @@ Ein Fressplatz für die eigenen Katzen: Spanplatte mit gelaserter Nut für die A
 | Antenne | Nacken wie angenommen | 3 cm weiter vorn | 3 cm höher | Chip links |
 |---|---|---|---|---|
 | flach in der Nut, 2,8 cm vor der Napfmitte | 0,74 / 27 % | 0,55 / 10 % | 0,50 / 4 % | 0,68 / 20 % |
-| Keil +30° | 1,12 / 53 % | 1,12 / 56 % | 0,54 / 18 % | 0,93 / 47 % |
-| Keil +45° | 1,60 / 71 % | 1,49 / 68 % | 0,71 / 36 % | 1,34 / 64 % |
-| Keil −30° | 1,04 / 53 % | 1,47 / 72 % | 0,60 / 20 % | 0,90 / 44 % |
-| Keil −45° | 1,58 / 76 % | 2,16 / 93 % | 0,87 / 42 % | 1,36 / 69 % |
+| Keil +30° | 1,30 / 62 % | 1,23 / 61 % | 0,62 / 26 % | 1,09 / 54 % |
+| Keil +45° | 2,15 / 81 % | 1,86 / 76 % | 0,93 / 45 % | 1,70 / 75 % |
+| Keil −30° | 1,11 / 58 % | 1,54 / 77 % | 0,63 / 22 % | 0,97 / 48 % |
+| Keil −45° | 1,83 / 80 % | 2,54 / 98 % | 0,97 / 47 % | 1,52 / 73 % |
 
-+ = napfseitige Kante oben (die Fläche schaut zur Katze), − = katzenseitige Kante oben. Der Keil steht vor der Platte, die niedrige Antennenkante liegt auf Höhe der Plattenoberseite.
++ = napfseitige Kante oben (die Fläche schaut zur Katze), − = katzenseitige Kante oben. Keil wie gedruckt (`Teststation.py`): Schrägfläche 118 mm, Spule mittig, Spulenmitte 130 mm (45°) bzw. 139 mm (30°) vor der Napfmitte.
 
 Folgerungen:
 
@@ -70,7 +70,7 @@ Plattenkoordinaten: u = Abstand von der Vorderkante (Seite der Katze), v = Absta
 | Nut für die Spule | Außenkante bei u = 10 mm, mittig | 2,0 mm breit, 2,0 mm tief, Ecken nach der Spule gerundet. Antennenmitte 28 mm vor der Napfmitte |
 | Zuleitungsnut | u = 98 mm zur rechten Kante, 3 mm breit | Austrittsstelle an der Spule messen (`ZULEITUNG_U`) |
 | Passstiftlöcher | u = 17 mm, v = 32,5 / 102,5 mm, Ø 5, 12 mm tief | 2,8 mm Holz zur Nut. Liegen in der Spule, nicht in der Nut |
-| Keil | vor der Platte auf dem Boden, Lasche auf der Platte | Antennennut wie in der Platte, oben ein Deckel. Je Winkel und Richtung ein Druck (+30, +45, −30, −45) |
+| Keil | vor der Platte auf dem Boden, Lasche auf der Platte | Schrägfläche 118 × 118 mm mit derselben Nut wie die Platte, Deckel 1,2 mm mit vier Stiften. Je Winkel und Richtung ein Druck (+30, +45, −30, −45). Steht 83 mm (45°) bzw. 102 mm (30°) vor der Platte, die Spule reicht bis 77–80 mm bzw. 54–57 mm über die Platte. Details in [`cad/Teststation/README.md`](../cad/Teststation/README.md#druckteile) |
 | Lesemodul | Box neben der Platte rechts | Originalzuleitung der Antenne, nicht kürzen |
 | ESP32 und NP-F | hinter dem Napf, mindestens 30 cm von der Antenne | |
 
@@ -177,9 +177,9 @@ SwiftUI, CoreBluetooth, SwiftData, iOS 17, Projekt per XcodeGen.
 |---|---|---|---|
 | 1 | `cad/Teststation/laser.py`: Materialtest, Passprobe, Platte | Claude | fertig |
 | 2 | Materialtest lasern und messen, Werte eintragen, Passprobe, Platte lasern, Löcher bohren | du | |
-| 3 | Fusion-Skript: Keile ±30/±45°, Deckel, Modulbox, Kabelabdeckung | Claude | |
-| 4 | `firmware/teststation` mit BLE und Verlauf | Claude | |
-| 5 | iOS-App | Claude, Bauen in Xcode: du | |
+| 3 | `cad/Teststation/Teststation.py`: Keile ±30/±45°, Deckel, Passstifte, Modulbox, Kabelleiste | Claude | geschrieben, in Fusion noch nicht gelaufen |
+| 4 | `firmware/teststation` mit BLE und Verlauf | Claude | baut, 14 Tests bestanden, am Board ungeprüft |
+| 5 | iOS-App (`ios/`) | Claude, Bauen in Xcode: du | Logik getestet, Oberfläche ungebaut |
 | 6 | Verkabeln (Variante A), Reichweite mit und ohne ESP32 vergleichen | du | |
 | 7 | Stabtest, Messung mit den Katzen, Eintrag in 06 | du | |
 

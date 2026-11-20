@@ -14,10 +14,9 @@ vorn und 3 cm höher, dazu mit dem Chip links im Nacken (3-6 cm links).
 Teil 1 (allgemein): Antenne flach an verschiedenen Stellen, Keil direkt vor
 einem Napf beliebiger Größe (--napf).
 
-Teil 2 (gebaute Station, Maße wie cad/Teststation/laser.py): Platte
-155 x 135 x 25 mm, Napf Ø 13 cm, Antenne flach in der Kontur-Nut oder auf
-einem Keil, der vor der Platte steht. Die niedrige Antennenkante liegt auf
-Höhe der Plattenoberseite an der Vorderkante der Platte.
+Teil 2 (gebaute Station, Maße wie cad/Teststation/laser.py und Teststation.py):
+Platte 155 x 135 x 25 mm, Napf Ø 13 cm, Antenne flach in der Nut oder auf einem
+gedruckten Keil vor der Platte (Schrägfläche 118 mm, Spule mittig darauf).
 Positiver Winkel: napfseitige Kante oben, die Fläche schaut zur Katze.
 Negativer Winkel: katzenseitige Kante oben.
 
@@ -44,6 +43,11 @@ NAPF_U = PLATTE_L - NAPF_D / 2 - 0.002     # Napfmitte, 2 mm vor der Hinterkante
 ANT_U = 0.010 + 0.050                      # Antennenmitte: Außenkante 10 mm hinter der Vorderkante
 KANTE_X = -NAPF_U                          # Vorderkante der Platte relativ zur Napfmitte
 FLACH_X = ANT_U - NAPF_U                   # Antennenmitte relativ zur Napfmitte
+# Keil wie cad/Teststation/Teststation.py: Schrägfläche 118 mm, Spule mittig darauf.
+# "+": niedrige Kante zur Katze auf Höhe der Plattenoberseite, hohe an der Platte.
+# "-": niedrige Kante an der Platte, 3 mm hoch (bündig mit der Lasche).
+KEIL_FLAECHE = 0.118
+LASCHE_D = 0.003
 
 
 def richtung(grad):
@@ -75,6 +79,18 @@ def gekippt(grad, kante):
         mitte = [kante - A * np.cos(t) / 2, 0, A * np.sin(t) / 2]
         u = [np.cos(t), 0, -np.sin(t)]
     return Antenne(rechteck(mitte, u, [0, 1, 0], A, A), N)
+
+
+def keil(grad, kante=KANTE_X):
+    """Antenne auf dem gedruckten Keil (Teststation.py), Mitte der Spule = Mitte der Fläche."""
+    t = np.radians(abs(grad))
+    c, s = np.cos(t), np.sin(t)
+    if grad > 0:
+        unten, e = np.array([kante - KEIL_FLAECHE * c, 0, 0]), np.array([c, 0, s])
+    else:
+        unten, e = np.array([kante, 0, LASCHE_D]), np.array([-c, 0, s])
+    mitte = unten + e * KEIL_FLAECHE / 2
+    return Antenne(rechteck(mitte, e, [0, 1, 0], A, A), N), mitte
 
 
 def kennzahl(ant, P, skal):
@@ -123,8 +139,8 @@ def main():
     kopf(f"Napfmitte {NAPF_U*1000:.0f} mm hinter der Plattenvorderkante")
     zeile(f"flach in der Nut, x = {FLACH_X*100:4.1f} cm", flach(FLACH_X), skal)
     for grad in (-45, -30, 30, 45):
-        oben = A * np.sin(np.radians(abs(grad))) * 100
-        zeile(f"Keil {grad:+3d}°, Oberkante {oben:3.1f} cm", gekippt(grad, KANTE_X), skal)
+        ant, mitte = keil(grad)
+        zeile(f"Keil {grad:+3d}°, Mitte {-mitte[0]*100:4.1f} cm vor, {mitte[2]*100:3.1f} hoch", ant, skal)
     print("\n+ = napfseitige Kante oben (Fläche schaut zur Katze), - = katzenseitige Kante oben")
 
 
