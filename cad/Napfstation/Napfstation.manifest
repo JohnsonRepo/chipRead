@@ -1,0 +1,10 @@
+{
+    "autodeskProduct": "Fusion360",
+    "type": "script",
+    "author": "Johnson",
+    "description": {
+        "": "Napfstation (gedruckt): Sockel mit flacher 100er-Antenne in einer Nut unten und Napfmulde Ø 80, Elektronikbox hinter dem Napf mit Schacht für den VL53L0X, Deckel und Distanzstücke"
+    },
+    "supportedOS": "windows|mac",
+    "editEnabled": true
+}

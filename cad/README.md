@@ -8,6 +8,10 @@ Installation auf dem Mac: Ordner nach `~/Library/Application Support/Autodesk/Au
 
 Teststation am Napf ([`docs/11`](../docs/11-teststation-napf.md)): `Teststation/laser.py` erzeugt den G-Code für den Diodenlaser (Materialtest, Passprobe, Rechtecknut, Umriss der Fräsnuten und die Stufen der zwei 20 mm tiefen Gruben in der Spanplatte; die Nut selbst fräst die Oberfräse), `Teststation/Teststation.py` die Druckteile (je Kipprichtung eine Abdeckung mit Schrägschlitz für die 45° geneigte Spule und Rand für die Silikonmatte, Elektronikbox). Anleitung in [`Teststation/README.md`](Teststation/README.md).
 
+## Napfstation
+
+Gedruckter Teststand am Napf ([`docs/12`](../docs/12-napfstation.md)): `Napfstation/Napfstation.py` erzeugt den Sockel mit Napfmulde Ø 80 und der flach liegenden 97er-Antenne in einer Nut der Unterseite, die Elektronikbox hinter dem Napf mit Schacht für den VL53L0X, Deckel und zwei Distanzstücke. `python3 cad/Napfstation/Napfstation.py` prüft die Maße ohne Fusion.
+
 ## ChipLeser_Pruefstand
 
 Tischaufbau für FDX-B-Lesemodule (Testplan Schritt 1 und 2, [`docs/06`](../docs/06-testplan.md)). Ab Rev. 5 für das Modul der WL-134-Bauart (ZOCORFID ZC-134) mit der großen Antenne (Händler: 97 × 97 mm, Antennennut ab Rev. 6 **100,5 mm** lang): Die Elektronik sitzt auf einem eigenen Träger, weil die Schiene sonst nicht auf den A1 passt und die Leiterplatten zu dicht an der großen Spule lägen.

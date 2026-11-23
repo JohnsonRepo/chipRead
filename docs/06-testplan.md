@@ -34,6 +34,10 @@ Die Simulation vergleicht nur Varianten. Ob das Konzept trägt, zeigen erst Mess
 12. **Auslösen ohne Katze:** Magnet per ESP32 20-mal auslösen, dazu Neustarts und Akku ab- und anstecken: Der Magnet darf dabei nie zucken. Bedingung „A seit 2 s frei“ prüfen. **Schwanzschutz:** Schläuche 10, 20 und 25 mm dick unter die Tür legen und auslösen. Die Tür muss auf dem Anschlag stehen bleiben und darf keinen Schlauch berühren, der Riegel muss einrasten. Spalt unter der geschlossenen Tür messen, auch angehoben bis an den Riegel ([07](07-kastenfalle.md#schwanzschutz-nachrechnung)). Erst danach mit Tieren.
 13. **Probebetrieb A:** einige Nächte fangen und protokollieren: Lesung schon beim Hereinlaufen? Zeit am Napf (B unterbrochen), Lesungen je Besuch, Fehlauslösungen der Schranken. Daraus die Zeiten für Betriebsart B festlegen.
 
+### Napfstation ([12](12-napfstation.md))
+
+14. **VL53L0X an der Napfstation:** leer 10 min messen (Streuung, „außer Reichweite“), Hand oder Stofftier vor und über dem Napf in 3–15 cm, Sensorhöhe 35/45/55/65 mm vergleichen, Reichweite des Lesemoduls mit und ohne angeschlossenen VL53L0X. Danach Besuche nach dem VL53L0X mit den Chiplesungen vergleichen. Vorher Platine, Napffuß und Napfhöhe messen und ins Skript eintragen.
+
 ## Moduldaten (gemessen)
 
 Aus der Inbetriebnahme, siehe [09](09-testbox.md).

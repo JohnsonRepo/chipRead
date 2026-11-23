@@ -22,6 +22,12 @@ der Plattenmitte). Grube 1: hohe Kante vorn (zur Katze), Grube 2: hohe Kante hin
 Der Napf steht dadurch ca. 8 cm hoch, die Nackenzone ist deshalb zusätzlich tiefer
 angenommen (4-11 cm über dem Napfboden).
 
+Teil 3 (gedruckte Napfstation, Vorgabe 23.11.2026, Maße aus
+cad/Napfstation/Napfstation.py): Antenne flach in der Nut unter dem gedruckten
+Sockel, Napf Ø 8 cm in einer flachen Mulde. Die Nackenzone rückt mit dem kleineren
+Napf näher an die Napfmitte (0,5-7,5 cm vor dem Napfrand statt 8-15 cm vor der
+Mitte), dazu eine Zone 3 cm tiefer (kleiner Napf, Kopf tiefer).
+
 Nicht im Modell: ein Napf aus Metall. Aluminium ist bei 134 kHz ein guter
 Leiter und schirmt bzw. verstimmt die Antenne, siehe docs/11.
 
@@ -44,6 +50,8 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "cad", "Teststation"))
 import laser as LASER          # noqa: E402
 import Teststation as DRUCK    # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "cad", "Napfstation"))
+import Napfstation as NAPF     # noqa: E402
 
 
 def richtung(grad):
@@ -96,6 +104,19 @@ ZONEN_ERHOEHT = (("Nacken 9-16 cm", nacken()),
                  ("erhöht, links", nacken(dx=0.02, dz=-0.05, y=(0.03, 0.06))))
 
 
+def nacken_napf(r, dx=0.0, dz=0.0, y=(-0.05, 0.05)):
+    """Nackenzone vor einem Napf mit Radius r (m): 0,5-7,5 cm vor dem Napfrand."""
+    return raster((-(r + 0.075) + dx, -(r + 0.005) + dx), y, (0.09 + dz, 0.16 + dz))[0]
+
+
+def zonen_napf(r):
+    return (("wie angenommen", nacken_napf(r)),
+            ("3 cm weiter vorn", nacken_napf(r, dx=-0.03)),
+            ("3 cm höher", nacken_napf(r, dz=0.03)),
+            ("3 cm tiefer", nacken_napf(r, dz=-0.03)),
+            ("Chip links", nacken_napf(r, y=(0.03, 0.06))))
+
+
 def zeile(name, ant, skal, zonen=ZONEN):
     teile = [f"{m:4.2f} / {q*100:3.0f} %" for m, q in (kennzahl(ant, P, skal) for _, P in zonen)]
     print(f"{name:34s}" + "".join(f"{t:>17s}" for t in teile))
@@ -143,6 +164,19 @@ def main():
     zeile("Vergleich: flach unter der Decke", Antenne(rechteck([mitte[0], 0, z], [1, 0, 0], [0, 1, 0], A, A), N),
           skal, ZONEN_ERHOEHT)
     print("\nNacken 9-16 cm: wie bei einem Napf am Boden. Erhöht 4-11 cm: Annahme für den Napf auf der Abdeckung.")
+
+    print("\nTEIL 3: gedruckte Napfstation, Antenne flach unter dem Sockel (cad/Napfstation)")
+    n = NAPF.masse()
+    r = NAPF.MULDE_D / 2000
+    z = (n["antenne_mitte_z"] - n["mulde_boden"]) / 1000
+    zonen = zonen_napf(r)
+    kopf(f"Napf Ø {NAPF.MULDE_D:.0f} mm, Antenne {-z*1000:.1f} mm unter dem Napfboden, "
+         "Antennenmitte x vor der Napfmitte", zonen)
+    gebaut = -NAPF.ANTENNE_VERSATZ / 1000
+    for x in sorted({0.0, -0.02, -0.04, -0.06, gebaut}, reverse=True):
+        zusatz = "  (gebaut)" if abs(x - gebaut) < 1e-9 else ""
+        zeile(f"x = {x*100:5.1f} cm{zusatz}", Antenne(rechteck([x, 0, z], [1, 0, 0], [0, 1, 0], A, A), N),
+              skal, zonen)
 
 
 if __name__ == "__main__":

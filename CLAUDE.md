@@ -6,7 +6,7 @@ Ein **Tierschutzverein** fängt Streunerkatzen mit einer elektrischen Lebendfall
 
 **Eigene Falle (seit 30.10.2026):** Der Entwickler baut zusätzlich eine **eigene Kastenfalle** (Spanplatte und Polycarbonat, kein Stahlgitter), siehe Abschnitt „Eigene Kastenfalle“. Ältere Texte nennen sie „Eigenbau-Falle“. Die Vereinsfalle bleibt als Referenz dokumentiert.
 
-Ausführlich in `docs/01`–`11`. Diese Datei ist die Kurzfassung.
+Ausführlich in `docs/01`–`12`. Diese Datei ist die Kurzfassung.
 
 ## Über den Entwickler
 
@@ -60,6 +60,13 @@ Ausführlich in `docs/01`–`11`. Diese Datei ist die Kurzfassung.
 - Laser (Repo `JohnsonRepo/engraver`: LASER TREE 4 W, GRBL 1.1, CNCjs auf Pi Zero 2 W, Air Assist und Absaugung vorhanden): `python3 cad/Teststation/laser.py` erzeugt Materialtest, Passprobe (2a Markierung, 2b Stufen), Markierung mit Umriss der Fräsnuten, Rechtecknut und die Stufen 1 und 2 als G-Code (G54 an der Anschlagecke vorn rechts, X = −u, Y = v, `M4`, Fokus je Durchgang tiefer). `lage()` darin ist die gemeinsame Quelle für Spulenlage und Gruben (`spule_in_grube()` prüft die Lage); `cad/Teststation/Teststation.py` (Fusion, Rev. 8, läuft in Fusion; lädt `laser.py` per importlib frisch: Abdeckung_vorn, Abdeckung_hinten, Elektronikbox) und `sim/teststation.py` importieren sie. **Materialtest 20.11.2026:** 600 mm/min bei 100 % am besten, 0,8 mm je Durchgang, Fokus je Durchgang tiefer funktioniert; **Passprobe 20.11.2026** (4-mm-Schacht, Fokus je Durchgang 0,8 mm tiefer): 4,5 mm breit (`KERF_GRUBE` = 0,65), nur 10 mm statt 20 mm tief, weil der Fokus dem Grund davonlief. Seitdem in der Grube Fokus je Durchgang nur 0,5 mm tiefer (`GRUBE_STUFE`, kleiner als der Abtrag, dann regelt es sich selbst), Pause (`M0`) alle 10 Durchgänge zum Saugen und Messen. Danach die tiefe Nut gefräst statt gelasert. Nach dem Fräsen die Tiefe in `GRUBE_TIEFE_GEMESSEN` eintragen, Abdeckung und Napf folgen ihr. Zeit am Laser: Passprobe ca. 8 min, Platte ca. 1,1 h (Nut 36 min, je Grube ca. 16 min Stufen), jeweils plus Pausen. Rein gelasert (`GRUBE_FRAESEN = False`): 2-mm-Schacht, ca. 2 h je Grube. KERF der flachen Nut noch Startwert.
 - Elektronik: ideaspark-ESP32 vom Prüfstand (BLE, der Uno hat keins). TXD über BAT85 + 10 kΩ an GPIO 26 (Variante A, gemeinsame Masse) oder über PC817 ohne gemeinsame Masse (Variante B, RX invertiert). Die Box sitzt nah an der Spule: Reichweite mit und ohne ESP32 vergleichen. RXD (wiederholte Ausgabe) erst nach Pegelmessung. Dauerbetrieb, VL53L0X eventuell später.
 - Firmware `firmware/teststation` (nutzt `lib/fdxb`), BLE mit JSON-Nachrichten, Besuche im Flash. iOS-App (iOS 17, SwiftUI, CoreBluetooth, SwiftData) unter `ios/`, Projekt per XcodeGen, Vorlagen für Grube 1/2 mit Kunststoff- und Alunapf.
+
+## Napfstation, gedruckt (Planung seit 23.11.2026)
+
+- Zweiter Teststand am Napf, **komplett gedruckt** (Vorgabe 23.11.2026, einfacher als die Teststation), um den vorhandenen **VL53L0X** (Time of Flight) zu testen. Plan in `docs/12`, Fusion-Skript `cad/Napfstation/Napfstation.py` (Rev. 1, nur ohne Fusion und gegen eine Nachbildung getestet), Modell `python3 sim/teststation.py --reichweite 15` (Teil 3).
+- **Sockel_flach** 150 × 130 × 7 mm mit **Napfmulde Ø 80, 3 mm tief** (Vorgabe). Die **97er-Antenne liegt flach** (Vorgabe: erste Fassung ohne Neigung) in einer Nut in der Unterseite, oben bleibt der Sockel glatt. Antennenmitte **40 mm vor der Napfmitte** (`ANTENNE_VERSATZ`): laut Modell 41 % statt 29 % mittig. Zuleitung durch einen Kanal unter dem Sockel zur Box.
+- **Elektronikbox** 91 × 130 × 78 mm direkt hinter dem Napf, zwei Laschen am Boden greifen mit Zapfen unter den Sockel (ein späterer geneigter Sockel bekommt dieselben Taschen). In der Vorderwand ein **Schacht für den VL53L0X**, der waagerecht über den Napf zur Katze schaut, Sensormitte 35/45/55/65 mm über dem Boden mit Distanzstücken 10 und 20 mm. Kein Fenster oder Folie vor dem Sensor.
+- Annahmen, ungeprüft: VL53L0X-Platine 18 × 13 mm mit Stiftleiste an der 18-mm-Kante (Angaben im Netz widersprechen sich), Napf 40 mm hoch, Elektronik in der Box. Firmware kennt den VL53L0X noch nicht.
 
 ## Offene Entscheidungen (nicht eigenmächtig festlegen, nachfragen)
 
