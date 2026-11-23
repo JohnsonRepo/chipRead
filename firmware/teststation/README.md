@@ -4,6 +4,8 @@ Liest das Lesemodul ZC-134 im Dauerbetrieb, fasst die Lesungen zu Besuchen zusam
 
 Board: das ideaspark-ESP32 mit 0,96"-OLED vom Prüfstand. Der Parser `lib/fdxb` kommt aus dem [Tischtest](../tischtest/README.md) und ist dort am echten Modul geprüft.
 
+Optional ein **Entfernungssensor VL53L0X** (Napfstation, [`docs/12`](../../docs/12-napfstation.md)): Er erkennt Besuche am Napf auch ohne Chiplesung und ordnet ihnen die Lesungen zu. Ohne Sensor läuft alles wie bisher.
+
 ## Verkabelung
 
 Zwei getrennte Akkus: Das Modul hängt allein am 9-V-Akku, ohne Regler. Der ESP32 läuft über sein USB-Kabel am NP-F750 (5-V-Ausgang). ESP32, NP-F und USB-Kabel mindestens 30 cm von der Antenne entfernt.
@@ -23,6 +25,18 @@ Zwei getrennte Akkus: Das Modul hängt allein am 9-V-Akku, ohne Regler. Der ESP3
 | USB | NP-F750, 5-V-Ausgang |
 | GPIO 27 | Taster nach GND (kurz: Anzeige wechseln, beim Einschalten halten: Selbsttest) |
 | GPIO 21 / 22 | OLED (auf dem Board) |
+
+**VL53L0X** (optional) am selben I²C-Bus wie das OLED, Adresse 0x29:
+
+| VL53L0X | nach | Hinweis |
+|---|---|---|
+| VIN | ESP32 3V3 | die üblichen Platinen haben einen eigenen Regler, 3,3 V gehen bei allen |
+| GND | ESP32 GND | |
+| SDA | GPIO 21 | parallel zum OLED |
+| SCL | GPIO 22 | parallel zum OLED |
+| XSHUT, GPIO1 | frei | XSHUT kann an einen GPIO, dann `TOF_XSHUT_PIN` in `src/config.h` setzen |
+
+Die Leitungen kurz halten (unter ca. 30 cm) und nicht dicht an der Antenne entlang führen.
 
 **Variante B, ohne gemeinsame Masse:** Falls die Reichweite sinkt, sobald der ESP32 angeschlossen ist (Vergleich mit der Lese-LED am Modul allein).
 
@@ -53,7 +67,7 @@ pio device monitor -e esp32
 pio test -e native
 ```
 
-Die Tests prüfen Besuchslogik und Nachrichten ohne Hardware.
+Die Tests prüfen Besuchslogik, Sensorbesuche und Nachrichten ohne Hardware.
 
 ## Bedienung
 
@@ -61,13 +75,27 @@ Die Tests prüfen Besuchslogik und Nachrichten ohne Hardware.
 - **OLED:** oben `BLE` (App verbunden), `UHR` (Uhr gestellt), `A3` (Aufbau 3), rechts die Zahl der Besuche seit dem Start. Darunter die letzte Nummer: Land, dann zweimal 6 Ziffern, unten die Lesungen im Besuch und wie lange die letzte her ist. Der **Punkt** rechts oben leuchtet, solange der Chip gelesen wird.
 - **Taster kurz:** Übersicht (Aufbau, Besuche, Lesungen, Prüfsummenfehler) und zurück.
 - **Selbsttest:** Brücke GPIO 25 → GPIO 26, Modul-TXD abziehen, beim Einschalten den Taster halten (oder `test` in der Konsole oder in der App). `TEST OK` heißt: Empfang, Parser, Besuch und BLE-Meldung arbeiten. Der Testchip 999 000000123456 landet dabei als Besuch im Verlauf.
-- **USB-Konsole** (115200 Baud): `status`, `test`, `zeit <unix>`, `aufbau <n> [name]`, `verlauf`, `loeschen`.
+- **USB-Konsole** (115200 Baud): `status`, `test`, `zeit <unix>`, `aufbau <n> [name]`, `verlauf`, `loeschen`. Für den Sensor: `tof` (Zustand), `tof <mm>` (Schwelle), `tof roh` (jeden Messwert ausgeben, nochmal = aus), `tofverlauf`.
+- **Mit VL53L0X:** unten rechts der letzte Messwert (`T  87` in mm, `T  --` = nichts im Sichtfeld). Das **Quadrat** rechts oben leuchtet, solange laut Sensor eine Katze am Napf ist. In der Übersicht `ToF-Bes.` = Sensorbesuche seit dem Start, `ToF fehlt` = kein Sensor gefunden.
 
 ## Besuche
 
 Lesungen derselben Nummer mit weniger als 30 s Abstand ergeben einen Besuch. Er endet 30 s nach der letzten Lesung, beim Wechsel des Aufbaus oder wenn mehr als 4 Katzen gleichzeitig offen sind (dann der älteste). Erst dann steht er im Flash (36 Byte, bis zu 4000 Besuche, danach fällt die ältere Hälfte weg). Fällt der Strom während eines Besuchs aus, fehlt dieser eine Besuch.
 
 Die Station hat keine Uhr. Sie zählt die Starts und die Sekunden seit dem Start. Stellt die App die Uhr, merkt sich die Station die Unix-Zeit dieses Starts (für die letzten 16 Starts). Besuche aus Starts ohne gestellte Uhr haben `von` = 0, die App zeigt sie dann mit der Startnummer.
+
+## Entfernungssensor (VL53L0X)
+
+Der Sensor misst 10-mal pro Sekunde (Dauermessung, 33 ms Messzeit). Werte über 2 m (oder ohne Ziel) gelten als „nichts im Sichtfeld“.
+
+- **Nah:** näher als die **Schwelle** (Start 200 mm, mit `tof <mm>` oder `{"tof_schwelle":…}` ändern, bleibt nach dem Neustart). Mit 30 mm Hysterese, damit es an der Schwelle nicht flackert.
+- **Sensorbesuch:** beginnt, wenn 0,3 s lang etwas nah ist (einzelne Ausreißer zählen nicht), und endet 30 s nach dem letzten nahen Wert, wie die Chipbesuche. Kurz den Kopf heben teilt den Besuch also nicht.
+- **Lesungen zuordnen:** Jede Chiplesung während eines Sensorbesuchs und bis 5 s vor seinem Beginn gehört dazu. Gespeichert werden die erste Nummer, die Zahl der Lesungen und ob mehrere Nummern dabei waren. **Ein Sensorbesuch ohne Nummer ist ein Besuch ohne Lesung.**
+- Dazu die Zeit im Sichtfeld (ungefähr, auf die Sekunde) und der kleinste Abstand.
+- Die Sensorbesuche stehen in einer eigenen Datei (40 Byte, bis zu 4000) mit eigenen IDs. `loeschen` löscht beide Verläufe.
+- Fehlt der Sensor beim Start oder antwortet er nicht mehr, sucht die Station ihn alle 30 s erneut.
+
+Schwelle finden: `tof roh` einschalten, Hand oder Stofftier über und vor den Napf halten, Werte ablesen. Ohne Katze sollte nichts unter der Schwelle liegen. Sieht der Sensor den Napfrand (konstanter kleiner Wert), sitzt er zu tief.
 
 ## Protokoll (BLE)
 
@@ -83,10 +111,13 @@ Name `ChipRead-Station`. Ein Dienst, drei Merkmale, Nachrichten als JSON unter 1
 Von der Station:
 
 ```json
-{"t":"status","fw":"1.0","up":812,"uhr":1,"boot":3,"a":2,"name":"Keil +45","bes":57,"next":61,"les":930,"err":0,"offen":1}
+{"t":"status","fw":"1.1","up":812,"uhr":1,"boot":3,"a":2,"name":"Keil +45","bes":57,"next":61,"les":930,"err":0,"offen":1}
 {"t":"lesung","nr":"276098100123456","zeit":1763650012,"s":812,"boot":3,"a":2,"id":60,"n":5}
 {"t":"besuch","id":57,"nr":"276098100123456","von":1763650100,"bis":1763650142,"vs":100,"bs":142,"boot":3,"n":14,"a":2,"offen":0}
 {"t":"ende","next":61}
+{"t":"tof","mm":87,"nah":1,"ok":1,"id":12,"tb":40,"sw":200}
+{"t":"tbes","id":12,"von":1763650100,"bis":1763650160,"vs":100,"bs":160,"boot":3,"a":2,"ns":41,"mm":35,"n":7,"nr":"276098100123456","mehr":0}
+{"t":"tende","next":13}
 ```
 
 | Feld | Bedeutung |
@@ -101,8 +132,14 @@ Von der Station:
 | `vs`, `bs` | Beginn und Ende in Sekunden seit dem Start |
 | `id`, `n` | Besuchs-ID und Zahl der Lesungen im Besuch |
 | `offen` | 1 = Besuch läuft noch (nur in Live-Meldungen) |
+| `tof`: `mm`, `nah`, `ok` | letzter Messwert (−1 = nichts im Sichtfeld oder kein Sensor), Katze am Napf, Sensor gefunden |
+| `tof`: `id`, `tb`, `sw` | laufender Sensorbesuch (0 = keiner), gespeicherte Sensorbesuche, Schwelle in mm |
+| `tbes`: `ns`, `mm` | Sekunden im Sichtfeld, kleinster Abstand in mm (−1 = keiner) |
+| `tbes`: `n`, `nr`, `mehr` | Chiplesungen im Sensorbesuch, erste Nummer (`""` = **ohne Lesung**), 1 = mehrere Nummern |
 
 Eine `lesung` kommt bei jeder Lesung, ein `besuch` mit `offen: 0`, wenn ein Besuch endet. Auf `verlauf_ab` schickt die Station alle gespeicherten Besuche ab dieser ID als `besuch` und zum Schluss `ende`.
+
+Mit Sensor: `tof` alle 0,5 s, solange die App verbunden ist, und sofort bei jedem Wechsel von nah zu fern. `tbes`, wenn ein Sensorbesuch endet. Auf `tof_verlauf_ab` schickt die Station die gespeicherten Sensorbesuche ab dieser ID und zum Schluss `tende`. Seit Firmware 1.1; ältere Apps ignorieren die neuen Nachrichten.
 
 An die Station (Merkmal `befehl`):
 
@@ -113,6 +150,8 @@ An die Station (Merkmal `befehl`):
 {"loeschen":true}
 {"test":true}
 {"status":true}
+{"tof_schwelle":180}
+{"tof_verlauf_ab":0}
 ```
 
 Mit nRF Connect oder LightBlue lässt sich das ohne App prüfen: verbinden, `daten` und `status` abonnieren, Befehle als UTF-8-Text schreiben.
@@ -122,3 +161,4 @@ Mit nRF Connect oder LightBlue lässt sich das ohne App prüfen: verbinden, `dat
 - RXD-Verhalten des ZC-134 (Händlerangabe).
 - Reichweite mit angeschlossenem ESP32 und NP-F (Variante A gegen B).
 - NimBLE-Arduino 1.4.2 mit iOS 17: gebaut, noch nicht am iPhone getestet.
+- VL53L0X (Bibliothek pololu/VL53L0X 1.3.1): gebaut und die Besuchslogik getestet, noch nicht am Sensor. Die App zeigt die Sensorwerte noch nicht.

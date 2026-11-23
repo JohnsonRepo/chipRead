@@ -2,7 +2,7 @@
 
 Ein Fressplatz für die eigenen Katzen: Eine gedruckte Abdeckung steckt mit ihren Wänden in einer gelaserten Rechtecknut der Spanplatte. Innen hält sie die Antenne um 45° geneigt zwischen zwei Schrägen, die untere Antennenkante sitzt 20 mm tief in einer Grube (gefräste Nut, gelaserte Stufen). Oben ist die Abdeckung glatt und hat einen Rand für eine Silikonmatte, darauf steht der Napf. An der Seite hängt eine Kunststoffbox mit Lesemodul, ESP32 und Akkus. Der ESP32 speichert jede Lesung und gibt sie per Bluetooth (BLE) an eine iPhone-App. So lässt sich an echten Katzen messen, **ob und wie zuverlässig eine geneigte Antenne unter dem Napf beim Fressen liest**. Das ist die Messung, die dem Feldmodell fehlt (die Nackenhöhe ist geschätzt), und sie hilft bei der Antennenwahl für die Kastenfalle ([07](07-kastenfalle.md), [08](08-erkennung-und-chippruefung.md)).
 
-**Stand 20.11.2026:** Aufbau nach der Fusion-Skizze des Entwicklers vom 20.11.2026. Er ersetzt die Keile vor der Platte und die Haube mit Einsatz vom selben Tag. Geschrieben, noch nichts gebaut: Laser-Skript (`cad/Teststation/laser.py`), Druckteile (`cad/Teststation/Teststation.py`, läuft in Fusion), Materialtest gemessen, Firmware (`firmware/teststation`, baut, 14 Tests bestanden) und App (`ios/`, Logik unter Linux getestet, noch nicht in Xcode gebaut). Offene Punkte [am Ende](#noch-offen).
+**Stand 20.11.2026:** Aufbau nach der Fusion-Skizze des Entwicklers vom 20.11.2026. Er ersetzt die Keile vor der Platte und die Haube mit Einsatz vom selben Tag. Geschrieben, noch nichts gebaut: Laser-Skript (`cad/Teststation/laser.py`), Druckteile (`cad/Teststation/Teststation.py`, läuft in Fusion), Materialtest gemessen, Firmware (`firmware/teststation`, baut, 29 Tests bestanden, seit 23.11.2026 mit VL53L0X) und App (`ios/`, Logik unter Linux getestet, noch nicht in Xcode gebaut). Offene Punkte [am Ende](#noch-offen).
 
 ## Festgelegt (Angaben und Entscheidungen vom 20.11.2026)
 
@@ -18,7 +18,7 @@ Ein Fressplatz für die eigenen Katzen: Eine gedruckte Abdeckung steckt mit ihre
 | Matte | wird nach dem Rand zugeschnitten (155 × 135 mm) |
 | Box | **9-V-Li-Ion-Akku** (Modul) und **NP-F750 mit 5-V-USB-Ausgang** (ESP32), dazu Lesemodul und ESP32 |
 | Steuerung | **ESP32 vom Prüfstand** (ideaspark mit OLED). Der Arduino Uno R3 hat kein Bluetooth |
-| Betrieb | Dauerbetrieb, Anwesenheitssensor VL53L0X eventuell später |
+| Betrieb | Dauerbetrieb, Anwesenheitssensor VL53L0X optional (Firmware seit 23.11.2026, Halter in der Napfstation [12](12-napfstation.md)) |
 | Katzen | mehr als 8, Chip bei allen links im Nacken |
 | App | iOS 17, Projekt per XcodeGen im Repo |
 
@@ -154,7 +154,7 @@ Keine Verbindung der Massen. Der Optokoppler kehrt das Signal um, die Firmware e
 | 9-V-Li-Ion-Akku | Viele Akkus dieser Bauart erzeugen die 9 V mit einem eingebauten Spannungswandler. Wurden die 15 cm mit diesem Akku gemessen, passt es. Sonst einmal gegen einen Alkaline-Block vergleichen |
 | Laufzeit | Modul ca. 120–150 mA (Händler bzw. Labornetzteil am 07.11.), also ca. 1,1–1,4 W: der 9-V-Akku hält etwa 2,5–3,5 h. Der NP-F750 reicht für den ESP32 deutlich länger |
 | RXD | Das Modul meldet eine Nummer nur einmal je Annäherung (07.11.). Für „wie lange war der Chip lesbar“ soll RXD dreimal pro Sekunde kurz auf Low, dann kommt die Nummer wiederholt. Erst den Ruhepegel an RXD messen, dann anschließen: Variante A über einen 2N7000 (Drain an RXD, Source an GND, Gate über 220 Ω an GPIO 33, 100 kΩ Gate–GND), Variante B über einen zweiten PC817 |
-| Später | VL53L0X am I2C-Bus des OLED (Adresse 0x29), zählt Besuche auch ohne Lesung |
+| VL53L0X (optional) | am I2C-Bus des OLED (Adresse 0x29), zählt Besuche auch ohne Lesung. Firmware seit 23.11.2026, Verkabelung in `firmware/teststation/README.md` |
 
 ## Firmware `firmware/teststation`
 
@@ -201,7 +201,7 @@ SwiftUI, CoreBluetooth, SwiftData, iOS 17, Projekt per XcodeGen.
 | 1 | `cad/Teststation/laser.py`: Materialtest, Passprobe, Rechtecknut, Umriss der Fräsnuten, Stufen | Claude | fertig |
 | 2 | Materialtest lasern und messen (erledigt 20.11.: 600 mm/min, 100 %, 0,8 mm je Durchgang), Passprobe, Platte lasern | du | Materialtest fertig |
 | 3 | `cad/Teststation/Teststation.py`: Abdeckung_vorn und Abdeckung_hinten mit Schrägschlitz, Elektronikbox mit Deckel | Claude | läuft in Fusion (Rev. 5), noch nicht gedruckt |
-| 4 | `firmware/teststation` mit BLE und Verlauf | Claude | baut, 14 Tests bestanden, am Board ungeprüft |
+| 4 | `firmware/teststation` mit BLE und Verlauf, seit 23.11.2026 mit VL53L0X | Claude | baut, 29 Tests bestanden, am Board ungeprüft |
 | 5 | iOS-App (`ios/`) | Claude, Bauen in Xcode: du | Logik getestet, Oberfläche ungebaut |
 | 6 | Verkabeln (Variante A), Reichweite mit und ohne ESP32 vergleichen | du | |
 | 7 | Stabtest, Messung mit den Katzen, Eintrag in 06 | du | |

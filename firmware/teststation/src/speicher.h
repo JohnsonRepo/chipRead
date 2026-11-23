@@ -1,4 +1,4 @@
-// speicher.h – Besuche im Flash (LittleFS) und Einstellungen im NVS
+// speicher.h – Besuche (Chip und Entfernungssensor) im Flash (LittleFS), Einstellungen im NVS
 #pragma once
 
 #include <protokoll.h>
@@ -27,6 +27,17 @@ uint32_t anzahl();
 bool lesen(uint32_t i, protokoll::Datensatz* d);
 // Index des ersten Datensatzes mit id >= ab (anzahl(), wenn keiner).
 uint32_t suchen(uint32_t ab);
+// Löscht beide Verläufe (Chip- und Sensorbesuche).
 void loeschen();
+
+// Besuche nach dem Entfernungssensor, eigene Datei und eigene IDs
+uint32_t tofNaechsteId();
+void tofNaechsteIdMerken(uint32_t id);
+uint16_t tofSchwelle();
+void tofSchwelleMerken(uint16_t mm);
+bool tofAnhaengen(const protokoll::TofDatensatz& d);
+uint32_t tofAnzahl();
+bool tofLesen(uint32_t i, protokoll::TofDatensatz* d);
+uint32_t tofSuchen(uint32_t ab);
 
 }  // namespace speicher

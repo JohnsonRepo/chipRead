@@ -31,6 +31,19 @@ constexpr int OLED_SCL = 22;
 constexpr uint8_t OLED_ADRESSE = 0x3C;
 constexpr uint8_t OLED_DREHUNG = 0;      // 2 = um 180° gedreht
 
+// Entfernungssensor VL53L0X (Napfstation, docs/12) am I2C-Bus des OLED, Adresse 0x29.
+// Er erkennt Besuche am Napf auch ohne Chiplesung. Ohne Sensor läuft die Station wie
+// bisher und sucht ihn alle TOF_SUCHEN_MS erneut.
+constexpr uint8_t TOF_ADRESSE = 0x29;
+constexpr int TOF_XSHUT_PIN = -1;           // XSHUT des Sensors an einem GPIO, -1 = nicht angeschlossen
+constexpr uint32_t TOF_TAKT_MS = 100;       // Dauermessung, 10 Messwerte pro Sekunde
+constexpr uint32_t TOF_BUDGET_US = 33000;   // Messzeit je Wert (Standard des Sensors)
+constexpr uint16_t TOF_MAX_MM = 2000;       // weiter (oder 8190/8191 vom Sensor) = nichts im Sichtfeld
+constexpr uint16_t TOF_SCHWELLE_MM = 200;   // Startwert, näher = Katze am Napf; App und Konsole ändern ihn
+constexpr uint32_t TOF_LIVE_MS = 500;       // Live-Wert an die App, solange verbunden
+constexpr uint32_t TOF_SUCHEN_MS = 30000;
+constexpr uint32_t TOF_BESUCHE_MAX = 4000;  // 40 Byte je Sensorbesuch, 160 kB
+
 // Bluetooth: Name in der App und in nRF Connect
 constexpr const char* BLE_NAME = "ChipRead-Station";
 constexpr uint32_t STATUS_TAKT_MS = 5000;   // Status an die App, solange verbunden

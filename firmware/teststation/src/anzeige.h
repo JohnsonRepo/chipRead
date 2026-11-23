@@ -17,6 +17,10 @@ struct AnzeigeDaten {
   uint32_t seit_ms = 0;          // seit der letzten Lesung
   bool uebersicht = false;       // Taster: Übersicht statt letzter Lesung
   const char* hinweis = nullptr; // ersetzt kurz die Statuszeile, z. B. "TEST OK"
+  bool tof = false;              // VL53L0X vorhanden
+  int32_t tof_mm = -1;           // letzter Messwert, -1 = nichts im Sichtfeld
+  bool tof_nah = false;          // Katze am Napf laut Sensor
+  uint32_t tof_besuche = 0;      // Sensorbesuche seit dem Start (mit dem laufenden)
 };
 
 namespace anzeige {

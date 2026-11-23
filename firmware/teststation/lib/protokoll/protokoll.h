@@ -18,7 +18,7 @@
 namespace protokoll {
 
 constexpr size_t MAX_LAENGE = 180;
-constexpr const char* VERSION = "1.0";
+constexpr const char* VERSION = "1.1";   // 1.1: Entfernungssensor (tof, tbes, tende)
 
 // Ein abgeschlossener Besuch, so wie er im Flash steht (36 Byte).
 struct Datensatz {
@@ -31,6 +31,32 @@ struct Datensatz {
   char nummer[16];
 };
 static_assert(sizeof(Datensatz) == 36, "Datensatz muss 36 Byte groß sein (Format im Flash)");
+
+// Ein abgeschlossener Besuch nach dem Entfernungssensor VL53L0X, im Flash (40 Byte).
+struct TofDatensatz {
+  uint32_t id;
+  uint16_t boot;
+  uint16_t aufbau;
+  uint32_t von_s;      // Sekunden seit dem Start
+  uint32_t bis_s;
+  uint16_t nah_s;      // Sekunden im Sichtfeld, höchstens 65535
+  uint16_t min_mm;     // kleinster Abstand, 65535 = keiner
+  uint16_t lesungen;   // Chiplesungen im Besuch, höchstens 65535
+  uint8_t mehrere;     // 1 = mehr als eine Chipnummer
+  uint8_t reserve;
+  char nummer[16];     // erste Chipnummer, "" = Besuch ohne Lesung
+};
+static_assert(sizeof(TofDatensatz) == 40, "TofDatensatz muss 40 Byte groß sein (Format im Flash)");
+
+// Live-Wert des Entfernungssensors
+struct TofLive {
+  int32_t mm;            // -1 = nichts im Sichtfeld oder kein Sensor
+  bool nah;              // Katze am Napf (entprellt)
+  bool sensor;           // VL53L0X gefunden
+  uint32_t besuch_id;    // laufender Sensorbesuch, 0 = keiner
+  uint32_t besuche;      // gespeicherte Sensorbesuche
+  uint16_t schwelle_mm;
+};
 
 struct Status {
   uint32_t laufzeit_s;
@@ -56,16 +82,24 @@ size_t status(char* puffer, size_t n, const Status& s);
 
 size_t ende(char* puffer, size_t n, uint32_t naechste_id);
 
-enum class Art : uint8_t { Unbekannt, Zeit, Aufbau, Verlauf, Loeschen, Test, Status };
+size_t tof(char* puffer, size_t n, const TofLive& t);
+
+// offset = Unix-Zeit des Starts d.boot, 0 = unbekannt.
+size_t tofBesuch(char* puffer, size_t n, const TofDatensatz& d, uint32_t offset);
+
+size_t tofEnde(char* puffer, size_t n, uint32_t naechste_id);
+
+enum class Art : uint8_t { Unbekannt, Zeit, Aufbau, Verlauf, Loeschen, Test, Status, TofSchwelle, TofVerlauf };
 
 struct Befehl {
   Art art = Art::Unbekannt;
-  uint32_t zahl = 0;       // Zeit (Unix), Aufbau-Nummer oder erste Besuchs-ID
+  uint32_t zahl = 0;       // Zeit (Unix), Aufbau-Nummer, erste Besuchs-ID oder Schwelle in mm
   char name[17] = {0};     // Kurzname des Aufbaus für das Display
 };
 
 // Erkennt {"zeit":…}, {"aufbau":…,"name":"…"}, {"verlauf_ab":…}, {"loeschen":true},
-// {"test":true}, {"status":true}. Nur flache Objekte, mehr schickt die App nicht.
+// {"test":true}, {"status":true}, {"tof_schwelle":…} (20–2000 mm), {"tof_verlauf_ab":…}.
+// Nur flache Objekte, mehr schickt die App nicht.
 Befehl befehlLesen(const char* json, size_t laenge);
 
 }  // namespace protokoll

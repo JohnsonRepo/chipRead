@@ -127,6 +127,36 @@ size_t ende(char* puffer, size_t n, uint32_t naechste_id) {
   return fertig(r, n);
 }
 
+size_t tof(char* puffer, size_t n, const TofLive& t) {
+  int r = snprintf(puffer, n, "{\"t\":\"tof\",\"mm\":%ld,\"nah\":%d,\"ok\":%d,\"id\":%lu,\"tb\":%lu,\"sw\":%u}",
+                   static_cast<long>(t.mm), t.nah ? 1 : 0, t.sensor ? 1 : 0, static_cast<unsigned long>(t.besuch_id),
+                   static_cast<unsigned long>(t.besuche), t.schwelle_mm);
+  return fertig(r, n);
+}
+
+size_t tofBesuch(char* puffer, size_t n, const TofDatensatz& d, uint32_t offset) {
+  char nr[16];
+  char roh[17];
+  memcpy(roh, d.nummer, sizeof(d.nummer));
+  roh[16] = '\0';
+  ziffern(nr, roh);
+  uint32_t von = offset ? offset + d.von_s : 0;
+  uint32_t bis = offset ? offset + d.bis_s : 0;
+  long mm = d.min_mm == 0xFFFF ? -1L : static_cast<long>(d.min_mm);
+  int r = snprintf(puffer, n,
+                   "{\"t\":\"tbes\",\"id\":%lu,\"von\":%lu,\"bis\":%lu,\"vs\":%lu,\"bs\":%lu,\"boot\":%u,"
+                   "\"a\":%u,\"ns\":%u,\"mm\":%ld,\"n\":%u,\"nr\":\"%s\",\"mehr\":%d}",
+                   static_cast<unsigned long>(d.id), static_cast<unsigned long>(von), static_cast<unsigned long>(bis),
+                   static_cast<unsigned long>(d.von_s), static_cast<unsigned long>(d.bis_s), d.boot, d.aufbau,
+                   d.nah_s, mm, d.lesungen, nr, d.mehrere ? 1 : 0);
+  return fertig(r, n);
+}
+
+size_t tofEnde(char* puffer, size_t n, uint32_t naechste_id) {
+  int r = snprintf(puffer, n, "{\"t\":\"tende\",\"next\":%lu}", static_cast<unsigned long>(naechste_id));
+  return fertig(r, n);
+}
+
 Befehl befehlLesen(const char* json, size_t laenge) {
   Befehl b;
   if (zahl(json, laenge, "zeit", &b.zahl)) {
@@ -142,6 +172,10 @@ Befehl befehlLesen(const char* json, size_t laenge) {
     b.art = Art::Test;
   } else if (wahr(json, laenge, "status")) {
     b.art = Art::Status;
+  } else if (zahl(json, laenge, "tof_schwelle", &b.zahl)) {
+    b.art = (b.zahl >= 20 && b.zahl <= 2000) ? Art::TofSchwelle : Art::Unbekannt;
+  } else if (zahl(json, laenge, "tof_verlauf_ab", &b.zahl)) {
+    b.art = Art::TofVerlauf;
   }
   return b;
 }

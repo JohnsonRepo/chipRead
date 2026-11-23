@@ -24,6 +24,19 @@ void zeitText(char* puffer, size_t n, uint32_t ms) {
     snprintf(puffer, n, "%luh", static_cast<unsigned long>(s / 3600));
 }
 
+// Messwert des Sensors rechts unten, z. B. "T 87" oder "T --"
+void tofUnten(const AnzeigeDaten& d) {
+  if (!d.tof) return;
+  char z[8];
+  if (d.tof_mm >= 0)
+    snprintf(z, sizeof(z), "T%4ld", static_cast<long>(d.tof_mm > 9999 ? 9999 : d.tof_mm));
+  else
+    snprintf(z, sizeof(z), "T  --");
+  oled.setTextSize(1);
+  oled.setCursor(128 - 6 * strlen(z), 56);
+  oled.print(z);
+}
+
 }  // namespace
 
 bool begin() {
@@ -63,24 +76,32 @@ void zeichne(const AnzeigeDaten& d) {
 
   bool liest = d.nummer[0] && d.seit_ms < 1500;
   if (liest) oled.fillCircle(124, 12, 3, SSD1306_WHITE);   // Punkt: Chip gerade im Feld
+  if (d.tof_nah) oled.fillRect(121, 20, 7, 7, SSD1306_WHITE);   // Quadrat: Katze laut Sensor am Napf
 
   if (d.uebersicht) {
-    oled.setCursor(0, 18);
+    oled.setCursor(0, 16);
     snprintf(z, sizeof(z), "Aufbau %u %s", d.aufbau, d.aufbau_name);
     oled.print(z);
-    oled.setCursor(0, 30);
+    oled.setCursor(0, 26);
     snprintf(z, sizeof(z), "Besuche  %lu", static_cast<unsigned long>(d.besuche + d.offen));
     oled.print(z);
-    oled.setCursor(0, 42);
+    oled.setCursor(0, 36);
     snprintf(z, sizeof(z), "Lesungen %lu", static_cast<unsigned long>(d.lesungen));
     oled.print(z);
-    oled.setCursor(0, 54);
+    oled.setCursor(0, 46);
     snprintf(z, sizeof(z), "Fehler   %lu", static_cast<unsigned long>(d.fehler));
+    oled.print(z);
+    oled.setCursor(0, 56);
+    if (d.tof)
+      snprintf(z, sizeof(z), "ToF-Bes. %lu", static_cast<unsigned long>(d.tof_besuche));
+    else
+      snprintf(z, sizeof(z), "ToF      fehlt");
     oled.print(z);
   } else if (!d.nummer[0]) {
     oled.setTextSize(2);
     oled.setCursor(0, 26);
     oled.print("BEREIT");
+    tofUnten(d);
   } else {
     // 15 Ziffern: Land (3) groß, Rest in zwei Gruppen zu 6
     oled.setTextSize(2);
@@ -99,6 +120,7 @@ void zeichne(const AnzeigeDaten& d) {
     snprintf(z, sizeof(z), "%lux  vor %s", static_cast<unsigned long>(d.lesungen_besuch), t);
     oled.setCursor(0, 56);
     oled.print(z);
+    tofUnten(d);
   }
   oled.display();
 }

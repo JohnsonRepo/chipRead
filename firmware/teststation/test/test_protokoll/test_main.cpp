@@ -106,6 +106,79 @@ void test_befehle() {
   TEST_ASSERT_EQUAL(static_cast<int>(Art::Unbekannt), static_cast<int>(befehlLesen(j, strlen(j)).art));
 }
 
+void test_tof_live() {
+  TofLive t{87, true, true, 12, 40, 200};
+  size_t l = tof(puf, sizeof(puf), t);
+  TEST_ASSERT_EQUAL_STRING("{\"t\":\"tof\",\"mm\":87,\"nah\":1,\"ok\":1,\"id\":12,\"tb\":40,\"sw\":200}", puf);
+  TEST_ASSERT_EQUAL(strlen(puf), l);
+  TofLive leer{-1, false, false, 0, 0, 200};
+  tof(puf, sizeof(puf), leer);
+  TEST_ASSERT_NOT_NULL(strstr(puf, "\"mm\":-1,\"nah\":0,\"ok\":0"));
+}
+
+void test_tof_besuch() {
+  TofDatensatz d{};
+  d.id = 12;
+  d.boot = 3;
+  d.aufbau = 2;
+  d.von_s = 100;
+  d.bis_s = 160;
+  d.nah_s = 41;
+  d.min_mm = 35;
+  d.lesungen = 7;
+  strcpy(d.nummer, "276098100123456");
+  tofBesuch(puf, sizeof(puf), d, 1763650000);
+  TEST_ASSERT_EQUAL_STRING("{\"t\":\"tbes\",\"id\":12,\"von\":1763650100,\"bis\":1763650160,\"vs\":100,\"bs\":160,"
+                           "\"boot\":3,\"a\":2,\"ns\":41,\"mm\":35,\"n\":7,\"nr\":\"276098100123456\",\"mehr\":0}",
+                           puf);
+  // ohne Lesung und ohne Uhr
+  TofDatensatz o{};
+  o.id = 13;
+  o.min_mm = 0xFFFF;
+  tofBesuch(puf, sizeof(puf), o, 0);
+  TEST_ASSERT_NOT_NULL(strstr(puf, "\"von\":0,\"bis\":0"));
+  TEST_ASSERT_NOT_NULL(strstr(puf, "\"mm\":-1,\"n\":0,\"nr\":\"\""));
+  // 16 Zeichen ohne Nullbyte im Flash dürfen nicht über das Feld hinaus gelesen werden
+  memset(o.nummer, '7', sizeof(o.nummer));
+  tofBesuch(puf, sizeof(puf), o, 0);
+  TEST_ASSERT_NOT_NULL(strstr(puf, "\"nr\":\"777777777777777\""));
+  tofEnde(puf, sizeof(puf), 14);
+  TEST_ASSERT_EQUAL_STRING("{\"t\":\"tende\",\"next\":14}", puf);
+}
+
+void test_tof_laengste_nachrichten_passen() {
+  TofDatensatz d{};
+  // von_s und bis_s sind millis() / 1000, also höchstens 4294967 (7 Stellen)
+  d.id = 0xFFFFFFFFu;
+  d.von_s = d.bis_s = 0xFFFFFFFFu / 1000;
+  d.boot = d.aufbau = d.nah_s = d.min_mm = d.lesungen = 0xFFFE;
+  d.mehrere = 1;
+  strcpy(d.nummer, "999999999999999");
+  size_t l = tofBesuch(puf, sizeof(puf), d, 0xFFFFFFFFu);
+  TEST_ASSERT_TRUE(l > 0 && l <= MAX_LAENGE);
+  TofLive t{-2147483647 - 1, true, true, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFF};
+  l = tof(puf, sizeof(puf), t);
+  TEST_ASSERT_TRUE(l > 0 && l <= MAX_LAENGE);
+}
+
+void test_tof_befehle() {
+  const char* j = "{\"tof_schwelle\":180}";
+  Befehl b = befehlLesen(j, strlen(j));
+  TEST_ASSERT_EQUAL(static_cast<int>(Art::TofSchwelle), static_cast<int>(b.art));
+  TEST_ASSERT_EQUAL_UINT32(180, b.zahl);
+  j = "{\"tof_schwelle\":5}";
+  TEST_ASSERT_EQUAL(static_cast<int>(Art::Unbekannt), static_cast<int>(befehlLesen(j, strlen(j)).art));
+  j = "{\"tof_schwelle\":5000}";
+  TEST_ASSERT_EQUAL(static_cast<int>(Art::Unbekannt), static_cast<int>(befehlLesen(j, strlen(j)).art));
+  j = "{\"tof_verlauf_ab\":7}";
+  b = befehlLesen(j, strlen(j));
+  TEST_ASSERT_EQUAL(static_cast<int>(Art::TofVerlauf), static_cast<int>(b.art));
+  TEST_ASSERT_EQUAL_UINT32(7, b.zahl);
+  // "verlauf_ab" darf nicht in "tof_verlauf_ab" gefunden werden und umgekehrt
+  j = "{\"verlauf_ab\":3}";
+  TEST_ASSERT_EQUAL(static_cast<int>(Art::Verlauf), static_cast<int>(befehlLesen(j, strlen(j)).art));
+}
+
 void test_befehl_ohne_nullbyte() {
   // Die App schickt keine Null am Ende: Der Parser darf nur laenge Byte lesen
   char roh[] = {'{', '"', 't', 'e', 's', 't', '"', ':', 't', 'r', 'u', 'e', '}', 'X', 'X'};
@@ -122,5 +195,9 @@ int main(int, char**) {
   RUN_TEST(test_zu_kleiner_puffer);
   RUN_TEST(test_befehle);
   RUN_TEST(test_befehl_ohne_nullbyte);
+  RUN_TEST(test_tof_live);
+  RUN_TEST(test_tof_besuch);
+  RUN_TEST(test_tof_laengste_nachrichten_passen);
+  RUN_TEST(test_tof_befehle);
   return UNITY_END();
 }

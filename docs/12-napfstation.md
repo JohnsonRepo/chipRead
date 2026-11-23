@@ -5,7 +5,7 @@ Ein zweiter Teststand am Napf, diesmal **komplett gedruckt** (keine Spanplatte, 
 - **Entfernungssensor VL53L0X testen:** Er sitzt hinter dem Napf und schaut über den Napf zur Katze. Damit lässt sich prüfen, ob er einen Besuch am Napf zuverlässig erkennt, auch ohne Chiplesung.
 - **Flache Antenne als Ausgangspunkt:** Die 97er-Antenne des ZC-134 liegt flach unter dem Napf. Eine geneigte Fassung kann später folgen, sie nutzt dieselbe Box.
 
-**Stand 23.11.2026:** Fusion-Skript `cad/Napfstation/Napfstation.py` (Rev. 1) geschrieben. Getestet sind nur die Maßprüfung ohne Fusion und ein Lauf gegen eine Nachbildung der Fusion-Schnittstelle, nicht in Fusion selbst. Noch nichts gedruckt. Die Firmware kennt den VL53L0X noch nicht.
+**Stand 23.11.2026:** Fusion-Skript `cad/Napfstation/Napfstation.py` (Rev. 1) geschrieben. Getestet sind nur die Maßprüfung ohne Fusion und ein Lauf gegen eine Nachbildung der Fusion-Schnittstelle, nicht in Fusion selbst. Noch nichts gedruckt. Firmware mit VL53L0X (`firmware/teststation`, 23.11.2026): baut, 29 Tests bestanden, am Sensor noch ungeprüft. Die App zeigt die Sensorwerte noch nicht.
 
 ## Vorgaben (23.11.2026)
 
@@ -55,7 +55,18 @@ Koordinaten: x ab der Vorderkante (Seite der Katze) nach hinten, y quer, z ab de
 - **Platine (Annahme, ungeprüft): 18 × 13 mm**, 6-polige Stiftleiste an einer 18-mm-Kante. Die Angaben im Netz widersprechen sich (13 × 18, 10 × 13, ca. 25 × 11 mm, siehe [Quellen](#quellen)). Vor dem Druck nachmessen und `SENSOR_PLATINE` im Skript eintragen. Die Stiftleiste muss zwischen die Schienen passen (Platinenbreite minus 2 mm ≥ 15,5 mm), das prüft das Skript.
 - Einbau: Sensor zur Katze, Stiftleiste oben, **gerade Stifte nach hinten** (in die Box), Dupont-Kabel nach hinten und oben.
 - **Nichts vor den Sensor kleben** (keine Folie, kein Fenster): Eine Abdeckung spiegelt das Infrarot zurück und verfälscht die Messung. Das Fenster ist deshalb offen und breit.
-- Elektrisch: am I²C-Bus des OLED auf dem ideaspark-ESP32, Adresse 0x29 ([11](11-teststation-napf.md)). Versorgung je nach Platine 3,3 V oder 5 V, auf der Platine prüfen.
+- Elektrisch: am I²C-Bus des OLED auf dem ideaspark-ESP32 (SDA GPIO 21, SCL GPIO 22, Adresse 0x29), VIN an 3V3. Verkabelung in [`firmware/teststation/README.md`](../firmware/teststation/README.md).
+
+### Firmware
+
+Die Teststation-Firmware wertet den Sensor aus (Einzelheiten in [`firmware/teststation/README.md`](../firmware/teststation/README.md#entfernungssensor-vl53l0x)):
+
+- 10 Messwerte pro Sekunde. Näher als die **Schwelle** (Start 200 mm, einstellbar) heißt „Katze am Napf“.
+- **Sensorbesuch:** beginnt nach 0,3 s nah, endet 30 s nach dem letzten nahen Wert (wie die Chipbesuche).
+- Chiplesungen im Sensorbesuch (und bis 5 s davor) werden ihm zugeordnet. **Ein Sensorbesuch ohne Nummer ist ein Besuch ohne Lesung.**
+- Gespeichert im Flash: Beginn, Ende, Zeit im Sichtfeld, kleinster Abstand, Lesungen, erste Nummer.
+- OLED: Messwert unten rechts, Quadrat oben rechts = Katze am Napf. USB-Konsole: `tof`, `tof <mm>`, `tof roh`, `tofverlauf`. BLE: `tof` live, `tbes` je Besuch.
+- Die Schwelle hängt von der Sensorhöhe und der Umgebung ab: mit `tof roh` und einer Hand über dem Napf festlegen (Messablauf Schritt 2).
 
 ## Was das Modell sagt
 
@@ -83,11 +94,11 @@ Ob eine geneigte Antenne hier mehr bringt, soll die spätere geneigte Fassung ze
 
 ## Messablauf (Vorschlag)
 
-1. **Leer:** VL53L0X 10 min ohne Katze messen. Streuung und Anteil „außer Reichweite“ notieren. Steht die Station vor einer Wand, misst er die Wand.
-2. **Mit Hand oder Stofftier** vor und über dem Napf in 3–15 cm: ab welcher Entfernung zuverlässig? Daraus eine Schwelle für „Katze am Napf“.
+1. **Leer:** USB-Konsole, `tof roh`, 10 min ohne Katze. Streuung und Anteil `--` (nichts im Sichtfeld) notieren. Steht die Station vor einer Wand, misst er die Wand.
+2. **Mit Hand oder Stofftier** vor und über dem Napf in 3–15 cm: ab welcher Entfernung zuverlässig? Daraus die Schwelle für „Katze am Napf“, mit `tof <mm>` einstellen.
 3. **Höhe:** dasselbe mit 35, 45, 55 und 65 mm Sensorhöhe.
 4. **Störung:** Reichweite des Lesemoduls mit und ohne angeschlossenen VL53L0X messen (I²C-Leitungen nahe der Antenne).
-5. **Katzen:** Besuche nach dem VL53L0X mit den Chiplesungen vergleichen. Wie oft war eine Katze da, ohne gelesen zu werden?
+5. **Katzen:** Sensorbesuche (`tofverlauf`) auswerten. Wie viele haben keine Nummer, also eine Katze am Napf ohne Lesung?
 
 Messwerte in [06](06-testplan.md) eintragen.
 
@@ -96,7 +107,7 @@ Messwerte in [06](06-testplan.md) eintragen.
 1. Maße der VL53L0X-Platine (Breite, Höhe, Lage der Stiftleiste und des Sensors).
 2. Napf: Durchmesser des Fußes, Höhe, Material (Kunststoff oder Keramik, kein Metall, siehe [11](11-teststation-napf.md#metallnapf)).
 3. Länge der Antennenzuleitung: Reicht sie von der Nut bis ins Lesemodul in der Box (ca. 6–10 cm)?
-4. Firmware: VL53L0X auslesen und Besuche auch ohne Lesung zählen (`firmware/teststation`), App-Anzeige.
+4. Firmware mit VL53L0X am echten Sensor prüfen. App: Live-Wert und Sensorbesuche anzeigen (Nachrichten `tof`, `tbes`, `tende`), bisher ignoriert sie sie.
 5. Später: geneigte Fassung des Sockels mit denselben Taschen für die Laschen der Box.
 
 ## Quellen

@@ -3,10 +3,15 @@
 // Bluetooth LE an die iPhone-App (ios/). Plan und Verkabelung: docs/11,
 // Protokoll und Bedienung: README.md.
 //
+// Mit einem Entfernungssensor VL53L0X am I2C-Bus (Napfstation, docs/12) erkennt
+// sie Besuche am Napf zusätzlich ohne Chip und ordnet ihnen die Lesungen zu.
+//
 // Über USB (115200 Baud) kommt ein Protokoll jeder Lesung. Befehle dort:
-// hilfe | status | test | zeit <unix> | aufbau <n> [name] | verlauf | loeschen
+// hilfe | status | test | zeit <unix> | aufbau <n> [name] | verlauf | loeschen |
+// tof | tof <mm> | tof roh | tofverlauf
 
 #include <Arduino.h>
+#include <anwesenheit.h>
 #include <besuche.h>
 #include <fdxb.h>
 #include <protokoll.h>
@@ -15,6 +20,7 @@
 #include "ble.h"
 #include "config.h"
 #include "speicher.h"
+#include "tof.h"
 
 namespace {
 
@@ -34,8 +40,12 @@ uint32_t hinweis_bis_ms = 0;
 constexpr uint16_t TEST_LAND = 999;  // 999 = Testchip nach ISO 11784
 constexpr uint64_t TEST_ID = 123456;
 
+uint32_t tof_besuche_seit_start = 0;
+bool tof_roh = false;               // Konsole: jeden Messwert ausgeben
+
 // Verlauf an die App: Index des nächsten Datensatzes, -1 = kein Abruf
 int32_t verlauf_index = -1;
+int32_t tof_verlauf_index = -1;
 uint32_t verlauf_letzter_ms = 0;
 
 char puffer[protokoll::MAX_LAENGE + 20];
@@ -77,6 +87,109 @@ void besuchFertig(const besuche::Besuch& b, void*) {
 
 besuche::Zaehler zaehler(1, besuchFertig, nullptr);
 
+// --- Entfernungssensor ----------------------------------------------------------
+
+protokoll::TofDatensatz tofDatensatz(const anwesenheit::Besuch& b) {
+  protokoll::TofDatensatz d{};
+  d.id = b.id;
+  d.boot = speicher::boot();
+  d.aufbau = b.aufbau;
+  d.von_s = b.von_ms / 1000;
+  d.bis_s = b.bis_ms / 1000;
+  d.nah_s = static_cast<uint16_t>(b.nah_ms / 1000 > 0xFFFF ? 0xFFFF : b.nah_ms / 1000);
+  d.min_mm = b.min_mm;
+  d.lesungen = static_cast<uint16_t>(b.lesungen > 0xFFFF ? 0xFFFF : b.lesungen);
+  d.mehrere = b.mehrere ? 1 : 0;
+  memcpy(d.nummer, b.nummer, sizeof(d.nummer));
+  return d;
+}
+
+// Ein Besuch nach dem Sensor ist vorbei: speichern und melden
+void tofBesuchFertig(const anwesenheit::Besuch& b, void*) {
+  protokoll::TofDatensatz d = tofDatensatz(b);
+  bool ok = speicher::tofAnhaengen(d);
+  tof_besuche_seit_start++;
+  zeitstempel();
+  Serial.printf("Sensor: Besuch %lu zu Ende, %lu s, davon %u s im Sichtfeld, min %u mm, %s%s\n",
+                static_cast<unsigned long>(b.id), static_cast<unsigned long>((b.bis_ms - b.von_ms) / 1000), d.nah_s,
+                d.min_mm, b.lesungen ? b.nummer : "OHNE LESUNG", ok ? "" : "  NICHT GESPEICHERT");
+  if (b.lesungen) Serial.printf("        %lu Lesungen%s\n", static_cast<unsigned long>(b.lesungen),
+                                b.mehrere ? ", mehrere Nummern" : "");
+  size_t l = protokoll::tofBesuch(puffer, sizeof(puffer), d, offset_uhr);
+  if (l) ble::daten(puffer, l);
+}
+
+anwesenheit::Melder melder(1, tofBesuchFertig, nullptr);
+
+void tofLiveSenden() {
+  protokoll::TofLive t{};
+  uint16_t mm = melder.letzterWert();
+  t.mm = (!tof::vorhanden() || mm == anwesenheit::KEIN_ZIEL) ? -1 : mm;
+  t.nah = melder.nah();
+  t.sensor = tof::vorhanden();
+  t.besuch_id = melder.offen() ? melder.besuch().id : 0;
+  t.besuche = speicher::tofAnzahl();
+  t.schwelle_mm = melder.einstellung().schwelle_mm;
+  size_t l = protokoll::tof(puffer, sizeof(puffer), t);
+  if (l) ble::daten(puffer, l);
+}
+
+void tofVerarbeiten(uint32_t jetzt) {
+  uint16_t mm;
+  if (tof::lesen(&mm, jetzt)) {
+    bool beginnt = melder.messung(mm, jetzt, speicher::aufbau());
+    if (tof_roh) {
+      zeitstempel();
+      if (mm == anwesenheit::KEIN_ZIEL)
+        Serial.printf("ToF  --  %s\n", melder.nah() ? "nah" : "");
+      else
+        Serial.printf("ToF %4u mm %s\n", mm, melder.nah() ? "nah" : "");
+    }
+    if (beginnt) {
+      speicher::tofNaechsteIdMerken(melder.naechsteId());
+      zeitstempel();
+      Serial.printf("Sensor: Besuch %lu beginnt (%u mm)\n", static_cast<unsigned long>(melder.besuch().id), mm);
+    }
+  }
+  melder.pruefen(jetzt);
+
+  // Live-Wert an die App: bei jedem Wechsel nah/fern sofort, sonst alle TOF_LIVE_MS
+  static uint32_t live_ms = 0;
+  static bool war_nah = false;
+  if (ble::verbunden() && (melder.nah() != war_nah || jetzt - live_ms >= TOF_LIVE_MS)) {
+    live_ms = jetzt;
+    war_nah = melder.nah();
+    tofLiveSenden();
+  }
+}
+
+void tofSchwelleSetzen(uint16_t mm) {
+  anwesenheit::Einstellung e = melder.einstellung();
+  e.schwelle_mm = mm;
+  melder.einstellen(e);
+  speicher::tofSchwelleMerken(mm);
+  zeitstempel();
+  Serial.printf("Sensor: Schwelle %u mm\n", mm);
+  char t[20];
+  snprintf(t, sizeof(t), "SCHWELLE %u", mm);
+  hinweisSetzen(t);
+}
+
+void tofZeigen() {
+  uint16_t mm = melder.letzterWert();
+  Serial.printf("VL53L0X %s, %lu Messwerte, %lu I2C-Fehler\n", tof::vorhanden() ? "da" : "fehlt",
+                static_cast<unsigned long>(tof::messungen()), static_cast<unsigned long>(tof::fehler()));
+  if (mm == anwesenheit::KEIN_ZIEL)
+    Serial.printf("Letzter Wert --, %s, Schwelle %u mm\n", melder.nah() ? "nah" : "fern",
+                  melder.einstellung().schwelle_mm);
+  else
+    Serial.printf("Letzter Wert %u mm, %s, Schwelle %u mm\n", mm, melder.nah() ? "nah" : "fern",
+                  melder.einstellung().schwelle_mm);
+  Serial.printf("Sensorbesuche: %lu seit dem Start, %lu gespeichert%s\n",
+                static_cast<unsigned long>(tof_besuche_seit_start), static_cast<unsigned long>(speicher::tofAnzahl()),
+                melder.offen() ? ", einer läuft" : "");
+}
+
 void statusSenden() {
   protokoll::Status s{};
   s.laufzeit_s = millis() / 1000;
@@ -95,6 +208,7 @@ void statusSenden() {
 
 void nummerGelesen(const fdxb::Nummer& n, uint32_t jetzt) {
   lesungen_gesamt++;
+  melder.lesung(n.text, jetzt);
   bool neu = false;
   const besuche::Besuch& b = zaehler.lesung(n.text, jetzt, speicher::aufbau(), &neu);
   if (neu) speicher::naechsteIdMerken(zaehler.naechsteId());
@@ -175,6 +289,8 @@ void selbsttest() {
   uartStarten(-1);
   pinMode(TEST_TX_PIN, INPUT);
   zeitstempel();
+  Serial.printf("VL53L0X: %s\n", tof::vorhanden() ? "gefunden" : "nicht gefunden (am Napf ohne Sensor normal)");
+  zeitstempel();
   if (lesungen_gesamt > vorher) {
     Serial.println("Selbsttest OK: Empfang, Parser, Besuch und BLE-Meldung arbeiten.");
     hinweisSetzen("TEST OK");
@@ -197,6 +313,7 @@ void uhrStellen(uint32_t zeit) {
 
 void aufbauSetzen(uint16_t nummer, const char* name) {
   zaehler.abschliessen();   // laufende Besuche gehören zum alten Aufbau
+  melder.abschliessen();
   speicher::aufbauMerken(nummer, name);
   zeitstempel();
   Serial.printf("Aufbau %u \"%s\"\n", nummer, speicher::aufbauName());
@@ -216,10 +333,17 @@ void ausfuehren(const protokoll::Befehl& b) {
       break;
     case protokoll::Art::Loeschen:
       speicher::loeschen();
-      Serial.println("Verlauf gelöscht");
+      Serial.println("Verlauf gelöscht (Chip- und Sensorbesuche)");
       break;
     case protokoll::Art::Test:
       selbsttest();
+      break;
+    case protokoll::Art::TofSchwelle:
+      tofSchwelleSetzen(static_cast<uint16_t>(b.zahl));
+      tofLiveSenden();
+      break;
+    case protokoll::Art::TofVerlauf:
+      tof_verlauf_index = static_cast<int32_t>(speicher::tofSuchen(b.zahl));
       break;
     case protokoll::Art::Status:
     case protokoll::Art::Unbekannt:
@@ -228,23 +352,35 @@ void ausfuehren(const protokoll::Befehl& b) {
   statusSenden();
 }
 
-// Ein Datensatz pro Aufruf, damit die Hauptschleife weiterläuft
+// Ein Datensatz pro Aufruf, damit die Hauptschleife weiterläuft. Erst die
+// Chipbesuche, dann die Sensorbesuche, falls beide angefordert sind.
 void verlaufSenden(uint32_t jetzt) {
-  if (verlauf_index < 0) return;
+  if (verlauf_index < 0 && tof_verlauf_index < 0) return;
   if (!ble::verbunden()) {
-    verlauf_index = -1;
+    verlauf_index = tof_verlauf_index = -1;
     return;
   }
   if (jetzt - verlauf_letzter_ms < 15) return;
   verlauf_letzter_ms = jetzt;
-  protokoll::Datensatz d;
   size_t l;
-  if (speicher::lesen(static_cast<uint32_t>(verlauf_index), &d)) {
-    l = protokoll::besuch(puffer, sizeof(puffer), d, speicher::offset(d.boot), false);
-    verlauf_index++;
+  if (verlauf_index >= 0) {
+    protokoll::Datensatz d;
+    if (speicher::lesen(static_cast<uint32_t>(verlauf_index), &d)) {
+      l = protokoll::besuch(puffer, sizeof(puffer), d, speicher::offset(d.boot), false);
+      verlauf_index++;
+    } else {
+      l = protokoll::ende(puffer, sizeof(puffer), zaehler.naechsteId());
+      verlauf_index = -1;
+    }
   } else {
-    l = protokoll::ende(puffer, sizeof(puffer), zaehler.naechsteId());
-    verlauf_index = -1;
+    protokoll::TofDatensatz d;
+    if (speicher::tofLesen(static_cast<uint32_t>(tof_verlauf_index), &d)) {
+      l = protokoll::tofBesuch(puffer, sizeof(puffer), d, speicher::offset(d.boot));
+      tof_verlauf_index++;
+    } else {
+      l = protokoll::tofEnde(puffer, sizeof(puffer), melder.naechsteId());
+      tof_verlauf_index = -1;
+    }
   }
   if (l) ble::daten(puffer, l);
 }
@@ -259,10 +395,32 @@ void verlaufAusgeben() {
   }
 }
 
+void tofVerlaufAusgeben() {
+  Serial.printf("%lu Sensorbesuche gespeichert (Start %u):\n", static_cast<unsigned long>(speicher::tofAnzahl()),
+                speicher::boot());
+  protokoll::TofDatensatz d;
+  for (uint32_t i = 0; speicher::tofLesen(i, &d); i++) {
+    protokoll::tofBesuch(puffer, sizeof(puffer), d, speicher::offset(d.boot));
+    Serial.println(puffer);
+  }
+}
+
 void konsolenbefehl(char* s) {
   unsigned long wert;
   char name[17] = {0};
-  if (sscanf(s, "zeit %lu", &wert) == 1) {
+  if (strcmp(s, "tof") == 0) {
+    tofZeigen();
+  } else if (strcmp(s, "tof roh") == 0) {
+    tof_roh = !tof_roh;
+    Serial.printf("Messwerte %s\n", tof_roh ? "an (nochmal \"tof roh\" schaltet sie ab)" : "aus");
+  } else if (sscanf(s, "tof %lu", &wert) == 1) {
+    if (wert >= 20 && wert <= 2000)
+      tofSchwelleSetzen(static_cast<uint16_t>(wert));
+    else
+      Serial.println("Schwelle 20 bis 2000 mm");
+  } else if (strcmp(s, "tofverlauf") == 0) {
+    tofVerlaufAusgeben();
+  } else if (sscanf(s, "zeit %lu", &wert) == 1) {
     uhrStellen(wert);
   } else if (sscanf(s, "aufbau %lu %16[^\n]", &wert, name) >= 1) {
     aufbauSetzen(static_cast<uint16_t>(wert), name);
@@ -272,7 +430,7 @@ void konsolenbefehl(char* s) {
     verlaufAusgeben();
   } else if (strcmp(s, "loeschen") == 0) {
     speicher::loeschen();
-    Serial.println("Verlauf gelöscht");
+    Serial.println("Verlauf gelöscht (Chip- und Sensorbesuche)");
   } else if (strcmp(s, "status") == 0) {
     protokoll::Status st{millis() / 1000, offset_uhr != 0, speicher::boot(), speicher::aufbau(),
                          speicher::aufbauName(), speicher::anzahl(), zaehler.naechsteId(),
@@ -282,6 +440,7 @@ void konsolenbefehl(char* s) {
     Serial.printf("BLE %s\n", ble::verbunden() ? "verbunden" : "nicht verbunden");
   } else {
     Serial.println("Befehle: status | test | zeit <unix> | aufbau <n> [name] | verlauf | loeschen");
+    Serial.println("Sensor:  tof | tof <mm> (Schwelle) | tof roh (Messwerte an/aus) | tofverlauf");
   }
 }
 
@@ -334,7 +493,13 @@ void setup() {
 
   if (!speicher::begin()) Serial.println("Flash (LittleFS) nicht nutzbar, Besuche werden nicht gespeichert");
   zaehler = besuche::Zaehler(speicher::naechsteId(), besuchFertig, nullptr);
+  melder = anwesenheit::Melder(speicher::tofNaechsteId(), tofBesuchFertig, nullptr);
+  anwesenheit::Einstellung e;
+  e.schwelle_mm = speicher::tofSchwelle();
+  e.luecke_ms = besuche::LUECKE_MS;   // gleiche Lücke wie bei den Chipbesuchen, damit beide vergleichbar sind
+  melder.einstellen(e);
   anzeige::begin();
+  tof::begin();                       // nach anzeige::begin(), das den I2C-Bus startet
   uartStarten(-1);
   ble::begin(BLE_NAME);
 
@@ -343,6 +508,8 @@ void setup() {
                 speicher::aufbau(), speicher::aufbauName());
   Serial.printf("Modul-TXD an GPIO %d, %lu Baud%s. BLE-Name %s\n", MODUL_RX_PIN,
                 static_cast<unsigned long>(MODUL_BAUD), MODUL_RX_INVERTIERT ? ", invertiert" : "", BLE_NAME);
+  Serial.printf("Sensor: Schwelle %u mm, %lu Sensorbesuche gespeichert, nächste ID %lu\n", e.schwelle_mm,
+                static_cast<unsigned long>(speicher::tofAnzahl()), static_cast<unsigned long>(melder.naechsteId()));
   if (test_beim_start) selbsttest();
 }
 
@@ -350,6 +517,7 @@ void loop() {
   uint32_t jetzt = millis();
   uartVerarbeiten(jetzt);
   zaehler.pruefen(jetzt);
+  tofVerarbeiten(jetzt);
   rxdTakt(jetzt);
   tasterPruefen(jetzt);
   konsolePruefen();
@@ -394,6 +562,11 @@ void loop() {
     d.seit_ms = jetzt - letzte_lesung_ms;
     d.uebersicht = uebersicht;
     d.hinweis = static_cast<int32_t>(hinweis_bis_ms - jetzt) > 0 ? hinweis : nullptr;
+    d.tof = tof::vorhanden();
+    uint16_t mm = melder.letzterWert();
+    d.tof_mm = mm == anwesenheit::KEIN_ZIEL ? -1 : mm;
+    d.tof_nah = melder.nah();
+    d.tof_besuche = tof_besuche_seit_start + (melder.offen() ? 1 : 0);
     anzeige::zeichne(d);
   }
 }
