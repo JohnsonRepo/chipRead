@@ -46,7 +46,7 @@ except ImportError:            # außerhalb von Fusion: nur Maßprüfung
     adsk = None
 
 SKRIPT_NAME = 'Napfstation'    # = Dateiname des Skripts
-REVISION = 11                  # bei jeder Änderung hochzählen
+REVISION = 12                  # bei jeder Änderung hochzählen
 # r1: Erste Fassung (Vorgabe 23.11.2026): Antenne flach in einer Nut unter dem Sockel,
 #     Napfmulde Ø 80, Box hinter dem Napf mit Schacht für den VL53L0X.
 # r2: Sockellänge richtet sich auch nach Antenne, Sammelkanal und Taschen. Mit kleinem
@@ -89,6 +89,9 @@ REVISION = 11                  # bei jeder Änderung hochzählen
 #     kleine Ausschnitte mit genau den Maßen der Station. Führungen mit drei Schieberstreifen
 #     (1,8 / 2,0 / 2,2 mm), Sensorschacht für die echte HW-843, Schwalbenschwanz (Box und
 #     Wand), Vertiefung mit Antennendeckel. Eigenes Dokument Napfstation_Passprobe_r11.
+# r12: Sensormitte 4,35 mm über der Unterkante der Platine (gemessen 24.11.2026, vorher 4
+#     geschätzt). Der Anschlag im Schacht sitzt 0,35 mm tiefer, die Sensorhöhen bleiben
+#     70/80/90/100 mm.
 
 # True: nur die Passprobe statt der Station (eigenes Dokument). Danach die gefundenen Spiele
 # unten eintragen und wieder False setzen.
@@ -195,7 +198,7 @@ SCHWALBE_POS = (12.0, 52.0)    # Leistenmitten ab Vorderkante der Box (nur vorn,
 SENSOR_PLATINE = (25.0, 12.6, 1.6)   # Breite über die Laschen, Höhe, Dicke (Dicke gemessen 24.11.2026)
 SENSOR_KOERPER_B = 15.7        # Breite ohne Laschen
 SENSOR_LASCHE = (5.9, 4.8)     # Mitte der Laschen über der Unterkante, Höhe (aus dem Bild geschätzt)
-SENSOR_CHIP_UNTEN = 4.0        # Sensormitte über der Unterkante der Platine (aus dem Bild geschätzt)
+SENSOR_CHIP_UNTEN = 4.35       # Sensormitte über der Unterkante der Platine (gemessen 24.11.2026)
 SENSOR_STIFTLEISTE = 6 * 2.54 + 0.3  # Breite der Stiftleiste bzw. der Dupont-Stecker
 SENSOR_GRIFF = 3.0             # so weit greifen Vorderwand und Schienen über die Laschen
 SENSOR_FENSTER_UNTEN = 0.8     # Fenster beginnt so weit über der Unterkante der Platine
