@@ -36,7 +36,7 @@ Die Simulation vergleicht nur Varianten. Ob das Konzept trägt, zeigen erst Mess
 
 ### Napfstation ([12](12-napfstation.md))
 
-14. **VL53L0X an der Napfstation:** leer 10 min messen (Streuung, „außer Reichweite“), Hand oder Stofftier vor und über dem Napf in 3–15 cm, Sensorhöhen 90/100 mm vergleichen, 70/80 mm zur Kontrolle (misst er ohne Katze den Napfrand?), Reichweite des Lesemoduls mit und ohne angeschlossenen VL53L0X, Katzenbesuche mit und ohne Seitenwände. Danach Besuche nach dem VL53L0X mit den Chiplesungen vergleichen. Vorher die Platine messen und ins Skript eintragen (Napf: unten Ø 100, oben Ø 160, 40 mm hoch, steht schon drin).
+14. **VL53L0X an der Napfstation:** leer 10 min messen (Streuung, „außer Reichweite“), Hand oder Stofftier vor und über dem Napf in 3–15 cm, Sensorhöhen 90/100 mm vergleichen, 70/80 mm zur Kontrolle (misst er ohne Katze den Napfrand?), Reichweite des Lesemoduls mit und ohne angeschlossenen VL53L0X, Katzenbesuche mit und ohne Seitenwände. Danach Besuche nach dem VL53L0X mit den Chiplesungen vergleichen. Platine (HW-843) und Napf stehen im Skript, nur die Dicke der Platine prüfen. Die Antennenzuleitung vorher verlängern und die Freifeld-Reichweite einmal messen ([12](12-napfstation.md#antennenzuleitung)).
 
 ## Moduldaten (gemessen)
 

@@ -42,7 +42,7 @@ except ImportError:            # außerhalb von Fusion: nur Maßprüfung
     adsk = None
 
 SKRIPT_NAME = 'Napfstation'    # = Dateiname des Skripts
-REVISION = 4                   # bei jeder Änderung hochzählen
+REVISION = 5                   # bei jeder Änderung hochzählen
 # r1: Erste Fassung (Vorgabe 23.11.2026): Antenne flach in einer Nut unter dem Sockel,
 #     Napfmulde Ø 80, Box hinter dem Napf mit Schacht für den VL53L0X.
 # r2: Sockellänge richtet sich auch nach Antenne, Sammelkanal und Taschen. Mit kleinem
@@ -59,6 +59,10 @@ REVISION = 4                   # bei jeder Änderung hochzählen
 #     112 mm hoch, Sensormitte 70-100 mm. Seitenwände kurz (Vorgabe: Gang nicht zu tief):
 #     von 5 mm vor dem oberen Napfrand bis 62 mm hinter die Boxvorderkante, Leisten nur
 #     vorn an der Box. Napf als Kegelstumpf (REF_Napf). Lesemodul neben den Durchlass.
+# r5: VL53L0X-Platine HW-843 (Maße vom Händlerbild, vom Entwickler geprüft 24.11.2026):
+#     25 x 12,6 mm mit Befestigungslaschen, Körper 15,7 mm. Der Schacht hält sie an den
+#     Laschen (Griff 3 mm), Fenster 19 mm breit. Sensor 4 mm über der Unterkante statt in
+#     der Mitte, Box 114 mm hoch. Antennenzuleitung 100 mm (Angabe) wird geprüft.
 
 BAURAUM_MM = 256.0             # Bambu Lab A1
 
@@ -110,7 +114,7 @@ BOX_LUFT = 0.3                 # Sockel bis Box
 BOX_WAND = 2.4
 BOX_BODEN = 2.0
 BOX_INNEN_X = 86.0             # Tiefe innen; Breite = Sockelbreite
-BOX_H = 112.0                  # Rev. 4: Sensor bis 100 mm hoch (breiter Napf)
+BOX_H = 114.0                  # Sensor bis 100 mm hoch (breiter Napf), Platine reicht 8,6 mm darüber
 BOX_ECKE_R = 3.0
 LASCHE_L, LASCHE_B, LASCHE_D = 15.0, 20.0, 3.0   # greift so weit unter den Sockel
 LASCHE_Y = 45.0
@@ -132,16 +136,22 @@ SCHWALBE_SPIEL = 0.2           # je Flanke
 SCHWALBE_POS = (12.0, 52.0)    # Leistenmitten ab Vorderkante der Box (nur vorn, kurze Wände)
 
 # --- VL53L0X ------------------------------------------------------------------
-# Annahme, ungeprüft: Breakout 18 x 13 mm (z. B. GY-VL53L0XV2 oder AZ-Delivery), 6-polige
-# Stiftleiste an einer 18-mm-Kante, Stifte nach hinten. Vor dem Druck nachmessen.
-SENSOR_PLATINE = (18.0, 13.0, 1.6)   # Breite (waagerecht), Höhe, Dicke
+# Platine HW-843 (VL53L0XV2), Maße vom Händlerbild, vom Entwickler an seiner Platine geprüft
+# (24.11.2026): Körper 15,7 x 12,6 mm, mit den zwei Befestigungslaschen 25 mm breit, 6-polige
+# Stiftleiste (15 mm) an der langen Kante gegenüber dem Sensor. Eingebaut: Stiftleiste oben,
+# Stifte nach hinten, Sensor unten zur Katze. Der Schacht hält die Platine an den Laschen.
+SENSOR_PLATINE = (25.0, 12.6, 1.6)   # Breite über die Laschen, Höhe, Dicke (Dicke angenommen)
+SENSOR_KOERPER_B = 15.7        # Breite ohne Laschen
+SENSOR_LASCHE = (5.9, 4.8)     # Mitte der Laschen über der Unterkante, Höhe (aus dem Bild geschätzt)
+SENSOR_CHIP_UNTEN = 4.0        # Sensormitte über der Unterkante der Platine (aus dem Bild geschätzt)
 SENSOR_STIFTLEISTE = 6 * 2.54 + 0.3  # Breite der Stiftleiste bzw. der Dupont-Stecker
-SENSOR_GRIFF = 1.0             # so weit greifen Vorderwand und Schienen über die Platinenkante
+SENSOR_GRIFF = 3.0             # so weit greifen Vorderwand und Schienen über die Laschen
+SENSOR_FENSTER_UNTEN = 0.8     # Fenster beginnt so weit über der Unterkante der Platine
 SENSOR_SPIEL = 0.25            # je Seite zwischen Platine und Schacht
 SENSOR_SCHLITZ_SPIEL = 0.4     # zur Dicke
 SENSOR_SCHIENE = 1.6           # Schiene hinter der Platine
 SENSOR_WANGE = 2.0             # seitliche Wand des Schachts
-SENSOR_MITTE_MIN = 70.0        # Sensormitte über dem Boden ohne Distanzstück
+SENSOR_MITTE_MIN = 70.0        # Sensormitte (Baustein) über dem Boden ohne Distanzstück
 DISTANZEN = (10.0, 20.0)       # Distanzstücke, einzeln oder zusammen
 SENSOR_FOV = 25.0              # Sichtfeld, ganzer Kegel (Datenblatt ST)
 SENSOR_CHIP_H = 2.4            # Höhe des Sensorbausteins (4,4 x 2,4 mm)
@@ -156,6 +166,10 @@ ELEKTRONIK = [
     ('REF_9V_Akku', (45.0, 34.0), (17.5, 26.5, 48.5)),       # stehend
 ]
 USB_FREI = 22.0                # hinter dem NP-F750 (in +y) für den USB-Stecker
+
+# --- Antennenzuleitung ----------------------------------------------------------
+ANTENNE_ZULEITUNG = 100.0      # Länge der Zuleitung der 97er-Antenne (Angabe 24.11.2026)
+ZULEITUNG_ZUGABE = 35.0        # im Modul bis zu den Anschlüssen und etwas Reserve (Schätzung)
 
 MATERIAL_PRAEFIX = [('Sockel', 'PETG'), ('Elektronikbox', 'PETG'), ('Sensor_Distanz', 'PETG'),
                     ('Antennendeckel', 'PETG'), ('Seitenwand', 'PETG'),
@@ -211,7 +225,7 @@ def masse():
     m['schlitz_y'] = w / 2 + SENSOR_SPIEL
     m['wange_y'] = m['schlitz_y'] + SENSOR_WANGE
     m['fenster_y'] = w / 2 - SENSOR_GRIFF
-    m['z_stop'] = SENSOR_MITTE_MIN - h / 2
+    m['z_stop'] = SENSOR_MITTE_MIN - SENSOR_CHIP_UNTEN   # Unterkante der Platine, unterste Stellung
     m['kanal_oben'] = BOX_H - KRAGEN_H - 0.5       # Schacht endet unter dem Kragen des Deckels
     m['sensor_mitten'] = sorted({SENSOR_MITTE_MIN + s for s in
                                  [0.0] + list(DISTANZEN) + [sum(DISTANZEN)]})
@@ -344,6 +358,11 @@ def pruefen():
     if w - 2 * SENSOR_GRIFF < SENSOR_STIFTLEISTE:
         fehler.append('Stiftleiste des VL53L0X passt nicht zwischen die Schienen '
                       '({:.1f} < {:.1f} mm)'.format(w - 2 * SENSOR_GRIFF, SENSOR_STIFTLEISTE))
+    if SENSOR_GRIFF > (w - SENSOR_KOERPER_B) / 2 - 0.5:
+        fehler.append('Vorderwand und Schienen greifen über die Laschen hinaus auf die Platine')
+    t_fov = math.tan(math.radians(SENSOR_FOV / 2))
+    if SENSOR_CHIP_UNTEN - SENSOR_CHIP_H / 2 - t_fov * (BOX_WAND + SENSOR_SCHLITZ_SPIEL / 2) < SENSOR_FENSTER_UNTEN + 0.5:
+        fehler.append('Unterkante des Fensters ragt ins Sichtfeld des VL53L0X')
     hoechste_oberkante = m['z_stop'] + sum(DISTANZEN) + h
     if hoechste_oberkante > m['kanal_oben'] - 1:
         fehler.append('Mit beiden Distanzstücken steht der VL53L0X über dem Schacht')
@@ -367,6 +386,16 @@ def pruefen():
     # Schacht gegen Durchlass der Zuleitung
     if not (m['durchlass_y'][1] < -m['wange_y'] - 2 or m['durchlass_y'][0] > m['wange_y'] + 2):
         fehler.append('Durchlass der Zuleitung trifft den Sensorschacht')
+    # Antennenzuleitung: aus der Spule hinten rechts (bei y = KANAL_Y) durch den Kanal und den
+    # Durchlass bis zu den Anschlüssen im Lesemodul
+    modul = [q for q in elektronik_quader(m) if q[0] == 'REF_Lesemodul'][0]
+    bedarf = (L - (xa + m['nut_a'] / 2)) + (modul[1][0] - L) + ZULEITUNG_ZUGABE
+    if bedarf > ANTENNE_ZULEITUNG:
+        zeilen.append('ACHTUNG Antennenzuleitung: {:.0f} mm vorhanden, bis ins Lesemodul in der Box sind es ca. '
+                      '{:.0f} mm (Ausgang hinten rechts an der Spule). Um mindestens ca. {:.0f} mm verlängern, verdrillt '
+                      '(docs/12).'.format(ANTENNE_ZULEITUNG, bedarf, math.ceil((bedarf - ANTENNE_ZULEITUNG) / 10) * 10))
+    else:
+        zeilen.append('Antennenzuleitung reicht: {:.0f} mm, nötig ca. {:.0f} mm'.format(ANTENNE_ZULEITUNG, bedarf))
     # Elektronik in der Box
     innen = ((m['xf'], m['box_x'][1] - BOX_WAND), (-m['innen_y'], m['innen_y']))
     schacht = ((m['xf'], m['schiene_x'][1]), (-m['wange_y'], m['wange_y']))
@@ -719,7 +748,7 @@ def box_bauen(b, m):
              BOX_BODEN - 0.01, m['z_stop'], DAZU, box)
     # Fenster in der Vorderwand, über alle Höhen des Sensors
     b.quader('Elektronikbox_Fenster', x0 - 1, sx0 + 0.01, -m['fenster_y'], m['fenster_y'],
-             m['z_stop'] + SENSOR_GRIFF, m['kanal_oben'], WEG, box)
+             m['z_stop'] + SENSOR_FENSTER_UNTEN, m['kanal_oben'], WEG, box)
     # Durchlass der Antennenzuleitung unten in Vorderwand und Boden
     b.quader('Elektronikbox_Durchlass', x0 - 1, m['xf'] + 6, m['durchlass_y'][0], m['durchlass_y'][1],
              -1, 10, WEG, box)
@@ -795,7 +824,10 @@ def referenz_bauen(b, m):
         b.warnungen.append('REF_Napf nur als Zylinder (Drehkörper ging nicht), nur Ansicht')
     w, h, d = SENSOR_PLATINE
     sx0 = m['schlitz_x'][0] + SENSOR_SCHLITZ_SPIEL / 2
-    b.quader('REF_VL53L0X', sx0, sx0 + d, -w / 2, w / 2, m['z_stop'], m['z_stop'] + h)
+    vl = b.quader('REF_VL53L0X', sx0, sx0 + d, -SENSOR_KOERPER_B / 2, SENSOR_KOERPER_B / 2, m['z_stop'], m['z_stop'] + h)
+    lz, lh = SENSOR_LASCHE
+    b.quader('REF_VL53L0X_Laschen', sx0, sx0 + d, -w / 2, w / 2, m['z_stop'] + lz - lh / 2, m['z_stop'] + lz + lh / 2,
+             DAZU, vl)
     for name, qx, qy, qz in elektronik_quader(m):
         b.quader(name, qx[0], qx[1], qy[0], qy[1], qz[0], qz[1])
 
@@ -852,8 +884,9 @@ def run(context):
             'Box hinter den Sockel stellen, Sockel auf die Laschen absenken: Die Zapfen greifen in die Löcher.',
             'Seitenwände von oben auf die Schwalbenschwänze der Box schieben, bis sie auf dem Boden stehen. '
             'Zu stramm: SCHWALBE_SPIEL erhöhen.',
-            'VL53L0X ({:.0f} x {:.0f} mm angenommen, nachmessen): Stiftleiste oben, Stifte nach hinten, '
-            'Sensor zur Katze, von oben in den Schacht schieben. Höher mit den Distanzstücken darunter.'.format(w, h),
+            'VL53L0X HW-843 ({:.0f} x {:.1f} mm mit Laschen, Dicke {:.1f} mm angenommen): Stiftleiste oben, Stifte '
+            'nach hinten, Sensor unten zur Katze, von oben in den Schacht schieben; der Schacht hält die Platine an '
+            'den Laschen. Höher mit den Distanzstücken darunter.'.format(w, h, d),
             'Napf laut Angabe: unten Ø {:.0f}, oben Ø {:.0f}, {:.0f} mm hoch, Napfmulde Ø {:.0f} mm. Annahmen, vor '
             'dem Druck prüfen: Elektronik in der Box (REF_-Quader).'.format(NAPF_FUSS_D, NAPF_OBEN_D, NAPF_H, MULDE_D),
             'REF_-Körper nicht drucken.',
