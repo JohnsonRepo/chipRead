@@ -36,9 +36,12 @@ except ImportError:            # außerhalb von Fusion: nur Maßprüfung
     adsk = None
 
 SKRIPT_NAME = 'Napfstation'    # = Dateiname des Skripts
-REVISION = 1                   # bei jeder Änderung hochzählen
+REVISION = 2                   # bei jeder Änderung hochzählen
 # r1: Erste Fassung (Vorgabe 23.11.2026): Antenne flach in einer Nut unter dem Sockel,
 #     Napfmulde Ø 80, Box hinter dem Napf mit Schacht für den VL53L0X.
+# r2: Sockellänge richtet sich auch nach Antenne, Sammelkanal und Taschen. Mit kleinem
+#     ANTENNE_VERSATZ (0 = mittig unter dem Napf) war der Sockel sonst zu kurz. Prüfung
+#     auch zwischen Sammelkanal und Taschen. Beim Standard (40 mm) ändert sich nichts.
 
 BAURAUM_MM = 256.0             # Bambu Lab A1
 
@@ -61,6 +64,7 @@ SOCKEL_B = 130.0
 SOCKEL_H = 7.0
 RAND_VORN = 10.0               # Vorderkante bis Antennennut
 RAND_HINTEN = 10.0             # Napfmulde bis Hinterkante
+TASCHE_STEG = 2.0              # Steg zwischen Sammelkanal und Taschen der Laschen
 ECKE_R = 6.0                   # senkrechte Ecken
 KANTE_R = 1.5                  # Oberkanten (Katze)
 SAMMEL_B = 4.0                 # Kanal hinter der Nut, nimmt die Zuleitung an jeder Stelle auf
@@ -120,14 +124,17 @@ def masse():
     nut_t = SPULE_DICKE + NUT_LUFT
     xa = RAND_VORN + nut_a / 2                     # Antennenmitte
     xb = xa + ANTENNE_VERSATZ                      # Napfmitte
-    L = xb + MULDE_D / 2 + RAND_HINTEN
+    sammel_ende = xa + nut_a / 2 + SAMMEL_B
+    # Sockel reicht hinter die Napfmulde und hinter Sammelkanal und Taschen der Laschen
+    L = max(xb + MULDE_D / 2 + RAND_HINTEN,
+            sammel_ende + TASCHE_STEG + LASCHE_L + SPIEL_LOCKER - BOX_LUFT)
     m = dict(nut_a=nut_a, nut_i=nut_i, nut_t=nut_t, nut_r_a=SPULE_ECKRADIUS + NUT_SPIEL,
              nut_r_i=max(0.5, SPULE_ECKRADIUS - (SPULE_AUSSEN - SPULE_INNEN) / 2 - NUT_SPIEL),
              xa=xa, xb=xb, L=L, mulde_boden=SOCKEL_H - MULDE_T)
     # Antenne liegt oben in der Nut an
     m['antenne_z'] = (nut_t - SPULE_DICKE, nut_t)
     m['antenne_mitte_z'] = nut_t - SPULE_DICKE / 2
-    m['sammel_x'] = (xa + nut_a / 2 - 1.0, xa + nut_a / 2 + SAMMEL_B)
+    m['sammel_x'] = (xa + nut_a / 2 - 1.0, sammel_ende)
     m['kanal_x'] = (m['sammel_x'][0], L + 1)
     # Box
     x0 = L + BOX_LUFT
@@ -209,6 +216,8 @@ def pruefen():
             fehler.append('Tasche für die Lasche liegt unter der Napfmulde')
         if _rechteck_abstand(tasche, nut) < 2:
             fehler.append('Tasche für die Lasche schneidet die Antennennut')
+        if _rechteck_abstand(tasche, (m['sammel_x'], nut[1])) < TASCHE_STEG - 1e-6:
+            fehler.append('Tasche für die Lasche zu dicht am Sammelkanal')
         if _rechteck_abstand(tasche, (m['kanal_x'], (KANAL_Y - KANAL_B / 2, KANAL_Y + KANAL_B / 2))) < 2:
             fehler.append('Tasche für die Lasche schneidet den Kanal')
         if tasche[1][1] > SOCKEL_B / 2 - 3 or tasche[1][0] < -SOCKEL_B / 2 + 3:

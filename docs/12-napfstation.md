@@ -5,7 +5,7 @@ Ein zweiter Teststand am Napf, diesmal **komplett gedruckt** (keine Spanplatte, 
 - **Entfernungssensor VL53L0X testen:** Er sitzt hinter dem Napf und schaut über den Napf zur Katze. Damit lässt sich prüfen, ob er einen Besuch am Napf zuverlässig erkennt, auch ohne Chiplesung.
 - **Flache Antenne als Ausgangspunkt:** Die 97er-Antenne des ZC-134 liegt flach unter dem Napf. Eine geneigte Fassung kann später folgen, sie nutzt dieselbe Box.
 
-**Stand 23.11.2026:** Fusion-Skript `cad/Napfstation/Napfstation.py` (Rev. 1) geschrieben. Getestet sind nur die Maßprüfung ohne Fusion und ein Lauf gegen eine Nachbildung der Fusion-Schnittstelle, nicht in Fusion selbst. Noch nichts gedruckt. Firmware mit VL53L0X (`firmware/teststation`, 23.11.2026): baut, 29 Tests bestanden, am Sensor noch ungeprüft. Die App zeigt die Sensorwerte noch nicht.
+**Stand 23.11.2026:** Fusion-Skript `cad/Napfstation/Napfstation.py` (Rev. 2) geschrieben. Getestet sind nur die Maßprüfung ohne Fusion und ein Lauf gegen eine Nachbildung der Fusion-Schnittstelle, nicht in Fusion selbst. Noch nichts gedruckt. Firmware mit VL53L0X (`firmware/teststation`, 23.11.2026): baut, 29 Tests bestanden, am Sensor noch ungeprüft. Die App zeigt die Sensorwerte noch nicht.
 
 ## Vorgaben (23.11.2026)
 
@@ -79,7 +79,18 @@ Die Teststation-Firmware wertet den Sensor aus (Einzelheiten in [`firmware/tests
 | **4 cm (gebaut)** | **41 %** | **35 %** | **7 %** | **78 %** | **33 %** |
 | 6 cm | 34 % | 42 % | 5 % | 68 % | 26 % |
 
-Anteil der Nackenpositionen mit Feldreserve ≥ 1. Eine flache Antenne liest einen längs liegenden Chip direkt über ihrer Mitte schlecht, weil das Feld dort senkrecht steht. Vor ihrem Rand kippt das Feld, deshalb liest sie besser, wenn der Nacken über ihrer vorderen Hälfte liegt. Mit 4 cm Versatz ist das Ergebnis in allen Zonen gut, deshalb `ANTENNE_VERSATZ = 40`. Mittig unter dem Napf wäre es ein Parameter (`ANTENNE_VERSATZ = 0`).
+Anteil der Nackenpositionen mit Feldreserve ≥ 1. Eine flache Antenne liest einen längs liegenden Chip direkt über ihrer Mitte schlecht, weil das Feld dort senkrecht steht. Vor ihrem Rand kippt das Feld, deshalb liest sie besser, wenn der Nacken über ihrer vorderen Hälfte liegt. Mit 4 cm Versatz ist das Ergebnis in allen Zonen gut, deshalb `ANTENNE_VERSATZ = 40`. Mittig unter dem Napf wäre es ein Parameter (`ANTENNE_VERSATZ = 0`, der Sockel wird dann 132 mm lang, seit Rev. 2).
+
+Feld 12 cm über der flachen Antenne (Modell, relativ zur Mitte), also ungefähr in Nackenhöhe:
+
+| Abstand von der Antennenmitte | Feldstärke | Richtung (0° = senkrecht) | wirksam für den Chip waagerecht | Chip 30° gesenkt |
+|---|---|---|---|---|
+| 0 cm | 1,00 | 0° | 0,00 | 0,50 |
+| 4 cm | 0,88 | 23° | 0,35 | 0,71 |
+| 8 cm | 0,62 | 46° | 0,44 | 0,60 |
+| 12 cm | 0,38 | 66° | 0,35 | 0,38 |
+
+Der Chip liest nur den Anteil des Felds längs seiner Achse. Am besten ist es 4–8 cm neben der Antennenmitte. Der Nacken liegt im Mittel ca. 8 cm vor der Napfmitte. Mit 4 cm Versatz liegt er damit 4 cm vor der Antennenmitte, mittig unter dem Napf wären es 8 cm und zum Teil schon über dem Rand der Antenne, wo das Feld schwach wird. Dasselbe Prinzip steckt in der Bodenspule der Kastenfalle (Mitte 4 cm vor der Napfmitte, [07](07-kastenfalle.md)).
 
 Ob eine geneigte Antenne hier mehr bringt, soll die spätere geneigte Fassung zeigen. Die Werte aus [11](11-teststation-napf.md) gelten für einen erhöhten Napf und eine andere Nackenzone und sind nicht direkt vergleichbar. Absolute Werte gelten erst nach der Kalibrierung.
 
