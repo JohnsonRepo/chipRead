@@ -46,7 +46,7 @@ except ImportError:            # außerhalb von Fusion: nur Maßprüfung
     adsk = None
 
 SKRIPT_NAME = 'Napfstation'    # = Dateiname des Skripts
-REVISION = 8                   # bei jeder Änderung hochzählen
+REVISION = 9                   # bei jeder Änderung hochzählen
 # r1: Erste Fassung (Vorgabe 23.11.2026): Antenne flach in einer Nut unter dem Sockel,
 #     Napfmulde Ø 80, Box hinter dem Napf mit Schacht für den VL53L0X.
 # r2: Sockellänge richtet sich auch nach Antenne, Sammelkanal und Taschen. Mit kleinem
@@ -79,6 +79,8 @@ REVISION = 8                   # bei jeder Änderung hochzählen
 #     Elektronikbox_Schieber verschließt sie von innen: von oben in zwei Führungen, steht
 #     auf dem Boden, unten eine Kerbe für die Zuleitung, der Kragen des Deckels hält ihn.
 #     Platzhalter des Lesemoduls 4 mm weiter zur Mitte, hinter die Öffnung.
+# r9: Lesemodul 12 mm hoch mit Bauteilen (gemessen 24.11.2026, vorher 16 geschätzt),
+#     Montageöffnung deshalb 38 x 15 statt 38 x 19 mm.
 
 BAURAUM_MM = 256.0             # Bambu Lab A1
 
@@ -144,7 +146,7 @@ KRAGEN_H, KRAGEN_B = 3.0, 1.6
 # die Box geschoben, auf der Seite der Zuleitung (y < 0, rechts aus Sicht der Katze). Ein
 # Schieber verschließt sie von innen: Er gleitet von oben in zwei Führungen, steht auf dem
 # Boden und hat unten eine Kerbe für die Zuleitung. Der Kragen des Deckels hält ihn unten.
-MODUL = (33.0, 33.0, 16.0)     # ZC-134: 33 x 33 (Nutzerangabe), Höhe mit Bauteilen geschätzt
+MODUL = (33.0, 33.0, 12.0)     # ZC-134: 33 x 33 (Nutzerangabe), 12 hoch mit Bauteilen (gemessen 24.11.2026)
 MONTAGE_LUFT = (2.5, 3.0)      # Öffnung je Seite breiter und oben höher als das Modul
 MONTAGE_STEG = 3.0             # Vorderwand zwischen Öffnung und Seitenwand
 SCHIEBER_D = 2.0
@@ -1000,9 +1002,9 @@ def run(context):
             'zur Katze, von oben in den Schacht schieben; der Schacht hält die Platine an den Laschen. Höher mit den '
             'Distanzstücken darunter.'.format(w, h, d),
             'Napf laut Angabe: unten Ø {:.0f}, oben Ø {:.0f}, {:.0f} mm hoch, Napfmulde Ø {:.0f} mm. Annahmen, vor '
-            'dem Druck prüfen: Elektronik in der Box (REF_-Quader), Höhe des Lesemoduls mit Bauteilen ({:.0f} mm '
-            'geschätzt, nach ihr richtet sich die Montageöffnung).'.format(NAPF_FUSS_D, NAPF_OBEN_D, NAPF_H, MULDE_D,
-                                                                         MODUL[2]),
+            'dem Druck prüfen: Elektronik in der Box (REF_-Quader). Lesemodul {:.0f} x {:.0f} x {:.0f} mm (Höhe mit '
+            'Bauteilen gemessen), danach richtet sich die Montageöffnung.'.format(NAPF_FUSS_D, NAPF_OBEN_D, NAPF_H,
+                                                                                MULDE_D, *MODUL),
             'REF_-Körper nicht drucken.',
         ] + b.warnungen
         validierungs_bericht(app, design, ui, hinweise)
