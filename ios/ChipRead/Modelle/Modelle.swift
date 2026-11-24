@@ -63,6 +63,66 @@ final class Besuch {
     var zeitpunkt: Date { von ?? empfangen }
 }
 
+/// Ein Besuch nach dem Entfernungssensor VL53L0X (Napfstation, docs/12). Zählt auch
+/// Besuche, in denen der Chip nicht gelesen wurde. Eigene IDs, unabhängig von `Besuch`.
+@Model
+final class Sensorbesuch {
+    /// ID der Station, eindeutig je Station
+    @Attribute(.unique) var stationsID: Int
+    var von: Date?
+    var bis: Date?
+    var boot: Int
+    var vs: Int
+    var bs: Int
+    var aufbauNummer: Int
+    /// Sekunden, in denen etwas näher als die Schwelle war
+    var imSichtfeld: Int
+    /// kleinster Abstand in mm, nil = keiner
+    var minAbstand: Int?
+    /// Chiplesungen im Besuch
+    var lesungen: Int
+    /// erste Chipnummer, "" = Besuch ohne Lesung
+    var nummer: String
+    var mehrereNummern: Bool
+    var empfangen: Date
+
+    init(_ n: SensorbesuchNachricht) {
+        stationsID = n.id
+        von = n.vonDatum
+        bis = n.bisDatum
+        boot = n.boot
+        vs = n.vs
+        bs = n.bs
+        aufbauNummer = n.a
+        imSichtfeld = n.ns
+        minAbstand = n.minAbstand
+        lesungen = n.n
+        nummer = n.nr
+        mehrereNummern = n.mehr == 1
+        empfangen = .now
+    }
+
+    func aktualisieren(_ n: SensorbesuchNachricht) {
+        if let d = n.vonDatum { von = d }
+        if let d = n.bisDatum { bis = d }
+        boot = n.boot
+        vs = n.vs
+        bs = n.bs
+        aufbauNummer = n.a
+        imSichtfeld = n.ns
+        minAbstand = n.minAbstand
+        lesungen = n.n
+        nummer = n.nr
+        mehrereNummern = n.mehr == 1
+    }
+
+    /// Dauer vom ersten bis zum letzten nahen Messwert in Sekunden
+    var dauer: Int { max(0, bs - vs) }
+    /// Zum Sortieren und Gruppieren: Beginn, sonst Empfang in der App
+    var zeitpunkt: Date { von ?? empfangen }
+    var ohneLesung: Bool { nummer.isEmpty }
+}
+
 @Model
 final class Aufbau {
     @Attribute(.unique) var nummer: Int

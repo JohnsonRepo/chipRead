@@ -12,7 +12,7 @@ struct ChipReadApp: App {
 
     init() {
         do {
-            container = try ModelContainer(for: Katze.self, Besuch.self, Aufbau.self)
+            container = try ModelContainer(for: Katze.self, Besuch.self, Aufbau.self, Sensorbesuch.self)
         } catch {
             fatalError("Datenbank lässt sich nicht öffnen: \(error)")
         }

@@ -47,6 +47,104 @@ struct NachrichtenTests {
         if case .unbekannt = Nachricht.lesen(Data("{}".utf8)) {} else { Issue.record("{} erkannt") }
         if case .unbekannt = Nachricht.lesen(Data(#"{"t":"besuch","id":1}"#.utf8)) {} else { Issue.record("halber Besuch erkannt") }
         if case .unbekannt = Nachricht.lesen(Data("kein json".utf8)) {} else { Issue.record("Text erkannt") }
+        if case .unbekannt = Nachricht.lesen(Data(#"{"t":"tof","mm":5}"#.utf8)) {} else { Issue.record("halber tof erkannt") }
+    }
+
+    @Test func kenntSensor() {
+        func status(_ fw: String) -> StationStatus {
+            StationStatus(fw: fw, up: 0, uhr: 0, boot: 1, a: 0, name: "", bes: 0, next: 1, les: 0, err: 0, offen: 0)
+        }
+        #expect(!status("1.0").kenntSensor)
+        #expect(status("1.1").kenntSensor)
+        #expect(status("1.10").kenntSensor)
+        #expect(status("2.0").kenntSensor)
+        #expect(!status("").kenntSensor)
+    }
+}
+
+/// Entfernungssensor VL53L0X, Beispiele aus firmware/teststation/test/test_protokoll
+struct SensorNachrichtenTests {
+    @Test func tofLive() {
+        let json = #"{"t":"tof","mm":87,"nah":1,"ok":1,"id":12,"tb":40,"sw":200}"#
+        let t = TofNachricht(mm: 87, nah: 1, ok: 1, id: 12, tb: 40, sw: 200)
+        #expect(Nachricht.lesen(Data(json.utf8)) == .tof(t))
+        #expect(t.abstand == 87 && t.istNah && t.sensorDa && t.laufenderBesuch == 12)
+
+        let leer = #"{"t":"tof","mm":-1,"nah":0,"ok":0,"id":0,"tb":0,"sw":200}"#
+        guard case .tof(let l) = Nachricht.lesen(Data(leer.utf8)) else {
+            Issue.record("kein tof")
+            return
+        }
+        #expect(l.abstand == nil && !l.istNah && !l.sensorDa && l.laufenderBesuch == nil)
+    }
+
+    @Test func sensorbesuchMitLesung() {
+        let json = #"{"t":"tbes","id":12,"von":1763650100,"bis":1763650160,"vs":100,"bs":160,"boot":3,"a":2,"ns":41,"mm":35,"n":7,"nr":"276098100123456","mehr":0}"#
+        guard case .sensorbesuch(let b) = Nachricht.lesen(Data(json.utf8)) else {
+            Issue.record("kein Sensorbesuch")
+            return
+        }
+        #expect(b.id == 12 && b.a == 2 && b.ns == 41 && b.n == 7 && b.mehr == 0)
+        #expect(b.vonDatum == Date(timeIntervalSince1970: 1763650100))
+        #expect(b.minAbstand == 35 && !b.ohneLesung)
+    }
+
+    @Test func sensorbesuchOhneLesungUndUhr() {
+        let json = #"{"t":"tbes","id":13,"von":0,"bis":0,"vs":0,"bs":0,"boot":0,"a":0,"ns":0,"mm":-1,"n":0,"nr":"","mehr":0}"#
+        guard case .sensorbesuch(let b) = Nachricht.lesen(Data(json.utf8)) else {
+            Issue.record("kein Sensorbesuch")
+            return
+        }
+        #expect(b.ohneLesung && b.minAbstand == nil)
+        #expect(b.vonDatum == nil && b.bisDatum == nil)
+    }
+
+    @Test func sensorEnde() {
+        #expect(Nachricht.lesen(Data(#"{"t":"tende","next":14}"#.utf8)) == .sensorEnde(next: 14))
+        // "ende" und "tende" nicht verwechseln
+        #expect(Nachricht.lesen(Data(#"{"t":"ende","next":14}"#.utf8)) == .ende(next: 14))
+    }
+}
+
+struct TofKurveTests {
+    private func tof(_ mm: Int, nah: Bool = false, ok: Bool = true) -> TofNachricht {
+        TofNachricht(mm: mm, nah: nah ? 1 : 0, ok: ok ? 1 : 0, id: 0, tb: 0, sw: 200)
+    }
+
+    @Test func lueckeTrenntAbschnitte() {
+        var k = TofKurve()
+        let t0 = Date(timeIntervalSince1970: 1000)
+        for (i, mm) in [300, 250, -1, -1, 180, 150, -1, 400].enumerated() {
+            k.anhaengen(tof(mm), am: t0.addingTimeInterval(Double(i) * 0.5))
+        }
+        #expect(k.punkte.count == 8)
+        #expect(k.messwerte.map(\.mm) == [300, 250, 180, 150, 400])
+        #expect(k.messwerte.map(\.abschnitt) == [0, 0, 1, 1, 2])
+        #expect(k.einzelne.map(\.mm) == [400])
+        #expect(k.sekunden(k.punkte[0]) == -3.5)
+        #expect(k.naechster(bei: -1.2)?.mm == 150)
+    }
+
+    @Test func ohneSensorKeineWerte() {
+        var k = TofKurve()
+        k.anhaengen(tof(87, ok: false), am: .now)
+        #expect(k.punkte.count == 1 && k.messwerte.isEmpty)
+    }
+
+    @Test func nurDieLetzten60Sekunden() {
+        var k = TofKurve()
+        let t0 = Date(timeIntervalSince1970: 1000)
+        for i in 0...200 { k.anhaengen(tof(100), am: t0.addingTimeInterval(Double(i) * 0.5)) }
+        #expect(k.punkte.count == 121)
+        #expect(k.sekunden(k.punkte[0]) == -60)
+        k.leeren()
+        #expect(k.punkte.isEmpty)
+    }
+
+    @Test func obergrenze() {
+        #expect(TofKurve.obergrenze(schwelle: 200, werte: []) == 400)
+        #expect(TofKurve.obergrenze(schwelle: 100, werte: [50]) == 300)
+        #expect(TofKurve.obergrenze(schwelle: 200, werte: [1234]) == 1300)
     }
 }
 
@@ -56,6 +154,15 @@ struct BefehlTests {
         #expect(StationBefehl.aufbau(nummer: 2, name: "Keil +45").json == #"{"aufbau":2,"name":"Keil +45"}"#)
         #expect(StationBefehl.verlaufAb(120).json == #"{"verlauf_ab":120}"#)
         #expect(StationBefehl.loeschen.json == #"{"loeschen":true}"#)
+        #expect(StationBefehl.tofSchwelle(180).json == #"{"tof_schwelle":180}"#)
+        #expect(StationBefehl.tofVerlaufAb(7).json == #"{"tof_verlauf_ab":7}"#)
+        #expect(StationBefehl.tofVerlaufAb(-3).json == #"{"tof_verlauf_ab":0}"#)
+    }
+
+    @Test func tofSchwelleBegrenzt() {
+        // Die Station nimmt nur 20–2000 mm an, sonst ignoriert sie den Befehl
+        #expect(StationBefehl.tofSchwelle(5).json == #"{"tof_schwelle":20}"#)
+        #expect(StationBefehl.tofSchwelle(5000).json == #"{"tof_schwelle":2000}"#)
     }
 
     @Test func displayName() {
@@ -88,6 +195,27 @@ struct CSVTests {
         let zeilen = text.split(separator: "\n").map(String.init)
         #expect(zeilen[0] == CSVExport.kopf)
         #expect(zeilen[1] == #"57;276098100123456;"Mia; die Kleine";2025-11-20 14:48:20;;42;14;2;Keil +45;3;100;142"#)
+    }
+
+    @Test func sensorZeilen() {
+        let mit = SensorbesuchZeile(stationsID: 12, von: Date(timeIntervalSince1970: 1763650100), bis: nil, dauer: 60,
+                                    imSichtfeld: 41, minAbstand: 35, lesungen: 7, nummer: "276098100123456",
+                                    katze: "Mia", mehrereNummern: false, aufbauNummer: 2, aufbauName: "flach",
+                                    boot: 3, vs: 100, bs: 160)
+        var ohne = mit
+        ohne.stationsID = 13
+        ohne.von = nil
+        ohne.minAbstand = nil
+        ohne.lesungen = 0
+        ohne.nummer = ""
+        ohne.katze = ""
+        let zeilen = CSVExport.sensorText([mit, ohne], zeitzone: TimeZone(identifier: "UTC")!)
+            .split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
+        #expect(zeilen[0] == CSVExport.sensorKopf)
+        #expect(zeilen[1] == "12;2025-11-20 14:48:20;;60;41;35;0;7;276098100123456;Mia;0;2;flach;3;100;160")
+        #expect(zeilen[2] == "13;;;60;41;;1;0;;;0;2;flach;3;100;160")
+        #expect(zeilen[3] == "")
+        #expect(zeilen.count == 4)
     }
 
     @Test func median() {

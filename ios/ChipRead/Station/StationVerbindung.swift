@@ -2,8 +2,9 @@
 //
 // Ablauf: Suche nach dem Dienst der Station, verbinden, status und daten
 // abonnieren. Beim ersten Status nach dem Verbinden stellt die App die Uhr und
-// holt alle Besuche ab, die sie noch nicht hat. Danach kommen Lesungen und
-// Besuche live. Bei Verbindungsabbruch sucht die App von selbst weiter.
+// holt alle Besuche ab, die sie noch nicht hat (ab Firmware 1.1 auch die
+// Sensorbesuche des VL53L0X). Danach kommen Lesungen, Besuche und die Werte des
+// Entfernungssensors live. Bei Verbindungsabbruch sucht die App von selbst weiter.
 
 import CoreBluetooth
 import Foundation
@@ -37,6 +38,12 @@ final class StationVerbindung: NSObject {
     private(set) var verlaufLaeuft = false
     private(set) var verlaufNeu = 0
     private(set) var meldung: String?
+    /// Letzter Wert des Entfernungssensors, nil = keiner seit dem Verbinden (Firmware vor 1.1)
+    private(set) var tof: TofNachricht?
+    /// Werte der letzten 60 s für das Diagramm
+    private(set) var tofKurve = TofKurve()
+    private(set) var sensorVerlaufLaeuft = false
+    private(set) var sensorVerlaufNeu = 0
 
     @ObservationIgnored private var zentrale: CBCentralManager!
     @ObservationIgnored private var station: CBPeripheral?
@@ -44,6 +51,7 @@ final class StationVerbindung: NSObject {
     @ObservationIgnored private var warteschlange: [Data] = []
     @ObservationIgnored private var schreibtGerade = false
     @ObservationIgnored private var abgeglichen = false
+    @ObservationIgnored private var sensorVerlaufAlles = false
     @ObservationIgnored private let kontext: ModelContext
 
     init(kontext: ModelContext) {
@@ -70,7 +78,8 @@ final class StationVerbindung: NSObject {
         aufbau.zuletztAktiv = .now
     }
 
-    /// Holt alle Besuche, die die App noch nicht hat (alles = true: den ganzen Verlauf)
+    /// Holt alle Besuche, die die App noch nicht hat (alles = true: den ganzen Verlauf).
+    /// Ab Firmware 1.1 danach auch die Sensorbesuche, die Station schickt beide nacheinander.
     func verlaufAbholen(alles: Bool = false) {
         guard zustand == .verbunden else {
             meldung = "Nicht verbunden"
@@ -79,9 +88,20 @@ final class StationVerbindung: NSObject {
         verlaufNeu = 0
         verlaufLaeuft = true
         senden(.verlaufAb(alles ? 0 : hoechsteID() + 1))
+        if status?.kenntSensor == true { sensorVerlaufAbholen(alles: alles) }
     }
 
+    /// Schwelle des Entfernungssensors; die Station antwortet sofort mit einem neuen Live-Wert
+    func tofSchwelleSetzen(_ mm: Int) { senden(.tofSchwelle(mm)) }
+
     func meldungGelesen() { meldung = nil }
+
+    private func sensorVerlaufAbholen(alles: Bool) {
+        sensorVerlaufNeu = 0
+        sensorVerlaufLaeuft = true
+        sensorVerlaufAlles = alles
+        senden(.tofVerlaufAb(alles ? 0 : hoechsteSensorID() + 1))
+    }
 
     private func naechsterBefehl() {
         guard !schreibtGerade, let station, let befehlMerkmal, !warteschlange.isEmpty else { return }
@@ -104,11 +124,20 @@ final class StationVerbindung: NSObject {
         schreibtGerade = false
         abgeglichen = false
         verlaufLaeuft = false
+        sensorVerlaufLaeuft = false
         offeneBesuche.removeAll()
+        tof = nil
+        tofKurve.leeren()
     }
 
     private func hoechsteID() -> Int {
         var abfrage = FetchDescriptor<Besuch>(sortBy: [SortDescriptor(\.stationsID, order: .reverse)])
+        abfrage.fetchLimit = 1
+        return (try? kontext.fetch(abfrage).first?.stationsID) ?? 0
+    }
+
+    private func hoechsteSensorID() -> Int {
+        var abfrage = FetchDescriptor<Sensorbesuch>(sortBy: [SortDescriptor(\.stationsID, order: .reverse)])
         abfrage.fetchLimit = 1
         return (try? kontext.fetch(abfrage).first?.stationsID) ?? 0
     }
@@ -142,10 +171,32 @@ final class StationVerbindung: NSObject {
         case .ende:
             verlaufLaeuft = false
             try? kontext.save()
-            meldung = verlaufNeu == 0 ? "Verlauf aktuell" : "\(verlaufNeu) Besuche geladen"
+            if !sensorVerlaufLaeuft { verlaufGeladen() }
+        case .tof(let t):
+            tof = t
+            tofKurve.anhaengen(t, am: .now)
+        case .sensorbesuch(let b):
+            speichern(b)
+        case .sensorEnde(let next):
+            sensorVerlaufLaeuft = false
+            try? kontext.save()
+            if !sensorVerlaufAlles && next <= hoechsteSensorID() {
+                // Die Station kennt nur kleinere IDs als die App (neu geflasht, anderes Board): alles holen
+                sensorVerlaufAbholen(alles: true)
+            } else if !verlaufLaeuft {
+                verlaufGeladen()
+            }
         case .unbekannt(let text):
             print("Station, unbekannte Nachricht: \(text)")
         }
+    }
+
+    /// Eine Meldung, wenn Chip- und Sensorbesuche da sind
+    private func verlaufGeladen() {
+        var teile: [String] = []
+        if verlaufNeu > 0 { teile.append("\(verlaufNeu) Besuche") }
+        if sensorVerlaufNeu > 0 { teile.append("\(sensorVerlaufNeu) Sensorbesuche") }
+        meldung = teile.isEmpty ? "Verlauf aktuell" : teile.joined(separator: " und ") + " geladen"
     }
 
     private func speichern(_ n: BesuchNachricht) {
@@ -158,6 +209,18 @@ final class StationVerbindung: NSObject {
             verlaufNeu += 1
         }
         if !verlaufLaeuft { try? kontext.save() }
+    }
+
+    private func speichern(_ n: SensorbesuchNachricht) {
+        let id = n.id
+        let abfrage = FetchDescriptor<Sensorbesuch>(predicate: #Predicate { $0.stationsID == id })
+        if let vorhanden = try? kontext.fetch(abfrage).first {
+            vorhanden.aktualisieren(n)
+        } else {
+            kontext.insert(Sensorbesuch(n))
+            sensorVerlaufNeu += 1
+        }
+        if !sensorVerlaufLaeuft { try? kontext.save() }
     }
 }
 

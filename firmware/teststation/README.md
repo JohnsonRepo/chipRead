@@ -161,4 +161,4 @@ Mit nRF Connect oder LightBlue lässt sich das ohne App prüfen: verbinden, `dat
 - RXD-Verhalten des ZC-134 (Händlerangabe).
 - Reichweite mit angeschlossenem ESP32 und NP-F (Variante A gegen B).
 - NimBLE-Arduino 1.4.2 mit iOS 17: gebaut, noch nicht am iPhone getestet.
-- VL53L0X (Bibliothek pololu/VL53L0X 1.3.1): gebaut und die Besuchslogik getestet, noch nicht am Sensor. Die App zeigt die Sensorwerte noch nicht.
+- VL53L0X (Bibliothek pololu/VL53L0X 1.3.1): gebaut und die Besuchslogik getestet, noch nicht am Sensor. Die App zeigt die Sensorwerte seit 24.11.2026, ihre Oberfläche ist noch nicht in Xcode gebaut.

@@ -19,6 +19,15 @@ struct StationStatus: Decodable, Equatable {
     let offen: Int     // offene Besuche
 
     var uhrGestellt: Bool { uhr == 1 }
+
+    /// Ab Firmware 1.1 kennt die Station den Entfernungssensor (tof, tbes, tende).
+    /// Ältere Firmware ignoriert die Befehle dazu, dann käme nie ein „tende“.
+    var kenntSensor: Bool {
+        let teile = fw.split(separator: ".").map { Int($0) ?? 0 }
+        let haupt = teile.first ?? 0
+        let neben = teile.count > 1 ? teile[1] : 0
+        return haupt > 1 || (haupt == 1 && neben >= 1)
+    }
 }
 
 /// Eine einzelne Lesung, live.
@@ -49,11 +58,53 @@ struct BesuchNachricht: Decodable, Equatable {
     var bisDatum: Date? { bis > 0 ? Date(timeIntervalSince1970: TimeInterval(bis)) : nil }
 }
 
+/// Live-Wert des Entfernungssensors VL53L0X (ab Firmware 1.1). Kommt alle 0,5 s,
+/// solange die App verbunden ist, und sofort bei jedem Wechsel von nah zu fern.
+/// Auch ohne Sensor, dann mit ok = 0.
+struct TofNachricht: Decodable, Equatable {
+    let mm: Int        // letzter Messwert, -1 = nichts im Sichtfeld oder kein Sensor
+    let nah: Int       // 1 = Katze am Napf (entprellt)
+    let ok: Int        // 1 = Sensor gefunden
+    let id: Int        // laufender Sensorbesuch, 0 = keiner
+    let tb: Int        // gespeicherte Sensorbesuche
+    let sw: Int        // Schwelle in mm
+
+    var abstand: Int? { mm >= 0 ? mm : nil }
+    var istNah: Bool { nah == 1 }
+    var sensorDa: Bool { ok == 1 }
+    var laufenderBesuch: Int? { id > 0 ? id : nil }
+}
+
+/// Ein abgeschlossener Besuch nach dem Entfernungssensor (live oder aus dem Verlauf).
+/// Ohne Chipnummer ist es ein Besuch ohne Lesung, genau der Fall, den die Messung sucht.
+struct SensorbesuchNachricht: Decodable, Equatable {
+    let id: Int
+    let von: Int       // Unix-Zeit, 0 = unbekannt
+    let bis: Int
+    let vs: Int        // Sekunden seit dem Start
+    let bs: Int
+    let boot: Int
+    let a: Int         // Aufbau
+    let ns: Int        // Sekunden im Sichtfeld (nah)
+    let mm: Int        // kleinster Abstand, -1 = keiner
+    let n: Int         // Chiplesungen im Besuch
+    let nr: String     // erste Chipnummer, "" = ohne Lesung
+    let mehr: Int      // 1 = mehr als eine Chipnummer
+
+    var vonDatum: Date? { von > 0 ? Date(timeIntervalSince1970: TimeInterval(von)) : nil }
+    var bisDatum: Date? { bis > 0 ? Date(timeIntervalSince1970: TimeInterval(bis)) : nil }
+    var minAbstand: Int? { mm >= 0 ? mm : nil }
+    var ohneLesung: Bool { nr.isEmpty }
+}
+
 enum Nachricht: Equatable {
     case status(StationStatus)
     case lesung(LesungNachricht)
     case besuch(BesuchNachricht)
     case ende(next: Int)
+    case tof(TofNachricht)
+    case sensorbesuch(SensorbesuchNachricht)
+    case sensorEnde(next: Int)
     case unbekannt(String)
 
     private struct Kopf: Decodable { let t: String }
@@ -69,6 +120,9 @@ enum Nachricht: Equatable {
             case "lesung": return .lesung(try dekoder.decode(LesungNachricht.self, from: daten))
             case "besuch": return .besuch(try dekoder.decode(BesuchNachricht.self, from: daten))
             case "ende": return .ende(next: try dekoder.decode(Ende.self, from: daten).next)
+            case "tof": return .tof(try dekoder.decode(TofNachricht.self, from: daten))
+            case "tbes": return .sensorbesuch(try dekoder.decode(SensorbesuchNachricht.self, from: daten))
+            case "tende": return .sensorEnde(next: try dekoder.decode(Ende.self, from: daten).next)
             default: return .unbekannt(text)
             }
         } catch {
@@ -85,6 +139,12 @@ enum StationBefehl: Equatable {
     case loeschen
     case test
     case status
+    /// Schwelle des Entfernungssensors in mm (die Station nimmt 20–2000)
+    case tofSchwelle(Int)
+    /// Sensorbesuche ab dieser ID, zum Schluss kommt „tende“
+    case tofVerlaufAb(Int)
+
+    static let tofSchwelleBereich = 20...2000
 
     var json: String {
         switch self {
@@ -94,6 +154,10 @@ enum StationBefehl: Equatable {
         case .loeschen: return #"{"loeschen":true}"#
         case .test: return #"{"test":true}"#
         case .status: return #"{"status":true}"#
+        case .tofSchwelle(let mm):
+            let begrenzt = min(max(mm, Self.tofSchwelleBereich.lowerBound), Self.tofSchwelleBereich.upperBound)
+            return #"{"tof_schwelle":\#(begrenzt)}"#
+        case .tofVerlaufAb(let id): return #"{"tof_verlauf_ab":\#(max(0, id))}"#
         }
     }
 

@@ -5,7 +5,7 @@ Ein zweiter Teststand am Napf, diesmal **komplett gedruckt** (keine Spanplatte, 
 - **Entfernungssensor VL53L0X testen:** Er sitzt hinter dem Napf und schaut über den Napf zur Katze. Damit lässt sich prüfen, ob er einen Besuch am Napf zuverlässig erkennt, auch ohne Chiplesung.
 - **Flache Antenne als Ausgangspunkt:** Die 97er-Antenne des ZC-134 liegt flach unter dem Napf. Eine geneigte Fassung kann später folgen, sie nutzt dieselbe Box.
 
-**Stand 24.11.2026:** Fusion-Skript `cad/Napfstation/Napfstation.py` (Rev. 6: für den Napf des Entwicklers, unten Ø 75, oben Ø 105, 45 mm hoch; kurze Seitenwände, Antennendeckel; Schacht für die VL53L0X-Platine HW-843) geschrieben. Getestet sind nur die Maßprüfung ohne Fusion und ein Lauf gegen eine Nachbildung der Fusion-Schnittstelle, nicht in Fusion selbst. Noch nichts gedruckt. Firmware mit VL53L0X (`firmware/teststation`, 23.11.2026): baut, 29 Tests bestanden, am Sensor noch ungeprüft. Die App zeigt die Sensorwerte noch nicht.
+**Stand 24.11.2026:** Fusion-Skript `cad/Napfstation/Napfstation.py` (Rev. 7: für den Napf des Entwicklers, unten Ø 75, oben Ø 105, 45 mm hoch; kurze Seitenwände, Antennendeckel; Schacht für die VL53L0X-Platine HW-843, Fenster oben offen) geschrieben. Getestet sind nur die Maßprüfung ohne Fusion und ein Lauf gegen eine Nachbildung der Fusion-Schnittstelle, nicht in Fusion selbst. Noch nichts gedruckt. Firmware mit VL53L0X (`firmware/teststation`, 23.11.2026): baut, 29 Tests bestanden, am Sensor noch ungeprüft. App (`ios/`, 24.11.2026) zeigt Abstand, Schwelle und Sensorbesuche: Logik unter Linux getestet, Oberfläche noch nicht in Xcode gebaut.
 
 ## Vorgaben (23.11.2026)
 
@@ -72,6 +72,7 @@ Die Teststation-Firmware wertet den Sensor aus (Einzelheiten in [`firmware/tests
 - Chiplesungen im Sensorbesuch (und bis 5 s davor) werden ihm zugeordnet. **Ein Sensorbesuch ohne Nummer ist ein Besuch ohne Lesung.**
 - Gespeichert im Flash: Beginn, Ende, Zeit im Sichtfeld, kleinster Abstand, Lesungen, erste Nummer.
 - OLED: Messwert unten rechts, Quadrat oben rechts = Katze am Napf. USB-Konsole: `tof`, `tof <mm>`, `tof roh`, `tofverlauf`. BLE: `tof` live, `tbes` je Besuch.
+- **App** (`ios/`): Im Tab *Live* der Abstand, ein Diagramm der letzten 60 s mit der Schwelle (grau = nah), die Schwelle zum Einstellen und Senden und der letzte Sensorbesuch. Im *Verlauf* ein Umschalter Chip-/Sensorbesuche mit Filter „Nur ohne Lesung“ und CSV-Export. In der *Auswertung* je Aufbau die Sensorbesuche und der Anteil ohne Lesung, kurze Besuche (nur vorbeigelaufen) lassen sich ausblenden.
 - Die Schwelle hängt von der Sensorhöhe und der Umgebung ab: mit `tof roh` und einer Hand über dem Napf festlegen (Messablauf Schritt 2).
 
 ## Was das Modell sagt
@@ -163,11 +164,11 @@ Bis Ø 100 oben reichen die 100 mm (die 35 mm im Modul und als Reserve sind gesc
 
 ## Messablauf (Vorschlag)
 
-1. **Leer:** USB-Konsole, `tof roh`, 10 min ohne Katze. Streuung und Anteil `--` (nichts im Sichtfeld) notieren. Steht die Station vor einer Wand, misst er die Wand.
-2. **Mit Hand oder Stofftier** vor und über dem Napf in 3–15 cm: ab welcher Entfernung zuverlässig? Daraus die Schwelle für „Katze am Napf“, mit `tof <mm>` einstellen.
+1. **Leer:** USB-Konsole, `tof roh`, 10 min ohne Katze (oder das Diagramm in der App, Tab *Live*). Streuung und Anteil `--` (nichts im Sichtfeld) notieren. Steht die Station vor einer Wand, misst er die Wand.
+2. **Mit Hand oder Stofftier** vor und über dem Napf in 3–15 cm: ab welcher Entfernung zuverlässig? Daraus die Schwelle für „Katze am Napf“, mit `tof <mm>` oder in der App (Tab *Live*) einstellen.
 3. **Höhe:** dasselbe mit 80, 90 und 100 mm Sensorhöhe (dort geht das Sichtfeld über den Napf hinweg, bei 80 mm knapp). Mit 70 mm zum Vergleich: Misst der Sensor ohne Katze dauernd den Napfrand?
 4. **Störung:** Reichweite des Lesemoduls mit und ohne angeschlossenen VL53L0X messen (I²C-Leitungen nahe der Antenne).
-5. **Katzen:** Sensorbesuche (`tofverlauf`) auswerten. Wie viele haben keine Nummer, also eine Katze am Napf ohne Lesung? Dabei beobachten, aus welcher Richtung die Katzen fressen ([von der Seite](#katze-frisst-von-der-seite) liest die versetzte Antenne schlechter).
+5. **Katzen:** Sensorbesuche auswerten (App, Tab *Auswertung*, oder `tofverlauf`). Wie viele haben keine Nummer, also eine Katze am Napf ohne Lesung? Dabei beobachten, aus welcher Richtung die Katzen fressen ([von der Seite](#katze-frisst-von-der-seite) liest die versetzte Antenne schlechter).
 6. **Mit und ohne Seitenwände:** je einige Tage, Anteil der Sensorbesuche ohne Lesung vergleichen. Nehmen die Katzen den Gang an?
 
 Messwerte in [06](06-testplan.md) eintragen.
@@ -177,7 +178,7 @@ Messwerte in [06](06-testplan.md) eintragen.
 1. VL53L0X-Platine: Lage des Sensors (4 mm über der Kante gegenüber der Stiftleiste, aus dem Bild geschätzt) an der echten Platine prüfen. Die Dicke (1,6 mm) ist gemessen.
 2. Napf: Maße da (unten Ø 75, oben Ø 105, 45 mm hoch). Material: Kunststoff oder Keramik, kein Metall ([11](11-teststation-napf.md#metallnapf)). Ein anderer Napf: `NAPF_FUSS_D`, `NAPF_OBEN_D`, `NAPF_H` ändern, die Prüfung zeigt, ob Wände, Box und Sensor noch passen.
 3. Antennenzuleitung: 100 mm, nötig ca. 91 mm. Beim Zusammenbau prüfen, ob sie ohne Zug bis zu den Anschlüssen des Moduls reicht ([Antennenzuleitung](#antennenzuleitung)).
-4. Firmware mit VL53L0X am echten Sensor prüfen. App: Live-Wert und Sensorbesuche anzeigen (Nachrichten `tof`, `tbes`, `tende`), bisher ignoriert sie sie.
+4. Firmware mit VL53L0X am echten Sensor prüfen. App in Xcode bauen (die Oberfläche ist noch nie übersetzt worden) und mit der Station prüfen.
 5. Später: geneigte Fassung des Sockels mit denselben Taschen für die Laschen der Box.
 6. Nehmen die Katzen den Gang an (180 mm breit, 113 mm tief, 150 mm hoch)? Sonst `GANG_B` oder `WAND_H` ändern. Zwischen Napfrand und Wand bleiben je 37 mm.
 7. Passungen nach dem ersten Druck: Klemmrippen des Antennendeckels (`ANT_DECKEL_PRESS`) und Schwalbenschwänze (`SCHWALBE_SPIEL`).

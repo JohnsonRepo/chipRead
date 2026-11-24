@@ -24,6 +24,7 @@ struct LiveAnsicht: View {
                         }
                     }
                 }
+                if let t = station.tof { SensorAbschnitt(tof: t) }
                 if let s = station.status { stationAbschnitt(s) }
             }
             .navigationTitle("Teststation")
@@ -40,7 +41,7 @@ struct LiveAnsicht: View {
                                 titleVisibility: .visible) {
                 Button("Auf der Station löschen", role: .destructive) { station.senden(.loeschen) }
             } message: {
-                Text("Die Besuche in der App bleiben erhalten.")
+                Text("Chip- und Sensorbesuche. In der App bleiben sie erhalten.")
             }
         }
     }
@@ -50,9 +51,9 @@ struct LiveAnsicht: View {
             Image(systemName: symbol).foregroundStyle(farbe)
             Text(zustandText)
             Spacer()
-            if station.verlaufLaeuft {
+            if station.verlaufLaeuft || station.sensorVerlaufLaeuft {
                 ProgressView()
-                Text("\(station.verlaufNeu)").monospacedDigit().foregroundStyle(.secondary)
+                Text("\(station.verlaufNeu + station.sensorVerlaufNeu)").monospacedDigit().foregroundStyle(.secondary)
             }
         }
     }
