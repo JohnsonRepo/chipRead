@@ -5,7 +5,7 @@ Ein zweiter Teststand am Napf, diesmal **komplett gedruckt** (keine Spanplatte, 
 - **Entfernungssensor VL53L0X testen:** Er sitzt hinter dem Napf und schaut über den Napf zur Katze. Damit lässt sich prüfen, ob er einen Besuch am Napf zuverlässig erkennt, auch ohne Chiplesung.
 - **Flache Antenne als Ausgangspunkt:** Die 97er-Antenne des ZC-134 liegt flach unter dem Napf. Eine geneigte Fassung kann später folgen, sie nutzt dieselbe Box.
 
-**Stand 24.11.2026:** Fusion-Skript `cad/Napfstation/Napfstation.py` (Rev. 10: für den Napf des Entwicklers, unten Ø 75, oben Ø 105, 45 mm hoch; kurze Seitenwände, Antennendeckel; Schacht für die VL53L0X-Platine HW-843, Fenster oben offen; Montageöffnung mit Schieber für das Lesemodul) geschrieben. Getestet sind nur die Maßprüfung ohne Fusion und ein Lauf gegen eine Nachbildung der Fusion-Schnittstelle, nicht in Fusion selbst. Noch nichts gedruckt. Firmware mit VL53L0X (`firmware/teststation`, 23.11.2026): baut, 29 Tests bestanden, am Sensor noch ungeprüft. App (`ios/`, 24.11.2026) zeigt Abstand, Schwelle und Sensorbesuche: Logik unter Linux getestet, Oberfläche noch nicht in Xcode gebaut.
+**Stand 24.11.2026:** Fusion-Skript `cad/Napfstation/Napfstation.py` (Rev. 11: für den Napf des Entwicklers, unten Ø 75, oben Ø 105, 45 mm hoch; kurze Seitenwände, Antennendeckel; Schacht für die VL53L0X-Platine HW-843, Fenster oben offen; Montageöffnung mit Schieber für das Lesemodul; Passprobe mit `PASSPROBE = True`) geschrieben. Getestet sind nur die Maßprüfung ohne Fusion und ein Lauf gegen eine Nachbildung der Fusion-Schnittstelle, nicht in Fusion selbst. Noch nichts gedruckt. Firmware mit VL53L0X (`firmware/teststation`, 23.11.2026): baut, 29 Tests bestanden, am Sensor noch ungeprüft. App (`ios/`, 24.11.2026) zeigt Abstand, Schwelle und Sensorbesuche: Logik unter Linux getestet, Oberfläche noch nicht in Xcode gebaut.
 
 ## Vorgaben (23.11.2026)
 
@@ -131,19 +131,35 @@ Ob eine geneigte Antenne hier mehr bringt, soll die spätere geneigte Fassung ze
 ## Drucken und Zusammenbauen
 
 1. Vor dem Druck: Platzhalter der Elektronik mit den echten Teilen vergleichen. Werte im Skript ändern, `python3 cad/Napfstation/Napfstation.py` muss „Prüfung bestanden“ melden.
-2. In Fusion ausführen, Körper ohne `REF_` als STL exportieren.
-3. Drucken in PETG, ohne Stützen: Sockel, Box und Antennendeckel wie modelliert (Unterseite aufs Bett), Deckel der Box mit dem Kragen nach oben, Distanzstücke und Schieber flach. Seitenwände flach mit der Außenseite aufs Bett (das Füllstück steht oben), Infill 10–15 %.
-4. Antenne von unten in die Nut legen, so drehen, dass die Zuleitung hinten rechts liegt, wo der Kanal beginnt (y = −25). Zuleitung durch den Kanal zur Box, sie reicht mit diesem Napf ohne Verlängerung ([Antennenzuleitung](#antennenzuleitung)). Das Lesemodul ist schon angelötet und hängt dabei an der Zuleitung, hinter dem Sockel ragen ca. 55 mm heraus.
-5. **Antennendeckel** von unten eindrücken, bis er bündig ist. Zum Öffnen an der Kerbe vorn mit einem Schraubendreher heraushebeln. Klemmt er zu stark oder hält er nicht, `ANT_DECKEL_PRESS` (Start 0,15 mm) ändern und nur den Deckel neu drucken.
-6. Box hinter den Sockel stellen, Deckel ab, Schieber heraus. Das Lesemodul auf den Sockel legen und den Sockel auf die Laschen absenken (die Zapfen greifen in die Löcher). Die Zuleitung läuft dabei hinten in die Montageöffnung und von dort über den Sockel zum Modul, nicht zwischen Sockel und Box einklemmen.
-7. **Lesemodul einsetzen** (Antenne angelötet): Napf heraus. Das Modul flach, Bauteile oben, auf dem Sockel hinter der Mulde nach hinten durch die **Montageöffnung** in die Box schieben und von oben auf den Boden legen. Die Zuleitung unten in den Durchlass legen (die tiefe Aussparung am Rand der Öffnung zur Mitte hin). Dann den **Schieber** von oben in die zwei Führungen stecken und absenken, bis er auf dem Boden steht: Die Kerbe unten sitzt über der Zuleitung, sie wird nicht gequetscht. Herausnehmen: Deckel ab, Schieber am Griffloch hochziehen, Modul über den Sockel herausziehen. Die Box bleibt dabei am Sockel; mit abgenommener Box geht es auch auf Höhe des Bodens.
-8. **Seitenwände** von oben auf die Schwalbenschwänze der Box schieben, bis sie auf dem Boden stehen. Zu stramm: `SCHWALBE_SPIEL` (Start 0,2 mm je Flanke) erhöhen und die Wand neu drucken.
-9. Stiftleiste an den VL53L0X löten (Stifte nach hinten, siehe [VL53L0X](#vl53l0x)), Dupont-Kabel aufstecken, Platine von oben in den Schacht schieben, bei Bedarf Distanzstücke darunter.
-10. Deckel aufsetzen. Sein Kragen hält den Schieber unten.
+2. **Passprobe** drucken und die Spiele einstellen, bevor die große Box läuft ([Passprobe](#passprobe)).
+3. In Fusion ausführen, Körper ohne `REF_` als STL exportieren.
+4. Drucken in PETG, ohne Stützen: Sockel, Box und Antennendeckel wie modelliert (Unterseite aufs Bett), Deckel der Box mit dem Kragen nach oben, Distanzstücke und Schieber flach. Seitenwände flach mit der Außenseite aufs Bett (das Füllstück steht oben), Infill 10–15 %.
+5. Antenne von unten in die Nut legen, so drehen, dass die Zuleitung hinten rechts liegt, wo der Kanal beginnt (y = −25). Zuleitung durch den Kanal zur Box, sie reicht mit diesem Napf ohne Verlängerung ([Antennenzuleitung](#antennenzuleitung)). Das Lesemodul ist schon angelötet und hängt dabei an der Zuleitung, hinter dem Sockel ragen ca. 55 mm heraus.
+6. **Antennendeckel** von unten eindrücken, bis er bündig ist. Zum Öffnen an der Kerbe vorn mit einem Schraubendreher heraushebeln. Klemmt er zu stark oder hält er nicht, `ANT_DECKEL_PRESS` (Start 0,15 mm) ändern und nur den Deckel neu drucken.
+7. Box hinter den Sockel stellen, Deckel ab, Schieber heraus. Das Lesemodul auf den Sockel legen und den Sockel auf die Laschen absenken (die Zapfen greifen in die Löcher). Die Zuleitung läuft dabei hinten in die Montageöffnung und von dort über den Sockel zum Modul, nicht zwischen Sockel und Box einklemmen.
+8. **Lesemodul einsetzen** (Antenne angelötet): Napf heraus. Das Modul flach, Bauteile oben, auf dem Sockel hinter der Mulde nach hinten durch die **Montageöffnung** in die Box schieben und von oben auf den Boden legen. Die Zuleitung unten in den Durchlass legen (die tiefe Aussparung am Rand der Öffnung zur Mitte hin). Dann den **Schieber** von oben in die zwei Führungen stecken und absenken, bis er auf dem Boden steht: Die Kerbe unten sitzt über der Zuleitung, sie wird nicht gequetscht. Herausnehmen: Deckel ab, Schieber am Griffloch hochziehen, Modul über den Sockel herausziehen. Die Box bleibt dabei am Sockel; mit abgenommener Box geht es auch auf Höhe des Bodens.
+9. **Seitenwände** von oben auf die Schwalbenschwänze der Box schieben, bis sie auf dem Boden stehen. Zu stramm: `SCHWALBE_SPIEL` (Start 0,2 mm je Flanke) erhöhen und die Wand neu drucken.
+10. Stiftleiste an den VL53L0X löten (Stifte nach hinten, siehe [VL53L0X](#vl53l0x)), Dupont-Kabel aufstecken, Platine von oben in den Schacht schieben, bei Bedarf Distanzstücke darunter.
+11. Deckel aufsetzen. Sein Kragen hält den Schieber unten.
+
+### Passprobe
+
+Kleine Ausschnitte mit genau den Maßen der Station, damit die Spiele stimmen, bevor die Box (91 × 130 × 114 mm) gedruckt wird. Im Skript `PASSPROBE = True` setzen und in Fusion ausführen: Es entsteht ein eigenes Dokument `Napfstation_Passprobe_r11` mit 9 Teilen, zusammen ca. 197 × 100 mm, eine Druckplatte. `python3 cad/Napfstation/Napfstation.py --passprobe` prüft sie ohne Fusion.
+
+Drucken wie die Station: PETG, Schichthöhe 0,2 mm (die Schieberstreifen sind 9, 10 und 11 Schichten dick), ohne Stützen, alle Teile wie modelliert. Nur `Probe_Schwalbe_Wand` im Slicer wie die Seitenwand mit der Außenseite aufs Bett legen.
+
+| Teil | prüft | so soll es sein | sonst im Skript |
+|---|---|---|---|
+| `Probe_Fuehrung` und drei `Probe_Schieber` (Kerben 1 / 2 / 3 = 1,8 / 2,0 / 2,2 mm) | Schieber in den Führungen, Schlitz 2,5 mm | der Streifen mit 2 Kerben (echte Dicke) lässt sich von oben leicht einschieben und klappert nicht | klemmt er: `SCHIEBER_SPIEL` von 0,5 auf 0,7. Geht auch der 2,2er leicht: auf 0,3. Zu viel Luft in der Breite: `SCHIEBER_SPIEL_Y` |
+| `Probe_Sensorschacht` | Schacht des VL53L0X mit Fenster, Anschlag 3 mm über dem Boden | die echte HW-843 mit angelöteter Stiftleiste gleitet ohne Kraft bis zum Anschlag, die Lötstellen vorn hängen nicht, der Sensorbaustein liegt frei im Fenster, die Dupont-Stecker passen hinten zwischen die Schienen | Breite: `SENSOR_SPIEL` (0,25 je Seite), Dicke: `SENSOR_SCHLITZ_SPIEL` (0,4) |
+| `Probe_Schwalbe_Box` und `Probe_Schwalbe_Wand` | Schwalbenschwanz zwischen Box und Seitenwand | das Wandstück lässt sich von oben mit leichtem Druck aufschieben und wackelt nicht | zu stramm: `SCHWALBE_SPIEL` (0,2 je Flanke) erhöhen, wackelt: senken |
+| `Probe_Vertiefung` und `Probe_Antennendeckel` | Klemmrippen des Antennendeckels, Kerbe zum Heraushebeln | der Deckel lässt sich mit dem Daumen bündig eindrücken, hält kopfüber und lässt sich an der Kerbe mit einem Schraubendreher heraushebeln | zu stramm: `ANT_DECKEL_PRESS` von 0,15 auf 0,1, hält nicht: auf 0,2 |
+
+Danach die Ergebnisse in [06](06-testplan.md#napfstation-passprobe) eintragen, die Werte im Skript ändern, `PASSPROBE = False` setzen und die Station erzeugen. Die Probe ist kürzer als die echten Teile: Der 108 mm lange Schieber kann sich beim Druck etwas verziehen, im Zweifel lieber 0,1 mm mehr Spiel.
 
 ### Antennenzuleitung
 
-Die Zuleitung der 97er-Antenne ist 100 mm lang (Angabe 24.11.2026). Vom hinteren Rand der Antenne durch den Kanal und den Durchlass bis zu den Anschlüssen im Lesemodul sind es mit dem Napf Ø 105 ca. 91 mm (davon 35 mm im Modul und als Reserve, geschätzt). **Sie reicht also ohne Verlängerung**, mit wenig Luft: Die Antenne so drehen, dass die Zuleitung hinten rechts herauskommt, und das Lesemodul vorn in der Box neben den Durchlass legen. Die Antenne ist schon angelötet, das Modul kommt durch die Montageöffnung in die Box ([Drucken und Zusammenbauen](#drucken-und-zusammenbauen), Schritt 7).
+Die Zuleitung der 97er-Antenne ist 100 mm lang (Angabe 24.11.2026). Vom hinteren Rand der Antenne durch den Kanal und den Durchlass bis zu den Anschlüssen im Lesemodul sind es mit dem Napf Ø 105 ca. 91 mm (davon 35 mm im Modul und als Reserve, geschätzt). **Sie reicht also ohne Verlängerung**, mit wenig Luft: Die Antenne so drehen, dass die Zuleitung hinten rechts herauskommt, und das Lesemodul vorn in der Box neben den Durchlass legen. Die Antenne ist schon angelötet, das Modul kommt durch die Montageöffnung in die Box ([Drucken und Zusammenbauen](#drucken-und-zusammenbauen), Schritt 8).
 
 Mit dem ersten Napf (oben Ø 160) wären es ca. 160 mm gewesen. Falls doch verlängert werden muss:
 
@@ -185,7 +201,7 @@ Messwerte in [06](06-testplan.md) eintragen.
 4. Firmware mit VL53L0X am echten Sensor prüfen. App in Xcode bauen (die Oberfläche ist noch nie übersetzt worden) und mit der Station prüfen.
 5. Später: geneigte Fassung des Sockels mit denselben Taschen für die Laschen der Box.
 6. Nehmen die Katzen den Gang an (180 mm breit, 113 mm tief, 150 mm hoch)? Sonst `GANG_B` oder `WAND_H` ändern. Zwischen Napfrand und Wand bleiben je 37 mm.
-7. Passungen nach dem ersten Druck: Klemmrippen des Antennendeckels (`ANT_DECKEL_PRESS`), Schwalbenschwänze (`SCHWALBE_SPIEL`) und Schieber in den Führungen (`SCHIEBER_SPIEL`, Start 0,5 mm zur Dicke).
+7. Passungen: Klemmrippen des Antennendeckels (`ANT_DECKEL_PRESS`), Schwalbenschwänze (`SCHWALBE_SPIEL`), Schieber in den Führungen (`SCHIEBER_SPIEL`, Start 0,5 mm zur Dicke) und Sensorschacht mit der [Passprobe](#passprobe) einstellen, bevor die Box gedruckt wird.
 
 ## Quellen
 

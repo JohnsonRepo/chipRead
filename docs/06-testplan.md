@@ -37,6 +37,7 @@ Die Simulation vergleicht nur Varianten. Ob das Konzept trägt, zeigen erst Mess
 ### Napfstation ([12](12-napfstation.md))
 
 14. **VL53L0X an der Napfstation:** leer 10 min messen (Streuung, „außer Reichweite“), Hand oder Stofftier vor und über dem Napf in 3–15 cm, Sensorhöhen 80/90/100 mm vergleichen, 70 mm zur Kontrolle (misst er ohne Katze den Napfrand?), Reichweite des Lesemoduls mit und ohne angeschlossenen VL53L0X, Katzenbesuche mit und ohne Seitenwände. Danach Besuche nach dem VL53L0X mit den Chiplesungen vergleichen. Platine (HW-843, 1,6 mm), Lesemodul (33 × 33 mm, 12 mm hoch mit Bauteilen, gemessen 24.11.2026) und Napf stehen im Skript. Die Antennenzuleitung (100 mm) reicht mit dem Napf Ø 105; vorher die Freifeld-Reichweite einmal messen ([12](12-napfstation.md#antennenzuleitung)).
+15. **Passprobe der Napfstation** vor dem Druck der Box ([12](12-napfstation.md#passprobe)): Schieber in den Führungen, Sensorschacht mit der echten HW-843, Schwalbenschwanz, Antennendeckel. Ergebnis unten in [Napfstation: Passprobe](#napfstation-passprobe).
 
 ## Moduldaten (gemessen)
 
@@ -166,3 +167,13 @@ Diodenlaser des Entwicklers (LASER TREE 4 W, Repo `engraver`), roher Spanplatten
 | 20.11.2026 | Eckradius der Spule (97er-Antenne), außen | **5 mm** | wie angenommen, `SPULE_ECKRADIUS` |
 | offen | Passprobe mit Fräsnut (6 mm, 20 mm tief) und gelaserten Stufen, 0,5 mm je Durchgang: Tiefe der tiefsten Stufe nach 10/20/30 Durchgängen, Spule bis auf den Grund? | – | Tiefe der Fräsnut in `GRUBE_TIEFE_GEMESSEN` (`laser.py`), dann Fusion-Skript neu |
 
+## Napfstation: Passprobe
+
+Ausschnitte aus `cad/Napfstation/Napfstation.py` mit `PASSPROBE = True` ([12](12-napfstation.md#passprobe)). Startwerte: `SCHIEBER_SPIEL` 0,5, `SENSOR_SPIEL` 0,25 je Seite, `SENSOR_SCHLITZ_SPIEL` 0,4, `SCHWALBE_SPIEL` 0,2 je Flanke, `ANT_DECKEL_PRESS` 0,15.
+
+| Datum | Teil | Ergebnis | neuer Wert im Skript |
+|---|---|---|---|
+| | Führung, Streifen 1,8 / 2,0 / 2,2 mm | | |
+| | Sensorschacht mit HW-843 | | |
+| | Schwalbenschwanz | | |
+| | Antennendeckel | | |

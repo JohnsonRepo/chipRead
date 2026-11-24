@@ -46,7 +46,7 @@ except ImportError:            # außerhalb von Fusion: nur Maßprüfung
     adsk = None
 
 SKRIPT_NAME = 'Napfstation'    # = Dateiname des Skripts
-REVISION = 10                  # bei jeder Änderung hochzählen
+REVISION = 11                  # bei jeder Änderung hochzählen
 # r1: Erste Fassung (Vorgabe 23.11.2026): Antenne flach in einer Nut unter dem Sockel,
 #     Napfmulde Ø 80, Box hinter dem Napf mit Schacht für den VL53L0X.
 # r2: Sockellänge richtet sich auch nach Antenne, Sammelkanal und Taschen. Mit kleinem
@@ -85,6 +85,14 @@ REVISION = 10                  # bei jeder Änderung hochzählen
 #     bis 15 mm über die Oberseite des Sockels (38 x 21,5 mm): Das Modul lässt sich bei
 #     angesetzter Box über den Sockel hineinschieben, nur der Napf kommt heraus. Mit
 #     abgenommener Box geht es weiter auf Höhe des Bodens.
+# r11: Passprobe (PASSPROBE = True, Vorgabe 24.11.2026), bevor die große Box gedruckt wird:
+#     kleine Ausschnitte mit genau den Maßen der Station. Führungen mit drei Schieberstreifen
+#     (1,8 / 2,0 / 2,2 mm), Sensorschacht für die echte HW-843, Schwalbenschwanz (Box und
+#     Wand), Vertiefung mit Antennendeckel. Eigenes Dokument Napfstation_Passprobe_r11.
+
+# True: nur die Passprobe statt der Station (eigenes Dokument). Danach die gefundenen Spiele
+# unten eintragen und wieder False setzen.
+PASSPROBE = False
 
 BAURAUM_MM = 256.0             # Bambu Lab A1
 
@@ -216,7 +224,7 @@ ANTENNE_ZULEITUNG = 100.0      # Länge der Zuleitung der 97er-Antenne (Angabe 2
 ZULEITUNG_ZUGABE = 35.0        # im Modul bis zu den Anschlüssen und etwas Reserve (Schätzung)
 
 MATERIAL_PRAEFIX = [('Sockel', 'PETG'), ('Elektronikbox', 'PETG'), ('Sensor_Distanz', 'PETG'),
-                    ('Antennendeckel', 'PETG'), ('Seitenwand', 'PETG'),
+                    ('Antennendeckel', 'PETG'), ('Seitenwand', 'PETG'), ('Probe_', 'PETG'),
                     ('REF_Antenne', 'Copper'), ('REF_Napf', 'Ceramic'), ('REF_', 'ABS Plastic')]
 
 
@@ -544,6 +552,201 @@ def pruefen():
             fehler.append('{} passt nicht auf den A1 ({:.0f} x {:.0f} mm)'.format(name, g[0], g[1]))
     zeilen.append('Gesamt {:.0f} x {:.0f} mm mit Seitenwänden, Box {:.0f} mm hoch'.format(
         m['box_x'][1] - min(0.0, m['wand_x'][0]), GANG_B + 2 * WAND_D, BOX_H))
+    return zeilen, fehler
+
+
+# =============================================================================
+# Passprobe (ohne Fusion): Ausschnitte der Passungen mit den Maßen der Station
+# =============================================================================
+# Jedes Teil ist eine Liste von Schritten in Koordinaten der Station, der erste Schritt
+# ('neu') erzeugt den Körper. Druckrichtung wie bei der Station: alles wie modelliert,
+# nur Probe_Schwalbe_Wand im Slicer wie die Seitenwand mit der Außenseite aufs Bett.
+#   ('quader', x0, x1, y0, y1, z0, z1, wie)       wie: 'neu', 'dazu', 'weg'
+#   ('rundquader', x0, x1, y0, y1, z0, z1, r, 'neu')
+#   ('prisma', punkte_xy, z0, z1, wie)
+#   ('zylinder', cx, cy, d, z0, z1, wie)
+#   ('rahmen', aussen, innen, r_aussen, r_innen, z0, z1, wie)   aussen, innen = (x0, x1, y0, y1)
+#   ('runden_unten', r)                            Unterkanten gegen den Elefantenfuß
+
+PROBE_HOEHE = 35.0             # Führungen und Schwalbenschwanz
+PROBE_SCHIEBER = ((1.8, 1), (2.0, 2), (2.2, 3))   # Dicke, Zahl der Kerben zum Erkennen
+PROBE_SCHIEBER_L = 50.0
+PROBE_DECKEL = (40.0, 30.0)    # Außenmaß der Vertiefung für den Antennendeckel
+PROBE_ABSTAND = 8.0            # zwischen den Teilen auf dem Druckbett
+
+
+def _probe_fuehrung(m):
+    """Ecke vorn rechts der Box: Boden, Vorderwand, Seitenwand und die zwei Führungen."""
+    x0, xf = m['box_x'][0], m['xf']
+    fx0, fx1 = m['fuehrung_x']
+    sy0, sy1 = m['schieber_y']
+    yi, h = m['innen_y'], PROBE_HOEHE
+    ya, yb = -SOCKEL_B / 2, m['steg_y'][1] + 2.0
+    xt = fx1 + 3.0
+    zf = BOX_BODEN - 0.01
+    return [('quader', x0, xt, ya, yb, 0.0, BOX_BODEN, 'neu'),
+            ('quader', x0, xf, ya, yb, 0.0, h, 'dazu'),
+            ('quader', x0, xt, ya, -yi, 0.0, h, 'dazu'),
+            ('quader', fx0, fx1, -yi - 0.01, sy0 + FUEHRUNG_GRIFF, zf, h, 'dazu'),
+            ('quader', xf - 0.01, fx1, m['steg_y'][0], m['steg_y'][1], zf, h, 'dazu'),
+            ('quader', fx0, fx1, sy1 - FUEHRUNG_GRIFF, m['steg_y'][1], zf, h, 'dazu'),
+            ('runden_unten', KANTE_UNTEN_R)]
+
+
+def _probe_schieber(m, dicke, kerben):
+    """Streifen so breit wie der Schieber, flach gedruckt. Kerben an einem Ende zum Erkennen."""
+    breite = m['schieber_y'][1] - m['schieber_y'][0]
+    lang = PROBE_SCHIEBER_L
+    ops = [('quader', 0.0, lang, 0.0, breite, 0.0, dicke, 'neu')]
+    for i in range(kerben):
+        ops.append(('quader', lang - 2.0, lang + 1.0, 5.0 + 4.0 * i, 7.0 + 4.0 * i, -1.0, dicke + 1.0, 'weg'))
+    return ops
+
+
+def _probe_schacht(m):
+    """Mitte der Vorderwand mit dem Schacht für den VL53L0X, Anschlag kurz über dem Boden."""
+    x0, xf = m['box_x'][0], m['xf']
+    w, h, d = SENSOR_PLATINE
+    sx0 = m['schlitz_x'][0]
+    s0, s1 = m['schiene_x']
+    wy, sy, fy = m['wange_y'], m['schlitz_y'], m['fenster_y']
+    rand = wy + 4.0
+    z_stop = BOX_BODEN + 3.0
+    hoehe = z_stop + h + 8.0
+    zf = BOX_BODEN - 0.01
+    ops = [('quader', x0, s1 + 3.0, -rand, rand, 0.0, BOX_BODEN, 'neu'),
+           ('quader', x0, xf, -rand, rand, 0.0, hoehe, 'dazu')]
+    for vz in (1, -1):
+        ya, yb = sorted((vz * sy, vz * wy))
+        ops.append(('quader', sx0 - 0.01, s1, ya, yb, zf, hoehe, 'dazu'))
+        ya, yb = sorted((vz * fy, vz * (sy + 0.01)))
+        ops.append(('quader', s0, s1, ya, yb, zf, hoehe, 'dazu'))
+    ops.append(('quader', sx0 - 0.01, s1, -wy, wy, zf, z_stop, 'dazu'))
+    ops.append(('quader', x0 - 1.0, sx0 + 0.01, -fy, fy, z_stop + SENSOR_FENSTER_UNTEN, hoehe + 1.0, 'weg'))
+    ops.append(('runden_unten', KANTE_UNTEN_R))
+    return ops
+
+
+def _probe_schwalbe_box(m):
+    """Stück der linken Boxseite mit der vorderen Schwalbenschwanz-Leiste, innen ein Fuß."""
+    xs, yi, h = m['schwalbe_x'][0], m['innen_y'], PROBE_HOEHE
+    return [('quader', xs - 15.0, xs + 15.0, yi - 8.0, SOCKEL_B / 2, 0.0, BOX_BODEN, 'neu'),
+            ('quader', xs - 15.0, xs + 15.0, yi, SOCKEL_B / 2, 0.0, h, 'dazu'),
+            ('prisma', schwalbe_leiste(xs, 1), 0.0, h, 'dazu'),
+            ('runden_unten', KANTE_UNTEN_R)]
+
+
+def _probe_schwalbe_wand(m):
+    """Stück der linken Seitenwand mit Füllstück und Nut (wie eingebaut, flach drucken)."""
+    xs, gy, h = m['schwalbe_x'][0], m['gang_y'], PROBE_HOEHE
+    return [('quader', xs - 15.0, xs + 15.0, gy, gy + WAND_D, 0.0, h, 'neu'),
+            ('quader', xs - 15.0, xs + 15.0, m['fuell_y'][0], gy + 0.5, 0.0, h, 'dazu'),
+            ('prisma', schwalbe_nut(xs, 1), -1.0, h + 1.0, 'weg')]
+
+
+def _probe_rahmenmasse(m):
+    """Vertiefung des Antennendeckels im Kleinen: gleiche Bandbreite und Radien wie am Sockel."""
+    lx, ly = PROBE_DECKEL
+    band = (m['nut_a'] - m['nut_i']) / 2 + 2 * ANT_DECKEL_RAND
+    return (0.0, lx, 0.0, ly), (band, lx - band, band, ly - band)
+
+
+def _probe_vertiefung(m):
+    """Platte mit der Vertiefung auf der Unterseite (wie der Sockel: Unterseite aufs Bett)."""
+    (ax0, ax1, ay0, ay1), innen = _probe_rahmenmasse(m)
+    ym = (ay0 + ay1) / 2
+    rand = 6.0
+    return [('rundquader', ax0 - GRIFF_L - rand, ax1 + rand, ay0 - rand, ay1 + rand, 0.0, 4.0, ECKE_R, 'neu'),
+            ('rahmen', (ax0, ax1, ay0, ay1), innen, m['ad_r'][0], m['ad_r'][1], -1.0, ANT_DECKEL_D, 'weg'),
+            ('quader', ax0 - GRIFF_L, ax0 + 1.0, ym - GRIFF_B / 2, ym + GRIFF_B / 2, -1.0, ANT_DECKEL_D, 'weg'),
+            ('runden_unten', KANTE_UNTEN_R)]
+
+
+def _probe_deckel(m):
+    """Rahmen mit Klemmrippen wie der Antennendeckel. Links die Kerbe der Platte, dort keine Rippe."""
+    (ax0, ax1, ay0, ay1), (ix0, ix1, iy0, iy1) = _probe_rahmenmasse(m)
+    sp = ANT_DECKEL_SPIEL
+    k = ANT_DECKEL_RIPPE_D / 2 - ANT_DECKEL_PRESS
+    hoehe = ANT_DECKEL_D - 0.05
+    xm = (ax0 + ax1) / 2
+    y1, y2 = ay0 + (ay1 - ay0) / 4, ay1 - (ay1 - ay0) / 4
+    ops = [('rahmen', (ax0 + sp, ax1 - sp, ay0 + sp, ay1 - sp), (ix0 - sp, ix1 + sp, iy0 - sp, iy1 + sp),
+            m['ad_r'][0] - sp, m['ad_r'][1] + sp, 0.0, hoehe, 'neu')]
+    for x, y in ((ax0 + k, y1), (ax0 + k, y2), (ax1 - k, y1), (ax1 - k, y2), (xm, ay0 + k), (xm, ay1 - k)):
+        ops.append(('zylinder', x, y, ANT_DECKEL_RIPPE_D, 0.0, hoehe, 'dazu'))
+    ops.append(('runden_unten', 0.3))
+    return ops
+
+
+def passprobe_teile(m):
+    """Alle Teile der Passprobe: (Name, Schritte)."""
+    teile = [('Probe_Fuehrung', _probe_fuehrung(m))]
+    for dicke, kerben in PROBE_SCHIEBER:
+        teile.append(('Probe_Schieber_{:.1f}'.format(dicke).replace('.', '_'), _probe_schieber(m, dicke, kerben)))
+    teile += [('Probe_Sensorschacht', _probe_schacht(m)),
+              ('Probe_Schwalbe_Box', _probe_schwalbe_box(m)),
+              ('Probe_Schwalbe_Wand', _probe_schwalbe_wand(m)),
+              ('Probe_Vertiefung', _probe_vertiefung(m)),
+              ('Probe_Antennendeckel', _probe_deckel(m))]
+    return teile
+
+
+def _probe_rechteck(ops):
+    """Grundfläche (x0, x1, y0, y1) der Schritte, die Material ergeben."""
+    xs, ys = [], []
+    for op in ops:
+        art, wie = op[0], op[-1]
+        if wie not in ('neu', 'dazu'):
+            continue
+        if art in ('quader', 'rundquader'):
+            xs += [op[1], op[2]]
+            ys += [op[3], op[4]]
+        elif art == 'prisma':
+            xs += [p[0] for p in op[1]]
+            ys += [p[1] for p in op[1]]
+        elif art == 'zylinder':
+            xs += [op[1] - op[3] / 2, op[1] + op[3] / 2]
+            ys += [op[2] - op[3] / 2, op[2] + op[3] / 2]
+        elif art == 'rahmen':
+            xs += [op[1][0], op[1][1]]
+            ys += [op[1][2], op[1][3]]
+    return min(xs), max(xs), min(ys), max(ys)
+
+
+def passprobe_anordnen(m, breite_max=200.0):
+    """Teile in Reihen nebeneinander legen: Liste (Name, Schritte, dx, dy), Gesamtgröße."""
+    aus, x, y, reihe = [], 0.0, 0.0, 0.0
+    for name, ops in passprobe_teile(m):
+        x0, x1, y0, y1 = _probe_rechteck(ops)
+        bx, by = x1 - x0, y1 - y0
+        if x > 0 and x + bx > breite_max:
+            x, y, reihe = 0.0, y + reihe + PROBE_ABSTAND, 0.0
+        aus.append((name, ops, x - x0, y - y0))
+        x += bx + PROBE_ABSTAND
+        reihe = max(reihe, by)
+    gross_x = max(dx + _probe_rechteck(ops)[1] for _, ops, dx, _ in aus)
+    gross_y = max(dy + _probe_rechteck(ops)[3] for _, ops, _, dy in aus)
+    return aus, (gross_x, gross_y)
+
+
+def passprobe_pruefen(m):
+    """Übersicht der Passprobe und ob alles auf das Druckbett passt."""
+    zeilen, fehler = [], []
+    teile, (gx, gy) = passprobe_anordnen(m)
+    dicken = ' / '.join('{:.1f}'.format(d) for d, _ in PROBE_SCHIEBER)
+    zeilen.append('Passprobe: {} Teile auf {:.0f} x {:.0f} mm. Führungen mit Schlitz {:.1f} mm '
+                  '(SCHIEBER_SPIEL {:.1f}), Schieberstreifen {} mm (Kerben 1 / 2 / 3), Sensorschacht, '
+                  'Schwalbenschwanz (SCHWALBE_SPIEL {:.2f} je Flanke), Antennendeckel (ANT_DECKEL_PRESS {:.2f})'.format(
+                      len(teile), gx, gy, SCHIEBER_D + SCHIEBER_SPIEL, SCHIEBER_SPIEL, dicken, SCHWALBE_SPIEL,
+                      ANT_DECKEL_PRESS))
+    if max(gx, gy) > BAURAUM_MM - 6:
+        fehler.append('Passprobe passt nicht auf den A1 ({:.0f} x {:.0f} mm)'.format(gx, gy))
+    rechtecke = [(n, _probe_rechteck(o), dx, dy) for n, o, dx, dy in teile]
+    for i, (n1, (a0, a1, b0, b1), dx1, dy1) in enumerate(rechtecke):
+        for n2, (c0, c1, d0, d1), dx2, dy2 in rechtecke[i + 1:]:
+            if _rechteck_abstand(((a0 + dx1, a1 + dx1), (b0 + dy1, b1 + dy1)),
+                                 ((c0 + dx2, c1 + dx2), (d0 + dy2, d1 + dy2))) < 2:
+                fehler.append('Passprobe: {} und {} liegen zu dicht'.format(n1, n2))
     return zeilen, fehler
 
 
@@ -924,6 +1127,44 @@ def seitenwaende_bauen(b, m):
     return waende
 
 
+def passprobe_bauen(b, m):
+    """Teile der Passprobe nebeneinander, jedes ein Körper (Schritte aus passprobe_teile)."""
+    teile, _ = passprobe_anordnen(m)
+    for name, ops, dx, dy in teile:
+        k = None
+        for op in ops:
+            art, wie = op[0], op[-1]
+            if art == 'runden_unten':
+                b.kanten_runden(k, lambda kante: _kante_bei(kante, z=0), op[1], name + ' unten')
+                continue
+            neu = wie == 'neu'
+            o = None if neu else (DAZU if wie == 'dazu' else WEG)
+            ziel = None if neu else k
+            teil = name if neu else '{}_{}'.format(name, art)
+            if art == 'quader':
+                _, x0, x1, y0, y1, z0, z1, _ = op
+                r = b.quader(teil, x0 + dx, x1 + dx, y0 + dy, y1 + dy, z0, z1, o, ziel)
+            elif art == 'rundquader':
+                _, x0, x1, y0, y1, z0, z1, rad, _ = op
+                r = b.rundquader(teil, x0 + dx, x1 + dx, y0 + dy, y1 + dy, z0, z1, rad)
+            elif art == 'prisma':
+                _, punkte, z0, z1, _ = op
+                r = b.prisma(teil, [(x + dx, y + dy) for x, y in punkte], z0, z1, o, ziel)
+            elif art == 'zylinder':
+                _, cx, cy, d, z0, z1, _ = op
+                r = b.zylinder(teil, cx + dx, cy + dy, d, z0, z1, o, ziel)
+            elif art == 'rahmen':
+                _, au, inn, r_a, r_i, z0, z1, _ = op
+                versetzt = lambda q: (q[0] + dx, q[1] + dx, q[2] + dy, q[3] + dy)
+                r = b.rahmen(teil, versetzt(au), versetzt(inn), r_a, r_i, z0, z1)
+                if wie == 'weg':
+                    b.abziehen(k, r)
+            else:
+                raise ValueError('Unbekannter Schritt der Passprobe: {}'.format(art))
+            if neu:
+                k = r
+
+
 def referenz_bauen(b, m):
     b.ring('REF_Antenne', m['xa'], 0, SPULE_AUSSEN, SPULE_INNEN, SPULE_ECKRADIUS,
            max(0.5, SPULE_ECKRADIUS - (SPULE_AUSSEN - SPULE_INNEN) / 2), *m['antenne_z'])
@@ -948,19 +1189,43 @@ def referenz_bauen(b, m):
         b.quader(name, qx[0], qx[1], qy[0], qy[1], qz[0], qz[1])
 
 
+def passprobe_hinweise():
+    """Druck und Auswertung der Passprobe (Bericht in Fusion und docs/12)."""
+    return [
+        'Drucken wie die Station (PETG, Schichthöhe 0,2 mm, ohne Stützen): alle Teile wie modelliert, nur '
+        'Probe_Schwalbe_Wand im Slicer wie die Seitenwand mit der Außenseite aufs Bett legen.',
+        'Schieber: Streifen mit 1 / 2 / 3 Kerben = 1,8 / 2,0 / 2,2 mm, der mit 2 Kerben ist der echte Schieber. '
+        'Er soll sich in der Führung von oben leicht schieben lassen und nicht klappern. Klemmt er: '
+        'SCHIEBER_SPIEL erhöhen (0,7). Geht auch der 2,2er leicht: SCHIEBER_SPIEL auf 0,3 senken.',
+        'Sensorschacht: die echte HW-843 mit angelöteter Stiftleiste von oben einschieben, bis sie auf dem '
+        'Anschlag steht. Sie soll ohne Kraft gleiten, die Lötstellen vorn dürfen nicht hängen bleiben, der '
+        'Sensorbaustein liegt frei im Fenster, die Dupont-Stecker passen hinten zwischen die Schienen. '
+        'Klemmt die Breite: SENSOR_SPIEL, die Dicke: SENSOR_SCHLITZ_SPIEL erhöhen.',
+        'Schwalbenschwanz: Wandstück von oben auf die Leiste schieben. Soll mit leichtem Druck gleiten und '
+        'ohne Wackeln sitzen. Zu stramm: SCHWALBE_SPIEL erhöhen, wackelt: senken.',
+        'Antennendeckel: in die Vertiefung drücken, bis er bündig ist, dann an der Kerbe mit einem '
+        'Schraubendreher heraushebeln. Zu stramm: ANT_DECKEL_PRESS senken (0,1), hält nicht: erhöhen (0,2).',
+        'Ergebnisse in docs/06 eintragen, Werte im Skript ändern, PASSPROBE = False setzen und die Station '
+        'erzeugen.',
+    ]
+
+
 def run(context):
     ui = None
     try:
         app = adsk.core.Application.get()
         ui = app.userInterface
         zeilen, fehler = pruefen()
+        if PASSPROBE:
+            pz, pf = passprobe_pruefen(masse())
+            zeilen, fehler = pz, fehler + pf
         if fehler:
             ui.messageBox('Maße passen nicht:\n' + '\n'.join(fehler), SKRIPT_NAME)
             return
 
         doc = app.documents.add(adsk.core.DocumentTypes.FusionDesignDocumentType)
         try:
-            doc.name = '{}_r{}'.format(SKRIPT_NAME, REVISION)
+            doc.name = '{}{}_r{}'.format(SKRIPT_NAME, '_Passprobe' if PASSPROBE else '', REVISION)
         except RuntimeError:
             pass
         design = adsk.fusion.Design.cast(app.activeProduct)
@@ -969,11 +1234,14 @@ def run(context):
         b = Bauer(design, root)
         m = masse()
 
-        sockel_bauen(b, m)
-        antennendeckel_bauen(b, m)
-        box_bauen(b, m)
-        seitenwaende_bauen(b, m)
-        referenz_bauen(b, m)
+        if PASSPROBE:
+            passprobe_bauen(b, m)
+        else:
+            sockel_bauen(b, m)
+            antennendeckel_bauen(b, m)
+            box_bauen(b, m)
+            seitenwaende_bauen(b, m)
+            referenz_bauen(b, m)
 
         for i in range(root.bRepBodies.count):
             k = root.bRepBodies.item(i)
@@ -989,6 +1257,9 @@ def run(context):
         app.activeViewport.fit()
 
         w, h, d = SENSOR_PLATINE
+        if PASSPROBE:
+            validierungs_bericht(app, design, ui, zeilen + [''] + passprobe_hinweise() + b.warnungen)
+            return
         hinweise = zeilen + [
             '',
             'Drucken (PETG, ohne Stützen): Sockel, Box und Antennendeckel wie modelliert (Unterseite aufs Bett), '
@@ -1025,6 +1296,9 @@ def run(context):
 
 if __name__ == '__main__' and adsk is None:
     z, f = pruefen()
+    if PASSPROBE or '--passprobe' in sys.argv:
+        pz, pf = passprobe_pruefen(masse())
+        z, f = z + [''] + pz, f + pf
     print('\n'.join(z))
     print('\n'.join('FEHLER: ' + x for x in f) if f else 'Prüfung bestanden')
     sys.exit(1 if f else 0)
