@@ -142,6 +142,19 @@ Die Zuleitung der 97er-Antenne ist 100 mm lang (Angabe 24.11.2026). Vom hinteren
 - Danach die Freifeld-Reichweite einmal messen ([06](06-testplan.md)), dann ist sie die Bezugsgröße für die Station.
 - Das Lesemodul näher an die Antenne zu setzen geht schlecht: Unter dem 8,5 mm dicken Sockel ist kein Platz. Daneben läge es im Feld der Antenne (seine Platine verstimmt sie) und in Reichweite der Katze.
 
+**Mit einem kleineren Napf reicht die Zuleitung.** Je schmaler der Napf oben, desto weniger weit muss die Antenne nach vorn und desto näher steht die Box. Gerechnet mit `masse()` aus dem Skript und dem Modell aus `sim/teststation.py` (Napf 40 mm hoch, Reichweite 15 cm, jeweils der beste Versatz):
+
+| Napf oben / unten | Antenne vor der Napfmitte | von vorn / Chip links | Zuleitung nötig | Sockel | Seitenwand | Sensor ab |
+|---|---|---|---|---|---|---|
+| Ø 80 / 70 | 30 mm | 42 / 33 % | 71 mm | 136 mm | 153 mm | 70 mm |
+| Ø 90 / 75 | 40 mm | 41 / 33 % | 84 mm | 148 mm | 160 mm | 70 mm |
+| **Ø 100 / 80** | 40 mm | 42 / 33 % | **88 mm** | 153 mm | 170 mm | 80 mm |
+| Ø 110 / 85 | 50 mm | 41 / 33 % | 103 mm | 168 mm | 180 mm | 80 mm |
+| Ø 120 / 90 | 50 mm | 42 / 33 % | 108 mm | 173 mm | 190 mm | 80 mm |
+| Ø 160 / 100 (vorhanden) | 70–80 mm | 42 / 33 % | 148–158 mm | 213–223 mm | 230 mm | 90 mm |
+
+Bis Ø 100 oben reichen die 100 mm (die 35 mm im Modul und als Reserve sind geschätzt). Die Lesequote ändert sich im Modell nicht, weil die Antenne mit dem Nacken nach vorn oder hinten wandert. Für einen anderen Napf `NAPF_FUSS_D`, `NAPF_OBEN_D`, `NAPF_H` und `ANTENNE_VERSATZ` im Skript ändern.
+
 ## Messablauf (Vorschlag)
 
 1. **Leer:** USB-Konsole, `tof roh`, 10 min ohne Katze. Streuung und Anteil `--` (nichts im Sichtfeld) notieren. Steht die Station vor einer Wand, misst er die Wand.
