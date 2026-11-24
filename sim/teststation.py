@@ -197,17 +197,18 @@ def main():
         zusatz = "  (gebaut)" if abs(x - gebaut) < 1e-9 else ""
         zeile(f"x = {x*100:5.1f} cm{zusatz}", Antenne(rechteck([x, 0, z], [1, 0, 0], [0, 1, 0], A, A), N),
               skal, zonen)
-    richtungen = (("vorn", 0), ("schräg, Box li", -45), ("schräg, Box re", 45),
-                  ("Seite, Box li", -90), ("Seite, Box re", 90))
-    print("\n== Katze frisst von vorn, schräg oder von der Seite (Box links bzw. rechts von ihr) ==")
+    richtungen = (("vorn", 0), ("30° li", -30), ("30° re", 30), ("45° li", -45), ("45° re", 45),
+                  ("Seite li", -90), ("Seite re", 90))
+    print("\n== Katze frisst von vorn, schräg (30°, 45°) oder von der Seite ==")
+    print("li/re: Box links bzw. rechts von der Katze. Mit den Seitenwänden der Napfstation geht die Seite nicht mehr.")
     print("Anteil mit Reserve >= 1: Nacken wie angenommen / Chip links im Nacken")
-    print(f"{'':34s}" + "".join(f"{n:>17s}" for n, _ in richtungen))
+    print(f"{'':34s}" + "".join(f"{n:>13s}" for n, _ in richtungen))
     for x in sorted({0.0, -0.02, gebaut}, reverse=True):
         ant = Antenne(rechteck([x, 0, z], [1, 0, 0], [0, 1, 0], A, A), N)
         zusatz = "  (gebaut)" if abs(x - gebaut) < 1e-9 else ""
         teile = [f"{anteil_gedreht(ant, zonen[0][1], skal, g)*100:3.0f} / {anteil_gedreht(ant, zonen[4][1], skal, g)*100:3.0f} %"
                  for _, g in richtungen]
-        print(f"{f'x = {x*100:5.1f} cm{zusatz}':34s}" + "".join(f"{t:>17s}" for t in teile))
+        print(f"{f'x = {x*100:5.1f} cm{zusatz}':34s}" + "".join(f"{t:>13s}" for t in teile))
 
 
 if __name__ == "__main__":

@@ -36,7 +36,7 @@ Die Simulation vergleicht nur Varianten. Ob das Konzept trägt, zeigen erst Mess
 
 ### Napfstation ([12](12-napfstation.md))
 
-14. **VL53L0X an der Napfstation:** leer 10 min messen (Streuung, „außer Reichweite“), Hand oder Stofftier vor und über dem Napf in 3–15 cm, Sensorhöhe 35/45/55/65 mm vergleichen, Reichweite des Lesemoduls mit und ohne angeschlossenen VL53L0X. Danach Besuche nach dem VL53L0X mit den Chiplesungen vergleichen. Vorher Platine, Napffuß und Napfhöhe messen und ins Skript eintragen.
+14. **VL53L0X an der Napfstation:** leer 10 min messen (Streuung, „außer Reichweite“), Hand oder Stofftier vor und über dem Napf in 3–15 cm, Sensorhöhen 45/55/65/75 mm vergleichen (misst er ohne Katze den Napfrand?), Reichweite des Lesemoduls mit und ohne angeschlossenen VL53L0X, Katzenbesuche mit und ohne Seitenwände. Danach Besuche nach dem VL53L0X mit den Chiplesungen vergleichen. Vorher Platine, Napffuß und Napfhöhe messen und ins Skript eintragen.
 
 ## Moduldaten (gemessen)
 

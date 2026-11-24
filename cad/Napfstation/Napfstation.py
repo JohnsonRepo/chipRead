@@ -8,12 +8,17 @@
 #   - Sockel_flach: flache Platte, oben die Napfmulde, unten eine Nut für die Antenne
 #     (von unten eingelegt, oben bleibt die Fläche glatt) und ein Kanal für die Zuleitung.
 #     Die Antenne liegt nicht mittig unter dem Napf, sondern ANTENNE_VERSATZ zur Katze
-#     hin versetzt (sim/teststation.py, Teil 3: dort liest sie besser).
+#     hin versetzt (sim/teststation.py, Teil 3: dort liest sie besser, wenn die Katze
+#     von vorn frisst).
+#   - Antennendeckel: Rahmen, der von unten bündig in den Sockel gedrückt wird. Er hält
+#     Antenne und Zuleitung, mit Klemmrippen, ohne Schrauben und Metall.
 #   - Elektronikbox hinter dem Napf: Lesemodul, ESP32, 9-V-Akku, NP-F750. In der
 #     Vorderwand ein Schacht für den VL53L0X, der über den Napf zur Katze schaut.
 #     Zwei Laschen am Boden greifen unter den Sockel (Zapfen in Taschen), so steht die
 #     Box immer gleich zum Napf. Ein späterer geneigter Sockel bekommt dieselben Taschen.
 #   - Elektronikbox_Deckel, Sensor_Distanz_10 und _20 (heben den Sensor im Schacht)
+#   - Seitenwand_links und Seitenwand_rechts: von oben auf Schwalbenschwänze an der Box
+#     gesteckt. Sie bilden einen Gang wie in der Kastenfalle, die Katze frisst von vorn.
 #   - REF_Antenne, REF_Napf, REF_VL53L0X und Platzhalter der Elektronik: nur Ansicht
 #
 # Koordinaten (mm): x ab der Vorderkante des Sockels (Seite der Katze) nach hinten,
@@ -36,12 +41,18 @@ except ImportError:            # außerhalb von Fusion: nur Maßprüfung
     adsk = None
 
 SKRIPT_NAME = 'Napfstation'    # = Dateiname des Skripts
-REVISION = 2                   # bei jeder Änderung hochzählen
+REVISION = 3                   # bei jeder Änderung hochzählen
 # r1: Erste Fassung (Vorgabe 23.11.2026): Antenne flach in einer Nut unter dem Sockel,
 #     Napfmulde Ø 80, Box hinter dem Napf mit Schacht für den VL53L0X.
 # r2: Sockellänge richtet sich auch nach Antenne, Sammelkanal und Taschen. Mit kleinem
 #     ANTENNE_VERSATZ (0 = mittig unter dem Napf) war der Sockel sonst zu kurz. Prüfung
 #     auch zwischen Sammelkanal und Taschen. Beim Standard (40 mm) ändert sich nichts.
+# r3: Seitenwände an der Box (Vorgabe 24.11.2026), damit die Katze von vorn frisst: Gang
+#     180 mm breit, 150 mm hoch, je Wand zwei Schwalbenschwänze. Antennendeckel (Vorgabe
+#     24.11.2026): Rahmen mit Klemmrippen in einer flachen Vertiefung der Unterseite,
+#     Sockel deshalb 8,5 statt 7 mm. Sichtfeld des VL53L0X auch gegen den vorderen
+#     Napfrand geprüft (vorher nur gegen den hinteren): Box 90 statt 78 mm hoch,
+#     Sensormitte 45-75 statt 35-65 mm. Napfdurchmesser oben als eigener Parameter.
 
 BAURAUM_MM = 256.0             # Bambu Lab A1
 
@@ -57,11 +68,13 @@ NUT_LUFT = 0.3                 # über der Spule
 MULDE_D = 80.0                 # Vorgabe: runde Napfablage Ø 80
 MULDE_T = 3.0                  # "kleine Vertiefung"
 ANTENNE_VERSATZ = 40.0         # Antennenmitte so weit vor der Napfmitte (zur Katze)
-NAPF_H = 40.0                  # Annahme, nur für Ansicht und Sensorhöhe
+NAPF_H = 40.0                  # Annahme, für Ansicht und Sensorhöhe
+NAPF_OBEN_D = 80.0             # Annahme: oben so breit wie der Fuß. Breiter: die Box rückt nach hinten
+NAPF_LUFT_BOX = 3.0            # Napfrand oben bis zur Box
 
 # --- Sockel -------------------------------------------------------------------
 SOCKEL_B = 130.0
-SOCKEL_H = 7.0
+SOCKEL_H = 8.5                 # Antennendeckel 1,5 + Nut 2,1 + 1,9 unter der Mulde + Mulde 3
 RAND_VORN = 10.0               # Vorderkante bis Antennennut
 RAND_HINTEN = 10.0             # Napfmulde bis Hinterkante
 TASCHE_STEG = 2.0              # Steg zwischen Sammelkanal und Taschen der Laschen
@@ -70,6 +83,17 @@ KANTE_R = 1.5                  # Oberkanten (Katze)
 SAMMEL_B = 4.0                 # Kanal hinter der Nut, nimmt die Zuleitung an jeder Stelle auf
 KANAL_B, KANAL_T = 6.0, 2.5    # Kanal für die Zuleitung zur Box
 KANAL_Y = -25.0
+KANTE_UNTEN_R = 0.4            # Unterkanten gegen den Elefantenfuß (Passungen)
+
+# --- Antennendeckel (Rev. 3) ---------------------------------------------------
+# Rahmen in einer flachen Vertiefung der Unterseite. Er deckt Nut, Sammelkanal und Kanal
+# der Zuleitung ab und hält mit Klemmrippen, die sich beim Eindrücken verformen.
+ANT_DECKEL_D = 1.5             # Dicke = Tiefe der Vertiefung
+ANT_DECKEL_RAND = 3.0          # so weit reicht der Rahmen über Nut und Kanäle hinaus
+ANT_DECKEL_SPIEL = 0.15        # je Seite zwischen Rahmen und Vertiefung
+ANT_DECKEL_PRESS = 0.15        # so weit drücken die Rippen in die Wand der Vertiefung
+ANT_DECKEL_RIPPE_D = 1.0       # Durchmesser der Klemmrippen
+GRIFF_B, GRIFF_L = 8.0, 4.0    # Kerbe vorn zum Heraushebeln
 
 # --- Spiele (druckgerecht.md) -------------------------------------------------
 SPIEL_LOCKER = 0.4
@@ -79,13 +103,25 @@ BOX_LUFT = 0.3                 # Sockel bis Box
 BOX_WAND = 2.4
 BOX_BODEN = 2.0
 BOX_INNEN_X = 86.0             # Tiefe innen; Breite = Sockelbreite
-BOX_H = 78.0
+BOX_H = 90.0                   # Rev. 3: Sensor bis 75 mm hoch
 BOX_ECKE_R = 3.0
 LASCHE_L, LASCHE_B, LASCHE_D = 15.0, 20.0, 3.0   # greift so weit unter den Sockel
 LASCHE_Y = 45.0
 ZAPFEN_D = 5.0
 DECKEL_D = 2.0
 KRAGEN_H, KRAGEN_B = 3.0, 1.6
+
+# --- Seitenwände (Rev. 3) ------------------------------------------------------
+GANG_B = 180.0                 # Abstand der Wände innen (Kastenfalle 250; Schnurrhaare ca. 150)
+WAND_H = 150.0
+WAND_D = 6.0
+WAND_X0 = 0.0                  # Wände beginnen vorn bündig mit dem Sockel
+WAND_ECKE_R = 20.0             # obere vordere Ecke
+WAND_KANTE_R = 2.5
+FUELL_LUFT = 0.2               # Füllstück der Wand bis zur Boxseite
+SCHWALBE = (8.0, 12.0, 5.0)    # Leiste an der Box: Breite an der Box, außen, Tiefe
+SCHWALBE_SPIEL = 0.2           # je Flanke
+SCHWALBE_RAND = 15.0           # Leistenmitte bis Vorder- bzw. Hinterkante der Box
 
 # --- VL53L0X ------------------------------------------------------------------
 # Annahme, ungeprüft: Breakout 18 x 13 mm (z. B. GY-VL53L0XV2 oder AZ-Delivery), 6-polige
@@ -97,8 +133,11 @@ SENSOR_SPIEL = 0.25            # je Seite zwischen Platine und Schacht
 SENSOR_SCHLITZ_SPIEL = 0.4     # zur Dicke
 SENSOR_SCHIENE = 1.6           # Schiene hinter der Platine
 SENSOR_WANGE = 2.0             # seitliche Wand des Schachts
-SENSOR_MITTE_MIN = 35.0        # Sensormitte über dem Boden ohne Distanzstück
+SENSOR_MITTE_MIN = 45.0        # Sensormitte über dem Boden ohne Distanzstück
 DISTANZEN = (10.0, 20.0)       # Distanzstücke, einzeln oder zusammen
+SENSOR_FOV = 25.0              # Sichtfeld, ganzer Kegel (Datenblatt ST)
+SENSOR_CHIP_H = 2.4            # Höhe des Sensorbausteins (4,4 x 2,4 mm)
+SICHT_LUFT = 2.0               # unterer Rand des Sichtfelds so weit über dem Napfrand
 
 # --- Platzhalter der Elektronik (Schätzungen, vor dem Druck mit den Teilen vergleichen)
 # Name, (x ab Innenseite der Vorderwand, y, z ab Boxboden), Größe (x, y, z)
@@ -111,6 +150,7 @@ ELEKTRONIK = [
 USB_FREI = 22.0                # hinter dem NP-F750 (in +y) für den USB-Stecker
 
 MATERIAL_PRAEFIX = [('Sockel', 'PETG'), ('Elektronikbox', 'PETG'), ('Sensor_Distanz', 'PETG'),
+                    ('Antennendeckel', 'PETG'), ('Seitenwand', 'PETG'),
                     ('REF_Antenne', 'Copper'), ('REF_Napf', 'Ceramic'), ('REF_', 'ABS Plastic')]
 
 
@@ -122,20 +162,31 @@ def masse():
     nut_a = SPULE_AUSSEN + 2 * NUT_SPIEL
     nut_i = SPULE_INNEN - 2 * NUT_SPIEL
     nut_t = SPULE_DICKE + NUT_LUFT
+    nut_z = (ANT_DECKEL_D, ANT_DECKEL_D + nut_t)   # Nut über der Vertiefung für den Antennendeckel
     xa = RAND_VORN + nut_a / 2                     # Antennenmitte
     xb = xa + ANTENNE_VERSATZ                      # Napfmitte
     sammel_ende = xa + nut_a / 2 + SAMMEL_B
     # Sockel reicht hinter die Napfmulde und hinter Sammelkanal und Taschen der Laschen
     L = max(xb + MULDE_D / 2 + RAND_HINTEN,
+            xb + NAPF_OBEN_D / 2 + NAPF_LUFT_BOX - BOX_LUFT,
             sammel_ende + TASCHE_STEG + LASCHE_L + SPIEL_LOCKER - BOX_LUFT)
-    m = dict(nut_a=nut_a, nut_i=nut_i, nut_t=nut_t, nut_r_a=SPULE_ECKRADIUS + NUT_SPIEL,
+    m = dict(nut_a=nut_a, nut_i=nut_i, nut_t=nut_t, nut_z=nut_z, nut_r_a=SPULE_ECKRADIUS + NUT_SPIEL,
              nut_r_i=max(0.5, SPULE_ECKRADIUS - (SPULE_AUSSEN - SPULE_INNEN) / 2 - NUT_SPIEL),
              xa=xa, xb=xb, L=L, mulde_boden=SOCKEL_H - MULDE_T)
     # Antenne liegt oben in der Nut an
-    m['antenne_z'] = (nut_t - SPULE_DICKE, nut_t)
-    m['antenne_mitte_z'] = nut_t - SPULE_DICKE / 2
+    m['antenne_z'] = (nut_z[1] - SPULE_DICKE, nut_z[1])
+    m['antenne_mitte_z'] = nut_z[1] - SPULE_DICKE / 2
     m['sammel_x'] = (xa + nut_a / 2 - 1.0, sammel_ende)
     m['kanal_x'] = (m['sammel_x'][0], L + 1)
+    m['kanal_z'] = (ANT_DECKEL_D, ANT_DECKEL_D + KANAL_T)
+    # Vertiefung für den Antennendeckel: Rahmen um Nut und Sammelkanal, Zunge über dem
+    # Kanal bis zur Hinterkante, vorn eine Kerbe zum Heraushebeln. (x0, x1, y0, y1)
+    r = ANT_DECKEL_RAND
+    m['ad_aussen'] = (xa - nut_a / 2 - r, sammel_ende + r, -nut_a / 2 - r, nut_a / 2 + r)
+    m['ad_innen'] = (xa - nut_i / 2 + r, xa + nut_i / 2 - r, -nut_i / 2 + r, nut_i / 2 - r)
+    m['ad_r'] = (m['nut_r_a'] + r, max(0.5, m['nut_r_i'] - r))
+    m['ad_zunge'] = (m['ad_innen'][1], L + 1, KANAL_Y - KANAL_B / 2 - r, KANAL_Y + KANAL_B / 2 + r)
+    m['ad_griff'] = (m['ad_aussen'][0] - GRIFF_L, m['ad_aussen'][0] + 1, -GRIFF_B / 2, GRIFF_B / 2)
     # Box
     x0 = L + BOX_LUFT
     m['box_x'] = (x0, x0 + 2 * BOX_WAND + BOX_INNEN_X)
@@ -156,10 +207,53 @@ def masse():
     m['kanal_oben'] = BOX_H - KRAGEN_H - 0.5       # Schacht endet unter dem Kragen des Deckels
     m['sensor_mitten'] = sorted({SENSOR_MITTE_MIN + s for s in
                                  [0.0] + list(DISTANZEN) + [sum(DISTANZEN)]})
-    m['sensor_abstand'] = m['schlitz_x'][0] - xb   # Sensor bis Napfmitte, waagerecht
+    m['sensor_x'] = m['schlitz_x'][0] + SENSOR_SCHLITZ_SPIEL / 2   # Vorderseite der Platine
+    m['sensor_abstand'] = m['sensor_x'] - xb       # Sensor bis Napfmitte, waagerecht
     m['napf_rand'] = m['mulde_boden'] + NAPF_H
+    m['napf_rand_x'] = (xb - NAPF_OBEN_D / 2, xb + NAPF_OBEN_D / 2)   # vorderer, hinterer Rand
     m['durchlass_y'] = (KANAL_Y - 5.0, KANAL_Y + 5.0)
+    # Seitenwände
+    m['gang_y'] = GANG_B / 2                       # Innenseite der Wände
+    m['wand_x'] = (WAND_X0, m['box_x'][1])
+    m['fuell_y'] = (SOCKEL_B / 2 + FUELL_LUFT, GANG_B / 2)
+    m['schwalbe_x'] = (m['box_x'][0] + SCHWALBE_RAND, m['box_x'][1] - SCHWALBE_RAND)
     return m
+
+
+def sicht_frei(m, z_mitte):
+    """Wie weit der untere Rand des Sichtfelds über dem Napfrand liegt (mm, kleinster Wert
+    von vorderem und hinterem Rand). Negativ: der Sensor sieht den Napf."""
+    t = math.tan(math.radians(SENSOR_FOV / 2))
+    return min(z_mitte - SENSOR_CHIP_H / 2 - t * (m['sensor_x'] - xr) - m['napf_rand'] for xr in m['napf_rand_x'])
+
+
+def schwalbe_leiste(xm, seite):
+    """Schwalbenschwanz-Leiste an der Boxseite (seite +1 links, -1 rechts), Polygon in xy."""
+    b1, b2, t = SCHWALBE
+    y0, y1 = SOCKEL_B / 2 - 0.2, SOCKEL_B / 2 + t        # 0,2 mm in die Boxwand hinein
+    hb = lambda y: b1 / 2 + (y - SOCKEL_B / 2) * (b2 - b1) / 2 / t
+    return [(xm - hb(y0), seite * y0), (xm + hb(y0), seite * y0), (xm + hb(y1), seite * y1), (xm - hb(y1), seite * y1)]
+
+
+def schwalbe_nut(xm, seite):
+    """Nut im Füllstück der Wand: die Leiste mit SCHWALBE_SPIEL je Flanke, zur Box hin offen."""
+    b1, b2, t = SCHWALBE
+    steig = (b2 - b1) / 2 / t
+    zu = SCHWALBE_SPIEL / math.cos(math.atan(steig))     # Spiel senkrecht zur Flanke
+    hb = lambda y: b1 / 2 + (y - SOCKEL_B / 2) * steig + zu
+    ya, yb = SOCKEL_B / 2 - 1.0, SOCKEL_B / 2 + t + SCHWALBE_SPIEL + 0.1
+    return [(xm - hb(ya), seite * ya), (xm + hb(ya), seite * ya), (xm + hb(yb), seite * yb), (xm - hb(yb), seite * yb)]
+
+
+def deckel_rippen(m):
+    """Mittelpunkte der Klemmrippen am Außenrand des Antennendeckels."""
+    ax0, ax1, ay0, ay1 = m['ad_aussen']
+    k = ANT_DECKEL_RIPPE_D / 2 - ANT_DECKEL_PRESS        # Mitte so weit innerhalb der Vertiefung
+    xa = m['xa']
+    zy0, zy1 = m['ad_zunge'][2], m['ad_zunge'][3]
+    hinten = [y for y in (30.0, (ay0 + zy0) / 2) if not (zy0 - 2 < y < zy1 + 2)]
+    return ([(ax0 + k, y) for y in (-25.0, 25.0)] + [(ax1 - k, y) for y in hinten] +
+            [(x, ay1 - k) for x in (xa - 30, xa + 30)] + [(x, ay0 + k) for x in (xa - 30, xa + 30)])
 
 
 def _rechteck_abstand(a, b):
@@ -190,7 +284,7 @@ def pruefen():
     zeilen, fehler = [], []
     w, h, d = SENSOR_PLATINE
     L, xa, xb = m['L'], m['xa'], m['xb']
-    zeilen.append('Sockel {:.0f} x {:.0f} x {:.0f} mm, Napfmulde Ø {:.0f} mm, {:.0f} mm tief, Mitte {:.0f} mm '
+    zeilen.append('Sockel {:.0f} x {:.0f} x {:.1f} mm, Napfmulde Ø {:.0f} mm, {:.0f} mm tief, Mitte {:.0f} mm '
                   'hinter der Vorderkante'.format(L, SOCKEL_B, SOCKEL_H, MULDE_D, MULDE_T, xb))
     zeilen.append('Antenne flach, Mitte {:.0f} mm hinter der Vorderkante = {:.0f} mm vor der Napfmitte, '
                   '{:.1f} mm unter dem Napfboden'.format(xa, ANTENNE_VERSATZ, m['mulde_boden'] - m['antenne_mitte_z']))
@@ -199,13 +293,23 @@ def pruefen():
     rand = min(nut[0][0], L - nut[0][1], SOCKEL_B / 2 - m['nut_a'] / 2)
     if rand < 5:
         fehler.append('Antennennut nur {:.1f} mm vom Rand'.format(rand))
-    unter_mulde = m['mulde_boden'] - m['nut_t']
+    unter_mulde = m['mulde_boden'] - m['nut_z'][1]
     if unter_mulde < 1.5:
         fehler.append('Über der Antenne unter der Mulde nur {:.1f} mm'.format(unter_mulde))
     zeilen.append('Über der Antenne {:.1f} mm Material, unter der Mulde {:.1f} mm'.format(
-        SOCKEL_H - m['nut_t'], unter_mulde))
-    if m['mulde_boden'] - KANAL_T < 1.2:
+        SOCKEL_H - m['nut_z'][1], unter_mulde))
+    if m['mulde_boden'] - m['kanal_z'][1] < 1.2:
         fehler.append('Kanal der Zuleitung zu dicht unter der Mulde')
+    # Antennendeckel: Vertiefung im Sockel, Abstand zu Rand und Taschen
+    ax0, ax1, ay0, ay1 = m['ad_aussen']
+    vertiefung = [((ax0, ax1), (ay0, ay1)), (m['ad_zunge'][:2], m['ad_zunge'][2:]), (m['ad_griff'][:2], m['ad_griff'][2:])]
+    if min(m['ad_griff'][0], SOCKEL_B / 2 - ay1) < 2.5:
+        fehler.append('Vertiefung für den Antennendeckel zu dicht am Rand')
+    if m['ad_innen'][1] - m['ad_innen'][0] < 20 or m['ad_r'][0] > (ax1 - ax0) / 2:
+        fehler.append('Antennendeckel: Rahmen unplausibel')
+    zeilen.append('Antennendeckel: Rahmen {:.0f} x {:.0f} x {:.1f} mm mit Zunge bis zur Hinterkante, {} '
+                  'Klemmrippen, bündig in der Unterseite'.format(ax1 - ax0, ay1 - ay0, ANT_DECKEL_D,
+                                                                 len(deckel_rippen(m))))
     # Mulde im Sockel
     if min(xb - MULDE_D / 2, L - xb - MULDE_D / 2, SOCKEL_B / 2 - MULDE_D / 2) < 6:
         fehler.append('Napfmulde zu dicht am Rand')
@@ -220,6 +324,8 @@ def pruefen():
             fehler.append('Tasche für die Lasche zu dicht am Sammelkanal')
         if _rechteck_abstand(tasche, (m['kanal_x'], (KANAL_Y - KANAL_B / 2, KANAL_Y + KANAL_B / 2))) < 2:
             fehler.append('Tasche für die Lasche schneidet den Kanal')
+        if min(_rechteck_abstand(tasche, v) for v in vertiefung) < 2:
+            fehler.append('Tasche für die Lasche schneidet die Vertiefung des Antennendeckels')
         if tasche[1][1] > SOCKEL_B / 2 - 3 or tasche[1][0] < -SOCKEL_B / 2 + 3:
             fehler.append('Tasche zu dicht an der Seitenkante')
     if m['tasche_d'] > SOCKEL_H - 2.5:
@@ -238,11 +344,18 @@ def pruefen():
     zeilen.append('VL53L0X schaut waagerecht über den Napf zur Katze, {:.0f} mm hinter der Napfmitte. '
                   'Sensormitte {} mm über dem Boden (ohne, mit 10, 20, 10 + 20 mm Distanz)'.format(
                       m['sensor_abstand'], ' / '.join('{:.0f}'.format(z) for z in m['sensor_mitten'])))
-    frei = [z for z in m['sensor_mitten'] if z - h / 2 > m['napf_rand'] + 3]
-    zeilen.append('Napfrand bei {:.0f} mm (Napf {:.0f} mm hoch angenommen): Sensor frei über dem Rand ab '
-                  '{} mm'.format(m['napf_rand'], NAPF_H, '{:.0f}'.format(frei[0]) if frei else '–'))
+    # Das Sichtfeld weitet sich über den Napf: Unter dem nötigen Wert sieht der Sensor
+    # den vorderen Napfrand und meldet dauernd "nah".
+    frei = [z for z in m['sensor_mitten'] if sicht_frei(m, z) >= SICHT_LUFT]
+    zeilen.append('Napfrand bei {:.0f} mm (Napf {:.0f} mm hoch, oben Ø {:.0f} mm angenommen): Das Sichtfeld '
+                  '({:.0f}°) geht über den ganzen Napf hinweg bei Sensormitte {} mm'.format(
+                      m['napf_rand'], NAPF_H, NAPF_OBEN_D, SENSOR_FOV,
+                      ' / '.join('{:.0f}'.format(z) for z in frei) if frei else '–'))
     if not frei:
-        fehler.append('Keine Sensorhöhe über dem Napfrand')
+        fehler.append('Bei keiner Sensorhöhe geht das Sichtfeld über den Napf hinweg (Napf zu hoch?)')
+    # Napf oben gegen Box und Seitenwände
+    if (L + BOX_LUFT) - m['napf_rand_x'][1] < NAPF_LUFT_BOX - 1e-6:
+        fehler.append('Napf stößt oben an die Box')
     # Schacht gegen Durchlass der Zuleitung
     if not (m['durchlass_y'][1] < -m['wange_y'] - 2 or m['durchlass_y'][0] > m['wange_y'] + 2):
         fehler.append('Durchlass der Zuleitung trifft den Sensorschacht')
@@ -266,16 +379,36 @@ def pruefen():
     neun = [q for q in quader if q[0] == 'REF_9V_Akku'][0]
     if neun[2][0] - npf[2][1] < USB_FREI - 0.01:
         fehler.append('Hinter dem NP-F750 kein Platz für den USB-Stecker')
+    # Seitenwände
+    wand_l = m['wand_x'][1] - m['wand_x'][0]
+    zeilen.append('Seitenwände: Gang {:.0f} mm breit, {:.0f} mm hoch, {:.0f} mm lang (Vorderkante Sockel bis '
+                  'Ende Box), je zwei Schwalbenschwänze an der Box'.format(GANG_B, WAND_H, wand_l))
+    if m['gang_y'] - SOCKEL_B / 2 < 5:
+        fehler.append('Gang zwischen den Seitenwänden kaum breiter als der Sockel')
+    if m['gang_y'] - NAPF_OBEN_D / 2 < 10:
+        fehler.append('Napf zu dicht an den Seitenwänden')
+    if m['gang_y'] - (SOCKEL_B / 2 + SCHWALBE[2] + SCHWALBE_SPIEL + 0.1) < 3:
+        fehler.append('Füllstück hinter der Schwalbenschwanznut zu dünn')
+    for xs in m['schwalbe_x']:
+        if min(xs - m['box_x'][0], m['box_x'][1] - xs) - SCHWALBE[1] / 2 < BOX_ECKE_R + 1:
+            fehler.append('Schwalbenschwanz zu dicht an der Boxecke')
+    if m['schwalbe_x'][1] - m['schwalbe_x'][0] < 40:
+        fehler.append('Schwalbenschwänze zu dicht beieinander, die Wand wackelt')
+    winkel = math.degrees(math.atan2(m['gang_y'], m['sensor_x'] - WAND_X0))
+    if winkel < SENSOR_FOV / 2 + 5:
+        fehler.append('Seitenwände im Sichtfeld des VL53L0X')
     # Bauraum
     teile = {
         'Sockel_flach': (L, SOCKEL_B, SOCKEL_H),
-        'Elektronikbox': (m['box_x'][1] - m['box_x'][0] + LASCHE_L, SOCKEL_B, BOX_H),
+        'Antennendeckel': (m['ad_zunge'][1] - ax0, ay1 - ay0, ANT_DECKEL_D),
+        'Elektronikbox': (m['box_x'][1] - m['box_x'][0] + LASCHE_L, SOCKEL_B + 2 * SCHWALBE[2], BOX_H),
+        'Seitenwand': (wand_l, WAND_H, WAND_D + m['fuell_y'][1] - m['fuell_y'][0]),   # flach gedruckt
     }
     for name, g in teile.items():
         if max(g[0], g[1]) > BAURAUM_MM - 6:
-            fehler.append('{} passt nicht auf den A1'.format(name))
-    gesamt = m['box_x'][1]
-    zeilen.append('Gesamt {:.0f} x {:.0f} mm, Box {:.0f} mm hoch'.format(gesamt, SOCKEL_B, BOX_H))
+            fehler.append('{} passt nicht auf den A1 ({:.0f} x {:.0f} mm)'.format(name, g[0], g[1]))
+    zeilen.append('Gesamt {:.0f} x {:.0f} mm mit Seitenwänden, Box {:.0f} mm hoch'.format(
+        m['box_x'][1] - WAND_X0, GANG_B + 2 * WAND_D, BOX_H))
     return zeilen, fehler
 
 
@@ -423,6 +556,27 @@ class Bauer:
         self.abziehen(a, i)
         return a
 
+    def rahmen(self, name, aussen, innen, r_aussen, r_innen, z0, z1):
+        """Rechteckiger Rahmen mit gerundeten Ecken, neuer Körper. aussen, innen = (x0, x1, y0, y1)."""
+        a = self.rundquader(name, aussen[0], aussen[1], aussen[2], aussen[3], z0, z1, r_aussen)
+        i = self.rundquader(name + '_innen', innen[0], innen[1], innen[2], innen[3], z0 - 1, z1 + 1, r_innen)
+        self.abziehen(a, i)
+        return a
+
+    def prisma(self, name, punkte_xy, z0, z1, op=None, koerper=None):
+        """Senkrechtes Prisma über einem Polygon in der xy-Ebene (mm)."""
+        sk = self.skizze(name)
+        linien = sk.sketchCurves.sketchLines
+        ps = [pt(x, y, 0) for x, y in punkte_xy]
+        erste = vorige = None
+        for i in range(len(ps)):
+            start = vorige.endSketchPoint if vorige else ps[0]
+            ende = erste.startSketchPoint if (erste and i == len(ps) - 1) else ps[(i + 1) % len(ps)]
+            l = linien.addByTwoPoints(start, ende)
+            erste = erste or l
+            vorige = l
+        return self._hoch(sk, name, z0, z1, op, koerper)
+
     def abziehen(self, ziel, werkzeug):
         wz = adsk.core.ObjectCollection.create()
         wz.add(werkzeug)
@@ -466,22 +620,48 @@ def sockel_bauen(b, m):
     s = b.rundquader('Sockel_flach', 0, L, -SOCKEL_B / 2, SOCKEL_B / 2, 0, SOCKEL_H, ECKE_R)
     # Napfmulde oben
     b.zylinder('Sockel_Mulde', xb, 0, MULDE_D, m['mulde_boden'], SOCKEL_H + 1, WEG, s)
-    # Antennennut unten (Form der Spule mit Spiel), Antenne wird von unten eingelegt
-    nut = b.ring('Sockel_Nut', xa, 0, m['nut_a'], m['nut_i'], m['nut_r_a'], m['nut_r_i'], -1, m['nut_t'])
+    # Antennennut unten (Form der Spule mit Spiel) über der Vertiefung für den Deckel,
+    # die Antenne wird von unten eingelegt
+    z0, z1 = m['nut_z']
+    nut = b.ring('Sockel_Nut', xa, 0, m['nut_a'], m['nut_i'], m['nut_r_a'], m['nut_r_i'], z0 - 0.01, z1)
     b.abziehen(s, nut)
     # Zuleitung: Sammelkanal hinter der Nut über die ganze Seite, Kanal zur Hinterkante
     b.quader('Sockel_Sammelkanal', m['sammel_x'][0], m['sammel_x'][1], -m['nut_a'] / 2, m['nut_a'] / 2,
-             -1, m['nut_t'], WEG, s)
+             z0 - 0.01, z1, WEG, s)
     b.quader('Sockel_Kanal', m['kanal_x'][0], m['kanal_x'][1], KANAL_Y - KANAL_B / 2, KANAL_Y + KANAL_B / 2,
-             -1, KANAL_T, WEG, s)
+             m['kanal_z'][0] - 0.01, m['kanal_z'][1], WEG, s)
+    # Vertiefung für den Antennendeckel: Rahmen, Zunge über dem Kanal, Kerbe vorn
+    vt = b.rahmen('Sockel_Deckelvertiefung', m['ad_aussen'], m['ad_innen'], m['ad_r'][0], m['ad_r'][1],
+                  -1, ANT_DECKEL_D)
+    for teil in ('ad_zunge', 'ad_griff'):
+        x_0, x_1, y_0, y_1 = m[teil]
+        b.quader('Sockel_Deckelvertiefung', x_0, x_1, y_0, y_1, -1, ANT_DECKEL_D, DAZU, vt)
+    b.abziehen(s, vt)
     # Taschen für die Laschen der Box, darin je ein Zapfen
     for vz in (1, -1):
         b.quader('Sockel_Tasche', m['tasche_x'][0], m['tasche_x'][1], vz * LASCHE_Y - LASCHE_B / 2 - 0.2,
                  vz * LASCHE_Y + LASCHE_B / 2 + 0.2, -1, m['tasche_d'], WEG, s)
         b.zylinder('Sockel_Zapfen', m['zapfen_x'], vz * LASCHE_Y, ZAPFEN_D, 0, m['tasche_d'] + 0.01, DAZU, s)
-    # Oberkanten und Rand der Mulde runden (Katze)
+    # Oberkanten und Rand der Mulde runden (Katze), Unterkanten gegen den Elefantenfuß
     b.kanten_runden(s, lambda k: _kante_bei(k, z=SOCKEL_H), KANTE_R, 'Sockel oben')
+    b.kanten_runden(s, lambda k: _kante_bei(k, z=0), KANTE_UNTEN_R, 'Sockel unten')
     return s
+
+
+def antennendeckel_bauen(b, m):
+    """Rahmen, der von unten in die Vertiefung des Sockels gedrückt wird (Lage wie eingebaut)."""
+    sp = ANT_DECKEL_SPIEL
+    ax0, ax1, ay0, ay1 = m['ad_aussen']
+    ix0, ix1, iy0, iy1 = m['ad_innen']
+    h = ANT_DECKEL_D - 0.05                        # 0,05 mm zurück, steht nie über
+    ad = b.rahmen('Antennendeckel', (ax0 + sp, ax1 - sp, ay0 + sp, ay1 - sp),
+                  (ix0 - sp, ix1 + sp, iy0 - sp, iy1 + sp), m['ad_r'][0] - sp, m['ad_r'][1] + sp, 0, h)
+    zx0, zx1, zy0, zy1 = m['ad_zunge']
+    b.quader('Antennendeckel_Zunge', ix1 + sp, m['L'] - 0.1, zy0 + sp, zy1 - sp, 0, h, DAZU, ad)
+    for x, y in deckel_rippen(m):
+        b.zylinder('Antennendeckel_Rippe', x, y, ANT_DECKEL_RIPPE_D, 0, h, DAZU, ad)
+    b.kanten_runden(ad, lambda k: _kante_bei(k, z=0), 0.3, 'Antennendeckel unten')
+    return ad
 
 
 def box_bauen(b, m):
@@ -514,6 +694,11 @@ def box_bauen(b, m):
                  vz * LASCHE_Y + LASCHE_B / 2, 0, LASCHE_D, DAZU, box)
         b.zylinder('Elektronikbox_Laschenloch', m['zapfen_x'], vz * LASCHE_Y, ZAPFEN_D + SPIEL_LOCKER,
                    -1, LASCHE_D + 1, WEG, box)
+    # Schwalbenschwanz-Leisten für die Seitenwände, je Seite zwei
+    for vz in (1, -1):
+        for xs in m['schwalbe_x']:
+            b.prisma('Elektronikbox_Schwalbe', schwalbe_leiste(xs, vz), 0, BOX_H - 5, DAZU, box)
+    b.kanten_runden(box, lambda k: _kante_bei(k, z=0), KANTE_UNTEN_R, 'Box unten')
 
     # Deckel neben der Box: Platte mit Kragen, der innen in die Box greift
     dy = SOCKEL_B + 20
@@ -535,13 +720,37 @@ def box_bauen(b, m):
     return box, deckel
 
 
+def seitenwaende_bauen(b, m):
+    """Zwei Wände, Lage wie eingebaut. Hinten ein Füllstück bis zur Boxseite mit zwei
+    Schwalbenschwanznuten: Wand von oben auf die Leisten der Box schieben."""
+    x0, x1 = m['wand_x']
+    gy = m['gang_y']
+    fx0 = m['box_x'][0]
+    waende = []
+    for vz, name in ((1, 'Seitenwand_links'), (-1, 'Seitenwand_rechts')):
+        ya, yb = sorted((vz * gy, vz * (gy + WAND_D)))
+        w = b.quader(name, x0, x1, ya, yb, 0, WAND_H)
+        # obere vordere Ecke groß runden, dann alle Kanten außer unten (Boden) und hinten
+        b.kanten_runden(w, lambda k: _kante_bei(k, x=x0, z=WAND_H), WAND_ECKE_R, name + ' Ecke')
+        b.kanten_runden(w, lambda k: not _kante_bei(k, z=0) and not _kante_bei(k, x=x1), WAND_KANTE_R,
+                        name + ' Kanten')
+        fa, fb = sorted((vz * m['fuell_y'][0], vz * (gy + 0.5)))
+        b.quader(name + '_Fuellstueck', fx0, x1, fa, fb, 0, BOX_H, DAZU, w)
+        b.kanten_runden(w, lambda k: _kante_bei(k, z=BOX_H) or _kante_bei(k, x=fx0), 2.0, name + ' Füllstück')
+        for xs in m['schwalbe_x']:
+            b.prisma(name + '_Nut', schwalbe_nut(xs, vz), -1, BOX_H + 1, WEG, w)
+        waende.append(w)
+    return waende
+
+
 def referenz_bauen(b, m):
-    nut_t = m['nut_t']
     b.ring('REF_Antenne', m['xa'], 0, SPULE_AUSSEN, SPULE_INNEN, SPULE_ECKRADIUS,
-           max(0.5, SPULE_ECKRADIUS - (SPULE_AUSSEN - SPULE_INNEN) / 2), nut_t - SPULE_DICKE, nut_t)
+           max(0.5, SPULE_ECKRADIUS - (SPULE_AUSSEN - SPULE_INNEN) / 2), *m['antenne_z'])
     z0 = m['mulde_boden']
     napf = b.zylinder('REF_Napf', m['xb'], 0, MULDE_D - 1, z0, z0 + NAPF_H)
-    b.zylinder('REF_Napf_innen', m['xb'], 0, MULDE_D - 7, z0 + 3, z0 + NAPF_H + 1, WEG, napf)
+    if NAPF_OBEN_D > MULDE_D:      # oben breiter: grob als zweiter Zylinder
+        b.zylinder('REF_Napf_oben', m['xb'], 0, NAPF_OBEN_D - 1, SOCKEL_H + 1, z0 + NAPF_H, DAZU, napf)
+    b.zylinder('REF_Napf_innen', m['xb'], 0, max(MULDE_D, NAPF_OBEN_D) - 7, z0 + 3, z0 + NAPF_H + 1, WEG, napf)
     w, h, d = SENSOR_PLATINE
     sx0 = m['schlitz_x'][0] + SENSOR_SCHLITZ_SPIEL / 2
     b.quader('REF_VL53L0X', sx0, sx0 + d, -w / 2, w / 2, m['z_stop'], m['z_stop'] + h)
@@ -571,7 +780,9 @@ def run(context):
         m = masse()
 
         sockel_bauen(b, m)
+        antennendeckel_bauen(b, m)
         box_bauen(b, m)
+        seitenwaende_bauen(b, m)
         referenz_bauen(b, m)
 
         for i in range(root.bRepBodies.count):
@@ -580,7 +791,7 @@ def run(context):
                 if k.name.startswith(praefix):
                     material_zuweisen(app, design, k, mat)
                     break
-        for name in ('Sockel_flach', 'Elektronikbox'):
+        for name in ('Sockel_flach', 'Elektronikbox', 'Seitenwand_links', 'Seitenwand_rechts'):
             try:
                 root.bRepBodies.itemByName(name).opacity = 0.4      # Antenne und Inhalt sichtbar
             except:
@@ -590,15 +801,19 @@ def run(context):
         w, h, d = SENSOR_PLATINE
         hinweise = zeilen + [
             '',
-            'Drucken (PETG, ohne Stützen): Sockel und Box wie modelliert (Unterseite aufs Bett), Deckel mit '
-            'dem Kragen nach oben, Distanzstücke flach.',
+            'Drucken (PETG, ohne Stützen): Sockel, Box und Antennendeckel wie modelliert (Unterseite aufs Bett), '
+            'Deckel der Box mit dem Kragen nach oben, Distanzstücke flach. Seitenwände flach mit der '
+            'Außenseite aufs Bett (Füllstück oben), Infill 10–15 %.',
             'Antenne: von unten in die Nut legen, Zuleitung hinten in den Sammelkanal und durch den Kanal zur '
-            'Box. Mit 3–4 Streifen Klebeband über der Nut sichern.',
+            'Box. Antennendeckel eindrücken, bis er bündig ist (Klemmrippen). Öffnen: an der Kerbe vorn mit '
+            'einem Schraubendreher heraushebeln. Zu stramm oder zu lose: ANT_DECKEL_PRESS ändern.',
             'Box hinter den Sockel stellen, Sockel auf die Laschen absenken: Die Zapfen greifen in die Löcher.',
+            'Seitenwände von oben auf die Schwalbenschwänze der Box schieben, bis sie auf dem Boden stehen. '
+            'Zu stramm: SCHWALBE_SPIEL erhöhen.',
             'VL53L0X ({:.0f} x {:.0f} mm angenommen, nachmessen): Stiftleiste oben, Stifte nach hinten, '
             'Sensor zur Katze, von oben in den Schacht schieben. Höher mit den Distanzstücken darunter.'.format(w, h),
-            'Annahmen, vor dem Druck prüfen: Elektronik in der Box (REF_-Quader), Napf {:.0f} mm hoch, '
-            'Napffuß höchstens Ø {:.0f} mm.'.format(NAPF_H, MULDE_D - 0.5),
+            'Annahmen, vor dem Druck prüfen: Elektronik in der Box (REF_-Quader), Napf {:.0f} mm hoch, oben '
+            'Ø {:.0f} mm, Napffuß höchstens Ø {:.0f} mm.'.format(NAPF_H, NAPF_OBEN_D, MULDE_D - 0.5),
             'REF_-Körper nicht drucken.',
         ] + b.warnungen
         validierungs_bericht(app, design, ui, hinweise)
