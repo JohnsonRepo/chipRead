@@ -17,6 +17,10 @@
 #     Vorderwand ein Schacht für den VL53L0X, der über den Napf zur Katze schaut.
 #     Zwei Laschen am Boden greifen unter den Sockel (Zapfen in Taschen), so steht die
 #     Box immer gleich zum Napf. Ein späterer geneigter Sockel bekommt dieselben Taschen.
+#     Unten in der Vorderwand eine Montageöffnung: Das Lesemodul wird außerhalb der Box an
+#     die Antenne gelötet und dann flach hindurchgeschoben.
+#   - Elektronikbox_Schieber: verschließt die Montageöffnung von innen, gleitet von oben in
+#     zwei Führungen, unten eine Kerbe für die Zuleitung
 #   - Elektronikbox_Deckel, Sensor_Distanz_10 und _20 (heben den Sensor im Schacht)
 #   - Seitenwand_links und Seitenwand_rechts: von oben auf Schwalbenschwänze an der Box
 #     gesteckt. Sie bilden einen Gang wie in der Kastenfalle, die Katze frisst von vorn.
@@ -42,7 +46,7 @@ except ImportError:            # außerhalb von Fusion: nur Maßprüfung
     adsk = None
 
 SKRIPT_NAME = 'Napfstation'    # = Dateiname des Skripts
-REVISION = 7                   # bei jeder Änderung hochzählen
+REVISION = 8                   # bei jeder Änderung hochzählen
 # r1: Erste Fassung (Vorgabe 23.11.2026): Antenne flach in einer Nut unter dem Sockel,
 #     Napfmulde Ø 80, Box hinter dem Napf mit Schacht für den VL53L0X.
 # r2: Sockellänge richtet sich auch nach Antenne, Sammelkanal und Taschen. Mit kleinem
@@ -69,6 +73,12 @@ REVISION = 7                   # bei jeder Änderung hochzählen
 # r7: Platinendicke 1,6 mm gemessen. Die Stiftleiste liegt lose bei: von hinten einstecken,
 #     vorn löten. Das Fenster in der Vorderwand ist oben offen, damit die Lötstellen vorn
 #     beim Einschieben nicht an der Wand hängen bleiben.
+# r8: Montageöffnung für das Lesemodul (Vorgabe 24.11.2026: Die Antenne wird außerhalb der
+#     Box angelötet, in der Box kann man nicht löten). Unten rechts in der Vorderwand,
+#     38 x 19 mm, das Modul (33 x 33) passt flach mit angelöteter Antenne hindurch. Der
+#     Elektronikbox_Schieber verschließt sie von innen: von oben in zwei Führungen, steht
+#     auf dem Boden, unten eine Kerbe für die Zuleitung, der Kragen des Deckels hält ihn.
+#     Platzhalter des Lesemoduls 4 mm weiter zur Mitte, hinter die Öffnung.
 
 BAURAUM_MM = 256.0             # Bambu Lab A1
 
@@ -128,6 +138,24 @@ ZAPFEN_D = 5.0
 DECKEL_D = 2.0
 KRAGEN_H, KRAGEN_B = 3.0, 1.6
 
+# --- Montageöffnung für das Lesemodul (Rev. 8) ----------------------------------
+# Die Antenne wird außerhalb der Box an das Lesemodul gelötet (in der Box ist kein Platz
+# zum Löten). Danach wird das Modul flach durch eine Öffnung unten in der Vorderwand in
+# die Box geschoben, auf der Seite der Zuleitung (y < 0, rechts aus Sicht der Katze). Ein
+# Schieber verschließt sie von innen: Er gleitet von oben in zwei Führungen, steht auf dem
+# Boden und hat unten eine Kerbe für die Zuleitung. Der Kragen des Deckels hält ihn unten.
+MODUL = (33.0, 33.0, 16.0)     # ZC-134: 33 x 33 (Nutzerangabe), Höhe mit Bauteilen geschätzt
+MONTAGE_LUFT = (2.5, 3.0)      # Öffnung je Seite breiter und oben höher als das Modul
+MONTAGE_STEG = 3.0             # Vorderwand zwischen Öffnung und Seitenwand
+SCHIEBER_D = 2.0
+SCHIEBER_SPIEL = 0.5           # Schlitz der Führungen = Schieberdicke + Spiel (lang, flach gedruckt)
+SCHIEBER_SPIEL_Y = 0.2         # je Seite
+SCHIEBER_UEBER = 3.0           # so weit deckt der Schieber über die Öffnung hinaus
+FUEHRUNG_D = 1.6               # Leisten und Steg der Führungen
+FUEHRUNG_GRIFF = 2.4           # so weit greifen die Leisten über den Schieber
+KERBE = (7.0, 6.0)             # Kerbe für die Zuleitung unten im Schieber: Breite, Höhe
+GRIFFLOCH = (14.0, 7.0, 6.0)   # oben im Schieber zum Herausziehen: Breite, Höhe, Abstand zur Oberkante
+
 # --- Seitenwände (Rev. 3) ------------------------------------------------------
 GANG_B = 180.0                 # Abstand der Wände innen (Kastenfalle 250; Schnurrhaare ca. 150)
 WAND_H = 150.0
@@ -168,7 +196,7 @@ SICHT_LUFT = 2.0               # unterer Rand des Sichtfelds so weit über dem N
 # --- Platzhalter der Elektronik (Schätzungen, vor dem Druck mit den Teilen vergleichen)
 # Name, (x ab Innenseite der Vorderwand, y, z ab Boxboden), Größe (x, y, z)
 ELEKTRONIK = [
-    ('REF_Lesemodul', (8.0, -61.0), (33.0, 33.0, 16.0)),     # ZC-134, 33 x 33 (Nutzerangabe), am Durchlass
+    ('REF_Lesemodul', (8.0, -57.0), MODUL),                  # ZC-134 hinter der Montageöffnung, am Durchlass
     ('REF_ESP32', (8.0, 4.0), (31.4, 58.4, 15.0)),           # ideaspark 58,4 x 31,4 (Nutzerangabe)
     ('REF_NPF750', (45.0, -61.0), (39.0, 71.0, 39.0)),       # dahinter ca. 22 mm frei für USB
     ('REF_9V_Akku', (45.0, 34.0), (17.5, 26.5, 48.5)),       # stehend
@@ -242,6 +270,16 @@ def masse():
     m['napf_rand'] = m['mulde_boden'] + NAPF_H
     m['napf_rand_x'] = (xb - NAPF_OBEN_D / 2, xb + NAPF_OBEN_D / 2)   # vorderer, hinterer Rand
     m['durchlass_y'] = (KANAL_Y - 5.0, KANAL_Y + 5.0)
+    # Montageöffnung unten in der Vorderwand (y0, y1), (z0, z1) und Schieber mit Führungen
+    oy0 = -m['innen_y'] + MONTAGE_STEG
+    m['montage_y'] = (oy0, oy0 + MODUL[0] + 2 * MONTAGE_LUFT[0])
+    m['montage_z'] = (BOX_BODEN, BOX_BODEN + MODUL[2] + MONTAGE_LUFT[1])
+    m['schieber_x'] = (m['xf'], m['xf'] + SCHIEBER_D)       # liegt an der Vorderwand an
+    m['schieber_y'] = (-m['innen_y'] + SCHIEBER_SPIEL_Y, m['montage_y'][1] + SCHIEBER_UEBER)
+    m['schieber_z'] = (BOX_BODEN, m['kanal_oben'] - 0.5)    # unter dem Kragen des Deckels
+    m['fuehrung_x'] = (m['xf'] + SCHIEBER_D + SCHIEBER_SPIEL, m['xf'] + SCHIEBER_D + SCHIEBER_SPIEL + FUEHRUNG_D)
+    m['steg_y'] = (m['schieber_y'][1] + SCHIEBER_SPIEL_Y, m['schieber_y'][1] + SCHIEBER_SPIEL_Y + FUEHRUNG_D)
+    m['kerbe_y'] = (KANAL_Y - KERBE[0] / 2, KANAL_Y + KERBE[0] / 2)
     # Seitenwände
     m['gang_y'] = GANG_B / 2                       # Innenseite der Wände
     m['wand_x'] = (xb - NAPF_OBEN_D / 2 - WAND_VOR, m['box_x'][0] + WAND_HINTEN)
@@ -394,6 +432,34 @@ def pruefen():
     # Schacht gegen Durchlass der Zuleitung
     if not (m['durchlass_y'][1] < -m['wange_y'] - 2 or m['durchlass_y'][0] > m['wange_y'] + 2):
         fehler.append('Durchlass der Zuleitung trifft den Sensorschacht')
+    # Montageöffnung: Das Lesemodul wird außerhalb der Box angelötet und dann hindurchgeschoben
+    oy0, oy1 = m['montage_y']
+    oz0, oz1 = m['montage_z']
+    sy0, sy1 = m['schieber_y']
+    zeilen.append('Montageöffnung unten rechts in der Vorderwand {:.0f} x {:.0f} mm: Das Lesemodul ({:.0f} x {:.0f} x '
+                  '{:.0f} mm) passt flach mit angelöteter Antenne hindurch. Schieber {:.1f} x {:.1f} x {:.0f} mm in zwei '
+                  'Führungen, Kerbe {:.0f} x {:.0f} mm für die Zuleitung'.format(
+                      oy1 - oy0, oz1 - oz0, MODUL[0], MODUL[1], MODUL[2], sy1 - sy0,
+                      m['schieber_z'][1] - m['schieber_z'][0], SCHIEBER_D, KERBE[0], KERBE[1]))
+    if oy1 - oy0 < MODUL[0] + 2 or oz1 - oz0 < MODUL[2] + 1:
+        fehler.append('Lesemodul passt nicht durch die Montageöffnung')
+    if oy0 + m['innen_y'] < 2.5:
+        fehler.append('Montageöffnung zu dicht an der Seitenwand')
+    if -m['wange_y'] - m['steg_y'][1] < 1:
+        fehler.append('Führung des Schiebers stößt an den Sensorschacht')
+    if not (sy0 <= m['durchlass_y'][0] and m['durchlass_y'][1] <= sy1):
+        fehler.append('Schieber deckt den Durchlass der Zuleitung nicht ab')
+    if m['kerbe_y'][0] - sy0 < 2.5 or sy1 - m['kerbe_y'][1] < 2.5:
+        fehler.append('Kerbe für die Zuleitung zu dicht am Rand des Schiebers')
+    if not (m['kerbe_y'][0] <= KANAL_Y - KANAL_B / 2 + 1 and KANAL_Y + KANAL_B / 2 - 1 <= m['kerbe_y'][1]):
+        fehler.append('Kerbe im Schieber liegt nicht vor dem Kanal der Zuleitung')
+    if m['schieber_z'][1] > BOX_H - KRAGEN_H - 0.4:
+        fehler.append('Schieber stößt an den Kragen des Deckels')
+    if m['schieber_z'][1] - GRIFFLOCH[2] - GRIFFLOCH[1] < oz1 + 5:
+        fehler.append('Griffloch des Schiebers zu tief, es läge über der Montageöffnung')
+    if oy1 - oy0 > 25:
+        zeilen.append('Die Oberkante der Montageöffnung ist eine Brücke von {:.0f} mm. Hängt sie beim Druck etwas '
+                      'durch, schadet das nicht, der Schieber deckt sie ab.'.format(oy1 - oy0))
     # Antennenzuleitung: aus der Spule hinten rechts (bei y = KANAL_Y) durch den Kanal und den
     # Durchlass bis zu den Anschlüssen im Lesemodul
     modul = [q for q in elektronik_quader(m) if q[0] == 'REF_Lesemodul'][0]
@@ -408,13 +474,17 @@ def pruefen():
     innen = ((m['xf'], m['box_x'][1] - BOX_WAND), (-m['innen_y'], m['innen_y']))
     schacht = ((m['xf'], m['schiene_x'][1]), (-m['wange_y'], m['wange_y']))
     durchlass = ((m['xf'], m['xf'] + 6), m['durchlass_y'])
+    fuehrungen = ((m['xf'], m['fuehrung_x'][1]), (-m['innen_y'], m['steg_y'][1]))
     quader = elektronik_quader(m)
+    if modul[2][0] < oy0 or modul[2][1] > oy1:
+        fehler.append('Platzhalter des Lesemoduls liegt nicht hinter der Montageöffnung')
     for i, (name, qx, qy, qz) in enumerate(quader):
         if qx[0] < innen[0][0] or qx[1] > innen[0][1] or qy[0] < innen[1][0] or qy[1] > innen[1][1]:
             fehler.append('{} passt nicht in die Box'.format(name))
         if qz[1] > m['kanal_oben']:
             fehler.append('{} ist höher als die Box'.format(name))
-        for ding, r in (('den Sensorschacht', schacht), ('den Durchlass der Zuleitung', durchlass)):
+        for ding, r in (('den Sensorschacht', schacht), ('den Durchlass der Zuleitung', durchlass),
+                        ('Schieber und Führungen', fuehrungen)):
             if _rechteck_abstand((qx, qy), r) < 1:
                 fehler.append('{} stößt an {}'.format(name, ding))
         for name2, qx2, qy2, _ in quader[i + 1:]:
@@ -454,6 +524,7 @@ def pruefen():
         'Sockel_flach': (L, SOCKEL_B, SOCKEL_H),
         'Antennendeckel': (m['ad_zunge'][1] - ax0, ay1 - ay0, ANT_DECKEL_D),
         'Elektronikbox': (m['box_x'][1] - m['box_x'][0] + LASCHE_L, SOCKEL_B + 2 * SCHWALBE[2], BOX_H),
+        'Elektronikbox_Schieber': (m['schieber_z'][1] - m['schieber_z'][0], sy1 - sy0, SCHIEBER_D),   # flach
         'Seitenwand': (wand_l, WAND_H, WAND_D + m['fuell_y'][1] - m['fuell_y'][0]),   # flach gedruckt
     }
     for name, g in teile.items():
@@ -771,7 +842,31 @@ def box_bauen(b, m):
     for vz in (1, -1):
         for xs in m['schwalbe_x']:
             b.prisma('Elektronikbox_Schwalbe', schwalbe_leiste(xs, vz), 0, BOX_H - 5, DAZU, box)
+    # Montageöffnung unten in der Vorderwand: Das Lesemodul wird außerhalb der Box an die
+    # Antenne gelötet und dann flach hindurchgeschoben
+    b.quader('Elektronikbox_Montageoeffnung', x0 - 1, m['xf'] + 0.01, m['montage_y'][0], m['montage_y'][1],
+             m['montage_z'][0], m['montage_z'][1], WEG, box)
+    # Führungen des Schiebers: an der Seitenwand eine Leiste, zum Sensorschacht hin Steg und Leiste
+    fx0, fx1 = m['fuehrung_x']
+    gz0, gz1 = BOX_BODEN - 0.01, m['kanal_oben']
+    b.quader('Elektronikbox_Fuehrung', fx0, fx1, -m['innen_y'] - 0.01,
+             m['schieber_y'][0] + FUEHRUNG_GRIFF, gz0, gz1, DAZU, box)
+    b.quader('Elektronikbox_Fuehrung', m['xf'] - 0.01, fx1, m['steg_y'][0], m['steg_y'][1], gz0, gz1, DAZU, box)
+    b.quader('Elektronikbox_Fuehrung', fx0, fx1, m['schieber_y'][1] - FUEHRUNG_GRIFF, m['steg_y'][1],
+             gz0, gz1, DAZU, box)
     b.kanten_runden(box, lambda k: _kante_bei(k, z=0), KANTE_UNTEN_R, 'Box unten')
+
+    # Schieber wie eingebaut (flach drucken): steht auf dem Boden, liegt an der Vorderwand an.
+    # Unten die Kerbe für die Zuleitung, oben ein Griffloch zum Herausziehen.
+    sx_0, sx_1 = m['schieber_x']
+    sy_0, sy_1 = m['schieber_y']
+    sz_0, sz_1 = m['schieber_z']
+    schieber = b.quader('Elektronikbox_Schieber', sx_0, sx_1, sy_0, sy_1, sz_0, sz_1)
+    b.quader('Elektronikbox_Schieber_Kerbe', sx_0 - 1, sx_1 + 1, m['kerbe_y'][0], m['kerbe_y'][1],
+             sz_0 - 1, sz_0 + KERBE[1], WEG, schieber)
+    gm = (sy_0 + sy_1) / 2
+    b.quader('Elektronikbox_Schieber_Griffloch', sx_0 - 1, sx_1 + 1, gm - GRIFFLOCH[0] / 2, gm + GRIFFLOCH[0] / 2,
+             sz_1 - GRIFFLOCH[2] - GRIFFLOCH[1], sz_1 - GRIFFLOCH[2], WEG, schieber)
 
     # Deckel neben der Box: Platte mit Kragen, der innen in die Box greift
     dy = SOCKEL_B + 20
@@ -885,12 +980,19 @@ def run(context):
         hinweise = zeilen + [
             '',
             'Drucken (PETG, ohne Stützen): Sockel, Box und Antennendeckel wie modelliert (Unterseite aufs Bett), '
-            'Deckel der Box mit dem Kragen nach oben, Distanzstücke flach. Seitenwände flach mit der '
-            'Außenseite aufs Bett (Füllstück oben), Infill 10–15 %.',
+            'Deckel der Box mit dem Kragen nach oben, Distanzstücke und Schieber flach. Seitenwände flach mit '
+            'der Außenseite aufs Bett (Füllstück oben), Infill 10–15 %.',
             'Antenne: von unten in die Nut legen, Zuleitung hinten in den Sammelkanal und durch den Kanal zur '
             'Box. Antennendeckel eindrücken, bis er bündig ist (Klemmrippen). Öffnen: an der Kerbe vorn mit '
             'einem Schraubendreher heraushebeln. Zu stramm oder zu lose: ANT_DECKEL_PRESS ändern.',
-            'Box hinter den Sockel stellen, Sockel auf die Laschen absenken: Die Zapfen greifen in die Löcher.',
+            'Lesemodul: die Antenne außerhalb der Box anlöten, hinter dem Sockel ragen ca. {:.0f} mm Zuleitung '
+            'heraus. Dann das Modul flach (Bauteile oben) durch die Montageöffnung unten rechts in der Vorderwand '
+            'in die Box schieben, die Zuleitung liegt im Durchlass. Den Schieber von oben in die zwei Führungen '
+            'stecken, bis er auf dem Boden steht: Die Kerbe unten sitzt über der Zuleitung, der Kragen des Deckels '
+            'hält ihn unten. Herausnehmen: Deckel ab, am Griffloch hochziehen, Box vom Sockel heben.'.format(
+                ANTENNE_ZULEITUNG - (m['L'] - (m['xa'] + m['nut_a'] / 2))),
+            'Box hinter den Sockel stellen, Sockel auf die Laschen absenken: Die Zapfen greifen in die Löcher. '
+            'Die Zuleitung dabei nicht einklemmen.',
             'Seitenwände von oben auf die Schwalbenschwänze der Box schieben, bis sie auf dem Boden stehen. '
             'Zu stramm: SCHWALBE_SPIEL erhöhen.',
             'VL53L0X HW-843 ({:.0f} x {:.1f} x {:.1f} mm mit Laschen): Stiftleiste von hinten einstecken und auf der '
@@ -898,7 +1000,9 @@ def run(context):
             'zur Katze, von oben in den Schacht schieben; der Schacht hält die Platine an den Laschen. Höher mit den '
             'Distanzstücken darunter.'.format(w, h, d),
             'Napf laut Angabe: unten Ø {:.0f}, oben Ø {:.0f}, {:.0f} mm hoch, Napfmulde Ø {:.0f} mm. Annahmen, vor '
-            'dem Druck prüfen: Elektronik in der Box (REF_-Quader).'.format(NAPF_FUSS_D, NAPF_OBEN_D, NAPF_H, MULDE_D),
+            'dem Druck prüfen: Elektronik in der Box (REF_-Quader), Höhe des Lesemoduls mit Bauteilen ({:.0f} mm '
+            'geschätzt, nach ihr richtet sich die Montageöffnung).'.format(NAPF_FUSS_D, NAPF_OBEN_D, NAPF_H, MULDE_D,
+                                                                         MODUL[2]),
             'REF_-Körper nicht drucken.',
         ] + b.warnungen
         validierungs_bericht(app, design, ui, hinweise)

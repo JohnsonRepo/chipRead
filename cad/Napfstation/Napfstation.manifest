@@ -3,7 +3,7 @@
     "type": "script",
     "author": "Johnson",
     "description": {
-        "": "Napfstation (gedruckt): Sockel mit flacher 100er-Antenne in einer Nut unten und Napfmulde Ø 80, Elektronikbox hinter dem Napf mit Schacht für den VL53L0X, Deckel und Distanzstücke"
+        "": "Napfstation (gedruckt): Sockel mit flacher 97er-Antenne in einer Nut unten, Antennendeckel und Napfmulde, Elektronikbox hinter dem Napf mit Schacht für den VL53L0X und Montageöffnung mit Schieber für das Lesemodul, Deckel, Distanzstücke und Seitenwände"
     },
     "supportedOS": "windows|mac",
     "editEnabled": true
