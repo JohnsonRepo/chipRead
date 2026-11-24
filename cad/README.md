@@ -10,7 +10,7 @@ Teststation am Napf ([`docs/11`](../docs/11-teststation-napf.md)): `Teststation/
 
 ## Napfstation
 
-Gedruckter Teststand am Napf ([`docs/12`](../docs/12-napfstation.md)): `Napfstation/Napfstation.py` erzeugt den Sockel mit Napfmulde Ø 80 und der flach liegenden 97er-Antenne in einer Nut der Unterseite, den Antennendeckel (Rahmen mit Klemmrippen), die Elektronikbox hinter dem Napf mit Schacht für den VL53L0X, Deckel, zwei Distanzstücke und zwei Seitenwände (Gang 180 mm, mit Schwalbenschwänzen an der Box). `python3 cad/Napfstation/Napfstation.py` prüft die Maße ohne Fusion.
+Gedruckter Teststand am Napf ([`docs/12`](../docs/12-napfstation.md)): `Napfstation/Napfstation.py` erzeugt für den Napf des Entwicklers (unten Ø 100, oben Ø 160) den Sockel mit Napfmulde Ø 101 und der flach liegenden 97er-Antenne in einer Nut der Unterseite, den Antennendeckel (Rahmen mit Klemmrippen), die Elektronikbox hinter dem Napf mit Schacht für den VL53L0X, Deckel, zwei Distanzstücke und zwei kurze Seitenwände (Gang 180 mm breit, 168 mm tief, mit Schwalbenschwänzen an der Box). `python3 cad/Napfstation/Napfstation.py` prüft die Maße ohne Fusion.
 
 ## ChipLeser_Pruefstand
 

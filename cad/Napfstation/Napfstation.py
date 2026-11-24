@@ -1,8 +1,9 @@
 # Napfstation.py – gedruckter Teststand am Napf mit VL53L0X (docs/12)
 #
 # Vorgabe 23.11.2026: Die ganze Station wird gedruckt, keine Spanplatte. Rechteckige
-# Antenne 100 x 100 mm (97er des ZC-134), runde Napfablage Ø 80 mm als kleine Mulde,
-# dazu ein Entfernungssensor VL53L0X. Erste Fassung: Antenne flach, nicht geneigt.
+# Antenne 100 x 100 mm (97er des ZC-134), runde Napfablage als kleine Mulde, dazu ein
+# Entfernungssensor VL53L0X. Erste Fassung: Antenne flach, nicht geneigt. Napf (Angabe
+# 24.11.2026): unten Ø 100, oben Ø 160, 40 mm hoch.
 #
 # Erzeugt ein neues Dokument (Bauteil, mehrere Körper):
 #   - Sockel_flach: flache Platte, oben die Napfmulde, unten eine Nut für die Antenne
@@ -41,7 +42,7 @@ except ImportError:            # außerhalb von Fusion: nur Maßprüfung
     adsk = None
 
 SKRIPT_NAME = 'Napfstation'    # = Dateiname des Skripts
-REVISION = 3                   # bei jeder Änderung hochzählen
+REVISION = 4                   # bei jeder Änderung hochzählen
 # r1: Erste Fassung (Vorgabe 23.11.2026): Antenne flach in einer Nut unter dem Sockel,
 #     Napfmulde Ø 80, Box hinter dem Napf mit Schacht für den VL53L0X.
 # r2: Sockellänge richtet sich auch nach Antenne, Sammelkanal und Taschen. Mit kleinem
@@ -53,6 +54,11 @@ REVISION = 3                   # bei jeder Änderung hochzählen
 #     Sockel deshalb 8,5 statt 7 mm. Sichtfeld des VL53L0X auch gegen den vorderen
 #     Napfrand geprüft (vorher nur gegen den hinteren): Box 90 statt 78 mm hoch,
 #     Sensormitte 45-75 statt 35-65 mm. Napfdurchmesser oben als eigener Parameter.
+# r4: Napf des Entwicklers (24.11.2026): unten Ø 100, oben Ø 160, 40 hoch. Napfmulde
+#     Ø 101, Antenne 80 mm vor der Napfmitte (Modell mit Nacken vor dem oberen Rand), Box
+#     112 mm hoch, Sensormitte 70-100 mm. Seitenwände kurz (Vorgabe: Gang nicht zu tief):
+#     von 5 mm vor dem oberen Napfrand bis 62 mm hinter die Boxvorderkante, Leisten nur
+#     vorn an der Box. Napf als Kegelstumpf (REF_Napf). Lesemodul neben den Durchlass.
 
 BAURAUM_MM = 256.0             # Bambu Lab A1
 
@@ -65,11 +71,12 @@ NUT_SPIEL = 0.2                # je Seite
 NUT_LUFT = 0.3                 # über der Spule
 
 # --- Napf ---------------------------------------------------------------------
-MULDE_D = 80.0                 # Vorgabe: runde Napfablage Ø 80
+NAPF_FUSS_D = 100.0            # unten (Angabe 24.11.2026)
+NAPF_OBEN_D = 160.0            # oben (Angabe 24.11.2026), bestimmt Lage der Box und Sensorhöhe
+NAPF_H = 40.0                  # Höhe (Angabe 24.11.2026)
+MULDE_D = NAPF_FUSS_D + 1.0    # Napfablage, 0,5 mm Spiel je Seite (Vorgabe 23.11.2026 war Ø 80)
 MULDE_T = 3.0                  # "kleine Vertiefung"
-ANTENNE_VERSATZ = 40.0         # Antennenmitte so weit vor der Napfmitte (zur Katze)
-NAPF_H = 40.0                  # Annahme, für Ansicht und Sensorhöhe
-NAPF_OBEN_D = 80.0             # Annahme: oben so breit wie der Fuß. Breiter: die Box rückt nach hinten
+ANTENNE_VERSATZ = 80.0         # Antennenmitte so weit vor der Napfmitte (zur Katze), sim/teststation.py
 NAPF_LUFT_BOX = 3.0            # Napfrand oben bis zur Box
 
 # --- Sockel -------------------------------------------------------------------
@@ -103,7 +110,7 @@ BOX_LUFT = 0.3                 # Sockel bis Box
 BOX_WAND = 2.4
 BOX_BODEN = 2.0
 BOX_INNEN_X = 86.0             # Tiefe innen; Breite = Sockelbreite
-BOX_H = 90.0                   # Rev. 3: Sensor bis 75 mm hoch
+BOX_H = 112.0                  # Rev. 4: Sensor bis 100 mm hoch (breiter Napf)
 BOX_ECKE_R = 3.0
 LASCHE_L, LASCHE_B, LASCHE_D = 15.0, 20.0, 3.0   # greift so weit unter den Sockel
 LASCHE_Y = 45.0
@@ -115,13 +122,14 @@ KRAGEN_H, KRAGEN_B = 3.0, 1.6
 GANG_B = 180.0                 # Abstand der Wände innen (Kastenfalle 250; Schnurrhaare ca. 150)
 WAND_H = 150.0
 WAND_D = 6.0
-WAND_X0 = 0.0                  # Wände beginnen vorn bündig mit dem Sockel
+WAND_VOR = 5.0                 # Wände beginnen so weit vor dem oberen Napfrand
+WAND_HINTEN = 62.0             # und enden so weit hinter der Vorderkante der Box
 WAND_ECKE_R = 20.0             # obere vordere Ecke
 WAND_KANTE_R = 2.5
 FUELL_LUFT = 0.2               # Füllstück der Wand bis zur Boxseite
 SCHWALBE = (8.0, 12.0, 5.0)    # Leiste an der Box: Breite an der Box, außen, Tiefe
 SCHWALBE_SPIEL = 0.2           # je Flanke
-SCHWALBE_RAND = 15.0           # Leistenmitte bis Vorder- bzw. Hinterkante der Box
+SCHWALBE_POS = (12.0, 52.0)    # Leistenmitten ab Vorderkante der Box (nur vorn, kurze Wände)
 
 # --- VL53L0X ------------------------------------------------------------------
 # Annahme, ungeprüft: Breakout 18 x 13 mm (z. B. GY-VL53L0XV2 oder AZ-Delivery), 6-polige
@@ -133,7 +141,7 @@ SENSOR_SPIEL = 0.25            # je Seite zwischen Platine und Schacht
 SENSOR_SCHLITZ_SPIEL = 0.4     # zur Dicke
 SENSOR_SCHIENE = 1.6           # Schiene hinter der Platine
 SENSOR_WANGE = 2.0             # seitliche Wand des Schachts
-SENSOR_MITTE_MIN = 45.0        # Sensormitte über dem Boden ohne Distanzstück
+SENSOR_MITTE_MIN = 70.0        # Sensormitte über dem Boden ohne Distanzstück
 DISTANZEN = (10.0, 20.0)       # Distanzstücke, einzeln oder zusammen
 SENSOR_FOV = 25.0              # Sichtfeld, ganzer Kegel (Datenblatt ST)
 SENSOR_CHIP_H = 2.4            # Höhe des Sensorbausteins (4,4 x 2,4 mm)
@@ -142,8 +150,8 @@ SICHT_LUFT = 2.0               # unterer Rand des Sichtfelds so weit über dem N
 # --- Platzhalter der Elektronik (Schätzungen, vor dem Druck mit den Teilen vergleichen)
 # Name, (x ab Innenseite der Vorderwand, y, z ab Boxboden), Größe (x, y, z)
 ELEKTRONIK = [
-    ('REF_Lesemodul', (8.0, 15.0), (33.0, 33.0, 16.0)),      # ZC-134, 33 x 33 (Nutzerangabe)
-    ('REF_ESP32', (8.0, -61.0), (31.4, 58.4, 15.0)),         # ideaspark 58,4 x 31,4 (Nutzerangabe)
+    ('REF_Lesemodul', (8.0, -61.0), (33.0, 33.0, 16.0)),     # ZC-134, 33 x 33 (Nutzerangabe), am Durchlass
+    ('REF_ESP32', (8.0, 4.0), (31.4, 58.4, 15.0)),           # ideaspark 58,4 x 31,4 (Nutzerangabe)
     ('REF_NPF750', (45.0, -61.0), (39.0, 71.0, 39.0)),       # dahinter ca. 22 mm frei für USB
     ('REF_9V_Akku', (45.0, 34.0), (17.5, 26.5, 48.5)),       # stehend
 ]
@@ -214,9 +222,9 @@ def masse():
     m['durchlass_y'] = (KANAL_Y - 5.0, KANAL_Y + 5.0)
     # Seitenwände
     m['gang_y'] = GANG_B / 2                       # Innenseite der Wände
-    m['wand_x'] = (WAND_X0, m['box_x'][1])
+    m['wand_x'] = (xb - NAPF_OBEN_D / 2 - WAND_VOR, m['box_x'][0] + WAND_HINTEN)
     m['fuell_y'] = (SOCKEL_B / 2 + FUELL_LUFT, GANG_B / 2)
-    m['schwalbe_x'] = (m['box_x'][0] + SCHWALBE_RAND, m['box_x'][1] - SCHWALBE_RAND)
+    m['schwalbe_x'] = tuple(m['box_x'][0] + p for p in SCHWALBE_POS)
     return m
 
 
@@ -347,7 +355,7 @@ def pruefen():
     # Das Sichtfeld weitet sich über den Napf: Unter dem nötigen Wert sieht der Sensor
     # den vorderen Napfrand und meldet dauernd "nah".
     frei = [z for z in m['sensor_mitten'] if sicht_frei(m, z) >= SICHT_LUFT]
-    zeilen.append('Napfrand bei {:.0f} mm (Napf {:.0f} mm hoch, oben Ø {:.0f} mm angenommen): Das Sichtfeld '
+    zeilen.append('Napfrand bei {:.0f} mm (Napf {:.0f} mm hoch, oben Ø {:.0f} mm): Das Sichtfeld '
                   '({:.0f}°) geht über den ganzen Napf hinweg bei Sensormitte {} mm'.format(
                       m['napf_rand'], NAPF_H, NAPF_OBEN_D, SENSOR_FOV,
                       ' / '.join('{:.0f}'.format(z) for z in frei) if frei else '–'))
@@ -381,8 +389,15 @@ def pruefen():
         fehler.append('Hinter dem NP-F750 kein Platz für den USB-Stecker')
     # Seitenwände
     wand_l = m['wand_x'][1] - m['wand_x'][0]
-    zeilen.append('Seitenwände: Gang {:.0f} mm breit, {:.0f} mm hoch, {:.0f} mm lang (Vorderkante Sockel bis '
-                  'Ende Box), je zwei Schwalbenschwänze an der Box'.format(GANG_B, WAND_H, wand_l))
+    zeilen.append('Seitenwände: {:.0f} mm lang, {:.0f} mm hoch. Gang {:.0f} mm breit und {:.0f} mm tief (vom '
+                  'Anfang der Wände bis zur Box), je zwei Schwalbenschwänze vorn an der Box'.format(
+                      wand_l, WAND_H, GANG_B, m['box_x'][0] - m['wand_x'][0]))
+    if m['wand_x'][0] > xb - NAPF_OBEN_D / 2:
+        fehler.append('Seitenwände decken den Napf seitlich nicht ganz ab')
+    if m['wand_x'][1] > m['box_x'][1]:
+        fehler.append('Seitenwände länger als die Box')
+    if max(m['schwalbe_x']) + SCHWALBE[1] / 2 > m['wand_x'][1] - 4:
+        fehler.append('Schwalbenschwanz zu dicht am Ende der Wand')
     if m['gang_y'] - SOCKEL_B / 2 < 5:
         fehler.append('Gang zwischen den Seitenwänden kaum breiter als der Sockel')
     if m['gang_y'] - NAPF_OBEN_D / 2 < 10:
@@ -394,7 +409,7 @@ def pruefen():
             fehler.append('Schwalbenschwanz zu dicht an der Boxecke')
     if m['schwalbe_x'][1] - m['schwalbe_x'][0] < 40:
         fehler.append('Schwalbenschwänze zu dicht beieinander, die Wand wackelt')
-    winkel = math.degrees(math.atan2(m['gang_y'], m['sensor_x'] - WAND_X0))
+    winkel = math.degrees(math.atan2(m['gang_y'], m['sensor_x'] - m['wand_x'][0]))
     if winkel < SENSOR_FOV / 2 + 5:
         fehler.append('Seitenwände im Sichtfeld des VL53L0X')
     # Bauraum
@@ -408,7 +423,7 @@ def pruefen():
         if max(g[0], g[1]) > BAURAUM_MM - 6:
             fehler.append('{} passt nicht auf den A1 ({:.0f} x {:.0f} mm)'.format(name, g[0], g[1]))
     zeilen.append('Gesamt {:.0f} x {:.0f} mm mit Seitenwänden, Box {:.0f} mm hoch'.format(
-        m['box_x'][1] - WAND_X0, GANG_B + 2 * WAND_D, BOX_H))
+        m['box_x'][1] - min(0.0, m['wand_x'][0]), GANG_B + 2 * WAND_D, BOX_H))
     return zeilen, fehler
 
 
@@ -577,6 +592,26 @@ class Bauer:
             vorige = l
         return self._hoch(sk, name, z0, z1, op, koerper)
 
+    def drehkoerper(self, name, punkte_xz, achse_x):
+        """Rotationskörper um die senkrechte Achse x = achse_x (y = 0). punkte_xz: Halbschnitt
+        in mm, die ersten zwei Punkte liegen auf der Achse (diese Linie ist die Drehachse)."""
+        sk = self.root.sketches.add(self.root.xZConstructionPlane)
+        sk.name = name
+        linien = sk.sketchCurves.sketchLines
+        ps = [sk.modelToSketchSpace(pt(x, 0, z)) for x, z in punkte_xz]
+        erste = vorige = None
+        for i in range(len(ps)):
+            start = vorige.endSketchPoint if vorige else ps[0]
+            ende = erste.startSketchPoint if (erste and i == len(ps) - 1) else ps[(i + 1) % len(ps)]
+            l = linien.addByTwoPoints(start, ende)
+            erste = erste or l
+            vorige = l
+        ri = self.feats.revolveFeatures.createInput(kleinstes_profil(sk), erste, NEU)
+        ri.setAngleExtent(False, VI('360 deg'))
+        f = self.feats.revolveFeatures.add(ri)
+        f.bodies.item(0).name = name
+        return f.bodies.item(0)
+
     def abziehen(self, ziel, werkzeug):
         wz = adsk.core.ObjectCollection.create()
         wz.add(werkzeug)
@@ -736,7 +771,8 @@ def seitenwaende_bauen(b, m):
                         name + ' Kanten')
         fa, fb = sorted((vz * m['fuell_y'][0], vz * (gy + 0.5)))
         b.quader(name + '_Fuellstueck', fx0, x1, fa, fb, 0, BOX_H, DAZU, w)
-        b.kanten_runden(w, lambda k: _kante_bei(k, z=BOX_H) or _kante_bei(k, x=fx0), 2.0, name + ' Füllstück')
+        b.kanten_runden(w, lambda k: _kante_bei(k, z=BOX_H) or _kante_bei(k, x=fx0) or _kante_bei(k, x=x1), 2.0,
+                        name + ' Füllstück')
         for xs in m['schwalbe_x']:
             b.prisma(name + '_Nut', schwalbe_nut(xs, vz), -1, BOX_H + 1, WEG, w)
         waende.append(w)
@@ -746,11 +782,17 @@ def seitenwaende_bauen(b, m):
 def referenz_bauen(b, m):
     b.ring('REF_Antenne', m['xa'], 0, SPULE_AUSSEN, SPULE_INNEN, SPULE_ECKRADIUS,
            max(0.5, SPULE_ECKRADIUS - (SPULE_AUSSEN - SPULE_INNEN) / 2), *m['antenne_z'])
-    z0 = m['mulde_boden']
-    napf = b.zylinder('REF_Napf', m['xb'], 0, MULDE_D - 1, z0, z0 + NAPF_H)
-    if NAPF_OBEN_D > MULDE_D:      # oben breiter: grob als zweiter Zylinder
-        b.zylinder('REF_Napf_oben', m['xb'], 0, NAPF_OBEN_D - 1, SOCKEL_H + 1, z0 + NAPF_H, DAZU, napf)
-    b.zylinder('REF_Napf_innen', m['xb'], 0, max(MULDE_D, NAPF_OBEN_D) - 7, z0 + 3, z0 + NAPF_H + 1, WEG, napf)
+    z0, zt = m['mulde_boden'], m['mulde_boden'] + NAPF_H
+    xb, rf, ro = m['xb'], NAPF_FUSS_D / 2, NAPF_OBEN_D / 2
+    wand = 4.0                                     # Wand und Boden des Napfs (nur Ansicht)
+    rf_i = rf + (ro - rf) * wand / NAPF_H - wand   # Innenkante am Boden, parallel zur Außenwand
+    try:
+        b.drehkoerper('REF_Napf', [(xb, z0 + wand), (xb, z0), (xb + rf, z0), (xb + ro, zt),
+                                   (xb + ro - wand, zt), (xb + rf_i, z0 + wand)], xb)
+    except:
+        napf = b.zylinder('REF_Napf', xb, 0, NAPF_FUSS_D, z0, zt)
+        b.zylinder('REF_Napf_innen', xb, 0, NAPF_FUSS_D - 2 * wand, z0 + wand, zt + 1, WEG, napf)
+        b.warnungen.append('REF_Napf nur als Zylinder (Drehkörper ging nicht), nur Ansicht')
     w, h, d = SENSOR_PLATINE
     sx0 = m['schlitz_x'][0] + SENSOR_SCHLITZ_SPIEL / 2
     b.quader('REF_VL53L0X', sx0, sx0 + d, -w / 2, w / 2, m['z_stop'], m['z_stop'] + h)
@@ -812,8 +854,8 @@ def run(context):
             'Zu stramm: SCHWALBE_SPIEL erhöhen.',
             'VL53L0X ({:.0f} x {:.0f} mm angenommen, nachmessen): Stiftleiste oben, Stifte nach hinten, '
             'Sensor zur Katze, von oben in den Schacht schieben. Höher mit den Distanzstücken darunter.'.format(w, h),
-            'Annahmen, vor dem Druck prüfen: Elektronik in der Box (REF_-Quader), Napf {:.0f} mm hoch, oben '
-            'Ø {:.0f} mm, Napffuß höchstens Ø {:.0f} mm.'.format(NAPF_H, NAPF_OBEN_D, MULDE_D - 0.5),
+            'Napf laut Angabe: unten Ø {:.0f}, oben Ø {:.0f}, {:.0f} mm hoch, Napfmulde Ø {:.0f} mm. Annahmen, vor '
+            'dem Druck prüfen: Elektronik in der Box (REF_-Quader).'.format(NAPF_FUSS_D, NAPF_OBEN_D, NAPF_H, MULDE_D),
             'REF_-Körper nicht drucken.',
         ] + b.warnungen
         validierungs_bericht(app, design, ui, hinweise)

@@ -24,9 +24,9 @@ angenommen (4-11 cm über dem Napfboden).
 
 Teil 3 (gedruckte Napfstation, Vorgabe 23.11.2026, Maße aus
 cad/Napfstation/Napfstation.py): Antenne flach in der Nut unter dem gedruckten
-Sockel, Napf Ø 8 cm in einer flachen Mulde. Die Nackenzone rückt mit dem kleineren
-Napf näher an die Napfmitte (0,5-7,5 cm vor dem Napfrand statt 8-15 cm vor der
-Mitte), dazu eine Zone 3 cm tiefer (kleiner Napf, Kopf tiefer). Außerdem frisst
+Sockel, Napf in einer flachen Mulde (Napf des Entwicklers: unten Ø 10, oben Ø 16 cm,
+4 cm hoch). Die Nackenzone liegt 0,5-7,5 cm vor dem oberen Napfrand (beim Napf mit
+Ø 15 cm wie in Teil 1 8-15 cm vor der Mitte), dazu eine Zone 3 cm tiefer. Außerdem frisst
 die Katze schräg oder von der Seite (Nackenzone und Chip um die Napfmitte gedreht),
 von hinten geht nicht, dort steht die Elektronikbox.
 
@@ -187,13 +187,13 @@ def main():
 
     print("\nTEIL 3: gedruckte Napfstation, Antenne flach unter dem Sockel (cad/Napfstation)")
     n = NAPF.masse()
-    r = NAPF.MULDE_D / 2000
+    r = max(NAPF.MULDE_D, NAPF.NAPF_OBEN_D) / 2000      # Nacken vor dem oberen Napfrand
     z = (n["antenne_mitte_z"] - n["mulde_boden"]) / 1000
     zonen = zonen_napf(r)
-    kopf(f"Napf Ø {NAPF.MULDE_D:.0f} mm, Antenne {-z*1000:.1f} mm unter dem Napfboden, "
+    kopf(f"Napf oben Ø {r*2000:.0f} mm, Antenne {-z*1000:.1f} mm unter dem Napfboden, "
          "Antennenmitte x vor der Napfmitte", zonen)
     gebaut = -NAPF.ANTENNE_VERSATZ / 1000
-    for x in sorted({0.0, -0.02, -0.04, -0.06, gebaut}, reverse=True):
+    for x in sorted({0.0, -0.04, -0.06, -0.08, -0.10, gebaut}, reverse=True):
         zusatz = "  (gebaut)" if abs(x - gebaut) < 1e-9 else ""
         zeile(f"x = {x*100:5.1f} cm{zusatz}", Antenne(rechteck([x, 0, z], [1, 0, 0], [0, 1, 0], A, A), N),
               skal, zonen)
@@ -203,7 +203,7 @@ def main():
     print("li/re: Box links bzw. rechts von der Katze. Mit den Seitenwänden der Napfstation geht die Seite nicht mehr.")
     print("Anteil mit Reserve >= 1: Nacken wie angenommen / Chip links im Nacken")
     print(f"{'':34s}" + "".join(f"{n:>13s}" for n, _ in richtungen))
-    for x in sorted({0.0, -0.02, gebaut}, reverse=True):
+    for x in sorted({0.0, -0.06, gebaut}, reverse=True):
         ant = Antenne(rechteck([x, 0, z], [1, 0, 0], [0, 1, 0], A, A), N)
         zusatz = "  (gebaut)" if abs(x - gebaut) < 1e-9 else ""
         teile = [f"{anteil_gedreht(ant, zonen[0][1], skal, g)*100:3.0f} / {anteil_gedreht(ant, zonen[4][1], skal, g)*100:3.0f} %"
