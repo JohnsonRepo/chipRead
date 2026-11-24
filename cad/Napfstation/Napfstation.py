@@ -46,7 +46,7 @@ except ImportError:            # außerhalb von Fusion: nur Maßprüfung
     adsk = None
 
 SKRIPT_NAME = 'Napfstation'    # = Dateiname des Skripts
-REVISION = 9                   # bei jeder Änderung hochzählen
+REVISION = 10                  # bei jeder Änderung hochzählen
 # r1: Erste Fassung (Vorgabe 23.11.2026): Antenne flach in einer Nut unter dem Sockel,
 #     Napfmulde Ø 80, Box hinter dem Napf mit Schacht für den VL53L0X.
 # r2: Sockellänge richtet sich auch nach Antenne, Sammelkanal und Taschen. Mit kleinem
@@ -81,6 +81,10 @@ REVISION = 9                   # bei jeder Änderung hochzählen
 #     Platzhalter des Lesemoduls 4 mm weiter zur Mitte, hinter die Öffnung.
 # r9: Lesemodul 12 mm hoch mit Bauteilen (gemessen 24.11.2026, vorher 16 geschätzt),
 #     Montageöffnung deshalb 38 x 15 statt 38 x 19 mm.
+# r10: Antenne ist schon an das Modul gelötet (24.11.2026). Die Montageöffnung reicht jetzt
+#     bis 15 mm über die Oberseite des Sockels (38 x 21,5 mm): Das Modul lässt sich bei
+#     angesetzter Box über den Sockel hineinschieben, nur der Napf kommt heraus. Mit
+#     abgenommener Box geht es weiter auf Höhe des Bodens.
 
 BAURAUM_MM = 256.0             # Bambu Lab A1
 
@@ -143,7 +147,9 @@ KRAGEN_H, KRAGEN_B = 3.0, 1.6
 # --- Montageöffnung für das Lesemodul (Rev. 8) ----------------------------------
 # Die Antenne wird außerhalb der Box an das Lesemodul gelötet (in der Box ist kein Platz
 # zum Löten). Danach wird das Modul flach durch eine Öffnung unten in der Vorderwand in
-# die Box geschoben, auf der Seite der Zuleitung (y < 0, rechts aus Sicht der Katze). Ein
+# die Box geschoben, auf der Seite der Zuleitung (y < 0, rechts aus Sicht der Katze). Die
+# Öffnung reicht vom Boden bis über den Sockel: Das Modul geht bei angesetzter Box über die
+# Oberseite des Sockels hinein (Napf heraus), bei abgenommener Box auf Höhe des Bodens. Ein
 # Schieber verschließt sie von innen: Er gleitet von oben in zwei Führungen, steht auf dem
 # Boden und hat unten eine Kerbe für die Zuleitung. Der Kragen des Deckels hält ihn unten.
 MODUL = (33.0, 33.0, 12.0)     # ZC-134: 33 x 33 (Nutzerangabe), 12 hoch mit Bauteilen (gemessen 24.11.2026)
@@ -275,7 +281,8 @@ def masse():
     # Montageöffnung unten in der Vorderwand (y0, y1), (z0, z1) und Schieber mit Führungen
     oy0 = -m['innen_y'] + MONTAGE_STEG
     m['montage_y'] = (oy0, oy0 + MODUL[0] + 2 * MONTAGE_LUFT[0])
-    m['montage_z'] = (BOX_BODEN, BOX_BODEN + MODUL[2] + MONTAGE_LUFT[1])
+    # vom Boden bis über den Sockel, damit das Modul auch bei angesetzter Box hineingeht
+    m['montage_z'] = (BOX_BODEN, max(BOX_BODEN, SOCKEL_H) + MODUL[2] + MONTAGE_LUFT[1])
     m['schieber_x'] = (m['xf'], m['xf'] + SCHIEBER_D)       # liegt an der Vorderwand an
     m['schieber_y'] = (-m['innen_y'] + SCHIEBER_SPIEL_Y, m['montage_y'][1] + SCHIEBER_UEBER)
     m['schieber_z'] = (BOX_BODEN, m['kanal_oben'] - 0.5)    # unter dem Kragen des Deckels
@@ -438,13 +445,16 @@ def pruefen():
     oy0, oy1 = m['montage_y']
     oz0, oz1 = m['montage_z']
     sy0, sy1 = m['schieber_y']
-    zeilen.append('Montageöffnung unten rechts in der Vorderwand {:.0f} x {:.0f} mm: Das Lesemodul ({:.0f} x {:.0f} x '
-                  '{:.0f} mm) passt flach mit angelöteter Antenne hindurch. Schieber {:.1f} x {:.1f} x {:.0f} mm in zwei '
-                  'Führungen, Kerbe {:.0f} x {:.0f} mm für die Zuleitung'.format(
-                      oy1 - oy0, oz1 - oz0, MODUL[0], MODUL[1], MODUL[2], sy1 - sy0,
+    zeilen.append('Montageöffnung unten rechts in der Vorderwand {:.0f} x {:.1f} mm, bis {:.1f} mm über dem Sockel: Das '
+                  'Lesemodul ({:.0f} x {:.0f} x {:.0f} mm) passt flach mit angelöteter Antenne hindurch, bei angesetzter '
+                  'Box über den Sockel. Schieber {:.1f} x {:.1f} x {:.0f} mm in zwei Führungen, Kerbe {:.0f} x {:.0f} mm '
+                  'für die Zuleitung'.format(
+                      oy1 - oy0, oz1 - oz0, oz1 - SOCKEL_H, MODUL[0], MODUL[1], MODUL[2], sy1 - sy0,
                       m['schieber_z'][1] - m['schieber_z'][0], SCHIEBER_D, KERBE[0], KERBE[1]))
     if oy1 - oy0 < MODUL[0] + 2 or oz1 - oz0 < MODUL[2] + 1:
         fehler.append('Lesemodul passt nicht durch die Montageöffnung')
+    if oz1 - SOCKEL_H < MODUL[2] + 1:
+        fehler.append('Bei angesetzter Box passt das Lesemodul über dem Sockel nicht durch die Montageöffnung')
     if oy0 + m['innen_y'] < 2.5:
         fehler.append('Montageöffnung zu dicht an der Seitenwand')
     if -m['wange_y'] - m['steg_y'][1] < 1:
@@ -987,14 +997,14 @@ def run(context):
             'Antenne: von unten in die Nut legen, Zuleitung hinten in den Sammelkanal und durch den Kanal zur '
             'Box. Antennendeckel eindrücken, bis er bündig ist (Klemmrippen). Öffnen: an der Kerbe vorn mit '
             'einem Schraubendreher heraushebeln. Zu stramm oder zu lose: ANT_DECKEL_PRESS ändern.',
-            'Lesemodul: die Antenne außerhalb der Box anlöten, hinter dem Sockel ragen ca. {:.0f} mm Zuleitung '
-            'heraus. Dann das Modul flach (Bauteile oben) durch die Montageöffnung unten rechts in der Vorderwand '
-            'in die Box schieben, die Zuleitung liegt im Durchlass. Den Schieber von oben in die zwei Führungen '
-            'stecken, bis er auf dem Boden steht: Die Kerbe unten sitzt über der Zuleitung, der Kragen des Deckels '
-            'hält ihn unten. Herausnehmen: Deckel ab, am Griffloch hochziehen, Box vom Sockel heben.'.format(
-                ANTENNE_ZULEITUNG - (m['L'] - (m['xa'] + m['nut_a'] / 2))),
             'Box hinter den Sockel stellen, Sockel auf die Laschen absenken: Die Zapfen greifen in die Löcher. '
-            'Die Zuleitung dabei nicht einklemmen.',
+            'Die Zuleitung dabei nicht einklemmen, das Lesemodul hängt noch draußen.',
+            'Lesemodul (Antenne angelötet, hinter dem Sockel ca. {:.0f} mm Zuleitung): Napf heraus, Deckel ab, Schieber '
+            'heraus. Das Modul flach (Bauteile oben) über den Sockel hinter der Mulde durch die Montageöffnung in die '
+            'Box schieben und von oben auf den Boden legen. Die Zuleitung in den Durchlass legen. Den Schieber von oben '
+            'in die zwei Führungen stecken, bis er auf dem Boden steht: Die Kerbe unten sitzt über der Zuleitung, der '
+            'Kragen des Deckels hält ihn unten. Herausnehmen: Deckel ab, am Griffloch hochziehen.'.format(
+                ANTENNE_ZULEITUNG - (m['L'] - (m['xa'] + m['nut_a'] / 2))),
             'Seitenwände von oben auf die Schwalbenschwänze der Box schieben, bis sie auf dem Boden stehen. '
             'Zu stramm: SCHWALBE_SPIEL erhöhen.',
             'VL53L0X HW-843 ({:.0f} x {:.1f} x {:.1f} mm mit Laschen): Stiftleiste von hinten einstecken und auf der '
