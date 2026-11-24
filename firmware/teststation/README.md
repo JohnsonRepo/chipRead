@@ -30,7 +30,7 @@ Zwei getrennte Akkus: Das Modul hängt allein am 9-V-Akku, ohne Regler. Der ESP3
 
 | VL53L0X | nach | Hinweis |
 |---|---|---|
-| VIN | ESP32 3V3 | die üblichen Platinen haben einen eigenen Regler, 3,3 V gehen bei allen |
+| VIN (auf der HW-843 „UCC“) | ESP32 3V3 | die üblichen Platinen haben einen eigenen Regler, 3,3 V gehen bei allen |
 | GND | ESP32 GND | |
 | SDA | GPIO 21 | parallel zum OLED |
 | SCL | GPIO 22 | parallel zum OLED |

@@ -42,7 +42,7 @@ except ImportError:            # außerhalb von Fusion: nur Maßprüfung
     adsk = None
 
 SKRIPT_NAME = 'Napfstation'    # = Dateiname des Skripts
-REVISION = 6                   # bei jeder Änderung hochzählen
+REVISION = 7                   # bei jeder Änderung hochzählen
 # r1: Erste Fassung (Vorgabe 23.11.2026): Antenne flach in einer Nut unter dem Sockel,
 #     Napfmulde Ø 80, Box hinter dem Napf mit Schacht für den VL53L0X.
 # r2: Sockellänge richtet sich auch nach Antenne, Sammelkanal und Taschen. Mit kleinem
@@ -66,6 +66,9 @@ REVISION = 6                   # bei jeder Änderung hochzählen
 # r6: Kleinerer Napf (Angabe 24.11.2026): unten Ø 75, oben Ø 105, 45 mm hoch, damit die
 #     100-mm-Zuleitung reicht (nötig ca. 91 mm). Antenne 40 mm vor der Napfmitte (Modell).
 #     Sockel 155 mm, Seitenwände 175 mm, Sensor über dem Napf ab 80 mm.
+# r7: Platinendicke 1,6 mm gemessen. Die Stiftleiste liegt lose bei: von hinten einstecken,
+#     vorn löten. Das Fenster in der Vorderwand ist oben offen, damit die Lötstellen vorn
+#     beim Einschieben nicht an der Wand hängen bleiben.
 
 BAURAUM_MM = 256.0             # Bambu Lab A1
 
@@ -143,7 +146,9 @@ SCHWALBE_POS = (12.0, 52.0)    # Leistenmitten ab Vorderkante der Box (nur vorn,
 # (24.11.2026): Körper 15,7 x 12,6 mm, mit den zwei Befestigungslaschen 25 mm breit, 6-polige
 # Stiftleiste (15 mm) an der langen Kante gegenüber dem Sensor. Eingebaut: Stiftleiste oben,
 # Stifte nach hinten, Sensor unten zur Katze. Der Schacht hält die Platine an den Laschen.
-SENSOR_PLATINE = (25.0, 12.6, 1.6)   # Breite über die Laschen, Höhe, Dicke (Dicke angenommen)
+# Die Stiftleiste liegt lose bei: von der Rückseite einstecken (Kunststoff hinten), auf der
+# Sensorseite löten, die langen Stifte zeigen nach hinten in die Box, nie zur Katze.
+SENSOR_PLATINE = (25.0, 12.6, 1.6)   # Breite über die Laschen, Höhe, Dicke (Dicke gemessen 24.11.2026)
 SENSOR_KOERPER_B = 15.7        # Breite ohne Laschen
 SENSOR_LASCHE = (5.9, 4.8)     # Mitte der Laschen über der Unterkante, Höhe (aus dem Bild geschätzt)
 SENSOR_CHIP_UNTEN = 4.0        # Sensormitte über der Unterkante der Platine (aus dem Bild geschätzt)
@@ -749,9 +754,10 @@ def box_bauen(b, m):
                  BOX_BODEN - 0.01, m['kanal_oben'], DAZU, box)
     b.quader('Elektronikbox_Schacht_Anschlag', sx0 - 0.01, m['schiene_x'][1], -m['wange_y'], m['wange_y'],
              BOX_BODEN - 0.01, m['z_stop'], DAZU, box)
-    # Fenster in der Vorderwand, über alle Höhen des Sensors
+    # Fenster in der Vorderwand, über alle Höhen des Sensors und oben offen: Die Lötstellen
+    # der Stiftleiste stehen vorn ca. 1,5 mm vor und dürfen beim Einschieben nicht anstoßen
     b.quader('Elektronikbox_Fenster', x0 - 1, sx0 + 0.01, -m['fenster_y'], m['fenster_y'],
-             m['z_stop'] + SENSOR_FENSTER_UNTEN, m['kanal_oben'], WEG, box)
+             m['z_stop'] + SENSOR_FENSTER_UNTEN, BOX_H + 1, WEG, box)
     # Durchlass der Antennenzuleitung unten in Vorderwand und Boden
     b.quader('Elektronikbox_Durchlass', x0 - 1, m['xf'] + 6, m['durchlass_y'][0], m['durchlass_y'][1],
              -1, 10, WEG, box)
@@ -887,9 +893,10 @@ def run(context):
             'Box hinter den Sockel stellen, Sockel auf die Laschen absenken: Die Zapfen greifen in die Löcher.',
             'Seitenwände von oben auf die Schwalbenschwänze der Box schieben, bis sie auf dem Boden stehen. '
             'Zu stramm: SCHWALBE_SPIEL erhöhen.',
-            'VL53L0X HW-843 ({:.0f} x {:.1f} mm mit Laschen, Dicke {:.1f} mm angenommen): Stiftleiste oben, Stifte '
-            'nach hinten, Sensor unten zur Katze, von oben in den Schacht schieben; der Schacht hält die Platine an '
-            'den Laschen. Höher mit den Distanzstücken darunter.'.format(w, h, d),
+            'VL53L0X HW-843 ({:.0f} x {:.1f} x {:.1f} mm mit Laschen): Stiftleiste von hinten einstecken und auf der '
+            'Sensorseite löten, die langen Stifte zeigen nach hinten, nie zur Katze. Stiftleiste oben, Sensor unten '
+            'zur Katze, von oben in den Schacht schieben; der Schacht hält die Platine an den Laschen. Höher mit den '
+            'Distanzstücken darunter.'.format(w, h, d),
             'Napf laut Angabe: unten Ø {:.0f}, oben Ø {:.0f}, {:.0f} mm hoch, Napfmulde Ø {:.0f} mm. Annahmen, vor '
             'dem Druck prüfen: Elektronik in der Box (REF_-Quader).'.format(NAPF_FUSS_D, NAPF_OBEN_D, NAPF_H, MULDE_D),
             'REF_-Körper nicht drucken.',

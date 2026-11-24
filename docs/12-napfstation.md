@@ -46,7 +46,7 @@ Koordinaten: x ab der Vorderkante (Seite der Katze) nach hinten, y quer, z ab de
 | Antenne | flach, Mitte 60 mm hinter der Vorderkante, also **40 mm vor der Napfmitte**, 2,8 mm unter dem Napfboden | nicht mittig unter dem Napf, siehe [Was das Modell sagt](#was-das-modell-sagt). Zuleitung hinten in einen Sammelkanal, durch einen Kanal unter dem Sockel (2,5 mm tief, bei y = −25) zur Box |
 | Elektronikbox | 91 × 130 × 114 mm direkt hinter dem Sockel, innen 86 × 125 × 112 mm, an jeder Seite vorn zwei Schwalbenschwanz-Leisten | Platzhalter im Modell: Lesemodul 33 × 33 (vorn neben dem Durchlass der Zuleitung), ESP32 58,4 × 31,4, NP-F750 (dahinter 22 mm frei für den USB-Stecker), 9-V-Akku stehend. Alles Schätzungen außer den Platinen |
 | Laschen | zwei, 15 × 20 × 3 mm, am Boden der Box | greifen unter den Sockel. Der Sockel hat dort Taschen mit je einem Zapfen Ø 5, die Laschen ein Loch Ø 5,4: Box hinstellen, Sockel darauf absenken. So steht die Box immer gleich zum Napf |
-| Sensorschacht | innen an der Vorderwand der Box, 25,5 mm breit, Fenster 19 mm breit | die Platine wird von oben eingeschoben, Vorderwand und Schienen greifen je 3 mm über ihre Befestigungslaschen. Unten ein Anschlag, das Fenster beginnt 0,8 mm über der Unterkante der Platine |
+| Sensorschacht | innen an der Vorderwand der Box, 25,5 mm breit, Fenster 19 mm breit und oben offen | die Platine wird von oben eingeschoben, Vorderwand und Schienen greifen je 3 mm über ihre Befestigungslaschen. Unten ein Anschlag, das Fenster beginnt 0,8 mm über der Unterkante der Platine. Oben offen, damit die Lötstellen der Stiftleiste beim Einschieben nicht an der Wand hängen bleiben |
 | Deckel | Platte mit Kragen | wie bei der Box der Teststation |
 | Sensor_Distanz_10, _20 | so breit und dick wie die Platine | unter die Platine in den Schacht, heben den Sensor um 10, 20 oder 30 mm |
 | Seitenwand_links, _rechts | 175 × 150 mm, 6 mm dick. **Gang 180 mm breit und 113 mm tief**: Die Wände beginnen 5 mm vor dem oberen Napfrand und enden 62 mm hinter der Vorderkante der Box. Kürzer geht nicht, sie müssen den Napf (oben Ø 105) seitlich ganz abdecken | hinten ein Füllstück bis zur Boxseite mit zwei Schwalbenschwanznuten (0,2 mm Spiel je Flanke), beide vorn an der Box. Von oben auf die Leisten der Box schieben, bis die Wand auf dem Boden steht; ohne Werkzeug abnehmbar. Obere vordere Ecke R 20, alle Kanten gerundet. Der Gang ist breiter als der Sockel, damit die Schnurrhaare nicht anstoßen (Kastenfalle: 250 mm). Die Wände liegen außerhalb des Sichtfelds des VL53L0X |
@@ -55,9 +55,10 @@ Koordinaten: x ab der Vorderkante (Seite der Katze) nach hinten, y quer, z ab de
 
 - Schaut **waagerecht über den Napf zur Katze**, 58 mm hinter der Napfmitte. Ohne Katze sieht er in den Raum oder den Boden davor (bei 80 mm Höhe ab ca. 35 cm vor dem Sensor, weiter als die Schwelle), mit Katze ihren Kopf in ca. 3–11 cm.
 - **Sensormitte 70, 80, 90 oder 100 mm über dem Boden** (ohne Distanzstück, mit 10, 20, 10 + 20 mm). Das Sichtfeld (25°) weitet sich über den Napf: Am vorderen Napfrand, 11 cm vor dem Sensor, ist es schon ±25 mm hoch. Der Sensor muss so hoch sitzen, dass auch der **vordere** Napfrand unter dem Sichtfeld bleibt, sonst misst er dauernd ca. 11 cm, also „nah“. Mit dem Napf des Entwicklers (45 mm hoch, oben Ø 105) geht das ab **80 mm** (knapp, 4 mm Luft) und sicher ab 90 mm. 80 mm ist die beste Stellung, wenn er ohne Katze nichts Nahes misst: tief genug, dass er den Kopf im Napf sieht. 70 mm nur zum Vergleich (dort sieht er den Napfrand). Bei einem anderen Napf `NAPF_H` und `NAPF_OBEN_D` im Skript ändern, der Bericht nennt dann die passenden Höhen.
-- **Platine HW-843 (VL53L0XV2)**, Maße vom Händlerbild, vom Entwickler an seiner Platine geprüft (24.11.2026): Körper 15,7 × 12,6 mm, mit den zwei Befestigungslaschen 25 mm breit, 6-polige Stiftleiste (15 mm) an der langen Kante gegenüber dem Sensor. Der Sensor sitzt mittig, ca. 4 mm von der anderen langen Kante (aus dem Bild geschätzt). Die Dicke steht nicht im Bild, angenommen 1,6 mm. Der Schacht hält die Platine an den Laschen, die Stiftleiste passt zwischen die Schienen (19 mm Platz).
+- **Platine HW-843 (VL53L0XV2)**, Maße vom Händlerbild, vom Entwickler an seiner Platine geprüft (24.11.2026): Körper 15,7 × 12,6 mm, mit den zwei Befestigungslaschen 25 mm breit, 6-polige Stiftleiste (15 mm) an der langen Kante gegenüber dem Sensor. Der Sensor sitzt mittig, ca. 4 mm von der anderen langen Kante (aus dem Bild geschätzt). Dicke 1,6 mm (gemessen 24.11.2026). Der Schacht hält die Platine an den Laschen, die Stiftleiste passt zwischen die Schienen (19 mm Platz).
 - **Eingebaut liegt der Sensor unten** (Stiftleiste oben): Die Sensormitte ist 4 mm über der Unterkante der Platine. Die Höhen 70/80/90/100 mm gelten für die Sensormitte.
-- Einbau: Sensor zur Katze, Stiftleiste oben, **gerade Stifte nach hinten** (in die Box), Dupont-Kabel nach hinten und oben.
+- **Stiftleiste anlöten** (liegt lose bei): von der **Rückseite** einstecken, also der Seite ohne Sensor, sodass der schwarze Kunststoff hinten liegt, und auf der Sensorseite löten. Die langen Stifte zeigen dann nach hinten in die Box, **nie zur Katze**. Die kurzen Enden und Lötstellen stehen vorn ca. 1,5 mm vor, sie liegen im Fenster. Gebraucht werden UCC, GND, SCL und SDA, GPIO1 und XSHUT bleiben frei. Wer keine Stecker will, lötet stattdessen vier Litzen direkt an, das ist flacher.
+- Einbau: Sensor zur Katze, Stiftleiste oben, Dupont-Kabel nach hinten und oben.
 - **Nichts vor den Sensor kleben** (keine Folie, kein Fenster): Eine Abdeckung spiegelt das Infrarot zurück und verfälscht die Messung. Das Fenster ist deshalb offen und breit.
 - Elektrisch: am I²C-Bus des OLED auf dem ideaspark-ESP32 (SDA GPIO 21, SCL GPIO 22, Adresse 0x29), VIN an 3V3. Verkabelung in [`firmware/teststation/README.md`](../firmware/teststation/README.md).
 
@@ -125,14 +126,14 @@ Ob eine geneigte Antenne hier mehr bringt, soll die spätere geneigte Fassung ze
 
 ## Drucken und Zusammenbauen
 
-1. Vor dem Druck: Dicke der VL53L0X-Platine messen (1,6 mm angenommen), Platzhalter der Elektronik mit den echten Teilen vergleichen. Werte im Skript ändern, `python3 cad/Napfstation/Napfstation.py` muss „Prüfung bestanden“ melden.
+1. Vor dem Druck: Platzhalter der Elektronik mit den echten Teilen vergleichen. Werte im Skript ändern, `python3 cad/Napfstation/Napfstation.py` muss „Prüfung bestanden“ melden.
 2. In Fusion ausführen, Körper ohne `REF_` als STL exportieren.
 3. Drucken in PETG, ohne Stützen: Sockel, Box und Antennendeckel wie modelliert (Unterseite aufs Bett), Deckel der Box mit dem Kragen nach oben, Distanzstücke flach. Seitenwände flach mit der Außenseite aufs Bett (das Füllstück steht oben), Infill 10–15 %.
 4. Antenne von unten in die Nut legen, so drehen, dass die Zuleitung hinten rechts liegt, wo der Kanal beginnt (y = −25). Zuleitung durch den Kanal zur Box, sie reicht mit diesem Napf ohne Verlängerung ([Antennenzuleitung](#antennenzuleitung)).
 5. **Antennendeckel** von unten eindrücken, bis er bündig ist. Zum Öffnen an der Kerbe vorn mit einem Schraubendreher heraushebeln. Klemmt er zu stark oder hält er nicht, `ANT_DECKEL_PRESS` (Start 0,15 mm) ändern und nur den Deckel neu drucken.
 6. Box hinter den Sockel stellen, Sockel auf die Laschen absenken. Die Zuleitung geht unten durch den Durchlass in die Box.
 7. **Seitenwände** von oben auf die Schwalbenschwänze der Box schieben, bis sie auf dem Boden stehen. Zu stramm: `SCHWALBE_SPIEL` (Start 0,2 mm je Flanke) erhöhen und die Wand neu drucken.
-8. VL53L0X von oben in den Schacht schieben, bei Bedarf Distanzstücke darunter.
+8. Stiftleiste an den VL53L0X löten (Stifte nach hinten, siehe [VL53L0X](#vl53l0x)), Dupont-Kabel aufstecken, Platine von oben in den Schacht schieben, bei Bedarf Distanzstücke darunter.
 
 ### Antennenzuleitung
 
@@ -172,7 +173,7 @@ Messwerte in [06](06-testplan.md) eintragen.
 
 ## Noch offen
 
-1. VL53L0X-Platine: Dicke (1,6 mm angenommen) und Lage des Sensors (4 mm über der Unterkante, aus dem Bild geschätzt) an der echten Platine prüfen.
+1. VL53L0X-Platine: Lage des Sensors (4 mm über der Kante gegenüber der Stiftleiste, aus dem Bild geschätzt) an der echten Platine prüfen. Die Dicke (1,6 mm) ist gemessen.
 2. Napf: Maße da (unten Ø 75, oben Ø 105, 45 mm hoch). Material: Kunststoff oder Keramik, kein Metall ([11](11-teststation-napf.md#metallnapf)). Ein anderer Napf: `NAPF_FUSS_D`, `NAPF_OBEN_D`, `NAPF_H` ändern, die Prüfung zeigt, ob Wände, Box und Sensor noch passen.
 3. Antennenzuleitung: 100 mm, nötig ca. 91 mm. Beim Zusammenbau prüfen, ob sie ohne Zug bis zu den Anschlüssen des Moduls reicht ([Antennenzuleitung](#antennenzuleitung)).
 4. Firmware mit VL53L0X am echten Sensor prüfen. App: Live-Wert und Sensorbesuche anzeigen (Nachrichten `tof`, `tbes`, `tende`), bisher ignoriert sie sie.
