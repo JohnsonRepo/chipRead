@@ -92,6 +92,25 @@ Feld 12 cm über der flachen Antenne (Modell, relativ zur Mitte), also ungefähr
 
 Der Chip liest nur den Anteil des Felds längs seiner Achse. Am besten ist es 4–8 cm neben der Antennenmitte. Der Nacken liegt im Mittel ca. 8 cm vor der Napfmitte. Mit 4 cm Versatz liegt er damit 4 cm vor der Antennenmitte, mittig unter dem Napf wären es 8 cm und zum Teil schon über dem Rand der Antenne, wo das Feld schwach wird. Dasselbe Prinzip steckt in der Bodenspule der Kastenfalle (Mitte 4 cm vor der Napfmitte, [07](07-kastenfalle.md)).
 
+### Katze frisst von der Seite
+
+In der Kastenfalle kommt die Katze immer von vorn, der Gang ist nur 25 cm breit. An der Napfstation kann sie auch schräg oder von der Seite fressen, von hinten nicht (dort steht die Box). `python3 sim/teststation.py --reichweite 15`, Teil 3, Anteil mit Reserve ≥ 1, jeweils Nacken wie angenommen / **Chip links im Nacken** (wie bei allen eigenen Katzen):
+
+| Katze frisst | Antenne mittig | 40 mm versetzt (gebaut) |
+|---|---|---|
+| von vorn | 29 / 22 % | **41 / 33 %** |
+| schräg von rechts (von vorn gesehen), Box rechts von ihr | 29 / 22 % | 34 / 47 % |
+| schräg von links, Box links von ihr | 29 / 22 % | 34 / 7 % |
+| von der rechten Seite, Box rechts von ihr | 29 / 22 % | 22 / 38 % |
+| von der linken Seite, Box links von ihr | 29 / 22 % | **22 / 1 %** |
+
+- **Mittig** liest die Antenne aus jeder Richtung gleich, in Nackenhöhe ist ihr Feld fast rund.
+- **Versetzt** liest sie von vorn am besten, von der Seite aber schlechter als mittig. Der Nacken liegt dann neben dem Napf, über dem hinteren Teil der Antenne oder schon neben ihr.
+- Am schlechtesten von der linken Seite: Der Chip sitzt links im Nacken und zeigt dann zur Box, also weg von der Antenne. Von rechts zeigt er zur Antenne hin und liest sogar besser als von vorn.
+- Auch der **VL53L0X** schaut nur schmal über die Napfmitte nach vorn (Sichtfeld 25°, an der Napfmitte ca. ±12 mm breit). Frisst die Katze von der Seite, kann er sie verpassen.
+
+Damit die Messung zur Kastenfalle passt, soll die Katze von vorn fressen: die Seiten zustellen (Möbel, Karton) oder Seitenwände an die Box. Darf sie aus allen Richtungen fressen, ist die mittige Antenne die fairere Wahl (`ANTENNE_VERSATZ = 0`).
+
 Ob eine geneigte Antenne hier mehr bringt, soll die spätere geneigte Fassung zeigen. Die Werte aus [11](11-teststation-napf.md) gelten für einen erhöhten Napf und eine andere Nackenzone und sind nicht direkt vergleichbar. Absolute Werte gelten erst nach der Kalibrierung.
 
 ## Drucken und Zusammenbauen
@@ -109,7 +128,7 @@ Ob eine geneigte Antenne hier mehr bringt, soll die spätere geneigte Fassung ze
 2. **Mit Hand oder Stofftier** vor und über dem Napf in 3–15 cm: ab welcher Entfernung zuverlässig? Daraus die Schwelle für „Katze am Napf“, mit `tof <mm>` einstellen.
 3. **Höhe:** dasselbe mit 35, 45, 55 und 65 mm Sensorhöhe.
 4. **Störung:** Reichweite des Lesemoduls mit und ohne angeschlossenen VL53L0X messen (I²C-Leitungen nahe der Antenne).
-5. **Katzen:** Sensorbesuche (`tofverlauf`) auswerten. Wie viele haben keine Nummer, also eine Katze am Napf ohne Lesung?
+5. **Katzen:** Sensorbesuche (`tofverlauf`) auswerten. Wie viele haben keine Nummer, also eine Katze am Napf ohne Lesung? Dabei beobachten, aus welcher Richtung die Katzen fressen ([von der Seite](#katze-frisst-von-der-seite) liest die versetzte Antenne schlechter).
 
 Messwerte in [06](06-testplan.md) eintragen.
 
@@ -120,6 +139,7 @@ Messwerte in [06](06-testplan.md) eintragen.
 3. Länge der Antennenzuleitung: Reicht sie von der Nut bis ins Lesemodul in der Box (ca. 6–10 cm)?
 4. Firmware mit VL53L0X am echten Sensor prüfen. App: Live-Wert und Sensorbesuche anzeigen (Nachrichten `tof`, `tbes`, `tende`), bisher ignoriert sie sie.
 5. Später: geneigte Fassung des Sockels mit denselben Taschen für die Laschen der Box.
+6. Fressen die Katzen auch von der Seite? Dann Seiten zustellen bzw. Seitenwände an die Box, oder die Antenne mittig ([Katze frisst von der Seite](#katze-frisst-von-der-seite)).
 
 ## Quellen
 

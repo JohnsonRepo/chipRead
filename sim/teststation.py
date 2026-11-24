@@ -26,7 +26,9 @@ Teil 3 (gedruckte Napfstation, Vorgabe 23.11.2026, Maße aus
 cad/Napfstation/Napfstation.py): Antenne flach in der Nut unter dem gedruckten
 Sockel, Napf Ø 8 cm in einer flachen Mulde. Die Nackenzone rückt mit dem kleineren
 Napf näher an die Napfmitte (0,5-7,5 cm vor dem Napfrand statt 8-15 cm vor der
-Mitte), dazu eine Zone 3 cm tiefer (kleiner Napf, Kopf tiefer).
+Mitte), dazu eine Zone 3 cm tiefer (kleiner Napf, Kopf tiefer). Außerdem frisst
+die Katze schräg oder von der Seite (Nackenzone und Chip um die Napfmitte gedreht),
+von hinten geht nicht, dort steht die Elektronikbox.
 
 Nicht im Modell: ein Napf aus Metall. Aluminium ist bei 134 kHz ein guter
 Leiter und schirmt bzw. verstimmt die Antenne, siehe docs/11.
@@ -117,6 +119,24 @@ def zonen_napf(r):
             ("Chip links", nacken_napf(r, y=(0.03, 0.06))))
 
 
+def drehen(grad, v):
+    """Punkte bzw. Richtungen um die senkrechte Achse durch die Napfmitte drehen."""
+    t = np.radians(grad)
+    v = np.atleast_2d(v)
+    return np.stack([v[:, 0] * np.cos(t) - v[:, 1] * np.sin(t),
+                     v[:, 0] * np.sin(t) + v[:, 1] * np.cos(t), v[:, 2]], -1)
+
+
+def anteil_gedreht(ant, P, skal, grad):
+    """Wie kennzahl, die Katze frisst aber aus einer um grad gedrehten Richtung.
+    -90 = von der Seite, die Box ist links von ihr (Chip links im Nacken = zur Box hin),
+    +90 = von der anderen Seite (Chip zur Vorderkante hin)."""
+    B = ant.feld(drehen(grad, P))
+    e0, e30 = drehen(grad, richtung(0))[0], drehen(grad, richtung(30))[0]
+    r = np.maximum(np.abs(B @ e0), np.abs(B @ e30)) / B_TH * skal
+    return (r >= 1).mean()
+
+
 def zeile(name, ant, skal, zonen=ZONEN):
     teile = [f"{m:4.2f} / {q*100:3.0f} %" for m, q in (kennzahl(ant, P, skal) for _, P in zonen)]
     print(f"{name:34s}" + "".join(f"{t:>17s}" for t in teile))
@@ -177,6 +197,17 @@ def main():
         zusatz = "  (gebaut)" if abs(x - gebaut) < 1e-9 else ""
         zeile(f"x = {x*100:5.1f} cm{zusatz}", Antenne(rechteck([x, 0, z], [1, 0, 0], [0, 1, 0], A, A), N),
               skal, zonen)
+    richtungen = (("vorn", 0), ("schräg, Box li", -45), ("schräg, Box re", 45),
+                  ("Seite, Box li", -90), ("Seite, Box re", 90))
+    print("\n== Katze frisst von vorn, schräg oder von der Seite (Box links bzw. rechts von ihr) ==")
+    print("Anteil mit Reserve >= 1: Nacken wie angenommen / Chip links im Nacken")
+    print(f"{'':34s}" + "".join(f"{n:>17s}" for n, _ in richtungen))
+    for x in sorted({0.0, -0.02, gebaut}, reverse=True):
+        ant = Antenne(rechteck([x, 0, z], [1, 0, 0], [0, 1, 0], A, A), N)
+        zusatz = "  (gebaut)" if abs(x - gebaut) < 1e-9 else ""
+        teile = [f"{anteil_gedreht(ant, zonen[0][1], skal, g)*100:3.0f} / {anteil_gedreht(ant, zonen[4][1], skal, g)*100:3.0f} %"
+                 for _, g in richtungen]
+        print(f"{f'x = {x*100:5.1f} cm{zusatz}':34s}" + "".join(f"{t:>17s}" for t in teile))
 
 
 if __name__ == "__main__":
