@@ -3,7 +3,7 @@
 # Vorgabe 23.11.2026: Die ganze Station wird gedruckt, keine Spanplatte. Rechteckige
 # Antenne 100 x 100 mm (97er des ZC-134), runde Napfablage als kleine Mulde, dazu ein
 # Entfernungssensor VL53L0X. Erste Fassung: Antenne flach, nicht geneigt. Napf (Angabe
-# 24.11.2026): unten Ø 100, oben Ø 160, 40 mm hoch.
+# 24.11.2026): unten Ø 75, oben Ø 105, 45 mm hoch.
 #
 # Erzeugt ein neues Dokument (Bauteil, mehrere Körper):
 #   - Sockel_flach: flache Platte, oben die Napfmulde, unten eine Nut für die Antenne
@@ -42,7 +42,7 @@ except ImportError:            # außerhalb von Fusion: nur Maßprüfung
     adsk = None
 
 SKRIPT_NAME = 'Napfstation'    # = Dateiname des Skripts
-REVISION = 5                   # bei jeder Änderung hochzählen
+REVISION = 6                   # bei jeder Änderung hochzählen
 # r1: Erste Fassung (Vorgabe 23.11.2026): Antenne flach in einer Nut unter dem Sockel,
 #     Napfmulde Ø 80, Box hinter dem Napf mit Schacht für den VL53L0X.
 # r2: Sockellänge richtet sich auch nach Antenne, Sammelkanal und Taschen. Mit kleinem
@@ -63,6 +63,9 @@ REVISION = 5                   # bei jeder Änderung hochzählen
 #     25 x 12,6 mm mit Befestigungslaschen, Körper 15,7 mm. Der Schacht hält sie an den
 #     Laschen (Griff 3 mm), Fenster 19 mm breit. Sensor 4 mm über der Unterkante statt in
 #     der Mitte, Box 114 mm hoch. Antennenzuleitung 100 mm (Angabe) wird geprüft.
+# r6: Kleinerer Napf (Angabe 24.11.2026): unten Ø 75, oben Ø 105, 45 mm hoch, damit die
+#     100-mm-Zuleitung reicht (nötig ca. 91 mm). Antenne 40 mm vor der Napfmitte (Modell).
+#     Sockel 155 mm, Seitenwände 175 mm, Sensor über dem Napf ab 80 mm.
 
 BAURAUM_MM = 256.0             # Bambu Lab A1
 
@@ -75,12 +78,12 @@ NUT_SPIEL = 0.2                # je Seite
 NUT_LUFT = 0.3                 # über der Spule
 
 # --- Napf ---------------------------------------------------------------------
-NAPF_FUSS_D = 100.0            # unten (Angabe 24.11.2026)
-NAPF_OBEN_D = 160.0            # oben (Angabe 24.11.2026), bestimmt Lage der Box und Sensorhöhe
-NAPF_H = 40.0                  # Höhe (Angabe 24.11.2026)
+NAPF_FUSS_D = 75.0             # unten (Angabe 24.11.2026, kleinerer Napf)
+NAPF_OBEN_D = 105.0            # oben (Angabe 24.11.2026), bestimmt Lage der Box und Sensorhöhe
+NAPF_H = 45.0                  # Höhe (Angabe 24.11.2026)
 MULDE_D = NAPF_FUSS_D + 1.0    # Napfablage, 0,5 mm Spiel je Seite (Vorgabe 23.11.2026 war Ø 80)
 MULDE_T = 3.0                  # "kleine Vertiefung"
-ANTENNE_VERSATZ = 80.0         # Antennenmitte so weit vor der Napfmitte (zur Katze), sim/teststation.py
+ANTENNE_VERSATZ = 40.0         # Antennenmitte so weit vor der Napfmitte (zur Katze), sim/teststation.py
 NAPF_LUFT_BOX = 3.0            # Napfrand oben bis zur Box
 
 # --- Sockel -------------------------------------------------------------------
