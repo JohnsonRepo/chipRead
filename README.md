@@ -39,7 +39,7 @@ Chip-Lesegerät für eine Lebendfalle eines Tierschutzvereins. Wenn eine Streune
 | [`docs/quellen.md`](docs/quellen.md) | Datenblätter und Quellen |
 | [`cad/`](cad/README.md) | Fusion-Skripte: Prüfstand für das Lesemodul, Kastenfalle mit Elektronikgehäuse, Zuschnitt und Prüfung ohne Fusion |
 | [`firmware/tischtest/`](firmware/tischtest/README.md) | ESP32-Firmware für den Tischtest: Chipnummer live aufs Display |
-| [`hardware/`](hardware/) | Schaltplan der Eigenbau-Falle als Übersicht (`schaltplan.svg`, erzeugt mit `schaltplan.py`) und Stückliste (`stueckliste.md`) |
+| [`hardware/`](hardware/) | Schaltplan der Eigenbau-Falle als Übersicht (`schaltplan.svg`, erzeugt mit `schaltplan.py`), Schaltplan der Napf- und Teststation (`schaltplan_napfstation.svg`, erzeugt mit `schaltplan_napfstation.py`) und Stückliste (`stueckliste.md`) |
 | [`sim/`](sim/) | Feldmodell (Python/numpy) zum Vergleich von Antennenpositionen, Eigenbau-Varianten, Kastenfalle, Kalibrierung mit Messwerten |
 | `docs/fotos/` | Fotos der Falle und der Sensoren |
 

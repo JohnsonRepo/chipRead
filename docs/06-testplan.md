@@ -177,3 +177,4 @@ Ausschnitte aus `cad/Napfstation/Napfstation.py` mit `PASSPROBE = True` ([12](12
 | 25.11.2026 | Sensorschacht mit HW-843 | passt | bleibt (`SENSOR_SPIEL` 0,25, `SENSOR_SCHLITZ_SPIEL` 0,4) |
 | 25.11.2026 | Schwalbenschwanz | passt | bleibt (`SCHWALBE_SPIEL` 0,2) |
 | 25.11.2026 | Antennendeckel | passt | bleibt (`ANT_DECKEL_PRESS` 0,15) |
+| 25.11.2026 | Box gedruckt (Rev. 13), echter Schieber 108 mm in den Führungen | gleitet gut | `SCHIEBER_SPIEL` 0,4 bestätigt |

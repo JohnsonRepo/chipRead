@@ -1,0 +1,248 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1560 1090" width="1560" height="1090" font-family="'Barlow Semi Condensed', 'Arial Narrow', Arial, sans-serif" role="img" aria-label="Schaltplan der Napfstation: Lesemodul ZC-134 am 9-V-Akku, Pegelanpassung mit BAT85, ESP32 am NP-F750, Entfernungssensor VL53L0X, Taster, Variante B mit PC817, Option RXD">
+<defs><pattern id="raster" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" style="fill:none;stroke:#eef2f5;stroke-width:1"/></pattern></defs>
+<rect width="1560" height="1090" style="fill:#ffffff"/>
+<rect width="1560" height="1090" style="fill:url(#raster)"/>
+<text x="20" y="34" text-anchor="start" style="font-size:20px;font-weight:700;fill:#1d2329">ChipRead · Napfstation und Teststation am Napf · Schaltplan</text>
+<text x="1540" y="34" text-anchor="end" style="font-size:12px;font-weight:400;fill:#66727e">Stand 25.11.2026 · Pins wie firmware/teststation/src/config.h · Tabellen in firmware/teststation/README.md</text>
+<rect x="20" y="60" width="700" height="510" rx="6" style="fill:none;stroke:#66727e;stroke-width:1.2;stroke-dasharray:7 5"/>
+<text x="34" y="84" text-anchor="start" style="font-size:15px;font-weight:700;fill:#1d2329">Lesemodul und Pegelanpassung (Variante A, gemeinsame Masse)</text>
+<polyline points="110,230 110,241" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="98,241 122,241" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="104,246 116,246" style="fill:none;stroke:#1d2329;stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="98,253 122,253" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="104,258 116,258" style="fill:none;stroke:#1d2329;stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="110,258 110,270" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<text x="92" y="241" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#1d2329">+</text>
+<text x="128" y="248" text-anchor="start" style="font-size:11.5px;font-weight:700;fill:#1d2329">B1 9-V-Akku</text>
+<text x="128" y="262" text-anchor="start" style="font-size:11px;font-weight:400;fill:#66727e">Li-Ion, nur fürs</text>
+<text x="128" y="276" text-anchor="start" style="font-size:11px;font-weight:400;fill:#66727e">Modul</text>
+<polyline points="110,230 110,160 170,160" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="170,160 180,160" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<circle cx="180" cy="160" r="2.4" style="fill:#ffffff;stroke:#1d2329;stroke-width:1.6"/>
+<polyline points="182,159 201,149" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<circle cx="200" cy="160" r="2.4" style="fill:#ffffff;stroke:#1d2329;stroke-width:1.6"/>
+<polyline points="202,160 210,160" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<text x="190" y="130" text-anchor="middle" style="font-size:11.5px;font-weight:700;fill:#1d2329">S1</text>
+<text x="190" y="144" text-anchor="middle" style="font-size:11.5px;font-weight:400;fill:#1d2329">Ein/Aus</text>
+<polyline points="210,160 260,160 260,210 300,210" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="110,270 110,340 300,340" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<circle cx="180" cy="340" r="3.3" style="fill:#1d2329"/>
+<rect x="300" y="130" width="200" height="270" rx="3" style="fill:#ffffff;stroke:#1d2329;stroke-width:1.6"/>
+<text x="400" y="150" text-anchor="middle" style="font-size:13px;font-weight:700;fill:#1d2329">U1 ZC-134</text>
+<text x="400" y="166" text-anchor="middle" style="font-size:11px;font-weight:400;fill:#66727e">Lesemodul 134,2 kHz (WL-134)</text>
+<text x="400" y="180" text-anchor="middle" style="font-size:11px;font-weight:400;fill:#66727e">5–9 V, ca. 120–150 mA</text>
+<text x="400" y="194" text-anchor="middle" style="font-size:11px;font-weight:400;fill:#66727e">UART 9600 Baud</text>
+<text x="306" y="214" text-anchor="start" style="font-size:11.5px;font-weight:400;fill:#1d2329">+5-9V</text>
+<text x="306" y="344" text-anchor="start" style="font-size:11.5px;font-weight:400;fill:#1d2329">GND</text>
+<text x="494" y="214" text-anchor="end" style="font-size:11.5px;font-weight:400;fill:#1d2329">TXD</text>
+<text x="494" y="294" text-anchor="end" style="font-size:11.5px;font-weight:400;fill:#1d2329">RXD</text>
+<text x="360" y="394" text-anchor="middle" style="font-size:11.5px;font-weight:400;fill:#1d2329">ANT1</text>
+<text x="440" y="394" text-anchor="middle" style="font-size:11.5px;font-weight:400;fill:#1d2329">ANT2</text>
+<polyline points="500,290 520,290" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<text x="526" y="294" text-anchor="start" style="font-size:11px;font-weight:400;fill:#66727e">frei (Option unten rechts)</text>
+<polyline points="360,400 360,460 380,460" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="380,460 384,460" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="416,460 420,460" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M384,460 a4,4 0 0 1 8,0 a4,4 0 0 1 8,0 a4,4 0 0 1 8,0 a4,4 0 0 1 8,0" style="fill:none;stroke:#1d2329;stroke-width:1.6"/>
+<polyline points="420,460 440,460 440,400" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<text x="400" y="490" text-anchor="middle" style="font-size:11.5px;font-weight:700;fill:#1d2329">L1 Antenne 97 × 97 mm</text>
+<text x="400" y="504" text-anchor="middle" style="font-size:11px;font-weight:400;fill:#66727e">Zuleitung 100 mm, Polung egal</text>
+<polyline points="500,210 560,210" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="560,210 573,210" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="587,210 600,210" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<polygon points="587,202 587,218 573,210" style="fill:#ffffff;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round"/>
+<polyline points="573,202 573,218" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<text x="580" y="182" text-anchor="middle" style="font-size:11.5px;font-weight:700;fill:#1d2329">D1 BAT85</text>
+<text x="580" y="196" text-anchor="middle" style="font-size:11.5px;font-weight:400;fill:#1d2329">Kathode an TXD</text>
+<polyline points="600,210 630,210" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<circle cx="630" cy="210" r="3.3" style="fill:#1d2329"/>
+<polyline points="630,210 630,190" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="630,150 630,156" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="630,184 630,190" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<rect x="625" y="156" width="10" height="28" rx="0" style="fill:#ffffff;stroke:#1d2329;stroke-width:1.6"/>
+<text x="642" y="167" text-anchor="start" style="font-size:11.5px;font-weight:700;fill:#1d2329">R1</text>
+<text x="642" y="181" text-anchor="start" style="font-size:11.5px;font-weight:400;fill:#1d2329">10 kΩ</text>
+<polyline points="630,150 630,132" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="621,132 639,132" style="fill:none;stroke:#1d2329;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round"/>
+<text x="630" y="125" text-anchor="middle" style="font-size:11.5px;font-weight:700;fill:#1d2329">3V3</text>
+<polyline points="630,210 860,210" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="180,340 180,535 840,535 840,430 860,430" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<text x="520" y="528" text-anchor="middle" style="font-size:11px;font-weight:400;fill:#66727e">gemeinsame Masse: GND des Moduls an GND des ESP32</text>
+<text x="40" y="552" text-anchor="start" style="font-size:11.5px;font-weight:400;fill:#66727e">D1 macht aus dem TXD-Pegel des Moduls 3,3 V bzw. ca. 0,3 V am ESP32, egal wie hoch TXD ist.</text>
+<rect x="740" y="60" width="800" height="510" rx="6" style="fill:none;stroke:#66727e;stroke-width:1.2;stroke-dasharray:7 5"/>
+<text x="754" y="84" text-anchor="start" style="font-size:15px;font-weight:700;fill:#1d2329">ESP32, Entfernungssensor, Versorgung</text>
+<rect x="860" y="130" width="240" height="340" rx="3" style="fill:#ffffff;stroke:#1d2329;stroke-width:1.6"/>
+<text x="980" y="150" text-anchor="middle" style="font-size:13px;font-weight:700;fill:#1d2329">U2 ESP32 (ideaspark)</text>
+<text x="980" y="166" text-anchor="middle" style="font-size:11px;font-weight:400;fill:#66727e">0,96″-OLED an Bord (SSD1306, 0x3C)</text>
+<text x="980" y="180" text-anchor="middle" style="font-size:11px;font-weight:400;fill:#66727e">I²C an IO21/IO22</text>
+<text x="866" y="214" text-anchor="start" style="font-size:11.5px;font-weight:700;fill:#1d2329">IO26</text>
+<text x="904" y="214" text-anchor="start" style="font-size:11.5px;font-weight:400;fill:#1d2329">Lesemodul TXD</text>
+<text x="866" y="254" text-anchor="start" style="font-size:11.5px;font-weight:700;fill:#1d2329">IO25</text>
+<text x="904" y="254" text-anchor="start" style="font-size:11.5px;font-weight:400;fill:#1d2329">nur Selbsttest</text>
+<text x="866" y="304" text-anchor="start" style="font-size:11.5px;font-weight:700;fill:#1d2329">IO27</text>
+<text x="904" y="304" text-anchor="start" style="font-size:11.5px;font-weight:400;fill:#1d2329">Taster S2</text>
+<text x="866" y="434" text-anchor="start" style="font-size:11.5px;font-weight:700;fill:#1d2329">GND</text>
+<text x="1094" y="214" text-anchor="end" style="font-size:11.5px;font-weight:700;fill:#1d2329">3V3</text>
+<text x="1094" y="254" text-anchor="end" style="font-size:11.5px;font-weight:700;fill:#1d2329">GND</text>
+<text x="1094" y="294" text-anchor="end" style="font-size:11.5px;font-weight:700;fill:#1d2329">IO21</text>
+<text x="1063.62" y="294" text-anchor="end" style="font-size:11.5px;font-weight:400;fill:#1d2329">SDA</text>
+<text x="1094" y="334" text-anchor="end" style="font-size:11.5px;font-weight:700;fill:#1d2329">IO22</text>
+<text x="1063.62" y="334" text-anchor="end" style="font-size:11.5px;font-weight:400;fill:#1d2329">SCL</text>
+<text x="980" y="464" text-anchor="middle" style="font-size:11.5px;font-weight:400;fill:#1d2329">USB</text>
+<polyline points="860,250 815,250 815,210" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:5 4"/>
+<circle cx="815" cy="210" r="3.3" style="fill:#1d2329"/>
+<text x="822" y="270" text-anchor="middle" style="font-size:10.5px;font-weight:400;fill:#66727e">Brücke nur</text>
+<text x="822" y="283" text-anchor="middle" style="font-size:10.5px;font-weight:400;fill:#66727e">zum Selbsttest</text>
+<polyline points="860,300 790,300 790,310" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="790,310 790,321" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="790,339 790,350" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<circle cx="790" cy="321" r="2.4" style="fill:#ffffff;stroke:#1d2329;stroke-width:1.6"/>
+<circle cx="790" cy="339" r="2.4" style="fill:#ffffff;stroke:#1d2329;stroke-width:1.6"/>
+<polyline points="782,317 782,343" style="fill:none;stroke:#1d2329;stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="782,330 772,330" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="772,324 772,336" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<text x="766" y="327" text-anchor="end" style="font-size:11.5px;font-weight:700;fill:#1d2329">S2</text>
+<text x="766" y="341" text-anchor="end" style="font-size:11.5px;font-weight:400;fill:#1d2329">Taster</text>
+<polyline points="790,350 790,362" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="780,362 800,362" style="fill:none;stroke:#1d2329;stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="784,366 796,366" style="fill:none;stroke:#1d2329;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="787.5,370 792.5,370" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<text x="752" y="392" text-anchor="start" style="font-size:10.5px;font-weight:400;fill:#66727e">kurz: Anzeige</text>
+<text x="752" y="405" text-anchor="start" style="font-size:10.5px;font-weight:400;fill:#66727e">beim Start halten:</text>
+<text x="752" y="418" text-anchor="start" style="font-size:10.5px;font-weight:400;fill:#66727e">Selbsttest</text>
+<rect x="1250" y="150" width="200" height="260" rx="3" style="fill:#ffffff;stroke:#1d2329;stroke-width:1.6"/>
+<text x="1350" y="170" text-anchor="middle" style="font-size:13px;font-weight:700;fill:#1d2329">U3 VL53L0X</text>
+<text x="1350" y="186" text-anchor="middle" style="font-size:11px;font-weight:400;fill:#66727e">Platine HW-843 (VL53L0XV2)</text>
+<text x="1350" y="200" text-anchor="middle" style="font-size:11px;font-weight:400;fill:#66727e">I²C-Adresse 0x29</text>
+<text x="1256" y="214" text-anchor="start" style="font-size:11.5px;font-weight:400;fill:#1d2329">UCC</text>
+<text x="1256" y="254" text-anchor="start" style="font-size:11.5px;font-weight:400;fill:#1d2329">GND</text>
+<text x="1256" y="294" text-anchor="start" style="font-size:11.5px;font-weight:400;fill:#1d2329">SDA</text>
+<text x="1256" y="334" text-anchor="start" style="font-size:11.5px;font-weight:400;fill:#1d2329">SCL</text>
+<text x="1256" y="369" text-anchor="start" style="font-size:11.5px;font-weight:400;fill:#1d2329">GPIO1</text>
+<text x="1256" y="394" text-anchor="start" style="font-size:11.5px;font-weight:400;fill:#1d2329">XSHUT</text>
+<polyline points="1100,210 1250,210" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="1100,250 1250,250" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="1100,290 1250,290" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="1100,330 1250,330" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<text x="1290" y="214" text-anchor="start" style="font-size:10.5px;font-weight:400;fill:#66727e">(Aufdruck, = VCC)</text>
+<text x="1312" y="369" text-anchor="start" style="font-size:11px;font-weight:400;fill:#66727e">frei</text>
+<text x="1312" y="394" text-anchor="start" style="font-size:11px;font-weight:400;fill:#66727e">frei</text>
+<text x="1175" y="284" text-anchor="middle" style="font-size:10.5px;font-weight:400;fill:#66727e">parallel zum OLED</text>
+<polyline points="980,470 980,500" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<rect x="880" y="500" width="200" height="52" rx="3" style="fill:#ffffff;stroke:#1d2329;stroke-width:1.6"/>
+<text x="980" y="520" text-anchor="middle" style="font-size:13px;font-weight:700;fill:#1d2329">B2 NP-F750</text>
+<text x="980" y="536" text-anchor="middle" style="font-size:11px;font-weight:400;fill:#66727e">Akkuplatte mit USB-Ausgang 5 V</text>
+<text x="990" y="488" text-anchor="start" style="font-size:10.5px;font-weight:400;fill:#66727e">USB-Kabel</text>
+<text x="1120" y="480" text-anchor="start" style="font-size:11.5px;font-weight:400;fill:#66727e">Zwei getrennte Akkus: B1 nur fürs Modul (ohne Regler),</text>
+<text x="1120" y="495" text-anchor="start" style="font-size:11.5px;font-weight:400;fill:#66727e">B2 nur für den ESP32. Leitungen kurz (unter ca. 30 cm),</text>
+<text x="1120" y="510" text-anchor="start" style="font-size:11.5px;font-weight:400;fill:#66727e">nicht an der Antenne entlang. Reichweite einmal mit und</text>
+<text x="1120" y="525" text-anchor="start" style="font-size:11.5px;font-weight:400;fill:#66727e">ohne ESP32 und VL53L0X vergleichen (docs/06).</text>
+<rect x="20" y="600" width="740" height="475" rx="6" style="fill:none;stroke:#66727e;stroke-width:1.2;stroke-dasharray:7 5"/>
+<text x="34" y="624" text-anchor="start" style="font-size:15px;font-weight:700;fill:#1d2329">Variante B: ohne gemeinsame Masse (Optokoppler)</text>
+<polygon points="130,740 122,731 47.05,731 47.05,749 122,749" style="fill:#ffffff;stroke:#1d2329;stroke-width:1.4;stroke-linejoin:round"/>
+<text x="84.525" y="744" text-anchor="middle" style="font-size:11.5px;font-weight:700;fill:#1d2329">ZC-134 TXD</text>
+<polyline points="130,740 150,740" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="150,740 156,740" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="184,740 190,740" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<rect x="156" y="735" width="28" height="10" rx="0" style="fill:#ffffff;stroke:#1d2329;stroke-width:1.6"/>
+<text x="170" y="716" text-anchor="middle" style="font-size:11.5px;font-weight:700;fill:#1d2329">R2</text>
+<text x="170" y="730" text-anchor="middle" style="font-size:11.5px;font-weight:400;fill:#1d2329">1 kΩ</text>
+<polyline points="190,740 230,740 230,780" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="230,780 230,793" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="230,807 230,820" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<polygon points="222,793 238,793 230,807" style="fill:#ffffff;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round"/>
+<polyline points="222,807 238,807" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="239,799 247,791" style="fill:none;stroke:#1d2329;stroke-width:1.2;stroke-linejoin:round;stroke-linecap:round"/>
+<polygon points="247,791 244.861,797.138 240.862,793.139" style="fill:#1d2329;stroke:none;stroke-width:1.6;stroke-linejoin:round"/>
+<polyline points="239,805 247,797" style="fill:none;stroke:#1d2329;stroke-width:1.2;stroke-linejoin:round;stroke-linecap:round"/>
+<polygon points="247,797 244.861,803.138 240.862,799.139" style="fill:#1d2329;stroke:none;stroke-width:1.6;stroke-linejoin:round"/>
+<polyline points="230,820 230,870" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="220,870 240,870" style="fill:none;stroke:#1d2329;stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="224,874 236,874" style="fill:none;stroke:#1d2329;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="227.5,878 232.5,878" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<text x="230" y="902" text-anchor="middle" style="font-size:11px;font-weight:400;fill:#66727e">Masse des Moduls</text>
+<circle cx="340" cy="800" r="16" style="fill:#ffffff;stroke:#1d2329;stroke-width:1.3"/>
+<polyline points="335,791 335,809" style="fill:none;stroke:#1d2329;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="335,796 346,789 346,776" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="335,804 346,811 346,824" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<polygon points="346,811 340.041,810.301 342.843,805.898" style="fill:#1d2329;stroke:none;stroke-width:1.6;stroke-linejoin:round"/>
+<polyline points="308,784 322,793" style="fill:none;stroke:#1d2329;stroke-width:1.2;stroke-linejoin:round;stroke-linecap:round"/>
+<polygon points="322,793 315.548,792.213 318.606,787.457" style="fill:#1d2329;stroke:none;stroke-width:1.6;stroke-linejoin:round"/>
+<polyline points="308,795 322,804" style="fill:none;stroke:#1d2329;stroke-width:1.2;stroke-linejoin:round;stroke-linecap:round"/>
+<polygon points="322,804 315.548,803.213 318.606,798.457" style="fill:#1d2329;stroke:none;stroke-width:1.6;stroke-linejoin:round"/>
+<polyline points="346,776 346,740" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<circle cx="346" cy="740" r="3.3" style="fill:#1d2329"/>
+<polyline points="346,740 346,720" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="346,680 346,686" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="346,714 346,720" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<rect x="341" y="686" width="10" height="28" rx="0" style="fill:#ffffff;stroke:#1d2329;stroke-width:1.6"/>
+<text x="358" y="697" text-anchor="start" style="font-size:11.5px;font-weight:700;fill:#1d2329">R3</text>
+<text x="358" y="711" text-anchor="start" style="font-size:11.5px;font-weight:400;fill:#1d2329">4,7 kΩ</text>
+<polyline points="346,680 346,662" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="337,662 355,662" style="fill:none;stroke:#1d2329;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round"/>
+<text x="346" y="655" text-anchor="middle" style="font-size:11.5px;font-weight:700;fill:#1d2329">3V3</text>
+<polyline points="346,740 430,740" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<polygon points="430,740 438,731 494.665,731 494.665,749 438,749" style="fill:#e4f2f7;stroke:#0f6b8c;stroke-width:1.4;stroke-linejoin:round"/>
+<text x="466.332" y="744" text-anchor="middle" style="font-size:11.5px;font-weight:700;fill:#0f6b8c">GPIO 26</text>
+<polyline points="346,824 346,870" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="336,870 356,870" style="fill:none;stroke:#1d2329;stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="340,874 352,874" style="fill:none;stroke:#1d2329;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="343.5,878 348.5,878" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<text x="346" y="902" text-anchor="middle" style="font-size:11px;font-weight:400;fill:#66727e">Masse des ESP32</text>
+<rect x="196" y="762" width="182" height="82" rx="0" style="fill:none;stroke:#66727e;stroke-width:1.2;stroke-dasharray:5 4"/>
+<text x="287" y="858" text-anchor="middle" style="font-size:11.5px;font-weight:700;fill:#1d2329">U4 PC817</text>
+<text x="218" y="780" text-anchor="middle" style="font-size:10.5px;font-weight:700;fill:#66727e">1</text>
+<text x="218" y="832" text-anchor="middle" style="font-size:10.5px;font-weight:700;fill:#66727e">2</text>
+<text x="356" y="774" text-anchor="middle" style="font-size:10.5px;font-weight:700;fill:#66727e">4</text>
+<text x="356" y="836" text-anchor="middle" style="font-size:10.5px;font-weight:700;fill:#66727e">3</text>
+<text x="40" y="940" text-anchor="start" style="font-size:11.5px;font-weight:400;fill:#66727e">Massen NICHT verbinden, D1 und R1 entfallen. Der Optokoppler kehrt das Signal um:</text>
+<text x="40" y="955" text-anchor="start" style="font-size:11.5px;font-weight:400;fill:#66727e">in config.h MODUL_RX_INVERTIERT = true.</text>
+<text x="40" y="970" text-anchor="start" style="font-size:11.5px;font-weight:400;fill:#66727e">Nur nötig, wenn die Reichweite sinkt, sobald der ESP32 angeschlossen ist.</text>
+<text x="40" y="985" text-anchor="start" style="font-size:11.5px;font-weight:400;fill:#66727e">Prüfsummenfehler: R3 auf 2,2 kΩ. Fällt TXD mit R2 unter ca. 3 V: R2 auf 2,2 kΩ.</text>
+<rect x="780" y="600" width="760" height="475" rx="6" style="fill:none;stroke:#66727e;stroke-width:1.2;stroke-dasharray:7 5"/>
+<text x="794" y="624" text-anchor="start" style="font-size:15px;font-weight:700;fill:#1d2329">Option: wiederholte Ausgabe über RXD (Variante A)</text>
+<polygon points="1006,680 1043.47,672 1043.47,654 968.525,654 968.525,672" style="fill:#ffffff;stroke:#1d2329;stroke-width:1.4;stroke-linejoin:round"/>
+<text x="1006" y="667" text-anchor="middle" style="font-size:11.5px;font-weight:700;fill:#1d2329">ZC-134 RXD</text>
+<polyline points="1006,680 1006,736" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<circle cx="1002" cy="760" r="18" style="fill:#ffffff;stroke:#1d2329;stroke-width:1.3"/>
+<polyline points="976,760 992,760" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="992,750 992,770" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="996,749 996,754" style="fill:none;stroke:#1d2329;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="996,757.5 996,762.5" style="fill:none;stroke:#1d2329;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="996,766 996,771" style="fill:none;stroke:#1d2329;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="996,751.5 1006,751.5 1006,736" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="996,768.5 1006,768.5 1006,784" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="996,760 1006,760 1006,768.5" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<polygon points="996.5,760 1001.5,756.8 1001.5,763.2" style="fill:#1d2329;stroke:none;stroke-width:1.6;stroke-linejoin:round"/>
+<text x="1026" y="757" text-anchor="start" style="font-size:11.5px;font-weight:700;fill:#1d2329">Q1</text>
+<text x="1026" y="771" text-anchor="start" style="font-size:11.5px;font-weight:400;fill:#1d2329">2N7000</text>
+<polyline points="976,760 940,760" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<circle cx="940" cy="760" r="3.3" style="fill:#1d2329"/>
+<polyline points="940,760 920,760" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="880,760 886,760" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="914,760 920,760" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<rect x="886" y="755" width="28" height="10" rx="0" style="fill:#ffffff;stroke:#1d2329;stroke-width:1.6"/>
+<text x="900" y="736" text-anchor="middle" style="font-size:11.5px;font-weight:700;fill:#1d2329">R4</text>
+<text x="900" y="750" text-anchor="middle" style="font-size:11.5px;font-weight:400;fill:#1d2329">220 Ω</text>
+<polyline points="880,760 860,760" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<polygon points="860,760 852,751 795.335,751 795.335,769 852,769" style="fill:#e4f2f7;stroke:#0f6b8c;stroke-width:1.4;stroke-linejoin:round"/>
+<text x="823.668" y="764" text-anchor="middle" style="font-size:11.5px;font-weight:700;fill:#0f6b8c">GPIO 33</text>
+<polyline points="940,760 940,780" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="940,780 940,786" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="940,814 940,820" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<rect x="935" y="786" width="10" height="28" rx="0" style="fill:#ffffff;stroke:#1d2329;stroke-width:1.6"/>
+<text x="928" y="797" text-anchor="end" style="font-size:11.5px;font-weight:700;fill:#1d2329">R5</text>
+<text x="928" y="811" text-anchor="end" style="font-size:11.5px;font-weight:400;fill:#1d2329">100 kΩ</text>
+<polyline points="940,820 940,840" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="930,840 950,840" style="fill:none;stroke:#1d2329;stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="934,844 946,844" style="fill:none;stroke:#1d2329;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="937.5,848 942.5,848" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="1006,784 1006,840" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="996,840 1016,840" style="fill:none;stroke:#1d2329;stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="1000,844 1012,844" style="fill:none;stroke:#1d2329;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="1003.5,848 1008.5,848" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<text x="800" y="900" text-anchor="start" style="font-size:11.5px;font-weight:400;fill:#66727e">Erst den Ruhepegel an RXD messen, dann anschließen.</text>
+<text x="800" y="915" text-anchor="start" style="font-size:11.5px;font-weight:400;fill:#66727e">In config.h RXD_PIN = 33: Die Firmware zieht RXD ca. dreimal pro Sekunde</text>
+<text x="800" y="930" text-anchor="start" style="font-size:11.5px;font-weight:400;fill:#66727e">für 50 ms auf Low, dann meldet das Modul die Nummer wiederholt.</text>
+<text x="800" y="945" text-anchor="start" style="font-size:11.5px;font-weight:400;fill:#66727e">Bei Variante B statt Q1 einen zweiten PC817.</text>
+</svg>

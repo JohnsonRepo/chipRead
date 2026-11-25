@@ -118,6 +118,8 @@ Konventionen des Engravers (Repo `JohnsonRepo/engraver`): Nullpunkt G54 an der I
 
 ## Elektronik und Verkabelung
 
+Gezeichneter Schaltplan (gilt auch für die Napfstation): [`hardware/schaltplan_napfstation.svg`](../hardware/schaltplan_napfstation.svg).
+
 Zwei getrennte Akkus in der Box: Das Modul hängt allein am 9-V-Akku, ohne Regler. Der ESP32 läuft über sein USB-Kabel am NP-F750. Verbunden sind beide Seiten nur über die Datenleitung. Die Zuleitung der Spule läuft durch das Fenster der rechten Wange, den Durchlass der Abdeckung und den der Box zum Modul.
 
 **Variante A, gemeinsame Masse** (wie am Prüfstand, dort geprüft):

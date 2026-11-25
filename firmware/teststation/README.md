@@ -8,6 +8,8 @@ Optional ein **Entfernungssensor VL53L0X** (Napfstation, [`docs/12`](../../docs/
 
 ## Verkabelung
 
+Schaltplan: [`hardware/schaltplan_napfstation.svg`](../../hardware/schaltplan_napfstation.svg) (Variante A, Variante B und die Option RXD, erzeugt mit `hardware/schaltplan_napfstation.py`).
+
 Zwei getrennte Akkus: Das Modul hängt allein am 9-V-Akku, ohne Regler. Der ESP32 läuft über sein USB-Kabel am NP-F750 (5-V-Ausgang). ESP32, NP-F und USB-Kabel mindestens 30 cm von der Antenne entfernt.
 
 **Variante A, gemeinsame Masse** (Standard, wie am Prüfstand):
