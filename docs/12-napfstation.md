@@ -5,7 +5,7 @@ Ein zweiter Teststand am Napf, diesmal **komplett gedruckt** (keine Spanplatte, 
 - **Entfernungssensor VL53L0X testen:** Er sitzt hinter dem Napf und schaut über den Napf zur Katze. Damit lässt sich prüfen, ob er einen Besuch am Napf zuverlässig erkennt, auch ohne Chiplesung.
 - **Flache Antenne als Ausgangspunkt:** Die 97er-Antenne des ZC-134 liegt flach unter dem Napf. Eine geneigte Fassung kann später folgen, sie nutzt dieselbe Box.
 
-**Stand 24.11.2026:** Fusion-Skript `cad/Napfstation/Napfstation.py` (Rev. 13: für den Napf des Entwicklers, unten Ø 75, oben Ø 105, 45 mm hoch; kurze Seitenwände, Antennendeckel; Schacht für die VL53L0X-Platine HW-843, Fenster oben offen; Montageöffnung mit Schieber für das Lesemodul; Passprobe mit `PASSPROBE = True`) geschrieben. Getestet sind nur die Maßprüfung ohne Fusion und ein Lauf gegen eine Nachbildung der Fusion-Schnittstelle, nicht in Fusion selbst. Noch nichts gedruckt. Firmware mit VL53L0X (`firmware/teststation`, 23.11.2026): baut, 29 Tests bestanden, am Sensor noch ungeprüft. App (`ios/`, 24.11.2026) zeigt Abstand, Schwelle und Sensorbesuche: Logik unter Linux getestet, Oberfläche noch nicht in Xcode gebaut.
+**Stand 24.11.2026:** Fusion-Skript `cad/Napfstation/Napfstation.py` (Rev. 13: für den Napf des Entwicklers, unten Ø 75, oben Ø 105, 45 mm hoch; kurze Seitenwände, Antennendeckel; Schacht für die VL53L0X-Platine HW-843, Fenster oben offen; Montageöffnung mit Schieber für das Lesemodul; Passprobe mit `PASSPROBE = True`) geschrieben. Getestet sind nur die Maßprüfung ohne Fusion und ein Lauf gegen eine Nachbildung der Fusion-Schnittstelle, nicht in Fusion selbst. Gedruckt ist bisher nur die [Passprobe](#passprobe) (25.11.2026): Sensorschacht, Schwalbenschwanz und Antennendeckel passen, der Schieberschlitz ist danach 2,4 mm (Rev. 13). Firmware mit VL53L0X (`firmware/teststation`, 23.11.2026): baut, 29 Tests bestanden, am Sensor noch ungeprüft. App (`ios/`, 24.11.2026) zeigt Abstand, Schwelle und Sensorbesuche: Logik unter Linux getestet, Oberfläche noch nicht in Xcode gebaut.
 
 ## Vorgaben (23.11.2026)
 
@@ -201,7 +201,7 @@ Messwerte in [06](06-testplan.md) eintragen.
 4. Firmware mit VL53L0X am echten Sensor prüfen. App in Xcode bauen (die Oberfläche ist noch nie übersetzt worden) und mit der Station prüfen.
 5. Später: geneigte Fassung des Sockels mit denselben Taschen für die Laschen der Box.
 6. Nehmen die Katzen den Gang an (180 mm breit, 113 mm tief, 150 mm hoch)? Sonst `GANG_B` oder `WAND_H` ändern. Zwischen Napfrand und Wand bleiben je 37 mm.
-7. Passungen: Klemmrippen des Antennendeckels (`ANT_DECKEL_PRESS`), Schwalbenschwänze (`SCHWALBE_SPIEL`), Schieber in den Führungen (`SCHIEBER_SPIEL`, nach der ersten Probe 0,4 mm zur Dicke) und Sensorschacht mit der [Passprobe](#passprobe) einstellen, bevor die Box gedruckt wird.
+7. Passungen: mit der [Passprobe](#passprobe) eingestellt (25.11.2026). Sensorschacht, Schwalbenschwanz und Antennendeckel passen mit den Startwerten, der Schieberschlitz ist 2,4 mm (`SCHIEBER_SPIEL` 0,4). Am echten Schieber (108 mm) nach dem Druck der Box noch einmal prüfen.
 
 ## Quellen
 

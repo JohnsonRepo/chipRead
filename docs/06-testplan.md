@@ -173,7 +173,7 @@ Ausschnitte aus `cad/Napfstation/Napfstation.py` mit `PASSPROBE = True` ([12](12
 
 | Datum | Teil | Ergebnis | neuer Wert im Skript |
 |---|---|---|---|
-| 25.11.2026 | Führung (Schlitz 2,5 mm), Streifen 1,8 / 2,0 / 2,2 mm | 2,0 mm (echte Dicke des Schiebers) wackelt leicht | `SCHIEBER_SPIEL` 0,5 → **0,4** (Schlitz 2,4 mm, Rev. 13) |
-| | Sensorschacht mit HW-843 | | |
-| | Schwalbenschwanz | | |
-| | Antennendeckel | | |
+| 25.11.2026 | Führung (Schlitz 2,5 mm), Streifen 1,8 / 2,0 / 2,2 mm | 2,0 mm (echte Dicke des Schiebers) wackelt leicht, 2,2 mm geht leicht | `SCHIEBER_SPIEL` 0,5 → **0,4** (Schlitz 2,4 mm, Rev. 13). Zwischen beiden, mit Reserve für den 108 mm langen Schieber |
+| 25.11.2026 | Sensorschacht mit HW-843 | passt | bleibt (`SENSOR_SPIEL` 0,25, `SENSOR_SCHLITZ_SPIEL` 0,4) |
+| 25.11.2026 | Schwalbenschwanz | passt | bleibt (`SCHWALBE_SPIEL` 0,2) |
+| 25.11.2026 | Antennendeckel | passt | bleibt (`ANT_DECKEL_PRESS` 0,15) |
