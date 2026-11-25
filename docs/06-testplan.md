@@ -179,6 +179,7 @@ Ausschnitte aus `cad/Napfstation/Napfstation.py` mit `PASSPROBE = True` ([12](12
 | 25.11.2026 | Schwalbenschwanz | passt | bleibt (`SCHWALBE_SPIEL` 0,2) |
 | 25.11.2026 | Antennendeckel | passt | bleibt (`ANT_DECKEL_PRESS` 0,15) |
 | 25.11.2026 | Box gedruckt (Rev. 13), echter Schieber 108 mm in den Führungen | gleitet gut | `SCHIEBER_SPIEL` 0,4 bestätigt |
+| 25.11.2026 | Sockel und Antennendeckel (Rev. 13) mit der echten Antenne | Antenne geht nicht ganz in die Nut (0,2 mm Spiel je Seite, 0,3 mm Luft), der Antennendeckel nicht bündig hinein, die Unterseite ist nicht glatt | Rev. 14: `NUT_SPIEL` 0,2 → **1,5**, `NUT_LUFT` 0,3 → **1,0** (Nut 4,5 × 2,8 mm), Sammelkanal 6 mm breit, Kanal 2,8 mm tief. Zu viel Spiel stört beim Test nicht, in der Falle füllt Silikon die Lücke (Vorgabe). Sockel und Deckel neu drucken |
 
 ## Napf- und Teststation: Versorgung
 

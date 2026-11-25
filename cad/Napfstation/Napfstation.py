@@ -46,7 +46,7 @@ except ImportError:            # außerhalb von Fusion: nur Maßprüfung
     adsk = None
 
 SKRIPT_NAME = 'Napfstation'    # = Dateiname des Skripts
-REVISION = 13                  # bei jeder Änderung hochzählen
+REVISION = 14                  # bei jeder Änderung hochzählen
 # r1: Erste Fassung (Vorgabe 23.11.2026): Antenne flach in einer Nut unter dem Sockel,
 #     Napfmulde Ø 80, Box hinter dem Napf mit Schacht für den VL53L0X.
 # r2: Sockellänge richtet sich auch nach Antenne, Sammelkanal und Taschen. Mit kleinem
@@ -94,6 +94,16 @@ REVISION = 13                  # bei jeder Änderung hochzählen
 #     70/80/90/100 mm.
 # r13: Passprobe 25.11.2026: Der 2,0-mm-Schieberstreifen wackelte im 2,5-mm-Schlitz leicht.
 #     SCHIEBER_SPIEL 0,4 statt 0,5 (Schlitz 2,4 mm), die Führungen rücken 0,1 mm an die Wand.
+# r14: Die Antenne lag nicht ganz in der Nut, der Antennendeckel ging nicht bündig hinein
+#     (25.11.2026). Nut mit deutlich mehr Spiel (Vorgabe: zu viel Spiel stört beim Test nicht,
+#     in der Falle füllt später Silikon die Lücke): NUT_SPIEL 1,5 statt 0,2 mm je Seite (Nut
+#     4,5 statt 1,9 mm breit), NUT_LUFT 1,0 statt 0,3 mm (2,8 statt 2,1 mm tief), Sammelkanal
+#     6 statt 4 mm breit, Kanal der Zuleitung so tief wie die Nut (2,8 statt 2,5 mm). Unter
+#     der Mulde bleiben 1,2 statt 1,9 mm (DECKE_MIN). Sockelhöhe, Napfhöhe und Box bleiben
+#     gleich, der Sockel wird 1,3 mm länger, der Antennendeckel breiter: beide neu drucken.
+#     Die Antenne liegt im Modell jetzt auf dem Deckel (so liegt sie im Betrieb) statt oben
+#     in der Nut. Die Sockellänge hält jetzt auch die Vertiefung des Deckels von den Taschen
+#     fern (bei kleinem Napf trafen sie sich), die Zuleitung zählt ab dem Rand der Spule.
 
 # True: nur die Passprobe statt der Station (eigenes Dokument). Danach die gefundenen Spiele
 # unten eintragen und wieder False setzen.
@@ -106,8 +116,8 @@ SPULE_AUSSEN = 100.0
 SPULE_INNEN = 97.0
 SPULE_DICKE = 1.8              # hohe Drahtspule, liegt flach
 SPULE_ECKRADIUS = 5.0          # außen, gemessen
-NUT_SPIEL = 0.2                # je Seite
-NUT_LUFT = 0.3                 # über der Spule
+NUT_SPIEL = 1.5                # je Seite (Rev. 14, vorher 0,2: Antenne passte nicht ganz hinein)
+NUT_LUFT = 1.0                 # über der Spule (Rev. 14, vorher 0,3)
 
 # --- Napf ---------------------------------------------------------------------
 NAPF_FUSS_D = 75.0             # unten (Angabe 24.11.2026, kleinerer Napf)
@@ -120,14 +130,15 @@ NAPF_LUFT_BOX = 3.0            # Napfrand oben bis zur Box
 
 # --- Sockel -------------------------------------------------------------------
 SOCKEL_B = 130.0
-SOCKEL_H = 8.5                 # Antennendeckel 1,5 + Nut 2,1 + 1,9 unter der Mulde + Mulde 3
+SOCKEL_H = 8.5                 # Antennendeckel 1,5 + Nut 2,8 + 1,2 unter der Mulde + Mulde 3
+DECKE_MIN = 1.2                # über Nut und Kanälen unter der Mulde mindestens (6 Schichten)
 RAND_VORN = 10.0               # Vorderkante bis Antennennut
 RAND_HINTEN = 10.0             # Napfmulde bis Hinterkante
 TASCHE_STEG = 2.0              # Steg zwischen Sammelkanal und Taschen der Laschen
 ECKE_R = 6.0                   # senkrechte Ecken
 KANTE_R = 1.5                  # Oberkanten (Katze)
-SAMMEL_B = 4.0                 # Kanal hinter der Nut, nimmt die Zuleitung an jeder Stelle auf
-KANAL_B, KANAL_T = 6.0, 2.5    # Kanal für die Zuleitung zur Box
+SAMMEL_B = 6.0                 # Kanal hinter der Nut, nimmt die Zuleitung an jeder Stelle auf (Rev. 14: 6 statt 4)
+KANAL_B = 6.0                  # Kanal für die Zuleitung zur Box, so tief wie die Nut (Rev. 14)
 KANAL_Y = -25.0
 KANTE_UNTEN_R = 0.4            # Unterkanten gegen den Elefantenfuß (Passungen)
 
@@ -245,19 +256,21 @@ def masse():
     xa = RAND_VORN + nut_a / 2                     # Antennenmitte
     xb = xa + ANTENNE_VERSATZ                      # Napfmitte
     sammel_ende = xa + nut_a / 2 + SAMMEL_B
-    # Sockel reicht hinter die Napfmulde und hinter Sammelkanal und Taschen der Laschen
+    # Sockel reicht hinter die Napfmulde und hinter Sammelkanal, Vertiefung des Antennendeckels
+    # und Taschen der Laschen (Rev. 14: auch die Vertiefung, sonst trafen sich bei kleinem Napf
+    # Tasche und Vertiefung)
     L = max(xb + MULDE_D / 2 + RAND_HINTEN,
             xb + NAPF_OBEN_D / 2 + NAPF_LUFT_BOX - BOX_LUFT,
-            sammel_ende + TASCHE_STEG + LASCHE_L + SPIEL_LOCKER - BOX_LUFT)
+            sammel_ende + ANT_DECKEL_RAND + TASCHE_STEG + LASCHE_L + SPIEL_LOCKER - BOX_LUFT)
     m = dict(nut_a=nut_a, nut_i=nut_i, nut_t=nut_t, nut_z=nut_z, nut_r_a=SPULE_ECKRADIUS + NUT_SPIEL,
              nut_r_i=max(0.5, SPULE_ECKRADIUS - (SPULE_AUSSEN - SPULE_INNEN) / 2 - NUT_SPIEL),
              xa=xa, xb=xb, L=L, mulde_boden=SOCKEL_H - MULDE_T)
-    # Antenne liegt oben in der Nut an
-    m['antenne_z'] = (nut_z[1] - SPULE_DICKE, nut_z[1])
-    m['antenne_mitte_z'] = nut_z[1] - SPULE_DICKE / 2
+    # Antenne liegt auf dem Antennendeckel, darüber NUT_LUFT (so liegt sie im Betrieb)
+    m['antenne_z'] = (nut_z[0], nut_z[0] + SPULE_DICKE)
+    m['antenne_mitte_z'] = nut_z[0] + SPULE_DICKE / 2
     m['sammel_x'] = (xa + nut_a / 2 - 1.0, sammel_ende)
     m['kanal_x'] = (m['sammel_x'][0], L + 1)
-    m['kanal_z'] = (ANT_DECKEL_D, ANT_DECKEL_D + KANAL_T)
+    m['kanal_z'] = nut_z                           # so tief wie die Nut
     # Vertiefung für den Antennendeckel: Rahmen um Nut und Sammelkanal, Zunge über dem
     # Kanal bis zur Hinterkante, vorn eine Kerbe zum Heraushebeln. (x0, x1, y0, y1)
     r = ANT_DECKEL_RAND
@@ -383,12 +396,16 @@ def pruefen():
     rand = min(nut[0][0], L - nut[0][1], SOCKEL_B / 2 - m['nut_a'] / 2)
     if rand < 5:
         fehler.append('Antennennut nur {:.1f} mm vom Rand'.format(rand))
+    zeilen.append('Antennennut {:.1f} mm breit ({:.1f} mm Spiel je Seite), {:.1f} mm tief ({:.1f} mm Luft über '
+                  'der Spule), Sammelkanal {:.0f} mm, Kanal {:.0f} x {:.1f} mm'.format(
+                      (m['nut_a'] - m['nut_i']) / 2, NUT_SPIEL, m['nut_t'], NUT_LUFT, SAMMEL_B, KANAL_B,
+                      m['kanal_z'][1] - m['kanal_z'][0]))
     unter_mulde = m['mulde_boden'] - m['nut_z'][1]
-    if unter_mulde < 1.5:
+    if unter_mulde < DECKE_MIN - 1e-6:
         fehler.append('Über der Antenne unter der Mulde nur {:.1f} mm'.format(unter_mulde))
-    zeilen.append('Über der Antenne {:.1f} mm Material, unter der Mulde {:.1f} mm'.format(
+    zeilen.append('Über der Nut {:.1f} mm Material, unter der Mulde {:.1f} mm'.format(
         SOCKEL_H - m['nut_z'][1], unter_mulde))
-    if m['mulde_boden'] - m['kanal_z'][1] < 1.2:
+    if m['mulde_boden'] - m['kanal_z'][1] < DECKE_MIN - 1e-6:
         fehler.append('Kanal der Zuleitung zu dicht unter der Mulde')
     # Antennendeckel: Vertiefung im Sockel, Abstand zu Rand und Taschen
     ax0, ax1, ay0, ay1 = m['ad_aussen']
@@ -488,7 +505,7 @@ def pruefen():
     # Antennenzuleitung: aus der Spule hinten rechts (bei y = KANAL_Y) durch den Kanal und den
     # Durchlass bis zu den Anschlüssen im Lesemodul
     modul = [q for q in elektronik_quader(m) if q[0] == 'REF_Lesemodul'][0]
-    bedarf = (L - (xa + m['nut_a'] / 2)) + (modul[1][0] - L) + ZULEITUNG_ZUGABE
+    bedarf = (L - (xa + SPULE_AUSSEN / 2)) + (modul[1][0] - L) + ZULEITUNG_ZUGABE
     if bedarf > ANTENNE_ZULEITUNG:
         zeilen.append('ACHTUNG Antennenzuleitung: {:.0f} mm vorhanden, bis ins Lesemodul in der Box sind es ca. '
                       '{:.0f} mm (Ausgang hinten rechts an der Spule). Um mindestens ca. {:.0f} mm verlängern, verdrillt '

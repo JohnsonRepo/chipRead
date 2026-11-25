@@ -5,7 +5,7 @@ Ein zweiter Teststand am Napf, diesmal **komplett gedruckt** (keine Spanplatte, 
 - **Entfernungssensor VL53L0X testen:** Er sitzt hinter dem Napf und schaut über den Napf zur Katze. Damit lässt sich prüfen, ob er einen Besuch am Napf zuverlässig erkennt, auch ohne Chiplesung.
 - **Flache Antenne als Ausgangspunkt:** Die 97er-Antenne des ZC-134 liegt flach unter dem Napf. Eine geneigte Fassung kann später folgen, sie nutzt dieselbe Box.
 
-**Stand 24.11.2026:** Fusion-Skript `cad/Napfstation/Napfstation.py` (Rev. 13: für den Napf des Entwicklers, unten Ø 75, oben Ø 105, 45 mm hoch; kurze Seitenwände, Antennendeckel; Schacht für die VL53L0X-Platine HW-843, Fenster oben offen; Montageöffnung mit Schieber für das Lesemodul; Passprobe mit `PASSPROBE = True`) geschrieben. Getestet sind nur die Maßprüfung ohne Fusion und ein Lauf gegen eine Nachbildung der Fusion-Schnittstelle, nicht in Fusion selbst. Gedruckt (25.11.2026): die [Passprobe](#passprobe), danach die Box nach Rev. 13. Sensorschacht, Schwalbenschwanz und Antennendeckel passten in der Probe, der echte Schieber gleitet in den Führungen (Schlitz 2,4 mm) gut. Firmware mit VL53L0X (`firmware/teststation`, 23.11.2026): baut, 29 Tests bestanden, am Sensor noch ungeprüft. App (`ios/`, 24.11.2026) zeigt Abstand, Schwelle und Sensorbesuche: Logik unter Linux getestet, Oberfläche noch nicht in Xcode gebaut.
+**Stand 25.11.2026:** Fusion-Skript `cad/Napfstation/Napfstation.py` (Rev. 14: für den Napf des Entwicklers, unten Ø 75, oben Ø 105, 45 mm hoch; kurze Seitenwände, Antennendeckel; Schacht für die VL53L0X-Platine HW-843, Fenster oben offen; Montageöffnung mit Schieber für das Lesemodul; Passprobe mit `PASSPROBE = True`; Antennennut mit reichlich Spiel) geschrieben. Getestet sind nur die Maßprüfung ohne Fusion und ein Lauf gegen eine Nachbildung der Fusion-Schnittstelle, nicht in Fusion selbst. Gedruckt (25.11.2026): die [Passprobe](#passprobe), danach die Box nach Rev. 13. Sensorschacht, Schwalbenschwanz und Antennendeckel passten in der Probe, der echte Schieber gleitet in den Führungen (Schlitz 2,4 mm) gut. Im Sockel nach Rev. 13 ging die Antenne nicht ganz in die Nut, der Antennendeckel nicht bündig hinein: Rev. 14 gibt der Nut deutlich mehr Spiel, **Sockel und Antennendeckel neu drucken**, die Box bleibt. Firmware mit VL53L0X (`firmware/teststation`, 23.11.2026): baut, 29 Tests bestanden, am Sensor noch ungeprüft. App (`ios/`, 24.11.2026) zeigt Abstand, Schwelle und Sensorbesuche: Logik unter Linux getestet, Oberfläche noch nicht in Xcode gebaut.
 
 ## Vorgaben (23.11.2026)
 
@@ -21,7 +21,7 @@ Ein zweiter Teststand am Napf, diesmal **komplett gedruckt** (keine Spanplatte, 
 ## Aufbau
 
 ```
- Schnitt durch die Mitte, Katze links, Maße in mm. Dahinter die Seitenwand (ab x = 43, 150 mm hoch).
+ Schnitt durch die Mitte, Katze links, Maße in mm. Dahinter die Seitenwand (ab x = 44, 150 mm hoch).
 
                                                  ┌──────────────────┐ ─┬─ 114
                  Sichtfeld ca. 25°               │ Deckel           │  │
@@ -33,17 +33,17 @@ Ein zweiter Teststand am Napf, diesmal **komplett gedruckt** (keine Spanplatte, 
  │ Sockel 8,5 mm      ╰── Mulde Ø 76 ──╯      │═══╡                  │  │
  └▄▄─────────────────────────────▄▄───────────┘   └──────────────────┘ ─┴─ 0
   ▲ Antenne in der Nut, darunter der Antennendeckel  ▲ Laschen der Box
-  0           60 = Antennenmitte  100 = Napfmitte  155                  246
+  0       61,5 = Antennenmitte  101,5 = Napfmitte  157                  248
 ```
 
 Koordinaten: x ab der Vorderkante (Seite der Katze) nach hinten, y quer, z ab dem Boden.
 
 | Teil | Lage, Maße | Bemerkung |
 |---|---|---|
-| Sockel_flach | 155 × 130 × 8,5 mm | Oberkanten und Ecken gerundet. Unten liegt die Antenne in einer Nut (Form der Spule, 0,2 mm Spiel je Seite, 2,1 mm tief), darunter eine 1,5 mm flache Vertiefung für den Antennendeckel. Oben bleibt die Fläche glatt. Über der Antenne 4,9 mm Material, unter der Mulde 1,9 mm |
-| Antennendeckel | Rahmen 110 × 106 × 1,5 mm, dazu eine Zunge über dem Kanal bis zur Hinterkante | wird von unten bündig in die Vertiefung gedrückt und hält Antenne und Zuleitung. 8 Klemmrippen (Ø 1, drücken 0,15 mm in die Wand), kein Metall, keine Schrauben. Vorn eine Kerbe zum Heraushebeln |
-| Napfmulde | Ø 76 mm, 3 mm tief, Mitte 100 mm hinter der Vorderkante | Rand gerundet, 0,5 mm Spiel je Seite um den Napffuß (Ø 75). Oben ist der Napf 105 mm breit, hinten bleiben 3 mm bis zur Box |
-| Antenne | flach, Mitte 60 mm hinter der Vorderkante, also **40 mm vor der Napfmitte**, 2,8 mm unter dem Napfboden | nicht mittig unter dem Napf, siehe [Was das Modell sagt](#was-das-modell-sagt). Zuleitung hinten in einen Sammelkanal, durch einen Kanal unter dem Sockel (2,5 mm tief, bei y = −25) zur Box |
+| Sockel_flach | 157 × 130 × 8,5 mm | Oberkanten und Ecken gerundet. Unten liegt die Antenne in einer Nut (Form der Spule, seit Rev. 14 mit 1,5 mm Spiel je Seite, also 4,5 mm breit, und 2,8 mm tief, 1 mm Luft über der Spule), darunter eine 1,5 mm flache Vertiefung für den Antennendeckel. Das Spiel ist gewollt: Die Antenne liegt lose auf dem Deckel, in der Falle füllt später Silikon die Lücke. Oben bleibt die Fläche glatt. Über der Nut 4,2 mm Material, unter der Mulde 1,2 mm |
+| Antennendeckel | Rahmen 115 × 109 × 1,5 mm, dazu eine Zunge über dem Kanal bis zur Hinterkante | wird von unten bündig in die Vertiefung gedrückt und hält Antenne und Zuleitung. 8 Klemmrippen (Ø 1, drücken 0,15 mm in die Wand), kein Metall, keine Schrauben. Vorn eine Kerbe zum Heraushebeln |
+| Napfmulde | Ø 76 mm, 3 mm tief, Mitte 101,5 mm hinter der Vorderkante | Rand gerundet, 0,5 mm Spiel je Seite um den Napffuß (Ø 75). Oben ist der Napf 105 mm breit, hinten bleiben 3 mm bis zur Box |
+| Antenne | flach, Mitte 61,5 mm hinter der Vorderkante, also **40 mm vor der Napfmitte**. Sie liegt auf dem Antennendeckel, ihre Mitte 3,1 mm unter dem Napfboden | nicht mittig unter dem Napf, siehe [Was das Modell sagt](#was-das-modell-sagt). Zuleitung hinten in einen Sammelkanal (6 mm breit), durch einen Kanal unter dem Sockel (6 × 2,8 mm, bei y = −25) zur Box |
 | Elektronikbox | 91 × 130 × 114 mm direkt hinter dem Sockel, innen 86 × 125 × 112 mm, an jeder Seite vorn zwei Schwalbenschwanz-Leisten | Platzhalter im Modell: Lesemodul 33 × 33 (vorn hinter der Montageöffnung, neben dem Durchlass der Zuleitung), ESP32 58,4 × 31,4, NP-F750 (dahinter 22 mm frei für den USB-Stecker), 9-V-Akku stehend (bleibt frei, wenn das Modul am 8-V-Ausgang der NP-F-Platte hängt). Alles Schätzungen außer den Platinen |
 | Montageöffnung | 38 × 21,5 mm unten in der Vorderwand der Box, auf der Seite der Zuleitung (rechts aus Sicht der Katze), vom Boden bis 15 mm über die Oberseite des Sockels | in der Box kann man nicht löten, und die Antenne ist schon an das Lesemodul gelötet: Das Modul wird flach durch die Öffnung geschoben, bei angesetzter Box über den Sockel (Napf heraus), bei abgenommener Box auf Höhe des Bodens. Das Modul ist 33 × 33 mm, 12 mm hoch mit Bauteilen (gemessen 24.11.2026); die Öffnung ist je Seite 2,5 mm breiter und über dem Sockel 3 mm höher (Drahtenden). Ihre Oberkante ist eine Brücke von 38 mm; hängt sie beim Druck etwas durch, schadet das nicht |
 | Elektronikbox_Schieber | 43,8 × 108 × 2 mm, innen an der Vorderwand | verschließt die Montageöffnung von innen. Gleitet von oben in zwei Führungen (Leiste an der Seitenwand, Steg mit Leiste zum Sensorschacht hin, 0,4 mm Spiel zur Dicke nach der Passprobe), steht auf dem Boden. Unten eine Kerbe 7 × 6 mm genau vor dem Kanal der Zuleitung, oben ein Griffloch 14 × 7 mm zum Herausziehen. Der Kragen des Deckels hält ihn unten |
@@ -83,14 +83,14 @@ Die Teststation-Firmware wertet den Sensor aus (Einzelheiten in [`firmware/tests
 
 | Antennenmitte vor der Napfmitte | wie angenommen | 3 cm weiter vorn | 3 cm höher | 3 cm tiefer | Chip links |
 |---|---|---|---|---|---|
-| 0 (mittig unter dem Napf) | 22 % | 6 % | 2 % | 51 % | 16 % |
+| 0 (mittig unter dem Napf) | 22 % | 6 % | 2 % | 51 % | 15 % |
 | 2 cm | 34 % | 16 % | 5 % | 69 % | 26 % |
-| 3 cm | 38 % | 22 % | 6 % | 75 % | 30 % |
-| **4 cm (gebaut)** | **42 %** | **28 %** | **7 %** | **78 %** | **33 %** |
-| 5 cm | 42 % | 34 % | 7 % | 78 % | 33 % |
-| 6 cm | 39 % | 38 % | 6 % | 77 % | 31 % |
+| 3 cm | 37 % | 22 % | 6 % | 75 % | 30 % |
+| **4 cm (gebaut)** | **41 %** | **27 %** | **7 %** | **78 %** | **32 %** |
+| 5 cm | 41 % | 34 % | 6 % | 78 % | 32 % |
+| 6 cm | 38 % | 37 % | 6 % | 76 % | 30 % |
 
-Anteil der Nackenpositionen mit Feldreserve ≥ 1. Eine flache Antenne liest einen längs liegenden Chip direkt über ihrer Mitte schlecht, weil das Feld dort senkrecht steht. Vor ihrem Rand kippt das Feld, deshalb liest sie besser, wenn der Nacken über ihrer vorderen Hälfte liegt. 4 und 5 cm Versatz sind gleich gut. Gebaut sind 4 cm (`ANTENNE_VERSATZ = 40`), weil die Box dann 10 mm näher steht und die 100-mm-Zuleitung reicht (mit 5 cm wären es knapp 101 mm nötig). Mittig unter dem Napf läge der Nacken zu weit vor der Antenne (22 %). Mit der Händlerangabe (18 cm) liegen alle Werte höher, 4 und 5 cm sind dann ebenfalls gleich (77 %).
+Anteil der Nackenpositionen mit Feldreserve ≥ 1 (seit Rev. 14 liegt die Antenne im Modell auf dem Antennendeckel wie im Betrieb, 0,3 mm tiefer als vorher angenommen; die Werte sinken dadurch um höchstens einen Prozentpunkt). Eine flache Antenne liest einen längs liegenden Chip direkt über ihrer Mitte schlecht, weil das Feld dort senkrecht steht. Vor ihrem Rand kippt das Feld, deshalb liest sie besser, wenn der Nacken über ihrer vorderen Hälfte liegt. 4 und 5 cm Versatz sind gleich gut. Gebaut sind 4 cm (`ANTENNE_VERSATZ = 40`), weil die Box dann 10 mm näher steht und die 100-mm-Zuleitung reicht (mit 5 cm wären es knapp 101 mm nötig). Mittig unter dem Napf läge der Nacken zu weit vor der Antenne (22 %). Mit der Händlerangabe (18 cm) liegen alle Werte höher, 4 und 5 cm sind dann ebenfalls fast gleich (77 und 76 %).
 
 Feld 12 cm über der flachen Antenne (Modell, relativ zur Mitte), also ungefähr in Nackenhöhe:
 
@@ -109,13 +109,13 @@ In der Kastenfalle kommt die Katze immer von vorn, der Gang ist nur 25 cm breit.
 
 | Katze frisst | Antenne mittig | 40 mm versetzt (gebaut) |
 |---|---|---|
-| von vorn | 22 / 16 % | **42 / 33 %** |
+| von vorn | 22 / 15 % | **41 / 32 %** |
 | 30° schräg von rechts (von vorn gesehen), Box rechts von ihr | 22 / 15 % | 36 / 43 % |
-| 30° schräg von links, Box links von ihr | 22 / 15 % | 36 / 12 % |
+| 30° schräg von links, Box links von ihr | 22 / 15 % | 36 / 11 % |
 | 45° schräg von rechts, Box rechts von ihr | 22 / 15 % | 32 / 44 % |
 | 45° schräg von links, Box links von ihr | 22 / 15 % | 32 / 6 % |
-| von der rechten Seite, Box rechts von ihr | 22 / 16 % | 16 / 29 % |
-| von der linken Seite, Box links von ihr | 22 / 16 % | **16 / 0 %** |
+| von der rechten Seite, Box rechts von ihr | 22 / 15 % | 15 / 28 % |
+| von der linken Seite, Box links von ihr | 22 / 15 % | **15 / 0 %** |
 
 Die Werte gelten für den Napf des Entwicklers (oben Ø 105).
 
@@ -124,7 +124,7 @@ Die Werte gelten für den Napf des Entwicklers (oben Ø 105).
 - Am schlechtesten von der linken Seite: Der Chip sitzt links im Nacken und zeigt dann zur Box, also weg von der Antenne. Von rechts zeigt er zur Antenne hin und liest sogar besser als von vorn.
 - Auch der **VL53L0X** schaut nur schmal über die Napfmitte nach vorn (Sichtfeld 25°, an der Napfmitte ca. ±12 mm breit). Frisst die Katze von der Seite, kann er sie verpassen.
 
-Damit die Messung zur Kastenfalle passt, soll die Katze von vorn fressen. Dafür gibt es seit Rev. 3 die **Seitenwände** an der Box, seit Rev. 4 nur so lang, wie der Napf es verlangt. Ganz von der Seite geht es dann nicht mehr. Schräg bleibt möglich, weil der Nacken beim Fressen vor dem Anfang der Wände liegt. 30° schräg: 36 % statt 42 %, mit Chip links 12 % (Box links von der Katze) bis 43 % (Box rechts), von vorn 33 %. Beim Messen notieren, aus welcher Richtung die Katzen fressen.
+Damit die Messung zur Kastenfalle passt, soll die Katze von vorn fressen. Dafür gibt es seit Rev. 3 die **Seitenwände** an der Box, seit Rev. 4 nur so lang, wie der Napf es verlangt. Ganz von der Seite geht es dann nicht mehr. Schräg bleibt möglich, weil der Nacken beim Fressen vor dem Anfang der Wände liegt. 30° schräg: 36 % statt 41 %, mit Chip links 11 % (Box links von der Katze) bis 43 % (Box rechts), von vorn 32 %. Beim Messen notieren, aus welcher Richtung die Katzen fressen.
 
 Ob eine geneigte Antenne hier mehr bringt, soll die spätere geneigte Fassung zeigen. Die Werte aus [11](11-teststation-napf.md) gelten für einen erhöhten Napf und eine andere Nackenzone und sind nicht direkt vergleichbar. Absolute Werte gelten erst nach der Kalibrierung.
 
@@ -134,8 +134,8 @@ Ob eine geneigte Antenne hier mehr bringt, soll die spätere geneigte Fassung ze
 2. **Passprobe** drucken und die Spiele einstellen, bevor die große Box läuft ([Passprobe](#passprobe)).
 3. In Fusion ausführen, Körper ohne `REF_` als STL exportieren.
 4. Drucken in PETG, ohne Stützen: Sockel, Box und Antennendeckel wie modelliert (Unterseite aufs Bett), Deckel der Box mit dem Kragen nach oben, Distanzstücke und Schieber flach. Seitenwände flach mit der Außenseite aufs Bett (das Füllstück steht oben), Infill 10–15 %.
-5. Antenne von unten in die Nut legen, so drehen, dass die Zuleitung hinten rechts liegt, wo der Kanal beginnt (y = −25). Zuleitung durch den Kanal zur Box, sie reicht mit diesem Napf ohne Verlängerung ([Antennenzuleitung](#antennenzuleitung)). Das Lesemodul ist schon angelötet und hängt dabei an der Zuleitung, hinter dem Sockel ragen ca. 55 mm heraus.
-6. **Antennendeckel** von unten eindrücken, bis er bündig ist. Zum Öffnen an der Kerbe vorn mit einem Schraubendreher heraushebeln. Klemmt er zu stark oder hält er nicht, `ANT_DECKEL_PRESS` (Start 0,15 mm) ändern und nur den Deckel neu drucken.
+5. Antenne von unten in die Nut legen, so drehen, dass die Zuleitung hinten rechts liegt, wo der Kanal beginnt (y = −25). Zuleitung durch den Kanal zur Box, sie reicht mit diesem Napf ohne Verlängerung ([Antennenzuleitung](#antennenzuleitung)). Das Lesemodul ist schon angelötet und hängt dabei an der Zuleitung, hinter dem Sockel ragen ca. 55 mm heraus. Antenne und Zuleitung müssen ohne Druck ganz in Nut und Kanälen liegen. Das Spiel ist gewollt (Rev. 14: 1,5 mm je Seite, 1 mm Luft): Die Antenne liegt dann lose auf dem Deckel, in der Falle füllt später Silikon die Lücke.
+6. **Antennendeckel** von unten eindrücken, bis er bündig ist. Geht er nicht ganz hinein, liegt Antenne oder Zuleitung nicht ganz in der Nut (so am 25.11.2026 mit Rev. 13, deshalb Rev. 14). Zum Öffnen an der Kerbe vorn mit einem Schraubendreher heraushebeln. Klemmt er zu stark oder hält er nicht, `ANT_DECKEL_PRESS` (Start 0,15 mm) ändern und nur den Deckel neu drucken.
 7. Box hinter den Sockel stellen, Deckel ab, Schieber heraus. Das Lesemodul auf den Sockel legen und den Sockel auf die Laschen absenken (die Zapfen greifen in die Löcher). Die Zuleitung läuft dabei hinten in die Montageöffnung und von dort über den Sockel zum Modul, nicht zwischen Sockel und Box einklemmen.
 8. **Lesemodul einsetzen** (Antenne angelötet): Napf heraus. Das Modul flach, Bauteile oben, auf dem Sockel hinter der Mulde nach hinten durch die **Montageöffnung** in die Box schieben und von oben auf den Boden legen. Die Zuleitung unten in den Durchlass legen (die tiefe Aussparung am Rand der Öffnung zur Mitte hin). Dann den **Schieber** von oben in die zwei Führungen stecken und absenken, bis er auf dem Boden steht: Die Kerbe unten sitzt über der Zuleitung, sie wird nicht gequetscht. Herausnehmen: Deckel ab, Schieber am Griffloch hochziehen, Modul über den Sockel herausziehen. Die Box bleibt dabei am Sockel; mit abgenommener Box geht es auch auf Höhe des Bodens.
 9. **Seitenwände** von oben auf die Schwalbenschwänze der Box schieben, bis sie auf dem Boden stehen. Zu stramm: `SCHWALBE_SPIEL` (Start 0,2 mm je Flanke) erhöhen und die Wand neu drucken.
@@ -168,17 +168,17 @@ Mit dem ersten Napf (oben Ø 160) wären es ca. 160 mm gewesen. Falls doch verl�
 - Danach die Freifeld-Reichweite einmal messen ([06](06-testplan.md)), dann ist sie die Bezugsgröße für die Station.
 - Das Lesemodul näher an die Antenne zu setzen geht schlecht: Unter dem 8,5 mm dicken Sockel ist kein Platz. Daneben läge es im Feld der Antenne (seine Platine verstimmt sie) und in Reichweite der Katze.
 
-**Napfgröße und Zuleitung:** Je schmaler der Napf oben, desto weniger weit muss die Antenne nach vorn und desto näher steht die Box. Gerechnet mit `masse()` aus dem Skript und dem Modell aus `sim/teststation.py` (Napf 40 mm hoch, Reichweite 15 cm, jeweils der beste Versatz):
+**Napfgröße und Zuleitung:** Je schmaler der Napf oben, desto weniger weit muss die Antenne nach vorn und desto näher steht die Box. Gerechnet mit `masse()` aus dem Skript und dem Modell aus `sim/teststation.py` (Napf 40 mm hoch, Reichweite 15 cm, jeweils der beste Versatz; neu gerechnet mit Rev. 14):
 
 | Napf oben / unten | Antenne vor der Napfmitte | von vorn / Chip links | Zuleitung nötig | Sockel | Seitenwand | Sensor ab |
 |---|---|---|---|---|---|---|
-| Ø 80 / 70 | 30 mm | 42 / 33 % | 71 mm | 136 mm | 153 mm | 70 mm |
-| Ø 90 / 75 | 40 mm | 41 / 33 % | 84 mm | 148 mm | 160 mm | 70 mm |
-| **Ø 100 / 80** | 40 mm | 42 / 33 % | **88 mm** | 153 mm | 170 mm | 80 mm |
-| Ø 110 / 85 | 50 mm | 41 / 33 % | 103 mm | 168 mm | 180 mm | 80 mm |
-| Ø 120 / 90 | 50 mm | 42 / 33 % | 108 mm | 173 mm | 190 mm | 80 mm |
-| **Ø 105 / 75, 45 hoch (gewählt)** | 40 mm | 42 / 33 % | **91 mm** | 155 mm | 175 mm | 80 mm |
-| Ø 160 / 100 (erster Napf) | 70–80 mm | 42 / 33 % | 148–158 mm | 213–223 mm | 230 mm | 90 mm |
+| Ø 80 / 70 | 30 mm | 41 / 32 % | 73 mm | 139 mm | 155 mm | 70 mm |
+| Ø 90 / 75 | 40 mm | 40 / 33 % | 84 mm | 150 mm | 160 mm | 70 mm |
+| **Ø 100 / 80** | 40 mm | 41 / 32 % | **88 mm** | 154 mm | 170 mm | 80 mm |
+| Ø 110 / 85 | 50 mm | 40 / 33 % | 103 mm | 169 mm | 180 mm | 80 mm |
+| Ø 120 / 90 | 50 mm | 41 / 32 % | 108 mm | 174 mm | 190 mm | 80 mm |
+| **Ø 105 / 75, 45 hoch (gewählt)** | 40 mm | 41 / 32 % | **91 mm** | 157 mm | 175 mm | 80 mm |
+| Ø 160 / 100 (erster Napf) | 70–80 mm | 40–41 / 32 % | 148–158 mm | 214–224 mm | 230 mm | 90 mm |
 
 Bis Ø 100 oben reichen die 100 mm (die 35 mm im Modul und als Reserve sind geschätzt). Die Lesequote ändert sich im Modell nicht, weil die Antenne mit dem Nacken nach vorn oder hinten wandert. Für einen anderen Napf `NAPF_FUSS_D`, `NAPF_OBEN_D`, `NAPF_H` und `ANTENNE_VERSATZ` im Skript ändern.
 
@@ -201,7 +201,7 @@ Messwerte in [06](06-testplan.md) eintragen.
 4. Firmware mit VL53L0X am echten Sensor prüfen. App in Xcode bauen (die Oberfläche ist noch nie übersetzt worden) und mit der Station prüfen.
 5. Später: geneigte Fassung des Sockels mit denselben Taschen für die Laschen der Box.
 6. Nehmen die Katzen den Gang an (180 mm breit, 113 mm tief, 150 mm hoch)? Sonst `GANG_B` oder `WAND_H` ändern. Zwischen Napfrand und Wand bleiben je 37 mm.
-7. Passungen: mit der [Passprobe](#passprobe) eingestellt (25.11.2026). Sensorschacht, Schwalbenschwanz und Antennendeckel passen mit den Startwerten, der Schieberschlitz ist 2,4 mm (`SCHIEBER_SPIEL` 0,4). Am echten Schieber (108 mm) nach dem Druck der Box noch einmal prüfen.
+7. Passungen: mit der [Passprobe](#passprobe) eingestellt (25.11.2026). Sensorschacht, Schwalbenschwanz und Antennendeckel passen mit den Startwerten, der Schieberschlitz ist 2,4 mm (`SCHIEBER_SPIEL` 0,4). Am echten Schieber (108 mm) bestätigt. Antennennut: Mit 0,2 mm Spiel je Seite und 0,3 mm Luft ging die Antenne nicht ganz hinein (25.11.2026), seit Rev. 14 1,5 mm je Seite und 1 mm Luft. Nach dem Neudruck von Sockel und Antennendeckel das Ergebnis in [06](06-testplan.md#napfstation-passprobe) eintragen.
 
 ## Quellen
 
