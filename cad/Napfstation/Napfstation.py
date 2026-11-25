@@ -46,7 +46,7 @@ except ImportError:            # außerhalb von Fusion: nur Maßprüfung
     adsk = None
 
 SKRIPT_NAME = 'Napfstation'    # = Dateiname des Skripts
-REVISION = 12                  # bei jeder Änderung hochzählen
+REVISION = 13                  # bei jeder Änderung hochzählen
 # r1: Erste Fassung (Vorgabe 23.11.2026): Antenne flach in einer Nut unter dem Sockel,
 #     Napfmulde Ø 80, Box hinter dem Napf mit Schacht für den VL53L0X.
 # r2: Sockellänge richtet sich auch nach Antenne, Sammelkanal und Taschen. Mit kleinem
@@ -92,6 +92,8 @@ REVISION = 12                  # bei jeder Änderung hochzählen
 # r12: Sensormitte 4,35 mm über der Unterkante der Platine (gemessen 24.11.2026, vorher 4
 #     geschätzt). Der Anschlag im Schacht sitzt 0,35 mm tiefer, die Sensorhöhen bleiben
 #     70/80/90/100 mm.
+# r13: Passprobe 25.11.2026: Der 2,0-mm-Schieberstreifen wackelte im 2,5-mm-Schlitz leicht.
+#     SCHIEBER_SPIEL 0,4 statt 0,5 (Schlitz 2,4 mm), die Führungen rücken 0,1 mm an die Wand.
 
 # True: nur die Passprobe statt der Station (eigenes Dokument). Danach die gefundenen Spiele
 # unten eintragen und wieder False setzen.
@@ -167,7 +169,7 @@ MODUL = (33.0, 33.0, 12.0)     # ZC-134: 33 x 33 (Nutzerangabe), 12 hoch mit Bau
 MONTAGE_LUFT = (2.5, 3.0)      # Öffnung je Seite breiter und oben höher als das Modul
 MONTAGE_STEG = 3.0             # Vorderwand zwischen Öffnung und Seitenwand
 SCHIEBER_D = 2.0
-SCHIEBER_SPIEL = 0.5           # Schlitz der Führungen = Schieberdicke + Spiel (lang, flach gedruckt)
+SCHIEBER_SPIEL = 0.4           # Schlitz der Führungen = Schieberdicke + Spiel (Passprobe 25.11.2026: 0,5 wackelte leicht)
 SCHIEBER_SPIEL_Y = 0.2         # je Seite
 SCHIEBER_UEBER = 3.0           # so weit deckt der Schieber über die Öffnung hinaus
 FUEHRUNG_D = 1.6               # Leisten und Steg der Führungen
@@ -1199,7 +1201,8 @@ def passprobe_hinweise():
         'Probe_Schwalbe_Wand im Slicer wie die Seitenwand mit der Außenseite aufs Bett legen.',
         'Schieber: Streifen mit 1 / 2 / 3 Kerben = 1,8 / 2,0 / 2,2 mm, der mit 2 Kerben ist der echte Schieber. '
         'Er soll sich in der Führung von oben leicht schieben lassen und nicht klappern. Klemmt er: '
-        'SCHIEBER_SPIEL erhöhen (0,7). Geht auch der 2,2er leicht: SCHIEBER_SPIEL auf 0,3 senken.',
+        'SCHIEBER_SPIEL (jetzt {}) um 0,2 erhöhen. Wackelt er: um 0,1 senken, aber nur, wenn der 2,2er '
+        'noch leicht geht.'.format('{:.1f}'.format(SCHIEBER_SPIEL).replace('.', ',')),
         'Sensorschacht: die echte HW-843 mit angelöteter Stiftleiste von oben einschieben, bis sie auf dem '
         'Anschlag steht. Sie soll ohne Kraft gleiten, die Lötstellen vorn dürfen nicht hängen bleiben, der '
         'Sensorbaustein liegt frei im Fenster, die Dupont-Stecker passen hinten zwischen die Schienen. '
