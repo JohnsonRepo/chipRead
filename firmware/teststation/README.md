@@ -10,14 +10,14 @@ Optional ein **Entfernungssensor VL53L0X** (Napfstation, [`docs/12`](../../docs/
 
 Schaltplan: [`hardware/schaltplan_napfstation.svg`](../../hardware/schaltplan_napfstation.svg) (Variante A, Variante B und die Option RXD, erzeugt mit `hardware/schaltplan_napfstation.py`).
 
-Zwei getrennte Akkus: Das Modul hängt allein am 9-V-Akku, ohne Regler. Der ESP32 läuft über sein USB-Kabel am NP-F750 (5-V-Ausgang). ESP32, NP-F und USB-Kabel mindestens 30 cm von der Antenne entfernt.
+**Ein Akku für alles (Stand 25.11.2026):** NP-F750 mit Akkuplatte. Ihr **8-V-Ausgang** geht über eine Sicherung 0,5 A und den Schalter S1 direkt ans Modul, ohne Wandler: Die Akkuspannung (6,0–8,4 V) liegt im Bereich 5–9 V des Moduls. Der **USB-Ausgang** versorgt den ESP32. Den **12-V-Ausgang nie ans Modul** (höchstens 9 V). Keinen Step-up-Wandler einbauen, seine Störungen kosten Reichweite. Vorher prüfen, ob am 8-V-Ausgang die Akkuspannung direkt anliegt (voll ca. 8,2–8,4 V, sie sinkt mit der Ladung), und die Reichweite gegen den eigenen 9-V-Akku messen ([`docs/06`](../../docs/06-testplan.md#napf--und-teststation-versorgung)). Bisherige Lösung und nötig für Variante B: zwei getrennte Akkus, das Modul allein am 9-V-Akku. Akku, ESP32 und Kabel so weit wie möglich von der Antenne weg.
 
 **Variante A, gemeinsame Masse** (Standard, wie am Prüfstand):
 
 | Lesemodul ZC-134 | nach | Hinweis |
 |---|---|---|
-| +5-9V | 9-V-Akku + (über Schalter) | kein Regler |
-| GND | 9-V-Akku − **und** ESP32 GND | gemeinsame Masse, sonst kommt kein Signal an |
+| +5-9V | 8-V-Ausgang der NP-F-Platte + über Sicherung 0,5 A und Schalter S1 (oder eigener 9-V-Akku) | kein Regler, nie der 12-V-Ausgang |
+| GND | 8-V-Ausgang − **und** ESP32 GND, kurze Leitung | gemeinsame Masse, sonst kommt kein Signal an |
 | TXD | BAT85: Kathode an TXD, Anode an GPIO 26. Dazu 10 kΩ von GPIO 26 nach 3V3 | pegelunabhängig, der ESP32 sieht 3,3 V bzw. ca. 0,3 V |
 | RXD | frei | siehe unten |
 | ANT1, ANT2 | Antenne | Originalzuleitung, Polung egal |
@@ -40,7 +40,7 @@ Zwei getrennte Akkus: Das Modul hängt allein am 9-V-Akku, ohne Regler. Der ESP3
 
 Die Leitungen kurz halten (unter ca. 30 cm) und nicht dicht an der Antenne entlang führen.
 
-**Variante B, ohne gemeinsame Masse:** Falls die Reichweite sinkt, sobald der ESP32 angeschlossen ist (Vergleich mit der Lese-LED am Modul allein).
+**Variante B, ohne gemeinsame Masse:** Falls die Reichweite sinkt, sobald der ESP32 angeschlossen ist (Vergleich mit der Lese-LED am Modul allein). Geht nur mit zwei getrennten Akkus, ein gemeinsamer Akku verbindet die Massen immer.
 
 | PC817 | nach |
 |---|---|

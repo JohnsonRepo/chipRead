@@ -38,6 +38,7 @@ Die Simulation vergleicht nur Varianten. Ob das Konzept trägt, zeigen erst Mess
 
 14. **VL53L0X an der Napfstation:** leer 10 min messen (Streuung, „außer Reichweite“), Hand oder Stofftier vor und über dem Napf in 3–15 cm, Sensorhöhen 80/90/100 mm vergleichen, 70 mm zur Kontrolle (misst er ohne Katze den Napfrand?), Reichweite des Lesemoduls mit und ohne angeschlossenen VL53L0X, Katzenbesuche mit und ohne Seitenwände. Danach Besuche nach dem VL53L0X mit den Chiplesungen vergleichen. Platine (HW-843, 1,6 mm dick, Sensormitte 4,35 mm über der Kante gegenüber der Stiftleiste, gemessen 24.11.2026), Lesemodul (33 × 33 mm, 12 mm hoch mit Bauteilen, gemessen 24.11.2026) und Napf stehen im Skript. Die Antennenzuleitung (100 mm) reicht mit dem Napf Ø 105; vorher die Freifeld-Reichweite einmal messen ([12](12-napfstation.md#antennenzuleitung)).
 15. **Passprobe der Napfstation** vor dem Druck der Box ([12](12-napfstation.md#passprobe)): Schieber in den Führungen, Sensorschacht mit der echten HW-843, Schwalbenschwanz, Antennendeckel. Ergebnis unten in [Napfstation: Passprobe](#napfstation-passprobe).
+16. **Versorgung aus einem NP-F750** (Akkuplatte mit 8-V- und 12-V-Ausgang): Spannung am 8-V-Ausgang mit vollem und mit halb leerem Akku messen. Folgt sie der Ladung (voll ca. 8,2–8,4 V), liegt die Akkuspannung direkt an. Bleibt sie immer gleich, steckt ein Wandler in der Platte. Dann die Freifeld-Reichweite, gleicher Chip, gleiche Lage: Modul am eigenen 9-V-Akku, Modul am 8-V-Ausgang, am 8-V-Ausgang mit eingeschaltetem ESP32 und VL53L0X. Den 12-V-Ausgang nie ans Modul. Ergebnis unten in [Napf- und Teststation: Versorgung](#napf--und-teststation-versorgung).
 
 ## Moduldaten (gemessen)
 
@@ -178,3 +179,13 @@ Ausschnitte aus `cad/Napfstation/Napfstation.py` mit `PASSPROBE = True` ([12](12
 | 25.11.2026 | Schwalbenschwanz | passt | bleibt (`SCHWALBE_SPIEL` 0,2) |
 | 25.11.2026 | Antennendeckel | passt | bleibt (`ANT_DECKEL_PRESS` 0,15) |
 | 25.11.2026 | Box gedruckt (Rev. 13), echter Schieber 108 mm in den Führungen | gleitet gut | `SCHIEBER_SPIEL` 0,4 bestätigt |
+
+## Napf- und Teststation: Versorgung
+
+Schaltplan `hardware/schaltplan_napfstation.svg`. Reichweite mit gleichem Chip, gleicher Lage und gleicher Messart.
+
+| Datum | Versorgung des Moduls | Spannung am Modul | ESP32 an | Reichweite | Bemerkung |
+|---|---|---|---|---|---|
+| | eigener 9-V-Akku (bisher) | | nein | | Bezug |
+| | NP-F750, 8-V-Ausgang der Platte | | nein | | Akku voll |
+| | NP-F750, 8-V-Ausgang der Platte | | ja, mit VL53L0X | | |

@@ -120,19 +120,20 @@ Konventionen des Engravers (Repo `JohnsonRepo/engraver`): Nullpunkt G54 an der I
 
 Gezeichneter Schaltplan (gilt auch für die Napfstation): [`hardware/schaltplan_napfstation.svg`](../hardware/schaltplan_napfstation.svg).
 
-Zwei getrennte Akkus in der Box: Das Modul hängt allein am 9-V-Akku, ohne Regler. Der ESP32 läuft über sein USB-Kabel am NP-F750. Verbunden sind beide Seiten nur über die Datenleitung. Die Zuleitung der Spule läuft durch das Fenster der rechten Wange, den Durchlass der Abdeckung und den der Box zum Modul.
+**Ein Akku für alles (Stand 25.11.2026):** NP-F750 mit Akkuplatte. Ihr 8-V-Ausgang geht über eine Sicherung 0,5 A und S1 direkt ans Modul (6,0–8,4 V, ohne Wandler), der USB-Ausgang an den ESP32. Der 12-V-Ausgang nie ans Modul (höchstens 9 V), kein Step-up-Wandler. Erst messen, ob am 8-V-Ausgang die Akkuspannung direkt anliegt, und die Reichweite gegen den eigenen 9-V-Akku vergleichen ([06](06-testplan.md#napf--und-teststation-versorgung)). Bisher und für Variante B: zwei getrennte Akkus, das Modul allein am 9-V-Akku. Die Zuleitung der Spule läuft durch das Fenster der rechten Wange, den Durchlass der Abdeckung und den der Box zum Modul.
 
 **Variante A, gemeinsame Masse** (wie am Prüfstand, dort geprüft):
 
 ```
- 9-V-Akku + ──S1──────────────────────────► ZC-134 +5-9V
- 9-V-Akku − ──────────────────────────────► ZC-134 GND ──┐
+ NP-F 8 V + ──F1 0,5 A──S1────────────────► ZC-134 +5-9V   (oder eigener 9-V-Akku)
+ NP-F 8 V − ──────────────────────────────► ZC-134 GND ──┐
                                                           │
  ZC-134 TXD ──◄|── D1 BAT85 ──┬──────────► GPIO 26        │
             (Kathode an TXD)  └─ R1 10 kΩ ─► 3V3          │
                                                           │
  ESP32 GND ◄──────────────────────────────────────────────┘
- ESP32 USB ◄── NP-F750, 5-V-Ausgang
+ ESP32 USB ◄── NP-F750, 5-V-Ausgang (USB der Akkuplatte)
+ NP-F 12 V: nicht anschließen
  ZC-134 ANT1/ANT2 ── Antenne (Originalzuleitung)
  ZC-134 RXD: frei (später, siehe unten)
  GPIO 27 ── Taster ── GND (wie im Tischtest)
@@ -154,7 +155,7 @@ Keine Verbindung der Massen. Der Optokoppler kehrt das Signal um, die Firmware e
 |---|---|
 | Nähe zur Spule | Die Box sitzt direkt an der Platte, die Elektronik ist nur ca. 2–10 cm von der Spule entfernt (Vorgabe). Schaltwandler (USB-Ausgang des NP-F, ggf. im 9-V-Akku) können stören, deshalb der Vergleich oben |
 | 9-V-Li-Ion-Akku | Viele Akkus dieser Bauart erzeugen die 9 V mit einem eingebauten Spannungswandler. Wurden die 15 cm mit diesem Akku gemessen, passt es. Sonst einmal gegen einen Alkaline-Block vergleichen |
-| Laufzeit | Modul ca. 120–150 mA (Händler bzw. Labornetzteil am 07.11.), also ca. 1,1–1,4 W: der 9-V-Akku hält etwa 2,5–3,5 h. Der NP-F750 reicht für den ESP32 deutlich länger |
+| Laufzeit | Modul ca. 120–150 mA (Händler bzw. Labornetzteil am 07.11.), also ca. 1,1–1,4 W. Am eigenen 9-V-Akku hält es etwa 2,5–3,5 h. Hängt alles am NP-F750 (ca. 3,5 Ah nutzbar), ziehen Modul und ESP32 zusammen geschätzt 0,2–0,25 A: ca. 13–18 h |
 | RXD | Das Modul meldet eine Nummer nur einmal je Annäherung (07.11.). Für „wie lange war der Chip lesbar“ soll RXD dreimal pro Sekunde kurz auf Low, dann kommt die Nummer wiederholt. Erst den Ruhepegel an RXD messen, dann anschließen: Variante A über einen 2N7000 (Drain an RXD, Source an GND, Gate über 220 Ω an GPIO 33, 100 kΩ Gate–GND), Variante B über einen zweiten PC817 |
 | VL53L0X (optional) | am I2C-Bus des OLED (Adresse 0x29), zählt Besuche auch ohne Lesung. Firmware seit 23.11.2026, Verkabelung in `firmware/teststation/README.md` |
 
