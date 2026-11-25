@@ -17,11 +17,13 @@ constexpr int RXD_PIN = -1;
 constexpr uint32_t RXD_TAKT_MS = 330;    // ca. dreimal pro Sekunde
 constexpr uint32_t RXD_PULS_MS = 50;
 
-// Selbsttest wie im Tischtest: Brücke GPIO 25 -> GPIO 26, Modul-TXD abziehen.
+// Selbsttest: Brücke GPIO 25 -> R6 1 kΩ -> GPIO 26. In Variante A darf sie fest bleiben
+// (Modul an, kein Chip an der Antenne), in Variante B nur zum Test mit abgezogenem Modul-TXD.
 constexpr int TEST_TX_PIN = 25;
 
-// Taster zwischen Pin und GND. Beim Einschalten gehalten: Selbsttest.
-// Kurz drücken: Anzeige wechselt zwischen letzter Lesung und Übersicht.
+// Taster S2 (optional) zwischen Pin und GND, interner Pull-up. Beim Einschalten gehalten:
+// Selbsttest. Kurz drücken: Anzeige wechselt zwischen letzter Lesung und Übersicht.
+// Ohne Taster bleibt der Pin offen, den Selbsttest startet dann die App oder `test` in der Konsole.
 constexpr int TASTER_PIN = 27;
 constexpr uint32_t ENTPRELL_MS = 30;
 

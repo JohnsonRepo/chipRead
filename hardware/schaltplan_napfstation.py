@@ -4,7 +4,9 @@ Gleiche Elektronik in beiden Teststationen (docs/11, docs/12). Ein Akku für all
 (25.11.2026): NP-F750 mit Akkuplatte, deren 8-V-Ausgang über Sicherung und Schalter direkt
 ans Lesemodul ZC-134 geht (ohne Wandler), der USB-Ausgang an den ESP32 (ideaspark mit
 OLED). Entfernungssensor VL53L0X (HW-843) am I²C-Bus des OLED. Pins wie firmware/teststation/src/config.h, Tabellen in
-firmware/teststation/README.md. Die Zeichenbausteine kommen aus schaltplan.py.
+firmware/teststation/README.md. Taster S2 optional (25.11.2026): Den Selbsttest startet auch die
+App oder die Konsole, die Brücke GPIO 25 -> R6 -> GPIO 26 darf in Variante A fest bleiben.
+Die Zeichenbausteine kommen aus schaltplan.py.
 
 Aufruf:  python3 schaltplan_napfstation.py   -> schaltplan_napfstation.svg
 """
@@ -99,7 +101,7 @@ def modul_seite():
         text(40, 446 + i * 14, z, 10.5, "start", 700 if i == 0 else 400, "§MUTED§")
 
 
-ESP_LINKS = [(210, "IO26", "Lesemodul TXD"), (250, "IO25", "nur Selbsttest"), (300, "IO27", "Taster S2"),
+ESP_LINKS = [(210, "IO26", "Lesemodul TXD"), (250, "IO25", "nur Selbsttest"), (300, "IO27", "Taster S2, optional"),
              (430, "GND", "")]
 ESP_RECHTS = [(210, "3V3", ""), (250, "GND", ""), (290, "IO21", "SDA"), (330, "IO22", "SCL")]
 
@@ -116,17 +118,19 @@ def steuerung():
         if funktion:
             text(1094 - sp.tw(name) - 6, y + 4, funktion, 11.5, "end")
     pin(980, 470, "USB", "unten")
-    # Selbsttest-Brücke IO25 -> IO26 (nur zum Testen, Modul-TXD dann abziehen)
-    line((860, 250), (815, 250), (815, 210), dash="5 4")
+    # Selbsttest-Brücke IO25 -> R6 -> IO26. In Variante A darf sie fest bleiben (Modul an, kein Chip
+    # an der Antenne). Sendet das Modul doch, begrenzt R6 den Strom.
+    line((860, 250), (815, 250), dash="5 4")
+    res(815, 230, "R6", "1 kΩ", seite="left")
     dot(815, 210)
-    text(822, 270, "Brücke nur", 10.5, "middle", 400, "§MUTED§")
-    text(822, 283, "zum Selbsttest", 10.5, "middle", 400, "§MUTED§")
-    # Taster S2 an IO27 nach GND (interner Pull-up)
-    line((860, 300), (790, 300), (790, 310))
+    text(805, 270, "Selbsttest-Brücke,", 10.5, "middle", 400, "§MUTED§")
+    text(805, 283, "darf fest bleiben", 10.5, "middle", 400, "§MUTED§")
+    # Taster S2 an IO27 nach GND (interner Pull-up), optional: ohne ihn bleibt IO27 offen
+    line((860, 300), (790, 300), (790, 310), dash="5 4")
     taster(790, 330, "S2", "Taster", seite="left")
-    line((790, 350), (790, 362))
+    line((790, 350), (790, 362), dash="5 4")
     gnd(790, 362)
-    for i, z in enumerate(("kurz: Anzeige", "beim Start halten:", "Selbsttest")):
+    for i, z in enumerate(("optional: ohne S2", "Selbsttest per App", "oder Konsole (test)")):
         text(752, 392 + i * 13, z, 10.5, "start", 400, "§MUTED§")
     # VL53L0X
     kasten(1250, 150, 200, 260, "U3 VL53L0X", ["Platine HW-843 (VL53L0XV2)", "I²C-Adresse 0x29"])
@@ -227,7 +231,7 @@ def svg():
     kopf = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" '
             f'font-family="{sp.FONT}" role="img" '
             f'aria-label="Schaltplan der Napfstation: NP-F750 mit Akkuplatte, 8-V-Ausgang über Sicherung ans Lesemodul ZC-134, '
-            f'Pegelanpassung mit BAT85, ESP32 am USB-Ausgang, Entfernungssensor VL53L0X, Taster, Variante B mit PC817, Option RXD">')
+            f'Pegelanpassung mit BAT85, ESP32 am USB-Ausgang, Entfernungssensor VL53L0X, Selbsttest-Brücke mit 1 kΩ, Taster optional, Variante B mit PC817, Option RXD">')
     return kopf + "\n" + zeichnen() + "\n</svg>\n"
 
 

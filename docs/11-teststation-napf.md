@@ -136,7 +136,8 @@ Gezeichneter Schaltplan (gilt auch für die Napfstation): [`hardware/schaltplan_
  NP-F 12 V: nicht anschließen
  ZC-134 ANT1/ANT2 ── Antenne (Originalzuleitung)
  ZC-134 RXD: frei (später, siehe unten)
- GPIO 27 ── Taster ── GND (wie im Tischtest)
+ GPIO 25 ── R6 1 kΩ ── GPIO 26   Selbsttest-Brücke, darf fest bleiben
+ GPIO 27 ── Taster S2 ── GND     optional, Selbsttest auch per App
 ```
 
 **Variante B, galvanisch getrennt**, falls die Reichweite sinkt, sobald der ESP32 angeschlossen ist:

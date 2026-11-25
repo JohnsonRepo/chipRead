@@ -25,7 +25,8 @@ Schaltplan: [`hardware/schaltplan_napfstation.svg`](../../hardware/schaltplan_na
 | ESP32 | nach |
 |---|---|
 | USB | NP-F750, 5-V-Ausgang |
-| GPIO 27 | Taster nach GND (kurz: Anzeige wechseln, beim Einschalten halten: Selbsttest) |
+| GPIO 25 | über R6 1 kΩ an GPIO 26 (Selbsttest-Brücke, siehe [Bedienung](#bedienung)) |
+| GPIO 27 | optional: Taster S2 nach GND (kurz: Anzeige wechseln, beim Einschalten halten: Selbsttest). Ohne Taster offen lassen, der interne Pull-up hält den Pin auf High |
 | GPIO 21 / 22 | OLED (auf dem Board) |
 
 **VL53L0X** (optional) am selben I²C-Bus wie das OLED, Adresse 0x29:
@@ -75,8 +76,13 @@ Die Tests prüfen Besuchslogik, Sensorbesuche und Nachrichten ohne Hardware.
 
 - Einschalten genügt: Das Modul liest dauernd, die Station speichert jeden Besuch.
 - **OLED:** oben `BLE` (App verbunden), `UHR` (Uhr gestellt), `A3` (Aufbau 3), rechts die Zahl der Besuche seit dem Start. Darunter die letzte Nummer: Land, dann zweimal 6 Ziffern, unten die Lesungen im Besuch und wie lange die letzte her ist. Der **Punkt** rechts oben leuchtet, solange der Chip gelesen wird.
-- **Taster kurz:** Übersicht (Aufbau, Besuche, Lesungen, Prüfsummenfehler) und zurück.
-- **Selbsttest:** Brücke GPIO 25 → GPIO 26, Modul-TXD abziehen, beim Einschalten den Taster halten (oder `test` in der Konsole oder in der App). `TEST OK` heißt: Empfang, Parser, Besuch und BLE-Meldung arbeiten. Der Testchip 999 000000123456 landet dabei als Besuch im Verlauf.
+- **Taster kurz** (falls S2 eingebaut ist): Übersicht (Aufbau, Besuche, Lesungen, Prüfsummenfehler) und zurück. Dieselben Zahlen zeigt die App unter „Station“.
+- **Selbsttest** (prüft die ESP32-Seite: Empfang an GPIO 26, Parser, Besuch, BLE-Meldung):
+  - **Starten:** in der App (Live, Menü ⋯ → Selbsttest), mit `test` in der Konsole oder, falls S2 eingebaut ist, beim Einschalten den Taster halten. Der Taster ist also nicht nötig (Stand 25.11.2026).
+  - **Brücke:** GPIO 25 über R6 (1 kΩ) an GPIO 26. In Variante A darf sie fest bleiben, dann geht der Test bei geschlossener Box: Modul eingeschaltet, kein Chip an der Antenne, Modul-TXD bleibt angeschlossen. Die Diode sperrt, solange das Modul nichts sendet. Low an GPIO 26 ist dann ca. 0,3 V (R6 gegen R1 10 kΩ). Sendet das Modul doch, begrenzt R6 den Strom auf ca. 3 mA und der Test schlägt fehl. Ist das Modul aus, ist der Pegel an GPIO 26 unbestimmt. Variante B: wie bisher ein Draht als Brücke, nur zum Test, Modul-TXD abziehen (R6 gegen R3 = 2,2 kΩ ergäbe kein sicheres Low).
+  - **Ergebnis:** `TEST OK` auf dem OLED. In der App erscheint der Testchip 999 000000123456 als letzte Lesung. Bleibt er aus, ist der Test fehlgeschlagen. Den Grund zeigen nur OLED und Konsole: `TEST: BRÜCKE?` heißt, GPIO 26 folgt GPIO 25 nicht; `TEST: UART` heißt, der Pegel stimmt, aber keine Nummer kam an.
+  - Der Testchip landet als Besuch im Verlauf und zählt in der Auswertung des aktuellen Aufbaus mit.
+  - Ob Antenne und Modul lesen, zeigt nur ein echter Transponder am Napf.
 - **USB-Konsole** (115200 Baud): `status`, `test`, `zeit <unix>`, `aufbau <n> [name]`, `verlauf`, `loeschen`. Für den Sensor: `tof` (Zustand), `tof <mm>` (Schwelle), `tof roh` (jeden Messwert ausgeben, nochmal = aus), `tofverlauf`.
 - **Mit VL53L0X:** unten rechts der letzte Messwert (`T  87` in mm, `T  --` = nichts im Sichtfeld). Das **Quadrat** rechts oben leuchtet, solange laut Sensor eine Katze am Napf ist. In der Übersicht `ToF-Bes.` = Sensorbesuche seit dem Start, `ToF fehlt` = kein Sensor gefunden.
 
