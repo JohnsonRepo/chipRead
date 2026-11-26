@@ -93,7 +93,8 @@ Die Tests prüfen Besuchslogik, Sensorbesuche und Nachrichten ohne Hardware.
   - **Brücke:** GPIO 25 über R6 (1 kΩ) an GPIO 26. In Variante A darf sie fest bleiben, dann geht der Test bei geschlossener Box: Modul eingeschaltet, kein Chip an der Antenne, Modul-TXD bleibt angeschlossen. Die Diode sperrt, solange das Modul nichts sendet. Low an GPIO 26 ist dann ca. 0,3 V (R6 gegen R1 10 kΩ). Sendet das Modul doch, begrenzt R6 den Strom auf ca. 3 mA und der Test schlägt fehl. Ist das Modul aus, ist der Pegel an GPIO 26 unbestimmt. Variante B: wie bisher ein Draht als Brücke, nur zum Test, Modul-TXD abziehen (R6 gegen R3 = 2,2 kΩ ergäbe kein sicheres Low).
   - **Ergebnis:** `TEST OK` auf dem OLED. In der App erscheint der Testchip 999 000000123456 als letzte Lesung. Bleibt er aus, ist der Test fehlgeschlagen. Den Grund zeigen nur OLED und Konsole: `TEST: BRÜCKE?` heißt, GPIO 26 folgt GPIO 25 nicht; `TEST: UART` heißt, der Pegel stimmt, aber keine Nummer kam an.
   - Der Testchip landet als Besuch im Verlauf und zählt in der Auswertung des aktuellen Aufbaus mit.
-  - Ob Antenne und Modul lesen, zeigt nur ein echter Transponder am Napf.
+  - Ob Antenne und Modul lesen, zeigt nur ein echter Transponder am Napf. Der Selbsttest prüft die Leitung vom Modul nicht: Er läuft über GPIO 25 → R6 → GPIO 26.
+- **Blaue LED am Modul blinkt, aber keine Nummer kommt an:** Das Modul liest, sein Signal erreicht GPIO 26 nicht. TXD direkt am Modul gegen GND des ESP32 messen, in Ruhe ca. 4,5 V. Liegt TXD bei ca. 3,3 V wie GPIO 26, hält das Modul die Leitung nicht selbst: gemeinsame Masse (GND Modul ↔ GND ESP32) und den TXD-Draht prüfen, dann die Diode (Ring zum TXD). So war es am 26.11.2026, danach kamen die Nummern an.
 - **USB-Konsole** (115200 Baud): `status`, `test`, `zeit <unix>`, `aufbau <n> [name]`, `verlauf`, `loeschen`. Für den Sensor: `tof` (Zustand), `tof <mm>` (Schwelle), `tof roh` (jeden Messwert ausgeben, nochmal = aus), `tofverlauf`.
 - **Mit VL53L0X:** unten rechts der letzte Messwert (`T  87` in mm, `T  --` = nichts im Sichtfeld). Das **Quadrat** rechts oben leuchtet, solange laut Sensor eine Katze am Napf ist. In der Übersicht `ToF-Bes.` = Sensorbesuche seit dem Start, `ToF fehlt` = kein Sensor gefunden.
 
@@ -115,6 +116,8 @@ Der Sensor misst 10-mal pro Sekunde (Dauermessung, 33 ms Messzeit). Werte über 
 - Fehlt der Sensor beim Start oder antwortet er nicht mehr, sucht die Station ihn alle 30 s erneut.
 
 Schwelle finden: `tof roh` einschalten, Hand oder Stofftier über und vor den Napf halten, Werte ablesen. Ohne Katze sollte nichts unter der Schwelle liegen. Sieht der Sensor den Napfrand (konstanter kleiner Wert), sitzt er zu tief.
+
+**„VL53L0X nicht gefunden“, obwohl er angeschlossen ist:** zuerst SDA und SCL prüfen, am besten mit dem Durchgangsprüfer vom Aufdruck auf der Sensorplatine bis zu GPIO 21 (SDA) und GPIO 22 (SCL). Am 26.11.2026 waren sie vertauscht, das OLED lief trotzdem, weil es auf dem Board fest verdrahtet ist. Misst der Sensor dauernd ca. 2 cm, obwohl nichts davor ist, klebt vielleicht noch die Schutzfolie auf dem Baustein.
 
 ## Protokoll (BLE)
 
@@ -178,9 +181,16 @@ An die Station (Merkmal `befehl`):
 
 Mit nRF Connect oder LightBlue lässt sich das ohne App prüfen: verbinden, `daten` und `status` abonnieren, Befehle als UTF-8-Text schreiben.
 
+## Geprüft
+
+- **26.11.2026:** Vom Mac geflasht (ESP32 der Napfstation, CH340 an `/dev/cu.usbserial-…`), Firmware 1.2 startet, der erste Start legt den Speicher an (LittleFS).
+- **26.11.2026:** BLE (NimBLE-Arduino 1.4.2) mit der iPhone-App: Die App verbindet sich wenige Sekunden nach dem Start, stellt die Uhr, holt Besuche und Sensorbesuche ab und schaltet im Hintergrund mit `live` 0 die Live-Werte ab.
+- **26.11.2026:** Chiplesung über das ZC-134 bis in die App (Testchip 901 021000239915), bei erneutem Hinhalten kommt die Nummer wieder. Erst nach einer Korrektur an der Verkabelung TXD/GND (siehe [Bedienung](#bedienung)).
+- **26.11.2026:** VL53L0X (HW-843) an der Napfstation erkannt: Adresse 0x29, Modell-ID 0xEE, 10 Messwerte pro Sekunde, keine I²C-Fehler. Erst nachdem SDA und SCL getauscht waren (siehe [Entfernungssensor](#entfernungssensor-vl53l0x)).
+
 ## Ungeprüft
 
 - RXD-Verhalten des ZC-134 (Händlerangabe).
 - Reichweite mit angeschlossenem ESP32 und NP-F (Variante A gegen B).
-- NimBLE-Arduino 1.4.2 mit iOS 17: gebaut, noch nicht am iPhone getestet.
-- VL53L0X (Bibliothek pololu/VL53L0X 1.3.1): gebaut und die Besuchslogik getestet, noch nicht am Sensor. Die App zeigt die Sensorwerte seit 24.11.2026, ihre Oberfläche ist noch nicht in Xcode gebaut.
+- Lesereichweite an der Napfstation (Abstand bisher nicht gemessen).
+- VL53L0X: Sensorbesuche und Schwelle am Napf. Die ersten Werte am Schreibtisch (26.11.2026) lagen dauernd bei 18–25 mm, Ursache offen (etwas direkt vor dem Sensor oder die Schutzfolie).
