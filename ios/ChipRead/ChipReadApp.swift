@@ -1,9 +1,11 @@
 // ChipRead: App zur Teststation am Napf (docs/11-teststation-napf.md).
 // Verbindet sich per Bluetooth mit der Station (firmware/teststation), zeigt
 // Lesungen live, speichert die Besuche und ordnet Chipnummern den Katzen zu.
+// Der Ereignismelder meldet jeden Besuch als Mitteilung, auch im Hintergrund.
 
 import SwiftData
 import SwiftUI
+import UserNotifications
 
 @main
 struct ChipReadApp: App {
@@ -17,6 +19,7 @@ struct ChipReadApp: App {
             fatalError("Datenbank lässt sich nicht öffnen: \(error)")
         }
         _station = State(initialValue: StationVerbindung(kontext: container.mainContext))
+        UNUserNotificationCenter.current().delegate = MitteilungsDelegat.shared
     }
 
     var body: some Scene {
@@ -29,6 +32,10 @@ struct ChipReadApp: App {
 }
 
 struct HauptAnsicht: View {
+    @Environment(StationVerbindung.self) private var station
+    @Environment(\.scenePhase) private var phase
+    @AppStorage(MeldeEinstellungen.schluesselAn) private var meldenAn = true
+
     var body: some View {
         TabView {
             LiveAnsicht()
@@ -42,5 +49,11 @@ struct HauptAnsicht: View {
             AuswertungAnsicht()
                 .tabItem { Label("Auswertung", systemImage: "chart.bar") }
         }
+        .task {
+            station.vordergrund(phase != .background)
+            if meldenAn { await Mitteilungen.erlaubnisAnfragen() }
+        }
+        // Im Hintergrund schaltet die Station ihre Live-Werte ab, Lesungen kommen weiter
+        .onChange(of: phase) { _, neu in station.vordergrund(neu != .background) }
     }
 }

@@ -143,6 +143,9 @@ enum StationBefehl: Equatable {
     case tofSchwelle(Int)
     /// Sensorbesuche ab dieser ID, zum Schluss kommt „tende“
     case tofVerlaufAb(Int)
+    /// Live-Werte des Sensors und Status-Takt an (Vordergrund) oder aus (Hintergrund), ab Firmware 1.2.
+    /// Ältere Firmware ignoriert den Befehl.
+    case live(Bool)
 
     static let tofSchwelleBereich = 20...2000
 
@@ -158,6 +161,7 @@ enum StationBefehl: Equatable {
             let begrenzt = min(max(mm, Self.tofSchwelleBereich.lowerBound), Self.tofSchwelleBereich.upperBound)
             return #"{"tof_schwelle":\#(begrenzt)}"#
         case .tofVerlaufAb(let id): return #"{"tof_verlauf_ab":\#(max(0, id))}"#
+        case .live(let an): return #"{"live":\#(an ? 1 : 0)}"#
         }
     }
 

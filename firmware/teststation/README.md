@@ -114,14 +114,14 @@ Name `ChipRead-Station`. Ein Dienst, drei Merkmale, Nachrichten als JSON unter 1
 | Merkmal | UUID | Art |
 |---|---|---|
 | Dienst | `b6b03b2d-402c-4c0c-a0c9-38d733c83e7b` | |
-| `status` | `148f17e8-d497-4443-a4c0-b0036cddd692` | lesen, melden (alle 5 s und nach jedem Befehl) |
+| `status` | `148f17e8-d497-4443-a4c0-b0036cddd692` | lesen, melden (alle 5 s, außer bei `live` 0, und nach jedem Befehl) |
 | `daten` | `25642039-a4f5-4db8-a1ef-b5861746d1b4` | melden |
 | `befehl` | `a41a8f1c-7584-47b4-bdbf-c1bf6d4436d3` | schreiben (mit Antwort) |
 
 Von der Station:
 
 ```json
-{"t":"status","fw":"1.1","up":812,"uhr":1,"boot":3,"a":2,"name":"Keil +45","bes":57,"next":61,"les":930,"err":0,"offen":1}
+{"t":"status","fw":"1.2","up":812,"uhr":1,"boot":3,"a":2,"name":"Keil +45","bes":57,"next":61,"les":930,"err":0,"offen":1}
 {"t":"lesung","nr":"276098100123456","zeit":1763650012,"s":812,"boot":3,"a":2,"id":60,"n":5}
 {"t":"besuch","id":57,"nr":"276098100123456","von":1763650100,"bis":1763650142,"vs":100,"bs":142,"boot":3,"n":14,"a":2,"offen":0}
 {"t":"ende","next":61}
@@ -151,6 +151,8 @@ Eine `lesung` kommt bei jeder Lesung, ein `besuch` mit `offen: 0`, wenn ein Besu
 
 Mit Sensor: `tof` alle 0,5 s, solange die App verbunden ist, und sofort bei jedem Wechsel von nah zu fern. `tbes`, wenn ein Sensorbesuch endet. Auf `tof_verlauf_ab` schickt die Station die gespeicherten Sensorbesuche ab dieser ID und zum Schluss `tende`. Seit Firmware 1.1; ältere Apps ignorieren die neuen Nachrichten.
 
+**Live-Werte aus (Firmware 1.2, 26.11.2026):** Geht die App in den Hintergrund, schickt sie `{"live":0}`. Die Station schickt dann keine `tof`-Werte mehr und keinen Status im 5-s-Takt, `lesung`, `besuch` und `tbes` kommen weiter. So weckt die Station das iPhone nur noch für Lesungen, und der Ereignismelder der App kann jeden Besuch melden, ohne den Akku des iPhones zu leeren. `{"live":1}` schaltet zurück (die Station schickt sofort einen `tof`-Wert), jede neue Verbindung beginnt mit Live-Werten. Ältere Firmware ignoriert den Befehl.
+
 An die Station (Merkmal `befehl`):
 
 ```json
@@ -162,6 +164,7 @@ An die Station (Merkmal `befehl`):
 {"status":true}
 {"tof_schwelle":180}
 {"tof_verlauf_ab":0}
+{"live":0}
 ```
 
 Mit nRF Connect oder LightBlue lässt sich das ohne App prüfen: verbinden, `daten` und `status` abonnieren, Befehle als UTF-8-Text schreiben.

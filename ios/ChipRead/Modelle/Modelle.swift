@@ -10,12 +10,16 @@ final class Katze {
     var name: String
     var notiz: String
     var erstellt: Date
+    /// Mitteilung bei jedem Besuch (Ereignismelder). Mit Standardwert, damit ältere Daten ohne
+    /// das Feld beim Update der App weiter laden.
+    var melden: Bool = true
 
-    init(chipnummer: String, name: String, notiz: String = "") {
+    init(chipnummer: String, name: String, notiz: String = "", melden: Bool = true) {
         self.chipnummer = chipnummer
         self.name = name
         self.notiz = notiz
         self.erstellt = .now
+        self.melden = melden
     }
 }
 

@@ -179,6 +179,21 @@ void test_tof_befehle() {
   TEST_ASSERT_EQUAL(static_cast<int>(Art::Verlauf), static_cast<int>(befehlLesen(j, strlen(j)).art));
 }
 
+void test_live_befehl() {
+  const char* j = "{\"live\":0}";
+  Befehl b = befehlLesen(j, strlen(j));
+  TEST_ASSERT_EQUAL(static_cast<int>(Art::Live), static_cast<int>(b.art));
+  TEST_ASSERT_EQUAL_UINT32(0, b.zahl);
+  j = "{\"live\": 1}";
+  b = befehlLesen(j, strlen(j));
+  TEST_ASSERT_EQUAL(static_cast<int>(Art::Live), static_cast<int>(b.art));
+  TEST_ASSERT_EQUAL_UINT32(1, b.zahl);
+  j = "{\"live\":2}";
+  TEST_ASSERT_EQUAL(static_cast<int>(Art::Unbekannt), static_cast<int>(befehlLesen(j, strlen(j)).art));
+  j = "{\"live\":true}";
+  TEST_ASSERT_EQUAL(static_cast<int>(Art::Unbekannt), static_cast<int>(befehlLesen(j, strlen(j)).art));
+}
+
 void test_befehl_ohne_nullbyte() {
   // Die App schickt keine Null am Ende: Der Parser darf nur laenge Byte lesen
   char roh[] = {'{', '"', 't', 'e', 's', 't', '"', ':', 't', 'r', 'u', 'e', '}', 'X', 'X'};
@@ -199,5 +214,6 @@ int main(int, char**) {
   RUN_TEST(test_tof_besuch);
   RUN_TEST(test_tof_laengste_nachrichten_passen);
   RUN_TEST(test_tof_befehle);
+  RUN_TEST(test_live_befehl);
   return UNITY_END();
 }

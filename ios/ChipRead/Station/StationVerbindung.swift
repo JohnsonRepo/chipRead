@@ -4,7 +4,17 @@
 // abonnieren. Beim ersten Status nach dem Verbinden stellt die App die Uhr und
 // holt alle Besuche ab, die sie noch nicht hat (ab Firmware 1.1 auch die
 // Sensorbesuche des VL53L0X). Danach kommen Lesungen, Besuche und die Werte des
-// Entfernungssensors live. Bei Verbindungsabbruch sucht die App von selbst weiter.
+// Entfernungssensors live.
+//
+// Ereignismelder (26.11.2026): Beginnt ein Besuch, zeigt die App eine Mitteilung
+// (Ereignismelder.swift entscheidet, Mitteilungen.swift zeigt). Das geht auch im
+// Hintergrund (Hintergrundmodus bluetooth-central): Die Verbindung bleibt, iOS weckt
+// die App für jede Lesung. Reißt die Verbindung ab, wartet ein Verbindungsauftrag,
+// bis die Station wieder in Reichweite ist; hat iOS die App beendet, startet es sie
+// dafür neu (State Restoration). Besuche ohne Verbindung meldet die App nach dem
+// Abgleich in einer Sammelmeldung. Im Hintergrund schaltet sie die Live-Werte der
+// Station ab (Befehl live, ab Firmware 1.2), damit das iPhone nicht zweimal pro
+// Sekunde aufwacht.
 
 import CoreBluetooth
 import Foundation
@@ -53,11 +63,21 @@ final class StationVerbindung: NSObject {
     @ObservationIgnored private var abgeglichen = false
     @ObservationIgnored private var sensorVerlaufAlles = false
     @ObservationIgnored private let kontext: ModelContext
+    /// Entscheidet über Mitteilungen; die gemeldeten Besuche überstehen einen Neustart der App
+    @ObservationIgnored private var melder = Ereignismelder(
+        gemeldet: UserDefaults.standard.stringArray(forKey: StationVerbindung.gemeldetSchluessel) ?? [])
+    /// Besuche, die erst beim Abgleich ankamen, für die Sammelmeldung
+    @ObservationIgnored private var nachgeholt: [Ereignismelder.Nachgeholt] = []
+    @ObservationIgnored private var imVordergrund = false
+
+    private static let gemeldetSchluessel = "gemeldeteBesuche"
+    private static let wiederherstellung = "de.chipread.station"
 
     init(kontext: ModelContext) {
         self.kontext = kontext
         super.init()
-        zentrale = CBCentralManager(delegate: self, queue: .main)
+        zentrale = CBCentralManager(delegate: self, queue: .main,
+                                    options: [CBCentralManagerOptionRestoreIdentifierKey: Self.wiederherstellung])
     }
 
     // MARK: Befehle
@@ -96,6 +116,13 @@ final class StationVerbindung: NSObject {
 
     func meldungGelesen() { meldung = nil }
 
+    /// Vom Lebenszyklus der App: Im Vordergrund Live-Werte an, im Hintergrund aus
+    func vordergrund(_ aktiv: Bool) {
+        guard aktiv != imVordergrund else { return }
+        imVordergrund = aktiv
+        if zustand == .verbunden && abgeglichen { senden(.live(aktiv)) }
+    }
+
     private func sensorVerlaufAbholen(alles: Bool) {
         sensorVerlaufNeu = 0
         sensorVerlaufLaeuft = true
@@ -111,14 +138,26 @@ final class StationVerbindung: NSObject {
 
     // MARK: Ablauf
 
+    /// Sucht die Station. Ist sie schon bekannt, wartet außerdem ein Verbindungsauftrag auf sie:
+    /// Er läuft nicht ab und klappt auch im Hintergrund, sobald sie in Reichweite ist.
     private func suchen() {
         guard zentrale.state == .poweredOn else { return }
         zustand = .suche
+        if let station, station.state != .connected {
+            zentrale.connect(station)
+        }
         zentrale.scanForPeripherals(withServices: [StationUUID.dienst])
     }
 
+    /// Station vergessen (anderes Board, Fehler beim Verbinden)
     private func zuruecksetzen() {
+        if let station { zentrale.cancelPeripheralConnection(station) }
         station = nil
+        verbindungZuruecksetzen()
+    }
+
+    /// Alles, was zu einer Verbindung gehört; die Station selbst bleibt bekannt
+    private func verbindungZuruecksetzen() {
         befehlMerkmal = nil
         warteschlange.removeAll()
         schreibtGerade = false
@@ -149,6 +188,8 @@ final class StationVerbindung: NSObject {
         uhrStellen()
         // Kennt die Station kleinere IDs als die App (neu geflasht, anderes Board), alles holen
         verlaufAbholen(alles: status.next <= hoechsteID())
+        // Jede Verbindung beginnt mit Live-Werten; im Hintergrund braucht die App sie nicht
+        if !imVordergrund { senden(.live(false)) }
     }
 
     private func verarbeiten(_ daten: Data) {
@@ -165,6 +206,7 @@ final class StationVerbindung: NSObject {
             } else {
                 offeneBesuche.append(OffenerBesuch(id: l.id, nummer: l.nr, lesungen: l.n, letzteLesung: .now))
             }
+            ankunftMelden(l)
         case .besuch(let b):
             offeneBesuche.removeAll { $0.id == b.id }
             speichern(b)
@@ -191,12 +233,57 @@ final class StationVerbindung: NSObject {
         }
     }
 
-    /// Eine Meldung, wenn Chip- und Sensorbesuche da sind
+    /// Eine Meldung, wenn Chip- und Sensorbesuche da sind. Besuche, die die App so erst erfährt,
+    /// meldet der Ereignismelder zusammen.
     private func verlaufGeladen() {
         var teile: [String] = []
         if verlaufNeu > 0 { teile.append("\(verlaufNeu) Besuche") }
         if sensorVerlaufNeu > 0 { teile.append("\(sensorVerlaufNeu) Sensorbesuche") }
-        meldung = teile.isEmpty ? "Verlauf aktuell" : teile.joined(separator: " und ") + " geladen"
+        if imVordergrund {
+            meldung = teile.isEmpty ? "Verlauf aktuell" : teile.joined(separator: " und ") + " geladen"
+        }
+        guard !nachgeholt.isEmpty else { return }
+        if let m = melder.zusammenfassung(nachgeholt, katzen: alleKatzeninfos(), einstellungen: .laden(), jetzt: .now) {
+            Mitteilungen.zeigen(m)
+        }
+        nachgeholt.removeAll()
+        gemeldeteSichern()
+    }
+
+    // MARK: Ereignismelder
+
+    /// Beginnt mit dieser Lesung ein Besuch, der noch nicht gemeldet ist: Mitteilung
+    private func ankunftMelden(_ l: LesungNachricht) {
+        guard !melder.kennt(boot: l.boot, besuch: l.id) else { return }
+        let zeit = l.zeit > 0 ? Date(timeIntervalSince1970: TimeInterval(l.zeit)) : .now
+        let m = melder.ankunft(nummer: l.nr, boot: l.boot, besuch: l.id, zeit: zeit, katze: katzeninfo(l.nr),
+                               letzterBesuch: letzterBesuch(l.nr, ausser: l.id), einstellungen: .laden())
+        gemeldeteSichern()
+        if let m { Mitteilungen.zeigen(m) }
+    }
+
+    private func katzeninfo(_ nummer: String) -> Ereignismelder.Katzeninfo? {
+        let abfrage = FetchDescriptor<Katze>(predicate: #Predicate { $0.chipnummer == nummer })
+        guard let k = try? kontext.fetch(abfrage).first else { return nil }
+        return Ereignismelder.Katzeninfo(name: k.name, melden: k.melden)
+    }
+
+    private func alleKatzeninfos() -> [String: Ereignismelder.Katzeninfo] {
+        let katzen = (try? kontext.fetch(FetchDescriptor<Katze>())) ?? []
+        var info: [String: Ereignismelder.Katzeninfo] = [:]
+        for k in katzen { info[k.chipnummer] = Ereignismelder.Katzeninfo(name: k.name, melden: k.melden) }
+        return info
+    }
+
+    /// Ende des letzten gespeicherten Besuchs dieser Chipnummer (ohne den laufenden)
+    private func letzterBesuch(_ nummer: String, ausser id: Int) -> Date? {
+        let abfrage = FetchDescriptor<Besuch>(predicate: #Predicate { $0.nummer == nummer && $0.stationsID != id })
+        let besuche = (try? kontext.fetch(abfrage)) ?? []
+        return besuche.map { $0.bis ?? $0.zeitpunkt }.max()
+    }
+
+    private func gemeldeteSichern() {
+        UserDefaults.standard.set(melder.gemeldet, forKey: Self.gemeldetSchluessel)
     }
 
     private func speichern(_ n: BesuchNachricht) {
@@ -207,6 +294,9 @@ final class StationVerbindung: NSObject {
         } else {
             kontext.insert(Besuch(n))
             verlaufNeu += 1
+            if verlaufLaeuft {
+                nachgeholt.append(Ereignismelder.Nachgeholt(nummer: n.nr, boot: n.boot, besuch: n.id, beginn: n.vonDatum))
+            }
         }
         if !verlaufLaeuft { try? kontext.save() }
     }
@@ -230,20 +320,41 @@ extension StationVerbindung: CBCentralManagerDelegate {
     nonisolated func centralManagerDidUpdateState(_ central: CBCentralManager) {
         MainActor.assumeIsolated {
             switch central.state {
-            case .poweredOn: suchen()
+            case .poweredOn:
+                if let station, station.state == .connected {
+                    // von iOS wiederhergestellt und noch verbunden: Merkmale neu abonnieren
+                    zustand = .verbinde
+                    station.discoverServices([StationUUID.dienst])
+                } else {
+                    suchen()
+                }
             case .unauthorized: zustand = .keineBerechtigung
             default:
-                zuruecksetzen()
+                verbindungZuruecksetzen()
                 zustand = .bluetoothAus
             }
+        }
+    }
+
+    /// iOS hat die App im Hintergrund neu gestartet: die Station von vorher übernehmen
+    nonisolated func centralManager(_ central: CBCentralManager, willRestoreState dict: [String: Any]) {
+        let geraete = dict[CBCentralManagerRestoredStatePeripheralsKey] as? [CBPeripheral] ?? []
+        MainActor.assumeIsolated {
+            guard let p = geraete.first else { return }
+            station = p
+            p.delegate = self
         }
     }
 
     nonisolated func centralManager(_ central: CBCentralManager, didDiscover peripheral: CBPeripheral,
                                     advertisementData: [String: Any], rssi RSSI: NSNumber) {
         MainActor.assumeIsolated {
-            guard station == nil else { return }
-            central.stopScan()
+            if let station {
+                // Der Verbindungsauftrag für die bekannte Station läuft schon. Eine andere Station
+                // nur übernehmen, solange die bekannte nicht verbunden ist (anderes Board).
+                guard station != peripheral, station.state != .connected else { return }
+                central.cancelPeripheralConnection(station)
+            }
             station = peripheral
             peripheral.delegate = self
             zustand = .verbinde
@@ -253,6 +364,9 @@ extension StationVerbindung: CBCentralManagerDelegate {
 
     nonisolated func centralManager(_ central: CBCentralManager, didConnect peripheral: CBPeripheral) {
         MainActor.assumeIsolated {
+            central.stopScan()
+            peripheral.delegate = self
+            zustand = .verbinde
             peripheral.discoverServices([StationUUID.dienst])
         }
     }
@@ -268,9 +382,11 @@ extension StationVerbindung: CBCentralManagerDelegate {
     nonisolated func centralManager(_ central: CBCentralManager, didDisconnectPeripheral peripheral: CBPeripheral,
                                     error: Error?) {
         MainActor.assumeIsolated {
+            // eine abgelöste Station (anderes Board) betrifft die laufende Verbindung nicht
+            guard peripheral == station else { return }
             try? kontext.save()
-            zuruecksetzen()
-            suchen()
+            verbindungZuruecksetzen()
+            suchen()   // wartet auf die Station, auch im Hintergrund
         }
     }
 }

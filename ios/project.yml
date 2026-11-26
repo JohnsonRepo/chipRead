@@ -28,7 +28,11 @@ targets:
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
-        NSBluetoothAlwaysUsageDescription: "ChipRead verbindet sich per Bluetooth mit der Teststation am Napf und lädt die gelesenen Chipnummern."
+        NSBluetoothAlwaysUsageDescription: "ChipRead verbindet sich per Bluetooth mit der Teststation am Napf, lädt die gelesenen Chipnummern und meldet Besuche auch im Hintergrund."
+        # Ereignismelder: Lesungen kommen auch an, wenn die App im Hintergrund ist (State Restoration
+        # des CBCentralManager setzt diesen Modus voraus)
+        UIBackgroundModes:
+          - bluetooth-central
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: de.chipread.ChipRead

@@ -159,6 +159,11 @@ struct BefehlTests {
         #expect(StationBefehl.tofVerlaufAb(-3).json == #"{"tof_verlauf_ab":0}"#)
     }
 
+    @Test func live() {
+        #expect(StationBefehl.live(true).json == #"{"live":1}"#)
+        #expect(StationBefehl.live(false).json == #"{"live":0}"#)
+    }
+
     @Test func tofSchwelleBegrenzt() {
         // Die Station nimmt nur 20–2000 mm an, sonst ignoriert sie den Befehl
         #expect(StationBefehl.tofSchwelle(5).json == #"{"tof_schwelle":20}"#)
@@ -173,6 +178,14 @@ struct BefehlTests {
 }
 
 struct ChipnummerTests {
+    @Test func eingabeVonHand() {
+        #expect(Chipnummer.bereinigt("276 098 100-123 456") == "276098100123456")
+        #expect(Chipnummer.bereinigt("٢٧٦") == "")
+        #expect(Chipnummer.gueltig("276098100123456"))
+        #expect(!Chipnummer.gueltig("27609810012345"))
+        #expect(!Chipnummer.gueltig("27609810012345x"))
+    }
+
     @Test func format() {
         #expect(Chipnummer.formatiert("276098100123456") == "276 098100123456")
         #expect(Chipnummer.formatiert("123") == "123")
@@ -222,5 +235,144 @@ struct CSVTests {
         #expect(ChipRead.median([]) == 0)
         #expect(ChipRead.median([3, 1, 2]) == 2)
         #expect(ChipRead.median([1, 2, 3, 10]) == 2)
+    }
+}
+
+struct EreignismelderTests {
+    let utc = TimeZone(identifier: "UTC")!
+    let minka = Ereignismelder.Katzeninfo(name: "Minka", melden: true)
+    let nummer = "276098100123456"
+    /// 24.11.2025, 16:00 UTC
+    let t0 = Date(timeIntervalSince1970: 1_764_000_000)
+
+    @Test func wiederDa() {
+        var m = Ereignismelder()
+        let vorher = t0.addingTimeInterval(-(3 * 3600 + 12 * 60))
+        let meldung = m.ankunft(nummer: nummer, boot: 3, besuch: 57, zeit: t0, katze: minka, letzterBesuch: vorher,
+                                einstellungen: MeldeEinstellungen(), zeitzone: utc)
+        #expect(meldung == Meldung(kennung: "ankunft-3-57", titel: "Minka ist am Napf",
+                                   text: "Wieder da nach 3 h 12 min · 16:00 Uhr", gruppe: nummer))
+    }
+
+    @Test func ersterBesuch() {
+        var m = Ereignismelder()
+        let meldung = m.ankunft(nummer: nummer, boot: 1, besuch: 1, zeit: t0, katze: minka, letzterBesuch: nil,
+                                einstellungen: MeldeEinstellungen(), zeitzone: utc)
+        #expect(meldung?.text == "Erster Besuch · 16:00 Uhr")
+    }
+
+    @Test func jederBesuchNurEinmal() {
+        var m = Ereignismelder()
+        let e = MeldeEinstellungen()
+        #expect(m.ankunft(nummer: nummer, boot: 3, besuch: 57, zeit: t0, katze: minka, letzterBesuch: nil, einstellungen: e) != nil)
+        // dieselbe Lesung nach einem Verbindungsabbruch
+        #expect(m.ankunft(nummer: nummer, boot: 3, besuch: 57, zeit: t0, katze: minka, letzterBesuch: nil, einstellungen: e) == nil)
+        // gleiche ID nach einem Neustart der Station ist ein anderer Besuch
+        #expect(m.ankunft(nummer: nummer, boot: 4, besuch: 57, zeit: t0, katze: minka, letzterBesuch: nil, einstellungen: e) != nil)
+        // auch nach dem Neustart der App, mit den gespeicherten Schlüsseln
+        var neu = Ereignismelder(gemeldet: m.gemeldet)
+        #expect(neu.ankunft(nummer: nummer, boot: 4, besuch: 57, zeit: t0, katze: minka, letzterBesuch: nil, einstellungen: e) == nil)
+    }
+
+    @Test func unbekannterChip() {
+        var m = Ereignismelder()
+        let meldung = m.ankunft(nummer: nummer, boot: 3, besuch: 58, zeit: t0, katze: nil, letzterBesuch: nil,
+                                einstellungen: MeldeEinstellungen(), zeitzone: utc)
+        #expect(meldung?.titel == "Unbekannter Chip am Napf")
+        #expect(meldung?.text.hasPrefix("276 098100123456 (Deutschland) · 16:00 Uhr") == true)
+        var ohne = MeldeEinstellungen()
+        ohne.unbekannte = false
+        #expect(m.ankunft(nummer: nummer, boot: 3, besuch: 59, zeit: t0, katze: nil, letzterBesuch: nil, einstellungen: ohne) == nil)
+    }
+
+    @Test func abgeschaltet() {
+        var m = Ereignismelder()
+        var aus = MeldeEinstellungen()
+        aus.an = false
+        #expect(m.ankunft(nummer: nummer, boot: 1, besuch: 1, zeit: t0, katze: minka, letzterBesuch: nil, einstellungen: aus) == nil)
+        let stumm = Ereignismelder.Katzeninfo(name: "Tiger", melden: false)
+        #expect(m.ankunft(nummer: nummer, boot: 1, besuch: 2, zeit: t0, katze: stumm, letzterBesuch: nil,
+                          einstellungen: MeldeEinstellungen()) == nil)
+        // Selbsttest der Station
+        #expect(m.ankunft(nummer: "999000000123456", boot: 1, besuch: 3, zeit: t0, katze: nil, letzterBesuch: nil,
+                          einstellungen: MeldeEinstellungen()) == nil)
+    }
+
+    @Test func pause() {
+        var m = Ereignismelder()
+        var e = MeldeEinstellungen()
+        e.pauseMinuten = 10
+        #expect(m.ankunft(nummer: nummer, boot: 1, besuch: 1, zeit: t0, katze: minka,
+                          letzterBesuch: t0.addingTimeInterval(-5 * 60), einstellungen: e) == nil)
+        #expect(m.ankunft(nummer: nummer, boot: 1, besuch: 2, zeit: t0, katze: minka,
+                          letzterBesuch: t0.addingTimeInterval(-15 * 60), einstellungen: e) != nil)
+        // ohne vorigen Besuch gilt keine Pause
+        #expect(m.ankunft(nummer: nummer, boot: 1, besuch: 3, zeit: t0, katze: minka, letzterBesuch: nil, einstellungen: e) != nil)
+    }
+
+    @Test func merkGrenze() {
+        var m = Ereignismelder()
+        for id in 1...250 {
+            _ = m.ankunft(nummer: nummer, boot: 1, besuch: id, zeit: t0, katze: minka, letzterBesuch: nil,
+                          einstellungen: MeldeEinstellungen())
+        }
+        #expect(m.gemeldet.count == Ereignismelder.merkGrenze)
+        #expect(m.gemeldet.first == "1-51" && m.gemeldet.last == "1-250")
+    }
+
+    @Test func zusammenfassung() {
+        var m = Ereignismelder()
+        let tiger = "276098100654321"
+        let katzen = [nummer: minka, tiger: Ereignismelder.Katzeninfo(name: "Tiger", melden: true)]
+        // Besuch 10 wurde schon live gemeldet
+        _ = m.ankunft(nummer: nummer, boot: 2, besuch: 10, zeit: t0, katze: minka, letzterBesuch: nil,
+                      einstellungen: MeldeEinstellungen())
+        let besuche = [
+            Ereignismelder.Nachgeholt(nummer: nummer, boot: 2, besuch: 10, beginn: t0),
+            Ereignismelder.Nachgeholt(nummer: nummer, boot: 2, besuch: 11, beginn: t0.addingTimeInterval(600)),
+            Ereignismelder.Nachgeholt(nummer: tiger, boot: 2, besuch: 12, beginn: t0.addingTimeInterval(700)),
+            Ereignismelder.Nachgeholt(nummer: nummer, boot: 2, besuch: 13, beginn: t0.addingTimeInterval(800)),
+            Ereignismelder.Nachgeholt(nummer: "276098100000001", boot: 2, besuch: 14, beginn: t0.addingTimeInterval(900)),
+            Ereignismelder.Nachgeholt(nummer: "999000000123456", boot: 2, besuch: 15, beginn: t0.addingTimeInterval(950)),
+            // zu alt, ohne Uhr
+            Ereignismelder.Nachgeholt(nummer: tiger, boot: 2, besuch: 16, beginn: t0.addingTimeInterval(-2 * 86400)),
+            Ereignismelder.Nachgeholt(nummer: tiger, boot: 2, besuch: 17, beginn: nil),
+        ]
+        let jetzt = t0.addingTimeInterval(3600)
+        let meldung = m.zusammenfassung(besuche, katzen: katzen, einstellungen: MeldeEinstellungen(), jetzt: jetzt)
+        #expect(meldung?.titel == "4 Besuche, während das iPhone weg war")
+        #expect(meldung?.text == "Minka 2×, Tiger 1×, 1 unbekannter Chip")
+        // ein zweiter Abgleich meldet nichts mehr
+        #expect(m.zusammenfassung(besuche, katzen: katzen, einstellungen: MeldeEinstellungen(), jetzt: jetzt) == nil)
+    }
+
+    @Test func kenntGemeldete() {
+        var m = Ereignismelder()
+        #expect(!m.kennt(boot: 1, besuch: 5))
+        _ = m.ankunft(nummer: nummer, boot: 1, besuch: 5, zeit: t0, katze: nil, letzterBesuch: nil,
+                      einstellungen: MeldeEinstellungen())
+        #expect(m.kennt(boot: 1, besuch: 5))
+    }
+
+    @Test func einstellungen() {
+        let d = UserDefaults(suiteName: "ChipReadTests")!
+        d.removePersistentDomain(forName: "ChipReadTests")
+        #expect(MeldeEinstellungen.laden(d) == MeldeEinstellungen())
+        d.set(false, forKey: MeldeEinstellungen.schluesselUnbekannte)
+        d.set(30, forKey: MeldeEinstellungen.schluesselPause)
+        #expect(MeldeEinstellungen.laden(d) == MeldeEinstellungen(an: true, unbekannte: false, pauseMinuten: 30))
+        #expect(MeldeEinstellungen.pauseText(0) == "bei jedem Besuch")
+        #expect(MeldeEinstellungen.pauseText(30) == "nach 30 min Pause")
+        #expect(MeldeEinstellungen.pauseText(180) == "nach 3 h Pause")
+    }
+
+    @Test func dauer() {
+        #expect(Ereignismelder.dauer(45) == "45 s")
+        #expect(Ereignismelder.dauer(600) == "10 min")
+        #expect(Ereignismelder.dauer(3600) == "1 h")
+        #expect(Ereignismelder.dauer(3 * 3600 + 12 * 60) == "3 h 12 min")
+        #expect(Ereignismelder.dauer(86400 + 5) == "1 Tag")
+        #expect(Ereignismelder.dauer(3 * 86400) == "3 Tagen")
+        #expect(Ereignismelder.dauer(-5) == "0 s")
     }
 }

@@ -176,6 +176,8 @@ Befehl befehlLesen(const char* json, size_t laenge) {
     b.art = (b.zahl >= 20 && b.zahl <= 2000) ? Art::TofSchwelle : Art::Unbekannt;
   } else if (zahl(json, laenge, "tof_verlauf_ab", &b.zahl)) {
     b.art = Art::TofVerlauf;
+  } else if (zahl(json, laenge, "live", &b.zahl)) {
+    b.art = b.zahl <= 1 ? Art::Live : Art::Unbekannt;
   }
   return b;
 }

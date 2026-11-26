@@ -42,6 +42,9 @@ constexpr uint64_t TEST_ID = 123456;
 
 uint32_t tof_besuche_seit_start = 0;
 bool tof_roh = false;               // Konsole: jeden Messwert ausgeben
+// Live-Werte des Sensors und Status-Takt an die App. Im Hintergrund schaltet die App sie
+// ab ({"live":0}), damit das iPhone nur noch für Lesungen und Besuche aufwacht.
+bool live = true;
 
 // Verlauf an die App: Index des nächsten Datensatzes, -1 = kein Abruf
 int32_t verlauf_index = -1;
@@ -156,7 +159,7 @@ void tofVerarbeiten(uint32_t jetzt) {
   // Live-Wert an die App: bei jedem Wechsel nah/fern sofort, sonst alle TOF_LIVE_MS
   static uint32_t live_ms = 0;
   static bool war_nah = false;
-  if (ble::verbunden() && (melder.nah() != war_nah || jetzt - live_ms >= TOF_LIVE_MS)) {
+  if (ble::verbunden() && live && (melder.nah() != war_nah || jetzt - live_ms >= TOF_LIVE_MS)) {
     live_ms = jetzt;
     war_nah = melder.nah();
     tofLiveSenden();
@@ -345,6 +348,12 @@ void ausfuehren(const protokoll::Befehl& b) {
     case protokoll::Art::TofVerlauf:
       tof_verlauf_index = static_cast<int32_t>(speicher::tofSuchen(b.zahl));
       break;
+    case protokoll::Art::Live:
+      live = b.zahl == 1;
+      zeitstempel();
+      Serial.printf("Live-Werte %s\n", live ? "an" : "aus (App im Hintergrund)");
+      if (live) tofLiveSenden();
+      break;
     case protokoll::Art::Status:
     case protokoll::Art::Unbekannt:
       break;
@@ -437,7 +446,8 @@ void konsolenbefehl(char* s) {
                          lesungen_gesamt, fehler_gesamt, zaehler.offen()};
     protokoll::status(puffer, sizeof(puffer), st);
     Serial.println(puffer);
-    Serial.printf("BLE %s\n", ble::verbunden() ? "verbunden" : "nicht verbunden");
+    Serial.printf("BLE %s%s\n", ble::verbunden() ? "verbunden" : "nicht verbunden",
+                  ble::verbunden() && !live ? ", Live-Werte aus" : "");
   } else {
     Serial.println("Befehle: status | test | zeit <unix> | aufbau <n> [name] | verlauf | loeschen");
     Serial.println("Sensor:  tof | tof <mm> (Schwelle) | tof roh (Messwerte an/aus) | tofverlauf");
@@ -539,8 +549,9 @@ void loop() {
     zeitstempel();
     Serial.println(verbunden ? "App verbunden" : "App getrennt");
     status_ms = jetzt - STATUS_TAKT_MS + 500;   // Status kurz nach dem Verbinden
+    live = true;                                // jede neue Verbindung beginnt mit Live-Werten
   }
-  if (verbunden && jetzt - status_ms >= STATUS_TAKT_MS) {
+  if (verbunden && live && jetzt - status_ms >= STATUS_TAKT_MS) {
     status_ms = jetzt;
     statusSenden();
   }

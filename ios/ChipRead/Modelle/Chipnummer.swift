@@ -21,6 +21,12 @@ enum Chipnummer {
 
     static func landcode(_ nummer: String) -> Int? { Int(nummer.prefix(3)) }
 
+    /// Eingabe von Hand: nur die Ziffern ("276 098 100 123 456" -> "276098100123456")
+    static func bereinigt(_ eingabe: String) -> String { String(eingabe.filter(\.isASCII).filter(\.isNumber)) }
+
+    /// 15 Ziffern wie in ISO 11784 (FDX-B)
+    static func gueltig(_ nummer: String) -> Bool { nummer.count == 15 && nummer.allSatisfy { $0.isASCII && $0.isNumber } }
+
     static func land(_ nummer: String) -> String {
         guard let code = landcode(nummer) else { return "?" }
         switch code {

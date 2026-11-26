@@ -18,7 +18,7 @@
 namespace protokoll {
 
 constexpr size_t MAX_LAENGE = 180;
-constexpr const char* VERSION = "1.1";   // 1.1: Entfernungssensor (tof, tbes, tende)
+constexpr const char* VERSION = "1.2";   // 1.1: Entfernungssensor (tof, tbes, tende), 1.2: Befehl live
 
 // Ein abgeschlossener Besuch, so wie er im Flash steht (36 Byte).
 struct Datensatz {
@@ -89,16 +89,17 @@ size_t tofBesuch(char* puffer, size_t n, const TofDatensatz& d, uint32_t offset)
 
 size_t tofEnde(char* puffer, size_t n, uint32_t naechste_id);
 
-enum class Art : uint8_t { Unbekannt, Zeit, Aufbau, Verlauf, Loeschen, Test, Status, TofSchwelle, TofVerlauf };
+enum class Art : uint8_t { Unbekannt, Zeit, Aufbau, Verlauf, Loeschen, Test, Status, TofSchwelle, TofVerlauf, Live };
 
 struct Befehl {
   Art art = Art::Unbekannt;
-  uint32_t zahl = 0;       // Zeit (Unix), Aufbau-Nummer, erste Besuchs-ID oder Schwelle in mm
+  uint32_t zahl = 0;       // Zeit (Unix), Aufbau-Nummer, erste Besuchs-ID, Schwelle in mm oder live 0/1
   char name[17] = {0};     // Kurzname des Aufbaus für das Display
 };
 
 // Erkennt {"zeit":…}, {"aufbau":…,"name":"…"}, {"verlauf_ab":…}, {"loeschen":true},
-// {"test":true}, {"status":true}, {"tof_schwelle":…} (20–2000 mm), {"tof_verlauf_ab":…}.
+// {"test":true}, {"status":true}, {"tof_schwelle":…} (20–2000 mm), {"tof_verlauf_ab":…},
+// {"live":0|1} (1.2: Live-Werte des Sensors und Status-Takt aus bzw. an, App im Hintergrund).
 // Nur flache Objekte, mehr schickt die App nicht.
 Befehl befehlLesen(const char* json, size_t laenge);
 
