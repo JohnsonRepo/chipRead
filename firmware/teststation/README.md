@@ -10,13 +10,17 @@ Optional ein **Entfernungssensor VL53L0X** (Napfstation, [`docs/12`](../../docs/
 
 Schaltplan: [`hardware/schaltplan_napfstation.svg`](../../hardware/schaltplan_napfstation.svg) (Variante A, Variante B und die Option RXD, erzeugt mit `hardware/schaltplan_napfstation.py`).
 
-**Ein Akku für alles (Stand 25.11.2026):** NP-F750 mit Akkuplatte. Ihr **8-V-Ausgang** geht über eine Sicherung 0,5 A und den Schalter S1 direkt ans Modul, ohne Wandler: Die Akkuspannung (6,0–8,4 V) liegt im Bereich 5–9 V des Moduls. Der **USB-Ausgang** versorgt den ESP32. Den **12-V-Ausgang nie ans Modul** (höchstens 9 V). Keinen Step-up-Wandler einbauen, seine Störungen kosten Reichweite. Vorher prüfen, ob am 8-V-Ausgang die Akkuspannung direkt anliegt (voll ca. 8,2–8,4 V, sie sinkt mit der Ladung), und die Reichweite gegen den eigenen 9-V-Akku messen ([`docs/06`](../../docs/06-testplan.md#napf--und-teststation-versorgung)). Bisherige Lösung und nötig für Variante B: zwei getrennte Akkus, das Modul allein am 9-V-Akku. Akku, ESP32 und Kabel so weit wie möglich von der Antenne weg.
+**Ein Akku, ein Schalter (Stand 26.11.2026):** NP-F750 mit Akkuplatte. Ihr **8-V-Ausgang** geht über eine Sicherung 0,5 A und den **Hauptschalter S1**, der die ganze Station schaltet. Dahinter teilt sich die Leitung: direkt ans Modul, ohne Wandler (die Akkuspannung 6,0–8,4 V liegt im Bereich 5–9 V des Moduls), und über den Linearregler **U5** (5 V) und die Diode **D2** an den 5-V-Pin des ESP32. Den USB-Ausgang des Akkus nicht nutzen: Er ist ein Schaltwandler, und der ESP32 hinge nicht an S1. Der USB-Anschluss des ESP32 bleibt fürs Flashen und die Konsole. Den **12-V-Ausgang nie ans Modul** (höchstens 9 V). Keinen Step-up-Wandler einbauen, seine Störungen kosten Reichweite. Vorher prüfen, ob am 8-V-Ausgang die Akkuspannung direkt anliegt (voll ca. 8,2–8,4 V, sie sinkt mit der Ladung), und die Reichweite gegen den eigenen 9-V-Akku messen ([`docs/06`](../../docs/06-testplan.md#napf--und-teststation-versorgung)). Bisherige Lösung und nötig für Variante B: zwei getrennte Akkus, das Modul allein am 9-V-Akku; ein Schalter für beide ist dann zweipolig (ein Pol je Akku). Akku, U5, ESP32 und Kabel so weit wie möglich von der Antenne weg.
+
+**Regler U5** (5 V für den ESP32): ein Linearregler mit kleiner Dropout-Spannung, z. B. **LM2940CT-5.0** (TO-220) mit C1 0,47 µF (Keramik) am Eingang und C2 22 µF (Elko, ab 10 V) am Ausgang, beide direkt an U5. Oder ein fertiges **AMS1117-5.0-Modul** (Kondensatoren drauf, Dropout ca. 1,1 V: Es regelt bis ca. 6,2 V Akkuspannung, darunter reicht die Spannung dem ESP32 trotzdem). Kein Schaltregler-Modul (LM2596, MP1584 und ähnliche), kein Step-up. Ein 7805 nur zur Not: Er braucht ca. 2 V mehr am Eingang und fällt gegen Ende der Ladung aus der Regelung. U5 setzt ca. 0,3–0,4 W in Wärme um (8,4 V auf 5 V bei ca. 0,1 A), er wird warm, ein Kühlkörper ist nicht nötig.
+
+**D2 1N5819** zwischen U5 und dem 5-V-Pin des ESP32, Ring (Kathode) zum ESP32. Am ESP32 kommen ca. 4,7 V an, das reicht seinem Regler. Ohne D2 würde der Mac beim Flashen über USB auch U5 und das Lesemodul speisen.
 
 **Variante A, gemeinsame Masse** (Standard, wie am Prüfstand):
 
 | Lesemodul ZC-134 | nach | Hinweis |
 |---|---|---|
-| +5-9V | 8-V-Ausgang der NP-F-Platte + über Sicherung 0,5 A und Schalter S1 (oder eigener 9-V-Akku) | kein Regler, nie der 12-V-Ausgang |
+| +5-9V | 8-V-Ausgang der NP-F-Platte + über Sicherung 0,5 A und Hauptschalter S1 (oder eigener 9-V-Akku) | kein Regler, nie der 12-V-Ausgang |
 | GND | 8-V-Ausgang − **und** ESP32 GND, kurze Leitung | gemeinsame Masse, sonst kommt kein Signal an |
 | TXD | BAT85: Kathode an TXD, Anode an GPIO 26. Dazu 10 kΩ von GPIO 26 nach 3V3 | pegelunabhängig, der ESP32 sieht 3,3 V bzw. ca. 0,3 V |
 | RXD | frei | siehe unten |
@@ -24,7 +28,9 @@ Schaltplan: [`hardware/schaltplan_napfstation.svg`](../../hardware/schaltplan_na
 
 | ESP32 | nach |
 |---|---|
-| USB | NP-F750, 5-V-Ausgang |
+| 5V (Aufdruck 5V oder VIN) | U5 OUT über D2 1N5819 (Ring zum ESP32). Für die Messung „Modul allein“ hier abziehen |
+| GND | 8 V − der Akkuplatte (auch GND von U5), kurze Leitung zum GND des Moduls |
+| USB | nur zum Flashen und für die Konsole (Mac), die Station darf dabei an oder aus sein |
 | GPIO 25 | über R6 1 kΩ an GPIO 26 (Selbsttest-Brücke, siehe [Bedienung](#bedienung)) |
 | GPIO 27 | optional: Taster S2 nach GND (kurz: Anzeige wechseln, beim Einschalten halten: Selbsttest). Ohne Taster offen lassen, der interne Pull-up hält den Pin auf High |
 | GPIO 21 / 22 | OLED (auf dem Board) |
@@ -74,7 +80,7 @@ Die Tests prüfen Besuchslogik, Sensorbesuche und Nachrichten ohne Hardware.
 
 ## Bedienung
 
-- Einschalten genügt: Das Modul liest dauernd, die Station speichert jeden Besuch.
+- **S1 einschalten** genügt: Modul und ESP32 starten zusammen, das Modul liest dauernd, die Station speichert jeden Besuch. Wer mitten in einem Besuch ausschaltet, verliert diesen einen Besuch (siehe [Besuche](#besuche)).
 - **OLED:** oben `BLE` (App verbunden), `UHR` (Uhr gestellt), `A3` (Aufbau 3), rechts die Zahl der Besuche seit dem Start. Darunter die letzte Nummer: Land, dann zweimal 6 Ziffern, unten die Lesungen im Besuch und wie lange die letzte her ist. Der **Punkt** rechts oben leuchtet, solange der Chip gelesen wird.
 - **Taster kurz** (falls S2 eingebaut ist): Übersicht (Aufbau, Besuche, Lesungen, Prüfsummenfehler) und zurück. Dieselben Zahlen zeigt die App unter „Station“.
 - **Selbsttest** (prüft die ESP32-Seite: Empfang an GPIO 26, Parser, Besuch, BLE-Meldung):
