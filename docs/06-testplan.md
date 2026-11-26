@@ -181,6 +181,7 @@ Ausschnitte aus `cad/Napfstation/Napfstation.py` mit `PASSPROBE = True` ([12](12
 | 25.11.2026 | Box gedruckt (Rev. 13), echter Schieber 108 mm in den Führungen | gleitet gut | `SCHIEBER_SPIEL` 0,4 bestätigt |
 | 25.11.2026 | Sockel und Antennendeckel (Rev. 13) mit der echten Antenne | Antenne geht nicht ganz in die Nut (0,2 mm Spiel je Seite, 0,3 mm Luft), der Antennendeckel nicht bündig hinein, die Unterseite ist nicht glatt | Rev. 14: `NUT_SPIEL` 0,2 → **1,5**, `NUT_LUFT` 0,3 → **1,0** (Nut 4,5 × 2,8 mm), Sammelkanal 6 mm breit, Kanal 2,8 mm tief. Zu viel Spiel stört beim Test nicht, in der Falle füllt Silikon die Lücke (Vorgabe). Sockel und Deckel neu drucken |
 | 26.11.2026 | Sockel und Antennendeckel (Rev. 14) mit der echten Antenne | Antenne passt | `NUT_SPIEL` 1,5 und `NUT_LUFT` 1,0 bestätigt |
+| 26.11.2026 | Antennenzuleitung (100 mm) beim Zusammenbau | reicht ohne Zug bis an die Anschlüsse des Lesemoduls | bleibt (`ANTENNE_ZULEITUNG` 100, Rechnung ca. 91 mm bestätigt) |
 
 ## Napf- und Teststation: Versorgung
 

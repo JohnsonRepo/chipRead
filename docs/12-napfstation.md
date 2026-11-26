@@ -159,7 +159,7 @@ Danach die Ergebnisse in [06](06-testplan.md#napfstation-passprobe) eintragen, d
 
 ### Antennenzuleitung
 
-Die Zuleitung der 97er-Antenne ist 100 mm lang (Angabe 24.11.2026). Vom hinteren Rand der Antenne durch den Kanal und den Durchlass bis zu den Anschlüssen im Lesemodul sind es mit dem Napf Ø 105 ca. 91 mm (davon 35 mm im Modul und als Reserve, geschätzt). **Sie reicht also ohne Verlängerung**, mit wenig Luft: Die Antenne so drehen, dass die Zuleitung hinten rechts herauskommt, und das Lesemodul vorn in der Box neben den Durchlass legen. Die Antenne ist schon angelötet, das Modul kommt durch die Montageöffnung in die Box ([Drucken und Zusammenbauen](#drucken-und-zusammenbauen), Schritt 8).
+Die Zuleitung der 97er-Antenne ist 100 mm lang (Angabe 24.11.2026). Vom hinteren Rand der Antenne durch den Kanal und den Durchlass bis zu den Anschlüssen im Lesemodul sind es mit dem Napf Ø 105 ca. 91 mm (davon 35 mm im Modul und als Reserve, geschätzt). **Sie reicht also ohne Verlängerung**, mit wenig Luft, beim Zusammenbau bestätigt (26.11.2026: ohne Zug): Die Antenne so drehen, dass die Zuleitung hinten rechts herauskommt, und das Lesemodul vorn in der Box neben den Durchlass legen. Die Antenne ist schon angelötet, das Modul kommt durch die Montageöffnung in die Box ([Drucken und Zusammenbauen](#drucken-und-zusammenbauen), Schritt 8).
 
 Mit dem ersten Napf (oben Ø 160) wären es ca. 160 mm gewesen. Falls doch verlängert werden muss:
 
@@ -197,7 +197,7 @@ Messwerte in [06](06-testplan.md) eintragen.
 
 1. VL53L0X-Platine: gemessen (Dicke 1,6 mm, Sensormitte 4,35 mm über der Kante gegenüber der Stiftleiste, 24.11.2026). Ob die Platine samt Stiftleiste in den Schacht passt, zeigt die [Passprobe](#passprobe).
 2. Napf: Maße da (unten Ø 75, oben Ø 105, 45 mm hoch). Material: Kunststoff oder Keramik, kein Metall ([11](11-teststation-napf.md#metallnapf)). Ein anderer Napf: `NAPF_FUSS_D`, `NAPF_OBEN_D`, `NAPF_H` ändern, die Prüfung zeigt, ob Wände, Box und Sensor noch passen.
-3. Antennenzuleitung: 100 mm, nötig ca. 91 mm. Beim Zusammenbau prüfen, ob sie ohne Zug bis zu den Anschlüssen des Moduls reicht ([Antennenzuleitung](#antennenzuleitung)). Das Lesemodul ist 12 mm hoch (gemessen), über dem Sockel bleiben in der Montageöffnung 15 mm: Stehen die angelöteten Drahtenden höher als 3 mm über die Bauteile, `MONTAGE_LUFT` erhöhen.
+3. Antennenzuleitung: 100 mm, nötig ca. 91 mm. Beim Zusammenbau geprüft (26.11.2026): Sie reicht ohne Zug bis zu den Anschlüssen des Moduls ([Antennenzuleitung](#antennenzuleitung)). Das Lesemodul ist 12 mm hoch (gemessen), über dem Sockel bleiben in der Montageöffnung 15 mm: Stehen die angelöteten Drahtenden höher als 3 mm über die Bauteile, `MONTAGE_LUFT` erhöhen.
 4. Firmware mit VL53L0X am echten Sensor prüfen. App in Xcode bauen (die Oberfläche ist noch nie übersetzt worden) und mit der Station prüfen.
 5. Später: geneigte Fassung des Sockels mit denselben Taschen für die Laschen der Box.
 6. Nehmen die Katzen den Gang an (180 mm breit, 113 mm tief, 150 mm hoch)? Sonst `GANG_B` oder `WAND_H` ändern. Zwischen Napfrand und Wand bleiben je 37 mm.
