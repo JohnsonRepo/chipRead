@@ -20,7 +20,13 @@ targets:
     type: application
     platform: iOS
     sources:
-      - ChipRead
+      - path: ChipRead
+        # Claude Code legt in dem Ordner, in dem eine Sitzung startet, .claude/ an (Einstellungen,
+        # Worktrees mit einer Kopie des ganzen Repos). Ohne Ausschluss landet das als Ressource in
+        # der App, der Build bricht ab ("Multiple commands produce …/README.md").
+        excludes:
+          - ".claude"
+          - ".claude/**"
     info:
       path: ChipRead/Info.plist
       properties:
