@@ -116,6 +116,8 @@ Der Sensor misst 10-mal pro Sekunde (Dauermessung, 33 ms Messzeit). Werte über 
 
 Schwelle finden: `tof roh` einschalten, Hand oder Stofftier über und vor den Napf halten, Werte ablesen. Ohne Katze sollte nichts unter der Schwelle liegen. Sieht der Sensor den Napfrand (konstanter kleiner Wert), sitzt er zu tief.
 
+**„VL53L0X nicht gefunden“, obwohl er angeschlossen ist:** zuerst SDA und SCL prüfen, am besten mit dem Durchgangsprüfer vom Aufdruck auf der Sensorplatine bis zu GPIO 21 (SDA) und GPIO 22 (SCL). Am 26.11.2026 waren sie vertauscht, das OLED lief trotzdem, weil es auf dem Board fest verdrahtet ist. Misst der Sensor dauernd ca. 2 cm, obwohl nichts davor ist, klebt vielleicht noch die Schutzfolie auf dem Baustein.
+
 ## Protokoll (BLE)
 
 Name `ChipRead-Station`. Ein Dienst, drei Merkmale, Nachrichten als JSON unter 180 Byte (iOS handelt eine MTU von 185 aus).
@@ -182,10 +184,11 @@ Mit nRF Connect oder LightBlue lässt sich das ohne App prüfen: verbinden, `dat
 
 - **26.11.2026:** Vom Mac geflasht (ESP32 der Napfstation, CH340 an `/dev/cu.usbserial-…`), Firmware 1.2 startet, der erste Start legt den Speicher an (LittleFS).
 - **26.11.2026:** BLE (NimBLE-Arduino 1.4.2) mit der iPhone-App: Die App verbindet sich wenige Sekunden nach dem Start, stellt die Uhr, holt Besuche und Sensorbesuche ab und schaltet im Hintergrund mit `live` 0 die Live-Werte ab.
+- **26.11.2026:** VL53L0X (HW-843) an der Napfstation erkannt: Adresse 0x29, Modell-ID 0xEE, 10 Messwerte pro Sekunde, keine I²C-Fehler. Erst nachdem SDA und SCL getauscht waren (siehe [Entfernungssensor](#entfernungssensor-vl53l0x)).
 
 ## Ungeprüft
 
 - RXD-Verhalten des ZC-134 (Händlerangabe).
 - Reichweite mit angeschlossenem ESP32 und NP-F (Variante A gegen B).
 - Lesungen und Besuche mit echtem Chip über BLE in der App (bisher nur die Verbindung ohne Lesung).
-- VL53L0X (Bibliothek pololu/VL53L0X 1.3.1): gebaut und die Besuchslogik getestet, noch nicht am Sensor. Beim ersten Start am 26.11.2026 fand die Firmware keinen Sensor.
+- VL53L0X: Sensorbesuche und Schwelle am Napf. Die ersten Werte am Schreibtisch (26.11.2026) lagen dauernd bei 18–25 mm, Ursache offen (etwas direkt vor dem Sensor oder die Schutzfolie).
