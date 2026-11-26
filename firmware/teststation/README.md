@@ -58,6 +58,15 @@ Dann in `src/config.h` `MODUL_RX_INVERTIERT = true` setzen. Prüfsummenfehler: 4
 
 ## Flashen
 
+**Einmal per USB vom Mac**, danach läuft die Station allein am Akku; den Mac braucht sie nur für Updates (kein Update über Bluetooth oder WLAN). Ablauf:
+
+1. PlatformIO installieren (`brew install platformio` oder die Erweiterung für VS Code). Der erste Build lädt Toolchain und Bibliotheken aus dem Netz, das dauert einige Minuten.
+2. Vorher in `src/config.h` prüfen: `MODUL_RX_INVERTIERT = false` (Variante A), `RXD_PIN = -1`, solange Q1 für RXD nicht eingebaut ist.
+3. Das USB-Kabel vom Akku (mit S1b) am ESP32 abziehen und das Kabel vom Mac anstecken. Das ideaspark-Board hat einen CH340, aktuelles macOS erkennt ihn ohne Treiber (`/dev/cu.usbserial-…`). Sonst den CH34x-Treiber von WCH installieren.
+4. Hochladen (Befehl unten). Bricht es mit „Failed to connect … waiting for packet header“ ab: beim nächsten Versuch die Taste BOOT halten, bis „Writing …“ erscheint.
+5. Im seriellen Log muss „ChipRead Teststation“ erscheinen. Beim ersten Start formatiert die Firmware den Flash für die Besuche (LittleFS), das dauert ein paar Sekunden. Spätere Updates löschen die gespeicherten Besuche nicht.
+6. Mac abziehen, Akku-Kabel wieder anstecken, S1 ein. Die App stellt beim Verbinden die Uhr.
+
 Im Ordner `firmware/teststation`:
 
 ```bash
