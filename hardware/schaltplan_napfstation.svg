@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1560 1120" width="1560" height="1120" font-family="'Barlow Semi Condensed', 'Arial Narrow', Arial, sans-serif" role="img" aria-label="Schaltplan der Napfstation: NP-F750 mit Akkuplatte, Hauptschalter S1 für Lesemodul und ESP32, 8-V-Ausgang über Sicherung ans Lesemodul ZC-134 und über den Regler U5 an den ESP32, Pegelanpassung mit BAT85, Entfernungssensor VL53L0X, Selbsttest-Brücke mit 1 kΩ, Taster optional, Variante B mit PC817, Option RXD">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1560 1120" width="1560" height="1120" font-family="'Barlow Semi Condensed', 'Arial Narrow', Arial, sans-serif" role="img" aria-label="Schaltplan der Napfstation: NP-F750 mit Akkuplatte, S1 zweipolig für Lesemodul und ESP32, 8-V-Ausgang über Sicherung ans Lesemodul ZC-134, Pegelanpassung mit BAT85, ESP32 am USB-Ausgang, Entfernungssensor VL53L0X, Selbsttest-Brücke mit 1 kΩ, Taster optional, Variante B mit PC817, Option RXD">
 <defs><pattern id="raster" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" style="fill:none;stroke:#eef2f5;stroke-width:1"/></pattern></defs>
 <rect width="1560" height="1120" style="fill:#ffffff"/>
 <rect width="1560" height="1120" style="fill:url(#raster)"/>
@@ -6,55 +6,49 @@
 <text x="1540" y="34" text-anchor="end" style="font-size:12px;font-weight:400;fill:#66727e">Stand 26.11.2026 · Pins wie firmware/teststation/src/config.h · Tabellen in firmware/teststation/README.md</text>
 <rect x="20" y="60" width="700" height="540" rx="6" style="fill:none;stroke:#66727e;stroke-width:1.2;stroke-dasharray:7 5"/>
 <text x="34" y="84" text-anchor="start" style="font-size:15px;font-weight:700;fill:#1d2329">Versorgung, Lesemodul und Pegelanpassung (Variante A)</text>
-<rect x="40" y="130" width="140" height="290" rx="3" style="fill:#ffffff;stroke:#1d2329;stroke-width:1.6"/>
-<text x="110" y="150" text-anchor="middle" style="font-size:13px;font-weight:700;fill:#1d2329">B1 NP-F750</text>
-<text x="110" y="166" text-anchor="middle" style="font-size:11px;font-weight:400;fill:#66727e">mit Akkuplatte</text>
-<text x="110" y="180" text-anchor="middle" style="font-size:11px;font-weight:400;fill:#66727e">2 Li-Ion, 6,0–8,4 V</text>
-<text x="174" y="214" text-anchor="end" style="font-size:11.5px;font-weight:400;fill:#1d2329">8 V +</text>
-<text x="174" y="344" text-anchor="end" style="font-size:11.5px;font-weight:400;fill:#1d2329">8 V −</text>
-<text x="75" y="414" text-anchor="middle" style="font-size:11.5px;font-weight:400;fill:#1d2329">12 V</text>
-<text x="150" y="414" text-anchor="middle" style="font-size:11.5px;font-weight:400;fill:#1d2329">USB</text>
-<polyline points="180,210 195,210" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
-<rect x="201" y="205" width="28" height="10" rx="0" style="fill:none;stroke:#1d2329;stroke-width:1.6"/>
-<polyline points="195,210 235,210" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
-<text x="215" y="184" text-anchor="middle" style="font-size:11.5px;font-weight:700;fill:#1d2329">F1</text>
-<text x="215" y="198" text-anchor="middle" style="font-size:11.5px;font-weight:400;fill:#1d2329">0,5 A</text>
-<polyline points="235,210 255,210" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
-<polyline points="255,210 265,210" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
-<circle cx="265" cy="210" r="2.4" style="fill:#ffffff;stroke:#1d2329;stroke-width:1.6"/>
-<polyline points="267,209 286,199" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
-<circle cx="285" cy="210" r="2.4" style="fill:#ffffff;stroke:#1d2329;stroke-width:1.6"/>
-<polyline points="287,210 295,210" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
-<text x="275" y="180" text-anchor="middle" style="font-size:11.5px;font-weight:700;fill:#1d2329">S1</text>
-<text x="275" y="194" text-anchor="middle" style="font-size:11.5px;font-weight:400;fill:#1d2329">Hauptschalter</text>
-<polyline points="295,210 340,210" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
-<circle cx="318" cy="210" r="3.3" style="fill:#1d2329"/>
-<polyline points="180,340 200,340 200,352" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
-<polyline points="190,352 210,352" style="fill:none;stroke:#1d2329;stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>
-<polyline points="194,356 206,356" style="fill:none;stroke:#1d2329;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round"/>
-<polyline points="197.5,360 202.5,360" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
-<polyline points="75,420 75,434" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
-<polyline points="70,434 80,444" style="fill:none;stroke:#1d2329;stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>
-<polyline points="70,444 80,434" style="fill:none;stroke:#1d2329;stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>
-<text x="40" y="462" text-anchor="start" style="font-size:10.5px;font-weight:700;fill:#1d2329">12 V nicht anschließen</text>
-<text x="40" y="476" text-anchor="start" style="font-size:10.5px;font-weight:400;fill:#66727e">(Modul höchstens 9 V)</text>
-<polyline points="150,420 150,432" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
-<text x="156" y="436" text-anchor="start" style="font-size:10.5px;font-weight:400;fill:#66727e">frei</text>
+<rect x="40" y="130" width="160" height="290" rx="3" style="fill:#ffffff;stroke:#1d2329;stroke-width:1.6"/>
+<text x="120" y="150" text-anchor="middle" style="font-size:13px;font-weight:700;fill:#1d2329">B1 NP-F750</text>
+<text x="120" y="166" text-anchor="middle" style="font-size:11px;font-weight:400;fill:#66727e">mit Akkuplatte</text>
+<text x="120" y="180" text-anchor="middle" style="font-size:11px;font-weight:400;fill:#66727e">2 Li-Ion, 6,0–8,4 V</text>
+<text x="194" y="214" text-anchor="end" style="font-size:11.5px;font-weight:400;fill:#1d2329">8 V +</text>
+<text x="194" y="254" text-anchor="end" style="font-size:11.5px;font-weight:400;fill:#1d2329">12 V</text>
+<text x="194" y="344" text-anchor="end" style="font-size:11.5px;font-weight:400;fill:#1d2329">8 V −</text>
+<text x="160" y="414" text-anchor="middle" style="font-size:11.5px;font-weight:400;fill:#1d2329">USB 5 V</text>
+<polyline points="200,210 210,210" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<rect x="216" y="205" width="28" height="10" rx="0" style="fill:none;stroke:#1d2329;stroke-width:1.6"/>
+<polyline points="210,210 250,210" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<text x="230" y="184" text-anchor="middle" style="font-size:11.5px;font-weight:700;fill:#1d2329">F1</text>
+<text x="230" y="198" text-anchor="middle" style="font-size:11.5px;font-weight:400;fill:#1d2329">0,5 A</text>
+<polyline points="250,210 270,210" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="270,210 280,210" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<circle cx="280" cy="210" r="2.4" style="fill:#ffffff;stroke:#1d2329;stroke-width:1.6"/>
+<polyline points="282,209 301,199" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<circle cx="300" cy="210" r="2.4" style="fill:#ffffff;stroke:#1d2329;stroke-width:1.6"/>
+<polyline points="302,210 310,210" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<text x="290" y="180" text-anchor="middle" style="font-size:11.5px;font-weight:700;fill:#1d2329">S1a</text>
+<text x="290" y="194" text-anchor="middle" style="font-size:11.5px;font-weight:400;fill:#1d2329">Hauptschalter</text>
+<polyline points="310,210 340,210" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="200,250 214,250" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="210,245 220,255" style="fill:none;stroke:#1d2329;stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="210,255 220,245" style="fill:none;stroke:#1d2329;stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>
+<text x="226" y="254" text-anchor="start" style="font-size:10.5px;font-weight:700;fill:#1d2329">nicht anschließen</text>
+<text x="226" y="267" text-anchor="start" style="font-size:10.5px;font-weight:400;fill:#66727e">(Modul höchstens 9 V)</text>
+<polyline points="200,340 340,340" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<circle cx="260" cy="340" r="3.3" style="fill:#1d2329"/>
+<text x="210" y="296" text-anchor="start" style="font-size:10.5px;font-weight:700;fill:#66727e">S1a und S1b: ein</text>
+<text x="210" y="309" text-anchor="start" style="font-size:10.5px;font-weight:400;fill:#66727e">zweipoliger Schalter</text>
+<text x="210" y="322" text-anchor="start" style="font-size:10.5px;font-weight:400;fill:#66727e">für Modul und ESP32</text>
 <rect x="340" y="130" width="200" height="270" rx="3" style="fill:#ffffff;stroke:#1d2329;stroke-width:1.6"/>
 <text x="440" y="150" text-anchor="middle" style="font-size:13px;font-weight:700;fill:#1d2329">U1 ZC-134</text>
 <text x="440" y="166" text-anchor="middle" style="font-size:11px;font-weight:400;fill:#66727e">Lesemodul 134,2 kHz (WL-134)</text>
 <text x="440" y="180" text-anchor="middle" style="font-size:11px;font-weight:400;fill:#66727e">5–9 V, ca. 120–150 mA</text>
 <text x="440" y="194" text-anchor="middle" style="font-size:11px;font-weight:400;fill:#66727e">UART 9600 Baud</text>
 <text x="346" y="214" text-anchor="start" style="font-size:11.5px;font-weight:400;fill:#1d2329">+5-9V</text>
+<text x="346" y="344" text-anchor="start" style="font-size:11.5px;font-weight:400;fill:#1d2329">GND</text>
 <text x="534" y="214" text-anchor="end" style="font-size:11.5px;font-weight:400;fill:#1d2329">TXD</text>
 <text x="534" y="294" text-anchor="end" style="font-size:11.5px;font-weight:400;fill:#1d2329">RXD</text>
 <text x="400" y="394" text-anchor="middle" style="font-size:11.5px;font-weight:400;fill:#1d2329">ANT1</text>
 <text x="480" y="394" text-anchor="middle" style="font-size:11.5px;font-weight:400;fill:#1d2329">ANT2</text>
-<text x="520" y="394" text-anchor="middle" style="font-size:11.5px;font-weight:400;fill:#1d2329">GND</text>
-<polyline points="520,400 520,414" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
-<polyline points="510,414 530,414" style="fill:none;stroke:#1d2329;stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>
-<polyline points="514,418 526,418" style="fill:none;stroke:#1d2329;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round"/>
-<polyline points="517.5,422 522.5,422" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
 <polyline points="540,290 560,290" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
 <text x="566" y="294" text-anchor="start" style="font-size:11px;font-weight:400;fill:#66727e">frei (Option</text>
 <text x="566" y="308" text-anchor="start" style="font-size:11px;font-weight:400;fill:#66727e">unten rechts)</text>
@@ -84,38 +78,24 @@
 <polyline points="661,132 679,132" style="fill:none;stroke:#1d2329;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round"/>
 <text x="670" y="125" text-anchor="middle" style="font-size:11.5px;font-weight:700;fill:#1d2329">3V3</text>
 <polyline points="670,210 860,210" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
-<text x="566" y="344" text-anchor="start" style="font-size:10.5px;font-weight:700;fill:#66727e">Erst messen: Liegt am</text>
-<text x="566" y="358" text-anchor="start" style="font-size:10.5px;font-weight:400;fill:#66727e">8-V-Ausgang die Akku-</text>
-<text x="566" y="372" text-anchor="start" style="font-size:10.5px;font-weight:400;fill:#66727e">spannung direkt an?</text>
-<text x="566" y="386" text-anchor="start" style="font-size:10.5px;font-weight:400;fill:#66727e">(voll ca. 8,2–8,4 V,</text>
-<text x="566" y="400" text-anchor="start" style="font-size:10.5px;font-weight:400;fill:#66727e">sinkt mit der Ladung)</text>
-<text x="566" y="414" text-anchor="start" style="font-size:10.5px;font-weight:400;fill:#66727e">Kein Step-up-Wandler.</text>
-<polyline points="318,210 318,470" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
-<rect x="220" y="470" width="130" height="90" rx="3" style="fill:#ffffff;stroke:#1d2329;stroke-width:1.6"/>
-<text x="285" y="506" text-anchor="middle" style="font-size:13px;font-weight:700;fill:#1d2329">U5 Regler 5 V</text>
-<text x="285" y="522" text-anchor="middle" style="font-size:11px;font-weight:400;fill:#66727e">LDO, z. B. LM2940-5</text>
-<text x="285" y="536" text-anchor="middle" style="font-size:11px;font-weight:400;fill:#66727e">C1 0,47 µF / C2 22 µF</text>
-<text x="318" y="485" text-anchor="middle" style="font-size:11.5px;font-weight:400;fill:#1d2329">IN</text>
-<text x="255" y="554" text-anchor="middle" style="font-size:11.5px;font-weight:400;fill:#1d2329">GND</text>
-<text x="318" y="554" text-anchor="middle" style="font-size:11.5px;font-weight:400;fill:#1d2329">OUT</text>
-<polyline points="255,560 255,572" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
-<polyline points="245,572 265,572" style="fill:none;stroke:#1d2329;stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>
-<polyline points="249,576 261,576" style="fill:none;stroke:#1d2329;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round"/>
-<polyline points="252.5,580 257.5,580" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
-<polyline points="318,560 318,580 580,580" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
-<polyline points="580,580 593,580" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
-<polyline points="607,580 620,580" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
-<polygon points="593,572 593,588 607,580" style="fill:#ffffff;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round"/>
-<polyline points="607,572 607,588" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
-<text x="600" y="552" text-anchor="middle" style="font-size:11.5px;font-weight:700;fill:#1d2329">D2 1N5819</text>
-<text x="600" y="566" text-anchor="middle" style="font-size:11.5px;font-weight:400;fill:#1d2329">Kathode zum ESP32</text>
-<polyline points="620,580 920,580 920,470" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
-<text x="40" y="502" text-anchor="start" style="font-size:10.5px;font-weight:700;fill:#66727e">S1 schaltet alles:</text>
-<text x="40" y="515" text-anchor="start" style="font-size:10.5px;font-weight:400;fill:#66727e">Lesemodul und ESP32</text>
-<text x="40" y="528" text-anchor="start" style="font-size:10.5px;font-weight:400;fill:#66727e">(über U5 und D2).</text>
-<text x="40" y="554" text-anchor="start" style="font-size:10.5px;font-weight:400;fill:#66727e">Alle Masse-Symbole</text>
-<text x="40" y="567" text-anchor="start" style="font-size:10.5px;font-weight:400;fill:#66727e">= 8 V − der Akkuplatte,</text>
-<text x="40" y="580" text-anchor="start" style="font-size:10.5px;font-weight:400;fill:#66727e">kurz verbinden.</text>
+<polyline points="260,340 260,535 840,535 840,430 860,430" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<text x="560" y="528" text-anchor="middle" style="font-size:11px;font-weight:400;fill:#66727e">kurze Masseleitung: GND des Moduls an GND des ESP32</text>
+<polyline points="160,420 160,560 200,560" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<polyline points="200,560 210,560" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<circle cx="210" cy="560" r="2.4" style="fill:#ffffff;stroke:#1d2329;stroke-width:1.6"/>
+<polyline points="212,559 231,549" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<circle cx="230" cy="560" r="2.4" style="fill:#ffffff;stroke:#1d2329;stroke-width:1.6"/>
+<polyline points="232,560 240,560" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<text x="220" y="530" text-anchor="middle" style="font-size:11.5px;font-weight:700;fill:#1d2329">S1b</text>
+<text x="220" y="544" text-anchor="middle" style="font-size:11.5px;font-weight:400;fill:#1d2329">+5-V-Ader</text>
+<polyline points="240,560 980,560 980,470" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<text x="260" y="576" text-anchor="start" style="font-size:11px;font-weight:400;fill:#66727e">USB-Kabel zum ESP32, nur die rote Ader (+5 V) über S1b</text>
+<text x="40" y="446" text-anchor="start" style="font-size:10.5px;font-weight:700;fill:#66727e">Erst messen: Liegt am</text>
+<text x="40" y="460" text-anchor="start" style="font-size:10.5px;font-weight:400;fill:#66727e">8-V-Ausgang die Akku-</text>
+<text x="40" y="474" text-anchor="start" style="font-size:10.5px;font-weight:400;fill:#66727e">spannung direkt an?</text>
+<text x="40" y="488" text-anchor="start" style="font-size:10.5px;font-weight:400;fill:#66727e">(voll ca. 8,2–8,4 V,</text>
+<text x="40" y="502" text-anchor="start" style="font-size:10.5px;font-weight:400;fill:#66727e">sinkt mit der Ladung)</text>
+<text x="40" y="516" text-anchor="start" style="font-size:10.5px;font-weight:400;fill:#66727e">Kein Step-up-Wandler.</text>
 <rect x="740" y="60" width="800" height="540" rx="6" style="fill:none;stroke:#66727e;stroke-width:1.2;stroke-dasharray:7 5"/>
 <text x="754" y="84" text-anchor="start" style="font-size:15px;font-weight:700;fill:#1d2329">ESP32, Entfernungssensor</text>
 <rect x="860" y="130" width="240" height="340" rx="3" style="fill:#ffffff;stroke:#1d2329;stroke-width:1.6"/>
@@ -135,13 +115,7 @@
 <text x="1063.62" y="294" text-anchor="end" style="font-size:11.5px;font-weight:400;fill:#1d2329">SDA</text>
 <text x="1094" y="334" text-anchor="end" style="font-size:11.5px;font-weight:700;fill:#1d2329">IO22</text>
 <text x="1063.62" y="334" text-anchor="end" style="font-size:11.5px;font-weight:400;fill:#1d2329">SCL</text>
-<text x="920" y="464" text-anchor="middle" style="font-size:11.5px;font-weight:400;fill:#1d2329">5V</text>
 <text x="980" y="464" text-anchor="middle" style="font-size:11.5px;font-weight:400;fill:#1d2329">USB</text>
-<polyline points="860,430 845,430 845,444" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
-<polyline points="835,444 855,444" style="fill:none;stroke:#1d2329;stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>
-<polyline points="839,448 851,448" style="fill:none;stroke:#1d2329;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round"/>
-<polyline points="842.5,452 847.5,452" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
-<text x="760" y="573" text-anchor="start" style="font-size:10.5px;font-weight:400;fill:#66727e">5 V zum ESP32</text>
 <polyline points="860,250 815,250" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:5 4"/>
 <polyline points="815,210 815,216" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
 <polyline points="815,244 815,250" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
@@ -186,14 +160,13 @@
 <text x="1312" y="369" text-anchor="start" style="font-size:11px;font-weight:400;fill:#66727e">frei</text>
 <text x="1312" y="394" text-anchor="start" style="font-size:11px;font-weight:400;fill:#66727e">frei</text>
 <text x="1175" y="284" text-anchor="middle" style="font-size:10.5px;font-weight:400;fill:#66727e">parallel zum OLED</text>
-<text x="990" y="498" text-anchor="start" style="font-size:10.5px;font-weight:400;fill:#66727e">USB: nur zum Flashen</text>
-<text x="990" y="511" text-anchor="start" style="font-size:10.5px;font-weight:400;fill:#66727e">und für die Konsole</text>
-<text x="1120" y="470" text-anchor="start" style="font-size:11.5px;font-weight:400;fill:#66727e">Ein Akku für alles, S1 schaltet Modul und ESP32 (über U5).</text>
-<text x="1120" y="485" text-anchor="start" style="font-size:11.5px;font-weight:400;fill:#66727e">Leitungen kurz (unter ca. 30 cm), nicht an der Antenne entlang.</text>
-<text x="1120" y="500" text-anchor="start" style="font-size:11.5px;font-weight:400;fill:#66727e">Reichweite messen (docs/06): Modul allein (5-V-Leitung zum ESP32</text>
-<text x="1120" y="515" text-anchor="start" style="font-size:11.5px;font-weight:400;fill:#66727e">abziehen), dann mit ESP32 und VL53L0X, Vergleich am 9-V-Akku.</text>
-<text x="1120" y="530" text-anchor="start" style="font-size:11.5px;font-weight:400;fill:#66727e">Deutlich kleiner am 8-V-Ausgang: Modul an eigenen 9-V-Akku,</text>
-<text x="1120" y="545" text-anchor="start" style="font-size:11.5px;font-weight:400;fill:#66727e">S1 dann zweipolig (ein Pol je Akku).</text>
+<text x="990" y="500" text-anchor="start" style="font-size:10.5px;font-weight:400;fill:#66727e">USB von B1 über S1b</text>
+<text x="1120" y="470" text-anchor="start" style="font-size:11.5px;font-weight:400;fill:#66727e">Ein Akku für alles: 8-V-Ausgang ans Modul, USB an den ESP32.</text>
+<text x="1120" y="485" text-anchor="start" style="font-size:11.5px;font-weight:400;fill:#66727e">S1 zweipolig (S1a, S1b): schaltet beide zusammen.</text>
+<text x="1120" y="500" text-anchor="start" style="font-size:11.5px;font-weight:400;fill:#66727e">Leitungen kurz (unter ca. 30 cm), nicht an der Antenne entlang.</text>
+<text x="1120" y="515" text-anchor="start" style="font-size:11.5px;font-weight:400;fill:#66727e">Reichweite messen (docs/06): Modul am eigenen 9-V-Akku, am</text>
+<text x="1120" y="530" text-anchor="start" style="font-size:11.5px;font-weight:400;fill:#66727e">8-V-Ausgang, dann mit ESP32 und VL53L0X. Ist sie am 8-V-Ausgang</text>
+<text x="1120" y="545" text-anchor="start" style="font-size:11.5px;font-weight:400;fill:#66727e">deutlich kleiner, wie bisher ein eigener 9-V-Akku nur fürs Modul.</text>
 <rect x="20" y="630" width="740" height="475" rx="6" style="fill:none;stroke:#66727e;stroke-width:1.2;stroke-dasharray:7 5"/>
 <text x="34" y="654" text-anchor="start" style="font-size:15px;font-weight:700;fill:#1d2329">Variante B: ohne gemeinsame Masse (Optokoppler)</text>
 <polygon points="130,770 122,761 47.05,761 47.05,779 122,779" style="fill:#ffffff;stroke:#1d2329;stroke-width:1.4;stroke-linejoin:round"/>

@@ -120,21 +120,20 @@ Konventionen des Engravers (Repo `JohnsonRepo/engraver`): Nullpunkt G54 an der I
 
 Gezeichneter Schaltplan (gilt auch für die Napfstation): [`hardware/schaltplan_napfstation.svg`](../hardware/schaltplan_napfstation.svg).
 
-**Ein Akku, ein Schalter (Stand 26.11.2026):** NP-F750 mit Akkuplatte. Ihr 8-V-Ausgang geht über eine Sicherung 0,5 A und den Hauptschalter S1, dahinter direkt ans Modul (6,0–8,4 V, ohne Wandler) und über einen Linearregler 5 V (U5) und D2 an den ESP32. S1 schaltet so die ganze Station, der USB-Ausgang des Akkus bleibt frei. Der 12-V-Ausgang nie ans Modul (höchstens 9 V), kein Step-up-Wandler. Erst messen, ob am 8-V-Ausgang die Akkuspannung direkt anliegt, und die Reichweite gegen den eigenen 9-V-Akku vergleichen ([06](06-testplan.md#napf--und-teststation-versorgung)). Bisher und für Variante B: zwei getrennte Akkus, das Modul allein am 9-V-Akku (ein Schalter für beide: S1 zweipolig). Die Zuleitung der Spule läuft durch das Fenster der rechten Wange, den Durchlass der Abdeckung und den der Box zum Modul.
+**Ein Akku, ein Schalter (Stand 26.11.2026):** NP-F750 mit Akkuplatte. Ihr 8-V-Ausgang geht über eine Sicherung 0,5 A und S1a direkt ans Modul (6,0–8,4 V, ohne Wandler), der USB-Ausgang an den ESP32, dessen rote Ader (+5 V) über S1b. S1 ist zweipolig und schaltet so die ganze Station. Der 12-V-Ausgang nie ans Modul (höchstens 9 V), kein Step-up-Wandler. Erst messen, ob am 8-V-Ausgang die Akkuspannung direkt anliegt, und die Reichweite gegen den eigenen 9-V-Akku vergleichen ([06](06-testplan.md#napf--und-teststation-versorgung)). Bisher und für Variante B: zwei getrennte Akkus, das Modul allein am 9-V-Akku (ein Schalter für beide: S1 zweipolig). Die Zuleitung der Spule läuft durch das Fenster der rechten Wange, den Durchlass der Abdeckung und den der Box zum Modul.
 
 **Variante A, gemeinsame Masse** (wie am Prüfstand, dort geprüft):
 
 ```
- NP-F 8 V + ──F1 0,5 A──S1 (Hauptschalter)──┬──► ZC-134 +5-9V   (oder eigener 9-V-Akku)
-                                            └──► U5 IN (Regler 5 V, z. B. LM2940-5)
- U5 OUT ──►|── D2 1N5819 (Ring zum ESP32) ──► ESP32 5V (VIN)
- NP-F 8 V − ──────────────────────────────► ZC-134 GND ───┐  (auch U5 GND)
+ NP-F 8 V + ──F1 0,5 A──S1a───────────────► ZC-134 +5-9V   (oder eigener 9-V-Akku)
+ NP-F 8 V − ──────────────────────────────► ZC-134 GND ───┐
                                                           │
  ZC-134 TXD ──◄|── D1 BAT85 ──┬──────────► GPIO 26        │
             (Kathode an TXD)  └─ R1 10 kΩ ─► 3V3          │
                                                           │
  ESP32 GND ◄──────────────────────────────────────────────┘
- ESP32 USB: nur zum Flashen und für die Konsole, USB-Ausgang des Akkus frei
+ ESP32 USB ◄── NP-F750, USB-Ausgang, rote Ader (+5 V) über S1b
+ S1a und S1b: ein zweipoliger Schalter (Ein/Aus) für Modul und ESP32
  NP-F 12 V: nicht anschließen
  ZC-134 ANT1/ANT2 ── Antenne (Originalzuleitung)
  ZC-134 RXD: frei (später, siehe unten)
@@ -156,9 +155,9 @@ Keine Verbindung der Massen. Der Optokoppler kehrt das Signal um, die Firmware e
 
 | Punkt | Hinweis |
 |---|---|
-| Nähe zur Spule | Die Box sitzt direkt an der Platte, die Elektronik ist nur ca. 2–10 cm von der Spule entfernt (Vorgabe). Schaltwandler (ggf. im 9-V-Akku oder in der Akkuplatte) können stören, deshalb der Vergleich oben. Deshalb hängt der ESP32 an einem Linearregler statt am USB-Ausgang des Akkus |
+| Nähe zur Spule | Die Box sitzt direkt an der Platte, die Elektronik ist nur ca. 2–10 cm von der Spule entfernt (Vorgabe). Schaltwandler (USB-Ausgang des NP-F, ggf. im 9-V-Akku) können stören, deshalb der Vergleich oben |
 | 9-V-Li-Ion-Akku | Viele Akkus dieser Bauart erzeugen die 9 V mit einem eingebauten Spannungswandler. Wurden die 15 cm mit diesem Akku gemessen, passt es. Sonst einmal gegen einen Alkaline-Block vergleichen |
-| Laufzeit | Modul ca. 120–150 mA (Händler bzw. Labornetzteil am 07.11.), also ca. 1,1–1,4 W. Am eigenen 9-V-Akku hält es etwa 2,5–3,5 h. Hängt alles am NP-F750 (ca. 3,5 Ah nutzbar), ziehen Modul und ESP32 zusammen geschätzt 0,2–0,27 A (der Linearregler nimmt am Eingang so viel Strom, wie der ESP32 braucht): ca. 13–17 h |
+| Laufzeit | Modul ca. 120–150 mA (Händler bzw. Labornetzteil am 07.11.), also ca. 1,1–1,4 W. Am eigenen 9-V-Akku hält es etwa 2,5–3,5 h. Hängt alles am NP-F750 (ca. 3,5 Ah nutzbar), ziehen Modul und ESP32 zusammen geschätzt 0,2–0,25 A: ca. 13–18 h |
 | RXD | Das Modul meldet eine Nummer nur einmal je Annäherung (07.11.). Für „wie lange war der Chip lesbar“ soll RXD dreimal pro Sekunde kurz auf Low, dann kommt die Nummer wiederholt. Erst den Ruhepegel an RXD messen, dann anschließen: Variante A über einen 2N7000 (Drain an RXD, Source an GND, Gate über 220 Ω an GPIO 33, 100 kΩ Gate–GND), Variante B über einen zweiten PC817 |
 | VL53L0X (optional) | am I2C-Bus des OLED (Adresse 0x29), zählt Besuche auch ohne Lesung. Firmware seit 23.11.2026, Verkabelung in `firmware/teststation/README.md` |
 

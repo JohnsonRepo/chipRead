@@ -1,10 +1,10 @@
 """Schaltplan der Napfstation und der Teststation am Napf (SVG).
 
 Gleiche Elektronik in beiden Teststationen (docs/11, docs/12). Ein Akku für alles
-(25.11.2026): NP-F750 mit Akkuplatte, deren 8-V-Ausgang über Sicherung und Hauptschalter S1
-direkt ans Lesemodul ZC-134 geht (ohne Wandler). Seit 26.11.2026 schaltet S1 die ganze
-Station: Hinter S1 versorgt ein Linearregler 5 V (U5) über D2 auch den ESP32 (ideaspark mit
-OLED), der USB-Ausgang des Akkus bleibt frei. Entfernungssensor VL53L0X (HW-843) am I²C-Bus des OLED. Pins wie firmware/teststation/src/config.h, Tabellen in
+(25.11.2026): NP-F750 mit Akkuplatte, deren 8-V-Ausgang über Sicherung und Schalter direkt
+ans Lesemodul ZC-134 geht (ohne Wandler), der USB-Ausgang an den ESP32 (ideaspark mit
+OLED). S1 ist zweipolig (26.11.2026): Der zweite Pol S1b liegt in der +5-V-Ader des
+USB-Kabels, so schaltet S1 Lesemodul und ESP32 zusammen. Entfernungssensor VL53L0X (HW-843) am I²C-Bus des OLED. Pins wie firmware/teststation/src/config.h, Tabellen in
 firmware/teststation/README.md. Taster S2 optional (25.11.2026): Den Selbsttest startet auch die
 App oder die Konsole, die Brücke GPIO 25 -> R6 -> GPIO 26 darf in Variante A fest bleiben.
 Die Zeichenbausteine kommen aus schaltplan.py.
@@ -47,38 +47,35 @@ def pin(x, y, name, seite):
 def modul_seite():
     rahmen(20, 60, 720, 600, "Versorgung, Lesemodul und Pegelanpassung (Variante A)")
     # Ein Akku für alles: NP-F750 mit Akkuplatte
-    kasten(40, 130, 140, 290, "B1 NP-F750", ["mit Akkuplatte", "2 Li-Ion, 6,0–8,4 V"])
-    pin(180, 210, "8 V +", "rechts")
-    pin(180, 340, "8 V −", "rechts")
-    pin(75, 420, "12 V", "unten")
-    pin(150, 420, "USB", "unten")
-    # Hauptschalter S1 (26.11.2026): schaltet Lesemodul und ESP32
-    line((180, 210), (195, 210))
-    sicherung(215, 210, "F1", "0,5 A")
-    line((235, 210), (255, 210))
-    schalter(275, 210, "S1", "Hauptschalter")
-    line((295, 210), (340, 210))
-    dot(318, 210)
-    line((180, 340), (200, 340), (200, 352))
-    gnd(200, 352)
-    # 12 V und USB bleiben frei
-    line((75, 420), (75, 434))
-    line((70, 434), (80, 444), w=2)
-    line((70, 444), (80, 434), w=2)
-    text(40, 462, "12 V nicht anschließen", 10.5, "start", 700)
-    text(40, 476, "(Modul höchstens 9 V)", 10.5, "start", 400, "§MUTED§")
-    line((150, 420), (150, 432))
-    text(156, 436, "frei", 10.5, "start", 400, "§MUTED§")
+    kasten(40, 130, 160, 290, "B1 NP-F750", ["mit Akkuplatte", "2 Li-Ion, 6,0–8,4 V"])
+    pin(200, 210, "8 V +", "rechts")
+    pin(200, 250, "12 V", "rechts")
+    pin(200, 340, "8 V −", "rechts")
+    pin(160, 420, "USB 5 V", "unten")
+    line((200, 210), (210, 210))
+    sicherung(230, 210, "F1", "0,5 A")
+    line((250, 210), (270, 210))
+    schalter(290, 210, "S1a", "Hauptschalter")
+    line((310, 210), (340, 210))
+    line((200, 250), (214, 250))
+    line((210, 245), (220, 255), w=2)
+    line((210, 255), (220, 245), w=2)
+    text(226, 254, "nicht anschließen", 10.5, "start", 700)
+    text(226, 267, "(Modul höchstens 9 V)", 10.5, "start", 400, "§MUTED§")
+    line((200, 340), (340, 340))
+    dot(260, 340)
+    # S1 zweipolig (26.11.2026): S1a hier, S1b in der +5-V-Ader des USB-Kabels
+    text(210, 296, "S1a und S1b: ein", 10.5, "start", 700, "§MUTED§")
+    text(210, 309, "zweipoliger Schalter", 10.5, "start", 400, "§MUTED§")
+    text(210, 322, "für Modul und ESP32", 10.5, "start", 400, "§MUTED§")
     # Lesemodul
     kasten(340, 130, 200, 270, "U1 ZC-134", ["Lesemodul 134,2 kHz (WL-134)", "5–9 V, ca. 120–150 mA", "UART 9600 Baud"])
     pin(340, 210, "+5-9V", "links")
+    pin(340, 340, "GND", "links")
     pin(540, 210, "TXD", "rechts")
     pin(540, 290, "RXD", "rechts")
     pin(400, 400, "ANT1", "unten")
     pin(480, 400, "ANT2", "unten")
-    pin(520, 400, "GND", "unten")
-    line((520, 400), (520, 414))
-    gnd(520, 414)
     line((540, 290), (560, 290))
     text(566, 294, "frei (Option", 11, "start", 400, "§MUTED§")
     text(566, 308, "unten rechts)", 11, "start", 400, "§MUTED§")
@@ -98,25 +95,17 @@ def modul_seite():
     line((670, 150), (670, 132))
     pwr(670, 132, "3V3")
     line((670, 210), (860, 210))
+    # kurze Masseleitung Modul -> ESP32
+    line((260, 340), (260, 535), (840, 535), (840, 430), (860, 430))
+    text(560, 528, "kurze Masseleitung: GND des Moduls an GND des ESP32", 11, "middle", 400, "§MUTED§")
+    # USB-Kabel zum ESP32, die +5-V-Ader über S1b
+    line((160, 420), (160, 560), (200, 560))
+    schalter(220, 560, "S1b", "+5-V-Ader")
+    line((240, 560), (980, 560), (980, 470))
+    text(260, 576, "USB-Kabel zum ESP32, nur die rote Ader (+5 V) über S1b", 11, "start", 400, "§MUTED§")
     for i, z in enumerate(("Erst messen: Liegt am", "8-V-Ausgang die Akku-", "spannung direkt an?",
                            "(voll ca. 8,2–8,4 V,", "sinkt mit der Ladung)", "Kein Step-up-Wandler.")):
-        text(566, 344 + i * 14, z, 10.5, "start", 700 if i == 0 else 400, "§MUTED§")
-    # 5 V für den ESP32 hinter S1: Linearregler U5, D2 gegen Rückspeisung vom USB
-    line((318, 210), (318, 470))
-    kasten(220, 470, 130, 90, "U5 Regler 5 V", ["LDO, z. B. LM2940-5", "C1 0,47 µF / C2 22 µF"], titel_y=36)
-    pin(318, 470, "IN", "oben")
-    pin(255, 560, "GND", "unten")
-    pin(318, 560, "OUT", "unten")
-    line((255, 560), (255, 572))
-    gnd(255, 572)
-    line((318, 560), (318, 580), (580, 580))
-    diode_waag(600, 580, "D2 1N5819", "Kathode zum ESP32", kathode="rechts")
-    line((620, 580), (920, 580), (920, 470))
-    for i, (z, fett) in enumerate((("S1 schaltet alles:", True), ("Lesemodul und ESP32", False),
-                                   ("(über U5 und D2).", False), ("", False), ("Alle Masse-Symbole", False),
-                                   ("= 8 V − der Akkuplatte,", False), ("kurz verbinden.", False))):
-        if z:
-            text(40, 502 + i * 13, z, 10.5, "start", 700 if fett else 400, "§MUTED§")
+        text(40, 446 + i * 14, z, 10.5, "start", 700 if i == 0 else 400, "§MUTED§")
 
 
 ESP_LINKS = [(210, "IO26", "Lesemodul TXD"), (250, "IO25", "nur Selbsttest"), (300, "IO27", "Taster S2, optional"),
@@ -135,11 +124,7 @@ def steuerung():
         text(1094, y + 4, name, 11.5, "end", 700)
         if funktion:
             text(1094 - sp.tw(name) - 6, y + 4, funktion, 11.5, "end")
-    pin(920, 470, "5V", "unten")
     pin(980, 470, "USB", "unten")
-    line((860, 430), (845, 430), (845, 444))
-    gnd(845, 444)
-    text(760, 573, "5 V zum ESP32", 10.5, "start", 400, "§MUTED§")
     # Selbsttest-Brücke IO25 -> R6 -> IO26. In Variante A darf sie fest bleiben (Modul an, kein Chip
     # an der Antenne). Sendet das Modul doch, begrenzt R6 den Strom.
     line((860, 250), (815, 250), dash="5 4")
@@ -164,14 +149,13 @@ def steuerung():
     text(1312, 369, "frei", 11, "start", 400, "§MUTED§")
     text(1312, 394, "frei", 11, "start", 400, "§MUTED§")
     text(1175, 284, "parallel zum OLED", 10.5, "middle", 400, "§MUTED§")
-    text(990, 498, "USB: nur zum Flashen", 10.5, "start", 400, "§MUTED§")
-    text(990, 511, "und für die Konsole", 10.5, "start", 400, "§MUTED§")
-    notiz(1120, 470, "Ein Akku für alles, S1 schaltet Modul und ESP32 (über U5).",
+    text(990, 500, "USB von B1 über S1b", 10.5, "start", 400, "§MUTED§")
+    notiz(1120, 470, "Ein Akku für alles: 8-V-Ausgang ans Modul, USB an den ESP32.",
+          "S1 zweipolig (S1a, S1b): schaltet beide zusammen.",
           "Leitungen kurz (unter ca. 30 cm), nicht an der Antenne entlang.",
-          "Reichweite messen (docs/06): Modul allein (5-V-Leitung zum ESP32",
-          "abziehen), dann mit ESP32 und VL53L0X, Vergleich am 9-V-Akku.",
-          "Deutlich kleiner am 8-V-Ausgang: Modul an eigenen 9-V-Akku,",
-          "S1 dann zweipolig (ein Pol je Akku).")
+          "Reichweite messen (docs/06): Modul am eigenen 9-V-Akku, am",
+          "8-V-Ausgang, dann mit ESP32 und VL53L0X. Ist sie am 8-V-Ausgang",
+          "deutlich kleiner, wie bisher ein eigener 9-V-Akku nur fürs Modul.")
 
 
 def variante_b():
@@ -255,8 +239,8 @@ def zeichnen():
 def svg():
     kopf = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" '
             f'font-family="{sp.FONT}" role="img" '
-            f'aria-label="Schaltplan der Napfstation: NP-F750 mit Akkuplatte, Hauptschalter S1 für Lesemodul und ESP32, 8-V-Ausgang über Sicherung ans Lesemodul ZC-134 und über den Regler U5 an den ESP32, '
-            f'Pegelanpassung mit BAT85, Entfernungssensor VL53L0X, Selbsttest-Brücke mit 1 kΩ, Taster optional, Variante B mit PC817, Option RXD">')
+            f'aria-label="Schaltplan der Napfstation: NP-F750 mit Akkuplatte, S1 zweipolig für Lesemodul und ESP32, 8-V-Ausgang über Sicherung ans Lesemodul ZC-134, '
+            f'Pegelanpassung mit BAT85, ESP32 am USB-Ausgang, Entfernungssensor VL53L0X, Selbsttest-Brücke mit 1 kΩ, Taster optional, Variante B mit PC817, Option RXD">')
     return kopf + "\n" + zeichnen() + "\n</svg>\n"
 
 
