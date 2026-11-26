@@ -30,6 +30,12 @@ Sockel, Napf in einer flachen Mulde (Napf des Entwicklers: unten Ø 7,5, oben Ø
 die Katze schräg oder von der Seite (Nackenzone und Chip um die Napfmitte gedreht),
 von hinten geht nicht, dort steht die Elektronikbox.
 
+Teil 4 (geneigter Sockel der Napfstation, Rev. 15, Maße aus schraeg() in
+cad/Napfstation/Napfstation.py): dieselbe Antenne um NEIGUNG geneigt, hohe Kante
+vorn zur Katze, untere Kante hinten auf dem Boden, Mitte wie flach 4 cm vor der
+Napfmitte. Der Napf steht dafür 2 cm höher. Ob der Nacken der Katze mit dem Napf
+steigt oder auf gleicher Höhe über dem Boden bleibt, ist offen: beide Annahmen.
+
 Nicht im Modell: ein Napf aus Metall. Aluminium ist bei 134 kHz ein guter
 Leiter und schirmt bzw. verstimmt die Antenne, siehe docs/11.
 
@@ -209,6 +215,49 @@ def main():
         teile = [f"{anteil_gedreht(ant, zonen[0][1], skal, g)*100:3.0f} / {anteil_gedreht(ant, zonen[4][1], skal, g)*100:3.0f} %"
                  for _, g in richtungen]
         print(f"{f'x = {x*100:5.1f} cm{zusatz}':34s}" + "".join(f"{t:>13s}" for t in teile))
+
+    teil4(n, r, skal, z, gebaut, richtungen)
+
+
+def geneigt(n, g):
+    """Antenne des geneigten Sockels, relativ zu Napfmitte und Napfboden (auf dem geneigten Sockel)."""
+    xm, zm = g["spule_mitte"]
+    mitte = [(xm - n["xb"]) / 1000, 0, (zm - g["napf_boden"]) / 1000]
+    return Antenne(rechteck(mitte, [g["s"][0], 0, g["s"][1]], [0, 1, 0], A, A), N)
+
+
+def teil4(n, r, skal, z_flach, gebaut, richtungen):
+    print("\nTEIL 4: geneigter Sockel der Napfstation (cad/Napfstation, Rev. 15)")
+    g = NAPF.schraeg(n)
+    dh = g["napf_hoeher"] / 1000
+    zonen = zonen_napf(r)
+    # Nacken bleibt über dem Boden: relativ zum höheren Napfboden um dh tiefer
+    unten = tuple((name, P - np.array([0, 0, dh])) for name, P in zonen)
+    flach = Antenne(rechteck([gebaut, 0, z_flach], [1, 0, 0], [0, 1, 0], A, A), N)
+    flach_hoch = Antenne(rechteck([gebaut, 0, z_flach - dh], [1, 0, 0], [0, 1, 0], A, A), N)
+    kopf(f"Antenne {g['grad']:.0f}° geneigt, hohe Kante vorn ({g['spule_oben']:.0f} mm hoch), Mitte 4 cm vor der "
+         f"Napfmitte, Napf {g['napf_hoeher']:.0f} mm höher", zonen)
+    zeile("flach (gebaut)", flach, skal, zonen)
+    zeile("geneigt, Nacken steigt mit", geneigt(n, g), skal, zonen)
+    zeile("geneigt, Nacken bleibt über Boden", geneigt(n, g), skal, unten)
+    zeile(f"flach, Napf +{g['napf_hoeher']:.0f} mm, steigt mit", flach_hoch, skal, zonen)
+    print("Die Katze frisst aus dem höheren Napf mit dem Kopf höher. Wie weit der Nacken mitgeht, ist offen.")
+    print("Die Teststation (Teil 2) nimmt an, dass er fast auf gleicher Höhe bleibt.")
+    print("\nAndere Winkel bei gleicher Lage (gebaut werden kann nur, was unter den Napf passt, siehe Napfstation.py)")
+    print(f"{'':34s}{'steigt mit':>17s}{'bleibt':>17s}")
+    for grad in (15, 20, 25, 30):
+        gg = NAPF.schraeg(n, neigung=grad)
+        mit, ohne = kennzahl(geneigt(n, gg), zonen[0][1], skal), kennzahl(geneigt(n, gg), unten[0][1], skal)
+        passt = "" if gg["decke_mulde"] >= NAPF.DECKE_MIN else "  (passt nicht unter den Napf)"
+        print(f"{f'{grad}°':34s}{mit[1]*100:16.0f}%{ohne[1]*100:16.0f}%{passt}")
+    print("\n== Katze frisst von vorn, schräg (30°, 45°) oder von der Seite, geneigter Sockel ==")
+    print("Anteil mit Reserve >= 1: Nacken wie angenommen / Chip links im Nacken, Nacken steigt mit dem Napf")
+    print(f"{'':34s}" + "".join(f"{nm:>13s}" for nm, _ in richtungen))
+    for name, ant, Z in (("flach (gebaut)", flach, zonen), ("geneigt, steigt mit", geneigt(n, g), zonen),
+                         ("geneigt, bleibt über Boden", geneigt(n, g), unten)):
+        teile = [f"{anteil_gedreht(ant, Z[0][1], skal, w)*100:3.0f} / {anteil_gedreht(ant, Z[4][1], skal, w)*100:3.0f} %"
+                 for _, w in richtungen]
+        print(f"{name:34s}" + "".join(f"{t:>13s}" for t in teile))
 
 
 if __name__ == "__main__":
