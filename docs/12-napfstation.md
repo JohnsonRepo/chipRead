@@ -3,9 +3,9 @@
 Ein zweiter Teststand am Napf, diesmal **komplett gedruckt** (keine Spanplatte, kein Laser, keine Fräse). Er hat zwei Aufgaben:
 
 - **Entfernungssensor VL53L0X testen:** Er sitzt hinter dem Napf und schaut über den Napf zur Katze. Damit lässt sich prüfen, ob er einen Besuch am Napf zuverlässig erkennt, auch ohne Chiplesung.
-- **Flache Antenne als Ausgangspunkt:** Die 97er-Antenne des ZC-134 liegt flach unter dem Napf. Eine geneigte Fassung kann später folgen, sie nutzt dieselbe Box.
+- **Flache Antenne als Ausgangspunkt:** Die 97er-Antenne des ZC-134 liegt flach unter dem Napf. Seit Rev. 15 gibt es dazu einen [geneigten Sockel](#geneigter-sockel-rev-15) für dieselbe Antenne, er nutzt dieselbe Box.
 
-**Stand 26.11.2026:** Fusion-Skript `cad/Napfstation/Napfstation.py` (Rev. 14: für den Napf des Entwicklers, unten Ø 75, oben Ø 105, 45 mm hoch; kurze Seitenwände, Antennendeckel; Schacht für die VL53L0X-Platine HW-843, Fenster oben offen; Montageöffnung mit Schieber für das Lesemodul; Passprobe mit `PASSPROBE = True`; Antennennut mit reichlich Spiel) geschrieben. Getestet sind nur die Maßprüfung ohne Fusion und ein Lauf gegen eine Nachbildung der Fusion-Schnittstelle, nicht in Fusion selbst. Gedruckt (25.11.2026): die [Passprobe](#passprobe), danach die Box nach Rev. 13. Sensorschacht, Schwalbenschwanz und Antennendeckel passten in der Probe, der echte Schieber gleitet in den Führungen (Schlitz 2,4 mm) gut. Im Sockel nach Rev. 13 ging die Antenne nicht ganz in die Nut, der Antennendeckel nicht bündig hinein: Rev. 14 gibt der Nut deutlich mehr Spiel. Sockel und Antennendeckel nach Rev. 14 gedruckt (26.11.2026), die Antenne passt. Elektronik aufgebaut (26.11.2026) nach Variante A des [Schaltplans](../hardware/schaltplan_napfstation.svg): TXD über die Diode an GPIO 26, R1 an 3V3 des ESP32, RXD frei, ohne Optokoppler. Die Firmware passt dazu ohne Änderung (`MODUL_RX_INVERTIERT = false`, `RXD_PIN = -1`). Firmware mit VL53L0X (`firmware/teststation`, 23.11.2026): baut, 29 Tests bestanden, am Sensor erkannt (26.11.2026). App (`ios/`, 24.11.2026) zeigt Abstand, Schwelle und Sensorbesuche: Logik unter Linux getestet, seit 26.11.2026 in Xcode gebaut. Firmware auf den ESP32 geflasht (26.11.2026), die App verbindet sich per Bluetooth mit der Station. Den VL53L0X fand sie erst, nachdem SDA und SCL getauscht waren (sie waren vertauscht), seitdem misst er 10-mal pro Sekunde ohne I²C-Fehler. Die Chiplesung kommt bis in die App (Testchip, 26.11.2026), zuerst kam vom Modul kein Signal an GPIO 26 an, nach einer Korrektur an der Verkabelung TXD/GND schon. Die Lesereichweite ist noch nicht gemessen.
+**Stand 26.11.2026:** Fusion-Skript `cad/Napfstation/Napfstation.py` (Rev. 14: für den Napf des Entwicklers, unten Ø 75, oben Ø 105, 45 mm hoch; kurze Seitenwände, Antennendeckel; Schacht für die VL53L0X-Platine HW-843, Fenster oben offen; Montageöffnung mit Schieber für das Lesemodul; Passprobe mit `PASSPROBE = True`; Antennennut mit reichlich Spiel) geschrieben. Getestet sind nur die Maßprüfung ohne Fusion und ein Lauf gegen eine Nachbildung der Fusion-Schnittstelle, nicht in Fusion selbst. Gedruckt (25.11.2026): die [Passprobe](#passprobe), danach die Box nach Rev. 13. Sensorschacht, Schwalbenschwanz und Antennendeckel passten in der Probe, der echte Schieber gleitet in den Führungen (Schlitz 2,4 mm) gut. Im Sockel nach Rev. 13 ging die Antenne nicht ganz in die Nut, der Antennendeckel nicht bündig hinein: Rev. 14 gibt der Nut deutlich mehr Spiel. Sockel und Antennendeckel nach Rev. 14 gedruckt (26.11.2026), die Antenne passt. Elektronik aufgebaut (26.11.2026) nach Variante A des [Schaltplans](../hardware/schaltplan_napfstation.svg): TXD über die Diode an GPIO 26, R1 an 3V3 des ESP32, RXD frei, ohne Optokoppler. Die Firmware passt dazu ohne Änderung (`MODUL_RX_INVERTIERT = false`, `RXD_PIN = -1`). **Rev. 15 (26.11.2026):** [geneigter Sockel](#geneigter-sockel-rev-15) für dieselbe Antenne, nur der Sockel wird neu gedruckt (25°, Napf 20 mm höher, Sensor bei 100 mm). Geschrieben und ohne Fusion geprüft, noch nicht gedruckt. Firmware mit VL53L0X (`firmware/teststation`, 23.11.2026): baut, 29 Tests bestanden, am Sensor noch ungeprüft. App (`ios/`, 24.11.2026) zeigt Abstand, Schwelle und Sensorbesuche: Logik unter Linux getestet, Oberfläche noch nicht in Xcode gebaut.
 
 ## Vorgaben (23.11.2026)
 
@@ -15,7 +15,7 @@ Ein zweiter Teststand am Napf, diesmal **komplett gedruckt** (keine Spanplatte, 
 | Antenne | rechteckige Antenne 100 × 100 mm (97er des ZC-134, hohle Drahtspule außen 100, innen 97, 1,8 mm dick, Eckradius 5 mm) |
 | Napf | **runde Napfablage** als kleine Vertiefung (zuerst Ø 80 mm). Napf des Entwicklers (Angabe 24.11.2026): **unten Ø 75, oben Ø 105, 45 mm hoch**, die Mulde ist deshalb Ø 76. Kleiner gewählt als der erste (unten Ø 100, oben Ø 160), damit die 100-mm-Antennenzuleitung reicht |
 | Seitenwände | Katze frisst von vorn wie in der Kastenfalle (24.11.2026), **Gang nicht zu tief**, damit die Wände kurz bleiben |
-| Neigung | erste Fassung **flach**, ohne Neigung der Antenne |
+| Neigung | erste Fassung **flach**, ohne Neigung der Antenne. **26.11.2026:** dieselbe Antenne geneigt, **nur der Sockel wird neu gedruckt** ([Geneigter Sockel](#geneigter-sockel-rev-15)) |
 | Sensor | VL53L0X (Time of Flight), vorhanden |
 
 ## Aufbau
@@ -126,7 +126,67 @@ Die Werte gelten für den Napf des Entwicklers (oben Ø 105).
 
 Damit die Messung zur Kastenfalle passt, soll die Katze von vorn fressen. Dafür gibt es seit Rev. 3 die **Seitenwände** an der Box, seit Rev. 4 nur so lang, wie der Napf es verlangt. Ganz von der Seite geht es dann nicht mehr. Schräg bleibt möglich, weil der Nacken beim Fressen vor dem Anfang der Wände liegt. 30° schräg: 36 % statt 41 %, mit Chip links 11 % (Box links von der Katze) bis 43 % (Box rechts), von vorn 32 %. Beim Messen notieren, aus welcher Richtung die Katzen fressen.
 
-Ob eine geneigte Antenne hier mehr bringt, soll die spätere geneigte Fassung zeigen. Die Werte aus [11](11-teststation-napf.md) gelten für einen erhöhten Napf und eine andere Nackenzone und sind nicht direkt vergleichbar. Absolute Werte gelten erst nach der Kalibrierung.
+Ob eine geneigte Antenne hier mehr bringt, soll der [geneigte Sockel](#geneigter-sockel-rev-15) zeigen (Modell dort in Teil 4). Die Werte aus [11](11-teststation-napf.md) gelten für einen erhöhten Napf und eine andere Nackenzone und sind nicht direkt vergleichbar. Absolute Werte gelten erst nach der Kalibrierung.
+
+## Geneigter Sockel (Rev. 15)
+
+Wunsch des Entwicklers (26.11.2026): dieselbe Antenne geneigt, und **nur der Sockel wird neu gedruckt**. Box, Seitenwände, Schieber, Distanzstücke, Napf, Antenne und Lesemodul bleiben, der Antennendeckel wird nicht gebraucht. Im Skript baut `NEIGUNG = 25` (Standard seit Rev. 15) `Sockel_geneigt` statt `Sockel_flach` und Antennendeckel, `NEIGUNG = 0` wieder den flachen Sockel.
+
+![Schnitt durch den geneigten Sockel](../cad/Napfstation/schnitt_geneigt.svg)
+
+Der Schnitt ist maßstäblich und kommt aus dem Skript: `python3 cad/Napfstation/Napfstation.py --schnitt` schreibt `cad/Napfstation/schnitt_geneigt.svg`.
+
+### Warum 25° und ein höherer Napf
+
+Die vorhandene Box setzt drei Grenzen:
+
+1. **Zuleitung (100 mm, am Lesemodul angelötet):** Die untere Kante der Spule muss nahe an der Box bleiben. Mit dem flachen Sockel sind es ca. 91 mm. Vor dem Napf (wie die verworfenen Keile der Teststation, im Modell die beste Lage) bräuchte die Spule ca. 140–160 mm Zuleitung. Sie muss also unter dem Napf durch und steigt zur Katze hin an.
+2. **Napfhöhe und VL53L0X:** Der Napf steht über der ansteigenden Spule. Der Sensor kommt im Schacht höchstens auf 100 mm (beide Distanzstücke), dort geht sein Sichtfeld noch über den Napf, solange der Napfboden höchstens ca. 27 mm hoch steht. Gewählt: **20 mm höher** als auf dem flachen Sockel (Napfboden 25,5 mm). Der Sensor sitzt dann 20 mm höher als bisher (100 statt 80 mm), mit derselben Luft über dem Napfrand (3,8 mm).
+3. **Neigung:** Mit der Mitte wie beim flachen Sockel 40 mm vor der Napfmitte passen damit **25°**: Unter der Vorderkante der Mulde bleiben 2,0 mm Material über dem Schlitz. 30° passt nicht mehr unter den Napf. 45° wie in der Teststation ginge nur mit einer neuen Box (Sensor höher) oder einer längeren Zuleitung.
+
+Die hohe Kante liegt **vorn zur Katze**, die untere Kante hinten auf dem Boden. Andersherum käme die Zuleitung oben unter dem Napf heraus und reichte nicht, und der Napf müsste noch höher stehen.
+
+### Aufbau
+
+| Teil | Maße | Bemerkung |
+|---|---|---|
+| Sockel_geneigt | 148 × 130 mm, vorn 48 mm hoch (Nase), hinten 28,5 mm | gleiche Hinterkante und gleiche Taschen mit Zapfen für die Laschen der Box wie der flache Sockel, die Box steht genauso zum Napf. Von der Nase fällt die Oberseite parallel zur Antenne zum Napf hin ab, ab 43 mm vor der Napfmitte ist sie flach. Zum Napf (er wird oben breiter) bleiben mindestens 4,9 mm. Oberkanten gerundet (R 1,5), senkrechte Ecken R 6 |
+| Antenne | 25° geneigt, **hohe Kante vorn** 44 mm hoch, untere Kante hinten auf dem Boden, 5 mm hinter der Napfmitte. Mitte waagerecht 40 mm vor der Napfmitte wie beim flachen Sockel, 22 mm hoch | liegt im Schrägschlitz auf der unteren Schräge und steht mit der unteren Kante auf dem Boden |
+| Schrägschlitz | 3,0 mm (Spule 1,8 + 1,2 mm Luft), 103 mm breit (1,5 mm Spiel je Seite), vorn 1,5 mm Spiel, **unten offen** (7 mm breiter Schlitz im Boden) | darüber überall mindestens 2,4 mm Material, unter der Vorderkante der Mulde 2,0 mm, vor dem Schlitzende 6 mm. Reichlich Spiel wie bei der Nut des flachen Sockels (Rev. 14), in der Falle füllt später Silikon die Lücke |
+| Napfmulde | Ø 76, 3 mm tief, Napfboden **25,5 mm** über dem Boden | 20 mm höher als beim flachen Sockel, Napfrand bei 70,5 mm |
+| Zuleitung | Sammelkanal hinter der unteren Kante (9 mm breit, 3 mm hoch, über die ganze Breite), Kanal 6 × 3 mm bei y = −25 zur Box | nötig ca. **96 von 100 mm** (flacher Sockel ca. 91 mm, reichte ohne Zug), also knapper. Das Modul in der Box ganz nach vorn legen |
+| VL53L0X | **beide Distanzstücke, Sensormitte 100 mm** | bei 70, 80 und 90 mm sähe er den höheren Napfrand. Die Nase vorn bleibt 17 mm unter dem Sichtfeld |
+| Lesemodul | durch die Montageöffnung **bei abgenommener Box** | der Sockel ist hinten 28,5 mm hoch und steht vor der Öffnung (bis 23,5 mm), über den Sockel geht es nicht mehr |
+
+### Was das Modell zum geneigten Sockel sagt
+
+`python3 sim/teststation.py --reichweite 15`, Teil 4. Anteil der Nackenpositionen mit Feldreserve ≥ 1 wie in Teil 3. Offen ist, wie die Katze am höheren Napf steht: Steigt ihr Nacken mit dem Napf um 20 mm, oder bleibt er auf gleicher Höhe über dem Boden? Die Teststation nimmt für ihren 8 cm hohen Napf an, dass er fast unten bleibt.
+
+| Antenne | wie angenommen | 3 cm weiter vorn | 3 cm höher | 3 cm tiefer | Chip links |
+|---|---|---|---|---|---|
+| flach (gebaut, Napfboden 5,5 mm) | 41 % | 27 % | 7 % | 78 % | 32 % |
+| geneigt 25°, Nacken steigt mit dem Napf | 44 % | 25 % | 8 % | 79 % | 34 % |
+| geneigt 25°, Nacken bleibt über dem Boden | **67 %** | 42 % | 31 % | 97 % | 59 % |
+| zum Vergleich: flach, Napf 20 mm höher, Nacken steigt mit | 17 % | 10 % | 0 % | 52 % | 8 % |
+
+- **Steigt der Nacken mit**, bringt die Neigung kaum etwas (44 statt 41 %). Sie gleicht dann gerade aus, dass der Nacken 20 mm weiter von der Antenne weg ist; flach mit höherem Napf wären es nur 17 %.
+- **Bleibt der Nacken unten**, liest die geneigte Antenne deutlich besser (67 %): Vor ihrer hohen Kante steht das Feld schräg und damit mehr längs zum Chip.
+- Andere Winkel an derselben Stelle (steigt mit / bleibt): 15° 33 / 56 %, 20° 37 / 62 %, 25° 44 / 67 %, 30° 46 / 72 %, aber 30° passt nicht unter den Napf.
+- Frisst die Katze 30° schräg: 39 % (steigt mit) bzw. 62 % (bleibt), flach 36 %. Mit Chip links je nach Seite 19–40 % bzw. 42–64 %, flach 11–43 %.
+
+Die Messung an den Katzen entscheidet. Damit sie die beiden Annahmen trennt, lohnt ein **Kontrollversuch**: der flache Sockel mit einer 20 mm hohen Unterlage unter dem Napf (Sensor dann ebenfalls bei 100 mm). Fällt die Lesequote dort stark (Modell 17 %), steigt der Nacken mit dem Napf.
+
+### Drucken und Einbauen
+
+1. `python3 cad/Napfstation/Napfstation.py` muss „Prüfung bestanden“ melden. In Fusion ausführen (Dokument `Napfstation_geneigt_r15`), nur `Sockel_geneigt` als STL exportieren.
+2. **Auf der Seite drucken:** eine der zwei Seitenflächen (148 × 48 mm) aufs Bett, das Teil ist dann 130 mm hoch. So steht der Schrägschlitz senkrecht und braucht keine Stützen. Liegend wäre seine Decke ein Überhang von 65° über 10 × 10 cm, der nicht druckbar ist. Mulde, Taschen, Zapfen und Kanäle sind auf der Seite nur kurze Überhänge (höchstens 3,2 mm). PETG, Brim 5 mm, Infill 15 %.
+3. **Antenne einsetzen:** Sockel auf die Seite legen. Die Spule so drehen, dass die Zuleitung an der unteren Kante rechts liegt (aus Sicht der Katze, dort beginnt der Kanal), und von der Unterseite her in den Schlitz schieben, bis sie vorn anstößt. Sockel aufstellen: Die Spule rutscht zurück, bis ihre untere Kante auf dem Boden steht. Zuleitung in den Sammelkanal und durch den Kanal nach hinten legen. Ein Streifen Klebeband quer über den Schlitz im Boden hält die Spule, wenn der Sockel angehoben wird.
+4. **Lesemodul:** Box abnehmen, Deckel ab, Schieber heraus. Das Modul auf Höhe des Bodens flach durch die Montageöffnung schieben und ganz nach vorn legen (die Zuleitung ist knapp), Zuleitung in den Durchlass, Schieber einstecken.
+5. Box hinter den Sockel stellen, den Sockel hinten anheben und auf die Laschen absenken (Zapfen in die Löcher), dabei die Zuleitung nicht einklemmen.
+6. VL53L0X mit beiden Distanzstücken (Sensormitte 100 mm). Seitenwände wie bisher.
+7. Zurück zum flachen Sockel: Antenne umsetzen, Antennendeckel einsetzen, Distanzstücke heraus (80 mm).
+
+Wie beim flachen Sockel ist kein Kabel erreichbar: Spule und Zuleitung liegen im Sockel, der Schlitz im Boden liegt unter dem Sockel.
 
 ## Drucken und Zusammenbauen
 
@@ -190,6 +250,7 @@ Bis Ø 100 oben reichen die 100 mm (die 35 mm im Modul und als Reserve sind gesc
 4. **Störung:** Reichweite des Lesemoduls mit und ohne angeschlossenen VL53L0X messen (I²C-Leitungen nahe der Antenne).
 5. **Katzen:** Sensorbesuche auswerten (App, Tab *Auswertung*, oder `tofverlauf`). Wie viele haben keine Nummer, also eine Katze am Napf ohne Lesung? Dabei beobachten, aus welcher Richtung die Katzen fressen ([von der Seite](#katze-frisst-von-der-seite) liest die versetzte Antenne schlechter).
 6. **Mit und ohne Seitenwände:** je einige Tage, Anteil der Sensorbesuche ohne Lesung vergleichen. Nehmen die Katzen den Gang an?
+7. **Flach gegen geneigt:** je einige Tage mit dem flachen und dem [geneigten Sockel](#geneigter-sockel-rev-15) (Sensor bei 100 mm), Anteil der Sensorbesuche ohne Lesung vergleichen. Zur Kontrolle der flache Sockel mit 20 mm Unterlage unter dem Napf: Daran zeigt sich, ob der Nacken mit dem Napf steigt.
 
 Messwerte in [06](06-testplan.md) eintragen.
 
@@ -198,8 +259,8 @@ Messwerte in [06](06-testplan.md) eintragen.
 1. VL53L0X-Platine: gemessen (Dicke 1,6 mm, Sensormitte 4,35 mm über der Kante gegenüber der Stiftleiste, 24.11.2026). Ob die Platine samt Stiftleiste in den Schacht passt, zeigt die [Passprobe](#passprobe).
 2. Napf: Maße da (unten Ø 75, oben Ø 105, 45 mm hoch). Material: Kunststoff oder Keramik, kein Metall ([11](11-teststation-napf.md#metallnapf)). Ein anderer Napf: `NAPF_FUSS_D`, `NAPF_OBEN_D`, `NAPF_H` ändern, die Prüfung zeigt, ob Wände, Box und Sensor noch passen.
 3. Antennenzuleitung: 100 mm, nötig ca. 91 mm. Beim Zusammenbau geprüft (26.11.2026): Sie reicht ohne Zug bis zu den Anschlüssen des Moduls ([Antennenzuleitung](#antennenzuleitung)). Das Lesemodul ist 12 mm hoch (gemessen), über dem Sockel bleiben in der Montageöffnung 15 mm: Stehen die angelöteten Drahtenden höher als 3 mm über die Bauteile, `MONTAGE_LUFT` erhöhen.
-4. Firmware mit VL53L0X: Der Sensor wird erkannt und misst (26.11.2026). Sensorbesuche und Schwelle am Napf noch prüfen ([06](06-testplan.md#schritte), Schritt 14). Die App ist in Xcode gebaut und verbindet sich mit der Station (26.11.2026), die Sensorwerte in der App sind noch nicht angesehen.
-5. Später: geneigte Fassung des Sockels mit denselben Taschen für die Laschen der Box.
+4. Firmware mit VL53L0X am echten Sensor prüfen. App in Xcode bauen (die Oberfläche ist noch nie übersetzt worden) und mit der Station prüfen.
+5. Geneigter Sockel (Rev. 15): geschrieben, noch nicht gedruckt. Passt die Spule in den Schrägschlitz, reicht die Zuleitung (nötig ca. 96 von 100 mm)? Danach flach gegen geneigt an den Katzen messen ([Geneigter Sockel](#geneigter-sockel-rev-15)).
 6. Nehmen die Katzen den Gang an (180 mm breit, 113 mm tief, 150 mm hoch)? Sonst `GANG_B` oder `WAND_H` ändern. Zwischen Napfrand und Wand bleiben je 37 mm.
 7. Passungen: mit der [Passprobe](#passprobe) eingestellt (25.11.2026). Sensorschacht, Schwalbenschwanz und Antennendeckel passen mit den Startwerten, der Schieberschlitz ist 2,4 mm (`SCHIEBER_SPIEL` 0,4). Am echten Schieber (108 mm) bestätigt. Antennennut: Mit 0,2 mm Spiel je Seite und 0,3 mm Luft ging die Antenne nicht ganz hinein (25.11.2026), seit Rev. 14 1,5 mm je Seite und 1 mm Luft. Nachgedruckt am 26.11.2026, die Antenne passt ([06](06-testplan.md#napfstation-passprobe)).
 

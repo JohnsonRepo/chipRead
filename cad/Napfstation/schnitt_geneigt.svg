@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="927" height="700" viewBox="0 0 927 700" font-family="Helvetica, Arial, sans-serif">
+<rect width="100%" height="100%" fill="#fff"/>
+<polygon points="62.0,258.5 272.0,258.5 272.0,48.5 62.0,48.5" fill="#f6dcc0" stroke="none"/>
+<text x="71.0" y="72.5" font-size="12">Nacken beim Fressen</text>
+<text x="71.0" y="108.5" font-size="12">(Annahme im Modell)</text>
+<polygon points="272.0,605.0 797.0,605.0 797.0,155.0 272.0,155.0" fill="none" stroke="#999" stroke-dasharray="4 3"/>
+<text x="281.0" y="191.0" font-size="12" fill="#777">Seitenwand (dahinter)</text>
+<polygon points="611.0,605.0 883.4,605.0 883.4,263.0 611.0,263.0" fill="#eee" stroke="#333" stroke-width="1.2"/>
+<polygon points="618.2,599.0 876.2,599.0 876.2,260.0 618.2,260.0" fill="#fafafa" stroke="none"/>
+<text x="629.0" y="485.0" font-size="12">Elektronikbox</text>
+<line x1="618.8" y1="305.0" x2="20.0" y2="172.2" stroke="#c33" stroke-dasharray="3 3"/>
+<line x1="618.8" y1="305.0" x2="20.0" y2="437.8" stroke="#c33" stroke-dasharray="3 3"/>
+<polygon points="618.8,318.0 623.6,318.0 623.6,280.2 618.8,280.2" fill="#c33" stroke="none"/>
+<text x="636.2" y="287.0" font-size="12" fill="#c33">VL53L0X 100 mm</text>
+<polygon points="165.3,605.0 610.1,605.0 610.1,519.5 314.3,519.5 188.7,461.0 165.3,461.0" fill="#dccfb4" stroke="#333" stroke-width="1.2"/>
+<polygon points="465.7,605.0 183.3,476.3 187.1,468.2 487.0,605.0" fill="#fff" stroke="#666" stroke-width="0.8"/>
+<polygon points="462.3,605.0 489.6,605.0 489.6,596.0 462.3,596.0" fill="#fff" stroke="none"/>
+<polygon points="459.3,605.0 461.6,600.1 189.7,473.3 187.4,478.2" fill="#b87333" stroke="#7a4a1f" stroke-width="0.8"/>
+<text x="171.3" y="449.0" font-size="12">Nase 48 mm</text>
+<text x="234.5" y="587.2" font-size="12" fill="#7a4a1f">Antenne 25°, im Schrägschlitz</text>
+<text x="465.3" y="632.0" font-size="11" fill="#555">Schlitz unten offen</text>
+<polygon points="330.5,528.5 558.5,528.5 558.5,518.0 330.5,518.0" fill="#fff" stroke="none"/>
+<polygon points="332.0,528.5 557.0,528.5 602.0,393.5 287.0,393.5" fill="#cfe3f3" fill-opacity="0.8" stroke="#333" stroke-width="1.2"/>
+<text x="354.5" y="461.0" font-size="12">Napf, Boden 25,5 mm</text>
+<line x1="20.0" y1="605.0" x2="898.4" y2="605.0" stroke="#333" stroke-width="1.5"/>
+<line x1="444.5" y1="608.0" x2="444.5" y2="620.0" stroke="#666" stroke-width="0.8"/>
+<text x="354.5" y="656.0" font-size="11" fill="#555">Napfmitte 101,5</text>
+<line x1="611.0" y1="608.0" x2="611.0" y2="620.0" stroke="#666" stroke-width="0.8"/>
+<text x="587.0" y="656.0" font-size="11" fill="#555">Box 157</text>
+<text x="26.0" y="545.0" font-size="13">◀ Katze</text>
+<text x="26.0" y="44.0" font-size="14" font-weight="bold">Napfstation, geneigter Sockel (Rev. 15): Schnitt in der Mitte, Maße in mm</text>
+</svg>

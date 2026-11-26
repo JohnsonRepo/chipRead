@@ -13,6 +13,10 @@
 #     von vorn frisst).
 #   - Antennendeckel: Rahmen, der von unten bündig in den Sockel gedrückt wird. Er hält
 #     Antenne und Zuleitung, mit Klemmrippen, ohne Schrauben und Metall.
+#   - Sockel_geneigt (Rev. 15, mit NEIGUNG > 0 statt Sockel_flach und Antennendeckel): Die
+#     Antenne steht um NEIGUNG geneigt in einem Schrägschlitz, die hohe Kante vorn zur Katze,
+#     die untere Kante hinten auf dem Boden. Der Napf steht NAPF_HOEHER höher. Gleiche Taschen
+#     für die Laschen der Box, gleiche Lage zum Napf: Nur der Sockel wird neu gedruckt.
 #   - Elektronikbox hinter dem Napf: Lesemodul, ESP32, 9-V-Akku, NP-F750. In der
 #     Vorderwand ein Schacht für den VL53L0X, der über den Napf zur Katze schaut.
 #     Zwei Laschen am Boden greifen unter den Sockel (Zapfen in Taschen), so steht die
@@ -46,7 +50,7 @@ except ImportError:            # außerhalb von Fusion: nur Maßprüfung
     adsk = None
 
 SKRIPT_NAME = 'Napfstation'    # = Dateiname des Skripts
-REVISION = 14                  # bei jeder Änderung hochzählen
+REVISION = 15                  # bei jeder Änderung hochzählen
 # r1: Erste Fassung (Vorgabe 23.11.2026): Antenne flach in einer Nut unter dem Sockel,
 #     Napfmulde Ø 80, Box hinter dem Napf mit Schacht für den VL53L0X.
 # r2: Sockellänge richtet sich auch nach Antenne, Sammelkanal und Taschen. Mit kleinem
@@ -104,6 +108,15 @@ REVISION = 14                  # bei jeder Änderung hochzählen
 #     Die Antenne liegt im Modell jetzt auf dem Deckel (so liegt sie im Betrieb) statt oben
 #     in der Nut. Die Sockellänge hält jetzt auch die Vertiefung des Deckels von den Taschen
 #     fern (bei kleinem Napf trafen sie sich), die Zuleitung zählt ab dem Rand der Spule.
+# r15: Geneigter Sockel (Wunsch des Entwicklers 26.11.2026: dieselbe Antenne geneigt, nur den
+#     Sockel neu drucken). NEIGUNG = 25 baut Sockel_geneigt statt Sockel_flach und Antennendeckel,
+#     NEIGUNG = 0 wieder den flachen (Rev. 14). Die Spule steht im Schrägschlitz, hohe Kante vorn
+#     zur Katze, die untere Kante hinten auf dem Boden, ihre Mitte wie beim flachen 40 mm vor der
+#     Napfmitte. Steiler geht es mit der vorhandenen Box nicht: Die Spule muss unter dem Napf
+#     durch, sonst reicht die 100-mm-Zuleitung nicht, der Napf steht dafür 20 mm höher
+#     (NAPF_HOEHER), und über 100 mm kommt der VL53L0X im Schacht nicht. Box, Seitenwände,
+#     Schieber und Distanzstücke bleiben gleich. Den Sockel auf der Seite drucken, dann steht der
+#     Schlitz senkrecht und braucht keine Stützen.
 
 # True: nur die Passprobe statt der Station (eigenes Dokument). Danach die gefundenen Spiele
 # unten eintragen und wieder False setzen.
@@ -151,6 +164,22 @@ ANT_DECKEL_SPIEL = 0.15        # je Seite zwischen Rahmen und Vertiefung
 ANT_DECKEL_PRESS = 0.15        # so weit drücken die Rippen in die Wand der Vertiefung
 ANT_DECKEL_RIPPE_D = 1.0       # Durchmesser der Klemmrippen
 GRIFF_B, GRIFF_L = 8.0, 4.0    # Kerbe vorn zum Heraushebeln
+
+# --- Geneigter Sockel (Rev. 15) -------------------------------------------------
+# 0 = Sockel_flach mit Antennendeckel (Rev. 14, gedruckt 26.11.2026). Sonst Sockel_geneigt: Die
+# Spule steht um NEIGUNG geneigt in einem Schrägschlitz, hohe Kante vorn (zur Katze), ihre untere
+# Kante steht hinten auf dem Boden. Sie liegt auf der unteren Schräge, darüber SCHLITZ_SPIEL Luft,
+# in der Ebene der Spule NUT_SPIEL je Seite. Der Schlitz ist unten offen, die Spule wird von unten
+# hineingeschoben. Ihre Mitte liegt waagerecht ANTENNE_VERSATZ vor der Napfmitte wie beim flachen
+# Sockel. Box, Seitenwände und Distanzstücke bleiben, der Napf steht NAPF_HOEHER höher.
+NEIGUNG = 25.0                 # Grad, mehr geht mit der vorhandenen Box nicht (docs/12)
+NAPF_HOEHER = 20.0             # Napfboden 5,5 + 20 = 25,5 mm über dem Boden, VL53L0X dann bei 100 mm
+SCHLITZ_SPIEL = 1.2            # Schlitz = Spulendicke + Spiel, senkrecht zur Schräge (3,0 mm)
+DECKE_SCHRAEG = 2.4            # Material über dem Schlitz, senkrecht zur Schräge
+RAND_SCHLITZ = 6.0             # Material vor dem oberen Ende des Schlitzes (Nase)
+NASE_R = 5.0                   # Oberkante vorn
+KANAL_T = 3.0                  # Sammelkanal und Kanal der Zuleitung, von unten
+NAPF_LUFT_SCHRAEGE = 2.0       # Napf bis zur Schräge vor ihm mindestens
 
 # --- Spiele (druckgerecht.md) -------------------------------------------------
 SPIEL_LOCKER = 0.4
@@ -301,7 +330,9 @@ def masse():
                                  [0.0] + list(DISTANZEN) + [sum(DISTANZEN)]})
     m['sensor_x'] = m['schlitz_x'][0] + SENSOR_SCHLITZ_SPIEL / 2   # Vorderseite der Platine
     m['sensor_abstand'] = m['sensor_x'] - xb       # Sensor bis Napfmitte, waagerecht
-    m['napf_rand'] = m['mulde_boden'] + NAPF_H
+    # Napfboden: auf dem flachen Sockel in der Mulde, auf dem geneigten NAPF_HOEHER höher (Rev. 15)
+    m['napf_boden'] = m['mulde_boden'] + (NAPF_HOEHER if NEIGUNG else 0.0)
+    m['napf_rand'] = m['napf_boden'] + NAPF_H
     m['napf_rand_x'] = (xb - NAPF_OBEN_D / 2, xb + NAPF_OBEN_D / 2)   # vorderer, hinterer Rand
     m['durchlass_y'] = (KANAL_Y - 5.0, KANAL_Y + 5.0)
     # Montageöffnung unten in der Vorderwand (y0, y1), (z0, z1) und Schieber mit Führungen
@@ -321,6 +352,70 @@ def masse():
     m['fuell_y'] = (SOCKEL_B / 2 + FUELL_LUFT, GANG_B / 2)
     m['schwalbe_x'] = tuple(m['box_x'][0] + p for p in SCHWALBE_POS)
     return m
+
+
+def schraeg(m, neigung=None, hoeher=None):
+    """Geometrie des geneigten Sockels (Rev. 15) im Schnitt (x, z) in mm, gilt für jedes y im
+    Schlitz. Die Spule liegt auf der unteren Schräge, ihre unterste Kante (hinten) steht auf dem
+    Boden, ihre Mitte liegt waagerecht ANTENNE_VERSATZ vor der Napfmitte wie beim flachen Sockel.
+    Ohne Angabe gelten NEIGUNG und NAPF_HOEHER (auch wenn NEIGUNG = 0 den flachen Sockel wählt,
+    dann mit 25° gerechnet, für Vergleiche in sim/teststation.py)."""
+    a = math.radians(neigung if neigung is not None else (NEIGUNG or 25.0))
+    dh = NAPF_HOEHER if hoeher is None else hoeher
+
+    def plus(p, v, f):
+        return (p[0] + f * v[0], p[1] + f * v[1])
+
+    s = (-math.cos(a), math.sin(a))                # in der Schräge von hinten unten nach vorn oben
+    n = (math.sin(a), math.cos(a))                 # senkrecht dazu, nach oben (und hinten)
+    d, gross = SPULE_DICKE, SPULE_AUSSEN
+    xu = m['xa'] + gross / 2 * math.cos(a) - d / 2 * math.sin(a)   # unterste Kante der Spule
+    b0 = (xu, 0.0)
+    g = dict(a=a, grad=math.degrees(a), s=s, n=n, xu=xu, napf_hoeher=dh)
+    # Schnitt der Spule: unten hinten, oben hinten, oben vorn, unten vorn
+    g['spule'] = [b0, plus(b0, n, d), plus(plus(b0, s, gross), n, d), plus(b0, s, gross)]
+    g['spule_mitte'] = plus(plus(b0, s, gross / 2), n, d / 2)
+    g['spule_oben'] = g['spule'][2][1]
+    # Schlitz: untere Schräge durch die unterste Kante, oben SCHLITZ_SPIEL Luft, vorn NUT_SPIEL,
+    # unten bis 1 mm unter den Boden (offen)
+    t = d + SCHLITZ_SPIEL
+    e0 = plus(b0, s, gross + NUT_SPIEL)           # oberes Ende, unten
+    e1 = plus(e0, n, t)
+    u0 = plus(b0, n, t)                            # Oberseite des Schlitzes an der unteren Kante
+    g['schlitz'] = [plus(b0, s, -1.0 / s[1]), e0, e1, plus(u0, s, -(u0[1] + 1.0) / s[1])]
+    g['schlitz_t'] = t
+    g['schlitz_y'] = gross / 2 + NUT_SPIEL
+    g['schlitz_boden'] = (xu, u0[0] + u0[1] / math.tan(a))   # Öffnung im Boden (x von, bis)
+    # Napf und Oberseite: hinten flach mit der Mulde, davor parallel zur Schräge, vorn eine Nase
+    hn = m['mulde_boden'] + dh
+    ht = hn + MULDE_T
+    g['napf_boden'], g['oben'] = hn, ht
+    o0 = plus(u0, n, DECKE_SCHRAEG)
+    g['knie'] = plus(o0, s, (ht - o0[1]) / s[1])  # Schräge trifft die Höhe der Mulde
+    zg = e1[1] + DECKE_SCHRAEG                     # Nase oben: DECKE_SCHRAEG über dem Schlitzende
+    g['grat'] = plus(o0, s, (zg - o0[1]) / s[1])  # dort endet die Schräge
+    g['x_vorn'] = e0[0] - RAND_SCHLITZ
+    L = m['L']
+    g['profil'] = [(g['x_vorn'], 0.0), (L, 0.0), (L, ht), g['knie'], g['grat'], (g['x_vorn'], zg)]
+    # Material zwischen Mulde und Schlitz, an der Vorderkante der Mulde (dort ist der Schlitz unter ihr
+    # am höchsten), senkrecht zur Schräge gemessen
+    xm = m['xb'] - MULDE_D / 2
+    g['decke_mulde'] = (hn - (u0[1] + (u0[0] - xm) * math.tan(a))) * math.cos(a)
+    # Zuleitung: Sammelkanal hinter der unteren Kante über die ganze Breite bis 3 mm hinter den
+    # Schlitz, Kanal zur Hinterkante
+    g['sammel_x'] = (xu + 1.0, g['schlitz_boden'][1] + 3.0)
+    g['kanal_x'] = (g['sammel_x'][0], L + 1)
+    return g
+
+
+def schraeg_oberseite(g, x):
+    """Höhe der Oberseite des geneigten Sockels bei x (ohne Mulde und Rundungen)."""
+    (x0, _), _, _, (kx, kz), (gx, gz), _ = g['profil']
+    if x >= kx:
+        return kz
+    if x >= gx:
+        return kz + (kx - x) * (gz - kz) / (kx - gx)
+    return gz
 
 
 def sicht_frei(m, z_mitte):
@@ -381,11 +476,8 @@ def elektronik_quader(m):
     return aus
 
 
-def pruefen():
-    """Abstände und Bauraum ohne Fusion. Gibt (zeilen, fehler) zurück."""
-    m = masse()
-    zeilen, fehler = [], []
-    w, h, d = SENSOR_PLATINE
+def _pruefen_flach(m, zeilen, fehler):
+    """Sockel_flach und Antennendeckel (NEIGUNG = 0)."""
     L, xa, xb = m['L'], m['xa'], m['xb']
     zeilen.append('Sockel {:.0f} x {:.0f} x {:.1f} mm, Napfmulde Ø {:.0f} mm, {:.0f} mm tief, Mitte {:.0f} mm '
                   'hinter der Vorderkante'.format(L, SOCKEL_B, SOCKEL_H, MULDE_D, MULDE_T, xb))
@@ -437,6 +529,80 @@ def pruefen():
             fehler.append('Tasche zu dicht an der Seitenkante')
     if m['tasche_d'] > SOCKEL_H - 2.5:
         fehler.append('Tasche zu tief für den Sockel')
+
+
+def napf_radius(m, z):
+    """Außenradius des Napfs (Kegelstumpf) in der Höhe z über dem Boden."""
+    return NAPF_FUSS_D / 2 + max(0.0, z - m['napf_boden']) * (NAPF_OBEN_D - NAPF_FUSS_D) / (2 * NAPF_H)
+
+
+def _pruefen_geneigt(m, zeilen, fehler):
+    """Sockel_geneigt (NEIGUNG > 0): Schlitz, Mulde, Napf, Taschen, Sicht des Sensors."""
+    L, xb = m['L'], m['xb']
+    g = schraeg(m)
+    (kx, kz), (gx, gz) = g['knie'], g['grat']
+    zeilen.append('Sockel_geneigt {:.0f} x {:.0f} mm, vorn {:.1f} mm hoch, hinten {:.1f} mm, Napfmulde Ø {:.0f} mm, '
+                  '{:.0f} mm tief, Napfboden {:.1f} mm über dem Boden ({:.0f} mm höher als auf dem flachen '
+                  'Sockel)'.format(L - g['x_vorn'], SOCKEL_B, gz, g['oben'], MULDE_D, MULDE_T, g['napf_boden'],
+                                   g['napf_hoeher']))
+    xs, zs = g['spule_mitte']
+    zeilen.append('Antenne {:.0f}° geneigt, hohe Kante vorn zur Katze ({:.1f} mm hoch), untere Kante hinten auf dem '
+                  'Boden {:.1f} mm hinter der Napfmitte. Mitte waagerecht {:.0f} mm vor der Napfmitte wie beim '
+                  'flachen Sockel, {:.1f} mm über dem Boden'.format(g['grad'], g['spule_oben'], g['xu'] - xb,
+                                                                   xb - xs, zs))
+    zeilen.append('Schrägschlitz {:.1f} mm (Spule {:.1f} + {:.1f} mm Luft), {:.0f} mm breit, {:.1f} mm Spiel vorn, '
+                  'unten offen. Material darüber {:.1f} mm, unter der Mulde {:.1f} mm, vor dem Schlitz {:.0f} mm. '
+                  'Sammelkanal {:.0f} mm, Kanal {:.0f} x {:.0f} mm'.format(
+                      g['schlitz_t'], SPULE_DICKE, SCHLITZ_SPIEL, 2 * g['schlitz_y'], NUT_SPIEL, DECKE_SCHRAEG,
+                      g['decke_mulde'], RAND_SCHLITZ, g['sammel_x'][1] - g['sammel_x'][0], KANAL_B, KANAL_T))
+    if g['decke_mulde'] < DECKE_MIN - 1e-6:
+        fehler.append('Schrägschlitz zu dicht unter der Mulde ({:.1f} mm): NEIGUNG kleiner oder NAPF_HOEHER '
+                      'größer'.format(g['decke_mulde']))
+    if kx > xb - MULDE_D / 2 - 2 or gz <= kz:
+        fehler.append('Die Schräge reicht bis an die Mulde: NEIGUNG kleiner oder NAPF_HOEHER größer')
+    if SOCKEL_B / 2 - g['schlitz_y'] < 5:
+        fehler.append('Schrägschlitz zu dicht an der Seite des Sockels')
+    if min(xb - MULDE_D / 2 - g['x_vorn'], L - xb - MULDE_D / 2, SOCKEL_B / 2 - MULDE_D / 2) < 6:
+        fehler.append('Napfmulde zu dicht am Rand')
+    # Der Napf wird oben breiter: Abstand zur Schräge davor
+    luft = min((xb - x) - napf_radius(m, schraeg_oberseite(g, x)) for x in
+               [gx + (kx - gx) * i / 40.0 for i in range(41)])
+    if luft < NAPF_LUFT_SCHRAEGE:
+        fehler.append('Napf stößt an die Schräge vor ihm ({:.1f} mm)'.format(luft))
+    zeilen.append('Vor dem Napf steigt die Oberseite ab {:.0f} mm vor der Napfmitte mit der Antenne an, oben '
+                  'eine Nase {:.0f} mm vor der Napfmitte; zum Napf mindestens {:.1f} mm Luft'.format(
+                      xb - kx, xb - g['x_vorn'], luft))
+    # Taschen für die Laschen: nicht an Schlitz, Sammelkanal oder Kanal
+    boden = (g['schlitz_boden'], (-g['schlitz_y'], g['schlitz_y']))
+    sammel = (g['sammel_x'], (-g['schlitz_y'], g['schlitz_y']))
+    kanal = (g['kanal_x'], (KANAL_Y - KANAL_B / 2, KANAL_Y + KANAL_B / 2))
+    for vz in (1, -1):
+        tasche = (m['tasche_x'], tuple(sorted((vz * LASCHE_Y - LASCHE_B / 2 - 0.2, vz * LASCHE_Y + LASCHE_B / 2 + 0.2))))
+        if _rechteck_abstand(tasche, boden) < 2 or _rechteck_abstand(tasche, sammel) < TASCHE_STEG - 1e-6:
+            fehler.append('Tasche für die Lasche zu dicht am Schlitz oder am Sammelkanal')
+        if _rechteck_abstand(tasche, kanal) < 2:
+            fehler.append('Tasche für die Lasche schneidet den Kanal')
+        if tasche[1][1] > SOCKEL_B / 2 - 3 or tasche[1][0] < -SOCKEL_B / 2 + 3:
+            fehler.append('Tasche zu dicht an der Seitenkante')
+    if m['tasche_d'] > g['oben'] - 2.5:
+        fehler.append('Tasche zu tief für den Sockel')
+    # Die Nase vorn darf nicht ins Sichtfeld des VL53L0X ragen (unterste Höhe, die über den Napf geht)
+    t_fov = math.tan(math.radians(SENSOR_FOV / 2))
+    frei = [z for z in m['sensor_mitten'] if sicht_frei(m, z) >= SICHT_LUFT]
+    if frei and frei[0] - SENSOR_CHIP_H / 2 - t_fov * (m['sensor_x'] - g['x_vorn']) - gz < SICHT_LUFT:
+        fehler.append('Die Nase des Sockels ragt ins Sichtfeld des VL53L0X')
+
+
+def pruefen():
+    """Abstände und Bauraum ohne Fusion. Gibt (zeilen, fehler) zurück."""
+    m = masse()
+    zeilen, fehler = [], []
+    w, h, d = SENSOR_PLATINE
+    L, xa, xb = m['L'], m['xa'], m['xb']
+    if NEIGUNG:
+        _pruefen_geneigt(m, zeilen, fehler)
+    else:
+        _pruefen_flach(m, zeilen, fehler)
     # Box und Sensor
     zeilen.append('Elektronikbox {:.0f} x {:.0f} x {:.0f} mm hinter dem Napf, innen {:.0f} x {:.0f} x {:.0f} mm'.format(
         m['box_x'][1] - m['box_x'][0], SOCKEL_B, BOX_H, BOX_INNEN_X, 2 * m['innen_y'], BOX_H - BOX_BODEN))
@@ -475,15 +641,20 @@ def pruefen():
     oy0, oy1 = m['montage_y']
     oz0, oz1 = m['montage_z']
     sy0, sy1 = m['schieber_y']
-    zeilen.append('Montageöffnung unten rechts in der Vorderwand {:.0f} x {:.1f} mm, bis {:.1f} mm über dem Sockel: Das '
-                  'Lesemodul ({:.0f} x {:.0f} x {:.0f} mm) passt flach mit angelöteter Antenne hindurch, bei angesetzter '
-                  'Box über den Sockel. Schieber {:.1f} x {:.1f} x {:.0f} mm in zwei Führungen, Kerbe {:.0f} x {:.0f} mm '
+    zeilen.append('Montageöffnung unten rechts in der Vorderwand {:.0f} x {:.1f} mm, bis {:.1f} mm über dem {}Sockel: Das '
+                  'Lesemodul ({:.0f} x {:.0f} x {:.0f} mm) passt flach mit angelöteter Antenne hindurch{}. '
+                  'Schieber {:.1f} x {:.1f} x {:.0f} mm in zwei Führungen, Kerbe {:.0f} x {:.0f} mm '
                   'für die Zuleitung'.format(
-                      oy1 - oy0, oz1 - oz0, oz1 - SOCKEL_H, MODUL[0], MODUL[1], MODUL[2], sy1 - sy0,
+                      oy1 - oy0, oz1 - oz0, oz1 - SOCKEL_H, 'flachen ' if NEIGUNG else '', MODUL[0], MODUL[1],
+                      MODUL[2], '' if NEIGUNG else ', bei angesetzter Box über den Sockel', sy1 - sy0,
                       m['schieber_z'][1] - m['schieber_z'][0], SCHIEBER_D, KERBE[0], KERBE[1]))
     if oy1 - oy0 < MODUL[0] + 2 or oz1 - oz0 < MODUL[2] + 1:
         fehler.append('Lesemodul passt nicht durch die Montageöffnung')
-    if oz1 - SOCKEL_H < MODUL[2] + 1:
+    if NEIGUNG:
+        zeilen.append('Der geneigte Sockel ist hinten {:.1f} mm hoch und steht vor der Montageöffnung (bis {:.1f} mm): '
+                      'Lesemodul bei abgenommener Box auf Höhe des Bodens einsetzen, dann die Box ansetzen'.format(
+                          schraeg(m)['oben'], oz1))
+    elif oz1 - SOCKEL_H < MODUL[2] + 1:
         fehler.append('Bei angesetzter Box passt das Lesemodul über dem Sockel nicht durch die Montageöffnung')
     if oy0 + m['innen_y'] < 2.5:
         fehler.append('Montageöffnung zu dicht an der Seitenwand')
@@ -505,13 +676,17 @@ def pruefen():
     # Antennenzuleitung: aus der Spule hinten rechts (bei y = KANAL_Y) durch den Kanal und den
     # Durchlass bis zu den Anschlüssen im Lesemodul
     modul = [q for q in elektronik_quader(m) if q[0] == 'REF_Lesemodul'][0]
-    bedarf = (L - (xa + SPULE_AUSSEN / 2)) + (modul[1][0] - L) + ZULEITUNG_ZUGABE
+    bedarf_flach = (L - (xa + SPULE_AUSSEN / 2)) + (modul[1][0] - L) + ZULEITUNG_ZUGABE
+    # geneigt: ab der unteren Kante der Spule, die hinten auf dem Boden steht
+    bedarf = (L - schraeg(m)['xu']) + (modul[1][0] - L) + ZULEITUNG_ZUGABE if NEIGUNG else bedarf_flach
     if bedarf > ANTENNE_ZULEITUNG:
         zeilen.append('ACHTUNG Antennenzuleitung: {:.0f} mm vorhanden, bis ins Lesemodul in der Box sind es ca. '
                       '{:.0f} mm (Ausgang hinten rechts an der Spule). Um mindestens ca. {:.0f} mm verlängern, verdrillt '
                       '(docs/12).'.format(ANTENNE_ZULEITUNG, bedarf, math.ceil((bedarf - ANTENNE_ZULEITUNG) / 10) * 10))
     else:
-        zeilen.append('Antennenzuleitung reicht: {:.0f} mm, nötig ca. {:.0f} mm'.format(ANTENNE_ZULEITUNG, bedarf))
+        zeilen.append('Antennenzuleitung reicht: {:.0f} mm, nötig ca. {:.0f} mm{}'.format(
+            ANTENNE_ZULEITUNG, bedarf, ' (flacher Sockel: {:.0f} mm, reicht ohne Zug)'.format(bedarf_flach)
+            if NEIGUNG else ''))
     # Elektronik in der Box
     innen = ((m['xf'], m['box_x'][1] - BOX_WAND), (-m['innen_y'], m['innen_y']))
     schacht = ((m['xf'], m['schiene_x'][1]), (-m['wange_y'], m['wange_y']))
@@ -562,13 +737,18 @@ def pruefen():
     if winkel < SENSOR_FOV / 2 + 5:
         fehler.append('Seitenwände im Sichtfeld des VL53L0X')
     # Bauraum
-    teile = {
-        'Sockel_flach': (L, SOCKEL_B, SOCKEL_H),
-        'Antennendeckel': (m['ad_zunge'][1] - ax0, ay1 - ay0, ANT_DECKEL_D),
+    ax0, ax1, ay0, ay1 = m['ad_aussen']
+    if NEIGUNG:
+        g = schraeg(m)
+        sockel = {'Sockel_geneigt': (m['L'] - g['x_vorn'], g['grat'][1], SOCKEL_B)}   # auf der Seite gedruckt
+    else:
+        sockel = {'Sockel_flach': (L, SOCKEL_B, SOCKEL_H),
+                  'Antennendeckel': (m['ad_zunge'][1] - ax0, ay1 - ay0, ANT_DECKEL_D)}
+    teile = dict(sockel, **{
         'Elektronikbox': (m['box_x'][1] - m['box_x'][0] + LASCHE_L, SOCKEL_B + 2 * SCHWALBE[2], BOX_H),
         'Elektronikbox_Schieber': (m['schieber_z'][1] - m['schieber_z'][0], sy1 - sy0, SCHIEBER_D),   # flach
         'Seitenwand': (wand_l, WAND_H, WAND_D + m['fuell_y'][1] - m['fuell_y'][0]),   # flach gedruckt
-    }
+    })
     for name, g in teile.items():
         if max(g[0], g[1]) > BAURAUM_MM - 6:
             fehler.append('{} passt nicht auf den A1 ({:.0f} x {:.0f} mm)'.format(name, g[0], g[1]))
@@ -957,6 +1137,44 @@ class Bauer:
         f.bodies.item(0).name = name
         return f.bodies.item(0)
 
+    def profil_xz(self, name, punkte_xz, breite, op=None, koerper=None):
+        """Polygon in der xz-Ebene (mm), symmetrisch um y = 0 auf die ganze Breite extrudiert."""
+        sk = self.root.sketches.add(self.root.xZConstructionPlane)
+        sk.name = name
+        linien = sk.sketchCurves.sketchLines
+        ps = [sk.modelToSketchSpace(pt(x, 0, z)) for x, z in punkte_xz]
+        erste = vorige = None
+        for i in range(len(ps)):
+            start = vorige.endSketchPoint if vorige else ps[0]
+            ende = erste.startSketchPoint if (erste and i == len(ps) - 1) else ps[(i + 1) % len(ps)]
+            l = linien.addByTwoPoints(start, ende)
+            erste = erste or l
+            vorige = l
+        ei = self.feats.extrudeFeatures.createInput(kleinstes_profil(sk), op if op is not None else NEU)
+        ei.setSymmetricExtent(VI('{} mm'.format(breite)), True)
+        if koerper is not None:
+            ei.participantBodies = [koerper]
+        f = self.feats.extrudeFeatures.add(ei)
+        if op is None:
+            f.bodies.item(0).name = name
+            return f.bodies.item(0)
+        return f
+
+    def kippen(self, koerper, winkel, ziel_xz):
+        """Körper um die y-Achse durch den Ursprung drehen (+x geht nach unten) und seinen
+        Ursprung nach (x, 0, z) schieben. Nur für REF_-Körper."""
+        mat = adsk.core.Matrix3D.create()
+        mat.setToRotation(winkel, adsk.core.Vector3D.create(0, 1, 0), adsk.core.Point3D.create(0, 0, 0))
+        mat.translation = adsk.core.Vector3D.create(ziel_xz[0] / 10.0, 0, ziel_xz[1] / 10.0)
+        menge = adsk.core.ObjectCollection.create()
+        menge.add(koerper)
+        try:
+            mi = self.feats.moveFeatures.createInput2(menge)
+            mi.defineAsFreeMove(mat)
+        except:
+            mi = self.feats.moveFeatures.createInput(menge, mat)
+        self.feats.moveFeatures.add(mi)
+
     def abziehen(self, ziel, werkzeug):
         wz = adsk.core.ObjectCollection.create()
         wz.add(werkzeug)
@@ -1025,6 +1243,41 @@ def sockel_bauen(b, m):
     # Oberkanten und Rand der Mulde runden (Katze), Unterkanten gegen den Elefantenfuß
     b.kanten_runden(s, lambda k: _kante_bei(k, z=SOCKEL_H), KANTE_R, 'Sockel oben')
     b.kanten_runden(s, lambda k: _kante_bei(k, z=0), KANTE_UNTEN_R, 'Sockel unten')
+    return s
+
+
+def _auf_oberseite(kante, g, tol=0.1):
+    """True, wenn beide Endpunkte der Kante auf der Oberseite des geneigten Sockels liegen
+    (nicht im Schrägschlitz, nicht in der Mulde)."""
+    for p in (kante.startVertex.geometry, kante.endVertex.geometry):
+        if abs(p.z * 10 - schraeg_oberseite(g, p.x * 10)) > tol:
+            return False
+    return True
+
+
+def sockel_geneigt_bauen(b, m):
+    """Sockel_geneigt (Rev. 15): Profil (Schnitt längs) über die ganze Breite, Schrägschlitz für die
+    Antenne von unten offen, Napfmulde, Kanäle der Zuleitung und Taschen wie beim flachen Sockel.
+    Auf der Seite drucken, dann steht der Schlitz senkrecht."""
+    g = schraeg(m)
+    s = b.profil_xz('Sockel_geneigt', g['profil'], SOCKEL_B)
+    b.kanten_runden(s, _senkrecht, ECKE_R, 'Sockel Ecken')
+    # Napfmulde oben, NAPF_HOEHER höher als beim flachen Sockel
+    b.zylinder('Sockel_Mulde', m['xb'], 0, MULDE_D, g['napf_boden'], g['oben'] + 1, WEG, s)
+    # Schrägschlitz: Die Spule wird von unten hineingeschoben und steht mit der unteren Kante auf dem Boden
+    b.profil_xz('Sockel_Schlitz', g['schlitz'], 2 * g['schlitz_y'], WEG, s)
+    # Zuleitung: Sammelkanal hinter der unteren Kante über die ganze Breite, Kanal zur Hinterkante
+    b.quader('Sockel_Sammelkanal', g['sammel_x'][0], g['sammel_x'][1], -g['schlitz_y'], g['schlitz_y'],
+             -1, KANAL_T, WEG, s)
+    b.quader('Sockel_Kanal', g['kanal_x'][0], g['kanal_x'][1], KANAL_Y - KANAL_B / 2, KANAL_Y + KANAL_B / 2,
+             -1, KANAL_T, WEG, s)
+    # Taschen für die Laschen der Box, darin je ein Zapfen (wie beim flachen Sockel)
+    for vz in (1, -1):
+        b.quader('Sockel_Tasche', m['tasche_x'][0], m['tasche_x'][1], vz * LASCHE_Y - LASCHE_B / 2 - 0.2,
+                 vz * LASCHE_Y + LASCHE_B / 2 + 0.2, -1, m['tasche_d'], WEG, s)
+        b.zylinder('Sockel_Zapfen', m['zapfen_x'], vz * LASCHE_Y, ZAPFEN_D, 0, m['tasche_d'] + 0.01, DAZU, s)
+    # Oberkanten, Nase und Rand der Mulde runden (Katze)
+    b.kanten_runden(s, lambda k: _auf_oberseite(k, g), KANTE_R, 'Sockel oben')
     return s
 
 
@@ -1188,9 +1441,26 @@ def passprobe_bauen(b, m):
 
 
 def referenz_bauen(b, m):
-    b.ring('REF_Antenne', m['xa'], 0, SPULE_AUSSEN, SPULE_INNEN, SPULE_ECKRADIUS,
-           max(0.5, SPULE_ECKRADIUS - (SPULE_AUSSEN - SPULE_INNEN) / 2), *m['antenne_z'])
-    z0, zt = m['mulde_boden'], m['mulde_boden'] + NAPF_H
+    r_innen = max(0.5, SPULE_ECKRADIUS - (SPULE_AUSSEN - SPULE_INNEN) / 2)
+    if NEIGUNG:
+        # flach um den Ursprung bauen, dann kippen (hohe Kante vorn) und in die Lage im Schlitz schieben
+        g = schraeg(m)
+        ant = b.ring('REF_Antenne', 0, 0, SPULE_AUSSEN, SPULE_INNEN, SPULE_ECKRADIUS, r_innen,
+                     -SPULE_DICKE / 2, SPULE_DICKE / 2)
+        try:
+            b.kippen(ant, g['a'], g['spule_mitte'])
+        except:
+            b.warnungen.append('REF_Antenne ließ sich nicht kippen, nur Ansicht')
+        try:
+            oben = b.root.bRepBodies.itemByName('REF_Antenne').boundingBox.maxPoint.z * 10
+            if abs(oben - g['spule_oben']) > 1.0:
+                b.warnungen.append('REF_Antenne liegt nicht wie berechnet (oben {:.1f} statt {:.1f} mm), nur '
+                                   'Ansicht'.format(oben, g['spule_oben']))
+        except:
+            pass
+    else:
+        b.ring('REF_Antenne', m['xa'], 0, SPULE_AUSSEN, SPULE_INNEN, SPULE_ECKRADIUS, r_innen, *m['antenne_z'])
+    z0, zt = m['napf_boden'], m['napf_boden'] + NAPF_H
     xb, rf, ro = m['xb'], NAPF_FUSS_D / 2, NAPF_OBEN_D / 2
     wand = 4.0                                     # Wand und Boden des Napfs (nur Ansicht)
     rf_i = rf + (ro - rf) * wand / NAPF_H - wand   # Innenkante am Boden, parallel zur Außenwand
@@ -1203,10 +1473,12 @@ def referenz_bauen(b, m):
         b.warnungen.append('REF_Napf nur als Zylinder (Drehkörper ging nicht), nur Ansicht')
     w, h, d = SENSOR_PLATINE
     sx0 = m['schlitz_x'][0] + SENSOR_SCHLITZ_SPIEL / 2
-    vl = b.quader('REF_VL53L0X', sx0, sx0 + d, -SENSOR_KOERPER_B / 2, SENSOR_KOERPER_B / 2, m['z_stop'], m['z_stop'] + h)
+    # Mit dem geneigten Sockel steht der Sensor auf den Distanzstücken (unterste Höhe über den Napf)
+    frei = [z for z in m['sensor_mitten'] if sicht_frei(m, z) >= SICHT_LUFT]
+    zs = m['z_stop'] + ((frei[0] - SENSOR_MITTE_MIN) if (NEIGUNG and frei) else 0.0)
+    vl = b.quader('REF_VL53L0X', sx0, sx0 + d, -SENSOR_KOERPER_B / 2, SENSOR_KOERPER_B / 2, zs, zs + h)
     lz, lh = SENSOR_LASCHE
-    b.quader('REF_VL53L0X_Laschen', sx0, sx0 + d, -w / 2, w / 2, m['z_stop'] + lz - lh / 2, m['z_stop'] + lz + lh / 2,
-             DAZU, vl)
+    b.quader('REF_VL53L0X_Laschen', sx0, sx0 + d, -w / 2, w / 2, zs + lz - lh / 2, zs + lz + lh / 2, DAZU, vl)
     for name, qx, qy, qz in elektronik_quader(m):
         b.quader(name, qx[0], qx[1], qy[0], qy[1], qz[0], qz[1])
 
@@ -1233,6 +1505,39 @@ def passprobe_hinweise():
     ]
 
 
+def geneigt_hinweise(m):
+    """Druck und Zusammenbau des geneigten Sockels (Bericht in Fusion und docs/12)."""
+    g = schraeg(m)
+    modul = [q for q in elektronik_quader(m) if q[0] == 'REF_Lesemodul'][0]
+    bedarf = (m['L'] - g['xu']) + (modul[1][0] - m['L']) + ZULEITUNG_ZUGABE
+    frei = [z for z in m['sensor_mitten'] if sicht_frei(m, z) >= SICHT_LUFT]
+    return [
+        'Drucken (PETG, ohne Stützen): nur Sockel_geneigt. Auf eine der zwei Seitenflächen legen ({:.0f} x {:.0f} mm '
+        'aufs Bett, {:.0f} mm hoch), dann steht der Schrägschlitz senkrecht. Brim 5 mm, Infill 15 %. Box, '
+        'Seitenwände, Schieber und Distanzstücke bleiben, der Antennendeckel wird nicht gebraucht.'.format(
+            m['L'] - g['x_vorn'], g['grat'][1], SOCKEL_B),
+        'Antenne: Sockel auf die Seite legen, die Spule so drehen, dass die Zuleitung an der unteren (hinteren) '
+        'Kante rechts liegt, und von unten in den Schrägschlitz schieben, bis sie vorn anstößt. Sockel aufstellen: '
+        'Die Spule rutscht zurück, bis ihre untere Kante auf dem Boden steht. Zuleitung in den Sammelkanal hinter '
+        'dem Schlitz und durch den Kanal nach hinten zur Box. Damit die Spule beim Anheben nicht herausrutscht, '
+        'einen Streifen Klebeband quer über den Schlitz im Boden kleben.',
+        'Lesemodul (Antenne angelötet): Der Sockel ist hinten {:.1f} mm hoch und steht vor der Montageöffnung. '
+        'Deshalb das Modul bei abgenommener Box auf Höhe des Bodens durch die Montageöffnung schieben, die Zuleitung '
+        'in den Durchlass legen, Schieber einstecken. Dann die Box hinter den Sockel stellen und den Sockel hinten '
+        'auf die Laschen absenken (Zapfen in die Löcher), die Zuleitung nicht einklemmen. Zuleitung: nötig ca. '
+        '{:.0f} von {:.0f} mm (flacher Sockel ca. 91 mm), das Modul in der Box ganz nach vorn legen.'.format(
+            g['oben'], bedarf, ANTENNE_ZULEITUNG),
+        'Napf steht {:.0f} mm höher (Napfboden {:.1f} mm, Rand {:.1f} mm über dem Boden). VL53L0X mit {} (Sensormitte '
+        '{} mm), nur dort geht das Sichtfeld über den Napf hinweg.'.format(
+            g['napf_hoeher'], g['napf_boden'], m['napf_rand'],
+            'beiden Distanzstücken' if frei and frei[0] >= SENSOR_MITTE_MIN + sum(DISTANZEN) else 'Distanzstücken',
+            ' / '.join('{:.0f}'.format(z) for z in frei) if frei else '–'),
+        'Seitenwände wie bisher von oben auf die Schwalbenschwänze der Box schieben.',
+        'Zurück zum flachen Sockel: NEIGUNG = 0 setzen (Sockel_flach und Antennendeckel, Sensor wieder ab 80 mm).',
+        'REF_-Körper nicht drucken.',
+    ]
+
+
 def run(context):
     ui = None
     try:
@@ -1248,7 +1553,8 @@ def run(context):
 
         doc = app.documents.add(adsk.core.DocumentTypes.FusionDesignDocumentType)
         try:
-            doc.name = '{}{}_r{}'.format(SKRIPT_NAME, '_Passprobe' if PASSPROBE else '', REVISION)
+            doc.name = '{}{}_r{}'.format(SKRIPT_NAME, '_Passprobe' if PASSPROBE else ('_geneigt' if NEIGUNG else ''),
+                                         REVISION)
         except RuntimeError:
             pass
         design = adsk.fusion.Design.cast(app.activeProduct)
@@ -1260,8 +1566,11 @@ def run(context):
         if PASSPROBE:
             passprobe_bauen(b, m)
         else:
-            sockel_bauen(b, m)
-            antennendeckel_bauen(b, m)
+            if NEIGUNG:
+                sockel_geneigt_bauen(b, m)
+            else:
+                sockel_bauen(b, m)
+                antennendeckel_bauen(b, m)
             box_bauen(b, m)
             seitenwaende_bauen(b, m)
             referenz_bauen(b, m)
@@ -1272,7 +1581,7 @@ def run(context):
                 if k.name.startswith(praefix):
                     material_zuweisen(app, design, k, mat)
                     break
-        for name in ('Sockel_flach', 'Elektronikbox', 'Seitenwand_links', 'Seitenwand_rechts'):
+        for name in ('Sockel_flach', 'Sockel_geneigt', 'Elektronikbox', 'Seitenwand_links', 'Seitenwand_rechts'):
             try:
                 root.bRepBodies.itemByName(name).opacity = 0.4      # Antenne und Inhalt sichtbar
             except:
@@ -1282,6 +1591,9 @@ def run(context):
         w, h, d = SENSOR_PLATINE
         if PASSPROBE:
             validierungs_bericht(app, design, ui, zeilen + [''] + passprobe_hinweise() + b.warnungen)
+            return
+        if NEIGUNG:
+            validierungs_bericht(app, design, ui, zeilen + [''] + geneigt_hinweise(m) + b.warnungen)
             return
         hinweise = zeilen + [
             '',
@@ -1317,7 +1629,96 @@ def run(context):
             ui.messageBox('Fehler:\n{}'.format(traceback.format_exc()))
 
 
+def schnitt_svg(pfad):
+    """Schnitt durch die Mitte (y = 0) mit Sockel, Antenne, Napf, Box und Sichtfeld des VL53L0X als
+    SVG, maßstäblich, Maße aus masse() und schraeg(). Aufruf: python3 Napfstation.py --schnitt"""
+    m = masse()
+    sk, x_min, z_max, rand = 3.0, -40.0, 195.0, 20.0
+    X = lambda x: rand + (x - x_min) * sk
+    Z = lambda z: rand + (z_max - z) * sk
+    teile = []
+
+    def poly(punkte, stil):
+        teile.append('<polygon points="{}" {}/>'.format(
+            ' '.join('{:.1f},{:.1f}'.format(X(x), Z(z)) for x, z in punkte), stil))
+
+    def rechteck(x0, x1, z0, z1, stil):
+        poly([(x0, z0), (x1, z0), (x1, z1), (x0, z1)], stil)
+
+    def linie(x0, z0, x1, z1, stil):
+        teile.append('<line x1="{:.1f}" y1="{:.1f}" x2="{:.1f}" y2="{:.1f}" {}/>'.format(X(x0), Z(z0), X(x1), Z(z1), stil))
+
+    def text(x, z, t, stil=''):
+        teile.append('<text x="{:.1f}" y="{:.1f}" {}>{}</text>'.format(X(x), Z(z), stil, t))
+
+    zahl = lambda v: '{:.1f}'.format(v).replace('.', ',').replace(',0', '')
+    xb, hn, ro, rf = m['xb'], m['napf_boden'], NAPF_OBEN_D / 2, NAPF_FUSS_D / 2
+    dunkel, duenn = 'stroke="#333" stroke-width="1.2"', 'stroke="#666" stroke-width="0.8"'
+    # Nackenzone wie in sim/teststation.py (0,5-7,5 cm vor dem oberen Napfrand, 9-16 cm über dem Napfboden)
+    rechteck(xb - ro - 75, xb - ro - 5, hn + 90, hn + 160, 'fill="#f6dcc0" stroke="none"')
+    text(xb - ro - 72, hn + 152, 'Nacken beim Fressen', 'font-size="12"')
+    text(xb - ro - 72, hn + 140, '(Annahme im Modell)', 'font-size="12"')
+    # Seitenwand dahinter, Box, Lasche, Sensor mit Sichtfeld
+    rechteck(m['wand_x'][0], m['wand_x'][1], 0, WAND_H, 'fill="none" stroke="#999" stroke-dasharray="4 3"')
+    text(m['wand_x'][0] + 3, WAND_H - 12, 'Seitenwand (dahinter)', 'font-size="12" fill="#777"')
+    x0, x1 = m['box_x']
+    rechteck(x0, x1, 0, BOX_H, 'fill="#eee" ' + dunkel)
+    rechteck(m['xf'], x1 - BOX_WAND, BOX_BODEN, BOX_H + 1, 'fill="#fafafa" stroke="none"')
+    text(x0 + 6, 40, 'Elektronikbox', 'font-size="12"')
+    frei = [z for z in m['sensor_mitten'] if sicht_frei(m, z) >= SICHT_LUFT]
+    zs = frei[0] if frei else SENSOR_MITTE_MIN
+    t = math.tan(math.radians(SENSOR_FOV / 2))
+    for vz in (1, -1):
+        linie(m['sensor_x'], zs, x_min, zs + vz * t * (m['sensor_x'] - x_min), 'stroke="#c33" stroke-dasharray="3 3"')
+    rechteck(m['sensor_x'], m['sensor_x'] + SENSOR_PLATINE[2], zs - SENSOR_CHIP_UNTEN, zs - SENSOR_CHIP_UNTEN +
+             SENSOR_PLATINE[1], 'fill="#c33" stroke="none"')
+    text(m['xf'] + 6, zs + 6, 'VL53L0X {} mm'.format(zahl(zs)), 'font-size="12" fill="#c33"')
+    # Sockel, Schlitz, Mulde, Antenne
+    if NEIGUNG:
+        g = schraeg(m)
+        poly(g['profil'], 'fill="#dccfb4" ' + dunkel)
+        poly([(x, max(z, 0.0)) for x, z in g['schlitz']], 'fill="#fff" ' + duenn)
+        rechteck(g['sammel_x'][0], g['sammel_x'][1], 0, KANAL_T, 'fill="#fff" stroke="none"')
+        poly(g['spule'], 'fill="#b87333" stroke="#7a4a1f" stroke-width="0.8"')
+        mulde_b, oben = g['napf_boden'], g['oben']
+        text(g['x_vorn'] + 2, g['grat'][1] + 4, 'Nase {} mm'.format(zahl(g['grat'][1])), 'font-size="12"')
+        xm, zm = g['spule_mitte']
+        text(xm - 30, zm - 16, 'Antenne {:.0f}°, im Schrägschlitz'.format(g['grad']), 'font-size="12" fill="#7a4a1f"')
+        text(g['xu'] + 2, -9, 'Schlitz unten offen', 'font-size="11" fill="#555"')
+        titel = 'Napfstation, geneigter Sockel (Rev. {}): Schnitt in der Mitte, Maße in mm'.format(REVISION)
+    else:
+        poly([(0, 0), (m['L'], 0), (m['L'], SOCKEL_H), (0, SOCKEL_H)], 'fill="#dccfb4" ' + dunkel)
+        za = m['antenne_z']
+        rechteck(m['xa'] - SPULE_AUSSEN / 2, m['xa'] + SPULE_AUSSEN / 2, za[0], za[1], 'fill="#b87333" stroke="none"')
+        mulde_b, oben = m['mulde_boden'], SOCKEL_H
+        titel = 'Napfstation, flacher Sockel (Rev. {}): Schnitt in der Mitte, Maße in mm'.format(REVISION)
+    rechteck(xb - MULDE_D / 2, xb + MULDE_D / 2, mulde_b, oben + 0.5, 'fill="#fff" stroke="none"')
+    # Napf (Kegelstumpf, Wand 4 mm nur angedeutet)
+    poly([(xb - rf, hn), (xb + rf, hn), (xb + ro, hn + NAPF_H), (xb - ro, hn + NAPF_H)],
+         'fill="#cfe3f3" fill-opacity="0.8" ' + dunkel)
+    text(xb - 30, hn + NAPF_H / 2, 'Napf, Boden {} mm'.format(zahl(hn)), 'font-size="12"')
+    # Boden und Maße
+    linie(x_min, 0, x1 + 5, 0, 'stroke="#333" stroke-width="1.5"')
+    for x, beschriftung in ((xb, 'Napfmitte'), (x0, 'Box')):
+        linie(x, -1, x, -5, duenn)
+        text(x - 30 if beschriftung == 'Napfmitte' else x - 8, -17, '{} {}'.format(beschriftung, zahl(x)),
+             'font-size="11" fill="#555"')
+    text(x_min + 2, 20, '◀ Katze', 'font-size="13"')
+    text(x_min + 2, z_max - 8, titel, 'font-size="14" font-weight="bold"')
+    breite, hoehe = X(x1 + 8) + rand, Z(-25) + rand
+    svg = ['<svg xmlns="http://www.w3.org/2000/svg" width="{:.0f}" height="{:.0f}" viewBox="0 0 {:.0f} {:.0f}" '
+           'font-family="Helvetica, Arial, sans-serif">'.format(breite, hoehe, breite, hoehe),
+           '<rect width="100%" height="100%" fill="#fff"/>'] + teile + ['</svg>']
+    with open(pfad, 'w', encoding='utf-8') as f:
+        f.write('\n'.join(svg) + '\n')
+    return pfad
+
+
 if __name__ == '__main__' and adsk is None:
+    if '--schnitt' in sys.argv:
+        import os
+        print('geschrieben:', schnitt_svg(os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                                      'schnitt_geneigt.svg' if NEIGUNG else 'schnitt_flach.svg')))
     z, f = pruefen()
     if PASSPROBE or '--passprobe' in sys.argv:
         pz, pf = passprobe_pruefen(masse())
