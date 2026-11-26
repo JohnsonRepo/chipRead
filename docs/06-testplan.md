@@ -190,5 +190,6 @@ Schaltplan `hardware/schaltplan_napfstation.svg`. Reichweite mit gleichem Chip, 
 | Datum | Versorgung des Moduls | Spannung am Modul | ESP32 an | Reichweite | Bemerkung |
 |---|---|---|---|---|---|
 | | eigener 9-V-Akku (bisher) | | nein | | Bezug |
-| | NP-F750, 8-V-Ausgang der Platte | | nein | | Akku voll |
+| 26.11.2026 | NP-F750, 8-V-Ausgang der Platte | 8,3 V am 8-V-Ausgang | nein | | Akku voll. Passt zur Akkuspannung (voll 8,2–8,4 V), sicher erst mit der Messung halb leer. Reichweite noch offen |
+| | NP-F750, 8-V-Ausgang der Platte | | nein | | Akku halb leer: Sind es ca. 7,4 V, liegt die Akkuspannung direkt an. Bleiben es ca. 8,3 V, steckt ein Wandler in der Platte |
 | | NP-F750, 8-V-Ausgang der Platte | | ja, mit VL53L0X | | |
