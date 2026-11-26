@@ -162,7 +162,7 @@ Die Nut hat wie beim flachen Sockel (Rev. 14) 1,5 mm Spiel je Seite und 1 mm Luf
 | Antenne | Ø 130, flach, Mitte 40 mm vor der Napfmitte wie die 97er, 3,4 mm unter dem Napfboden | liegt auf dem Antennendeckel in einer Ringnut Ø 121–133 mm, 3,5 mm tief. Zuleitung durch einen Kanal 6 × 3,5 mm bei y = −25 zur Box: Ring so drehen, dass sie hinten rechts am Kanal herauskommt |
 | Antennendeckel_rund | Ring Ø 139 / 115 × 1,5 mm, Zunge über dem Kanal bis zur Hinterkante | 8 Klemmrippen am Außenrand (0,15 mm Pressung wie beim eckigen Deckel), Kerbe vorn zum Heraushebeln |
 | Napf | Napfboden 6,2 mm über dem Boden (0,7 mm höher als auf dem flachen Sockel) | VL53L0X wie bisher ab 80 mm |
-| Lesemodul | durch die Montageöffnung wie bisher, über dem Sockel bleiben 14,3 mm | passt, wenn das neue Modul höchstens 33 mm breit und 13 mm hoch ist (Öffnung 38 × 21,5 mm) |
+| Lesemodul | durch die Montageöffnung wie bisher, über dem Sockel bleiben 14,3 mm | passt, wenn das neue Modul quer zur Öffnung höchstens ca. 36 mm misst und höchstens 13 mm hoch ist (Öffnung 38 × 21,5 mm). In der Box liegt es dort, wo bisher das ZC-134 (33 × 33 mm) lag: Ist es länger, den Platz vor dem NP-F750 prüfen |
 
 ### Was das Modell zur runden Antenne sagt
 
