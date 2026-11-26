@@ -187,6 +187,7 @@ Ausschnitte aus `cad/Napfstation/Napfstation.py` mit `PASSPROBE = True` ([12](12
 | 26.11.2026 | Sockel und Antennendeckel (Rev. 14) mit der echten Antenne | Antenne passt | `NUT_SPIEL` 1,5 und `NUT_LUFT` 1,0 bestätigt |
 | 26.11.2026 | Antennenzuleitung (100 mm) beim Zusammenbau | reicht ohne Zug bis an die Anschlüsse des Lesemoduls | bleibt (`ANTENNE_ZULEITUNG` 100, Rechnung ca. 91 mm bestätigt) |
 | 26.11.2026 | Runde Antenne und zweites Lesemodul (FK-134H) gemessen | Ring außen Ø 131, innen Ø 129 mm, Zuleitung 110 mm, Modul 45 × 20 × 4 mm | `RUND_AUSSEN` 131, `RUND_INNEN` 129, `RUND_ZULEITUNG` 110, `MODUL_RUND` (Rev. 17) |
+| 26.11.2026 | FK-134H mit runder Antenne, erster Test „ohne Kondensator“ | Reichweite **ca. 40 mm** (Händler: 11 cm mit 2 × 12-mm-Glaschip an 9 V) | Strom gemessen, Wert noch nachtragen. Nachzutragen: ob der 2,2 nF schon eingelötet war oder nur der Elko fehlte, welcher Chip, welche Versorgung, Unterlage. Ohne 2,2 nF ist der Schwingkreis nicht abgestimmt |
 | offen | Runde Antenne: Dicke des Rings, Modulstrom nach dem Abgleich, Freifeld-Reichweite (Händler 11 cm) | – | `RUND_DICKE` eintragen, Reichweite mit der 97er vergleichen, erst dann Sockel_rund drucken |
 | offen | Sockel_geneigt (Rev. 15) mit der echten Antenne: Schrägschlitz (3,0 mm, vorn 1,5 mm Spiel), Spule unten auf dem Boden, Zuleitung (ca. 96 mm nötig) | – | klemmt die Spule: `SCHLITZ_SPIEL` erhöhen; reicht die Zuleitung nicht: Modul in der Box weiter nach vorn oder verlängern ([12](12-napfstation.md#antennenzuleitung)) |
 
