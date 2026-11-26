@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="927" height="700" viewBox="0 0 927 700" font-family="Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="927" height="1345" viewBox="0 0 927 1345" font-family="Helvetica, Arial, sans-serif">
 <rect width="100%" height="100%" fill="#fff"/>
 <polygon points="62.0,258.5 272.0,258.5 272.0,48.5 62.0,48.5" fill="#f6dcc0" stroke="none"/>
 <text x="71.0" y="72.5" font-size="12">Nacken beim Fressen</text>
@@ -28,5 +28,20 @@
 <line x1="611.0" y1="608.0" x2="611.0" y2="620.0" stroke="#666" stroke-width="0.8"/>
 <text x="587.0" y="656.0" font-size="11" fill="#555">Box 157</text>
 <text x="26.0" y="545.0" font-size="13">◀ Katze</text>
-<text x="26.0" y="44.0" font-size="14" font-weight="bold">Napfstation, geneigter Sockel (Rev. 15): Schnitt in der Mitte, Maße in mm</text>
+<text x="26.0" y="44.0" font-size="14" font-weight="bold">Napfstation, geneigter Sockel (Rev. 16): Schnitt in der Mitte und Draufsicht, Maße in mm</text>
+<text x="26.0" y="737.0" font-size="13" font-weight="bold">Draufsicht</text>
+<polygon points="272.0,755.0 797.0,755.0 797.0,737.0 272.0,737.0" fill="#eee" stroke="#999"/>
+<polygon points="272.0,1295.0 797.0,1295.0 797.0,1313.0 272.0,1313.0" fill="#eee" stroke="#999"/>
+<polygon points="611.0,1220.0 883.4,1220.0 883.4,830.0 611.0,830.0" fill="#eee" stroke="#333" stroke-width="1.2"/>
+<text x="629.0" y="1025.0" font-size="12">Box</text>
+<polygon points="165.3,1220.0 610.1,1220.0 610.1,830.0 165.3,830.0" fill="#dccfb4" stroke="#333" stroke-width="1.2"/>
+<polygon points="187.4,1175.0 461.6,1175.0 461.6,875.0 187.4,875.0" fill="none" stroke="#b87333" stroke-width="4"/>
+<text x="199.4" y="899.0" font-size="12" fill="#7a4a1f">97er-Antenne</text>
+<polygon points="462.3,1109.0 610.1,1109.0 610.1,1091.0 462.3,1091.0" fill="none" stroke="#777" stroke-dasharray="4 3"/>
+<polygon points="564.8,920.0 610.1,920.0 610.1,860.0 564.8,860.0" fill="none" stroke="#777" stroke-dasharray="4 3"/>
+<polygon points="564.8,1130.0 610.1,1130.0 610.1,1190.0 564.8,1190.0" fill="none" stroke="#777" stroke-dasharray="4 3"/>
+<circle cx="444.5" cy="1025.0" r="112.5" fill="#cfe3f3" fill-opacity="0.8" stroke="#333" stroke-width="1.2"/>
+<circle cx="444.5" cy="1025.0" r="157.5" fill="none" stroke="#333" stroke-dasharray="4 3"/>
+<text x="402.5" y="1016.0" font-size="12">Napf</text>
+<text x="26.0" y="1013.0" font-size="13">◀ Katze</text>
 </svg>

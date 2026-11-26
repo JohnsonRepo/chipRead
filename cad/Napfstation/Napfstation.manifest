@@ -3,7 +3,7 @@
     "type": "script",
     "author": "Johnson",
     "description": {
-        "": "Napfstation (gedruckt): Sockel mit flacher 97er-Antenne in einer Nut unten, Antennendeckel und Napfmulde, Elektronikbox hinter dem Napf mit Schacht für den VL53L0X und Montageöffnung mit Schieber für das Lesemodul, Deckel, Distanzstücke und Seitenwände; mit NEIGUNG > 0 statt Sockel und Antennendeckel der geneigte Sockel (Antenne im Schrägschlitz); mit PASSPROBE = True eine Passprobe der Passungen"
+        "": "Napfstation (gedruckt): Sockel mit flacher 97er-Antenne in einer Nut unten, Antennendeckel und Napfmulde, Elektronikbox hinter dem Napf mit Schacht für den VL53L0X und Montageöffnung mit Schieber für das Lesemodul, Deckel, Distanzstücke und Seitenwände; Schalter SOCKEL: 'rund' Sockel und Antennendeckel für die runde Antenne Ø 130, 'flach' für die 97er-Antenne, 'geneigt' der geneigte Sockel (Antenne im Schrägschlitz); mit PASSPROBE = True eine Passprobe der Passungen"
     },
     "supportedOS": "windows|mac",
     "editEnabled": true

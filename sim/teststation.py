@@ -36,6 +36,12 @@ vorn zur Katze, untere Kante hinten auf dem Boden, Mitte wie flach 4 cm vor der
 Napfmitte. Der Napf steht dafür 2 cm höher. Ob der Nacken der Katze mit dem Napf
 steigt oder auf gleicher Höhe über dem Boden bleibt, ist offen: beide Annahmen.
 
+Teil 5 (runde Antenne Ø 130 des zweiten Lesemoduls, Rev. 16, Maße aus rund() in
+cad/Napfstation/Napfstation.py): Ring flach unter dem Sockel, Mitte 4 cm vor der
+Napfmitte wie die 97er. Wie überall ist sie auf dieselbe Induktivität abgestimmt
+angenommen und das Modul treibt denselben Strom. Das neue Modul kann stärker oder
+schwächer sein, absolute Werte erst nach der Messung seiner Freifeld-Reichweite.
+
 Nicht im Modell: ein Napf aus Metall. Aluminium ist bei 134 kHz ein guter
 Leiter und schirmt bzw. verstimmt die Antenne, siehe docs/11.
 
@@ -45,7 +51,7 @@ Aufruf:  python3 teststation.py
 """
 import argparse
 import numpy as np
-from feldmodell import Antenne, rechteck, windungen_quadrat, B_TH
+from feldmodell import Antenne, rechteck, kreis, windungen_quadrat, windungen_kreis, B_TH
 from vergleich import raster
 
 A = 0.097                # Mittelmaß der Wicklung (außen 100, innen 97 mm, Angabe 20.11.2026)
@@ -217,6 +223,7 @@ def main():
         print(f"{f'x = {x*100:5.1f} cm{zusatz}':34s}" + "".join(f"{t:>13s}" for t in teile))
 
     teil4(n, r, skal, z, gebaut, richtungen)
+    teil5(n, r, skal, z, gebaut, richtungen)
 
 
 def geneigt(n, g):
@@ -256,6 +263,45 @@ def teil4(n, r, skal, z_flach, gebaut, richtungen):
     for name, ant, Z in (("flach (gebaut)", flach, zonen), ("geneigt, steigt mit", geneigt(n, g), zonen),
                          ("geneigt, bleibt über Boden", geneigt(n, g), unten)):
         teile = [f"{anteil_gedreht(ant, Z[0][1], skal, w)*100:3.0f} / {anteil_gedreht(ant, Z[4][1], skal, w)*100:3.0f} %"
+                 for _, w in richtungen]
+        print(f"{name:34s}" + "".join(f"{t:>13s}" for t in teile))
+
+
+
+def ring(n, g, versatz=None):
+    """Runde Antenne flach unter dem Sockel, relativ zu Napfmitte und Napfboden (des runden Sockels).
+    versatz: Mitte so weit vor der Napfmitte (m), None = wie gebaut."""
+    d = (NAPF.RUND_AUSSEN + NAPF.RUND_INNEN) / 2000            # Mittelmaß der Wicklung
+    x = (g["xc"] - n["xb"]) / 1000 if versatz is None else -versatz
+    z = (sum(g["antenne_z"]) / 2 - g["napf_boden"]) / 1000
+    return Antenne(kreis([x, 0, z], [1, 0, 0], [0, 1, 0], d), windungen_kreis(d))
+
+
+def teil5(n, r, skal, z_flach, gebaut, richtungen):
+    print(f"\nTEIL 5: runde Antenne Ø {NAPF.RUND_AUSSEN:.0f} flach unter dem Sockel (cad/Napfstation, Rev. 16)")
+    g = NAPF.rund(n)
+    zonen = zonen_napf(r)
+    flach = Antenne(rechteck([gebaut, 0, z_flach], [1, 0, 0], [0, 1, 0], A, A), N)
+    d = (NAPF.RUND_AUSSEN + NAPF.RUND_INNEN) / 2000
+    kopf(f"Napfboden {g['napf_boden']:.1f} mm, Antenne {g['napf_boden'] - sum(g['antenne_z']) / 2:.1f} mm darunter, "
+         f"Mitte x vor der Napfmitte (Ø {d * 1000:.0f} Mittelmaß, {windungen_kreis(d):.0f} Windungen)", zonen)
+    zeile("97er flach, 4 cm (gebaut)", flach, skal, zonen)
+    gebaut_r = (n["xb"] - g["xc"]) / 1000
+    for v in sorted({0.0, 0.02, 0.03, gebaut_r, 0.05, 0.06}):
+        zusatz = "  (geplant)" if abs(v - gebaut_r) < 1e-9 else ""
+        zeile(f"Ø {NAPF.RUND_AUSSEN:.0f}, x = {(-v * 100) or 0.0:5.1f} cm{zusatz}", ring(n, g, v), skal, zonen)
+    # Reichweite auf der Achse im Modell (gleicher Strom, gleiche Induktivität)
+    zs = np.linspace(0.02, 0.40, 381)
+    for name, ant in (("97er", Antenne(rechteck([0, 0, 0], [1, 0, 0], [0, 1, 0], A, A), N)),
+                      (f"Ø {NAPF.RUND_AUSSEN:.0f}", Antenne(kreis([0, 0, 0], [1, 0, 0], [0, 1, 0], d), windungen_kreis(d)))):
+        B = np.linalg.norm(ant.feld(np.stack([np.zeros_like(zs), np.zeros_like(zs), zs], -1)), axis=-1) * skal
+        reich = zs[B >= B_TH].max() if (B >= B_TH).any() else 0.0
+        print(f"Freifeld-Reichweite auf der Achse im Modell, {name}: {reich * 100:.1f} cm")
+    print("\n== Katze frisst von vorn, schräg (30°, 45°) oder von der Seite, runde Antenne ==")
+    print("Anteil mit Reserve >= 1: Nacken wie angenommen / Chip links im Nacken")
+    print(f"{'':34s}" + "".join(f"{nm:>13s}" for nm, _ in richtungen))
+    for name, ant in (("97er flach (gebaut)", flach), (f"Ø {NAPF.RUND_AUSSEN:.0f} (geplant)", ring(n, g))):
+        teile = [f"{anteil_gedreht(ant, zonen[0][1], skal, w)*100:3.0f} / {anteil_gedreht(ant, zonen[4][1], skal, w)*100:3.0f} %"
                  for _, w in richtungen]
         print(f"{name:34s}" + "".join(f"{t:>13s}" for t in teile))
 
