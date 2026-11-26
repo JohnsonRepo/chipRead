@@ -57,6 +57,7 @@ from vergleich import raster
 A = 0.097                # Mittelmaß der Wicklung (außen 100, innen 97 mm, Angabe 20.11.2026)
 N = windungen_quadrat(A)
 OBEN = -0.0009           # flach: Antenne 1,8 mm dick, Oberkante bündig mit der Platte
+RUND_HAENDLER_CM = 11.0  # FK-134H mit Ø-130-Antenne, 2 x 12-mm-Glaschip, 9 V (Händlerangabe, ungeprüft)
 
 # Gebaute Station: Maße aus cad/Teststation (eine Quelle für Laser, Druck und Modell)
 import os
@@ -278,7 +279,7 @@ def ring(n, g, versatz=None):
 
 
 def teil5(n, r, skal, z_flach, gebaut, richtungen):
-    print(f"\nTEIL 5: runde Antenne Ø {NAPF.RUND_AUSSEN:.0f} flach unter dem Sockel (cad/Napfstation, Rev. 16)")
+    print(f"\nTEIL 5: runde Antenne Ø {NAPF.RUND_AUSSEN:.0f} flach unter dem Sockel (cad/Napfstation, Rev. {NAPF.REVISION})")
     g = NAPF.rund(n)
     zonen = zonen_napf(r)
     flach = Antenne(rechteck([gebaut, 0, z_flach], [1, 0, 0], [0, 1, 0], A, A), N)
@@ -297,6 +298,14 @@ def teil5(n, r, skal, z_flach, gebaut, richtungen):
         B = np.linalg.norm(ant.feld(np.stack([np.zeros_like(zs), np.zeros_like(zs), zs], -1)), axis=-1) * skal
         reich = zs[B >= B_TH].max() if (B >= B_TH).any() else 0.0
         print(f"Freifeld-Reichweite auf der Achse im Modell, {name}: {reich * 100:.1f} cm")
+    # Händlerangabe FK-134H mit Ø-130-Antenne: 2 x 12-mm-Glaschip 11 cm (9 V, ungeprüft)
+    ref_r = Antenne(kreis([0, 0, 0], [1, 0, 0], [0, 1, 0], d), windungen_kreis(d))
+    print("Gleiche Lage, aber mit der Freifeld-Reichweite der runden Antenne statt gleichem Strom:")
+    for cm, wer in ((RUND_HAENDLER_CM, "Händlerangabe FK-134H, ungeprüft"), (13.0, ""), (15.0, "wie die 97er gemessen")):
+        s_r = B_TH / np.linalg.norm(ref_r.feld(np.array([[0, 0, cm / 100]]))[0])
+        zeile(f"Ø {NAPF.RUND_AUSSEN:.0f}, Reichweite {cm:.0f} cm", ring(n, g), s_r, zonen)
+        if wer:
+            print(f"   ({wer})")
     print("\n== Katze frisst von vorn, schräg (30°, 45°) oder von der Seite, runde Antenne ==")
     print("Anteil mit Reserve >= 1: Nacken wie angenommen / Chip links im Nacken")
     print(f"{'':34s}" + "".join(f"{nm:>13s}" for nm, _ in richtungen))

@@ -5,7 +5,7 @@ Ein zweiter Teststand am Napf, diesmal **komplett gedruckt** (keine Spanplatte, 
 - **Entfernungssensor VL53L0X testen:** Er sitzt hinter dem Napf und schaut über den Napf zur Katze. Damit lässt sich prüfen, ob er einen Besuch am Napf zuverlässig erkennt, auch ohne Chiplesung.
 - **Flache Antenne als Ausgangspunkt:** Die 97er-Antenne des ZC-134 liegt flach unter dem Napf. Seit Rev. 15 gibt es dazu einen [geneigten Sockel](#geneigter-sockel-rev-15) für dieselbe Antenne, seit Rev. 16 einen [Sockel für die runde Antenne Ø 130](#runde-antenne-ø-130-rev-16) des zweiten Lesemoduls. Alle nutzen dieselbe Box.
 
-**Stand 26.11.2026:** Fusion-Skript `cad/Napfstation/Napfstation.py` (Rev. 14: für den Napf des Entwicklers, unten Ø 75, oben Ø 105, 45 mm hoch; kurze Seitenwände, Antennendeckel; Schacht für die VL53L0X-Platine HW-843, Fenster oben offen; Montageöffnung mit Schieber für das Lesemodul; Passprobe mit `PASSPROBE = True`; Antennennut mit reichlich Spiel) geschrieben. Getestet sind nur die Maßprüfung ohne Fusion und ein Lauf gegen eine Nachbildung der Fusion-Schnittstelle, nicht in Fusion selbst. Gedruckt (25.11.2026): die [Passprobe](#passprobe), danach die Box nach Rev. 13. Sensorschacht, Schwalbenschwanz und Antennendeckel passten in der Probe, der echte Schieber gleitet in den Führungen (Schlitz 2,4 mm) gut. Im Sockel nach Rev. 13 ging die Antenne nicht ganz in die Nut, der Antennendeckel nicht bündig hinein: Rev. 14 gibt der Nut deutlich mehr Spiel. Sockel und Antennendeckel nach Rev. 14 gedruckt (26.11.2026), die Antenne passt. Elektronik aufgebaut (26.11.2026) nach Variante A des [Schaltplans](../hardware/schaltplan_napfstation.svg): TXD über die Diode an GPIO 26, R1 an 3V3 des ESP32, RXD frei, ohne Optokoppler. Die Firmware passt dazu ohne Änderung (`MODUL_RX_INVERTIERT = false`, `RXD_PIN = -1`). **Rev. 15 (26.11.2026):** [geneigter Sockel](#geneigter-sockel-rev-15) für dieselbe Antenne, nur der Sockel wird neu gedruckt (25°, Napf 20 mm höher, Sensor bei 100 mm). Geschrieben und ohne Fusion geprüft, noch nicht gedruckt. **Rev. 16 (26.11.2026):** [Sockel für die runde Antenne Ø 130](#runde-antenne-ø-130-rev-16) des zweiten Lesemoduls, der Entwickler testet sie als Erstes. Schalter `SOCKEL` (`'rund'`, `'flach'`, `'geneigt'`) statt `NEIGUNG`. Ringbreite, Dicke und Zuleitung der Antenne sind noch Annahmen. Firmware mit VL53L0X (`firmware/teststation`, 23.11.2026): baut, 29 Tests bestanden, am Sensor noch ungeprüft. App (`ios/`, 24.11.2026) zeigt Abstand, Schwelle und Sensorbesuche: Logik unter Linux getestet, Oberfläche noch nicht in Xcode gebaut.
+**Stand 26.11.2026:** Fusion-Skript `cad/Napfstation/Napfstation.py` (Rev. 14: für den Napf des Entwicklers, unten Ø 75, oben Ø 105, 45 mm hoch; kurze Seitenwände, Antennendeckel; Schacht für die VL53L0X-Platine HW-843, Fenster oben offen; Montageöffnung mit Schieber für das Lesemodul; Passprobe mit `PASSPROBE = True`; Antennennut mit reichlich Spiel) geschrieben. Getestet sind nur die Maßprüfung ohne Fusion und ein Lauf gegen eine Nachbildung der Fusion-Schnittstelle, nicht in Fusion selbst. Gedruckt (25.11.2026): die [Passprobe](#passprobe), danach die Box nach Rev. 13. Sensorschacht, Schwalbenschwanz und Antennendeckel passten in der Probe, der echte Schieber gleitet in den Führungen (Schlitz 2,4 mm) gut. Im Sockel nach Rev. 13 ging die Antenne nicht ganz in die Nut, der Antennendeckel nicht bündig hinein: Rev. 14 gibt der Nut deutlich mehr Spiel. Sockel und Antennendeckel nach Rev. 14 gedruckt (26.11.2026), die Antenne passt. Elektronik aufgebaut (26.11.2026) nach Variante A des [Schaltplans](../hardware/schaltplan_napfstation.svg): TXD über die Diode an GPIO 26, R1 an 3V3 des ESP32, RXD frei, ohne Optokoppler. Die Firmware passt dazu ohne Änderung (`MODUL_RX_INVERTIERT = false`, `RXD_PIN = -1`). **Rev. 15 (26.11.2026):** [geneigter Sockel](#geneigter-sockel-rev-15) für dieselbe Antenne, nur der Sockel wird neu gedruckt (25°, Napf 20 mm höher, Sensor bei 100 mm). Geschrieben und ohne Fusion geprüft, noch nicht gedruckt. **Rev. 16 (26.11.2026):** [Sockel für die runde Antenne Ø 130](#runde-antenne-ø-130-rev-16) des zweiten Lesemoduls, der Entwickler testet sie als Erstes. Schalter `SOCKEL` (`'rund'`, `'flach'`, `'geneigt'`) statt `NEIGUNG`. **Rev. 17:** Ring (Ø 131 / 129), Zuleitung (110 mm) und Modul FK-134H (45 × 20 × 4 mm) gemessen, nur die Dicke des Rings fehlt. Der Händler nennt mit dieser Antenne nur 11 cm Reichweite: vor dem Druck messen. Firmware mit VL53L0X (`firmware/teststation`, 23.11.2026): baut, 29 Tests bestanden, am Sensor noch ungeprüft. App (`ios/`, 24.11.2026) zeigt Abstand, Schwelle und Sensorbesuche: Logik unter Linux getestet, Oberfläche noch nicht in Xcode gebaut.
 
 ## Vorgaben (23.11.2026)
 
@@ -131,7 +131,7 @@ Ob eine geneigte Antenne hier mehr bringt, soll der [geneigte Sockel](#geneigter
 
 ## Runde Antenne Ø 130 (Rev. 16)
 
-Angekommen am 26.11.2026: ein zweites Lesemodul mit **runder Antenne Ø 130 mm** (AliExpress, 134,2-kHz-AGV-Lesemodul für FDX-B und HDX mit TTL-Ausgang, Variante „Module w D130mmAnt“). Der Entwickler will sie als Erstes testen, nur der Sockel wird dafür neu gedruckt. Auf der Produktseite stehen außer dem Durchmesser keine Maße, Ringbreite, Dicke und Zuleitung sind deshalb Annahmen.
+Angekommen am 26.11.2026: ein zweites Lesemodul **FK-134H** (fonkan, AliExpress „134,2 kHz AGV-Lesemodul“, Variante „Module w D130mmAnt“) mit **runder Antenne**. Der Entwickler will sie als Erstes testen, nur der Sockel wird dafür neu gedruckt. Seit Rev. 17 stehen die gemessenen Maße im Skript.
 
 Im Skript baut `SOCKEL = 'rund'` (Standard seit Rev. 16) `Sockel_rund` und `Antennendeckel_rund`, `SOCKEL = 'flach'` wieder den Sockel der 97er-Antenne, `SOCKEL = 'geneigt'` den [geneigten](#geneigter-sockel-rev-15).
 
@@ -139,55 +139,82 @@ Im Skript baut `SOCKEL = 'rund'` (Standard seit Rev. 16) `Sockel_rund` und `Ante
 
 Maßstäblich aus dem Skript: `python3 cad/Napfstation/Napfstation.py --schnitt` schreibt `cad/Napfstation/schnitt_rund.svg`.
 
-### Vor dem Druck messen
+### Maße
 
-| Maß | im Skript | jetzt angenommen |
+| Maß | im Skript | Wert |
 |---|---|---|
-| Ring außen | `RUND_AUSSEN` | 130 mm (Angabe des Entwicklers) |
-| Ring innen, oder die Breite des Rings | `RUND_INNEN` | 124 mm, also 3 mm breit |
-| Dicke an der dicksten Stelle (Klebeband, Ausgang der Zuleitung) | `RUND_DICKE` | 2,5 mm |
-| Länge der Zuleitung bis zum Modul | `RUND_ZULEITUNG` | unbekannt, nötig ca. 81 mm |
-| Neues Lesemodul, Länge × Breite × Höhe mit Bauteilen | `MODUL` | 33 × 33 × 12 mm (Maße des ZC-134) |
-| Versorgungsspannung des neuen Moduls | – | unbekannt |
+| Ring außen / innen | `RUND_AUSSEN`, `RUND_INNEN` | **Ø 131 / 129 mm** (gemessen 26.11.2026), der Ring ist nur 1 mm breit |
+| Dicke an der dicksten Stelle (Klebeband, Ausgang der Zuleitung) | `RUND_DICKE` | **noch nicht gemessen**, 2,5 mm angenommen (Nut 3,5 mm tief) |
+| Zuleitung bis zum Modul | `RUND_ZULEITUNG` | **110 mm** (gemessen), nötig ca. 80 mm |
+| Modul FK-134H, Länge × Breite × Höhe | `MODUL_RUND` | **45 × 20 × 4 mm** (gemessen), Händler 47 × 22 × 8 mm. Eigener Wert, weil `MODUL` die Montageöffnung der schon gedruckten Box bestimmt |
 
-Auf der gespeicherten Produktseite stehen nur Marke (fonkan), Modell 134.2K, 134,2/125 kHz und ISO 11784/85, die Beschreibung lädt AliExpress erst im Browser nach. **Ungeprüfte Hinweise** für ein fast gleiches Modul (LICHIFIT 134K AGV, gleiche Antennenvarianten Ø 65 und Ø 130 mm), nur aus einem Suchergebnis, die Anleitung selbst war nicht abrufbar (26.11.2026): Modul ca. 43,4 × 34,6 mm (passt quer durch die 38 mm breite Montageöffnung), Reichweite mit 2 × 12-mm-Glaschip an 3 AA-Zellen ca. 20 cm mit der Ø-130-Antenne, ca. 12 cm mit Ø 65. Andere Angebote derselben Modulfamilie nennen 5–9 V, 120 mA, TTL-Ausgang 9600 Baud. Alles erst nachmessen.
+### Modul FK-134H laut Händler (Produktbilder, ungeprüft)
 
-Die Nut hat wie beim flachen Sockel (Rev. 14) 1,5 mm Spiel je Seite und 1 mm Luft über der Antenne. Liegt ein Maß weiter daneben, den Wert eintragen und die Prüfung laufen lassen, erst dann drucken. **Versorgung:** Den 8-V-Ausgang der Akkuplatte nur anschließen, wenn das neue Modul 8 V verträgt (Aufdruck, Datenblatt oder Händler). Braucht es 5 V, kommt ein 5-V-Linearregler (LDO) davor, kein Schaltregler ([04](04-hardware-konzept.md)).
+| Punkt | Angabe |
+|---|---|
+| Anschlüsse | Pin 1 ANT1 (eckiges Pad), Pin 2 ANT2, Pin 4 LED/Summer (frei), **Pin 5 TXD, 5-V-TTL-Pegel**, Pin 8 GND, **Pin 9 VCC 5–9 V**, „saubere“ Versorgung. Pin 3, 6, 7 frei |
+| Versorgung | ideal 9-V-Akku, 7,4-V-Lipo oder Linearnetzteil mit RC-Filter (10 Ω + 470 µF). Schaltregler, Powerbank oder USB verringern die Reichweite. Strom ca. 50 mA bei 5 V, ca. 80 mA bei 9 V |
+| Ausgabe | UART 9600 Baud 8N1, nur Senden. 30-Byte-ASCII-Paket wie beim WL-134 (0x02, 10 Ziffern Kennnummer und 4 Ziffern Land, jeweils niederwertige zuerst, Flags, XOR-Prüfsumme, invertierte Prüfsumme, 0x03; bei HDX 0x07). **Unser Parser (`firmware/tischtest/lib/fdxb`) liest das Beispielpaket des Händlers richtig** (900 250000023921, unter Linux geprüft) |
+| Antenne | Standardinduktivität 590 µH, Schwingkreiskondensator 2,2 nF, mit einem Trimmer auf größten Modulstrom abgleichen |
+| Reichweite (9-V-Akku) | **mit Ø-130-Antenne: 2 × 12-mm-Glaschip 11 cm**, Ohrmarke 30 mm FDX-B 21 cm, HDX 22 cm. Mit Ø 65: 9 / 17 / 18 cm. An 5 V jeweils etwas weniger (Glaschip 10 cm mit Ø 130) |
+
+Der Pegel von TXD (5 V) passt zur Variante A der Station: Die BAT85 mit R1 an 3V3 schützt GPIO 26 wie beim ZC-134. Der 8-V-Ausgang der Akkuplatte liegt im erlaubten Bereich, ob dort die Akkuspannung direkt anliegt, ist noch offen ([06](06-testplan.md), Schritt 16).
+
+### Kondensatoren einlöten
+
+Im Anwendungsschaltplan des Händlers hängt die Antenne zwischen ANT1 (Pin 1) und ANT2 (Pin 2). Vom Punkt ANT2 gehen **zwei Kondensatoren parallel nach GND**: C1 mit 2,2 nF und ein Trimmer (Drehkondensator) bis 120 pF. Antenne und Kondensatoren bilden den Schwingkreis, der Trimmer stimmt ihn fein ab. Der dritte Kondensator puffert die Versorgung. Im Plan heißen Trimmer und Elko beide „C2“, das ist ein Fehler im Plan. Das Foto daneben zeigt nur den 2,2-nF-Kondensator ohne Trimmer. Beides stimmt also: Der Trimmer kommt zusätzlich parallel dazu.
+
+| Bauteil | wohin | Hinweise |
+|---|---|---|
+| Antenne | ein Draht an Pin 1 (ANT1), der andere an Pin 2 (ANT2) | Richtung egal |
+| **C1, 2,2 nF** (Folienkondensator, Aufdruck 222) | **Pin 2 (ANT2) nach Pin 8 (GND)** | nicht gepolt, Beine kurz. Im Plan mit 630 V angegeben, im Foto ein 100-V-Typ (222J100). Als Ersatz einen Folienkondensator (MKP) mit mindestens 400 V nehmen, keinen Keramikkondensator (X7R ändert seinen Wert mit Temperatur und Spannung) |
+| **Trimmer bis 120 pF** | **ebenfalls Pin 2 nach Pin 8**, also parallel zu C1 | den Anschluss, der mit der Stellschraube verbunden ist (Rotor), an GND, dann verstimmt der Schraubendreher den Kreis beim Abgleich nicht. Mit einem Kunststoff- oder Keramikschraubendreher drehen |
+| **C2, 1000 µF** (Elko) | **Plus an Pin 9 (VCC), Minus an Pin 8 (GND)** | gepolt: Der Streifen am Becher ist Minus. Mindestens 16 V. Nah am Modul, er glättet die Versorgung |
+
+Rechnung zur Abstimmung: 590 µH mit 2,2 nF schwingen bei ca. 140 kHz. Für 134,2 kHz braucht es ca. 2,38 nF, der Trimmer (bis 120 pF) und die Kapazität der Leitungen holen die Differenz. **Abgleich:** Antenne im fertigen Aufbau (im Sockel, Napf darauf, Box daneben, nicht auf Metall), Multimeter im mA-Bereich in die Leitung zu Pin 9, Trimmer langsam drehen und auf den **größten Strom** stellen (so verlangt es der Händler). Danach die Reichweite mit dem Testchip prüfen. Liegt der größte Strom am Ende des Trimmers (ganz eingedreht, Strom steigt noch), fehlt Kapazität: einen kleinen Folien- oder C0G-Kondensator (100–220 pF) zusätzlich parallel zu C1 löten und neu abgleichen. Im Betrieb liegt am Schwingkreis eine hohe Wechselspannung an (deshalb 630 V im Plan): Pin 1, Pin 2 und C1 nicht berühren und keine Litze lose liegen lassen.
 
 ### Aufbau
 
 | Teil | Maße | Bemerkung |
 |---|---|---|
-| Sockel_rund | 172 × 153 × 9,2 mm, vorn halbrund (R 76,5 um die Antennenmitte) | gleiche Hinterkante und gleiche Taschen mit Zapfen für die Laschen der Box wie der flache Sockel. Breiter als die Box (130 mm), zu den Seitenwänden bleiben je 13,5 mm. Oberkanten gerundet |
-| Antenne | Ø 130, flach, Mitte 40 mm vor der Napfmitte wie die 97er, 3,4 mm unter dem Napfboden | liegt auf dem Antennendeckel in einer Ringnut Ø 121–133 mm, 3,5 mm tief. Zuleitung durch einen Kanal 6 × 3,5 mm bei y = −25 zur Box: Ring so drehen, dass sie hinten rechts am Kanal herauskommt |
-| Antennendeckel_rund | Ring Ø 139 / 115 × 1,5 mm, Zunge über dem Kanal bis zur Hinterkante | 8 Klemmrippen am Außenrand (0,15 mm Pressung wie beim eckigen Deckel), Kerbe vorn zum Heraushebeln |
+| Sockel_rund | 172 × 154 × 9,2 mm, vorn halbrund (R 77 um die Antennenmitte) | gleiche Hinterkante und gleiche Taschen mit Zapfen für die Laschen der Box wie der flache Sockel. Breiter als die Box (130 mm), zu den Seitenwänden bleiben je 13 mm. Oberkanten gerundet |
+| Antenne | Ø 131 / 129, flach, Mitte 40 mm vor der Napfmitte wie die 97er, 3,4 mm unter dem Napfboden | liegt auf dem Antennendeckel in einer Ringnut Ø 126–134 mm, 3,5 mm tief. Zuleitung durch einen Kanal 6 × 3,5 mm bei y = −25 zur Box: Ring so drehen, dass sie hinten rechts am Kanal herauskommt |
+| Antennendeckel_rund | Ring Ø 140 / 120 × 1,5 mm, Zunge über dem Kanal bis zur Hinterkante | 8 Klemmrippen am Außenrand (0,15 mm Pressung wie beim eckigen Deckel), Kerbe vorn zum Heraushebeln |
 | Napf | Napfboden 6,2 mm über dem Boden (0,7 mm höher als auf dem flachen Sockel) | VL53L0X wie bisher ab 80 mm |
-| Lesemodul | durch die Montageöffnung wie bisher, über dem Sockel bleiben 14,3 mm | passt, wenn das neue Modul quer zur Öffnung höchstens ca. 36 mm misst und höchstens 13 mm hoch ist (Öffnung 38 × 21,5 mm). In der Box liegt es dort, wo bisher das ZC-134 (33 × 33 mm) lag: Ist es länger, den Platz vor dem NP-F750 prüfen |
+| FK-134H | 45 × 20 × 4 mm | geht der Länge nach durch die Montageöffnung, auch bei angesetzter Box über den Sockel (14,3 mm frei), und liegt in der Box quer vor dem Sensorschacht. Die Kondensatoren an kurzen Beinen direkt am Modul, der Elko liegend |
 
 ### Was das Modell zur runden Antenne sagt
 
-`python3 sim/teststation.py --reichweite 15`, Teil 5, gleiche Nackenzonen wie in Teil 3:
+`python3 sim/teststation.py --reichweite 15`, Teil 5, gleiche Nackenzonen wie in Teil 3. Zuerst bei gleichem Strom und gleicher Induktivität wie die 97er:
 
 | Antenne | wie angenommen | 3 cm weiter vorn | 3 cm höher | 3 cm tiefer | Chip links |
 |---|---|---|---|---|---|
-| 97er flach, 40 mm vor der Napfmitte (gebaut) | 41 % | 27 % | 7 % | 78 % | 32 % |
-| Ø 130 flach, mittig unter dem Napf | 33 % | 14 % | 8 % | 70 % | 27 % |
-| Ø 130 flach, 20 mm vor der Napfmitte | 46 % | 27 % | 13 % | 85 % | 40 % |
-| **Ø 130 flach, 40 mm vor der Napfmitte (geplant)** | **52 %** | **40 %** | **16 %** | **90 %** | **45 %** |
-| Ø 130 flach, 60 mm vor der Napfmitte | 48 % | 50 % | 14 % | 87 % | 42 % |
+| 97er flach, 40 mm vor der Napfmitte (gebaut, 15 cm gemessen) | 41 % | 27 % | 7 % | 78 % | 32 % |
+| Ø 131 flach, mittig unter dem Napf | 35 % | 16 % | 8 % | 73 % | 29 % |
+| Ø 131 flach, 20 mm vor der Napfmitte | 48 % | 28 % | 15 % | 86 % | 42 % |
+| **Ø 131 flach, 40 mm vor der Napfmitte (geplant)** | **53 %** | **44 %** | **17 %** | **91 %** | **47 %** |
+| Ø 131 flach, 60 mm vor der Napfmitte | 49 % | 51 % | 15 % | 88 % | 43 % |
 
-- Der größere Ring liest im Modell besser als die 97er, auch schräg: 30° schräg 48 % (97er 36 %), mit Chip links je nach Seite 26–54 % (11–43 %).
+So gerechnet läse der Ring im Freifeld ca. 16 cm. **Der Händler nennt für das FK-134H mit dieser Antenne aber nur 11 cm** (2 × 12-mm-Glaschip, 9 V). Mit der Freifeld-Reichweite der runden Antenne selbst gerechnet, an derselben Stelle:
+
+| Freifeld-Reichweite der runden Antenne | wie angenommen | 3 cm weiter vorn | 3 cm höher | 3 cm tiefer | Chip links |
+|---|---|---|---|---|---|
+| 11 cm (Händlerangabe, ungeprüft) | 1 % | 0 % | 0 % | 30 % | 0 % |
+| 13 cm | 18 % | 11 % | 0 % | 53 % | 10 % |
+| 15 cm (wie die 97er gemessen) | 41 % | 29 % | 6 % | 77 % | 34 % |
+
+- **Entscheidend ist die Freifeld-Reichweite.** Erst ab ca. 15 cm liest der Ring so gut wie die 97er, darüber besser. Deshalb vor dem Druck des Sockels die Reichweite des FK-134H mit abgeglichenem Trimmer messen, gleicher Chip und gleiche Messart wie bei der 97er ([06](06-testplan.md), Schritt 18). Händlerangaben waren bisher eher zu hoch (97er: 18 cm angegeben, 15 cm gemessen).
 - Wie bei der 97er liegt die beste Stelle vor der Napfmitte, 30–50 mm sind fast gleich. Gewählt sind 40 mm wie bei der 97er: Dann lassen sich beide Sockel direkt vergleichen, und der Ring bleibt weit genug von den Taschen der Box.
-- Annahme dahinter wie überall: Die runde Antenne ist wie die 97er auf ca. 580 µH abgestimmt, und das neue Modul treibt denselben Strom. Dann läse sie im Freifeld auf der Achse ca. 16 statt 15 cm. Ein anderes Modul kann stärker oder schwächer sein. Deshalb zuerst die Freifeld-Reichweite des neuen Moduls mit der runden Antenne messen ([06](06-testplan.md), Schritt 18).
+- Schräg fressen (30°, gleicher Strom): 49 % (97er 36 %), mit Chip links je nach Seite 27–55 % (11–43 %).
 
 ### Drucken und Einbauen
 
-1. Maße messen und oben im Skript eintragen (Tabelle oben), `python3 cad/Napfstation/Napfstation.py` muss „Prüfung bestanden“ melden.
-2. In Fusion ausführen (Dokument `Napfstation_rund_r16`), `Sockel_rund` und `Antennendeckel_rund` als STL exportieren.
+1. Dicke des Rings messen und eintragen (`RUND_DICKE`), `python3 cad/Napfstation/Napfstation.py` muss „Prüfung bestanden“ melden. Vorher die Freifeld-Reichweite messen (siehe oben).
+2. In Fusion ausführen (Dokument `Napfstation_rund_r17`), `Sockel_rund` und `Antennendeckel_rund` als STL exportieren.
 3. Drucken wie den flachen Sockel: PETG, ohne Stützen, den Sockel mit der Unterseite aufs Bett, den Antennendeckel flach.
-4. Antenne von unten in die Ringnut legen und so drehen, dass die Zuleitung hinten rechts am Kanal liegt, Zuleitung durch den Kanal zur Box. Antennendeckel_rund eindrücken, bis er bündig ist. Öffnen an der Kerbe vorn.
-5. Das alte Lesemodul (ZC-134 mit der 97er) aus der Box nehmen: Deckel ab, Schieber heraus, über den Sockel herausziehen. Das neue Modul durch die Montageöffnung hinein, angeschlossen wie das ZC-134 (TXD über die Diode an GPIO 26, GND), die Versorgung erst nach der Spannungsprüfung. Kommt keine Nummer an, das Ausgabeformat mit der Tischtest-Firmware prüfen, sie zeigt die Rohbytes ([`firmware/tischtest`](../firmware/tischtest/README.md)).
-6. Box hinter den Sockel stellen, Sockel auf die Laschen absenken. VL53L0X wie bisher.
+4. Kondensatoren am Modul einlöten ([Kondensatoren einlöten](#kondensatoren-einlöten)), Antenne von unten in die Ringnut legen und so drehen, dass die Zuleitung hinten rechts am Kanal liegt, Zuleitung durch den Kanal zur Box. Antennendeckel_rund eindrücken, bis er bündig ist. Öffnen an der Kerbe vorn.
+5. Das alte Lesemodul (ZC-134 mit der 97er) aus der Box nehmen: Deckel ab, Schieber heraus, über den Sockel herausziehen. Das FK-134H der Länge nach durch die Montageöffnung, quer vor den Sensorschacht legen. Anschluss wie beim ZC-134: Pin 5 (TXD) über die Diode an GPIO 26, Pin 8 an GND, Pin 9 an den 8-V-Zweig hinter S1 und der Sicherung. Die Firmware braucht keine Änderung, das Datenformat ist dasselbe.
+6. Box hinter den Sockel stellen, Sockel auf die Laschen absenken, Trimmer abgleichen (Deckel der Box ab). VL53L0X wie bisher.
 
 ## Geneigter Sockel (Rev. 15)
 
@@ -322,7 +349,7 @@ Messwerte in [06](06-testplan.md) eintragen.
 2. Napf: Maße da (unten Ø 75, oben Ø 105, 45 mm hoch). Material: Kunststoff oder Keramik, kein Metall ([11](11-teststation-napf.md#metallnapf)). Ein anderer Napf: `NAPF_FUSS_D`, `NAPF_OBEN_D`, `NAPF_H` ändern, die Prüfung zeigt, ob Wände, Box und Sensor noch passen.
 3. Antennenzuleitung: 100 mm, nötig ca. 91 mm. Beim Zusammenbau geprüft (26.11.2026): Sie reicht ohne Zug bis zu den Anschlüssen des Moduls ([Antennenzuleitung](#antennenzuleitung)). Das Lesemodul ist 12 mm hoch (gemessen), über dem Sockel bleiben in der Montageöffnung 15 mm: Stehen die angelöteten Drahtenden höher als 3 mm über die Bauteile, `MONTAGE_LUFT` erhöhen.
 4. Firmware mit VL53L0X am echten Sensor prüfen. App in Xcode bauen (die Oberfläche ist noch nie übersetzt worden) und mit der Station prüfen.
-5. Runde Antenne (Rev. 16): Ringbreite, Dicke, Zuleitung, Maße und Versorgungsspannung des neuen Moduls messen und eintragen, dann den runden Sockel drucken ([Runde Antenne](#runde-antenne-ø-130-rev-16)). Geneigter Sockel (Rev. 15): geschrieben, noch nicht gedruckt. Passt die Spule in den Schrägschlitz, reicht die Zuleitung (nötig ca. 96 von 100 mm)? Danach flach gegen geneigt an den Katzen messen ([Geneigter Sockel](#geneigter-sockel-rev-15)).
+5. Runde Antenne (Rev. 16/17): Kondensatoren einlöten, Trimmer abgleichen, Freifeld-Reichweite des FK-134H messen (Händler: 11 cm, unter ca. 15 cm bringt der Ring nichts), Dicke des Rings eintragen, dann den runden Sockel drucken ([Runde Antenne](#runde-antenne-ø-130-rev-16)). Geneigter Sockel (Rev. 15): geschrieben, noch nicht gedruckt. Passt die Spule in den Schrägschlitz, reicht die Zuleitung (nötig ca. 96 von 100 mm)? Danach flach gegen geneigt an den Katzen messen ([Geneigter Sockel](#geneigter-sockel-rev-15)).
 6. Nehmen die Katzen den Gang an (180 mm breit, 113 mm tief, 150 mm hoch)? Sonst `GANG_B` oder `WAND_H` ändern. Zwischen Napfrand und Wand bleiben je 37 mm.
 7. Passungen: mit der [Passprobe](#passprobe) eingestellt (25.11.2026). Sensorschacht, Schwalbenschwanz und Antennendeckel passen mit den Startwerten, der Schieberschlitz ist 2,4 mm (`SCHIEBER_SPIEL` 0,4). Am echten Schieber (108 mm) bestätigt. Antennennut: Mit 0,2 mm Spiel je Seite und 0,3 mm Luft ging die Antenne nicht ganz hinein (25.11.2026), seit Rev. 14 1,5 mm je Seite und 1 mm Luft. Nachgedruckt am 26.11.2026, die Antenne passt ([06](06-testplan.md#napfstation-passprobe)).
 

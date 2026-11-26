@@ -53,7 +53,7 @@ except ImportError:            # außerhalb von Fusion: nur Maßprüfung
     adsk = None
 
 SKRIPT_NAME = 'Napfstation'    # = Dateiname des Skripts
-REVISION = 16                  # bei jeder Änderung hochzählen
+REVISION = 17                  # bei jeder Änderung hochzählen
 # r1: Erste Fassung (Vorgabe 23.11.2026): Antenne flach in einer Nut unter dem Sockel,
 #     Napfmulde Ø 80, Box hinter dem Napf mit Schacht für den VL53L0X.
 # r2: Sockellänge richtet sich auch nach Antenne, Sammelkanal und Taschen. Mit kleinem
@@ -129,6 +129,11 @@ REVISION = 16                  # bei jeder Änderung hochzählen
 #     für Ø 130 am besten), gleiche Hinterkante und Taschen: Box, Seitenwände und Distanzstücke
 #     bleiben. Bekannt ist nur der Außendurchmesser, Ringbreite, Dicke und Zuleitung sind Annahmen
 #     (RUND_INNEN, RUND_DICKE): vor dem Druck messen.
+# r17: Runde Antenne gemessen (26.11.2026): außen Ø 131, innen Ø 129 (Ring nur 1 mm breit),
+#     Zuleitung 110 mm. Das zweite Lesemodul misst 45 x 20 x 4 mm (MODUL_RUND, eigener Wert, weil
+#     MODUL die Montageöffnung der schon gedruckten Box bestimmt). Es geht der Länge nach durch die
+#     Montageöffnung und liegt in der Box quer vor dem Sensorschacht. Die Dicke des Rings ist noch
+#     nicht gemessen (RUND_DICKE 2,5 mm angenommen).
 
 # True: nur die Passprobe statt der Station (eigenes Dokument). Danach die gefundenen Spiele
 # unten eintragen und wieder False setzen.
@@ -201,13 +206,14 @@ NAPF_LUFT_SCHRAEGE = 2.0       # Napf bis zur Schräge vor ihm mindestens
 
 # --- Runde Antenne (Rev. 16, SOCKEL = 'rund') --------------------------------------
 # Zweites Lesemodul mit runder Antenne (AliExpress, Variante "Module w D130mmAnt", angekommen
-# 26.11.2026). Bekannt ist nur der Außendurchmesser (Angabe des Entwicklers). Ringbreite, Dicke,
-# Länge der Zuleitung und Maße des Moduls sind Annahmen: vor dem Druck messen und hier eintragen.
-# Nut, Luft und Antennendeckel wie beim flachen Sockel (NUT_SPIEL, NUT_LUFT, ANT_DECKEL_*).
-RUND_AUSSEN = 130.0            # Angabe des Entwicklers (26.11.2026)
-RUND_INNEN = 124.0             # Annahme: Ring 3 mm breit, messen
-RUND_DICKE = 2.5               # Annahme, an der dicksten Stelle messen (Klebeband, Ausgang der Zuleitung)
-RUND_ZULEITUNG = None          # Länge bis zum Modul in mm, None = noch nicht gemessen
+# 26.11.2026, Marke fonkan). Ring, Zuleitung und Modul vom Entwickler gemessen (26.11.2026), nur die
+# Dicke des Rings fehlt noch. Nut, Luft und Antennendeckel wie beim flachen Sockel (NUT_SPIEL,
+# NUT_LUFT, ANT_DECKEL_*).
+RUND_AUSSEN = 131.0            # gemessen 26.11.2026 (Händler: D130)
+RUND_INNEN = 129.0             # gemessen 26.11.2026, der Ring ist nur 1 mm breit
+RUND_DICKE = 2.5               # noch nicht gemessen: Annahme, bei 1 mm Ringbreite reichlich
+RUND_ZULEITUNG = 110.0         # gemessen 26.11.2026, bis zum Modul
+MODUL_RUND = (45.0, 20.0, 4.0) # zweites Lesemodul: Länge, Breite, Höhe mit Bauteilen (gemessen 26.11.2026)
 RAND_RUND = 7.0                # Sockel außen um die Vertiefung des Antennendeckels (vorn die Kerbe)
 RUND_RIPPEN = 8                # Klemmrippen am Außenrand des runden Antennendeckels
 
@@ -547,6 +553,9 @@ def elektronik_quader(m):
     """Platzhalter der Elektronik als ((x0, x1), (y0, y1), (z0, z1)) im Modell."""
     aus = []
     for name, (dx, y), (sx, sy, sz) in ELEKTRONIK:
+        if name == 'REF_Lesemodul' and SOCKEL == 'rund':
+            # zweites Lesemodul: der Länge nach durch die Montageöffnung, dann quer gelegt
+            sx, sy, sz = MODUL_RUND[1], MODUL_RUND[0], MODUL_RUND[2]
         aus.append((name, (m['xf'] + dx, m['xf'] + dx + sx), (y, y + sy), (BOX_BODEN, BOX_BODEN + sz)))
     return aus
 
@@ -676,8 +685,8 @@ def _pruefen_rund(m, zeilen, fehler):
     zeilen.append('Sockel_rund {:.0f} x {:.0f} x {:.1f} mm, vorn halbrund (R {:.1f}), Napfmulde Ø {:.0f} mm, {:.0f} mm '
                   'tief, Napfboden {:.1f} mm über dem Boden'.format(L - g['x_vorn'], 2 * g['rs'], g['h'], g['rs'],
                                                                      MULDE_D, MULDE_T, g['napf_boden']))
-    zeilen.append('Runde Antenne Ø {:.0f} mm (innen Ø {:.0f}, {:.1f} mm dick: Annahmen, messen) flach, Mitte {:.0f} mm vor '
-                  'der Napfmitte, {:.1f} mm unter dem Napfboden'.format(
+    zeilen.append('Runde Antenne Ø {:.0f} mm (innen Ø {:.0f}, gemessen; {:.1f} mm dick angenommen) flach, Mitte {:.0f} mm '
+                  'vor der Napfmitte, {:.1f} mm unter dem Napfboden'.format(
                       RUND_AUSSEN, RUND_INNEN, RUND_DICKE, xb - xc, g['napf_boden'] - sum(g['antenne_z']) / 2))
     zeilen.append('Ringnut Ø {:.0f}–{:.0f} mm ({:.1f} mm Spiel je Seite), {:.1f} mm tief ({:.1f} mm Luft über der Antenne), '
                   'Kanal {:.0f} x {:.1f} mm bei y = {:.0f} zur Box. Über der Nut {:.1f} mm, unter der Mulde {:.1f} mm'.format(
@@ -786,13 +795,17 @@ def pruefen():
                           schraeg(m)['oben'], oz1))
     elif SOCKEL == 'rund':
         hr = rund(m)['h']
-        if oz1 - hr < MODUL[2] + 1:
-            zeilen.append('Der runde Sockel ist {:.1f} mm hoch, über ihn passt das Lesemodul ({:.0f} mm hoch) nicht durch die '
-                          'Montageöffnung (bis {:.1f} mm): bei abgenommener Box einsetzen'.format(hr, MODUL[2], oz1))
+        ml, mb, mh = MODUL_RUND
+        if min(ml, mb) + 2 > oy1 - oy0 or mh + 1 > oz1 - oz0:
+            fehler.append('Das zweite Lesemodul ({:.0f} x {:.0f} x {:.0f} mm) passt nicht durch die Montageöffnung'.format(
+                ml, mb, mh))
+        elif oz1 - hr < mh + 1:
+            zeilen.append('Der runde Sockel ist {:.1f} mm hoch, über ihn passt das zweite Lesemodul ({:.0f} mm hoch) nicht '
+                          'durch die Montageöffnung (bis {:.1f} mm): bei abgenommener Box einsetzen'.format(hr, mh, oz1))
         else:
-            zeilen.append('Über den runden Sockel ({:.1f} mm hoch) bleiben in der Montageöffnung {:.1f} mm: Das Lesemodul '
-                          'geht bei angesetzter Box über den Sockel, wenn das neue Modul nicht höher als {:.0f} mm '
-                          'ist'.format(hr, oz1 - hr, oz1 - hr - 1))
+            zeilen.append('Zweites Lesemodul {:.0f} x {:.0f} x {:.0f} mm: geht der Länge nach durch die Montageöffnung, auch '
+                          'bei angesetzter Box über den runden Sockel ({:.1f} mm hoch, darüber {:.1f} mm frei), und liegt in '
+                          'der Box quer vor dem Sensorschacht'.format(ml, mb, mh, hr, oz1 - hr))
     elif oz1 - SOCKEL_H < MODUL[2] + 1:
         fehler.append('Bei angesetzter Box passt das Lesemodul über dem Sockel nicht durch die Montageöffnung')
     if oy0 + m['innen_y'] < 2.5:
@@ -845,7 +858,7 @@ def pruefen():
     durchlass = ((m['xf'], m['xf'] + 6), m['durchlass_y'])
     fuehrungen = ((m['xf'], m['fuehrung_x'][1]), (-m['innen_y'], m['steg_y'][1]))
     quader = elektronik_quader(m)
-    if modul[2][0] < oy0 or modul[2][1] > oy1:
+    if SOCKEL != 'rund' and (modul[2][0] < oy0 or modul[2][1] > oy1):
         fehler.append('Platzhalter des Lesemoduls liegt nicht hinter der Montageöffnung')
     for i, (name, qx, qy, qz) in enumerate(quader):
         if qx[0] < innen[0][0] or qx[1] > innen[0][1] or qy[0] < innen[1][0] or qy[1] > innen[1][1]:
@@ -1758,19 +1771,24 @@ def rund_hinweise(m):
     modul = [q for q in elektronik_quader(m) if q[0] == 'REF_Lesemodul'][0]
     bedarf = (m['L'] - g['ausgang_x']) + (modul[1][0] - m['L']) + ZULEITUNG_ZUGABE
     return [
-        'Vor dem Druck messen und oben eintragen: Ring außen (RUND_AUSSEN {:.0f}) und innen (RUND_INNEN, '
-        'angenommen {:.0f}), Dicke an der dicksten Stelle (RUND_DICKE, angenommen {:.1f} mm), Länge der Zuleitung '
-        '(RUND_ZULEITUNG, nötig ca. {:.0f} mm), Maße des neuen Lesemoduls (MODUL, jetzt {:.0f} x {:.0f} x {:.0f} mm '
-        'vom ZC-134) und seine Versorgungsspannung.'.format(RUND_AUSSEN, RUND_INNEN, RUND_DICKE, bedarf, *MODUL),
+        'Gemessen (26.11.2026): Ring Ø {:.0f} / {:.0f} mm, Zuleitung {:.0f} mm (nötig ca. {:.0f} mm), Modul {:.0f} x {:.0f} '
+        'x {:.0f} mm. Noch messen: Dicke des Rings an der dicksten Stelle (RUND_DICKE, angenommen {:.1f} mm, die Nut ist '
+        '{:.1f} mm tief) und die Versorgungsspannung des Moduls.'.format(
+            RUND_AUSSEN, RUND_INNEN, RUND_ZULEITUNG, bedarf, MODUL_RUND[0], MODUL_RUND[1], MODUL_RUND[2], RUND_DICKE,
+            g['nut_z'][1] - g['nut_z'][0]),
         'Drucken (PETG, ohne Stützen): Sockel_rund wie modelliert (Unterseite aufs Bett, {:.0f} x {:.0f} mm), '
         'Antennendeckel_rund flach. Box, Seitenwände, Schieber und Distanzstücke bleiben.'.format(
             m['L'] - g['x_vorn'], 2 * g['rs']),
         'Antenne: von unten in die Ringnut legen und so drehen, dass die Zuleitung hinten rechts (aus Sicht der '
         'Katze) am Kanal herauskommt, Zuleitung durch den Kanal zur Box. Antennendeckel_rund eindrücken, bis er '
         'bündig ist (Klemmrippen). Öffnen: an der Kerbe vorn heraushebeln.',
-        'Lesemodul: wie bisher durch die Montageöffnung, wenn das neue Modul hindurchpasst (Öffnung 38 x 21,5 mm, '
-        'über dem Sockel {:.1f} mm frei). Vor dem Anschließen die Versorgungsspannung des neuen Moduls prüfen: '
-        'Der 8-V-Ausgang der Akkuplatte passt nur, wenn das Modul 8 V verträgt.'.format(m['montage_z'][1] - g['h']),
+        'Lesemodul: das neue Modul ({:.0f} x {:.0f} x {:.0f} mm) der Länge nach durch die Montageöffnung schieben (über dem '
+        'Sockel {:.1f} mm frei) und in der Box quer vor den Sensorschacht legen. Vor dem Anschließen die '
+        'Versorgungsspannung prüfen: Der 8-V-Ausgang der Akkuplatte passt nur, wenn das Modul 8 V verträgt.'.format(
+            MODUL_RUND[0], MODUL_RUND[1], MODUL_RUND[2], m['montage_z'][1] - g['h']),
+        'Modul FK-134H (fonkan): Pin 1 ANT1 (eckiges Pad), Pin 2 ANT2, Pin 5 TXD (5-V-Pegel, über die Diode an GPIO 26), '
+        'Pin 8 GND, Pin 9 VCC 5-9 V. Kondensatoren direkt an die Pins: 2,2 nF und Trimmer 120 pF parallel von Pin 2 nach '
+        'Pin 8, 1000 µF mit Plus an Pin 9 und Minus an Pin 8. Trimmer auf größten Modulstrom stellen (docs/12).',
         'Napfboden {:.1f} mm über dem Boden, VL53L0X wie beim flachen Sockel ab 80 mm.'.format(g['napf_boden']),
         "Zurück zur 97er-Antenne: SOCKEL = 'flach' (gedruckter Sockel_flach mit Antennendeckel).",
         'REF_-Körper nicht drucken.',
