@@ -11,6 +11,7 @@ Die Zeichenbausteine kommen aus schaltplan.py.
 
 Aufruf:  python3 schaltplan_napfstation.py   -> schaltplan_napfstation.svg
 """
+import math
 from pathlib import Path
 
 import schaltplan as sp
@@ -32,6 +33,20 @@ def diode_waag(x, y, name="", wert="", kathode="links"):
         poly([(x - 7, y - 8), (x - 7, y + 8), (x + 7, y)], fill="§PAPER§", stroke="§INK§")
         line((x + 7, y - 8), (x + 7, y + 8))
     sp.beschriftung(x, y, name, wert, "above", 14)
+
+
+def npn(cx, cy, name="", typ="", seite="right"):
+    """NPN-Transistor, Basis links (cx - 24), Kollektor oben, Emitter unten (cx + 6, cy -/+ 24).
+    Gleiche Anschlusspunkte wie nmos() aus schaltplan.py."""
+    sp.circle(cx, cy, 16, sw=1.3)
+    line((cx - 24, cy), (cx - 5, cy))
+    line((cx - 5, cy - 9), (cx - 5, cy + 9), w=2.2)
+    line((cx - 5, cy - 4), (cx + 6, cy - 11), (cx + 6, cy - 24))
+    line((cx - 5, cy + 4), (cx + 6, cy + 11), (cx + 6, cy + 24))
+    a = math.atan2(7, 11)
+    poly([(cx + 6, cy + 11), (cx + 6 - 6 * math.cos(a - 0.45), cy + 11 - 6 * math.sin(a - 0.45)),
+          (cx + 6 - 6 * math.cos(a + 0.45), cy + 11 - 6 * math.sin(a + 0.45))])
+    sp.beschriftung(cx + 6, cy, name, typ, seite, 18)
 
 
 def pin(x, y, name, seite):
@@ -197,11 +212,11 @@ def option_rxd():
     rahmen(780, 630, 1540, 1105, "Option: wiederholte Ausgabe über RXD (Variante A)")
     flag(1006, 710, "ZC-134 RXD", "up", "versorgung")
     line((1006, 710), (1006, 766))
-    nmos(1000, 790, "Q1", "2N7000", seite="right")
+    npn(1000, 790, "Q1", "2N3904", seite="right")
     line((976, 790), (940, 790))
     dot(940, 790)
     line((940, 790), (920, 790))
-    res(900, 790, "R4", "220 Ω", senkrecht=False, seite="above")
+    res(900, 790, "R4", "4,7 kΩ", senkrecht=False, seite="above")
     line((880, 790), (860, 790))
     flag(860, 790, "GPIO 33", "left")
     line((940, 790), (940, 810))
@@ -213,6 +228,8 @@ def option_rxd():
     notiz(800, 930, "Erst den Ruhepegel an RXD messen, dann anschließen.",
           "In config.h RXD_PIN = 33: Die Firmware zieht RXD ca. dreimal pro Sekunde",
           "für 50 ms auf Low, dann meldet das Modul die Nummer wiederholt.",
+          "Q1: jeder kleine NPN (2N3904, BC337, S8050 …), Pinbelegung prüfen.",
+          "Mit einem 2N7000 (MOSFET) statt Q1: R4 220 Ω.",
           "Bei Variante B statt Q1 einen zweiten PC817.")
 
 
@@ -240,7 +257,7 @@ def svg():
     kopf = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" '
             f'font-family="{sp.FONT}" role="img" '
             f'aria-label="Schaltplan der Napfstation: NP-F750 mit Akkuplatte, S1 zweipolig für Lesemodul und ESP32, 8-V-Ausgang über Sicherung ans Lesemodul ZC-134, '
-            f'Pegelanpassung mit BAT85, ESP32 am USB-Ausgang, Entfernungssensor VL53L0X, Selbsttest-Brücke mit 1 kΩ, Taster optional, Variante B mit PC817, Option RXD">')
+            f'Pegelanpassung mit BAT85, ESP32 am USB-Ausgang, Entfernungssensor VL53L0X, Selbsttest-Brücke mit 1 kΩ, Taster optional, Variante B mit PC817, Option RXD mit NPN-Transistor">')
     return kopf + "\n" + zeichnen() + "\n</svg>\n"
 
 

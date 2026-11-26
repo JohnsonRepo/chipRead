@@ -11,8 +11,8 @@ constexpr uint32_t MODUL_BAUD = 9600;
 constexpr bool MODUL_RX_INVERTIERT = false;
 
 // RXD des Moduls für die wiederholte Ausgabe. -1 = nicht angeschlossen (Standard,
-// erst den Ruhepegel an RXD messen). Mit 2N7000 oder PC817 zieht HIGH am GPIO
-// den RXD des Moduls auf Low.
+// erst den Ruhepegel an RXD messen). Mit einem NPN (2N3904, BC337), 2N7000 oder PC817 zieht
+// HIGH am GPIO den RXD des Moduls auf Low.
 constexpr int RXD_PIN = -1;
 constexpr uint32_t RXD_TAKT_MS = 330;    // ca. dreimal pro Sekunde
 constexpr uint32_t RXD_PULS_MS = 50;
