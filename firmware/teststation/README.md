@@ -178,9 +178,14 @@ An die Station (Merkmal `befehl`):
 
 Mit nRF Connect oder LightBlue lässt sich das ohne App prüfen: verbinden, `daten` und `status` abonnieren, Befehle als UTF-8-Text schreiben.
 
+## Geprüft
+
+- **26.11.2026:** Vom Mac geflasht (ESP32 der Napfstation, CH340 an `/dev/cu.usbserial-…`), Firmware 1.2 startet, der erste Start legt den Speicher an (LittleFS).
+- **26.11.2026:** BLE (NimBLE-Arduino 1.4.2) mit der iPhone-App: Die App verbindet sich wenige Sekunden nach dem Start, stellt die Uhr, holt Besuche und Sensorbesuche ab und schaltet im Hintergrund mit `live` 0 die Live-Werte ab.
+
 ## Ungeprüft
 
 - RXD-Verhalten des ZC-134 (Händlerangabe).
 - Reichweite mit angeschlossenem ESP32 und NP-F (Variante A gegen B).
-- NimBLE-Arduino 1.4.2 mit iOS 17: gebaut, noch nicht am iPhone getestet.
-- VL53L0X (Bibliothek pololu/VL53L0X 1.3.1): gebaut und die Besuchslogik getestet, noch nicht am Sensor. Die App zeigt die Sensorwerte seit 24.11.2026, ihre Oberfläche ist noch nicht in Xcode gebaut.
+- Lesungen und Besuche mit echtem Chip über BLE in der App (bisher nur die Verbindung ohne Lesung).
+- VL53L0X (Bibliothek pololu/VL53L0X 1.3.1): gebaut und die Besuchslogik getestet, noch nicht am Sensor. Beim ersten Start am 26.11.2026 fand die Firmware keinen Sensor.
