@@ -65,7 +65,7 @@ Kommt eine Katze an den Napf, zeigt das iPhone eine Mitteilung, z. B. **„Minka
 
 ## Stand
 
-**26.11.2026:** In Xcode gebaut und auf dem iPhone installiert, die 35 Tests bestehen im Simulator. Mit der Station (Firmware 1.2) geprüft: Die App verbindet sich per Bluetooth, stellt die Uhr, holt Besuche und Sensorbesuche ab und schaltet im Hintergrund die Live-Werte ab. Noch nicht geprüft: Lesungen mit echtem Chip, Werte des Entfernungssensors, Mitteilungen des Ereignismelders und der Hintergrundbetrieb über längere Zeit.
+**26.11.2026:** In Xcode gebaut und auf dem iPhone installiert, die 35 Tests bestehen im Simulator. Mit der Station (Firmware 1.2) geprüft: Die App verbindet sich per Bluetooth, stellt die Uhr, holt Besuche und Sensorbesuche ab und schaltet im Hintergrund die Live-Werte ab. Eine Lesung mit echtem Chip (Testchip) erscheint in der App. Noch nicht geprüft: Werte des Entfernungssensors, Mitteilungen des Ereignismelders und der Hintergrundbetrieb über längere Zeit.
 
 Geschrieben wurde die App ohne Xcode, die reine Logik (Nachrichten, Befehle, Nummern, CSV, Kurve des Entfernungssensors, Ereignismelder) zuerst unter Linux mit Swift 6.1 getestet.
 
