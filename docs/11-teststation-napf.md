@@ -129,7 +129,7 @@ Gezeichneter Schaltplan (gilt auch für die Napfstation): [`hardware/schaltplan_
  NP-F 8 V − ──────────────────────────────► ZC-134 GND ───┐
                                                           │
  ZC-134 TXD ──◄|── D1 BAT85 ──┬──────────► GPIO 26        │
-            (Kathode an TXD)  └─ R1 10 kΩ ─► 3V3          │
+            (Kathode an TXD)  └─ R1 10 kΩ ─► 3V3 (ESP32)  │
                                                           │
  ESP32 GND ◄──────────────────────────────────────────────┘
  ESP32 USB ◄── NP-F750, USB-Ausgang, rote Ader (+5 V) über S1b

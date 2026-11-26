@@ -76,7 +76,7 @@
 <text x="682" y="181" text-anchor="start" style="font-size:11.5px;font-weight:400;fill:#1d2329">10 kΩ</text>
 <polyline points="670,150 670,132" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
 <polyline points="661,132 679,132" style="fill:none;stroke:#1d2329;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round"/>
-<text x="670" y="125" text-anchor="middle" style="font-size:11.5px;font-weight:700;fill:#1d2329">3V3</text>
+<text x="670" y="125" text-anchor="middle" style="font-size:11.5px;font-weight:700;fill:#1d2329">3V3 (ESP32)</text>
 <polyline points="670,210 860,210" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
 <polyline points="260,340 260,535 840,535 840,430 860,430" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
 <text x="560" y="528" text-anchor="middle" style="font-size:11px;font-weight:400;fill:#66727e">kurze Masseleitung: GND des Moduls an GND des ESP32</text>

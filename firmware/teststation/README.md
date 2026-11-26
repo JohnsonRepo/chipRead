@@ -20,7 +20,7 @@ Schaltplan: [`hardware/schaltplan_napfstation.svg`](../../hardware/schaltplan_na
 |---|---|---|
 | +5-9V | 8-V-Ausgang der NP-F-Platte + über Sicherung 0,5 A und S1a (oder eigener 9-V-Akku) | kein Regler, nie der 12-V-Ausgang |
 | GND | 8-V-Ausgang − **und** ESP32 GND, kurze Leitung | gemeinsame Masse, sonst kommt kein Signal an |
-| TXD | BAT85: Kathode an TXD, Anode an GPIO 26. Dazu 10 kΩ von GPIO 26 nach 3V3 | pegelunabhängig, der ESP32 sieht 3,3 V bzw. ca. 0,3 V |
+| TXD | BAT85: Kathode an TXD, Anode an GPIO 26. Dazu 10 kΩ von GPIO 26 an den 3V3-Pin des ESP32 (seine eigene 3,3 V, keine andere Quelle) | pegelunabhängig, der ESP32 sieht 3,3 V bzw. ca. 0,3 V |
 | RXD | frei | siehe unten |
 | ANT1, ANT2 | Antenne | Originalzuleitung, Polung egal |
 
