@@ -3,3 +3,5 @@ ChipRead.xcodeproj/
 ChipRead/Info.plist
 xcuserdata/
 DerivedData/
+# Claude Code (Sitzungseinstellungen, Worktrees)
+ChipRead/.claude/

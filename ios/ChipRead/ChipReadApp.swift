@@ -44,8 +44,12 @@ struct HauptAnsicht: View {
                 .tabItem { Label("Verlauf", systemImage: "list.bullet") }
             KatzenAnsicht()
                 .tabItem { Label("Katzen", systemImage: "cat") }
-            AufbauAnsicht()
-                .tabItem { Label("Aufbau", systemImage: "triangle") }
+            // Tab Aufbau ausgeblendet (26.11.2026): Aufgebaut ist nur die flache Antenne, die
+            // Varianten (45°, Grube 1 und 2) werden gerade nicht gebraucht. AufbauAnsicht und das
+            // Modell Aufbau bleiben, damit gespeicherte Besuche ihren Aufbau behalten. Zum
+            // Wiedereinschalten:
+            //   AufbauAnsicht()
+            //       .tabItem { Label("Aufbau", systemImage: "triangle") }
             AuswertungAnsicht()
                 .tabItem { Label("Auswertung", systemImage: "chart.bar") }
         }
