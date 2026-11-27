@@ -48,6 +48,10 @@ an der Box hoch (Wunsch des Entwicklers 27.11.2026), der Napf steht flach in der
 Ringöffnung. Für jeden Winkel sucht ring() die Lage des Trägers (so tief wie möglich, Luft
 zum Napf, Sensor frei).
 
+Teil 7 (Keil vor dem Napf, Rev. 23, Maße aus keil() in cad/Napfstation/Napfstation.py):
+dieselbe runde Antenne versteckt in einem Keil vor dem Napf, hohe Kante direkt vor dem
+Napfrand (zur Box), der Napf steht flach dahinter. Ohne VL53L0X.
+
 Nicht im Modell: ein Napf aus Metall. Aluminium ist bei 134 kHz ein guter
 Leiter und schirmt bzw. verstimmt die Antenne, siehe docs/11.
 
@@ -232,6 +236,7 @@ def main():
     teil4(n, r, skal, z, gebaut, richtungen)
     teil5(n, r, skal, z, gebaut, richtungen)
     teil6(n, r, skal, richtungen)
+    teil7(n, r, skal, richtungen)
 
 
 def geneigt(n, g):
@@ -359,7 +364,7 @@ def teil6(n, r, skal, richtungen):
             s_r = B_TH / np.linalg.norm(ref_r.feld(np.array([[0, 0, cm / 100]]))[0])
             werte.append(kennzahl(ant, zonen[0][1], s_r)[1])
         print(f"{name:34s}" + "".join(f"{w * 100:9.0f}%" for w in werte))
-    print("4 cm: so weit las das FK-134H bisher (26.11.2026, Messung noch unsicher). 11 cm: Händlerangabe.")
+    print("11 cm: gemessen (27.11.2026, wie die Händlerangabe). 4 cm: erster Test (26.11.2026).")
     g = NAPF.ring(n)
     if g["T"] is not None:
         print(f"\n== Katze frisst von vorn, schräg oder von der Seite, Ring um den Napf {g['grad']:.0f}° ==")
@@ -369,6 +374,56 @@ def teil6(n, r, skal, richtungen):
             teile = [f"{anteil_gedreht(ant, zonen[0][1], skal, w)*100:3.0f} / {anteil_gedreht(ant, zonen[4][1], skal, w)*100:3.0f} %"
                      for _, w in richtungen]
             print(f"{name:34s}" + "".join(f"{t:>13s}" for t in teile))
+
+
+
+def im_keil(n, g):
+    """Runde Antenne im Keil vor dem Napf (Rev. 23), relativ zu Napfmitte und Napfboden."""
+    d = (NAPF.RUND_AUSSEN + NAPF.RUND_INNEN) / 2000
+    x, _, z = g["antenne_mitte"]
+    mitte = [(x - n["xb"]) / 1000, 0, (z - g["napf_boden"]) / 1000]
+    return Antenne(kreis(mitte, [g["s"][0], 0, g["s"][1]], [0, 1, 0], d), windungen_kreis(d))
+
+
+def teil7(n, r, skal, richtungen):
+    print(f"\nTEIL 7: Keil vor dem Napf, runde Antenne versteckt, hohe Kante zum Napf (cad/Napfstation, Rev. {NAPF.REVISION}, "
+          "SOCKEL = 'keil')")
+    zonen = zonen_napf(r)
+    d = (NAPF.RUND_AUSSEN + NAPF.RUND_INNEN) / 2000
+    flach = ring(n, NAPF.rund(n))
+    kopf("Runde Antenne Ø 131 im Keil, gleicher Strom wie die 97er, Napf flach dahinter", zonen)
+    zeile("flach unter dem Sockel (Rev. 18)", flach, skal, zonen)
+    keile = []
+    for grad in (30, 35, 40, 45):
+        g = NAPF.keil(n, grad)
+        keile.append((grad, g))
+        x, _, z = g["antenne_mitte"]
+        name = f"{grad}°, Kamm {g['kamm']:.0f} mm" + (" *" if grad == NAPF.KEIL_NEIGUNG else "")
+        zeile(name, im_keil(n, g), skal, zonen)
+    print("* = KEIL_NEIGUNG im Skript. Unter ca. 28° passt der Sockel nicht auf den A1.")
+    ref_r = Antenne(kreis([0, 0, 0], [1, 0, 0], [0, 1, 0], d), windungen_kreis(d))
+    print("\nMit der Freifeld-Reichweite der runden Antenne statt gleichem Strom, Anteil mit Reserve >= 1 (wie angenommen):")
+    stufen = (4.0, 8.0, RUND_HAENDLER_CM, 15.0)
+    print(f"{'':34s}" + "".join(f"{f'{cm:.0f} cm':>10s}" for cm in stufen))
+    vergleich = [("flach (Rev. 18)", flach)] + [(f"Keil {gr}°", im_keil(n, g)) for gr, g in keile]
+    gr_ring = NAPF.ring(n, 30)
+    if gr_ring["T"] is not None:
+        vergleich.append(("Ring um den Napf 30°", um_napf(n, gr_ring)))
+    for name, ant in vergleich:
+        werte = []
+        for cm in stufen:
+            s_r = B_TH / np.linalg.norm(ref_r.feld(np.array([[0, 0, cm / 100]]))[0])
+            werte.append(kennzahl(ant, zonen[0][1], s_r)[1])
+        print(f"{name:34s}" + "".join(f"{w * 100:9.0f}%" for w in werte))
+    g = NAPF.keil(n)
+    print(f"\n== Katze frisst von vorn, schräg oder von der Seite, Keil {g['grad']:.0f}° ==")
+    print("Anteil mit Reserve >= 1: Nacken wie angenommen / Chip links im Nacken")
+    print(f"{'':34s}" + "".join(f"{nm:>13s}" for nm, _ in richtungen))
+    for name, ant in (("flach (Rev. 18)", flach), (f"Keil {g['grad']:.0f}°", im_keil(n, g))):
+        teile = [f"{anteil_gedreht(ant, zonen[0][1], skal, w)*100:3.0f} / {anteil_gedreht(ant, zonen[4][1], skal, w)*100:3.0f} %"
+                 for _, w in richtungen]
+        print(f"{name:34s}" + "".join(f"{t:>13s}" for t in teile))
+    print("Die Nackenzone ist für einen Napf am Boden angenommen. Ob die Katze über den Kamm hinweg genauso frisst, ist offen.")
 
 
 if __name__ == "__main__":
