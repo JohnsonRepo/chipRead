@@ -4,6 +4,24 @@ Python-Skripte für Autodesk Fusion. Jedes Skript liegt mit seiner `.manifest`-D
 
 Installation auf dem Mac: Ordner nach `~/Library/Application Support/Autodesk/Autodesk Fusion 360/API/Scripts/` kopieren, dann *Dienstprogramme → Skripte und Zusatzmodule → Ausführen*.
 
+## Standardblöcke: Material und Validierung
+
+Jedes Skript enthält zwei Blöcke, die überall Zeichen für Zeichen gleich sind: `# --- Materialien (Standardblock …)` und `# --- Validierung (Standardblock …)`. Geändert wird nur in einem Skript, dann:
+
+```bash
+python3 cad/standardbloecke.py --von cad/Napfstation/Napfstation.py
+```
+
+Das übernimmt beide Blöcke in alle Skripte und testet sie mit einem nachgebauten Fusion (englische und deutsche Bibliothek, leere Bibliothek, Material ohne Dichte). Ohne `--von` wird nur verglichen und getestet.
+
+**Materialien** (seit 27.11.2026, vorher blieben in Fusion alle Körper Stahl, weil der alte Block kein Material fand und das nicht meldete):
+
+- Die Tabelle `MATERIALIEN` im Block nennt je Material die Dichte und die Suchnamen in der Fusion-Bibliothek. Fusion zeigt Material- und Eigenschaftsnamen in der Sprache der Oberfläche, deshalb gibt es englische und deutsche Suchnamen. Feste Material-IDs sind in der API-Doku nicht angegeben, nach ihnen wird nicht gesucht.
+- PLA, PETG, Polycarbonat und Spanplatte sind Kopien von ABS. Findet sich ein Bibliotheksmaterial nicht (z. B. Ceramic), entsteht es ebenfalls als Kopie. Ist nicht einmal ABS zu finden, wird das bisherige Material des Körpers kopiert.
+- Die Dichte wird immer auf den Tabellenwert gestellt. Dazu misst der Block am ersten Körper Masse durch Volumen (laut API in kg und cm³) und skaliert die Dichte im Verhältnis. Die Einheit der Dichte-Eigenschaft spielt dann keine Rolle. So stimmt die Masse auch dann, wenn nur die Optik nicht passt.
+- Der Validierungsbericht zeigt je Körper Material und gemessene Dichte. Ganz oben stehen mit `!` Körper ohne Material, falsche Dichten (über 3 % daneben) und Materialien, die gar nicht zugewiesen werden konnten, dazu die geladenen Bibliotheken und einige Materialnamen. Ganz unten steht, aus welchem Bibliotheksmaterial jedes Material stammt. Nach dem ersten Lauf in Fusion diese Zeile prüfen und bei Bedarf die Suchnamen ergänzen.
+- Neue Materialien in `MATERIALIEN` eintragen und mit `--von` verteilen. Die Skripte wählen ihr Material weiter über `MATERIAL_PRAEFIX` bzw. `MATERIAL_GRUPPEN`.
+
 ## Teststation
 
 Teststation am Napf ([`docs/11`](../docs/11-teststation-napf.md)): `Teststation/laser.py` erzeugt den G-Code für den Diodenlaser (Materialtest, Passprobe, Rechtecknut, Umriss der Fräsnuten und die Stufen der zwei 20 mm tiefen Gruben in der Spanplatte; die Nut selbst fräst die Oberfräse), `Teststation/Teststation.py` die Druckteile (je Kipprichtung eine Abdeckung mit Schrägschlitz für die 45° geneigte Spule und Rand für die Silikonmatte, Elektronikbox). Anleitung in [`Teststation/README.md`](Teststation/README.md).

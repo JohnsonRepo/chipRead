@@ -40,7 +40,7 @@ except ImportError:            # außerhalb von Fusion: nur Maßprüfung
     adsk = None
 
 SKRIPT_NAME = 'Teststation'    # = Dateiname des Skripts
-REVISION = 8                   # bei jeder Änderung hochzählen
+REVISION = 9                   # bei jeder Änderung hochzählen
 # r1: Keile ±30/±45° vor der Platte (verworfen 20.11.2026).
 # r2: Haube mit Schürze und drehbarem Einsatz, gerade Schlitze (verworfen 20.11.2026).
 # r3: Nach der Fusion-Skizze des Entwicklers: Abdeckung steckt in einer Rechtecknut,
@@ -60,6 +60,11 @@ REVISION = 8                   # bei jeder Änderung hochzählen
 # r8: Fräsnut statt Schacht (Vorschlag des Entwicklers 20.11.2026, laser.py
 #     GRUBE_FRAESEN): REF_Platte zeigt je Grube die gefräste Nut (6 mm, runde Enden) und
 #     nur die Stufen, die der Laser daneben ausräumt.
+# r9: Neuer Materialblock (27.11.2026, gleich in allen Skripten, cad/standardbloecke.py).
+#     In Fusion fand der alte Block kein Material, alle Körper blieben Stahl (Napfstation
+#     Rev. 20). Jetzt Suche mit englischen und deutschen Namen, Dichte auf den Tabellenwert
+#     gestellt und am Körper nachgemessen, Probleme mit "!" oben im Validierungsbericht,
+#     Material und Dichte je Körper. Geometrie unverändert, nichts neu drucken.
 
 BAURAUM_MM = 256.0             # Bambu Lab A1
 
@@ -276,54 +281,222 @@ def VI(ausdruck):
 
 
 # --- Materialien (Standardblock, in jedem Skript identisch) ------------------
-# Eigene Materialien: Name -> (Basis in Bibliothek, Basis-Dichte, Ziel-Dichte) in g/cm³
-EIGENE_MATERIALIEN = {
-    'PLA':  ('ABS Plastic', 1.06, 1.24),
-    'PETG': ('ABS Plastic', 1.06, 1.27),
-    # nur in diesem Skript:
-    'Spanplatte': ('ABS Plastic', 1.06, 0.65),
+# Material im Design -> (Dichte in g/cm³, Suchnamen in den Fusion-Bibliotheken).
+# Fusion zeigt Material- und Eigenschaftsnamen in der Sprache der Oberfläche,
+# deshalb englische und deutsche Suchnamen (Reihenfolge = Vorrang). Leere Liste:
+# eigenes Material als Kopie von MATERIAL_BASIS (PLA, PETG, ...). Wird ein
+# Bibliotheksmaterial nicht gefunden, entsteht es ebenso als Kopie. Die Dichte
+# wird immer auf den Tabellenwert gestellt und am ersten Körper nachgemessen
+# (Masse / Volumen, beides in der API in kg und cm³ dokumentiert). Damit stimmt
+# die Masse auch dann, wenn die Optik nicht passt. Alles, was nicht wie geplant
+# lief, steht im Validierungsbericht mit "!" ganz oben.
+# Ändern nur über `python3 cad/standardbloecke.py --von <Skript>` (übernimmt den
+# Block in alle Skripte und testet ihn ohne Fusion).
+MATERIALIEN = {
+    'PLA':           (1.24, []),
+    'PETG':          (1.27, []),
+    'Polycarbonat':  (1.20, []),
+    'Spanplatte':    (0.65, []),
+    'ABS Plastic':   (1.06, ['ABS Plastic', 'ABS-Kunststoff', 'Kunststoff ABS', 'Plastic ABS', 'ABS']),
+    'Copper':        (8.96, ['Copper', 'Kupfer']),
+    'Ceramic':       (2.40, ['Ceramic', 'Keramik', 'Porcelain', 'Porzellan']),
+    'Glass':         (2.50, ['Glass', 'Glas']),
+    'Aluminum 6061': (2.70, ['Aluminum 6061', 'Aluminium 6061', 'Aluminum', 'Aluminium']),
+    'Steel':         (7.85, ['Steel', 'Stahl']),
 }
+MATERIAL_BASIS = 'ABS Plastic'        # Vorlage für Kopien
+DICHTE_ID = 'structural_Density'      # ID der Dichte (ihr Name ist übersetzt)
+_MAT = {'index': None, 'bibliotheken': '', 'status': {}, 'warnungen': []}
+
 
 def material_zuweisen(app, design, ziel, name):
-    """Setzt das physikalische Material auf `ziel` (BRepBody oder Component)."""
-    mat = design.materials.itemByName(name)
-    if not mat and name in EIGENE_MATERIALIEN:
-        basis_name, d_basis, d_ziel = EIGENE_MATERIALIEN[name]
-        basis = _bibliotheksmaterial(app, basis_name)
-        if basis:
-            mat = design.materials.addByCopy(basis, name)
-            prop = adsk.core.FloatProperty.cast(
-                mat.materialProperties.itemByName('Density'))
-            prop.value *= d_ziel / d_basis      # relativ skalieren, einheitenfrei
-    if not mat:
-        gefunden = _bibliotheksmaterial(app, name)
-        mat = design.materials.addByCopy(gefunden, name) if gefunden else None
-    if mat:
+    """Setzt das Material `name` (Schlüssel aus MATERIALIEN oder ein Name aus der
+    Bibliothek) auf `ziel` (BRepBody oder Component). Gibt das Material zurück,
+    None nur, wenn gar keins zugewiesen werden konnte. Bricht nie ab, Probleme
+    stehen im Validierungsbericht."""
+    try:
+        mat = _mat_im_design(design, name)
+        neu = mat is None
+        if neu:
+            mat = _material_anlegen(app, design, ziel, name)
+            if mat is None:
+                return None
+        elif name not in _MAT['status']:
+            _MAT['status'][name] = 'war schon im Design'
         ziel.material = mat
-    return mat        # None = nicht gefunden -> Fusion-Default bleibt, kein Abbruch
+        if neu:
+            _dichte_einstellen(mat, ziel, name)
+        return mat
+    except Exception as e:
+        _mat_warnung('! {}: Zuweisung gescheitert ({}), Fusion-Standard bleibt'.format(name, e))
+        return None
 
-def _bibliotheksmaterial(app, name):
-    """Alle Materialbibliotheken durchsuchen: erst exakter Name, dann Teilstring."""
-    libs = app.materialLibraries
-    for k in range(libs.count):
-        m = libs.item(k).materials.itemByName(name)
-        if m:
-            return m
-    nl = name.lower()
-    for k in range(libs.count):
-        mats = libs.item(k).materials
-        for i in range(mats.count):
-            if nl in mats.item(i).name.lower():
-                return mats.item(i)
+
+def _material_anlegen(app, design, ziel, name):
+    """Kopiert das Material aus der Bibliothek ins Design, sonst eine Kopie der Vorlage."""
+    dichte, suchnamen = MATERIALIEN.get(name, (None, [name]))
+    if suchnamen:
+        treffer = _bibliotheksmaterial(app, suchnamen)
+        if treffer:
+            _MAT['status'][name] = "'{}' aus {}".format(treffer[0].name, treffer[1])
+            return design.materials.addByCopy(treffer[0], name)
+        if dichte is None:
+            _mat_warnung('! {}: weder in MATERIALIEN noch in der Bibliothek, Fusion-Standard bleibt. '
+                         'Bibliotheken: {}'.format(name, _MAT['bibliotheken']))
+            return None
+    vorlage = _bibliotheksmaterial(app, MATERIALIEN[MATERIAL_BASIS][1])
+    if vorlage:
+        herkunft = "Kopie von '{}' aus {}".format(vorlage[0].name, vorlage[1])
+        vorlage = vorlage[0]
+    else:
+        vorlage = ziel.material         # Bibliothek unbrauchbar: bisheriges Material kopieren
+        herkunft = "Kopie von '{}' (Material des Körpers)".format(vorlage.name)
+        _mat_warnung('! {} nicht in der Bibliothek gefunden, Kopien entstehen aus dem Fusion-Standard '
+                     '(Masse stimmt, Optik nicht). Bibliotheken: {}'.format(MATERIAL_BASIS, _MAT['bibliotheken']))
+    if suchnamen:
+        _mat_warnung('{} nicht in der Bibliothek (gesucht: {}), stattdessen {}. Masse stimmt, Optik nicht.'.format(
+            name, ', '.join(suchnamen), herkunft))
+        if _MAT['index']:
+            _mat_warnung('   Bibliotheken: {}. Materialnamen z. B.: {}'.format(_MAT['bibliotheken'], _mat_beispiele()))
+    _MAT['status'][name] = herkunft
+    return design.materials.addByCopy(vorlage, name)
+
+
+def _dichte_einstellen(mat, ziel, name):
+    """Stellt die Dichte auf den Tabellenwert: am Körper messen, dann im Verhältnis
+    skalieren. So ist die Einheit der Eigenschaft egal."""
+    soll = MATERIALIEN.get(name, (None,))[0]
+    if soll is None:
+        return
+    try:
+        prop, ist = _dichte_eigenschaft(mat), _dichte(ziel.physicalProperties)
+        if prop is None or not ist:
+            raise ValueError('keine Dichte-Eigenschaft' if prop is None else 'Körper ohne Masse oder Volumen')
+        if abs(ist / soll - 1) > 0.005:
+            prop.value = prop.value * soll / ist
+            _MAT['status'][name] += ', Dichte {:.2f} -> {:.2f} g/cm³'.format(ist, soll)
+    except Exception as e:
+        _mat_warnung('! {}: Dichte nicht einstellbar ({}), Masse prüfen'.format(name, e))
+
+
+def _dichte_eigenschaft(mat):
+    props = mat.materialProperties
+    try:
+        p = props.itemById(DICHTE_ID)
+    except Exception:
+        p = None
+    for i in range(0 if p else props.count):
+        q = props.item(i)
+        if 'density' in (q.id or '').lower() or (q.name or '').lower() in ('density', 'dichte'):
+            p = q
+            break
+    return adsk.core.FloatProperty.cast(p) if p else None
+
+
+def _dichte(pp):
+    """Dichte in g/cm³ aus den physikalischen Eigenschaften (Masse kg, Volumen cm³)."""
+    return pp.mass * 1000.0 / pp.volume if pp.volume > 1e-9 else None
+
+
+def _mat_im_design(design, name):
+    try:
+        return design.materials.itemByName(name)
+    except Exception:
+        return None
+
+
+def _mat_norm(text):
+    """Kleinbuchstaben, Satzzeichen als Leerzeichen: 'ABS-Kunststoff' -> 'abs kunststoff'."""
+    return ' '.join(''.join(c if c.isalnum() else ' ' for c in str(text).lower()).split())
+
+
+def _bibliotheksindex(app):
+    """Alle Materialien aller geladenen Bibliotheken, einmal je Lauf gelesen."""
+    if _MAT['index'] is None:
+        _MAT['index'], info = [], []
+        try:
+            libs = app.materialLibraries
+            for k in range(libs.count):
+                lib = libs.item(k)
+                try:
+                    mats, nativ = lib.materials, bool(lib.isNative)
+                    for i in range(mats.count):
+                        m = mats.item(i)
+                        _MAT['index'].append((_mat_norm(m.name), m, "'{}'".format(lib.name), nativ))
+                    info.append("'{}' ({} Materialien{})".format(lib.name, mats.count,
+                                                                ', mitgeliefert' if nativ else ''))
+                except Exception as e:
+                    info.append("'{}' (nicht lesbar: {})".format(lib.name, e))
+        except Exception as e:
+            info.append('materialLibraries nicht lesbar: {}'.format(e))
+        _MAT['bibliotheken'] = ', '.join(info) or 'keine geladen'
+    return _MAT['index']
+
+
+def _bibliotheksmaterial(app, suchnamen):
+    """(Material, Bibliothek) zum ersten passenden Suchnamen oder None. Je Suchname:
+    gleicher Name (ohne Groß-/Kleinschreibung und Satzzeichen), dann alle Wörter
+    enthalten, dann (ab 5 Zeichen) als Teilwort. Mitgelieferte Bibliotheken und
+    kürzere Namen gehen vor ('Copper' vor 'Copper Alloy')."""
+    index = _bibliotheksindex(app)
+    for s in suchnamen:
+        n = _mat_norm(s)
+        w = set(n.split())
+        for passt in (lambda m: m == n, lambda m: w <= set(m.split()), lambda m: len(n) >= 5 and n in m):
+            treffer = [e for e in index if passt(e[0])]
+            if treffer:
+                e = min(treffer, key=lambda e: (not e[3], len(e[0]), e[0]))
+                return e[1], e[2]
     return None
+
+
+def _mat_beispiele(anzahl=15):
+    """Einige Materialnamen der Bibliotheken, damit man Sprache und Schreibweise sieht."""
+    namen = sorted(set(e[1].name for e in _MAT['index']))
+    return ', '.join(namen[:anzahl]) + (', ...' if len(namen) > anzahl else '')
+
+
+def _mat_warnung(text):
+    if text not in _MAT['warnungen']:
+        _MAT['warnungen'].append(text)
+
+
+def material_pruefen(koerper, pp):
+    """Für den Validierungsbericht: ('Material Dichte', Problem oder None)."""
+    try:
+        name, dichte = koerper.material.name, _dichte(pp)
+        text = '{} {}'.format(name, '(ohne Volumen)' if dichte is None else '{:.2f} g/cm³'.format(dichte))
+        soll = MATERIALIEN.get(name, (None,))[0]
+        if name not in _MAT['status']:
+            return text, 'kein Material zugewiesen, Fusion-Standard'
+        if soll and dichte is not None and abs(dichte / soll - 1) > 0.03:
+            return text, 'Dichte {:.2f} statt {:.2f} g/cm³'.format(dichte, soll)
+        return text, None
+    except Exception as e:
+        return 'Material ?', 'Material nicht lesbar ({})'.format(e)
+
+
+def material_zusammenfassung(probleme):
+    """(Warnzeilen für den Kopf, Herkunft für den Schluss) des Berichts. Setzt den
+    Stand danach zurück, damit ein neuer Lauf frisch beginnt."""
+    warnungen = list(_MAT['warnungen'])
+    if probleme:
+        warnungen.append('! {} Körper mit falscher Dichte oder ohne Material:'.format(len(probleme)))
+        warnungen += ['   ' + p for p in probleme[:12]] + (['   ...'] if len(probleme) > 12 else [])
+    herkunft = ['Materialien: ' + '; '.join('{} = {}'.format(n, t) for n, t in sorted(_MAT['status'].items()))
+                ] if _MAT['status'] else []
+    _MAT.update(index=None, bibliotheken='', status={}, warnungen=[])
+    return warnungen, herkunft
 # -----------------------------------------------------------------------------
 
 # --- Validierung (Standardblock, in jedem Skript identisch) -------------------
 def validierungs_bericht(app, design, ui, hinweise=None):
-    """Meldet am Skriptende alle Körper mit Masse und Abmessungen per
-    messageBox. Scheitert nie – Validierung darf das Skript nicht abbrechen."""
+    """Meldet am Skriptende alle Körper mit Masse, Material, Dichte und Abmessungen
+    per messageBox. Materialprobleme (Zeilen mit "!") stehen ganz oben, woher die
+    Materialien kommen, ganz unten. Scheitert nie – Validierung darf das Skript
+    nicht abbrechen."""
     try:
-        zeilen = ['{} (Rev. {})'.format(SKRIPT_NAME, REVISION), '']
+        zeilen, probleme = [], []
         comps = design.allComponents
         for k in range(comps.count):
             comp = comps.item(k)
@@ -335,11 +508,21 @@ def validierungs_bericht(app, design, ui, hinweise=None):
                       (bb.maxPoint.z - bb.minPoint.z) * 10)
                 praefix = '' if comps.count == 1 else comp.name + ' > '
                 status = '' if b.isLightBulbOn else '  [ausgeblendet]'
-                zeilen.append('{}{}: {:.1f} g, {:.0f} x {:.0f} x {:.0f} mm{}'.format(
-                    praefix, b.name, b.physicalProperties.mass * 1000,
-                    gr[0], gr[1], gr[2], status))
+                pp = b.physicalProperties
+                mat, problem = material_pruefen(b, pp)
+                if problem:
+                    probleme.append('{}{}: {} ({})'.format(praefix, b.name, problem, mat))
+                zeilen.append('{}{}: {:.1f} g, {}, {:.0f} x {:.0f} x {:.0f} mm{}'.format(
+                    praefix, b.name, pp.mass * 1000, mat, gr[0], gr[1], gr[2], status))
+        warnungen, herkunft = material_zusammenfassung(probleme)
+        kopf = ['{} (Rev. {})'.format(SKRIPT_NAME, REVISION), '']
+        if warnungen:
+            kopf += warnungen + ['']
+        zeilen = kopf + zeilen
         if hinweise:
             zeilen += [''] + list(hinweise)
+        if herkunft:
+            zeilen += [''] + herkunft
         ui.messageBox('\n'.join(zeilen), 'Validierung')
     except:
         pass
