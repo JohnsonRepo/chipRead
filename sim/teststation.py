@@ -57,6 +57,11 @@ senkrecht direkt vor dem Napf, die Achse in Laufrichtung, die Katze steckt den K
 Entwicklers 27.11.2026: Der Kater frisst von außen, Nacken und Schulter bleiben vor den Seitenwänden). Die Antenne liegt
 unten in der Ringnut auf. Verglichen werden mehrere Höhen der Öffnung (TOR_MITTE_Z).
 
+Teil 9 (97er-Antenne in der linken Seitenwand, Rev. 26, Maße aus seite() in cad/Napfstation/Napfstation.py): die
+rechteckige Antenne senkrecht in der linken Wand, Achse quer zur Laufrichtung (Wunsch des Entwicklers 27.11.2026: testen,
+ob der Chip von der Seite gelesen wird). Neben ihren senkrechten Kanten läuft das Feld in Laufrichtung, also längs zum
+Chip. Verglichen werden Lage und Höhe der Spule, die Reichweite der 97er und eine seitlich verschobene Katze.
+
 Nicht im Modell: ein Napf aus Metall. Aluminium ist bei 134 kHz ein guter
 Leiter und schirmt bzw. verstimmt die Antenne, siehe docs/11.
 
@@ -245,6 +250,7 @@ def main():
     teil6(n, r, skal, richtungen)
     teil7(n, r, skal, richtungen)
     teil8(n, r, skal, richtungen)
+    teil9(n, r, skal, richtungen)
 
 
 def geneigt(n, g):
@@ -498,6 +504,62 @@ def teil8(n, r, skal, richtungen):
     for name, ant in (("flach (Rev. 18)", flach), ("Tor", vor_tor(n, g0))):
         teile = [f"{anteil_gedreht(ant, zonen[0][1], skal, w)*100:3.0f} / {anteil_gedreht(ant, zonen[4][1], skal, w)*100:3.0f} %"
                  for _, w in richtungen]
+        print(f"{name:34s}" + "".join(f"{t:>13s}" for t in teile))
+
+
+def in_wand(n, g):
+    """97er senkrecht in der linken Seitenwand (Rev. 26), relativ zu Napfmitte und Napfboden: Ebene xz, Achse y."""
+    x, y, z = g["antenne_mitte"]
+    return Antenne(rechteck([(x - n["xb"]) / 1000, y / 1000, (z - n["napf_boden"]) / 1000], [1, 0, 0], [0, 0, 1], A, A), N)
+
+
+def teil9(n, r, skal, richtungen):
+    print(f"\nTEIL 9: 97er senkrecht in der linken Seitenwand (cad/Napfstation, Rev. {NAPF.REVISION}, SEITE_ANTENNE)")
+    zonen = zonen_napf(r)
+    g0 = NAPF.seite(n)
+    z_flach = (n["antenne_mitte_z"] - n["mulde_boden"]) / 1000
+    flach = Antenne(rechteck([-NAPF.ANTENNE_VERSATZ / 1000, 0, z_flach], [1, 0, 0], [0, 1, 0], A, A), N)
+    kopf(f"Spule {g0['antenne_mitte'][1]:.1f} mm neben der Mitte des Gangs, Mitte x vor der Napfmitte, Höhe über dem Boden",
+         zonen)
+    zeile("97er flach unter dem Napf (gebaut)", flach, skal, zonen)
+    lagen = []
+    for v in (0.0, 20.0, NAPF.SEITE_VERSATZ, 50.0):
+        for zc in sorted({70.0, NAPF.SEITE_MITTE_Z}):
+            g = NAPF.seite(n, v, zc)
+            lagen.append((v, zc, g))
+            stern = " *" if (v == NAPF.SEITE_VERSATZ and zc == NAPF.SEITE_MITTE_Z) else ""
+            zeile(f"Wand, {v:.0f} vor, {g['antenne_zc']:.0f} hoch{stern}", in_wand(n, g), skal, zonen)
+    print(f"* = SEITE_VERSATZ, SEITE_MITTE_Z. 0 vor: Spule in der alten Wandlänge neben dem Napf. Höhe: Mitte der Spule, sie "
+          "liegt unten in der Nut auf.")
+    print("\nMit der Freifeld-Reichweite der 97er, Anteil mit Reserve >= 1: Nacken wie angenommen / Chip links im Nacken")
+    stufen = (11.0, 15.0, 18.0)
+    print(f"{'':34s}" + "".join(f"{f'{cm:.0f} cm':>13s}" for cm in stufen))
+    ref = Antenne(rechteck([0, 0, 0], [1, 0, 0], [0, 1, 0], A, A), N)
+    skalen = [B_TH / np.linalg.norm(ref.feld(np.array([[0, 0, cm / 100]]))[0]) for cm in stufen]
+    vergleich = [("97er flach (gebaut)", flach)] + [
+        (f"Wand, {v:.0f} vor" + (" *" if v == NAPF.SEITE_VERSATZ else ""), in_wand(n, g))
+        for v, zc, g in lagen if zc == NAPF.SEITE_MITTE_Z]
+    for name, ant in vergleich:
+        werte = [f"{kennzahl(ant, zonen[0][1], s)[1]*100:3.0f} / {kennzahl(ant, zonen[4][1], s)[1]*100:3.0f} %" for s in skalen]
+        print(f"{name:34s}" + "".join(f"{w:>13s}" for w in werte))
+    print("15 cm: bisher gemessene Reichweite der 97er (Angabe 20.11.2026, Messart nicht notiert). 18 cm: Händlerangabe WL-134.")
+    wand = in_wand(n, g0)
+    print("\n== Katze steht nicht mittig im Gang: Nackenmitte seitlich verschoben, Chip 3-6 cm links davon ==")
+    print("Anteil mit Reserve >= 1 bei 11 / 15 cm. + = näher an der Wand mit der Antenne")
+    print(f"{'':34s}" + "".join(f"{f'{dy:+.0f} cm':>11s}" for dy in (-4, -2, 0, 2, 4)))
+    for name, ant in (("97er flach (gebaut)", flach), ("Wand *", wand)):
+        werte = []
+        for dy in (-0.04, -0.02, 0.0, 0.02, 0.04):
+            P = nacken_napf(r, y=(0.03 + dy, 0.06 + dy))
+            werte.append(f"{kennzahl(ant, P, skalen[0])[1]*100:.0f} / {kennzahl(ant, P, skalen[1])[1]*100:.0f}")
+        print(f"{name:34s}" + "".join(f"{w:>11s}" for w in werte))
+    print("\n== Katze frisst von vorn oder schräg, Antenne in der Wand (Reserve 1 wie oben) ==")
+    print("Anteil mit Reserve >= 1: Nacken wie angenommen / Chip links im Nacken. li: Nacken dreht zur Wand mit der Antenne, "
+          "re: von ihr weg. Mit den Seitenwänden geht nur von vorn bis etwa 30°.")
+    print(f"{'':34s}" + "".join(f"{nm:>13s}" for nm, _ in richtungen[:5]))
+    for name, ant in (("97er flach (gebaut)", flach), ("Wand *", wand)):
+        teile = [f"{anteil_gedreht(ant, zonen[0][1], skal, w)*100:3.0f} / {anteil_gedreht(ant, zonen[4][1], skal, w)*100:3.0f} %"
+                 for _, w in richtungen[:5]]
         print(f"{name:34s}" + "".join(f"{t:>13s}" for t in teile))
 
 
