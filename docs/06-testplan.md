@@ -9,7 +9,7 @@ Die Simulation vergleicht nur Varianten. Ob das Konzept trägt, zeigen erst Mess
 - **Testbox** (Messschiene) für reproduzierbare Abstände, Bauplan und Messreihen in [09](09-testbox.md)
 - **Prüfstand** für Schritt 1 und 2: [`cad/ChipLeser_Pruefstand`](../cad/README.md) (Antennenhalter, Messschiene mit Skala, Transponder-Schlitten), das gedruckte Gegenstück zur Testbox
 - ESP32 ideaspark mit Display (58,4 × 31,4 mm) zum Anzeigen der Nummer, Firmware: [`firmware/tischtest`](../firmware/tischtest/README.md). Am Prüfstand: OLED-Variante (SSD1306, I2C an GPIO 21/22, 0x3C), USB-Seriell CH340
-- **Test-Transponder FDX-B**, möglichst beide Größen: 2 × 12 mm und **1,4 × 8 mm** (z. B. 10 Stück für ca. 32 €)
+- **Test-Transponder FDX-B**, möglichst beide Größen: 2 × 12 mm und **1,4 × 8 mm** (z. B. 10 Stück für ca. 32 €). Aufbewahrung in gedruckten Dosen mit eingedrücktem Deckel: [`cad/Chipdosen`](../cad/README.md#chipdosen)
 - ESP32 oder USB-UART-Adapter zum Mitlesen
 - LCR-Meter, Kupferlackdraht ca. 0,3 mm
 - Holzstab oder Kunststoffstab als Transponderhalter (kein Metall)
