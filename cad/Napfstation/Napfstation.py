@@ -59,7 +59,7 @@ except ImportError:            # außerhalb von Fusion: nur Maßprüfung
     adsk = None
 
 SKRIPT_NAME = 'Napfstation'    # = Dateiname des Skripts
-REVISION = 20                  # bei jeder Änderung hochzählen
+REVISION = 21                  # bei jeder Änderung hochzählen
 # r1: Erste Fassung (Vorgabe 23.11.2026): Antenne flach in einer Nut unter dem Sockel,
 #     Napfmulde Ø 80, Box hinter dem Napf mit Schacht für den VL53L0X.
 # r2: Sockellänge richtet sich auch nach Antenne, Sammelkanal und Taschen. Mit kleinem
@@ -166,6 +166,10 @@ REVISION = 20                  # bei jeder Änderung hochzählen
 #     Trägers: so tief wie möglich, Luft zum Napf, vor der Box, und der VL53L0X schaut auf mindestens einer
 #     Höhe frei über Napf und Träger. Für einen anderen Winkel nur den Sockel neu drucken, Träger und Deckel
 #     bleiben. Die 110-mm-Zuleitung reicht nicht mehr, sie muss verlängert werden.
+# r21: Rev. 20 in Fusion gelaufen (27.11.2026): Sockel_ring war 171 statt 158 mm lang. Die Rundung vorn ist ein voller
+#     Zylinder um die Vorderkante der Seitenstützen, er ragte hinten 12,5 mm über die Hinterkante in die Box. Jetzt wird
+#     alles hinter der Hinterkante abgeschnitten, und das Skript warnt, wenn die Länge in Fusion nicht stimmt.
+#     Träger, Deckel und Antenne lagen wie berechnet.
 
 # True: nur die Passprobe statt der Station (eigenes Dokument). Danach die gefundenen Spiele
 # unten eintragen und wieder False setzen.
@@ -394,7 +398,7 @@ ANTENNE_ZULEITUNG = 100.0      # Länge der Zuleitung der 97er-Antenne (Angabe 2
 ZULEITUNG_ZUGABE = 35.0        # im Modul bis zu den Anschlüssen und etwas Reserve (Schätzung)
 
 MATERIAL_PRAEFIX = [('Sockel', 'PETG'), ('Elektronikbox', 'PETG'), ('Sensor_Distanz', 'PETG'),
-                    ('Antennendeckel', 'PETG'), ('Seitenwand', 'PETG'), ('Probe_', 'PETG'),
+                    ('Antennendeckel', 'PETG'), ('Antennentraeger', 'PETG'), ('Seitenwand', 'PETG'), ('Probe_', 'PETG'),
                     ('REF_Antenne', 'Copper'), ('REF_Napf', 'Ceramic'), ('REF_', 'ABS Plastic')]
 
 
@@ -1970,6 +1974,8 @@ def sockel_ring_bauen(b, m):
     L, h, rs, xs = m['L'], g['h'], g['rs'], g['sockel_x']
     s = b.quader('Sockel_ring', xs, L, -rs, rs, 0, h)
     b.zylinder('Sockel_ring_vorn', xs, 0, 2 * rs, 0, h, DAZU, s)
+    # Der Zylinder ragt hinten über die Hinterkante hinaus (anders als beim runden Sockel): abschneiden (Rev. 21)
+    b.quader('Sockel_ring_hinten', L, xs + rs + 1, -rs - 1, rs + 1, -1, h + 1, WEG, s)
     b.kanten_runden(s, lambda k: _senkrecht(k) and _kante_bei(k, x=L), ECKE_R, 'Sockel Ecken hinten')
     b.zylinder('Sockel_Mulde', m['xb'], 0, MULDE_D, g['napf_boden'], h + 1, WEG, s)
     # Kanal der Zuleitung unten, von der Stütze vorn bis zur Hinterkante (tief genug für die Lötstellen)
@@ -2003,6 +2009,13 @@ def sockel_ring_bauen(b, m):
     # Oberkanten und Rand der Mulde runden (Katze), Unterkanten gegen den Elefantenfuß
     b.kanten_runden(s, lambda k: _kante_bei(k, z=h), KANTE_R, 'Sockel oben')
     b.kanten_runden(s, lambda k: _kante_bei(k, z=0), KANTE_UNTEN_R, 'Sockel unten')
+    try:
+        bb = s.boundingBox
+        if abs(bb.minPoint.x * 10 - g['x_vorn']) > 1.0 or abs(bb.maxPoint.x * 10 - L) > 1.0:
+            b.warnungen.append('Sockel_ring reicht von x = {:.1f} bis {:.1f} statt {:.1f} bis {:.1f} mm: nicht drucken, '
+                               'Fehler melden'.format(bb.minPoint.x * 10, bb.maxPoint.x * 10, g['x_vorn'], L))
+    except:
+        pass
     return s
 
 

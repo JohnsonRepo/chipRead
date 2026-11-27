@@ -45,7 +45,7 @@
 <line x1="611.0" y1="608.0" x2="611.0" y2="620.0" stroke="#666" stroke-width="0.8"/>
 <text x="587.0" y="656.0" font-size="11" fill="#555">Box 157</text>
 <text x="26.0" y="545.0" font-size="13">◀ Katze</text>
-<text x="26.0" y="44.0" font-size="14" font-weight="bold">Napfstation, Ring um den Napf, 30° (Rev. 20): Schnitt in der Mitte und Draufsicht, Maße in mm</text>
+<text x="26.0" y="44.0" font-size="14" font-weight="bold">Napfstation, Ring um den Napf, 30° (Rev. 21): Schnitt in der Mitte und Draufsicht, Maße in mm</text>
 <text x="26.0" y="737.0" font-size="13" font-weight="bold">Draufsicht</text>
 <polygon points="272.0,755.0 797.0,755.0 797.0,737.0 272.0,737.0" fill="#eee" stroke="#999"/>
 <polygon points="272.0,1295.0 797.0,1295.0 797.0,1313.0 272.0,1313.0" fill="#eee" stroke="#999"/>
