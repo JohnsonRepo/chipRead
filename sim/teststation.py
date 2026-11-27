@@ -48,9 +48,9 @@ an der Box hoch (Wunsch des Entwicklers 27.11.2026), der Napf steht flach in der
 Ringöffnung. Für jeden Winkel sucht ring() die Lage des Trägers (so tief wie möglich, Luft
 zum Napf, Sensor frei).
 
-Teil 7 (Keil vor dem Napf, Rev. 23, Maße aus keil() in cad/Napfstation/Napfstation.py):
-dieselbe runde Antenne versteckt in einem Keil vor dem Napf, hohe Kante direkt vor dem
-Napfrand (zur Box), der Napf steht flach dahinter. Ohne VL53L0X.
+Teil 7 (Keil mit Napf im Ring, Rev. 24, Maße aus keil() in cad/Napfstation/Napfstation.py):
+dieselbe runde Antenne versteckt in einem Keil von vorn bis an die Box, hohe Kante an der
+Box, der Napf steht mitten im Ring auf einer Ablage im Keil. Ohne VL53L0X.
 
 Nicht im Modell: ein Napf aus Metall. Aluminium ist bei 134 kHz ein guter
 Leiter und schirmt bzw. verstimmt die Antenne, siehe docs/11.
@@ -209,7 +209,9 @@ def main():
     print("\nNacken 9-16 cm: wie bei einem Napf am Boden. Erhöht 4-11 cm: Annahme für den Napf auf der Abdeckung.")
 
     print("\nTEIL 3: gedruckte Napfstation, Antenne flach unter dem Sockel (cad/Napfstation)")
+    sockel, NAPF.SOCKEL = NAPF.SOCKEL, 'flach'    # Grundmaße (Napf direkt vor der Box), unabhängig von SOCKEL
     n = NAPF.masse()
+    NAPF.SOCKEL = sockel
     r = max(NAPF.MULDE_D, NAPF.NAPF_OBEN_D) / 2000      # Nacken vor dem oberen Napfrand
     z = (n["antenne_mitte_z"] - n["mulde_boden"]) / 1000
     zonen = zonen_napf(r)
@@ -378,53 +380,61 @@ def teil6(n, r, skal, richtungen):
 
 
 def im_keil(n, g):
-    """Runde Antenne im Keil vor dem Napf (Rev. 23), relativ zu Napfmitte und Napfboden."""
+    """Runde Antenne im Keil (Rev. 24), relativ zu Napfmitte und Napfboden: Der Napf steht mitten im Ring."""
     d = (NAPF.RUND_AUSSEN + NAPF.RUND_INNEN) / 2000
     x, _, z = g["antenne_mitte"]
-    mitte = [(x - n["xb"]) / 1000, 0, (z - g["napf_boden"]) / 1000]
+    mitte = [(x - g["napf_x"]) / 1000, 0, (z - g["napf_boden"]) / 1000]
     return Antenne(kreis(mitte, [g["s"][0], 0, g["s"][1]], [0, 1, 0], d), windungen_kreis(d))
 
 
 def teil7(n, r, skal, richtungen):
-    print(f"\nTEIL 7: Keil vor dem Napf, runde Antenne versteckt, hohe Kante zum Napf (cad/Napfstation, Rev. {NAPF.REVISION}, "
-          "SOCKEL = 'keil')")
+    print(f"\nTEIL 7: Keil mit Napf im Ring, runde Antenne versteckt, hohe Kante an der Box (cad/Napfstation, "
+          f"Rev. {NAPF.REVISION}, SOCKEL = 'keil')")
     zonen = zonen_napf(r)
     d = (NAPF.RUND_AUSSEN + NAPF.RUND_INNEN) / 2000
     flach = ring(n, NAPF.rund(n))
-    kopf("Runde Antenne Ø 131 im Keil, gleicher Strom wie die 97er, Napf flach dahinter", zonen)
+    kopf("Runde Antenne Ø 131 im Keil, Napf mitten im Ring, gleicher Strom wie die 97er", zonen)
     zeile("flach unter dem Sockel (Rev. 18)", flach, skal, zonen)
     keile = []
-    for grad in (30, 35, 40, 45):
+    for grad in (25, 30, 35, 40, 45):
         g = NAPF.keil(n, grad)
-        keile.append((grad, g))
-        x, _, z = g["antenne_mitte"]
-        name = f"{grad}°, Kamm {g['kamm']:.0f} mm" + (" *" if grad == NAPF.KEIL_NEIGUNG else "")
-        zeile(name, im_keil(n, g), skal, zonen)
-    print("* = KEIL_NEIGUNG im Skript. Unter ca. 28° passt der Sockel nicht auf den A1.")
+        if g["ablage"] is None:
+            print(f"{grad}°: keine Ablage")
+            continue
+        keile.append((f"Keil {grad}°, Napf {g['versatz']:.0f} vor", g))
+        zeile(f"{grad}°, Napf {g['versatz']:.0f} vor, Boden {g['napf_boden']:.0f}" +
+              (" *" if grad == NAPF.KEIL_NEIGUNG else ""), im_keil(n, g), skal, zonen)
+    print("* = KEIL_NEIGUNG. Napf x vor: Napfmitte so weit vor der Ringmitte (automatisch: tiefste Ablage). "
+          "Boden: Napfboden über dem Boden (mm).")
+    for v in (0, 20):
+        g = NAPF.keil(n, NAPF.KEIL_NEIGUNG, v)
+        if g["ablage"] is not None:
+            keile.append((f"Keil {g['grad']:.0f}°, Napf {v} vor", g))
+            zeile(f"{g['grad']:.0f}°, Napf {v} vor, Boden {g['napf_boden']:.0f}", im_keil(n, g), skal, zonen)
     ref_r = Antenne(kreis([0, 0, 0], [1, 0, 0], [0, 1, 0], d), windungen_kreis(d))
     print("\nMit der Freifeld-Reichweite der runden Antenne statt gleichem Strom, Anteil mit Reserve >= 1 (wie angenommen):")
-    stufen = (4.0, 8.0, RUND_HAENDLER_CM, 15.0)
+    stufen = (8.0, RUND_HAENDLER_CM, 15.0)
     print(f"{'':34s}" + "".join(f"{f'{cm:.0f} cm':>10s}" for cm in stufen))
-    vergleich = [("flach (Rev. 18)", flach)] + [(f"Keil {gr}°", im_keil(n, g)) for gr, g in keile]
+    vergleich = [("flach (Rev. 18)", flach)] + [(name, im_keil(n, g)) for name, g in keile]
     gr_ring = NAPF.ring(n, 30)
     if gr_ring["T"] is not None:
-        vergleich.append(("Ring um den Napf 30°", um_napf(n, gr_ring)))
+        vergleich.append(("Ring um den Napf 30° (Rev. 20)", um_napf(n, gr_ring)))
     for name, ant in vergleich:
         werte = []
         for cm in stufen:
             s_r = B_TH / np.linalg.norm(ref_r.feld(np.array([[0, 0, cm / 100]]))[0])
             werte.append(kennzahl(ant, zonen[0][1], s_r)[1])
         print(f"{name:34s}" + "".join(f"{w * 100:9.0f}%" for w in werte))
+    print("11 cm: gemessen (27.11.2026). Zum Vergleich der Keil vor dem Napf (Rev. 23, 30°): 33 % bei 11 cm, 66 % bei 15 cm.")
     g = NAPF.keil(n)
-    print(f"\n== Katze frisst von vorn, schräg oder von der Seite, Keil {g['grad']:.0f}° ==")
-    print("Anteil mit Reserve >= 1: Nacken wie angenommen / Chip links im Nacken")
-    print(f"{'':34s}" + "".join(f"{nm:>13s}" for nm, _ in richtungen))
-    for name, ant in (("flach (Rev. 18)", flach), (f"Keil {g['grad']:.0f}°", im_keil(n, g))):
-        teile = [f"{anteil_gedreht(ant, zonen[0][1], skal, w)*100:3.0f} / {anteil_gedreht(ant, zonen[4][1], skal, w)*100:3.0f} %"
-                 for _, w in richtungen]
-        print(f"{name:34s}" + "".join(f"{t:>13s}" for t in teile))
-    print("Die Nackenzone ist für einen Napf am Boden angenommen. Ob die Katze über den Kamm hinweg genauso frisst, ist offen.")
-
+    if g["ablage"] is not None:
+        print(f"\n== Katze frisst von vorn, schräg oder von der Seite, Keil {g['grad']:.0f}°, Napf im Ring ==")
+        print("Anteil mit Reserve >= 1: Nacken wie angenommen / Chip links im Nacken")
+        print(f"{'':34s}" + "".join(f"{nm:>13s}" for nm, _ in richtungen))
+        for name, ant in (("flach (Rev. 18)", flach), (f"Keil {g['grad']:.0f}°", im_keil(n, g))):
+            teile = [f"{anteil_gedreht(ant, zonen[0][1], skal, w)*100:3.0f} / {anteil_gedreht(ant, zonen[4][1], skal, w)*100:3.0f} %"
+                     for _, w in richtungen]
+            print(f"{name:34s}" + "".join(f"{t:>13s}" for t in teile))
 
 if __name__ == "__main__":
     main()

@@ -20,8 +20,8 @@
 #   - Sockel_rund und Antennendeckel_rund (Rev. 16, SOCKEL = 'rund'): für das zweite Lesemodul
 #     mit runder Antenne Ø 130. Vorn halbrund, Ringnut von unten, runder Antennendeckel mit
 #     Klemmrippen, gleiche Taschen und gleiche Lage zum Napf wie der flache Sockel.
-#   - Sockel_keil und Antennendeckel_keil (Rev. 23, SOCKEL = 'keil'): die runde Antenne versteckt in einem Keil
-#     vor dem Napf, hohe Kante zum Napf, Winkel KEIL_NEIGUNG, dahinter eine flache Fläche mit der Napfmulde.
+#   - Sockel_keil und Antennendeckel_keil (Rev. 23/24, SOCKEL = 'keil'): die runde Antenne versteckt in einem Keil,
+#     hohe Kante an der Box, Winkel KEIL_NEIGUNG. Der Napf steht mitten im Ring auf einer flachen Ablage im Keil.
 #   - Sockel_ring, Antennentraeger und Antennendeckel_ring (Rev. 20, SOCKEL = 'ring'): dieselbe runde
 #     Antenne schräg um den Napf, vorn (Katze) tief, an der Box hoch, Winkel RING_NEIGUNG. Der Napf
 #     steht flach in der Mulde in der Ringöffnung. Die Antenne liegt in einem flachen Träger mit Deckel,
@@ -62,7 +62,7 @@ except ImportError:            # außerhalb von Fusion: nur Maßprüfung
     adsk = None
 
 SKRIPT_NAME = 'Napfstation'    # = Dateiname des Skripts
-REVISION = 23                  # bei jeder Änderung hochzählen
+REVISION = 24                  # bei jeder Änderung hochzählen
 # r1: Erste Fassung (Vorgabe 23.11.2026): Antenne flach in einer Nut unter dem Sockel,
 #     Napfmulde Ø 80, Box hinter dem Napf mit Schacht für den VL53L0X.
 # r2: Sockellänge richtet sich auch nach Antenne, Sammelkanal und Taschen. Mit kleinem
@@ -184,6 +184,13 @@ REVISION = 23                  # bei jeder Änderung hochzählen
 #     oben in der Schräge, darüber der Deckel bündig mit Klemmrippen, die Zuleitung geht hinten durch einen Schacht im
 #     Keil nach unten in den Kanal unter dem Sockel. Ohne VL53L0X darf der Kamm beliebig hoch sein, der Ring um den Napf
 #     sucht seine Lage dann auch ohne Sensor. Der Schacht in der Box bleibt für später.
+# r24: Napf im Ring (Vorgabe des Entwicklers 27.11.2026, mit Bild): Der Napf steht mitten im schrägen Ring auf einer
+#     flachen Ablage im Keil, und Keil und Napf sitzen zusammen zwischen den Seitenwänden. Der Keil reicht jetzt bis an
+#     die Box (Kamm an der Hinterkante), die flache Fläche hinter ihm entfällt, er wird dadurch kürzer (bei 30° 136 mm).
+#     Um den Napf ist ein Napfraum ausgespart (Kegel wie der Napf, KEIL_NAPF_LUFT Luft), er lässt sich nach oben
+#     herausnehmen. Die Höhe der Ablage rechnet keil() aus: so tief wie möglich, mit KEIL_WAND zur Vertiefung des Deckels
+#     und zur Ringnut. KEIL_NAPF_VERSATZ: Napfmitte vor der Ringmitte (10 mm, dort liegt die Ablage am tiefsten). Die
+#     Seitenwände beginnen am vorderen Ende des Keils. Die Zuleitung kommt hinten an der Box heraus und ist fast lang genug.
 
 # True: nur die Passprobe statt der Station (eigenes Dokument). Danach die gefundenen Spiele
 # unten eintragen und wieder False setzen.
@@ -310,18 +317,22 @@ LEITUNG_LOCH = (4.0, 4.0)      # Durchgang der Zuleitung in der Stütze vorn und
 LEITUNG_D = 5.0                # Loch der Zuleitung im Antennendeckel_ring
 KANAL_T_RING = 4.0             # Kanal der Zuleitung unter dem Sockel, tief genug für die Lötstellen der Verlängerung
 
-# --- Keil vor dem Napf (Rev. 23, SOCKEL = 'keil') -----------------------------------
-# Die runde Antenne liegt versteckt in einem Keil vor dem Napf: vorn (Katze) tief, die hohe Kante direkt vor dem oberen
-# Napfrand. Ringnut von oben in der Schräge (Maße wie beim runden Sockel, RUND_*, NUT_LUFT), darüber eine Vertiefung für
-# den Antennendeckel_keil (ANT_DECKEL_*), der bündig mit Klemmrippen hält. Die Antenne liegt unten in der Nut, darüber
-# NUT_LUFT. Hinten geht die Zuleitung durch einen senkrechten Schacht im Keil in den Kanal unter dem Sockel und zur Box.
-# Dahinter die flache Fläche mit der Napfmulde, gleiche Taschen für die Laschen der Box.
-KEIL_NEIGUNG = 30.0            # Grad, hohe Kante zum Napf (Vorgabe 27.11.2026: Winkel wie beim Ring); ab ca. 28° passt
-                               # der Sockel auf den A1
+# --- Keil mit Napf im Ring (Rev. 23/24, SOCKEL = 'keil') -----------------------------
+# Die runde Antenne liegt versteckt in einem Keil: vorn (Katze) tief, die hohe Kante (Kamm) hinten an der Box. Ringnut
+# von oben in der Schräge (Maße wie beim runden Sockel, RUND_*, NUT_LUFT), darüber eine Vertiefung für den
+# Antennendeckel_keil (ANT_DECKEL_*), der bündig mit Klemmrippen hält. Die Antenne liegt unten in der Nut, darüber
+# NUT_LUFT. Der Napf steht mitten im Ring (Rev. 24, Bild des Entwicklers) auf einer flachen Ablage mit Mulde, um ihn ist
+# ein Napfraum ausgespart. Hinten geht die Zuleitung durch einen senkrechten Schacht in den Kanal unter dem Sockel und
+# zur Box. Gleiche Hinterkante und Taschen für die Laschen der Box wie die anderen Sockel.
+KEIL_NEIGUNG = 30.0            # Grad, hohe Kante an der Box (Vorgabe 27.11.2026: Winkel wie beim Ring)
+KEIL_NAPF_VERSATZ = None       # Napfmitte so weit vor der Ringmitte (waagerecht, mm). None: keil() wählt 0-30 mm so, dass
+                               # die Ablage am tiefsten liegt (bei 30° 12 mm, steiler mehr)
+KEIL_NAPF_LUFT = 2.0           # Napf bis zur Wand des Napfraums (Kegel wie der Napf)
+KEIL_WAND = 2.0                # Material zwischen Napfraum und Vertiefung des Deckels bzw. Ringnut mindestens
+KEIL_PODEST_RAND = 3.0         # Ablage so weit um die Mulde herum
 KEIL_RAND = 4.5                # Schräge vor und hinter der Vertiefung des Deckels, ebenso seitlich
 KEIL_BODEN = 1.6               # Material unter der Ringnut an ihrer tiefsten Stelle (vorn)
 KEIL_VORN_MIN = 1.2            # die Schräge endet vorn höchstens so tief über dem Boden
-KEIL_LUFT_NAPF = 2.0           # Rückseite des Keils bis zum oberen Napfrand
 KAMM_R = 5.0                   # Kamm (hintere Oberkante) gerundet: Dort liegt die Katze mit Brust oder Hals auf
 
 # --- Spiele (druckgerecht.md) -------------------------------------------------
@@ -532,6 +543,15 @@ def masse():
     m['wand_x'] = (xb - NAPF_OBEN_D / 2 - WAND_VOR, m['box_x'][0] + WAND_HINTEN)
     m['fuell_y'] = (SOCKEL_B / 2 + FUELL_LUFT, GANG_B / 2)
     m['schwalbe_x'] = tuple(m['box_x'][0] + p for p in SCHWALBE_POS)
+    if SOCKEL == 'keil':
+        # Rev. 24: Der Napf steht im Ring auf der Ablage im Keil, die Seitenwände beginnen am vorderen Ende des Keils
+        g = keil(m)
+        if g['ablage'] is not None:
+            m['xb'], m['napf_boden'] = g['napf_x'], g['napf_boden']
+            m['napf_rand'] = m['napf_boden'] + NAPF_H
+            m['napf_rand_x'] = (m['xb'] - NAPF_OBEN_D / 2, m['xb'] + NAPF_OBEN_D / 2)
+            m['sensor_abstand'] = m['sensor_x'] - m['xb']
+            m['wand_x'] = (min(m['xb'] - NAPF_OBEN_D / 2 - WAND_VOR, g['x_vorn']), m['wand_x'][1])
     return m
 
 
@@ -640,6 +660,7 @@ def rund_rippen(g):
 
 
 _RING_LAGEN = {}               # ring() rechnet je Winkel nur einmal
+_KEIL_LAGEN = {}               # keil() ebenso
 
 
 def _traeger_abstand(g, T, p):
@@ -790,15 +811,30 @@ def ring(m, neigung=None):
     return g
 
 
-def keil(m, neigung=None):
-    """Geometrie des Keils vor dem Napf (Rev. 23, SOCKEL = 'keil') in mm. Ohne Angabe gilt KEIL_NEIGUNG, auch wenn
-    SOCKEL einen anderen Sockel wählt (für Vergleiche in sim/teststation.py).
+def keil(m, neigung=None, versatz=None):
+    """Geometrie des Keils mit dem Napf im Ring (Rev. 24, SOCKEL = 'keil') in mm. Ohne Angabe gelten KEIL_NEIGUNG und
+    KEIL_NAPF_VERSATZ, auch wenn SOCKEL einen anderen Sockel wählt (für Vergleiche in sim/teststation.py). Hängt nur
+    von m['L'] ab (gleiche Hinterkante wie die anderen Sockel).
 
     Eigene Koordinaten der Schräge wie beim Ring: u in der Neigung nach hinten oben, v = y, w senkrecht zur Schräge
     nach oben, Ursprung T in der Mitte der Ringnut auf der Oberfläche (w = 0). Ein Punkt (u, v, w) liegt im Modell bei
-    T + u * s + v * y + w * n. Die Schräge reicht von u = -halb (vorn) bis +halb (Kamm), hinten fällt der Keil
-    senkrecht auf die flache Fläche mit der Napfmulde ab."""
+    T + u * s + v * y + w * n. Die Schräge reicht von u = -halb (vorn) bis +halb (Kamm an der Hinterkante).
+    Der Napf steht KEIL_NAPF_VERSATZ vor der Ringmitte auf einer Ablage, so tief, wie es der Napfraum erlaubt."""
     grad = KEIL_NEIGUNG if neigung is None else float(neigung)
+    vers = KEIL_NAPF_VERSATZ if versatz is None else versatz
+    if vers is None:
+        # automatisch: tiefste Ablage, Ablage ganz auf dem Keil; bei Gleichstand der kleinere Versatz (Napf mittiger)
+        schluessel = (round(grad, 4), None, round(m['L'], 4))
+        if schluessel not in _KEIL_LAGEN:
+            gut = [gv for gv in (keil(m, grad, float(v)) for v in range(31)) if gv['ablage'] is not None and
+                   gv['napf_x'] - gv['podest_r'] >= gv['x_vorn'] + 2]
+            _KEIL_LAGEN[schluessel] = min(gut, key=lambda gv: (round(gv['ablage'], 3), gv['versatz'])) if gut else \
+                keil(m, grad, 0.0)
+        return _KEIL_LAGEN[schluessel]
+    vers = float(vers)
+    schluessel = (round(grad, 4), round(vers, 4), round(m['L'], 4))
+    if schluessel in _KEIL_LAGEN:
+        return _KEIL_LAGEN[schluessel]
     a = math.radians(grad)
     ca, sa = math.cos(a), math.sin(a)
     ri = max(1.0, RUND_INNEN / 2 - RUND_SPIEL_INNEN)       # Ringnut wie beim runden Sockel (Rev. 18)
@@ -806,13 +842,13 @@ def keil(m, neigung=None):
     vi, va = ri - ANT_DECKEL_RAND, ra + ANT_DECKEL_RAND    # Vertiefung des Deckels
     tief = ANT_DECKEL_D + RUND_DICKE + NUT_LUFT            # Nutboden unter der Oberfläche
     halb = va + KEIL_RAND
-    h = SOCKEL_H
-    x_r = m['xb'] - NAPF_OBEN_D / 2 - KEIL_LUFT_NAPF       # Rückseite des Keils (Kamm)
+    L = m['L']
+    x_r = L                                                # Kamm an der Hinterkante, direkt vor der Box
     Tz = KEIL_BODEN + ra * sa + tief * ca                  # Nutboden vorn außen genau KEIL_BODEN über dem Boden
     Tx = x_r - halb * ca
-    g = dict(grad=grad, a=a, s=(ca, sa), n=(-sa, ca), ri=ri, ra=ra, vi=vi, va=va, tief=tief, halb=halb, h=h,
-             napf_boden=h - MULDE_T, x_r=x_r, T=(Tx, Tz), T3=(Tx, 0.0, Tz), breite=va + KEIL_RAND,
-             antenne_w=(-tief, -tief + RUND_DICKE))
+    g = dict(grad=grad, versatz=vers, a=a, s=(ca, sa), n=(-sa, ca), ri=ri, ra=ra, vi=vi, va=va, tief=tief, halb=halb,
+             x_r=x_r, T=(Tx, Tz), T3=(Tx, 0.0, Tz), breite=va + KEIL_RAND, antenne_w=(-tief, -tief + RUND_DICKE))
+    _KEIL_LAGEN[schluessel] = g
     welt = lambda u, v, w: (Tx + u * ca - w * sa, v, Tz + u * sa + w * ca)
     g['welt'] = welt
     g['schraege'] = lambda x: Tz + (x - Tx) * sa / ca   # Oberfläche der Schräge über x
@@ -820,8 +856,33 @@ def keil(m, neigung=None):
     # vorn endet die Schräge bei u = -halb, bei steilen Winkeln schon, wo sie KEIL_VORN_MIN über dem Boden ist
     u_vorn = -min(halb, (Tz - KEIL_VORN_MIN) / sa)
     g['x_vorn'], g['z_vorn'] = Tx + u_vorn * ca, Tz + u_vorn * sa
-    g['profil'] = [(g['x_vorn'], 0.0), (m['L'], 0.0), (m['L'], h), (x_r, h), (x_r, g['kamm']), (g['x_vorn'], g['z_vorn'])]
+    g['profil'] = [(g['x_vorn'], 0.0), (L, 0.0), (L, g['kamm']), (g['x_vorn'], g['z_vorn'])]
     g['antenne_mitte'] = welt(0.0, 0.0, -tief + RUND_DICKE / 2)
+    # Napf: Napfraum = Kegel wie die Außenseite des Napfs plus KEIL_NAPF_LUFT, ab der Ablage nach oben. Er darf Vertiefung
+    # und Ringnut nicht näher als KEIL_WAND kommen. Die Ablage so tief wie möglich.
+    xn = Tx - vers
+    steig = (NAPF_OBEN_D - NAPF_FUSS_D) / (2 * NAPF_H)
+    kanten = [welt(rr * math.cos(2 * math.pi * j / 120), rr * math.sin(2 * math.pi * j / 120), w)
+              for rr, ws in ((vi, (-ANT_DECKEL_D, 0.0)), (ri, (-tief, -ANT_DECKEL_D))) for w in ws for j in range(120)]
+
+    def napfraum_r(z, ablage):
+        return NAPF_FUSS_D / 2 + KEIL_NAPF_LUFT + max(0.0, z - (ablage - MULDE_T)) * steig
+
+    ablage = None
+    for i in range(int(round((g['kamm'] - MULDE_T - 2.0) / 0.25))):
+        H = MULDE_T + 2.0 + 0.25 * i
+        if all(z < H or math.hypot(x - xn, y) >= napfraum_r(z, H) + KEIL_WAND for x, y, z in kanten):
+            ablage = H
+            break
+    g['napf_x'], g['ablage'] = xn, ablage
+    if ablage is None:
+        return g
+    g['napf_boden'] = ablage - MULDE_T
+    g['podest_r'] = MULDE_D / 2 + KEIL_PODEST_RAND
+    z_oben = g['kamm'] + 5.0
+    g['napfraum'] = [(xn, ablage), (xn, z_oben), (xn + napfraum_r(z_oben, ablage), z_oben),
+                     (xn + napfraum_r(ablage, ablage), ablage)]          # Halbschnitt, erste zwei Punkte auf der Achse
+    g['napfraum_wand'] = min(math.hypot(x - xn, y) - napfraum_r(z, ablage) for x, y, z in kanten if z >= ablage)
     # Zuleitung: verlässt den Ring hinten bei y = KANAL_Y, geht im Nutboden durch einen senkrechten Schacht nach unten
     rm = (RUND_AUSSEN + RUND_INNEN) / 4
     uL = math.sqrt(max(0.0, rm ** 2 - KANAL_Y ** 2))
@@ -831,69 +892,86 @@ def keil(m, neigung=None):
                          (KANAL_Y - LEITUNG_LOCH[1] / 2, KANAL_Y + LEITUNG_LOCH[1] / 2))
     g['leitung_oben'] = zt + LEITUNG_LOCH[0] / 2 * sa / ca + 0.5      # bis knapp über den Nutboden
     g['austritt_z'] = welt(uL, KANAL_Y, -tief + RUND_DICKE / 2)[2]
-    g['kanal_x'] = (xt - LEITUNG_LOCH[0] / 2, m['L'] + 1)
+    g['kanal_x'] = (xt - LEITUNG_LOCH[0] / 2, L + 1)
     # Kerbe vorn in der Vertiefung zum Heraushebeln des Deckels
     g['griff'] = (-va - 2.5, -va + 1.0, -GRIFF_B / 2, GRIFF_B / 2)
     return g
 
 
 def _pruefen_keil(m, zeilen, fehler):
-    """Sockel_keil und Antennendeckel_keil (SOCKEL = 'keil')."""
-    L, xb = m['L'], m['xb']
+    """Sockel_keil und Antennendeckel_keil (SOCKEL = 'keil', Rev. 24: Napf im Ring)."""
+    L = m['L']
     g = keil(m)
+    if g['ablage'] is None:
+        fehler.append('Keil: Für {:.0f}° und {:.0f} mm Napfversatz findet sich keine Ablage für den Napf (KEIL_NAPF_VERSATZ '
+                      'ändern)'.format(g['grad'], g['versatz']))
+        return
     ca, sa = g['s']
+    xn, H = g['napf_x'], g['ablage']
     xa, _, za = g['antenne_mitte']
     rand = g['napf_boden'] + NAPF_H
-    zeilen.append('Sockel_keil {:.0f} x {:.0f} mm: vorn der Keil {:.0f}° (Kamm {:.0f} mm hoch, {:.0f} mm vor der Napfmitte), '
-                  'dahinter die flache Fläche {:.1f} mm mit der Napfmulde Ø {:.0f} mm, Napfboden {:.1f} mm, Napfrand {:.1f} mm'.format(
-                      L - g['x_vorn'], 2 * g['breite'], g['grad'], g['kamm'], xb - g['x_r'], g['h'], MULDE_D,
-                      g['napf_boden'], rand))
-    zeilen.append('Runde Antenne Ø {:.0f} mm versteckt im Keil, {:.0f}° (KEIL_NEIGUNG), hohe Kante zum Napf. Mitte {:.0f} mm vor der '
-                  'Napfmitte, {:.0f} mm über dem Boden. Ringnut Ø {:.0f}-{:.0f} mm, {:.1f} mm tief unter dem Deckel, darunter '
-                  'vorn {:.1f} mm'.format(RUND_AUSSEN, g['grad'], xb - xa, za, 2 * g['ri'], 2 * g['ra'],
-                                          RUND_DICKE + NUT_LUFT, KEIL_BODEN))
+    zeilen.append('Sockel_keil {:.0f} x {:.0f} mm, Keil {:.0f}° von vorn bis an die Box, Kamm {:.0f} mm hoch an der Hinterkante'.format(
+        L - g['x_vorn'], 2 * g['breite'], g['grad'], g['kamm']))
+    zeilen.append('Runde Antenne Ø {:.0f} mm versteckt im Keil, Mitte {:.0f} mm über dem Boden. Ringnut Ø {:.0f}-{:.0f} mm, {:.1f} mm '
+                  'tief unter dem Deckel, darunter vorn {:.1f} mm'.format(RUND_AUSSEN, za, 2 * g['ri'], 2 * g['ra'],
+                                                                          RUND_DICKE + NUT_LUFT, KEIL_BODEN))
+    zeilen.append('Napf mitten im Ring, {:.0f} mm vor der Ringmitte (KEIL_NAPF_VERSATZ{}), auf einer Ablage {:.1f} mm über dem Boden '
+                  '(Ø {:.0f}, Mulde Ø {:.0f} x {:.0f}): Napfboden {:.1f} mm, Napfrand {:.1f} mm. Die Ringmitte liegt {:.0f} mm über dem '
+                  'Napfboden'.format(g['versatz'], ', automatisch' if KEIL_NAPF_VERSATZ is None else '', H,
+                                     2 * g['podest_r'], MULDE_D, MULDE_T, g['napf_boden'], rand,
+                                     za - g['napf_boden']))
+    zeilen.append('Napfraum um den Napf ({:.0f} mm Luft, Kegel wie der Napf), nach oben offen: Der Napf lässt sich herausheben. '
+                  'Zur Vertiefung des Deckels und zur Ringnut mindestens {:.1f} mm'.format(KEIL_NAPF_LUFT, g['napfraum_wand']))
     zeilen.append('Antennendeckel_keil: Ring Ø {:.0f} / {:.0f} x {:.1f} mm, {} Klemmrippen, bündig in der Schräge, Kerbe vorn zum '
                   'Heraushebeln'.format(2 * g['va'], 2 * g['vi'], ANT_DECKEL_D, RUND_RIPPEN))
-    if g['x_r'] > xb - NAPF_OBEN_D / 2 - KEIL_LUFT_NAPF + 1e-6:
-        fehler.append('Keil stößt an den Napf')
-    if min(xb - MULDE_D / 2 - g['x_r'], L - xb - MULDE_D / 2) < 6:
-        fehler.append('Napfmulde zu dicht am Keil oder an der Hinterkante')
+    if g['napfraum_wand'] < KEIL_WAND - 1e-6:
+        fehler.append('Napfraum zu dicht an Vertiefung oder Ringnut')
     if g['z_vorn'] < KEIL_VORN_MIN - 1e-6:
         fehler.append('Keil vorn zu dünn')
-    # Schacht der Zuleitung: im Keil, mit Wand zur Rückseite, unter dem Deckel
-    (lx0, lx1), _ = g['leitung_loch']
+    if xn - g['podest_r'] < g['x_vorn'] + 2:
+        fehler.append('Ablage des Napfs ragt vorn aus dem Keil')
+    if (L + BOX_LUFT) - (xn + NAPF_OBEN_D / 2) < NAPF_LUFT_BOX - 1e-6:
+        fehler.append('Napf stößt oben an die Box')
+    x_rand = xn - NAPF_OBEN_D / 2
+    if x_rand >= g['x_vorn']:
+        zeilen.append('Unter dem vorderen Napfrand ist die Schräge {:.0f} mm hoch, der Napfrand {:.0f} mm: Die Katze frisst von '
+                      'vorn über die Schräge in den Napf'.format(g['schraege'](x_rand), rand))
+    else:
+        zeilen.append('Der Napfrand ({:.0f} mm hoch) steht vorn {:.0f} mm über den Keil hinaus'.format(rand, g['x_vorn'] - x_rand))
+    # Schacht der Zuleitung: im Keil, mit Wand zur Rückseite und zum Napfraum, unter dem Deckel
+    (lx0, lx1), (ly0, ly1) = g['leitung_loch']
     if g['x_r'] - lx1 < 2.0:
         fehler.append('Schacht der Zuleitung zu dicht an der Rückseite des Keils')
     if g['schraege'](lx1) - ANT_DECKEL_D * ca - g['leitung_oben'] < 0.5:
         fehler.append('Schacht der Zuleitung reicht bis in die Vertiefung des Deckels')
-    if g['napf_boden'] - KANAL_T_RING < DECKE_MIN - 1e-6:
+    # Napfraum: Radius wächst mit der Höhe, der Schacht endet bei leitung_oben
+    (_, za_), (_, zo_), (ro_, _), (ru_, _) = g['napfraum']
+    r_schacht = (ru_ - xn) + (ro_ - ru_) * max(0.0, g['leitung_oben'] - za_) / (zo_ - za_)
+    if _rechteck_abstand(((xn, xn), (0.0, 0.0)), ((lx0, lx1), (ly0, ly1))) < r_schacht + 2.0:
+        fehler.append('Schacht der Zuleitung zu dicht am Napfraum')
+    if g['napf_boden'] - KANAL_T_RING < DECKE_MIN - 1e-6 and g['kanal_x'][0] < xn + g['podest_r']:
         fehler.append('Kanal der Zuleitung zu dicht unter der Mulde')
     for x, y in ring_rippen(g):
         if _rechteck_abstand(((x, x), (y, y)), (g['griff'][:2], g['griff'][2:])) < 3:
             fehler.append('Klemmrippe des Antennendeckel_keil an der Kerbe')
     if g['breite'] - g['va'] < 3:
         fehler.append('Vertiefung des Deckels zu dicht an der Seite des Keils')
-    # Taschen für die Laschen: nicht am Kanal
+    # Taschen für die Laschen: nicht am Kanal oder am Schacht
     kanal = (g['kanal_x'], (KANAL_Y - KANAL_B / 2, KANAL_Y + KANAL_B / 2))
     for vz in (1, -1):
         tasche = (m['tasche_x'], tuple(sorted((vz * LASCHE_Y - LASCHE_B / 2 - 0.2, vz * LASCHE_Y + LASCHE_B / 2 + 0.2))))
         if _rechteck_abstand(tasche, kanal) < 2:
             fehler.append('Tasche für die Lasche schneidet den Kanal der Zuleitung')
-    if m['tasche_d'] > g['h'] - 2.5:
-        fehler.append('Tasche zu tief für den Sockel')
+    # Seitenwände: von vorn bis zur Box, der ganze Keil liegt zwischen ihnen
     luft = m['gang_y'] - g['breite']
-    zeilen.append('Sockel {:.0f} mm breit (Box {:.0f} mm), zu den Seitenwänden je {:.1f} mm. Die Seitenwände beginnen am Kamm, '
-                  'der Keil liegt davor'.format(2 * g['breite'], SOCKEL_B, luft))
+    zeilen.append('Sockel {:.0f} mm breit (Box {:.0f} mm), zu den Seitenwänden je {:.1f} mm. Die Seitenwände reichen vom vorderen '
+                  'Ende des Keils bis zur Box, Keil und Napf liegen dazwischen'.format(2 * g['breite'], SOCKEL_B, luft))
     if luft < 3:
         fehler.append('Sockel_keil zu breit für den Gang zwischen den Seitenwänden')
-    zeilen.append('Die Katze frisst über den Kamm: {:.0f} mm hoch, {:.0f} mm über dem Napfrand, {:.0f} mm vor der Napfmitte'.format(
-        g['kamm'], g['kamm'] - rand, xb - g['x_r']))
+    if m['wand_x'][0] > g['x_vorn'] + 1e-6:
+        fehler.append('Seitenwände beginnen hinter dem vorderen Ende des Keils')
     if MIT_VL53L0X:
-        tf = math.tan(math.radians(SENSOR_FOV / 2))
-        frei = [z for z in m['sensor_mitten'] if sicht_frei(m, z) >= SICHT_LUFT and
-                z - SENSOR_CHIP_H / 2 - tf * (m['sensor_x'] - g['x_r']) - g['kamm'] >= SICHT_LUFT]
-        if not frei:
-            fehler.append('Der VL53L0X sähe den Kamm des Keils (MIT_VL53L0X = False oder KEIL_NEIGUNG kleiner)')
+        fehler.append('Mit dem Keil bis an die Box sieht der VL53L0X nur den Kamm: MIT_VL53L0X = False')
 
 
 def ring_zuleitung(m, g):
@@ -1370,7 +1448,7 @@ def pruefen():
                       'Lesemodul bei abgenommener Box auf Höhe des Bodens einsetzen, dann die Box ansetzen'.format(
                           schraeg(m)['oben'], oz1))
     elif SOCKEL in ('rund', 'ring', 'keil'):
-        hr = rund(m)['h'] if SOCKEL == 'rund' else SOCKEL_H
+        hr = rund(m)['h'] if SOCKEL == 'rund' else (keil(m)['kamm'] if SOCKEL == 'keil' else SOCKEL_H)
         ml, mb, mh = MODUL_RUND
         if min(ml, mb) + 2 > oy1 - oy0 or mh + 1 > oz1 - oz0:
             fehler.append('Das zweite Lesemodul ({:.0f} x {:.0f} x {:.0f} mm) passt nicht durch die Montageöffnung'.format(
@@ -1579,7 +1657,7 @@ def pruefen():
     else:
         sockel = {'Sockel_flach': (L, SOCKEL_B, SOCKEL_H),
                   'Antennendeckel': (m['ad_zunge'][1] - ax0, ay1 - ay0, ANT_DECKEL_D)}
-    x_anfang = min(0.0, m['wand_x'][0], g['x_vorn'] if SOCKEL != 'flach' else 0.0)   # vorderstes Teil
+    x_anfang = min(m['wand_x'][0], g['x_vorn'] if SOCKEL != 'flach' else 0.0)   # vorderstes Teil
     teile = dict(sockel, **{
         'Elektronikbox': (m['box_x'][1] - m['box_x'][0] + LASCHE_L, SOCKEL_B + 2 * SCHWALBE[2], BOX_H),
         'Elektronikbox_Schieber': (m['schieber_z'][1] - m['schieber_z'][0], sy1 - sy0, SCHIEBER_D),   # flach
@@ -2199,19 +2277,20 @@ def sockel_rund_bauen(b, m):
 
 
 def _keil_oberkante(kante, g, tol=0.1):
-    """True für Kanten der Oberseite des Keils, die gerundet werden: vorn, seitlich an der Schräge und die Kanten der
-    flachen Fläche (Mulde, Fuß der Rückseite). Nicht: Vertiefung des Deckels und Kerbe (Deckel sitzt bündig)."""
+    """True für Kanten der Oberseite des Keils, die gerundet werden: vorn, seitlich an der Schräge, der Rand des
+    Napfraums und die Kanten der Ablage (Mulde, Rand). Nicht: Vertiefung des Deckels und Kerbe (Deckel sitzt bündig),
+    Rand der Rundung am Kamm."""
     ca, sa = g['s']
     Tx, Tz = g['T']
     for p in (kante.startVertex.geometry, kante.endVertex.geometry):
         x, y, z = p.x * 10, p.y * 10, p.z * 10
-        auf_flach = x >= g['x_r'] - tol and abs(z - g['h']) < tol
-        auf_schraege = x <= g['x_r'] + tol and abs(z - g['schraege'](x)) < tol
-        if not (auf_flach or auf_schraege):
+        auf_ablage = abs(z - g['ablage']) < tol and math.hypot(x - g['napf_x'], y) < g['podest_r'] + tol
+        auf_schraege = abs(z - g['schraege'](x)) < tol
+        if not (auf_ablage or auf_schraege):
             return False
-        if auf_schraege and not auf_flach:
-            u = (x - Tx) / ca
-            if math.hypot(u, y) < g['va'] + 3.0 and abs(y) < g['breite'] - 1.0:   # an der Vertiefung oder Kerbe
+        if auf_schraege and not auf_ablage:
+            r = math.hypot((x - Tx) / ca, y)
+            if g['vi'] - 1.0 < r < g['va'] + 3.0 and abs(y) < g['breite'] - 1.0:   # an der Vertiefung oder Kerbe
                 return False
             if x > g['x_r'] - 2 * KAMM_R - 1.0 and abs(y) < g['breite'] - 1.0:    # Rand der Rundung am Kamm
                 return False
@@ -2219,16 +2298,24 @@ def _keil_oberkante(kante, g, tol=0.1):
 
 
 def sockel_keil_bauen(b, m):
-    """Sockel_keil (Rev. 23): Profil (Schnitt längs) über die ganze Breite, vorn die Schräge mit Ringnut und Vertiefung
-    für den Antennendeckel_keil von oben, hinten die flache Fläche mit der Napfmulde, Schacht und Kanal der Zuleitung,
-    Taschen und Zapfen wie beim flachen Sockel. Wie modelliert drucken (Unterseite aufs Bett): Schräge, Nut und
-    Vertiefung zeigen nach oben, keine Stützen."""
+    """Sockel_keil (Rev. 24): Profil (Schnitt längs) über die ganze Breite, die Schräge von vorn bis an die Box mit
+    Ringnut und Vertiefung für den Antennendeckel_keil von oben. Mitten im Ring die Ablage mit der Napfmulde und darüber
+    der Napfraum (Kegel wie der Napf). Schacht und Kanal der Zuleitung, Taschen und Zapfen wie beim flachen Sockel. Wie
+    modelliert drucken (Unterseite aufs Bett): Schräge, Nut, Vertiefung und Napfraum zeigen nach oben, keine Stützen."""
     g = keil(m)
-    L, h = m['L'], g['h']
+    L = m['L']
     s = b.profil_xz('Sockel_keil', g['profil'], 2 * g['breite'])
     b.kanten_runden(s, _senkrecht, ECKE_R, 'Sockel Ecken')
     b.kanten_runden(s, lambda k: _kante_bei(k, z=g['kamm']), KAMM_R, 'Kamm')
-    b.zylinder('Sockel_Mulde', m['xb'], 0, MULDE_D, g['napf_boden'], h + 1, WEG, s)
+    # Ablage für den Napf: Podest bis zur Ablage (vorn steht es etwas über der Schräge), darüber der Napfraum, darin die Mulde
+    xn, H = g['napf_x'], g['ablage']
+    b.zylinder('Sockel_Ablage', xn, 0, 2 * g['podest_r'], 0, H, DAZU, s)
+    try:
+        raum = b.drehkoerper('Sockel_Napfraum', g['napfraum'], xn)
+        b.abziehen(s, raum)
+    except:
+        b.warnungen.append('Napfraum ließ sich nicht ausschneiden: Sockel_keil nicht drucken, Fehler melden')
+    b.zylinder('Sockel_Mulde', xn, 0, MULDE_D, g['napf_boden'], H + 1, WEG, s)
     # Ringnut und Vertiefung für den Deckel: flach um den Ursprung bauen (Oberfläche z = 0), kippen, abziehen
     nut = b.zylinder('Sockel_Nut', 0, 0, 2 * g['ra'], -g['tief'], -ANT_DECKEL_D + 0.01)
     b.zylinder('Sockel_Nut_innen', 0, 0, 2 * g['ri'], -g['tief'] - 1, 1, WEG, nut)
@@ -2824,29 +2911,29 @@ def rund_hinweise(m):
 
 
 def keil_hinweise(m):
-    """Druck und Zusammenbau des Keils vor dem Napf (Rev. 23), Bericht in Fusion und docs/12."""
+    """Druck und Zusammenbau des Keils mit dem Napf im Ring (Rev. 24), Bericht in Fusion und docs/12."""
     g = keil(m)
     bedarf = ring_zuleitung(m, g)
     verl = max(0, math.ceil((bedarf - RUND_ZULEITUNG) / 10) * 10)
     return [
-        'Winkel {:.0f}° (KEIL_NEIGUNG). Für einen anderen Winkel KEIL_NEIGUNG ändern und nur Sockel_keil neu drucken, der '
-        'Antennendeckel_keil passt bei jedem Winkel. Ab ca. 28° passt der Sockel auf den A1.'.format(g['grad']),
+        'Winkel {:.0f}° (KEIL_NEIGUNG), Napf {:.0f} mm vor der Ringmitte (KEIL_NAPF_VERSATZ). Für einen anderen Winkel nur '
+        'Sockel_keil neu drucken, der Antennendeckel_keil passt bei jedem Winkel.'.format(g['grad'], g['versatz']),
         'Drucken (PETG, ohne Stützen): Sockel_keil wie modelliert (Unterseite aufs Bett, {:.0f} x {:.0f} mm, {:.0f} mm hoch, '
         'Infill 10-15 %), Antennendeckel_keil flach (im Modell liegt er schräg, im Slicer auf die große Fläche legen). '
-        'Box, Seitenwände und Schieber bleiben.'.format(m['L'] - g['x_vorn'], 2 * g['breite'], g['kamm']),
-        'Zuleitung: {:.0f} mm, bis ins Lesemodul nötig ca. {:.0f} mm. Am Modul ablöten (Pin 1 und 2) und um mindestens {:.0f} mm '
-        'verlängern: zwei Litzen verdrillt, Lötstellen mit Schrumpfschlauch, sie liegen im Kanal unter dem Sockel ({:.0f} mm '
-        'tief). Danach den Trimmer neu abgleichen.'.format(RUND_ZULEITUNG, bedarf, verl + 20, KANAL_T_RING),
-        'Antenne einlegen: von oben in die Ringnut der Schräge legen und so drehen, dass die Zuleitung hinten rechts (aus '
-        'Sicht der Katze, bei y = {:.0f}) am Schacht liegt. Die Zuleitung von oben durch den Schacht in den Kanal unter dem '
-        'Sockel fädeln und nach hinten zur Box legen. Antennendeckel_keil eindrücken, bis er bündig ist (Klemmrippen). '
-        'Öffnen: an der Kerbe vorn heraushebeln.'.format(KANAL_Y),
-        'Lesemodul: Zuleitung verlängern, ans Modul löten, das Modul der Länge nach durch die Montageöffnung in die Box, '
-        'quer vor den Sensorschacht, Zuleitung in die Kerbe des Schiebers. Box hinter den Sockel stellen, Sockel auf die '
-        'Laschen absenken.',
-        'Napf flach in der Mulde (Napfboden {:.1f} mm), er lässt sich nach oben herausnehmen. Die Katze frisst über den Kamm '
-        '({:.0f} mm hoch, {:.0f} mm über dem Napfrand). VL53L0X ausgebaut (MIT_VL53L0X = False).'.format(
-            g['napf_boden'], g['kamm'], g['kamm'] - g['napf_boden'] - NAPF_H),
+        'Box und Schieber bleiben, die Seitenwände werden länger ({:.0f} mm): neu drucken.'.format(
+            m['L'] - g['x_vorn'], 2 * g['breite'], g['kamm'], m['wand_x'][1] - m['wand_x'][0]),
+        'Zuleitung: {:.0f} mm, bis ins Lesemodul nötig ca. {:.0f} mm.{} Antenne von oben in die Ringnut legen, so drehen, dass '
+        'die Zuleitung hinten rechts (aus Sicht der Katze, bei y = {:.0f}) am Schacht liegt, von oben durch den Schacht in den '
+        'Kanal unter dem Sockel und zur Box. Dafür die Zuleitung am Modul ablöten (Pin 1 und 2). Danach den Trimmer neu '
+        'abgleichen.'.format(RUND_ZULEITUNG, bedarf,
+                             ' Um mindestens {:.0f} mm verlängern (zwei Litzen verdrillt, Schrumpfschlauch).'.format(verl + 20)
+                             if verl > 0 else '', KANAL_Y),
+        'Antennendeckel_keil eindrücken, bis er bündig ist (Klemmrippen). Öffnen: an der Kerbe vorn heraushebeln.',
+        'Lesemodul: Der Keil steht hinten {:.0f} mm hoch vor der Montageöffnung. Das Modul bei abgenommener Box der Länge nach '
+        'durch die Montageöffnung legen, Zuleitung in die Kerbe des Schiebers, dann die Box hinter den Sockel stellen und den '
+        'Sockel auf die Laschen absenken.'.format(g['kamm']),
+        'Napf in den Napfraum mitten im Ring auf die Ablage stellen (Napfboden {:.1f} mm, Rand {:.1f} mm), er lässt sich nach '
+        'oben herausnehmen. VL53L0X ausgebaut (MIT_VL53L0X = False).'.format(g['napf_boden'], g['napf_boden'] + NAPF_H),
         "Zurück zum Ring um den Napf: SOCKEL = 'ring', zur flachen runden Antenne: SOCKEL = 'rund'.",
         'REF_-Körper nicht drucken.',
     ]
@@ -3019,7 +3106,7 @@ def schnitt_svg(pfad):
     Sichtfeld des VL53L0X als SVG, maßstäblich, Maße aus masse(), schraeg() und rund(). Gezeichnet wird
     der Sockel, den SOCKEL wählt. Aufruf: python3 Napfstation.py --schnitt"""
     m = masse()
-    sk, x_min, z_max, rand = 3.0, (min(-40.0, keil(m)['x_vorn'] - 10) if SOCKEL == 'keil' else -40.0), 195.0, 20.0
+    sk, x_min, z_max, rand = 3.0, min(-40.0, m['xb'] - NAPF_OBEN_D / 2 - 80.0), 195.0, 20.0
     y_max = 100.0                                   # Draufsicht von y = +100 (links) bis -100 (rechts)
     plan_oben = rand + (z_max + 40.0) * sk          # Draufsicht unter dem Schnitt
     X = lambda x: rand + (x - x_min) * sk
@@ -3088,8 +3175,20 @@ def schnitt_svg(pfad):
     # Sockel, Schlitz bzw. Nut, Mulde, Antenne
     if SOCKEL == 'keil':
         g = keil(m)
-        welt, h = g['welt'], g['h']
+        welt = g['welt']
         poly(g['profil'], holz + dunkel)
+        xn, H = g['napf_x'], g['ablage']
+        rechteck(xn - g['podest_r'], xn + g['podest_r'], 0, H, holz + 'stroke="none"')          # Ablage
+        (_, za_), (_, zo_), (ro_, _), (ru_, _) = g['napfraum']
+        poly([(2 * xn - ru_, H), (ru_, H), (ro_, zo_), (2 * xn - ro_, zo_)], 'fill="#fff" stroke="none"')   # Napfraum
+        for xs_ in (-1, 1):                                               # Wand des Napfraums nur im Keil zeichnen
+            x_a, x_b = xn + xs_ * (ru_ - xn), xn + xs_ * (ro_ - xn)
+            z_b = H + (zo_ - H) * 1.0
+            pkt = [(x_a + (x_b - x_a) * i / 40.0, H + (z_b - H) * i / 40.0) for i in range(41)]
+            pkt = [(x, z) for x, z in pkt if z <= g['schraege'](x) + 0.01 and g['x_vorn'] <= x <= m['L']]
+            if len(pkt) > 1:
+                linie(pkt[0][0], pkt[0][1], pkt[-1][0], pkt[-1][1], dunkel)
+        linie(xn - g['podest_r'], H, xn + g['podest_r'], H, dunkel)
 
         def schnitt_uw(u0, u1, w0, w1, stil):
             poly([welt(u, 0.0, w)[0::2] for u, w in ((u0, w0), (u1, w0), (u1, w1), (u0, w1))], stil)
@@ -3103,13 +3202,13 @@ def schnitt_svg(pfad):
         (lx0, lx1), _ = g['leitung_loch']                # Schacht der Zuleitung (bei y = KANAL_Y, hinter dem Schnitt)
         poly([(lx0, 0), (lx1, 0), (lx1, g['leitung_oben']), (lx0, g['leitung_oben'])], 'fill="none" stroke="#777" ' +
              gestrichelt)
-        mulde_b, oben = g['napf_boden'], h
-        text(g['x_vorn'] + 2, 70, 'Antenne Ø {:.0f} versteckt im Keil, {:.0f}°'.format(RUND_AUSSEN, g['grad']),
-             'font-size="12" fill="#7a4a1f"')
-        text(g['x_r'] - 62, g['kamm'] + 8, 'Kamm {} mm'.format(zahl(g['kamm'])), 'font-size="11" fill="#555"')
-        text(g['x_vorn'] + 2, -9, 'Zuleitung durch den Schacht im Keil (gestrichelt) in den Kanal unter dem Sockel, zur Box',
+        mulde_b, oben = g['napf_boden'], H
+        text(g['x_vorn'] - 30, 100, 'Antenne Ø {:.0f} versteckt im Keil, {:.0f}°, Napf mitten im Ring'.format(
+            RUND_AUSSEN, g['grad']), 'font-size="12" fill="#7a4a1f"')
+        text(m['L'] - 62, g['kamm'] + 8, 'Kamm {} mm'.format(zahl(g['kamm'])), 'font-size="11" fill="#555"')
+        text(g['x_vorn'] - 30, -9, 'Zuleitung durch den Schacht im Keil (gestrichelt) in den Kanal unter dem Sockel, zur Box',
              'font-size="11" fill="#555"')
-        titel = 'Keil vor dem Napf, {:.0f}°'.format(g['grad'])
+        titel = 'Keil mit Napf im Ring, {:.0f}°'.format(g['grad'])
     elif SOCKEL == 'ring':
         g = ring(m)
         welt, ebene, h = g['welt'], g['ebene'], g['h']
@@ -3212,14 +3311,12 @@ def schnitt_svg(pfad):
         umriss_keil(g['vi'], 'fill="#dccfb4" stroke="none"')
         umriss_keil((RUND_AUSSEN + RUND_INNEN) / 4, 'fill="none" stroke="#b87333" stroke-width="{:.1f}"'.format(
             (RUND_AUSSEN - RUND_INNEN) / 2 * sk))
-        linie_plan = g['x_r']
-        rechteck(linie_plan - 0.5, linie_plan + 0.5, -g['breite'], g['breite'], 'fill="#333" stroke="none"', plan=True)
+        kreis(g['napf_x'], 0, g['podest_r'], 'fill="none" stroke="#333" stroke-width="1"')
         (lx0, lx1), (ly0, ly1) = g['leitung_loch']
         rechteck(lx0, lx1, ly0, ly1, 'fill="#777" stroke="none"', plan=True)
         kanal_x = g['kanal_x']
         text(g['x_vorn'] + 4, g['breite'] - 10, 'Keil, Antenne Ø {:.0f} unter dem Deckel'.format(RUND_AUSSEN),
              'font-size="12" fill="#7a4a1f"', plan=True)
-        text(g['x_r'] + 2, g['breite'] - 10, 'Kamm', 'font-size="11" fill="#555"', plan=True)
     elif SOCKEL == 'ring':
         bogen = [(g['sockel_x'] + g['rs'] * math.cos(w), g['rs'] * math.sin(w))
                  for w in [math.pi / 2 + math.pi * i / 48 for i in range(49)]]
