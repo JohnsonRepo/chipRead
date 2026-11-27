@@ -53,7 +53,7 @@ except ImportError:            # außerhalb von Fusion: nur Maßprüfung
     adsk = None
 
 SKRIPT_NAME = 'Napfstation'    # = Dateiname des Skripts
-REVISION = 17                  # bei jeder Änderung hochzählen
+REVISION = 18                  # bei jeder Änderung hochzählen
 # r1: Erste Fassung (Vorgabe 23.11.2026): Antenne flach in einer Nut unter dem Sockel,
 #     Napfmulde Ø 80, Box hinter dem Napf mit Schacht für den VL53L0X.
 # r2: Sockellänge richtet sich auch nach Antenne, Sammelkanal und Taschen. Mit kleinem
@@ -134,6 +134,11 @@ REVISION = 17                  # bei jeder Änderung hochzählen
 #     MODUL die Montageöffnung der schon gedruckten Box bestimmt). Es geht der Länge nach durch die
 #     Montageöffnung und liegt in der Box quer vor dem Sensorschacht. Die Dicke des Rings ist noch
 #     nicht gemessen (RUND_DICKE 2,5 mm angenommen).
+# r18: Sockel_rund gedruckt (27.11.2026): Die Antenne passte nicht ganz in die Ringnut (Ø 126-134),
+#     sie lag ca. 2-3 mm breiter und wurde vom Antennendeckel gestaucht. Der Ring aus Lackdraht ist
+#     nicht ganz rund und federt auf. Eigenes Spiel für die runde Nut: außen 5,5 mm statt 1,5 mm je
+#     Seite (RUND_SPIEL_AUSSEN), innen 2,5 mm (RUND_SPIEL_INNEN), Nut jetzt Ø 124-142. Sockel und
+#     Antennendeckel werden dadurch breiter: beide neu drucken.
 
 # True: nur die Passprobe statt der Station (eigenes Dokument). Danach die gefundenen Spiele
 # unten eintragen und wieder False setzen.
@@ -213,6 +218,10 @@ RUND_AUSSEN = 131.0            # gemessen 26.11.2026 (Händler: D130)
 RUND_INNEN = 129.0             # gemessen 26.11.2026, der Ring ist nur 1 mm breit
 RUND_DICKE = 2.5               # noch nicht gemessen: Annahme, bei 1 mm Ringbreite reichlich
 RUND_ZULEITUNG = 110.0         # gemessen 26.11.2026, bis zum Modul
+# Spiel der Ringnut je Seite (Rev. 18): Mit 1,5 mm (NUT_SPIEL) lag der Ring ca. 2-3 mm breiter als
+# die Nut und wurde gestaucht. Zu viel Spiel stört beim Test nicht, in der Falle füllt Silikon.
+RUND_SPIEL_AUSSEN = 5.5        # Nut außen Ø 131 + 2 x 5,5 = 142
+RUND_SPIEL_INNEN = 2.5         # Nut innen Ø 129 - 2 x 2,5 = 124
 MODUL_RUND = (45.0, 20.0, 4.0) # zweites Lesemodul: Länge, Breite, Höhe mit Bauteilen (gemessen 26.11.2026)
 RAND_RUND = 7.0                # Sockel außen um die Vertiefung des Antennendeckels (vorn die Kerbe)
 RUND_RIPPEN = 8                # Klemmrippen am Außenrand des runden Antennendeckels
@@ -464,8 +473,8 @@ def rund(m):
     beim flachen Sockel ANTENNE_VERSATZ vor der Napfmitte (laut sim/teststation.py, Teil 5, auch
     für Ø 130 am besten). Nut, Luft und Antennendeckel wie beim flachen Sockel."""
     xc, L = m['xa'], m['L']
-    ra = RUND_AUSSEN / 2 + NUT_SPIEL                    # Nut außen
-    ri = max(1.0, RUND_INNEN / 2 - NUT_SPIEL)            # Nut innen
+    ra = RUND_AUSSEN / 2 + RUND_SPIEL_AUSSEN            # Nut außen (Rev. 18: eigenes Spiel)
+    ri = max(1.0, RUND_INNEN / 2 - RUND_SPIEL_INNEN)     # Nut innen
     nut_z = (ANT_DECKEL_D, ANT_DECKEL_D + RUND_DICKE + NUT_LUFT)
     h = nut_z[1] + DECKE_MIN + MULDE_T                   # über der Nut DECKE_MIN unter der Mulde
     va, vi = ra + ANT_DECKEL_RAND, max(1.0, ri - ANT_DECKEL_RAND)   # Vertiefung des Antennendeckels
@@ -688,10 +697,10 @@ def _pruefen_rund(m, zeilen, fehler):
     zeilen.append('Runde Antenne Ø {:.0f} mm (innen Ø {:.0f}, gemessen; {:.1f} mm dick angenommen) flach, Mitte {:.0f} mm '
                   'vor der Napfmitte, {:.1f} mm unter dem Napfboden'.format(
                       RUND_AUSSEN, RUND_INNEN, RUND_DICKE, xb - xc, g['napf_boden'] - sum(g['antenne_z']) / 2))
-    zeilen.append('Ringnut Ø {:.0f}–{:.0f} mm ({:.1f} mm Spiel je Seite), {:.1f} mm tief ({:.1f} mm Luft über der Antenne), '
-                  'Kanal {:.0f} x {:.1f} mm bei y = {:.0f} zur Box. Über der Nut {:.1f} mm, unter der Mulde {:.1f} mm'.format(
-                      2 * g['ri'], 2 * g['ra'], NUT_SPIEL, z1 - z0, NUT_LUFT, KANAL_B, z1 - z0, KANAL_Y, g['h'] - z1,
-                      g['napf_boden'] - z1))
+    zeilen.append('Ringnut Ø {:.0f}–{:.0f} mm (Spiel außen {:.1f}, innen {:.1f} mm), {:.1f} mm tief ({:.1f} mm Luft über der '
+                  'Antenne), Kanal {:.0f} x {:.1f} mm bei y = {:.0f} zur Box. Über der Nut {:.1f} mm, unter der Mulde {:.1f} '
+                  'mm'.format(2 * g['ri'], 2 * g['ra'], RUND_SPIEL_AUSSEN, RUND_SPIEL_INNEN, z1 - z0, NUT_LUFT, KANAL_B,
+                              z1 - z0, KANAL_Y, g['h'] - z1, g['napf_boden'] - z1))
     zeilen.append('Antennendeckel_rund: Ring Ø {:.0f} / {:.0f} x {:.1f} mm mit Zunge bis zur Hinterkante, {} Klemmrippen, '
                   'Kerbe vorn, bündig in der Unterseite'.format(2 * g['va'], 2 * g['vi'], ANT_DECKEL_D, RUND_RIPPEN))
     if not 0 < RUND_INNEN < RUND_AUSSEN - 1:

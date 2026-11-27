@@ -12,14 +12,14 @@
 <line x1="618.8" y1="365.0" x2="20.0" y2="497.8" stroke="#c33" stroke-dasharray="3 3"/>
 <polygon points="618.8,378.0 623.6,378.0 623.6,340.2 618.8,340.2" fill="#c33" stroke="none"/>
 <text x="636.2" y="347.0" font-size="12" fill="#c33">VL53L0X 80 mm</text>
-<polygon points="93.5,605.0 610.1,605.0 610.1,577.4 93.5,577.4" fill="#dccfb4" stroke="#333" stroke-width="1.2"/>
-<polygon points="123.5,600.5 135.5,600.5 135.5,590.0 123.5,590.0" fill="#fff" stroke="none"/>
-<polygon points="114.5,605.0 144.5,605.0 144.5,600.5 114.5,600.5" fill="#9a9a9a" stroke="none"/>
+<polygon points="81.5,605.0 610.1,605.0 610.1,577.4 81.5,577.4" fill="#dccfb4" stroke="#333" stroke-width="1.2"/>
+<polygon points="111.5,600.5 138.5,600.5 138.5,590.0 111.5,590.0" fill="#fff" stroke="none"/>
+<polygon points="102.5,605.0 147.5,605.0 147.5,600.5 102.5,600.5" fill="#9a9a9a" stroke="none"/>
 <polygon points="128.0,600.5 131.0,600.5 131.0,593.0 128.0,593.0" fill="#b87333" stroke="none"/>
-<polygon points="513.5,600.5 525.5,600.5 525.5,590.0 513.5,590.0" fill="#fff" stroke="none"/>
-<polygon points="504.5,605.0 534.5,605.0 534.5,600.5 504.5,600.5" fill="#9a9a9a" stroke="none"/>
+<polygon points="510.5,600.5 537.5,600.5 537.5,590.0 510.5,590.0" fill="#fff" stroke="none"/>
+<polygon points="501.5,605.0 546.5,605.0 546.5,600.5 501.5,600.5" fill="#9a9a9a" stroke="none"/>
 <polygon points="518.0,600.5 521.0,600.5 521.0,593.0 518.0,593.0" fill="#b87333" stroke="none"/>
-<text x="99.5" y="632.0" font-size="11" fill="#7a4a1f">Antenne Ø 131 in der Ringnut, darunter der Antennendeckel</text>
+<text x="87.5" y="632.0" font-size="11" fill="#7a4a1f">Antenne Ø 131 in der Ringnut, darunter der Antennendeckel</text>
 <polygon points="330.5,586.4 558.5,586.4 558.5,575.9 330.5,575.9" fill="#fff" stroke="none"/>
 <polygon points="332.0,586.4 557.0,586.4 602.0,451.4 287.0,451.4" fill="#cfe3f3" fill-opacity="0.8" stroke="#333" stroke-width="1.2"/>
 <text x="354.5" y="518.9" font-size="12">Napf, Boden 6,2 mm</text>
@@ -29,17 +29,17 @@
 <line x1="611.0" y1="608.0" x2="611.0" y2="620.0" stroke="#666" stroke-width="0.8"/>
 <text x="587.0" y="656.0" font-size="11" fill="#555">Box 157</text>
 <text x="26.0" y="545.0" font-size="13">◀ Katze</text>
-<text x="26.0" y="44.0" font-size="14" font-weight="bold">Napfstation, Sockel für die runde Antenne (Rev. 17): Schnitt in der Mitte und Draufsicht, Maße in mm</text>
+<text x="26.0" y="44.0" font-size="14" font-weight="bold">Napfstation, Sockel für die runde Antenne (Rev. 18): Schnitt in der Mitte und Draufsicht, Maße in mm</text>
 <text x="26.0" y="737.0" font-size="13" font-weight="bold">Draufsicht</text>
 <polygon points="272.0,755.0 797.0,755.0 797.0,737.0 272.0,737.0" fill="#eee" stroke="#999"/>
 <polygon points="272.0,1295.0 797.0,1295.0 797.0,1313.0 272.0,1313.0" fill="#eee" stroke="#999"/>
 <polygon points="611.0,1220.0 883.4,1220.0 883.4,830.0 611.0,830.0" fill="#eee" stroke="#333" stroke-width="1.2"/>
 <text x="629.0" y="1025.0" font-size="12">Box</text>
-<polygon points="610.1,1256.0 610.1,794.0 324.5,794.0 309.4,794.5 294.3,796.0 279.4,798.4 264.7,801.9 250.2,806.3 236.1,811.6 222.3,817.8 209.0,824.9 196.2,832.9 183.9,841.7 172.2,851.3 161.2,861.7 150.8,872.7 141.2,884.4 132.4,896.7 124.4,909.5 117.3,922.8 111.1,936.6 105.8,950.7 101.4,965.2 97.9,979.9 95.5,994.8 94.0,1009.9 93.5,1025.0 94.0,1040.1 95.5,1055.2 97.9,1070.1 101.4,1084.8 105.8,1099.3 111.1,1113.4 117.3,1127.2 124.4,1140.5 132.4,1153.3 141.2,1165.6 150.8,1177.3 161.2,1188.3 172.2,1198.7 183.9,1208.3 196.2,1217.1 209.0,1225.1 222.3,1232.2 236.1,1238.4 250.2,1243.7 264.7,1248.1 279.4,1251.6 294.3,1254.0 309.4,1255.5 324.5,1256.0" fill="#dccfb4" stroke="#333" stroke-width="1.2"/>
-<circle cx="324.5" cy="1025.0" r="210.0" fill="none" stroke="#777" stroke-dasharray="4 3"/>
+<polygon points="610.1,1268.0 610.1,782.0 324.5,782.0 308.6,782.5 292.8,784.1 277.1,786.7 261.6,790.3 246.4,794.9 231.5,800.5 217.0,807.1 203.0,814.6 189.5,823.0 176.6,832.2 164.3,842.3 152.7,853.2 141.8,864.8 131.7,877.1 122.5,890.0 114.1,903.5 106.6,917.5 100.0,932.0 94.4,946.9 89.8,962.1 86.2,977.6 83.6,993.3 82.0,1009.1 81.5,1025.0 82.0,1040.9 83.6,1056.7 86.2,1072.4 89.8,1087.9 94.4,1103.1 100.0,1118.0 106.6,1132.5 114.1,1146.5 122.5,1160.0 131.7,1172.9 141.8,1185.2 152.7,1196.8 164.3,1207.7 176.6,1217.8 189.5,1227.0 203.0,1235.4 217.0,1242.9 231.5,1249.5 246.4,1255.1 261.6,1259.7 277.1,1263.3 292.8,1265.9 308.6,1267.5 324.5,1268.0" fill="#dccfb4" stroke="#333" stroke-width="1.2"/>
+<circle cx="324.5" cy="1025.0" r="222.0" fill="none" stroke="#777" stroke-dasharray="4 3"/>
 <circle cx="324.5" cy="1025.0" r="195.0" fill="none" stroke="#b87333" stroke-width="3.0"/>
-<text x="249.5" y="1202.0" font-size="12" fill="#7a4a1f">Antenne Ø 131</text>
-<polygon points="507.7,1109.0 610.1,1109.0 610.1,1091.0 507.7,1091.0" fill="none" stroke="#777" stroke-dasharray="4 3"/>
+<text x="249.5" y="1214.0" font-size="12" fill="#7a4a1f">Antenne Ø 131</text>
+<polygon points="520.7,1109.0 610.1,1109.0 610.1,1091.0 520.7,1091.0" fill="none" stroke="#777" stroke-dasharray="4 3"/>
 <polygon points="564.8,920.0 610.1,920.0 610.1,860.0 564.8,860.0" fill="none" stroke="#777" stroke-dasharray="4 3"/>
 <polygon points="564.8,1130.0 610.1,1130.0 610.1,1190.0 564.8,1190.0" fill="none" stroke="#777" stroke-dasharray="4 3"/>
 <circle cx="444.5" cy="1025.0" r="112.5" fill="#cfe3f3" fill-opacity="0.8" stroke="#333" stroke-width="1.2"/>
