@@ -18,7 +18,8 @@
 namespace protokoll {
 
 constexpr size_t MAX_LAENGE = 180;
-constexpr const char* VERSION = "1.2";   // 1.1: Entfernungssensor (tof, tbes, tende), 1.2: Befehl live
+constexpr const char* VERSION = "1.3";   // 1.1: Entfernungssensor (tof, tbes, tende), 1.2: Befehl live,
+                                         // 1.3: Update über WLAN (Befehl update, Nachricht wlan)
 
 // Ein abgeschlossener Besuch, so wie er im Flash steht (36 Byte).
 struct Datensatz {
@@ -89,7 +90,20 @@ size_t tofBesuch(char* puffer, size_t n, const TofDatensatz& d, uint32_t offset)
 
 size_t tofEnde(char* puffer, size_t n, uint32_t naechste_id);
 
-enum class Art : uint8_t { Unbekannt, Zeit, Aufbau, Verlauf, Loeschen, Test, Status, TofSchwelle, TofVerlauf, Live };
+// Update über WLAN (1.3): Zustand des Update-Fensters, kommt bei jedem Wechsel.
+enum class WlanZustand : uint8_t {
+  Aus = 0,         // WLAN aus (Normalfall, auch nach Ablauf des Fensters)
+  Verbindet = 1,   // verbindet mit dem gespeicherten WLAN
+  Bereit = 2,      // verbunden, wartet auf ein Update (ip gesetzt)
+  KeineDaten = 3,  // kein WLAN eingerichtet (Konsole: wlan name …, wlan passwort …)
+  Fehler = 4,      // keine Verbindung (Name, Passwort, Reichweite)
+  Update = 5,      // Update läuft, danach startet die Station neu
+};
+
+// {"t":"wlan","w":2,"ip":"192.168.178.23"}, ip nur, wenn bekannt.
+size_t wlan(char* puffer, size_t n, WlanZustand w, const char* ip);
+
+enum class Art : uint8_t { Unbekannt, Zeit, Aufbau, Verlauf, Loeschen, Test, Status, TofSchwelle, TofVerlauf, Live, Update };
 
 struct Befehl {
   Art art = Art::Unbekannt;
@@ -99,7 +113,8 @@ struct Befehl {
 
 // Erkennt {"zeit":…}, {"aufbau":…,"name":"…"}, {"verlauf_ab":…}, {"loeschen":true},
 // {"test":true}, {"status":true}, {"tof_schwelle":…} (20–2000 mm), {"tof_verlauf_ab":…},
-// {"live":0|1} (1.2: Live-Werte des Sensors und Status-Takt aus bzw. an, App im Hintergrund).
+// {"live":0|1} (1.2: Live-Werte des Sensors und Status-Takt aus bzw. an, App im Hintergrund),
+// {"update":true} (1.3: WLAN an und auf ein Update warten).
 // Nur flache Objekte, mehr schickt die App nicht.
 Befehl befehlLesen(const char* json, size_t laenge);
 

@@ -97,6 +97,18 @@ struct SensorbesuchNachricht: Decodable, Equatable {
     var ohneLesung: Bool { nr.isEmpty }
 }
 
+/// Update über WLAN (ab Firmware 1.3): Zustand des Update-Fensters, kommt bei jedem Wechsel.
+struct WlanNachricht: Decodable, Equatable {
+    let w: Int          // Zustand, siehe WlanZustand
+    let ip: String?     // nur, wenn verbunden
+
+    enum Zustand: Int {
+        case aus = 0, verbindet = 1, bereit = 2, keineDaten = 3, fehler = 4, update = 5
+    }
+
+    var zustand: Zustand { Zustand(rawValue: w) ?? .aus }
+}
+
 enum Nachricht: Equatable {
     case status(StationStatus)
     case lesung(LesungNachricht)
@@ -105,6 +117,7 @@ enum Nachricht: Equatable {
     case tof(TofNachricht)
     case sensorbesuch(SensorbesuchNachricht)
     case sensorEnde(next: Int)
+    case wlan(WlanNachricht)
     case unbekannt(String)
 
     private struct Kopf: Decodable { let t: String }
@@ -123,6 +136,7 @@ enum Nachricht: Equatable {
             case "tof": return .tof(try dekoder.decode(TofNachricht.self, from: daten))
             case "tbes": return .sensorbesuch(try dekoder.decode(SensorbesuchNachricht.self, from: daten))
             case "tende": return .sensorEnde(next: try dekoder.decode(Ende.self, from: daten).next)
+            case "wlan": return .wlan(try dekoder.decode(WlanNachricht.self, from: daten))
             default: return .unbekannt(text)
             }
         } catch {
@@ -146,6 +160,8 @@ enum StationBefehl: Equatable {
     /// Live-Werte des Sensors und Status-Takt an (Vordergrund) oder aus (Hintergrund), ab Firmware 1.2.
     /// Ältere Firmware ignoriert den Befehl.
     case live(Bool)
+    /// WLAN an und auf ein Update warten (ab Firmware 1.3), Antwort kommt als „wlan“.
+    case update
 
     static let tofSchwelleBereich = 20...2000
 
@@ -162,6 +178,7 @@ enum StationBefehl: Equatable {
             return #"{"tof_schwelle":\#(begrenzt)}"#
         case .tofVerlaufAb(let id): return #"{"tof_verlauf_ab":\#(max(0, id))}"#
         case .live(let an): return #"{"live":\#(an ? 1 : 0)}"#
+        case .update: return #"{"update":true}"#
         }
     }
 

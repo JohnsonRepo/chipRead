@@ -8,10 +8,12 @@
 //
 // Über USB (115200 Baud) kommt ein Protokoll jeder Lesung. Befehle dort:
 // hilfe | status | test | zeit <unix> | aufbau <n> [name] | verlauf | loeschen |
-// tof | tof <mm> | tof roh | tofverlauf
+// tof | tof <mm> | tof roh | tofverlauf |
+// update | wlan | wlan name <SSID> | wlan passwort <Passwort> | wlan suchen | wlan aus | wlan loeschen
 
 #include <Arduino.h>
 #include <anwesenheit.h>
+#include <esp_ota_ops.h>
 #include <besuche.h>
 #include <fdxb.h>
 #include <protokoll.h>
@@ -19,6 +21,7 @@
 #include "anzeige.h"
 #include "ble.h"
 #include "config.h"
+#include "fernupdate.h"
 #include "speicher.h"
 #include "tof.h"
 
@@ -57,9 +60,9 @@ void zeitstempel() { Serial.printf("[%9.3f] ", millis() / 1000.0); }
 
 uint32_t unix(uint32_t ms) { return offset_uhr ? offset_uhr + ms / 1000 : 0; }
 
-void hinweisSetzen(const char* text) {
+void hinweisSetzen(const char* text, uint32_t dauer_ms = 5000) {
   snprintf(hinweis, sizeof(hinweis), "%s", text);
-  hinweis_bis_ms = millis() + 5000;
+  hinweis_bis_ms = millis() + dauer_ms;
 }
 
 protokoll::Datensatz datensatz(const besuche::Besuch& b) {
@@ -180,8 +183,9 @@ void tofSchwelleSetzen(uint16_t mm) {
 
 void tofZeigen() {
   uint16_t mm = melder.letzterWert();
-  Serial.printf("VL53L0X %s, %lu Messwerte, %lu I2C-Fehler\n", tof::vorhanden() ? "da" : "fehlt",
-                static_cast<unsigned long>(tof::messungen()), static_cast<unsigned long>(tof::fehler()));
+  Serial.printf("VL53L0X %s, %lu Messwerte, %lu I2C-Fehler, %lu Neustarts\n", tof::vorhanden() ? "da" : "fehlt",
+                static_cast<unsigned long>(tof::messungen()), static_cast<unsigned long>(tof::fehler()),
+                static_cast<unsigned long>(tof::neustarts()));
   if (mm == anwesenheit::KEIN_ZIEL)
     Serial.printf("Letzter Wert --, %s, Schwelle %u mm\n", melder.nah() ? "nah" : "fern",
                   melder.einstellung().schwelle_mm);
@@ -305,6 +309,57 @@ void selbsttest() {
   }
 }
 
+// --- Update über WLAN ------------------------------------------------------------
+
+void wlanMelden() {
+  size_t l = protokoll::wlan(puffer, sizeof(puffer), fernupdate::zustand(), fernupdate::ip());
+  if (l) ble::daten(puffer, l);
+  char t[20];
+  switch (fernupdate::zustand()) {
+    case protokoll::WlanZustand::Verbindet:
+      hinweisSetzen("WLAN ...", FERNUPDATE_VERBINDEN_MS);
+      break;
+    case protokoll::WlanZustand::Bereit:
+      snprintf(t, sizeof(t), "WLAN %s", fernupdate::ip());
+      hinweisSetzen(t, FERNUPDATE_FENSTER_MS);
+      break;
+    case protokoll::WlanZustand::KeineDaten:
+      hinweisSetzen("WLAN FEHLT");
+      break;
+    case protokoll::WlanZustand::Fehler:
+      hinweisSetzen("WLAN FEHLER");
+      break;
+    case protokoll::WlanZustand::Update:
+      hinweisSetzen("UPDATE ...", 60000);
+      break;
+    case protokoll::WlanZustand::Aus:
+      hinweis_bis_ms = millis();
+      break;
+  }
+}
+
+// Nach einem gelungenen Update über WLAN, vor dem Neustart: offene Besuche speichern, sonst
+// fehlen sie danach. Der App melden, dann Bluetooth sauber beenden.
+void vorUpdate() {
+  zaehler.abschliessen();
+  melder.abschliessen();
+  wlanMelden();   // die Hauptschleife steht während des Updates, also hier melden
+  delay(100);     // Meldungen an die App noch rausschicken
+  ble::beenden();
+}
+
+void wlanZeigen() {
+  static const char* const text[] = {"aus", "verbindet", "bereit für ein Update", "nicht eingerichtet",
+                                     "keine Verbindung", "Update läuft"};
+  uint8_t z = static_cast<uint8_t>(fernupdate::zustand());
+  Serial.printf("WLAN \"%s\", Passwort %s, %s", speicher::wlanName()[0] ? speicher::wlanName() : "(keins)",
+                speicher::wlanPasswort()[0] ? "gespeichert" : "fehlt", z < 6 ? text[z] : "?");
+  if (fernupdate::zustand() == protokoll::WlanZustand::Bereit)
+    Serial.printf(", IP %s (%s.local), noch %lu s", fernupdate::ip(), FERNUPDATE_NAME,
+                  static_cast<unsigned long>(fernupdate::restSekunden(millis())));
+  Serial.println();
+}
+
 // --- Befehle (App und USB-Konsole) -----------------------------------------------
 
 void uhrStellen(uint32_t zeit) {
@@ -353,6 +408,9 @@ void ausfuehren(const protokoll::Befehl& b) {
       zeitstempel();
       Serial.printf("Live-Werte %s\n", live ? "an" : "aus (App im Hintergrund)");
       if (live) tofLiveSenden();
+      break;
+    case protokoll::Art::Update:
+      fernupdate::starten(millis());   // die Hauptschleife meldet den Zustand an die App
       break;
     case protokoll::Art::Status:
     case protokoll::Art::Unbekannt:
@@ -440,6 +498,24 @@ void konsolenbefehl(char* s) {
   } else if (strcmp(s, "loeschen") == 0) {
     speicher::loeschen();
     Serial.println("Verlauf gelöscht (Chip- und Sensorbesuche)");
+  } else if (strcmp(s, "update") == 0) {
+    fernupdate::starten(millis());
+  } else if (strcmp(s, "wlan") == 0) {
+    wlanZeigen();
+  } else if (strncmp(s, "wlan name ", 10) == 0) {
+    speicher::wlanNameMerken(s + 10);
+    Serial.printf("WLAN-Name \"%s\" gespeichert\n", speicher::wlanName());
+  } else if (strncmp(s, "wlan passwort ", 14) == 0) {
+    speicher::wlanPasswortMerken(s + 14);
+    Serial.printf("WLAN-Passwort gespeichert (%u Zeichen)\n", static_cast<unsigned>(strlen(speicher::wlanPasswort())));
+  } else if (strcmp(s, "wlan suchen") == 0) {
+    fernupdate::suchen();
+  } else if (strcmp(s, "wlan aus") == 0) {
+    fernupdate::beenden();
+  } else if (strcmp(s, "wlan loeschen") == 0) {
+    fernupdate::beenden();
+    speicher::wlanLoeschen();
+    Serial.println("WLAN-Name und -Passwort gelöscht");
   } else if (strcmp(s, "status") == 0) {
     protokoll::Status st{millis() / 1000, offset_uhr != 0, speicher::boot(), speicher::aufbau(),
                          speicher::aufbauName(), speicher::anzahl(), zaehler.naechsteId(),
@@ -451,10 +527,12 @@ void konsolenbefehl(char* s) {
   } else {
     Serial.println("Befehle: status | test | zeit <unix> | aufbau <n> [name] | verlauf | loeschen");
     Serial.println("Sensor:  tof | tof <mm> (Schwelle) | tof roh (Messwerte an/aus) | tofverlauf");
+    Serial.println("Update:  update (WLAN-Fenster öffnen) | wlan | wlan name <SSID> | wlan passwort <Passwort> |");
+    Serial.println("         wlan suchen | wlan aus | wlan loeschen");
   }
 }
 
-char konsole[48];
+char konsole[112];   // reicht für "wlan passwort" mit 63 Zeichen
 size_t konsole_n = 0;
 
 void konsolePruefen() {
@@ -491,6 +569,10 @@ void setup() {
   delay(300);
   Serial.println();
   Serial.println("ChipRead Teststation");
+  // app0 nach dem Flashen per USB, nach jedem Update über WLAN wechselt es (app1, app0, …)
+  const esp_partition_t* platz = esp_ota_get_running_partition();
+  Serial.printf("Firmware %s, gebaut %s %s, läuft aus %s\n", protokoll::VERSION, __DATE__, __TIME__,
+                platz ? platz->label : "?");
 
   pinMode(TASTER_PIN, INPUT_PULLUP);
   pinMode(TEST_TX_PIN, INPUT);
@@ -512,6 +594,7 @@ void setup() {
   tof::begin();                       // nach anzeige::begin(), das den I2C-Bus startet
   uartStarten(-1);
   ble::begin(BLE_NAME);
+  fernupdate::begin(vorUpdate, wlanMelden);
 
   Serial.printf("Start %u, %lu Besuche gespeichert, nächste ID %lu, Aufbau %u \"%s\"\n", speicher::boot(),
                 static_cast<unsigned long>(speicher::anzahl()), static_cast<unsigned long>(zaehler.naechsteId()),
@@ -531,6 +614,8 @@ void loop() {
   rxdTakt(jetzt);
   tasterPruefen(jetzt);
   konsolePruefen();
+  fernupdate::schleife(jetzt);
+  if (fernupdate::geaendert()) wlanMelden();
 
   char befehl[200];
   size_t l = ble::befehl(befehl, sizeof(befehl));

@@ -18,7 +18,11 @@ uint32_t n_mess = 0;
 uint32_t n_fehler = 0;
 uint8_t fehler_folge = 0;
 uint32_t abfrage_ms = 0;
+uint32_t wert_ms = 0;        // letzter neuer Messwert (oder Start der Dauermessung)
+uint32_t n_neustarts = 0;    // wie oft der Sensor stand und neu eingerichtet wurde
+uint8_t still_folge = 0;     // Neustarts hintereinander ohne Messwert dazwischen
 constexpr uint32_t ABFRAGE_MS = 10;   // so oft nach einem neuen Wert fragen, nicht in jedem Schleifendurchlauf
+constexpr uint8_t STILL_VERSUCHE = 3; // danach nur noch alle TOF_SUCHEN_MS versuchen
 
 bool starten() {
   if (TOF_XSHUT_PIN >= 0) {   // Neustart des Sensors über XSHUT
@@ -35,6 +39,7 @@ bool starten() {
   sensor.setMeasurementTimingBudget(TOF_BUDGET_US);
   sensor.startContinuous(TOF_TAKT_MS);
   fehler_folge = 0;
+  wert_ms = millis();
   return true;
 }
 
@@ -76,12 +81,32 @@ bool lesen(uint16_t* mm, uint32_t jetzt_ms) {
     return false;
   }
   fehler_folge = 0;
-  if ((st & 0x07) == 0) return false;   // noch kein neuer Wert
+  if ((st & 0x07) == 0) {   // noch kein neuer Wert
+    // Antwortet, misst aber nicht mehr: typisch nach einem kurzen Wackler an VIN, dann
+    // startet der Sensor neu und wartet ohne Dauermessung. Neu einrichten; bis dahin gilt
+    // er als fehlend, damit App und Anzeige keinen alten Wert stehen lassen.
+    if (jetzt_ms - wert_ms > TOF_STILL_MS) {
+      n_neustarts++;
+      ok = false;
+      if (++still_folge < STILL_VERSUCHE) {
+        such_ms = jetzt_ms - TOF_SUCHEN_MS;   // beim nächsten Aufruf sofort neu einrichten
+        Serial.printf("VL53L0X liefert seit %lu ms keine Messwerte, richte ihn neu ein\n",
+                      static_cast<unsigned long>(jetzt_ms - wert_ms));
+      } else {
+        such_ms = jetzt_ms;                   // steht er immer wieder: nur noch alle TOF_SUCHEN_MS
+        Serial.printf("VL53L0X liefert wiederholt keine Messwerte, nächster Versuch in %lu s\n",
+                      static_cast<unsigned long>(TOF_SUCHEN_MS / 1000));
+      }
+    }
+    return false;
+  }
   uint16_t r = sensor.readRangeContinuousMillimeters();   // wartet nicht, der Wert liegt bereit
   if (sensor.timeoutOccurred() || sensor.last_status != 0) {
     n_fehler++;
     return false;
   }
+  wert_ms = jetzt_ms;
+  still_folge = 0;
   n_mess++;
   *mm = r >= TOF_MAX_MM ? anwesenheit::KEIN_ZIEL : r;
   return true;
@@ -89,5 +114,6 @@ bool lesen(uint16_t* mm, uint32_t jetzt_ms) {
 
 uint32_t messungen() { return n_mess; }
 uint32_t fehler() { return n_fehler; }
+uint32_t neustarts() { return n_neustarts; }
 
 }  // namespace tof

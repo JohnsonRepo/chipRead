@@ -99,6 +99,18 @@ struct SensorNachrichtenTests {
         #expect(b.vonDatum == nil && b.bisDatum == nil)
     }
 
+    @Test func wlan() {
+        // gleiche Beispiele wie firmware/teststation/test/test_protokoll (test_wlan)
+        let bereit = Nachricht.lesen(Data(#"{"t":"wlan","w":2,"ip":"192.168.178.23"}"#.utf8))
+        #expect(bereit == .wlan(WlanNachricht(w: 2, ip: "192.168.178.23")))
+        if case .wlan(let w) = bereit { #expect(w.zustand == .bereit) }
+        let ohneDaten = Nachricht.lesen(Data(#"{"t":"wlan","w":3}"#.utf8))
+        #expect(ohneDaten == .wlan(WlanNachricht(w: 3, ip: nil)))
+        if case .wlan(let w) = ohneDaten { #expect(w.zustand == .keineDaten) }
+        // unbekannter Zustand einer neueren Firmware: wie aus
+        #expect(WlanNachricht(w: 9, ip: nil).zustand == .aus)
+    }
+
     @Test func sensorEnde() {
         #expect(Nachricht.lesen(Data(#"{"t":"tende","next":14}"#.utf8)) == .sensorEnde(next: 14))
         // "ende" und "tende" nicht verwechseln
@@ -162,6 +174,10 @@ struct BefehlTests {
     @Test func live() {
         #expect(StationBefehl.live(true).json == #"{"live":1}"#)
         #expect(StationBefehl.live(false).json == #"{"live":0}"#)
+    }
+
+    @Test func update() {
+        #expect(StationBefehl.update.json == #"{"update":true}"#)
     }
 
     @Test func tofSchwelleBegrenzt() {

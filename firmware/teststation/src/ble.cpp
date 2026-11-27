@@ -84,6 +84,14 @@ void begin(const char* name) {
 
 bool verbunden() { return ist_verbunden; }
 
+void beenden() {
+  if (!server) return;
+  ist_verbunden = false;
+  merkmal_status = merkmal_daten = nullptr;   // senden() schickt danach nichts mehr
+  server = nullptr;
+  NimBLEDevice::deinit(true);
+}
+
 bool daten(const char* json, size_t laenge) { return senden(merkmal_daten, json, laenge); }
 
 bool status(const char* json, size_t laenge) {

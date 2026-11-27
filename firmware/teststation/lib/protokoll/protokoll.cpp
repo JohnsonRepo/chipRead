@@ -157,6 +157,14 @@ size_t tofEnde(char* puffer, size_t n, uint32_t naechste_id) {
   return fertig(r, n);
 }
 
+size_t wlan(char* puffer, size_t n, WlanZustand w, const char* ip) {
+  char sauber_ip[16];
+  sauber(sauber_ip, sizeof(sauber_ip), ip);
+  int r = sauber_ip[0] ? snprintf(puffer, n, "{\"t\":\"wlan\",\"w\":%u,\"ip\":\"%s\"}", static_cast<unsigned>(w), sauber_ip)
+                       : snprintf(puffer, n, "{\"t\":\"wlan\",\"w\":%u}", static_cast<unsigned>(w));
+  return fertig(r, n);
+}
+
 Befehl befehlLesen(const char* json, size_t laenge) {
   Befehl b;
   if (zahl(json, laenge, "zeit", &b.zahl)) {
@@ -178,6 +186,8 @@ Befehl befehlLesen(const char* json, size_t laenge) {
     b.art = Art::TofVerlauf;
   } else if (zahl(json, laenge, "live", &b.zahl)) {
     b.art = b.zahl <= 1 ? Art::Live : Art::Unbekannt;
+  } else if (wahr(json, laenge, "update")) {
+    b.art = Art::Update;
   }
   return b;
 }

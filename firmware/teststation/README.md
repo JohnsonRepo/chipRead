@@ -58,7 +58,7 @@ Dann in `src/config.h` `MODUL_RX_INVERTIERT = true` setzen. Prüfsummenfehler: 4
 
 ## Flashen
 
-**Einmal per USB vom Mac**, danach läuft die Station allein am Akku; den Mac braucht sie nur für Updates (kein Update über Bluetooth oder WLAN). Ablauf:
+**Einmal per USB vom Mac**, danach läuft die Station allein am Akku. Spätere Updates gehen auch [über WLAN](#update-über-wlan) (ab Firmware 1.3, die selbst noch per USB drauf muss). Bricht das Hochladen per USB nach „Uploading stub“ mit `termios.error: (22, 'Invalid argument')` ab (27.11.2026), mit 115200 statt 460800 Baud flashen: in `platformio.ini` unter `[env:esp32]` vorübergehend `upload_speed = 115200` eintragen. Ablauf per USB:
 
 1. PlatformIO installieren (`brew install platformio` oder die Erweiterung für VS Code). Der erste Build lädt Toolchain und Bibliotheken aus dem Netz, das dauert einige Minuten.
 2. Vorher in `src/config.h` prüfen: `MODUL_RX_INVERTIERT = false` (Variante A), `RXD_PIN = -1`, solange Q1 für RXD nicht eingebaut ist.
@@ -83,6 +83,34 @@ pio test -e native
 
 Die Tests prüfen Besuchslogik, Sensorbesuche und Nachrichten ohne Hardware.
 
+### Update über WLAN
+
+Ab Firmware 1.3 lässt sich die Station ohne USB-Kabel aktualisieren. Das WLAN ist normalerweise **aus** und nur an, solange ein Update-Fenster offen ist.
+
+1. **Einmal einrichten** (per USB, kein serieller Monitor offen), im Ordner `firmware/teststation`:
+
+```bash
+/opt/homebrew/opt/platformio/libexec/bin/python tools/wlan_einrichten.py
+```
+
+   Das Skript fragt WLAN-Name und Passwort ab (das Passwort verdeckt) und schickt beides an die Station. Es steht dann nur im NVS des ESP32, nicht im Repo und nicht in der Shell-History, und bleibt bei Updates erhalten. Von Hand geht es auch im Monitor (`pio device monitor -e esp32`, Echo ist an): `wlan name <SSID>`, `wlan passwort <Passwort>`. `wlan` zeigt den Stand (das Passwort nie), `wlan loeschen` löscht beides.
+2. **Am Mac die Firmware bereitstellen**, im Ordner `firmware/teststation` (`--bauen` baut vorher mit `pio run -e esp32`):
+
+```bash
+python3 tools/update_server.py --bauen
+```
+
+   Das Skript (nur Standardbibliothek) startet einen kleinen HTTP-Server mit `/firmware.bin` und meldet ihn per Bonjour als `_chipread-update._tcp` an. Es zeigt Größe, Bauzeit und MD5 der Firmware und beendet sich, sobald die Station sie geladen hat.
+3. **Fenster öffnen:** in der App Live › ⋯ › **Update über WLAN** (oder `update` in der Konsole). Die Station verbindet sich mit dem WLAN (manchmal erst im zweiten Versuch nach 15 s), die App zeigt „Bereit“ mit der IP, das OLED `WLAN 192.168.…`. Sie sucht alle 5 s nach dem Mac, lädt die Firmware (ca. 20 s), prüft die MD5-Prüfsumme, sichert offene Besuche und startet neu. Gespeicherte Besuche und Einstellungen bleiben. Die Reihenfolge von Schritt 2 und 3 ist egal. Ohne Update schließt das Fenster nach **5 min**, dann ist das WLAN wieder aus. Nochmal tippen verlängert es.
+
+Getestet 27.11.2026: zweimal hintereinander gelungen, je 1,16 MB in 20 s über den devolo-Adapter. Beim Start zeigt die Konsole `läuft aus app0` bzw. `app1`, nach jedem Update wechselt das. Mac und Station müssen im selben Netz sein, der Mac darf per Kabel am Router hängen.
+
+- Ein Passwort für das Update gibt es nicht. Schutz ist, dass das Fenster nur auf Befehl über Bluetooth oder USB aufgeht und nach 5 min schließt. Die Station prüft die MD5-Prüfsumme, eine kaputte Übertragung wird nie gestartet.
+- Bricht der Download ab, bleibt die bisherige Firmware, das Fenster bleibt offen und die Station versucht es erneut.
+- Erst war es ArduinoOTA (`espota`). Das brach über den devolo-Adapter (Ping 11–125 ms) in 6 von 6 Versuchen bei 20–35 % ab, weil es nach jedem 1,4-KB-Stück auf eine Bestätigung wartet. Der Download als Datenstrom verträgt das.
+- „Kein WLAN eingerichtet“: Schritt 1 fehlt. „Keine Verbindung“: Die Konsole nennt den Grund (nicht gefunden, Passwort, Signal). `wlan suchen` listet die sichtbaren Netze mit Signalstärke, das gespeicherte ist mit `*` markiert. Der ESP32 kann nur 2,4 GHz.
+- Mit WLAN belegt die Firmware ca. 88 % des Programmplatzes (1,25 MB, zwei Plätze für das Update). Wird sie größer, braucht es eine andere Partitionstabelle, die per USB geflasht werden muss und die gespeicherten Besuche löscht.
+
 ## Bedienung
 
 - **S1 einschalten** genügt: Modul und ESP32 starten zusammen, das Modul liest dauernd, die Station speichert jeden Besuch. Wer mitten in einem Besuch ausschaltet, verliert diesen einen Besuch (siehe [Besuche](#besuche)).
@@ -95,7 +123,7 @@ Die Tests prüfen Besuchslogik, Sensorbesuche und Nachrichten ohne Hardware.
   - Der Testchip landet als Besuch im Verlauf und zählt in der Auswertung des aktuellen Aufbaus mit.
   - Ob Antenne und Modul lesen, zeigt nur ein echter Transponder am Napf. Der Selbsttest prüft die Leitung vom Modul nicht: Er läuft über GPIO 25 → R6 → GPIO 26.
 - **Blaue LED am Modul blinkt, aber keine Nummer kommt an:** Das Modul liest, sein Signal erreicht GPIO 26 nicht. TXD direkt am Modul gegen GND des ESP32 messen, in Ruhe ca. 4,5 V. Liegt TXD bei ca. 3,3 V wie GPIO 26, hält das Modul die Leitung nicht selbst: gemeinsame Masse (GND Modul ↔ GND ESP32) und den TXD-Draht prüfen, dann die Diode (Ring zum TXD). So war es am 26.11.2026, danach kamen die Nummern an.
-- **USB-Konsole** (115200 Baud): `status`, `test`, `zeit <unix>`, `aufbau <n> [name]`, `verlauf`, `loeschen`. Für den Sensor: `tof` (Zustand), `tof <mm>` (Schwelle), `tof roh` (jeden Messwert ausgeben, nochmal = aus), `tofverlauf`.
+- **USB-Konsole** (115200 Baud): `status`, `test`, `zeit <unix>`, `aufbau <n> [name]`, `verlauf`, `loeschen`. Für den Sensor: `tof` (Zustand), `tof <mm>` (Schwelle), `tof roh` (jeden Messwert ausgeben, nochmal = aus), `tofverlauf`. Für das [Update über WLAN](#update-über-wlan): `update` (Fenster öffnen), `wlan`, `wlan name <SSID>`, `wlan passwort <Passwort>`, `wlan suchen`, `wlan aus`, `wlan loeschen`.
 - **Mit VL53L0X:** unten rechts der letzte Messwert (`T  87` in mm, `T  --` = nichts im Sichtfeld). Das **Quadrat** rechts oben leuchtet, solange laut Sensor eine Katze am Napf ist. In der Übersicht `ToF-Bes.` = Sensorbesuche seit dem Start, `ToF fehlt` = kein Sensor gefunden.
 
 ## Besuche
@@ -114,6 +142,7 @@ Der Sensor misst 10-mal pro Sekunde (Dauermessung, 33 ms Messzeit). Werte über 
 - Dazu die Zeit im Sichtfeld (ungefähr, auf die Sekunde) und der kleinste Abstand.
 - Die Sensorbesuche stehen in einer eigenen Datei (40 Byte, bis zu 4000) mit eigenen IDs. `loeschen` löscht beide Verläufe.
 - Fehlt der Sensor beim Start oder antwortet er nicht mehr, sucht die Station ihn alle 30 s erneut.
+- **Antwortet er, misst aber nicht mehr** (1 s kein neuer Wert, typisch nach einem kurzen Wackler an VIN: Der Sensor startet dann neu und wartet ohne Dauermessung), richtet die Station ihn sofort neu ein. Bis dahin gilt er als fehlend, App und OLED zeigen keinen alten Wert. Steht er dreimal hintereinander, versucht sie es nur noch alle 30 s. `tof` in der Konsole zählt die Neustarts; steigen sie, Stecker an VIN und GND prüfen. Firmware vom 26.11.2026 und älter zeigte stattdessen den letzten Wert weiter an und „frei“, z. B. dauerhaft „23 mm, frei“.
 
 Schwelle finden: `tof roh` einschalten, Hand oder Stofftier über und vor den Napf halten, Werte ablesen. Ohne Katze sollte nichts unter der Schwelle liegen. Sieht der Sensor den Napfrand (konstanter kleiner Wert), sitzt er zu tief.
 
@@ -140,6 +169,7 @@ Von der Station:
 {"t":"tof","mm":87,"nah":1,"ok":1,"id":12,"tb":40,"sw":200}
 {"t":"tbes","id":12,"von":1763650100,"bis":1763650160,"vs":100,"bs":160,"boot":3,"a":2,"ns":41,"mm":35,"n":7,"nr":"276098100123456","mehr":0}
 {"t":"tende","next":13}
+{"t":"wlan","w":2,"ip":"192.168.178.23"}
 ```
 
 | Feld | Bedeutung |
@@ -158,6 +188,7 @@ Von der Station:
 | `tof`: `id`, `tb`, `sw` | laufender Sensorbesuch (0 = keiner), gespeicherte Sensorbesuche, Schwelle in mm |
 | `tbes`: `ns`, `mm` | Sekunden im Sichtfeld, kleinster Abstand in mm (−1 = keiner) |
 | `tbes`: `n`, `nr`, `mehr` | Chiplesungen im Sensorbesuch, erste Nummer (`""` = **ohne Lesung**), 1 = mehrere Nummern |
+| `wlan`: `w`, `ip` | Update über WLAN (1.3): 0 aus, 1 verbindet, 2 bereit (dann `ip`), 3 kein WLAN eingerichtet, 4 keine Verbindung, 5 Update läuft |
 
 Eine `lesung` kommt bei jeder Lesung, ein `besuch` mit `offen: 0`, wenn ein Besuch endet. Auf `verlauf_ab` schickt die Station alle gespeicherten Besuche ab dieser ID als `besuch` und zum Schluss `ende`.
 
@@ -177,6 +208,7 @@ An die Station (Merkmal `befehl`):
 {"tof_schwelle":180}
 {"tof_verlauf_ab":0}
 {"live":0}
+{"update":true}
 ```
 
 Mit nRF Connect oder LightBlue lässt sich das ohne App prüfen: verbinden, `daten` und `status` abonnieren, Befehle als UTF-8-Text schreiben.
@@ -186,6 +218,7 @@ Mit nRF Connect oder LightBlue lässt sich das ohne App prüfen: verbinden, `dat
 - **26.11.2026:** Vom Mac geflasht (ESP32 der Napfstation, CH340 an `/dev/cu.usbserial-…`), Firmware 1.2 startet, der erste Start legt den Speicher an (LittleFS).
 - **26.11.2026:** BLE (NimBLE-Arduino 1.4.2) mit der iPhone-App: Die App verbindet sich wenige Sekunden nach dem Start, stellt die Uhr, holt Besuche und Sensorbesuche ab und schaltet im Hintergrund mit `live` 0 die Live-Werte ab.
 - **26.11.2026:** Chiplesung über das ZC-134 bis in die App (Testchip 901 021000239915), bei erneutem Hinhalten kommt die Nummer wieder. Erst nach einer Korrektur an der Verkabelung TXD/GND (siehe [Bedienung](#bedienung)).
+- **27.11.2026:** [Update über WLAN](#update-über-wlan) per HTTP-Download, zweimal hintereinander (app0 → app1 → app0), je 1,16 MB in 20 s, MD5 geprüft.
 - **26.11.2026:** VL53L0X (HW-843) an der Napfstation erkannt: Adresse 0x29, Modell-ID 0xEE, 10 Messwerte pro Sekunde, keine I²C-Fehler. Erst nachdem SDA und SCL getauscht waren (siehe [Entfernungssensor](#entfernungssensor-vl53l0x)).
 
 ## Ungeprüft
@@ -193,4 +226,5 @@ Mit nRF Connect oder LightBlue lässt sich das ohne App prüfen: verbinden, `dat
 - RXD-Verhalten des ZC-134 (Händlerangabe).
 - Reichweite mit angeschlossenem ESP32 und NP-F (Variante A gegen B).
 - Lesereichweite an der Napfstation (Abstand bisher nicht gemessen).
+- Neueinrichten eines stehenden VL53L0X: gebaut, am Gerät noch nicht beobachtet.
 - VL53L0X: Sensorbesuche und Schwelle am Napf. Die ersten Werte am Schreibtisch (26.11.2026) lagen dauernd bei 18–25 mm, Ursache offen (etwas direkt vor dem Sensor oder die Schutzfolie).

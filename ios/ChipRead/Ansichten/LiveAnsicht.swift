@@ -25,6 +25,7 @@ struct LiveAnsicht: View {
                     }
                 }
                 if let t = station.tof { SensorAbschnitt(tof: t) }
+                if let w = station.wlan, w.zustand != .aus { wlanAbschnitt(w) }
                 if let s = station.status { stationAbschnitt(s) }
             }
             .navigationTitle("Teststation")
@@ -95,6 +96,29 @@ struct LiveAnsicht: View {
         }
     }
 
+    /// Update über WLAN: Die Station verbindet sich auf Befehl für 5 min mit dem WLAN
+    /// (firmware/teststation/README.md, „Update über WLAN“).
+    private func wlanAbschnitt(_ w: WlanNachricht) -> some View {
+        Section("Update über WLAN") {
+            switch w.zustand {
+            case .verbindet:
+                HStack { ProgressView(); Text("Verbindet mit dem WLAN …") }
+            case .bereit:
+                LabeledContent("Bereit", value: w.ip ?? "")
+                Text("Sucht 5 min lang den Mac. Dort in firmware/teststation: python3 tools/update_server.py --bauen")
+                    .font(.footnote).foregroundStyle(.secondary)
+            case .keineDaten:
+                Text("Kein WLAN eingerichtet. Einmal per USB in der Konsole: wlan name <SSID>, dann wlan passwort <Passwort>.")
+            case .fehler:
+                Text("Keine Verbindung zum WLAN. Name, Passwort und Reichweite prüfen.").foregroundStyle(.orange)
+            case .update:
+                HStack { ProgressView(); Text("Update läuft, danach startet die Station neu …") }
+            case .aus:
+                EmptyView()
+            }
+        }
+    }
+
     private var menue: some ToolbarContent {
         ToolbarItem(placement: .topBarTrailing) {
             Menu {
@@ -102,6 +126,7 @@ struct LiveAnsicht: View {
                 Button("Neue Besuche abholen", systemImage: "arrow.down.circle") { station.verlaufAbholen() }
                 Button("Ganzen Verlauf neu laden", systemImage: "arrow.clockwise") { station.verlaufAbholen(alles: true) }
                 Button("Selbsttest", systemImage: "checkmark.seal") { station.senden(.test) }
+                Button("Update über WLAN", systemImage: "wifi") { station.senden(.update) }
                 Divider()
                 Button("Verlauf auf der Station löschen", systemImage: "trash", role: .destructive) { loeschenFragen = true }
             } label: {
