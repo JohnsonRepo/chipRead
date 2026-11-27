@@ -20,6 +20,8 @@
 #   - Sockel_rund und Antennendeckel_rund (Rev. 16, SOCKEL = 'rund'): für das zweite Lesemodul
 #     mit runder Antenne Ø 130. Vorn halbrund, Ringnut von unten, runder Antennendeckel mit
 #     Klemmrippen, gleiche Taschen und gleiche Lage zum Napf wie der flache Sockel.
+#   - Sockel_tor und Antennendeckel_tor (Rev. 25, SOCKEL = 'tor'): die runde Antenne senkrecht als Tor vor dem Napf
+#     zwischen den Seitenwänden, die Katze steckt den Kopf hindurch. Tor und flacher Sockel mit Napfmulde sind ein Teil.
 #   - Sockel_keil und Antennendeckel_keil (Rev. 23/24, SOCKEL = 'keil'): die runde Antenne versteckt in einem Keil,
 #     hohe Kante an der Box, Winkel KEIL_NEIGUNG. Der Napf steht mitten im Ring auf einer flachen Ablage im Keil.
 #   - Sockel_ring, Antennentraeger und Antennendeckel_ring (Rev. 20, SOCKEL = 'ring'): dieselbe runde
@@ -62,7 +64,7 @@ except ImportError:            # außerhalb von Fusion: nur Maßprüfung
     adsk = None
 
 SKRIPT_NAME = 'Napfstation'    # = Dateiname des Skripts
-REVISION = 24                  # bei jeder Änderung hochzählen
+REVISION = 25                  # bei jeder Änderung hochzählen
 # r1: Erste Fassung (Vorgabe 23.11.2026): Antenne flach in einer Nut unter dem Sockel,
 #     Napfmulde Ø 80, Box hinter dem Napf mit Schacht für den VL53L0X.
 # r2: Sockellänge richtet sich auch nach Antenne, Sammelkanal und Taschen. Mit kleinem
@@ -191,18 +193,30 @@ REVISION = 24                  # bei jeder Änderung hochzählen
 #     herausnehmen. Die Höhe der Ablage rechnet keil() aus: so tief wie möglich, mit KEIL_WAND zur Vertiefung des Deckels
 #     und zur Ringnut. KEIL_NAPF_VERSATZ: Napfmitte vor der Ringmitte (10 mm, dort liegt die Ablage am tiefsten). Die
 #     Seitenwände beginnen am vorderen Ende des Keils. Die Zuleitung kommt hinten an der Box heraus und ist fast lang genug.
+# r25: Tor vor dem Napf (Wunsch des Entwicklers 27.11.2026 nach zwei Fotos: Der Kater frisst von außen, nur der Kopf steckt
+#     zwischen den Seitenwänden, Nacken und Schulter mit dem Chip bleiben vor den Wänden und hoch über der flachen Antenne,
+#     sein Chip wurde nicht gelesen). SOCKEL = 'tor' (neuer Standard) baut Sockel_tor und Antennendeckel_tor: Die runde
+#     Antenne steht senkrecht in einem Tor direkt vor dem Napf, die Achse in Laufrichtung, die Katze steckt den Kopf durch
+#     die Öffnung (Ø 118). Ihr Nacken liegt dann in der Ringebene, der Chip längs im Nacken zeigt in Richtung der Achse.
+#     Laut Modell bei 11 cm ca. 96 % (flach 1 %, Keil 4 %). Tor und flacher Sockel mit Napfmulde, Taschen und Zapfen sind
+#     ein Teil, zwei Knotenbleche an den Seiten steifen das Tor aus, es steht zwischen den vorhandenen Seitenwänden. Ringnut
+#     und Vertiefung für den Deckel von vorn, die Zuleitung geht unten rechts in einem Kanal in der Vorderseite nach unten
+#     (die Zunge des Deckels deckt ihn ab) und unter dem Sockel zur Box, sie muss um ca. 8-10 cm verlängert werden. Höhe der
+#     Öffnung TOR_MITTE_Z (95 mm). Box, Seitenwände, Schieber und Distanzstücke bleiben. Drucken auf der Vorderseite des
+#     Tors liegend, dann braucht die Öffnung keine Stützen.
 
 # True: nur die Passprobe statt der Station (eigenes Dokument). Danach die gefundenen Spiele
 # unten eintragen und wieder False setzen.
 PASSPROBE = False
 
-# Welcher Sockel gebaut wird (Rev. 16): 'keil' = runde Antenne Ø 130 versteckt im Keil vor dem Napf, Winkel
+# Welcher Sockel gebaut wird (Rev. 16): 'tor' = runde Antenne Ø 130 senkrecht als Tor vor dem Napf, Höhe TOR_MITTE_Z
+# (Sockel_tor und Antennendeckel_tor, Rev. 25), 'keil' = runde Antenne Ø 130 versteckt im Keil vor dem Napf, Winkel
 # KEIL_NEIGUNG (Sockel_keil und Antennendeckel_keil, Rev. 23), 'ring' = runde Antenne Ø 130 schräg um den Napf, Winkel
 # RING_NEIGUNG (Sockel_ring, Antennentraeger und Antennendeckel_ring, Rev. 20), 'rund' = runde Antenne
 # flach (Sockel_rund und Antennendeckel_rund, Rev. 17 gedruckt 27.11.2026), 'flach' = 97er-Antenne flach
 # (Sockel_flach und Antennendeckel, Rev. 14, gedruckt 26.11.2026), 'geneigt' = 97er-Antenne um NEIGUNG
 # geneigt (Sockel_geneigt, Rev. 15). Box, Seitenwände, Schieber und Distanzstücke sind bei allen gleich.
-SOCKEL = 'keil'
+SOCKEL = 'tor'
 
 # VL53L0X eingebaut? (Rev. 23: erst einmal ohne, Wunsch des Entwicklers 27.11.2026, um sich auf das Chiplesen zu
 # konzentrieren.) False: Das Sichtfeld begrenzt die Sockel nicht mehr, REF_VL53L0X entfällt. Der Schacht in der Box
@@ -334,6 +348,27 @@ KEIL_RAND = 4.5                # Schräge vor und hinter der Vertiefung des Deck
 KEIL_BODEN = 1.6               # Material unter der Ringnut an ihrer tiefsten Stelle (vorn)
 KEIL_VORN_MIN = 1.2            # die Schräge endet vorn höchstens so tief über dem Boden
 KAMM_R = 5.0                   # Kamm (hintere Oberkante) gerundet: Dort liegt die Katze mit Brust oder Hals auf
+
+# --- Tor vor dem Napf (Rev. 25, SOCKEL = 'tor') -------------------------------------
+# Die runde Antenne steht senkrecht als Tor vor dem Napf zwischen den Seitenwänden, ihre Achse in Laufrichtung der Katze
+# (Fotos des Entwicklers 27.11.2026: Der Kater frisst von außen, nur der Kopf steckt zwischen den Wänden, Nacken und
+# Schulter bleiben davor und hoch). Die Katze steckt den Kopf durch die Öffnung, ihr Nacken liegt dann in der Ringebene,
+# der Chip längs im Nacken zeigt in Richtung der Ringachse. Tor und flacher Sockel mit Napfmulde sind ein Teil
+# (Sockel_tor), zwei Knotenbleche an den Seiten steifen das Tor aus. Ringnut und Vertiefung für den Antennendeckel_tor in
+# der Vorderseite des Tors (Maße wie beim runden Sockel, RUND_*, NUT_LUFT, ANT_DECKEL_*). Die Zuleitung geht unten rechts
+# in einem Kanal in der Vorderseite nach unten (die Zunge des Deckels deckt ihn ab) und unter dem Sockel zur Box.
+# Laut sim/teststation.py (Teil 8) liest das Tor mit den gemessenen 11 cm ca. 96 %, flach nur 1 %.
+TOR_MITTE_Z = 95.0             # Mitte der Öffnung und der Ringnut über dem Boden. Die Antenne liegt unten in der Nut auf,
+                               # ihre Mitte RUND_SPIEL_AUSSEN tiefer. Höher liest im Modell besser, die Katze muss aber den
+                               # Kopf durch die Öffnung in den Napf senken können (vorher mit einem Pappring testen)
+TOR_LUFT_NAPF = 3.0            # oberer Napfrand bis zur Rückseite des Tors
+TOR_DECKE = 2.0                # Material hinter der Ringnut (Rückseite, zum Napf)
+TOR_RAND = 5.0                 # Tor oben um die Vertiefung des Deckels
+TOR_LUFT_WAND = 1.0            # Tor bis zu den Seitenwänden, je Seite (das Tor steht zwischen ihnen)
+TOR_ECKE_R = 30.0              # obere Ecken
+TOR_KANTE_R = 2.0              # Kanten am Umriss des Tors (Katze)
+TOR_STUETZE = (6.0, 40.0, 60.0)   # Knotenbleche an den Seiten: Breite (y), Länge hinter dem Tor (x), Höhe über dem Sockel
+TOR_KEHLE_R = 3.0              # Kehle zwischen Tor und Sockel (Rückseite)
 
 # --- Spiele (druckgerecht.md) -------------------------------------------------
 SPIEL_LOCKER = 0.4
@@ -898,6 +933,138 @@ def keil(m, neigung=None, versatz=None):
     return g
 
 
+def tor(m, mitte_z=None):
+    """Geometrie des Tors vor dem Napf (Rev. 25, SOCKEL = 'tor') in mm. Ohne Angabe gilt TOR_MITTE_Z, auch wenn SOCKEL
+    einen anderen Sockel wählt (für Vergleiche in sim/teststation.py). Napf, Hinterkante und Taschen wie beim flachen
+    Sockel (masse()). Das Tor steht in einer Ebene parallel zu yz: Vorderseite (Katze) bei x0, Rückseite bei x1, die
+    Ringnut ist von vorn eingelassen, darüber (vorn) liegt der Antennendeckel_tor bündig."""
+    zc = TOR_MITTE_Z if mitte_z is None else float(mitte_z)
+    ri = max(1.0, RUND_INNEN / 2 - RUND_SPIEL_INNEN)       # Ringnut wie beim runden Sockel (Rev. 18)
+    ra = RUND_AUSSEN / 2 + RUND_SPIEL_AUSSEN
+    vi, va = ri - ANT_DECKEL_RAND, ra + ANT_DECKEL_RAND    # Vertiefung des Deckels, innen zugleich die Öffnung
+    tief = ANT_DECKEL_D + RUND_DICKE + NUT_LUFT            # Nutboden hinter der Vorderseite
+    d = tief + TOR_DECKE
+    x1 = m['xb'] - NAPF_OBEN_D / 2 - TOR_LUFT_NAPF
+    x0 = x1 - d
+    halb = GANG_B / 2 - TOR_LUFT_WAND
+    h = SOCKEL_H
+    g = dict(zc=zc, ri=ri, ra=ra, vi=vi, va=va, tief=tief, d=d, x0=x0, x1=x1, halb=halb, h=h, x_vorn=x0,
+             oben=zc + va + TOR_RAND, napf_boden=m['mulde_boden'], oeffnung=(zc - vi, zc + vi))
+    g['nut_x'] = (x0 + ANT_DECKEL_D, x0 + tief)
+    # Die Antenne liegt am Deckel und unten in der Nut auf (senkrecht hängt sie nach unten)
+    g['antenne_x'] = (x0 + ANT_DECKEL_D, x0 + ANT_DECKEL_D + RUND_DICKE)
+    g['antenne_zc'] = zc - (ra - RUND_AUSSEN / 2)
+    g['antenne_mitte'] = (x0 + ANT_DECKEL_D + RUND_DICKE / 2, 0.0, g['antenne_zc'])
+    # Zuleitung: verlässt den Ring unten rechts bei y = KANAL_Y, senkrecht nach unten im Kanal in der Vorderseite (bis zum
+    # Nutboden tief), unten unter dem Sockel zur Box
+    yk = abs(KANAL_Y)
+    rm = (RUND_AUSSEN + RUND_INNEN) / 4
+    g['austritt_z'] = g['antenne_zc'] - math.sqrt(max(0.0, rm ** 2 - yk ** 2))
+    g['leitung_x'] = sum(g['nut_x']) / 2
+    g['kanal_senkrecht'] = (g['nut_x'], (KANAL_Y - KANAL_B / 2, KANAL_Y + KANAL_B / 2),
+                            (-1.0, zc - math.sqrt(max(0.0, (ra - 1.0) ** 2 - yk ** 2))))
+    g['kanal_x'] = (g['nut_x'][0], m['L'] + 1)
+    # Zunge des Deckels über dem senkrechten Kanal bis zum Boden, Kerbe links zum Heraushebeln
+    zy0, zy1 = KANAL_Y - KANAL_B / 2 - ANT_DECKEL_RAND, KANAL_Y + KANAL_B / 2 + ANT_DECKEL_RAND
+    yz = max(abs(zy0), abs(zy1))
+    g['zunge'] = ((zy0, zy1), (-1.0, zc - math.sqrt(max(0.0, (va - 1.0) ** 2 - yz ** 2))))
+    g['griff'] = ((va - 1.0, va + GRIFF_L), (zc - GRIFF_B / 2, zc + GRIFF_B / 2))
+    # Knotenbleche an den Seiten (y von, bis je Seite), Profil im Schnitt (x, z)
+    sb, sl, sh = TOR_STUETZE
+    g['stuetzen_y'] = [tuple(sorted((vz * (halb - sb), vz * halb))) for vz in (1, -1)]
+    # beginnt 3 mm im Tor und 2 mm im Sockel, so füllt es die Rundungen an deren Kanten
+    g['stuetze_profil'] = [(x1 - 3.0, h - 2.0), (x1 + sl, h - 2.0), (x1 + sl, h), (x1, h + sh), (x1 - 3.0, h + sh)]
+    return g
+
+
+def tor_rippen(g):
+    """Mittelpunkte (y, z) der Klemmrippen am Außenrand des Antennendeckel_tor: gleichmäßig verteilt und so gedreht,
+    dass keine an der Zunge (unten rechts) oder an der Kerbe (links) sitzt."""
+    k = ANT_DECKEL_RIPPE_D / 2 - ANT_DECKEL_PRESS
+    r = g['va'] - k
+    zunge = math.degrees(math.atan2(-math.sqrt(max(0.0, g['va'] ** 2 - KANAL_Y ** 2)), KANAL_Y))
+    schritt = 360.0 / RUND_RIPPEN
+    abstand = lambda w, s: abs((w - s + 180.0) % 360.0 - 180.0)
+    start = max((i * 0.5 for i in range(int(schritt * 2))),
+                key=lambda p: min(abstand(p + schritt * j, s) for j in range(RUND_RIPPEN) for s in (zunge, 0.0)))
+    return [(r * math.cos(math.radians(start + schritt * j)), g['zc'] + r * math.sin(math.radians(start + schritt * j)))
+            for j in range(RUND_RIPPEN)]
+
+
+def _pruefen_tor(m, zeilen, fehler):
+    """Sockel_tor und Antennendeckel_tor (SOCKEL = 'tor')."""
+    L, xb = m['L'], m['xb']
+    g = tor(m)
+    zc, x0, x1, halb = g['zc'], g['x0'], g['x1'], g['halb']
+    u0, u1 = g['oeffnung']
+    zeilen.append('Sockel_tor: Tor {:.0f} x {:.0f} mm, {:.0f} mm dick, {:.1f} mm vor dem oberen Napfrand, mit flachem Sockel '
+                  '{:.0f} x {:.0f} x {:.1f} mm (ein Teil), Napfmulde Ø {:.0f} mm, Napfboden {:.1f} mm über dem Boden'.format(
+                      2 * halb, g['oben'], g['d'], TOR_LUFT_NAPF, L - x0, 2 * halb, g['h'], MULDE_D, g['napf_boden']))
+    zeilen.append('Öffnung für den Kopf Ø {:.0f} mm, von {:.0f} bis {:.0f} mm über dem Boden (Napfrand {:.1f} mm). Runde '
+                  'Antenne Ø {:.0f} senkrecht, liegt unten in der Nut auf: Mitte {:.1f} mm über dem Boden, {:.1f} mm vor der '
+                  'Napfmitte'.format(2 * g['vi'], u0, u1, m['napf_rand'], RUND_AUSSEN, g['antenne_zc'],
+                                     xb - g['antenne_mitte'][0]))
+    zeilen.append('Ringnut Ø {:.0f}–{:.0f} mm von vorn, {:.1f} mm tief, dahinter {:.1f} mm. Antennendeckel_tor: Ring Ø {:.0f} / '
+                  '{:.0f} x {:.1f} mm mit Zunge über dem Kanal bis zum Boden, {} Klemmrippen, Kerbe links. Knotenbleche je '
+                  '{:.0f} mm breit, {:.0f} lang, {:.0f} hoch'.format(2 * g['ri'], 2 * g['ra'], g['tief'] - ANT_DECKEL_D,
+                                                                  TOR_DECKE, 2 * g['va'], 2 * g['vi'], ANT_DECKEL_D,
+                                                                  RUND_RIPPEN, *TOR_STUETZE))
+    if g['oben'] > WAND_H:
+        zeilen.append('Das Tor ragt {:.0f} mm über die Seitenwände ({:.0f} mm)'.format(g['oben'] - WAND_H, WAND_H))
+    if TOR_DECKE < DECKE_MIN - 1e-6:
+        fehler.append('Hinter der Ringnut zu wenig Material (TOR_DECKE)')
+    if TOR_RAND < 3.0:
+        fehler.append('Tor oben über der Vertiefung des Deckels zu dünn (TOR_RAND)')
+    if halb - g['va'] < GRIFF_L + 3.0:
+        fehler.append('Kerbe des Antennendeckels zu dicht an der Seite des Tors')
+    if zc - g['va'] < 3.0:
+        fehler.append('Vertiefung des Deckels zu dicht am Boden (TOR_MITTE_Z zu klein)')
+    if u0 < g['h'] + 10.0:
+        fehler.append('Öffnung zu tief, unten bleibt kein Tor über dem Sockel')
+    if g['vi'] < 50:
+        fehler.append('Öffnung für den Kopf unter Ø 100 mm')
+    if TOR_LUFT_NAPF < 2.0:
+        fehler.append('Tor zu dicht am Napf')
+    if halb > m['gang_y'] - 0.5:
+        fehler.append('Tor zu breit für den Gang zwischen den Seitenwänden')
+    # Knotenbleche neben dem Napf, nicht an Mulde und Taschen
+    if halb - TOR_STUETZE[0] < NAPF_OBEN_D / 2 + 10:
+        fehler.append('Knotenbleche zu dicht am Napf')
+    if TOR_STUETZE[1] > L - x1 - 5:
+        fehler.append('Knotenbleche länger als der Sockel')
+    # Sockel: Mulde, Kanal und Taschen wie beim flachen Sockel
+    if xb - MULDE_D / 2 - x1 < 5:
+        fehler.append('Napfmulde zu dicht am Tor')
+    if g['napf_boden'] - KANAL_T_RING < DECKE_MIN - 1e-6:
+        fehler.append('Über dem Kanal der Zuleitung unter der Mulde zu wenig Material')
+    if g['kanal_senkrecht'][2][1] < zc - g['ra'] + 0.5:
+        fehler.append('Senkrechter Kanal erreicht die Ringnut nicht')
+    kanal = (g['kanal_x'], (KANAL_Y - KANAL_B / 2, KANAL_Y + KANAL_B / 2))
+    for vz in (1, -1):
+        tasche = (m['tasche_x'], tuple(sorted((vz * LASCHE_Y - LASCHE_B / 2 - 0.2, vz * LASCHE_Y + LASCHE_B / 2 + 0.2))))
+        if _rechteck_abstand(tasche, kanal) < 2:
+            fehler.append('Tasche für die Lasche schneidet den Kanal')
+        if _kreis_rechteck_abstand(xb, 0.0, MULDE_D / 2, tasche) < 2:
+            fehler.append('Tasche für die Lasche schneidet die Napfmulde')
+    if m['tasche_d'] > g['h'] - 2.5:
+        fehler.append('Tasche zu tief für den Sockel')
+    for y, z in tor_rippen(g):
+        (gy0, gy1), (gz0, gz1) = g['griff']
+        (zy0, zy1), (zz0, zz1) = g['zunge']
+        if _rechteck_abstand(((y, y), (z, z)), ((zy0, zy1), (zz0, zz1))) < 3 or \
+                _rechteck_abstand(((y, y), (z, z)), ((gy0, gy1), (gz0, gz1))) < 3:
+            fehler.append('Klemmrippe des Antennendeckels an Zunge oder Kerbe')
+    # VL53L0X: schaut durch die Öffnung über den Napf zur Katze
+    if MIT_VL53L0X:
+        t = math.tan(math.radians(SENSOR_FOV / 2))
+        r = t * (m['sensor_x'] - x0) + SENSOR_CHIP_H / 2
+        durch = [z for z in m['sensor_mitten'] if u0 + r + 2 <= z <= u1 - r - 2]
+        zeilen.append('VL53L0X schaut durch die Öffnung des Tors bei Sensormitte {} mm'.format(
+            ' / '.join('{:.0f}'.format(z) for z in durch) if durch else '–'))
+        if not any(sicht_frei(m, z) >= SICHT_LUFT for z in durch):
+            fehler.append('VL53L0X sieht bei keiner Höhe frei über den Napf durch die Öffnung des Tors')
+
+
 def _pruefen_keil(m, zeilen, fehler):
     """Sockel_keil und Antennendeckel_keil (SOCKEL = 'keil', Rev. 24: Napf im Ring)."""
     L = m['L']
@@ -975,7 +1142,7 @@ def _pruefen_keil(m, zeilen, fehler):
 
 
 def ring_zuleitung(m, g):
-    """Nötige Länge der Zuleitung (mm) beim Ring um den Napf und beim Keil (g aus ring() oder keil()): aus der
+    """Nötige Länge der Zuleitung (mm) beim Ring um den Napf, beim Keil und beim Tor (g aus ring(), keil(), tor()): aus der
     Wicklung nach unten, durch den Kanal unter dem Sockel und den Durchlass bis in das Lesemodul (mit
     ZULEITUNG_ZUGABE)."""
     modul = [q for q in elektronik_quader(m) if q[0] == 'REF_Lesemodul'][0]
@@ -1378,9 +1545,11 @@ def pruefen():
     zeilen, fehler = [], []
     w, h, d = SENSOR_PLATINE
     L, xa, xb = m['L'], m['xa'], m['xb']
-    if SOCKEL not in ('keil', 'ring', 'rund', 'flach', 'geneigt'):
-        return zeilen, ["SOCKEL muss 'keil', 'ring', 'rund', 'flach' oder 'geneigt' sein, nicht {!r}".format(SOCKEL)]
-    if SOCKEL == 'keil':
+    if SOCKEL not in ('tor', 'keil', 'ring', 'rund', 'flach', 'geneigt'):
+        return zeilen, ["SOCKEL muss 'tor', 'keil', 'ring', 'rund', 'flach' oder 'geneigt' sein, nicht {!r}".format(SOCKEL)]
+    if SOCKEL == 'tor':
+        _pruefen_tor(m, zeilen, fehler)
+    elif SOCKEL == 'keil':
         _pruefen_keil(m, zeilen, fehler)
     elif SOCKEL == 'ring':
         _pruefen_ring(m, zeilen, fehler)
@@ -1447,7 +1616,7 @@ def pruefen():
         zeilen.append('Der geneigte Sockel ist hinten {:.1f} mm hoch und steht vor der Montageöffnung (bis {:.1f} mm): '
                       'Lesemodul bei abgenommener Box auf Höhe des Bodens einsetzen, dann die Box ansetzen'.format(
                           schraeg(m)['oben'], oz1))
-    elif SOCKEL in ('rund', 'ring', 'keil'):
+    elif SOCKEL in ('rund', 'ring', 'keil', 'tor'):
         hr = rund(m)['h'] if SOCKEL == 'rund' else (keil(m)['kamm'] if SOCKEL == 'keil' else SOCKEL_H)
         ml, mb, mh = MODUL_RUND
         if min(ml, mb) + 2 > oy1 - oy0 or mh + 1 > oz1 - oz0:
@@ -1483,9 +1652,10 @@ def pruefen():
     # Durchlass bis zu den Anschlüssen im Lesemodul
     modul = [q for q in elektronik_quader(m) if q[0] == 'REF_Lesemodul'][0]
     bedarf_flach = (L - (xa + SPULE_AUSSEN / 2)) + (modul[1][0] - L) + ZULEITUNG_ZUGABE
-    if SOCKEL in ('ring', 'keil'):
-        # Ring um den Napf bzw. Keil: aus der Wicklung durch Stütze bzw. Schacht nach unten, durch den Kanal zur Box
-        bedarf = ring_zuleitung(m, ring(m) if SOCKEL == 'ring' else keil(m))
+    if SOCKEL in ('ring', 'keil', 'tor'):
+        # Ring um den Napf, Keil bzw. Tor: aus der Wicklung durch Stütze, Schacht bzw. Kanal nach unten, durch den Kanal
+        # unter dem Sockel zur Box
+        bedarf = ring_zuleitung(m, {'ring': ring, 'keil': keil, 'tor': tor}[SOCKEL](m))
         if bedarf > RUND_ZULEITUNG:
             zeilen.append('ACHTUNG Zuleitung der runden Antenne: {:.0f} mm vorhanden, bis ins Lesemodul nötig ca. {:.0f} mm '
                           '(nach unten in den Kanal unter dem Sockel). Um mindestens ca. {:.0f} mm verlängern, '
@@ -1530,7 +1700,7 @@ def pruefen():
     dome = einsatz_dome(m)
     hindernisse += [('einen Dom für die Gewindeeinsätze', r) for r in dome['raum']]
     quader = elektronik_quader(m)
-    if SOCKEL not in ('rund', 'ring', 'keil') and (modul[2][0] < oy0 or modul[2][1] > oy1):
+    if SOCKEL not in ('rund', 'ring', 'keil', 'tor') and (modul[2][0] < oy0 or modul[2][1] > oy1):
         fehler.append('Platzhalter des Lesemoduls liegt nicht hinter der Montageöffnung')
     for i, (name, qx, qy, qz) in enumerate(quader):
         if qx[0] < innen[0][0] - 1e-6 or qx[1] > innen[0][1] + 1e-6 or qy[0] < innen[1][0] or qy[1] > innen[1][1]:
@@ -1641,6 +1811,11 @@ def pruefen():
     if SOCKEL == 'geneigt':
         g = schraeg(m)
         sockel = {'Sockel_geneigt': (m['L'] - g['x_vorn'], g['grat'][1], SOCKEL_B)}   # auf der Seite gedruckt
+    elif SOCKEL == 'tor':
+        g = tor(m)
+        # auf der Vorderseite des Tors liegend gedruckt: Grundfläche = Tor, Höhe = Länge des Sockels
+        sockel = {'Sockel_tor': (2 * g['halb'], g['oben'], m['L'] - g['x0']),
+                  'Antennendeckel_tor': (2 * g['va'], g['va'] + g['zc'], ANT_DECKEL_D)}
     elif SOCKEL == 'keil':
         g = keil(m)
         sockel = {'Sockel_keil': (m['L'] - g['x_vorn'], 2 * g['breite'], g['kamm']),
@@ -1666,6 +1841,8 @@ def pruefen():
     for name, g in teile.items():
         if max(g[0], g[1]) > BAURAUM_MM - 6:
             fehler.append('{} passt nicht auf den A1 ({:.0f} x {:.0f} mm)'.format(name, g[0], g[1]))
+        if g[2] > BAURAUM_MM - 6:
+            fehler.append('{} zu hoch für den A1 ({:.0f} mm)'.format(name, g[2]))
     zeilen.append('Gesamt {:.0f} x {:.0f} mm mit Seitenwänden, Box {:.0f} mm hoch'.format(
         m['box_x'][1] - x_anfang, GANG_B + 2 * WAND_D, BOX_H))
     return zeilen, fehler
@@ -2372,6 +2549,93 @@ def antennendeckel_keil_bauen(b, m):
     return ad
 
 
+def _tor_ecke(kante, halb, oben, tol=0.05):
+    """True für die zwei oberen Kanten des Tors (parallel zu x bei z = oben, |y| = halb)."""
+    a, e = kante.startVertex.geometry, kante.endVertex.geometry
+    return all(abs(p.z * 10 - oben) < tol and abs(abs(p.y * 10) - halb) < tol for p in (a, e)) and abs(a.x - e.x) > 0.01
+
+
+def sockel_tor_bauen(b, m):
+    """Sockel_tor (Rev. 25): senkrechtes Tor zwischen den Seitenwänden mit Öffnung für den Kopf, Ringnut und Vertiefung
+    für den Antennendeckel_tor von vorn, dahinter der flache Sockel mit Napfmulde, Taschen und Zapfen wie beim flachen
+    Sockel, zwei Knotenbleche an den Seiten. Ein Teil. Erst Tor und Sockel getrennt bauen und runden, dann vereinen, dann
+    die Kanäle der Zuleitung schneiden. Drucken auf der Vorderseite des Tors liegend (Öffnung ohne Stützen)."""
+    g = tor(m)
+    L, x0, x1, halb, h, zc, oben = m['L'], g['x0'], g['x1'], g['halb'], g['h'], g['zc'], g['oben']
+    # Tor: Platte, obere Ecken gerundet, Öffnung, Ringnut und Vertiefung des Deckels (mit Zunge und Kerbe) von vorn
+    t = b.quader('Sockel_tor', x0, x1, -halb, halb, 0, oben)
+    b.kanten_runden(t, lambda k: _tor_ecke(k, halb, oben), TOR_ECKE_R, 'Tor Ecken oben')
+    b.zylinder_x('Sockel_tor_Oeffnung', 0, zc, 2 * g['vi'], x0 - 1, x1 + 1, WEG, t)
+    nut = b.zylinder_x('Sockel_tor_Nut', 0, zc, 2 * g['ra'], g['nut_x'][0] - 0.01, g['nut_x'][1])
+    b.zylinder_x('Sockel_tor_Nut_innen', 0, zc, 2 * g['ri'], g['nut_x'][0] - 1, g['nut_x'][1] + 1, WEG, nut)
+    b.abziehen(t, nut)
+    vt = b.zylinder_x('Sockel_tor_Deckelvertiefung', 0, zc, 2 * g['va'], x0 - 1, x0 + ANT_DECKEL_D)
+    for name, ((qy0, qy1), (qz0, qz1)) in (('Zunge', g['zunge']), ('Kerbe', g['griff'])):
+        b.quader('Sockel_tor_Deckelvertiefung_' + name, x0 - 1, x0 + ANT_DECKEL_D, qy0, qy1, qz0, qz1, DAZU, vt)
+    b.abziehen(t, vt)
+    # Kanten: Umriss vorn und hinten (Katze), Rand der Öffnung hinten, vorn die Kanten der Vertiefung gegen den
+    # Elefantenfuß (das Tor liegt beim Druck mit der Vorderseite auf dem Bett). Umriss = beide Endpunkte außerhalb von
+    # Vertiefung und Kerbe.
+    grenze = g['va'] + GRIFF_L + 1.0
+    aussen = lambda p: math.hypot(p.y * 10, p.z * 10 - zc) > grenze
+    umriss = lambda k, x: (_kante_bei(k, x=x) and not _kante_bei(k, z=0) and aussen(k.startVertex.geometry) and
+                           aussen(k.endVertex.geometry))
+    b.kanten_runden(t, lambda k: umriss(k, x0), TOR_KANTE_R, 'Tor vorn')
+    b.kanten_runden(t, lambda k: umriss(k, x1), TOR_KANTE_R, 'Tor hinten')
+    b.kanten_runden(t, lambda k: _kante_bei(k, x=x1) and abs(math.hypot(k.startVertex.geometry.y * 10,
+                                                                         k.startVertex.geometry.z * 10 - zc) - g['vi']) < 0.1,
+                    KANTE_R, 'Tor Öffnung hinten')
+    b.kanten_runden(t, lambda k: _kante_bei(k, x=x0) and not (aussen(k.startVertex.geometry) and
+                                                              aussen(k.endVertex.geometry)), KANTE_UNTEN_R,
+                    'Tor Vertiefung vorn')
+    # Sockel hinter dem Tor (3 mm ins Tor hinein), Napfmulde, Taschen und Zapfen
+    s = b.quader('Sockel_tor_Platte', x1 - 3.0, L, -halb, halb, 0, h)
+    b.kanten_runden(s, lambda k: _senkrecht(k) and _kante_bei(k, x=L), ECKE_R, 'Sockel Ecken hinten')
+    b.zylinder('Sockel_Mulde', m['xb'], 0, MULDE_D, g['napf_boden'], h + 1, WEG, s)
+    for vz in (1, -1):
+        b.quader('Sockel_Tasche', m['tasche_x'][0], m['tasche_x'][1], vz * LASCHE_Y - LASCHE_B / 2 - 0.2,
+                 vz * LASCHE_Y + LASCHE_B / 2 + 0.2, -1, m['tasche_d'], WEG, s)
+        b.zylinder('Sockel_Zapfen', m['zapfen_x'], vz * LASCHE_Y, ZAPFEN_D, 0, m['tasche_d'] + 0.01, DAZU, s)
+    b.kanten_runden(s, lambda k: _kante_bei(k, z=h), KANTE_R, 'Sockel oben')
+    # Knotenbleche an den Seiten, alles zu einem Körper
+    for y0, y1 in g['stuetzen_y']:
+        st = b.profil_xz('Sockel_tor_Knotenblech', g['stuetze_profil'], y1 - y0, y_mitte=(y0 + y1) / 2)
+        b.vereinen(t, st)
+    b.vereinen(t, s)
+    # Zuleitung: senkrechter Kanal in der Vorderseite (unter der Zunge des Deckels), unten der Kanal unter dem Sockel
+    (kx0, kx1), (ky0, ky1), (kz0, kz1) = g['kanal_senkrecht']
+    b.quader('Sockel_tor_Kanal_senkrecht', kx0 - 0.01, kx1, ky0, ky1, kz0, kz1, WEG, t)
+    b.quader('Sockel_Kanal', g['kanal_x'][0] - 0.01, g['kanal_x'][1], ky0, ky1, -1, KANAL_T_RING, WEG, t)
+    b.kanten_runden(t, lambda k: _kante_bei(k, x=x1, z=h), TOR_KEHLE_R, 'Kehle Tor und Sockel')
+    try:
+        bb = t.boundingBox
+        ist = [(bb.minPoint.x * 10, bb.maxPoint.x * 10), (bb.minPoint.y * 10, bb.maxPoint.y * 10), bb.maxPoint.z * 10]
+        if abs(ist[0][0] - x0) > 0.5 or abs(ist[0][1] - L) > 0.5 or abs(ist[1][1] - ist[1][0] - 2 * halb) > 0.5 or \
+                abs(ist[2] - oben) > 0.5:
+            b.warnungen.append('Sockel_tor reicht von x = {:.1f} bis {:.1f}, {:.1f} breit, {:.1f} hoch statt {:.1f} bis {:.1f}, '
+                               '{:.0f} breit, {:.1f} hoch: nicht drucken, Fehler melden'.format(
+                                   ist[0][0], ist[0][1], ist[1][1] - ist[1][0], ist[2], x0, L, 2 * halb, oben))
+    except:
+        pass
+    return t
+
+
+def antennendeckel_tor_bauen(b, m):
+    """Antennendeckel_tor (Rev. 25): Ring mit Klemmrippen und Zunge über dem senkrechten Kanal, bündig in der Vorderseite
+    des Tors (0,05 mm zurück). Flach drucken (im Modell steht er senkrecht)."""
+    g = tor(m)
+    x0, zc, sp = g['x0'], g['zc'], ANT_DECKEL_SPIEL
+    hd = ANT_DECKEL_D - 0.05
+    ad = b.zylinder_x('Antennendeckel_tor', 0, zc, 2 * (g['va'] - sp), x0, x0 + hd)
+    b.zylinder_x('Antennendeckel_tor_innen', 0, zc, 2 * (g['vi'] + sp), x0 - 1, x0 + hd + 1, WEG, ad)
+    (zy0, zy1), (_, zz1) = g['zunge']
+    b.quader('Antennendeckel_tor_Zunge', x0, x0 + hd, zy0 + sp, zy1 - sp, 0.1, zz1, DAZU, ad)
+    for y, z in tor_rippen(g):
+        b.zylinder_x('Antennendeckel_tor_Rippe', y, z, ANT_DECKEL_RIPPE_D, x0, x0 + hd, DAZU, ad)
+    b.kanten_runden(ad, lambda k: _kante_bei(k, x=x0), 0.3, 'Antennendeckel vorn')
+    return ad
+
+
 def sockel_ring_bauen(b, m):
     """Sockel_ring (Rev. 20): flache Platte mit Napfmulde (der Napf steht flach), drei Stützen für den
     Antennenträger (links und rechts mit Stift, vorn mit dem Durchgang der Zuleitung), Kanal der Zuleitung unten
@@ -2726,7 +2990,13 @@ def passprobe_bauen(b, m):
 
 def referenz_bauen(b, m):
     r_innen = max(0.5, SPULE_ECKRADIUS - (SPULE_AUSSEN - SPULE_INNEN) / 2)
-    if SOCKEL == 'keil':
+    if SOCKEL == 'tor':
+        # senkrecht, liegt unten in der Ringnut auf
+        g = tor(m)
+        xa0, xa1 = g['antenne_x']
+        ant = b.zylinder_x('REF_Antenne', 0, g['antenne_zc'], RUND_AUSSEN, xa0, xa1)
+        b.zylinder_x('REF_Antenne_innen', 0, g['antenne_zc'], RUND_INNEN, xa0 - 1, xa1 + 1, WEG, ant)
+    elif SOCKEL == 'keil':
         # flach um den Ursprung bauen (liegt unten in der Ringnut), dann wie die Nut kippen und schieben
         g = keil(m)
         za, zb = g['antenne_w']
@@ -2910,6 +3180,46 @@ def rund_hinweise(m):
     ]
 
 
+def tor_hinweise(m):
+    """Test, Druck und Zusammenbau des Tors vor dem Napf (Rev. 25), Bericht in Fusion und docs/12."""
+    g = tor(m)
+    bedarf = ring_zuleitung(m, g)
+    verl = max(0, math.ceil((bedarf - RUND_ZULEITUNG) / 10) * 10)
+    u0, u1 = g['oeffnung']
+    return [
+        'Erst testen, dann drucken: Pappe mit einem Loch Ø {:.0f} mm (Mitte {:.0f} mm über dem Boden) direkt vor den Napf '
+        'zwischen die Seitenwände stellen. Steckt die Katze den Kopf hindurch und frisst den Napf leer? Muss sie sich '
+        'ducken oder reicht sie nicht bis zum Napfboden: TOR_MITTE_Z ändern. Besser noch die Antenne selbst mit Pappe '
+        'dort befestigen und lesen lassen.'.format(2 * g['vi'], g['zc']),
+        'Drucken (PETG, ohne Stützen): Sockel_tor auf der Vorderseite des Tors liegend, das Tor flach auf dem Bett (Vertiefung '
+        'für den Deckel unten), der Sockel steht {:.0f} mm senkrecht nach oben. Grundfläche {:.0f} x {:.0f} mm, Infill 15 %. '
+        'So braucht die runde Öffnung keine Stützen. Antennendeckel_tor flach. Box, Seitenwände, Schieber und Distanzstücke '
+        'bleiben.'.format(m['L'] - g['x0'], 2 * g['halb'], g['oben']),
+        'Antenne: Sockel_tor auf den Rücken legen, den Ring von vorn in die Ringnut legen und so drehen, dass die Zuleitung '
+        'unten rechts (aus Sicht der Katze, bei y = {:.0f}) in den senkrechten Kanal geht, unten in den Kanal unter dem Sockel '
+        'und zur Box. Antennendeckel_tor eindrücken, bis er bündig ist (Klemmrippen), seine Zunge deckt den Kanal ab. Öffnen: '
+        'an der Kerbe links heraushebeln.'.format(KANAL_Y),
+        'Zuleitung: {:.0f} mm, bis ins Lesemodul nötig ca. {:.0f} mm. Am Modul ablöten (Pin 1 und 2) und um mindestens {:.0f} mm '
+        'verlängern: zwei Litzen verdrillt, die Lötstellen mit Schrumpfschlauch liegen im Kanal unter dem Sockel ({:.0f} mm '
+        'tief). Danach den Trimmer im eingebauten Zustand neu abgleichen (größter Modulstrom).'.format(
+            RUND_ZULEITUNG, bedarf, verl + 20, KANAL_T_RING),
+        'Lesemodul der Länge nach durch die Montageöffnung (über dem Sockel {:.1f} mm frei), quer vor den Sensorschacht, '
+        'Zuleitung in die Kerbe des Schiebers. Sockel_tor auf die Laschen der Box absenken, Seitenwände wie bisher.'.format(
+            m['montage_z'][1] - g['h']),
+        'Napf in die Mulde hinter dem Tor (Napfboden {:.1f} mm, Rand {:.1f} mm), er lässt sich nach oben herausnehmen. '
+        'Öffnung von {:.0f} bis {:.0f} mm über dem Boden. Das Tor steht zwischen den Seitenwänden ({:.0f} mm Luft je Seite) '
+        'und ragt {:.0f} mm über sie.'.format(g['napf_boden'], m['napf_rand'], u0, u1, TOR_LUFT_WAND,
+                                               max(0.0, g['oben'] - WAND_H)),
+        'Sicherheit: Tor und Sockel sind ein Teil, das Tor löst sich nicht. Die Öffnung ist viel weiter als der Hals, der Kopf '
+        'geht immer zurück, Umriss und Öffnung sind gerundet. Beim ersten Test beobachten, ob die Katze beim Hochnehmen des '
+        'Kopfs den Sockel anhebt (es hält ihn nur sein Gewicht mit dem Napf): dann den Sockel beschweren.',
+        'VL53L0X ausgebaut (MIT_VL53L0X = False). Eingebaut würde er ab 80 mm durch die Öffnung über den Napf schauen.'
+        if not MIT_VL53L0X else 'VL53L0X schaut durch die Öffnung über den Napf zur Katze.',
+        "Zurück zum Keil: SOCKEL = 'keil', zur flachen runden Antenne: SOCKEL = 'rund'.",
+        'REF_-Körper nicht drucken.',
+    ]
+
+
 def keil_hinweise(m):
     """Druck und Zusammenbau des Keils mit dem Napf im Ring (Rev. 24), Bericht in Fusion und docs/12."""
     g = keil(m)
@@ -2999,7 +3309,7 @@ def run(context):
         doc = app.documents.add(adsk.core.DocumentTypes.FusionDesignDocumentType)
         try:
             doc.name = '{}{}_r{}'.format(SKRIPT_NAME, '_Passprobe' if PASSPROBE else
-                                         {'flach': '', 'geneigt': '_geneigt', 'rund': '_rund',
+                                         {'flach': '', 'geneigt': '_geneigt', 'rund': '_rund', 'tor': '_tor',
                                           'ring': '_ring{:.0f}'.format(RING_NEIGUNG),
                                           'keil': '_keil{:.0f}'.format(KEIL_NEIGUNG)}[SOCKEL], REVISION)
         except RuntimeError:
@@ -3013,7 +3323,10 @@ def run(context):
         if PASSPROBE:
             passprobe_bauen(b, m)
         else:
-            if SOCKEL == 'keil':
+            if SOCKEL == 'tor':
+                sockel_tor_bauen(b, m)
+                antennendeckel_tor_bauen(b, m)
+            elif SOCKEL == 'keil':
                 sockel_keil_bauen(b, m)
                 antennendeckel_keil_bauen(b, m)
             elif SOCKEL == 'ring':
@@ -3037,7 +3350,8 @@ def run(context):
                 if k.name.startswith(praefix):
                     material_zuweisen(app, design, k, mat)
                     break
-        for name in ('Sockel_flach', 'Sockel_geneigt', 'Sockel_rund', 'Sockel_ring', 'Sockel_keil', 'Antennentraeger',
+        for name in ('Sockel_flach', 'Sockel_geneigt', 'Sockel_rund', 'Sockel_ring', 'Sockel_keil', 'Sockel_tor',
+                     'Antennentraeger',
                      'Elektronikbox',
                      'Seitenwand_links', 'Seitenwand_rechts'):
             try:
@@ -3056,6 +3370,10 @@ def run(context):
             return
         if SOCKEL == 'rund':
             validierungs_bericht(app, design, ui, zeilen + [''] + rund_hinweise(m)[:-1] + akku_hinweise(m) + deckel_hinweise(m) +
+                                ['REF_-Körper nicht drucken.'] + b.warnungen)
+            return
+        if SOCKEL == 'tor':
+            validierungs_bericht(app, design, ui, zeilen + [''] + tor_hinweise(m)[:-1] + akku_hinweise(m) + deckel_hinweise(m) +
                                 ['REF_-Körper nicht drucken.'] + b.warnungen)
             return
         if SOCKEL == 'keil':
@@ -3173,7 +3491,32 @@ def schnitt_svg(pfad):
     else:
         text(m['xf'] + 6, 95, 'ohne VL53L0X', 'font-size="12" fill="#999"')
     # Sockel, Schlitz bzw. Nut, Mulde, Antenne
-    if SOCKEL == 'keil':
+    if SOCKEL == 'tor':
+        g = tor(m)
+        x0t, x1t, zc, h = g['x0'], g['x1'], g['zc'], g['h']
+        u0, u1 = g['oeffnung']
+        sb, sl, sh = TOR_STUETZE
+        poly([(x1t, h), (x1t + sl, h), (x1t, h + sh)], 'fill="none" stroke="#777" ' + gestrichelt)   # Knotenblech (Seite)
+        rechteck(x0t, m['L'], 0, h, holz + dunkel)
+        rechteck(x0t, x1t, 0, u0, holz + dunkel)
+        rechteck(x0t, x1t, u1, g['oben'], holz + dunkel)
+        for vz in (-1, 1):                              # Nut, Deckel und Antenne oben und unten
+            a, b_ = sorted((zc + vz * g['ri'], zc + vz * g['ra']))
+            rechteck(g['nut_x'][0], g['nut_x'][1], a, b_, 'fill="#fff" stroke="none"')
+            a, b_ = sorted((zc + vz * g['vi'], zc + vz * g['va']))
+            rechteck(x0t, x0t + ANT_DECKEL_D, a, b_, 'fill="#9a9a9a" stroke="none"')
+            a, b_ = sorted((g['antenne_zc'] + vz * RUND_INNEN / 2, g['antenne_zc'] + vz * RUND_AUSSEN / 2))
+            rechteck(g['antenne_x'][0], g['antenne_x'][1], a, b_, kupfer)
+        linie(x0t - 4, zc, x1t + 4, zc, 'stroke="#b87333" stroke-width="0.8" stroke-dasharray="2 2"')
+        mulde_b, oben = g['napf_boden'], h
+        text(x0t - 52, g['oben'] + 6, 'Tor, Antenne Ø {:.0f} senkrecht'.format(RUND_AUSSEN), 'font-size="12" fill="#7a4a1f"')
+        text(x0t - 52, zc + 4, 'Öffnung', 'font-size="11" fill="#555"')
+        text(x0t - 52, zc - 9, 'Ø {:.0f}'.format(2 * g['vi']), 'font-size="11" fill="#555"')
+        text(x1t + 4, h + sh - 4, 'Knotenblech (Seite)', 'font-size="11" fill="#555"')
+        text(x0t - 30, -9, 'Zuleitung unten rechts im Kanal in der Vorderseite, dann unter dem Sockel zur Box',
+             'font-size="11" fill="#555"')
+        titel = 'Tor vor dem Napf'
+    elif SOCKEL == 'keil':
         g = keil(m)
         welt = g['welt']
         poly(g['profil'], holz + dunkel)
@@ -3301,7 +3644,15 @@ def schnitt_svg(pfad):
         rechteck(rx[0], rx[1], ry[0], ry[1], 'fill="#ccc" ' + duenn, plan=True)
     for xm, ym in einsatz_dome(m)['punkte']:
         kreis(xm, ym, EINSATZ[0] / 2, 'fill="#333" stroke="none"')
-    if SOCKEL == 'keil':
+    if SOCKEL == 'tor':
+        rechteck(g['x0'], m['L'], -g['halb'], g['halb'], holz + dunkel, plan=True)
+        for y0_, y1_ in g['stuetzen_y']:
+            rechteck(g['x1'], g['x1'] + TOR_STUETZE[1], y0_, y1_, 'fill="#c9b994" ' + duenn, plan=True)
+        rechteck(g['x0'], g['x1'], -g['halb'], g['halb'], 'fill="#c9b994" ' + dunkel, plan=True)
+        rechteck(g['antenne_x'][0], g['antenne_x'][1], -RUND_AUSSEN / 2, RUND_AUSSEN / 2, kupfer, plan=True)
+        kanal_x = g['kanal_x']
+        text(g['x0'] - 2, g['halb'] + 12, 'Tor mit der Antenne (senkrecht)', 'font-size="12" fill="#7a4a1f"', plan=True)
+    elif SOCKEL == 'keil':
         rechteck(g['x_vorn'], m['L'], -g['breite'], g['breite'], holz + dunkel, plan=True)
 
         def umriss_keil(r, stil):

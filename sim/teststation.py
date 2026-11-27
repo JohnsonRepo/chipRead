@@ -52,6 +52,11 @@ Teil 7 (Keil mit Napf im Ring, Rev. 24, Maße aus keil() in cad/Napfstation/Napf
 dieselbe runde Antenne versteckt in einem Keil von vorn bis an die Box, hohe Kante an der
 Box, der Napf steht mitten im Ring auf einer Ablage im Keil. Ohne VL53L0X.
 
+Teil 8 (Tor vor dem Napf, Rev. 25, Maße aus tor() in cad/Napfstation/Napfstation.py): dieselbe runde Antenne
+senkrecht direkt vor dem Napf, die Achse in Laufrichtung, die Katze steckt den Kopf durch die Öffnung (Fotos des
+Entwicklers 27.11.2026: Der Kater frisst von außen, Nacken und Schulter bleiben vor den Seitenwänden). Die Antenne liegt
+unten in der Ringnut auf. Verglichen werden mehrere Höhen der Öffnung (TOR_MITTE_Z).
+
 Nicht im Modell: ein Napf aus Metall. Aluminium ist bei 134 kHz ein guter
 Leiter und schirmt bzw. verstimmt die Antenne, siehe docs/11.
 
@@ -239,6 +244,7 @@ def main():
     teil5(n, r, skal, z, gebaut, richtungen)
     teil6(n, r, skal, richtungen)
     teil7(n, r, skal, richtungen)
+    teil8(n, r, skal, richtungen)
 
 
 def geneigt(n, g):
@@ -435,6 +441,65 @@ def teil7(n, r, skal, richtungen):
             teile = [f"{anteil_gedreht(ant, zonen[0][1], skal, w)*100:3.0f} / {anteil_gedreht(ant, zonen[4][1], skal, w)*100:3.0f} %"
                      for _, w in richtungen]
             print(f"{name:34s}" + "".join(f"{t:>13s}" for t in teile))
+
+
+def vor_tor(n, g):
+    """Runde Antenne senkrecht im Tor (Rev. 25), relativ zu Napfmitte und Napfboden: Achse in x (Laufrichtung)."""
+    d = (NAPF.RUND_AUSSEN + NAPF.RUND_INNEN) / 2000
+    x, _, z = g["antenne_mitte"]
+    mitte = [(x - n["xb"]) / 1000, 0, (z - g["napf_boden"]) / 1000]
+    return Antenne(kreis(mitte, [0, 1, 0], [0, 0, 1], d), windungen_kreis(d))
+
+
+def teil8(n, r, skal, richtungen):
+    print(f"\nTEIL 8: Tor vor dem Napf, runde Antenne senkrecht, Achse in Laufrichtung (cad/Napfstation, "
+          f"Rev. {NAPF.REVISION}, SOCKEL = 'tor')")
+    zonen = zonen_napf(r)
+    d = (NAPF.RUND_AUSSEN + NAPF.RUND_INNEN) / 2000
+    flach = ring(n, NAPF.rund(n))
+    g0 = NAPF.tor(n)
+    kopf(f"Runde Antenne Ø 131 im Tor, Ringebene {n['xb'] - g0['antenne_mitte'][0]:.0f} mm vor der Napfmitte, "
+         "gleicher Strom wie die 97er", zonen)
+    zeile("flach unter dem Sockel (Rev. 18)", flach, skal, zonen)
+    hoehen = (85.0, 95.0, 105.0)
+    tore = []
+    for zc in sorted(set(hoehen) | {NAPF.TOR_MITTE_Z}):
+        g = NAPF.tor(n, zc)
+        tore.append((zc, g))
+        zeile(f"Öffnung {g['oeffnung'][0]:.0f}-{g['oeffnung'][1]:.0f}, Antenne {g['antenne_zc']:.0f}" +
+              (" *" if zc == NAPF.TOR_MITTE_Z else ""), vor_tor(n, g), skal, zonen)
+    print("* = TOR_MITTE_Z. Öffnung von bis über dem Boden, Antenne: Mitte der Antenne über dem Boden (mm), sie liegt "
+          "unten in der Nut auf.")
+    ref_r = Antenne(kreis([0, 0, 0], [1, 0, 0], [0, 1, 0], d), windungen_kreis(d))
+    print("\nMit der Freifeld-Reichweite der runden Antenne statt gleichem Strom, Anteil mit Reserve >= 1 (wie angenommen):")
+    stufen = (8.0, RUND_HAENDLER_CM, 15.0)
+    print(f"{'':34s}" + "".join(f"{f'{cm:.0f} cm':>10s}" for cm in stufen))
+    vergleich = [("flach (Rev. 18)", flach)]
+    gk = NAPF.keil(n, 30)
+    if gk["ablage"] is not None:
+        vergleich.append(("Keil 30° (Rev. 24)", im_keil(n, gk)))
+    gr = NAPF.ring(n, 30)
+    if gr["T"] is not None:
+        vergleich.append(("Ring um den Napf 30° (Rev. 20)", um_napf(n, gr)))
+    vergleich += [(f"Tor, Öffnung Mitte {zc:.0f}" + (" *" if zc == NAPF.TOR_MITTE_Z else ""), vor_tor(n, g))
+                  for zc, g in tore]
+    for name, ant in vergleich:
+        werte = []
+        for cm in stufen:
+            s_r = B_TH / np.linalg.norm(ref_r.feld(np.array([[0, 0, cm / 100]]))[0])
+            werte.append(kennzahl(ant, zonen[0][1], s_r)[1])
+        print(f"{name:34s}" + "".join(f"{w * 100:9.0f}%" for w in werte))
+    print("11 cm: gemessen (27.11.2026). Der Nacken liegt im Modell bis 16 cm über dem Napfboden, die Öffnung reicht nicht "
+          "so hoch: Dort müsste die Katze den Kopf etwas senken.")
+    print(f"\n== Katze frisst von vorn, schräg oder von der Seite, Tor (Öffnung Mitte {g0['zc']:.0f}) ==")
+    print("Anteil mit Reserve >= 1: Nacken wie angenommen / Chip links im Nacken. Mit den Seitenwänden geht nur von vorn "
+          "bis etwa 30°.")
+    print(f"{'':34s}" + "".join(f"{nm:>13s}" for nm, _ in richtungen))
+    for name, ant in (("flach (Rev. 18)", flach), ("Tor", vor_tor(n, g0))):
+        teile = [f"{anteil_gedreht(ant, zonen[0][1], skal, w)*100:3.0f} / {anteil_gedreht(ant, zonen[4][1], skal, w)*100:3.0f} %"
+                 for _, w in richtungen]
+        print(f"{name:34s}" + "".join(f"{t:>13s}" for t in teile))
+
 
 if __name__ == "__main__":
     main()
