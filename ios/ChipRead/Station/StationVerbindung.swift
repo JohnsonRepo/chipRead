@@ -54,6 +54,8 @@ final class StationVerbindung: NSObject {
     private(set) var tofKurve = TofKurve()
     private(set) var sensorVerlaufLaeuft = false
     private(set) var sensorVerlaufNeu = 0
+    /// Update über WLAN: letzter Zustand seit dem Verbinden, nil = keiner (Fenster nie geöffnet)
+    private(set) var wlan: WlanNachricht?
 
     @ObservationIgnored private var zentrale: CBCentralManager!
     @ObservationIgnored private var station: CBPeripheral?
@@ -167,6 +169,7 @@ final class StationVerbindung: NSObject {
         offeneBesuche.removeAll()
         tof = nil
         tofKurve.leeren()
+        wlan = nil
     }
 
     private func hoechsteID() -> Int {
@@ -228,6 +231,8 @@ final class StationVerbindung: NSObject {
             } else if !verlaufLaeuft {
                 verlaufGeladen()
             }
+        case .wlan(let w):
+            wlan = w
         case .unbekannt(let text):
             print("Station, unbekannte Nachricht: \(text)")
         }

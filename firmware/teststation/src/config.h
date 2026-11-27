@@ -44,7 +44,18 @@ constexpr uint16_t TOF_MAX_MM = 2000;       // weiter (oder 8190/8191 vom Sensor
 constexpr uint16_t TOF_SCHWELLE_MM = 200;   // Startwert, näher = Katze am Napf; App und Konsole ändern ihn
 constexpr uint32_t TOF_LIVE_MS = 500;       // Live-Wert an die App, solange verbunden
 constexpr uint32_t TOF_SUCHEN_MS = 30000;
+constexpr uint32_t TOF_STILL_MS = 1000;      // antwortet, aber so lange kein Messwert (10 Takte): neu einrichten
 constexpr uint32_t TOF_BESUCHE_MAX = 4000;  // 40 Byte je Sensorbesuch, 160 kB
+
+// Update über WLAN (fernupdate.cpp, README „Update über WLAN“). Das WLAN ist nur an,
+// solange ein Fenster offen ist (App: Menü „Update über WLAN“, Konsole: update). Die Station
+// lädt die Firmware von tools/update_server.py auf dem Mac (Bonjour: _chipread-update._tcp).
+constexpr const char* FERNUPDATE_NAME = "chipread-station";   // Bonjour: chipread-station.local
+constexpr uint32_t FERNUPDATE_VERBINDEN_MS = 30000;            // so lange auf das WLAN warten (nach der Hälfte ein zweiter Versuch)
+constexpr uint32_t FERNUPDATE_FENSTER_MS = 5 * 60 * 1000;      // so lange auf ein Update warten
+constexpr uint32_t FERNUPDATE_EMPFANG_MS = 20000;              // so lange ohne Daten, bis ein Download abbricht
+constexpr uint32_t FERNUPDATE_SUCHE_MS = 5000;                 // so oft nach dem Mac suchen
+constexpr uint32_t FERNUPDATE_MDNS_MS = 1500;                  // so lange auf eine Bonjour-Antwort warten
 
 // Bluetooth: Name in der App und in nRF Connect
 constexpr const char* BLE_NAME = "ChipRead-Station";

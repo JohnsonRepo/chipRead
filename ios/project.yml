@@ -51,5 +51,9 @@ targets:
     platform: iOS
     sources:
       - ChipReadTests
+    settings:
+      base:
+        # Ohne eigene Info.plist bricht ⌘U sonst mit „Cannot code sign … Info.plist“ ab
+        GENERATE_INFOPLIST_FILE: YES
     dependencies:
       - target: ChipRead

@@ -194,6 +194,23 @@ void test_live_befehl() {
   TEST_ASSERT_EQUAL(static_cast<int>(Art::Unbekannt), static_cast<int>(befehlLesen(j, strlen(j)).art));
 }
 
+void test_update_befehl() {
+  const char* j = "{\"update\":true}";
+  TEST_ASSERT_EQUAL(static_cast<int>(Art::Update), static_cast<int>(befehlLesen(j, strlen(j)).art));
+  j = "{\"update\":false}";
+  TEST_ASSERT_EQUAL(static_cast<int>(Art::Unbekannt), static_cast<int>(befehlLesen(j, strlen(j)).art));
+}
+
+void test_wlan() {
+  size_t l = wlan(puf, sizeof(puf), WlanZustand::Bereit, "192.168.178.23");
+  TEST_ASSERT_EQUAL_STRING("{\"t\":\"wlan\",\"w\":2,\"ip\":\"192.168.178.23\"}", puf);
+  TEST_ASSERT_EQUAL(strlen(puf), l);
+  wlan(puf, sizeof(puf), WlanZustand::KeineDaten, "");
+  TEST_ASSERT_EQUAL_STRING("{\"t\":\"wlan\",\"w\":3}", puf);
+  wlan(puf, sizeof(puf), WlanZustand::Aus, nullptr);
+  TEST_ASSERT_EQUAL_STRING("{\"t\":\"wlan\",\"w\":0}", puf);
+}
+
 void test_befehl_ohne_nullbyte() {
   // Die App schickt keine Null am Ende: Der Parser darf nur laenge Byte lesen
   char roh[] = {'{', '"', 't', 'e', 's', 't', '"', ':', 't', 'r', 'u', 'e', '}', 'X', 'X'};
@@ -215,5 +232,7 @@ int main(int, char**) {
   RUN_TEST(test_tof_laengste_nachrichten_passen);
   RUN_TEST(test_tof_befehle);
   RUN_TEST(test_live_befehl);
+  RUN_TEST(test_update_befehl);
+  RUN_TEST(test_wlan);
   return UNITY_END();
 }

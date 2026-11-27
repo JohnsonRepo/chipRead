@@ -14,6 +14,8 @@ constexpr const char* BEFEHL = "a41a8f1c-7584-47b4-bdbf-c1bf6d4436d3";
 
 void begin(const char* name);
 bool verbunden();
+// Schaltet Bluetooth ganz ab (vor einem Update über WLAN, danach startet die Station neu).
+void beenden();
 // Sendet über das Merkmal daten bzw. status (Benachrichtigung). false: niemand
 // hört zu oder die Nachricht ist länger, als die ausgehandelte MTU erlaubt.
 bool daten(const char* json, size_t laenge);

@@ -1,0 +1,10 @@
+{
+    "autodeskProduct": "Fusion360",
+    "type": "script",
+    "author": "Johnson",
+    "description": {
+        "": "Zwei kleine Dosen für die Test-Transponder 2 x 12 mm und 1,4 x 8 mm: Tasche in Chipform, eingedrückter Deckel mit Klemmrippen (dicht, ohne Metall), Kerbe zum Aufhebeln, Öse, Gravur von Größe und Chiplage"
+    },
+    "supportedOS": "windows|mac",
+    "editEnabled": true
+}

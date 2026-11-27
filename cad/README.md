@@ -89,6 +89,34 @@ Halter für den Lesetest an einer Katze (Rev. 1). Ein einziges Druckteil mit dem
 4. **Abstand:** Nacken und Antenne so nah wie möglich, am besten unter 10 cm. Laut Modell (ungemessen) ist die Feldreserve dort etwa 4,5, bei 15 cm nur noch 1,6.
 5. Ergebnis in `docs/06-testplan.md` eintragen: Abstand, Höhe, Haltung der Katze, ob die LED geblinkt hat.
 
+## Chipdosen
+
+Zwei kleine Dosen für die Test-Transponder 2 × 12 mm und 1,4 × 8 mm (Rev. 1, Wunsch 27.11.2026: dicht verschlossen, damit kein Chip herausfällt). `python3 cad/Chipdosen/Chipdosen.py` prüft die Maße ohne Fusion.
+
+```
+  Schnitt längs, Deckel eingedrückt (bündig)
+
+  Kerbe ─┐                                  ┌─ Öse Ø 3
+         ▼                                  ▼
+       ┌─ ┬════════════ Deckel ═════════┬──┬ ┬──┐
+       │  │       ┌───── Chip ─────┐     │  │ │  │
+       └──┴───────┴────────────────┴─────┴──┴─┴──┘
+```
+
+| Körper | Maße | Druck |
+|---|---|---|
+| `Chipdose_2x12` | 32,8 × 20,3 × 6,0 mm, Tasche 13,5 × 2,6 × 2,4 mm | PETG, Unterseite aufs Bett, ohne Stützen |
+| `Deckel_2x12` | 23,5 × 16 × 1,95 mm, 4 Klemmrippen | PETG, Gravur nach oben |
+| `Chipdose_1_4x8` | 28,8 × 20,3 × 5,4 mm, Tasche 9,5 × 2,0 × 1,8 mm | wie oben |
+| `Deckel_1_4x8` | 19,5 × 16 × 1,95 mm, 4 Klemmrippen | wie oben |
+| `REF_Chip_…` | nur Ansicht | nicht drucken |
+
+- **Verschluss:** Der Chip liegt längs in einer eigenen Tasche, der Deckel deckt sie ganz ab und wird bündig in die Vertiefung darüber gedrückt. Er hält mit Klemmrippen wie der Antennendeckel der Napfstation (Spalt 0,15 mm je Seite, Rippen drücken 0,15 mm, dort mit PETG bestätigt). Durch den Spalt passt kein Chip. Kein Metall, keine Schraube.
+- **Öffnen:** an der Kerbe mit dem Fingernagel oder einem kleinen Schraubendreher heraushebeln, Chip auf ein Tuch kippen. Zu stramm: `DECKEL_PRESS` auf 0,1, zu lose: auf 0,2.
+- **Messen mit Chip in der Dose:** Kunststoff dämpft 134,2 kHz nicht. Der lange Strich der Gravur zeigt Lage und Länge des Chips, der Querstrich die Chipmitte. Chipmitte 2,6 mm (2 × 12) bzw. 2,3 mm (1,4 × 8) über der Unterseite. Für die Kreuznut des Prüfstands den Chip herausnehmen.
+- **Öse Ø 3** für eine Schnur, z. B. am Holzstab. Beim Messen keinen Schlüsselring aus Metall daran.
+- **Vor dem Druck:** Chips mit der Schieblehre messen. Viele „2 × 12“ sind 2,12 × 12 mm, manche 12,5 mm lang; die Tasche (Ø + 0,6, Länge + 1,5) deckt das ab. Andere Maße in `CHIPS` oben im Skript eintragen.
+
 ## Kastenfalle
 
 Modell der **eigenen Kastenfalle** (Rev. 19), innen 750 × 250 × 250 mm, mit der Elektronik auf dem Dach. Konzept, Zuschnittliste und offene Punkte stehen in [`docs/07`](../docs/07-kastenfalle.md), der Chip-Leser außen am Kasten in [`docs/08`](../docs/08-erkennung-und-chippruefung.md), die Schaltung in [`docs/10`](../docs/10-schaltung.md).

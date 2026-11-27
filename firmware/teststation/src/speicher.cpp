@@ -36,6 +36,8 @@ uint16_t boot_nr = 0;
 uint32_t offset_jetzt = 0;
 uint16_t aufbau_nr = 0;
 char aufbau_name[17] = {0};
+char wlan_name[33] = {0};       // SSID, höchstens 32 Zeichen
+char wlan_pw[65] = {0};         // WPA2, höchstens 64 Zeichen
 uint16_t tof_schwelle = TOF_SCHWELLE_MM;
 
 void offsetSchluessel(uint16_t b, char* schluessel) { snprintf(schluessel, 8, "o%u", b % OFFSET_PLAETZE); }
@@ -115,8 +117,10 @@ bool begin() {
   boot_nr = nvs.getUShort("boot", 0) + 1;
   nvs.putUShort("boot", boot_nr);
   aufbau_nr = nvs.getUShort("aufbau", 0);
-  nvs.getString("name", aufbau_name, sizeof(aufbau_name));
+  if (nvs.isKey("name")) nvs.getString("name", aufbau_name, sizeof(aufbau_name));
   tof_schwelle = nvs.getUShort("tsw", TOF_SCHWELLE_MM);
+  if (nvs.isKey("wname")) nvs.getString("wname", wlan_name, sizeof(wlan_name));
+  if (nvs.isKey("wpw")) nvs.getString("wpw", wlan_pw, sizeof(wlan_pw));
 
   fs_ok = LittleFS.begin(true);   // formatiert beim ersten Start
   if (fs_ok) {
@@ -127,6 +131,25 @@ bool begin() {
 }
 
 uint16_t boot() { return boot_nr; }
+
+const char* wlanName() { return wlan_name; }
+const char* wlanPasswort() { return wlan_pw; }
+
+void wlanNameMerken(const char* name) {
+  snprintf(wlan_name, sizeof(wlan_name), "%s", name ? name : "");
+  nvs.putString("wname", wlan_name);
+}
+
+void wlanPasswortMerken(const char* passwort) {
+  snprintf(wlan_pw, sizeof(wlan_pw), "%s", passwort ? passwort : "");
+  nvs.putString("wpw", wlan_pw);
+}
+
+void wlanLoeschen() {
+  wlan_name[0] = wlan_pw[0] = '\0';
+  if (nvs.isKey("wname")) nvs.remove("wname");
+  if (nvs.isKey("wpw")) nvs.remove("wpw");
+}
 uint32_t naechsteId() { return nvs.getULong("id", 1); }
 void naechsteIdMerken(uint32_t id) { nvs.putULong("id", id); }
 

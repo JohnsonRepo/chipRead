@@ -40,4 +40,11 @@ uint32_t tofAnzahl();
 bool tofLesen(uint32_t i, protokoll::TofDatensatz* d);
 uint32_t tofSuchen(uint32_t ab);
 
+// WLAN für das Update über WLAN (fernupdate.cpp), im NVS. Leer = nicht eingerichtet.
+const char* wlanName();
+const char* wlanPasswort();
+void wlanNameMerken(const char* name);
+void wlanPasswortMerken(const char* passwort);
+void wlanLoeschen();
+
 }  // namespace speicher
