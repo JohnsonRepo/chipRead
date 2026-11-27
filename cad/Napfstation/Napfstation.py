@@ -34,7 +34,8 @@
 #     die Antenne gelötet und dann flach hindurchgeschoben.
 #   - Elektronikbox_Schieber: verschließt die Montageöffnung von innen, gleitet von oben in
 #     zwei Führungen, unten eine Kerbe für die Zuleitung
-#   - Elektronikbox_Deckel, Sensor_Distanz_10 und _20 (heben den Sensor im Schacht)
+#   - Elektronikbox_Deckel (seit Rev. 22 mit vier M3-Schrauben in Einschmelzgewinden der Box),
+#     Sensor_Distanz_10 und _20 (heben den Sensor im Schacht)
 #   - Seitenwand_links und Seitenwand_rechts: von oben auf Schwalbenschwänze an der Box
 #     gesteckt. Sie bilden einen Gang wie in der Kastenfalle, die Katze frisst von vorn.
 #   - REF_Antenne, REF_Napf, REF_VL53L0X und Platzhalter der Elektronik: nur Ansicht
@@ -59,7 +60,7 @@ except ImportError:            # außerhalb von Fusion: nur Maßprüfung
     adsk = None
 
 SKRIPT_NAME = 'Napfstation'    # = Dateiname des Skripts
-REVISION = 21                  # bei jeder Änderung hochzählen
+REVISION = 22                  # bei jeder Änderung hochzählen
 # r1: Erste Fassung (Vorgabe 23.11.2026): Antenne flach in einer Nut unter dem Sockel,
 #     Napfmulde Ø 80, Box hinter dem Napf mit Schacht für den VL53L0X.
 # r2: Sockellänge richtet sich auch nach Antenne, Sammelkanal und Taschen. Mit kleinem
@@ -170,6 +171,10 @@ REVISION = 21                  # bei jeder Änderung hochzählen
 #     Zylinder um die Vorderkante der Seitenstützen, er ragte hinten 12,5 mm über die Hinterkante in die Box. Jetzt wird
 #     alles hinter der Hinterkante abgeschnitten, und das Skript warnt, wenn die Länge in Fusion nicht stimmt.
 #     Träger, Deckel und Antenne lagen wie berechnet.
+# r22: Deckel verschraubt (Wunsch des Entwicklers 27.11.2026): vier Einschmelzgewinde M3 (ruthex RX-M3 x 5,7) oben in
+#     Domen an den Seitenwänden der Box, vorn 15 mm hinter der Vorderwand (hinter Schieber und Führung), hinten in den
+#     Ecken. Die Dome enden unter dem Kragen des Deckels und haben unten eine 45°-Schräge (ohne Stützen druckbar). Im
+#     Deckel vier Durchgangslöcher Ø 3,4, sonst bleibt er gleich. Dazu Bohrlehre_Deckel (ausgeblendet).
 
 # True: nur die Passprobe statt der Station (eigenes Dokument). Danach die gefundenen Spiele
 # unten eintragen und wieder False setzen.
@@ -328,6 +333,18 @@ SENSOR_KABEL = 30.0            # Stiftleiste, Dupont-Stecker und Kabelbogen hint
                                # der Vorderwand (geschätzt). Davor darf der Akku nicht reichen.
 NEUN_V = (26.5, 48.5, 17.5)    # 9-V-Block liegend unter der Akkuplatte (x, y, z), nur für Variante B oder den Vergleich
 
+# --- Deckel verschrauben (Rev. 22, Wunsch des Entwicklers 27.11.2026) -------------------
+# Vier Einschmelzgewinde oben in Domen an den Seitenwänden der Box. Die Dome enden unter dem Kragen des Deckels,
+# die Schraube geht durch den Deckel und den Luftspalt darunter in den Einsatz. Unten eine 45°-Schräge zur Wand,
+# damit die Dome ohne Stützen druckbar sind. Maße der Einsätze aus dem Datenblatt (ruthex), nicht nachgemessen.
+EINSATZ = (4.0, 5.7)           # M3 (ruthex RX-M3 x 5,7): Einpressbohrung Ø, Länge des Einsatzes
+EINSATZ_TIEFE = 7.5            # Sackloch: Länge + 1,8 (Datenblatt: mindestens 6,7)
+EINSATZ_FASE = 0.4             # oben Ø + 0,8 so tief, zum Ansetzen
+EINSATZ_DOM = (10.0, 9.5)      # Dom: Länge (x), Breite ab der Seitenwand (y), Einsatz in der Mitte
+EINSATZ_VORN = 15.0            # Mitte der vorderen Dome ab der Innenseite der Vorderwand (hinter Schieber und Führung)
+DECKEL_LOCH = 3.4              # Durchgang M3 im Deckel
+SCHRAUBE_DECKEL = 'M3 x 10'    # DIN 912 oder ISO 7380: Deckel 2 + Spalt 3,5 + 4,5 im Einsatz
+
 # --- Montageöffnung für das Lesemodul (Rev. 8) ----------------------------------
 # Die Antenne wird außerhalb der Box an das Lesemodul gelötet (in der Box ist kein Platz
 # zum Löten). Danach wird das Modul flach durch eine Öffnung unten in der Vorderwand in
@@ -399,7 +416,7 @@ ZULEITUNG_ZUGABE = 35.0        # im Modul bis zu den Anschlüssen und etwas Rese
 
 MATERIAL_PRAEFIX = [('Sockel', 'PETG'), ('Elektronikbox', 'PETG'), ('Sensor_Distanz', 'PETG'),
                     ('Antennendeckel', 'PETG'), ('Antennentraeger', 'PETG'), ('Seitenwand', 'PETG'), ('Probe_', 'PETG'),
-                    ('REF_Antenne', 'Copper'), ('REF_Napf', 'Ceramic'), ('REF_', 'ABS Plastic')]
+                    ('Bohrlehre', 'PLA'), ('REF_Antenne', 'Copper'), ('REF_Napf', 'Ceramic'), ('REF_', 'ABS Plastic')]
 
 
 # =============================================================================
@@ -831,6 +848,22 @@ def akku(m):
     # 9-V-Block liegend unter der Platte, an der Rückwand, zwischen den Stützen
     nx, ny, nz = NEUN_V
     g['neun_v'] = ((xh - 1.0 - nx, xh - 1.0), (yp - ny / 2, yp + ny / 2), (BOX_BODEN, BOX_BODEN + nz))
+    return g
+
+
+def einsatz_dome(m):
+    """Dome für die Einschmelzgewinde des Deckels (Rev. 22): Liste von (x, y) der Einsatzmitte, dazu für die Prüfung
+    der Raum jedes Doms als ((x0, x1), (y0, y1), (z0, z1)) mit der Schräge darunter. Vorn EINSATZ_VORN hinter der
+    Vorderwand, hinten in den Ecken, je an der Seitenwand."""
+    lx, by = EINSATZ_DOM
+    zt = BOX_H - KRAGEN_H - 0.5                    # unter dem Kragen des Deckels
+    hd = EINSATZ_TIEFE + 1.5                       # gerader Teil des Doms
+    g = {'z_oben': zt, 'z_gerade': zt - hd, 'z_unten': zt - hd - by, 'punkte': [], 'raum': []}
+    for xm in (m['xf'] + EINSATZ_VORN, m['hinten'] - lx / 2):
+        for vz in (1, -1):
+            yw = vz * m['innen_y']                 # Innenseite der Seitenwand
+            g['punkte'].append((xm, yw - vz * by / 2))
+            g['raum'].append(((xm - lx / 2, xm + lx / 2), tuple(sorted((yw, yw - vz * by))), (g['z_unten'], zt)))
     return g
 
 
@@ -1273,6 +1306,8 @@ def pruefen():
     hindernisse = [('den Sensorschacht', schacht), ('den Durchlass der Zuleitung', durchlass),
                    ('Schieber und Führungen', fuehrungen)]
     hindernisse += [('eine Stütze der Akkuplatte', st) for st in ak['stuetzen']]
+    dome = einsatz_dome(m)
+    hindernisse += [('einen Dom für die Gewindeeinsätze', r) for r in dome['raum']]
     quader = elektronik_quader(m)
     if SOCKEL not in ('rund', 'ring') and (modul[2][0] < oy0 or modul[2][1] > oy1):
         fehler.append('Platzhalter des Lesemoduls liegt nicht hinter der Montageöffnung')
@@ -1306,9 +1341,36 @@ def pruefen():
     for name, qx, qy, qz in quader:
         if name not in ('REF_Akkuplatte', 'REF_NPF750') and _quader_abstand((qx, qy, qz), abn) < 1:
             fehler.append('{} liegt im Weg, wenn der Akku abgenommen wird'.format(name))
-    for ding, r in hindernisse[:3] + [('die Kabel hinter dem VL53L0X', kabel)]:
+    for ding, r in hindernisse[:3] + [('die Kabel hinter dem VL53L0X', kabel)] + [h for h in hindernisse if 'Dom' in h[0]]:
         if _quader_abstand(abn, r) < 1:
             fehler.append('Akku stößt beim Abnehmen an {}'.format(ding))
+    # Deckel verschrauben (Rev. 22): Dome nicht am Schieber, an seiner Führung oder am Sensorschacht, Wand um den
+    # Einsatz, Loch im Deckel neben dem Kragen
+    schieber_weg = ((m['xf'], m['fuehrung_x'][1]), (-m['innen_y'], m['steg_y'][1]), (BOX_BODEN, BOX_H))
+    for r in dome['raum']:
+        if _quader_abstand(r, schieber_weg) < 1 or _quader_abstand(r, schacht) < 1 or _quader_abstand(r, kabel) < 1:
+            fehler.append('Dom für die Gewindeeinsätze stößt an Schieber, Führung oder Sensorschacht')
+        if r[0][1] > m['hinten'] + 1e-6:
+            fehler.append('Dom für die Gewindeeinsätze ragt in die Rückwand')
+    if min(EINSATZ_DOM[0], EINSATZ_DOM[1]) - EINSATZ[0] < 4.0 - 1e-6:
+        fehler.append('Wand um den Gewindeeinsatz unter 2 mm (EINSATZ_DOM)')
+    if EINSATZ_TIEFE < EINSATZ[1] + 1.0:
+        fehler.append('Sackloch für den Gewindeeinsatz zu kurz')
+    # Kragen des Deckels: ein Streifen KRAGEN_B breit, SPIEL_LOCKER / 2 innerhalb der Wände
+    k = SPIEL_LOCKER / 2
+    kragen_y = m['innen_y'] - k - KRAGEN_B           # Innenkante des Kragens an den Seiten
+    kragen_x = (m['xf'] + k + KRAGEN_B, m['hinten'] - k - KRAGEN_B)
+    for xm, ym in dome['punkte']:
+        if abs(ym) + DECKEL_LOCH / 2 > kragen_y - 0.5 or not (kragen_x[0] + 0.5 < xm - DECKEL_LOCH / 2 and
+                                                             xm + DECKEL_LOCH / 2 < kragen_x[1] - 0.5):
+            fehler.append('Loch im Deckel trifft den Kragen')
+    (xv, _), (xh, _) = dome['punkte'][0], dome['punkte'][2]
+    zeilen.append('Deckel verschraubt: vier Einschmelzgewinde M3 ({:.1f} lang, Bohrung Ø {:.1f}, {:.1f} tief) oben in Domen an '
+                  'den Seitenwänden, {:.0f} und {:.0f} mm hinter der Innenseite der Vorderwand, {:.2f} mm neben der Wand. Dome '
+                  '{:.0f} x {:.1f} mm, oben {:.1f} mm über dem Boden (unter dem Kragen), unten 45° schräg bis {:.0f} mm. '
+                  'Schrauben {} durch Löcher Ø {:.1f} im Deckel'.format(
+                      EINSATZ[1], EINSATZ[0], EINSATZ_TIEFE, xv - m['xf'], xh - m['xf'], EINSATZ_DOM[1] / 2,
+                      EINSATZ_DOM[0], EINSATZ_DOM[1], dome['z_oben'], dome['z_unten'], SCHRAUBE_DECKEL, DECKEL_LOCH))
     # nötige Innentiefe: alles, was vorn in Höhe und Breite des Akkus liegt, plus Abnehmen plus Stapel
     vorn = [kabel] + [r for _, r in hindernisse[:3]] + [(qx, qy, qz) for name, qx, qy, qz in quader
                                                         if name not in ('REF_Akkuplatte', 'REF_NPF750')]
@@ -1829,6 +1891,29 @@ class Bauer:
             return f.bodies.item(0)
         return f
 
+    def profil_yz(self, name, punkte_yz, laenge, x_mitte, op=None, koerper=None):
+        """Polygon in einer Ebene parallel zu YZ bei x = x_mitte (mm), symmetrisch auf die Länge in x extrudiert."""
+        sk = self.root.sketches.add(self.ebene_yz(x_mitte))
+        sk.name = name
+        linien = sk.sketchCurves.sketchLines
+        ps = [sk.modelToSketchSpace(pt(x_mitte, y, z)) for y, z in punkte_yz]
+        erste = vorige = None
+        for i in range(len(ps)):
+            start = vorige.endSketchPoint if vorige else ps[0]
+            ende = erste.startSketchPoint if (erste and i == len(ps) - 1) else ps[(i + 1) % len(ps)]
+            l = linien.addByTwoPoints(start, ende)
+            erste = erste or l
+            vorige = l
+        ei = self.feats.extrudeFeatures.createInput(kleinstes_profil(sk), op if op is not None else NEU)
+        ei.setSymmetricExtent(VI('{} mm'.format(laenge)), True)
+        if koerper is not None:
+            ei.participantBodies = [koerper]
+        f = self.feats.extrudeFeatures.add(ei)
+        if op is None:
+            f.bodies.item(0).name = name
+            return f.bodies.item(0)
+        return f
+
     def kippen(self, koerper, winkel, ziel_xz):
         """Körper um die y-Achse durch den Ursprung drehen (+x geht nach unten) und seinen
         Ursprung nach (x, 0, z) schieben."""
@@ -2193,6 +2278,20 @@ def box_bauen(b, m):
         b.quader('Elektronikbox_Akkustuetze', qx[0], qx[1] + 0.01, qy[0], qy[1], qz[0] - 0.01, qz[1], DAZU, box)
     ly, lz = ak['loch']
     b.zylinder_x('Elektronikbox_Loch_M6', ly, lz, M6_LOCH, m['hinten'] - 1, x1 + 1, WEG, box)
+    # Dome für die Einschmelzgewinde des Deckels (Rev. 22): an der Seitenwand, unten 45° schräg zur Wand
+    dome = einsatz_dome(m)
+    lx, by = EINSATZ_DOM
+    zt, zg, zu = dome['z_oben'], dome['z_gerade'], dome['z_unten']
+    for (xm, ym), (rx, _, _) in zip(dome['punkte'], dome['raum']):
+        vz = 1 if ym > 0 else -1
+        yw = vz * (m['innen_y'] + 0.01)            # etwas in die Wand hinein
+        yi_ = vz * (m['innen_y'] - by)
+        verl = 0.01 if rx[1] >= m['hinten'] - 1e-6 else 0.0     # hinten bis in die Rückwand
+        b.profil_yz('Elektronikbox_Dom', [(yw, zt), (yi_, zt), (yi_, zg), (yw, zu - 0.01)], lx + 2 * verl,
+                    (rx[0] + rx[1]) / 2 + verl, DAZU, box)
+        b.zylinder('Elektronikbox_Einsatzloch', xm, ym, EINSATZ[0], zt - EINSATZ_TIEFE, zt + 1, WEG, box)
+        b.zylinder('Elektronikbox_Einsatzloch_Fase', xm, ym, EINSATZ[0] + 2 * EINSATZ_FASE, zt - EINSATZ_FASE, zt + 1,
+                   WEG, box)
     b.kanten_runden(box, lambda k: _kante_bei(k, z=0), KANTE_UNTEN_R, 'Box unten')
 
     # Schieber wie eingebaut (flach drucken): steht auf dem Boden, liegt an der Vorderwand an.
@@ -2217,6 +2316,20 @@ def box_bauen(b, m):
     b.quader('Elektronikbox_Kragen', xa0, xa1, ya0, ya1, DECKEL_D - 0.01, DECKEL_D + KRAGEN_H, DAZU, deckel)
     b.quader('Elektronikbox_Kragen_innen', xa0 + KRAGEN_B, xa1 - KRAGEN_B, ya0 + KRAGEN_B, ya1 - KRAGEN_B,
              DECKEL_D, DECKEL_D + KRAGEN_H + 1, WEG, deckel)
+    # Löcher für die Schrauben (Rev. 22). Der Deckel liegt gewendet neben der Box (Kragen oben): Die Löcher liegen
+    # symmetrisch in y, deshalb passen sie auch gewendet.
+    for xm, ym in dome['punkte']:
+        b.zylinder('Elektronikbox_Deckel_Loch', xm, dy + ym, DECKEL_LOCH, -1, DECKEL_D + KRAGEN_H + 1, WEG, deckel)
+    # Bohrlehre (ausgeblendet): Rahmen in der Größe der Box mit dem Lochbild, zum Auflegen auf die gedruckte Box
+    zl = BOX_H + DECKEL_D + 10
+    lehre = b.quader('Bohrlehre_Deckel', x0, x1, -SOCKEL_B / 2, SOCKEL_B / 2, zl, zl + 2)
+    b.quader('Bohrlehre_Deckel_innen', x0 + 12, x1 - 12, -SOCKEL_B / 2 + 12, SOCKEL_B / 2 - 12, zl - 1, zl + 3, WEG, lehre)
+    for xm, ym in dome['punkte']:
+        b.zylinder('Bohrlehre_Deckel_Loch', xm, ym, DECKEL_LOCH, zl - 1, zl + 3, WEG, lehre)
+    try:
+        lehre.isLightBulbOn = False
+    except:
+        pass
 
     # Distanzstücke: so breit und dick wie die Platine, flach neben der Box
     xd = x0
@@ -2423,6 +2536,17 @@ def akku_hinweise(m):
     ]
 
 
+def deckel_hinweise(m):
+    """Deckel verschrauben (Rev. 22), Bericht in Fusion und docs/12."""
+    return [
+        'Deckel verschrauben (Rev. 22): vier Einschmelzgewinde M3 (ruthex RX-M3 x {:.1f}) von oben in die Dome der Box, mit '
+        'dem Lötkolben senkrecht und langsam einschmelzen, bündig oder 0,1-0,2 mm tiefer. Deckel mit {} (DIN 912 oder ISO '
+        '7380) festschrauben, nur handfest. Die Dome enden unter dem Kragen, die Schraube überbrückt {:.1f} mm Luft. '
+        'Bohrlehre_Deckel (ausgeblendet) zum Prüfen des Lochbilds an der gedruckten Box.'.format(
+            EINSATZ[1], SCHRAUBE_DECKEL, KRAGEN_H + 0.5),
+    ]
+
+
 def rund_hinweise(m):
     """Messen, Druck und Zusammenbau des runden Sockels (Bericht in Fusion und docs/12)."""
     g = rund(m)
@@ -2559,15 +2683,15 @@ def run(context):
             validierungs_bericht(app, design, ui, zeilen + [''] + passprobe_hinweise() + b.warnungen)
             return
         if SOCKEL == 'geneigt':
-            validierungs_bericht(app, design, ui, zeilen + [''] + geneigt_hinweise(m)[:-1] + akku_hinweise(m) +
+            validierungs_bericht(app, design, ui, zeilen + [''] + geneigt_hinweise(m)[:-1] + akku_hinweise(m) + deckel_hinweise(m) +
                                 ['REF_-Körper nicht drucken.'] + b.warnungen)
             return
         if SOCKEL == 'rund':
-            validierungs_bericht(app, design, ui, zeilen + [''] + rund_hinweise(m)[:-1] + akku_hinweise(m) +
+            validierungs_bericht(app, design, ui, zeilen + [''] + rund_hinweise(m)[:-1] + akku_hinweise(m) + deckel_hinweise(m) +
                                 ['REF_-Körper nicht drucken.'] + b.warnungen)
             return
         if SOCKEL == 'ring':
-            validierungs_bericht(app, design, ui, zeilen + [''] + ring_hinweise(m)[:-1] + akku_hinweise(m) +
+            validierungs_bericht(app, design, ui, zeilen + [''] + ring_hinweise(m)[:-1] + akku_hinweise(m) + deckel_hinweise(m) +
                                 ['REF_-Körper nicht drucken.'] + b.warnungen)
             return
         hinweise = zeilen + [
@@ -2596,7 +2720,7 @@ def run(context):
             'dem Druck prüfen: Elektronik in der Box (REF_-Quader). Lesemodul {:.0f} x {:.0f} x {:.0f} mm (Höhe mit '
             'Bauteilen gemessen), danach richtet sich die Montageöffnung.'.format(NAPF_FUSS_D, NAPF_OBEN_D, NAPF_H,
                                                                                 MULDE_D, *MODUL),
-        ] + akku_hinweise(m) + [
+        ] + akku_hinweise(m) + deckel_hinweise(m) + [
             'REF_-Körper nicht drucken.',
         ] + b.warnungen
         validierungs_bericht(app, design, ui, hinweise)
@@ -2762,6 +2886,10 @@ def schnitt_svg(pfad):
         rechteck(st[0][0], st[0][1], st[1][0], st[1][1], 'fill="none" stroke="#777" ' + gestrichelt, plan=True)
     rechteck(x1, x1 + 5.6, -5, 5, 'fill="#333" stroke="none"', plan=True)
     text(nx[0] + 2, -2, 'Akku', 'font-size="12"', plan=True)
+    for (rx, ry, _) in einsatz_dome(m)['raum']:     # Dome mit den Gewindeeinsätzen für den Deckel (Rev. 22)
+        rechteck(rx[0], rx[1], ry[0], ry[1], 'fill="#ccc" ' + duenn, plan=True)
+    for xm, ym in einsatz_dome(m)['punkte']:
+        kreis(xm, ym, EINSATZ[0] / 2, 'fill="#333" stroke="none"')
     if SOCKEL == 'ring':
         bogen = [(g['sockel_x'] + g['rs'] * math.cos(w), g['rs'] * math.sin(w))
                  for w in [math.pi / 2 + math.pi * i / 48 for i in range(49)]]

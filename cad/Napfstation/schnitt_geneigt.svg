@@ -36,7 +36,7 @@
 <line x1="611.0" y1="608.0" x2="611.0" y2="620.0" stroke="#666" stroke-width="0.8"/>
 <text x="587.0" y="656.0" font-size="11" fill="#555">Box 157</text>
 <text x="26.0" y="545.0" font-size="13">◀ Katze</text>
-<text x="26.0" y="44.0" font-size="14" font-weight="bold">Napfstation, geneigter Sockel (Rev. 19): Schnitt in der Mitte und Draufsicht, Maße in mm</text>
+<text x="26.0" y="44.0" font-size="14" font-weight="bold">Napfstation, geneigter Sockel (Rev. 22): Schnitt in der Mitte und Draufsicht, Maße in mm</text>
 <text x="26.0" y="737.0" font-size="13" font-weight="bold">Draufsicht</text>
 <polygon points="272.0,755.0 797.0,755.0 797.0,737.0 272.0,737.0" fill="#eee" stroke="#999"/>
 <polygon points="272.0,1295.0 797.0,1295.0 797.0,1313.0 272.0,1313.0" fill="#eee" stroke="#999"/>
@@ -48,6 +48,14 @@
 <polygon points="912.2,923.0 948.2,923.0 948.2,899.0 912.2,899.0" fill="none" stroke="#777" stroke-dasharray="4 3"/>
 <polygon points="955.4,1040.0 972.2,1040.0 972.2,1010.0 955.4,1010.0" fill="#333" stroke="none"/>
 <text x="741.2" y="1031.0" font-size="12">Akku</text>
+<polygon points="648.2,865.7 678.2,865.7 678.2,837.2 648.2,837.2" fill="#ccc" stroke="#666" stroke-width="0.8"/>
+<polygon points="648.2,1212.8 678.2,1212.8 678.2,1184.3 648.2,1184.3" fill="#ccc" stroke="#666" stroke-width="0.8"/>
+<polygon points="918.2,865.7 948.2,865.7 948.2,837.2 918.2,837.2" fill="#ccc" stroke="#666" stroke-width="0.8"/>
+<polygon points="918.2,1212.8 948.2,1212.8 948.2,1184.3 918.2,1184.3" fill="#ccc" stroke="#666" stroke-width="0.8"/>
+<circle cx="663.2" cy="851.5" r="6.0" fill="#333" stroke="none"/>
+<circle cx="663.2" cy="1198.5" r="6.0" fill="#333" stroke="none"/>
+<circle cx="933.2" cy="851.5" r="6.0" fill="#333" stroke="none"/>
+<circle cx="933.2" cy="1198.5" r="6.0" fill="#333" stroke="none"/>
 <polygon points="165.3,1220.0 610.1,1220.0 610.1,830.0 165.3,830.0" fill="#dccfb4" stroke="#333" stroke-width="1.2"/>
 <polygon points="187.4,1175.0 461.6,1175.0 461.6,875.0 187.4,875.0" fill="none" stroke="#b87333" stroke-width="4"/>
 <text x="199.4" y="899.0" font-size="12" fill="#7a4a1f">97er-Antenne</text>

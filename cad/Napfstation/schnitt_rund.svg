@@ -37,7 +37,7 @@
 <line x1="611.0" y1="608.0" x2="611.0" y2="620.0" stroke="#666" stroke-width="0.8"/>
 <text x="587.0" y="656.0" font-size="11" fill="#555">Box 157</text>
 <text x="26.0" y="545.0" font-size="13">◀ Katze</text>
-<text x="26.0" y="44.0" font-size="14" font-weight="bold">Napfstation, Sockel für die runde Antenne (Rev. 19): Schnitt in der Mitte und Draufsicht, Maße in mm</text>
+<text x="26.0" y="44.0" font-size="14" font-weight="bold">Napfstation, Sockel für die runde Antenne (Rev. 22): Schnitt in der Mitte und Draufsicht, Maße in mm</text>
 <text x="26.0" y="737.0" font-size="13" font-weight="bold">Draufsicht</text>
 <polygon points="272.0,755.0 797.0,755.0 797.0,737.0 272.0,737.0" fill="#eee" stroke="#999"/>
 <polygon points="272.0,1295.0 797.0,1295.0 797.0,1313.0 272.0,1313.0" fill="#eee" stroke="#999"/>
@@ -49,6 +49,14 @@
 <polygon points="912.2,923.0 948.2,923.0 948.2,899.0 912.2,899.0" fill="none" stroke="#777" stroke-dasharray="4 3"/>
 <polygon points="955.4,1040.0 972.2,1040.0 972.2,1010.0 955.4,1010.0" fill="#333" stroke="none"/>
 <text x="741.2" y="1031.0" font-size="12">Akku</text>
+<polygon points="648.2,865.7 678.2,865.7 678.2,837.2 648.2,837.2" fill="#ccc" stroke="#666" stroke-width="0.8"/>
+<polygon points="648.2,1212.8 678.2,1212.8 678.2,1184.3 648.2,1184.3" fill="#ccc" stroke="#666" stroke-width="0.8"/>
+<polygon points="918.2,865.7 948.2,865.7 948.2,837.2 918.2,837.2" fill="#ccc" stroke="#666" stroke-width="0.8"/>
+<polygon points="918.2,1212.8 948.2,1212.8 948.2,1184.3 918.2,1184.3" fill="#ccc" stroke="#666" stroke-width="0.8"/>
+<circle cx="663.2" cy="851.5" r="6.0" fill="#333" stroke="none"/>
+<circle cx="663.2" cy="1198.5" r="6.0" fill="#333" stroke="none"/>
+<circle cx="933.2" cy="851.5" r="6.0" fill="#333" stroke="none"/>
+<circle cx="933.2" cy="1198.5" r="6.0" fill="#333" stroke="none"/>
 <polygon points="610.1,1268.0 610.1,782.0 324.5,782.0 308.6,782.5 292.8,784.1 277.1,786.7 261.6,790.3 246.4,794.9 231.5,800.5 217.0,807.1 203.0,814.6 189.5,823.0 176.6,832.2 164.3,842.3 152.7,853.2 141.8,864.8 131.7,877.1 122.5,890.0 114.1,903.5 106.6,917.5 100.0,932.0 94.4,946.9 89.8,962.1 86.2,977.6 83.6,993.3 82.0,1009.1 81.5,1025.0 82.0,1040.9 83.6,1056.7 86.2,1072.4 89.8,1087.9 94.4,1103.1 100.0,1118.0 106.6,1132.5 114.1,1146.5 122.5,1160.0 131.7,1172.9 141.8,1185.2 152.7,1196.8 164.3,1207.7 176.6,1217.8 189.5,1227.0 203.0,1235.4 217.0,1242.9 231.5,1249.5 246.4,1255.1 261.6,1259.7 277.1,1263.3 292.8,1265.9 308.6,1267.5 324.5,1268.0" fill="#dccfb4" stroke="#333" stroke-width="1.2"/>
 <circle cx="324.5" cy="1025.0" r="222.0" fill="none" stroke="#777" stroke-dasharray="4 3"/>
 <circle cx="324.5" cy="1025.0" r="195.0" fill="none" stroke="#b87333" stroke-width="3.0"/>
