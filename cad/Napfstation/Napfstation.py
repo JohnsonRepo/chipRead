@@ -20,7 +20,9 @@
 #   - Sockel_rund und Antennendeckel_rund (Rev. 16, SOCKEL = 'rund'): für das zweite Lesemodul
 #     mit runder Antenne Ø 130. Vorn halbrund, Ringnut von unten, runder Antennendeckel mit
 #     Klemmrippen, gleiche Taschen und gleiche Lage zum Napf wie der flache Sockel.
-#   - Elektronikbox hinter dem Napf: Lesemodul, ESP32, 9-V-Akku, NP-F750. In der
+#   - Elektronikbox hinter dem Napf: Lesemodul, ESP32, 9-V-Akku, NP-F750 auf der Akkuplatte.
+#     Die Akkuplatte steht innen an der Rückwand auf zwei Stützen und ist mit einer M6-Schraube
+#     von außen durch die Rückwand verschraubt (Rev. 19). In der
 #     Vorderwand ein Schacht für den VL53L0X, der über den Napf zur Katze schaut.
 #     Zwei Laschen am Boden greifen unter den Sockel (Zapfen in Taschen), so steht die
 #     Box immer gleich zum Napf. Ein späterer geneigter Sockel bekommt dieselben Taschen.
@@ -53,7 +55,7 @@ except ImportError:            # außerhalb von Fusion: nur Maßprüfung
     adsk = None
 
 SKRIPT_NAME = 'Napfstation'    # = Dateiname des Skripts
-REVISION = 18                  # bei jeder Änderung hochzählen
+REVISION = 19                  # bei jeder Änderung hochzählen
 # r1: Erste Fassung (Vorgabe 23.11.2026): Antenne flach in einer Nut unter dem Sockel,
 #     Napfmulde Ø 80, Box hinter dem Napf mit Schacht für den VL53L0X.
 # r2: Sockellänge richtet sich auch nach Antenne, Sammelkanal und Taschen. Mit kleinem
@@ -139,6 +141,15 @@ REVISION = 18                  # bei jeder Änderung hochzählen
 #     nicht ganz rund und federt auf. Eigenes Spiel für die runde Nut: außen 5,5 mm statt 1,5 mm je
 #     Seite (RUND_SPIEL_AUSSEN), innen 2,5 mm (RUND_SPIEL_INNEN), Nut jetzt Ø 124-142. Sockel und
 #     Antennendeckel werden dadurch breiter: beide neu drucken.
+# r19: Akkuplatte an der Rückwand (Vorgabe 27.11.2026, für eine spätere Box): Die NP-F-Akkuplatte
+#     (92 x 52 x 23 mm, mit NP-F750 71 mm dick, M6-Innengewinde mittig, gemessen 27.11.2026) wird mit
+#     einer M6-Schraube von außen durch die Rückwand verschraubt. Sie steht hochkant innen an der
+#     Rückwand, die lange Seite waagerecht, auf zwei Stützen, die sie tragen und gerade halten.
+#     Darunter bleibt Platz für Kabel und den 9-V-Block (liegend), vorn am Boden liegen ESP32 und
+#     Lesemodul. Die Box wird dafür 24 mm länger (innen 110 statt 86 mm, Vorgabe: so viel wie nötig,
+#     auf 5 mm aufgerundet): Vor dem Akku braucht es Platz für Stecker und Kabel hinter dem VL53L0X
+#     und zum Abnehmen des Akkus. Die Vorderseite bleibt, Sockel, Seitenwände, Schieber und
+#     Distanzstücke passen weiter. Die gedruckte Box (Rev. 13) hat das nicht: Box und Deckel neu drucken.
 
 # True: nur die Passprobe statt der Station (eigenes Dokument). Danach die gefundenen Spiele
 # unten eintragen und wieder False setzen.
@@ -233,7 +244,7 @@ SPIEL_LOCKER = 0.4
 BOX_LUFT = 0.3                 # Sockel bis Box
 BOX_WAND = 2.4
 BOX_BODEN = 2.0
-BOX_INNEN_X = 86.0             # Tiefe innen; Breite = Sockelbreite
+BOX_INNEN_X = 110.0            # Tiefe innen (Rev. 19, vorher 86, so gedruckt); Breite = Sockelbreite
 BOX_H = 114.0                  # Sensor bis 100 mm hoch (breiter Napf), Platine reicht 8,6 mm darüber
 BOX_ECKE_R = 3.0
 LASCHE_L, LASCHE_B, LASCHE_D = 15.0, 20.0, 3.0   # greift so weit unter den Sockel
@@ -241,6 +252,28 @@ LASCHE_Y = 45.0
 ZAPFEN_D = 5.0
 DECKEL_D = 2.0
 KRAGEN_H, KRAGEN_B = 3.0, 1.6
+
+# --- Akkuplatte an der Rückwand (Rev. 19, Vorgabe 27.11.2026) ---------------------
+# NP-F-Akkuplatte mit 8-V-, 12-V- und USB-Ausgang (versorgt die ganze Station, docs/12). Sie steht
+# hochkant innen an der Rückwand, die lange Seite waagerecht (y), und ist mit einer M6-Schraube von
+# außen durch die Rückwand in ihr Innengewinde verschraubt. Zwei Stützen am Boden tragen sie und
+# halten sie gerade, sie kann sich um die Schraube nicht drehen. Sie sitzt so hoch, dass darunter
+# Kabel und der 9-V-Block (liegend) Platz haben; ESP32 und Lesemodul liegen vorn am Boden, tiefer
+# als der Akku. Der Akku wird bei abgenommenem Deckel aufgeschoben und nach oben herausgenommen;
+# davor bleibt AKKU_ABNEHMEN frei, darüber alles bis zum Deckel.
+AKKUPLATTE = (92.0, 52.0, 23.0)  # Länge (waagerecht, y), Höhe (z), Dicke (x), ohne Akku, gemessen 27.11.2026
+AKKU_STAPEL = 71.0             # Platte mit NP-F750 aufgesteckt, gemessen 27.11.2026
+AKKU_NPF = (70.6, 38.2)        # NP-F750 Länge, Breite (Sony-Maß), nur für den Platzhalter auf der Platte
+AKKUPLATTE_Y = 0.0             # Mitte der Platte und der Schraube (y), bis zu den Seitenwänden der Box je 16,6 mm
+AKKUPLATTE_UNTEN = 22.0        # Unterkante der Platte über der Unterseite der Box (Boden 2 mm, Stützen 20 mm)
+M6_LOCH = 6.8                  # Durchgang für die Schraube (M6, passt auch für 1/4"-20), gedruckt eher etwas enger
+M6_SCHEIBE = 12.0              # Scheibe M6 (DIN 125) außen an der Rückwand
+STUETZE = (12.0, 8.0)          # Stützen unter der Platte: Tiefe ab der Rückwand (x), Breite (y)
+STUETZE_RAND = 4.0             # Stützen so weit von den Enden der Platte nach innen
+AKKU_ABNEHMEN = 5.0            # so weit wird der Akku beim Abnehmen von der Platte weggezogen (geschätzt)
+SENSOR_KABEL = 30.0            # Stiftleiste, Dupont-Stecker und Kabelbogen hinter dem VL53L0X, ab Innenseite
+                               # der Vorderwand (geschätzt). Davor darf der Akku nicht reichen.
+NEUN_V = (26.5, 48.5, 17.5)    # 9-V-Block liegend unter der Akkuplatte (x, y, z), nur für Variante B oder den Vergleich
 
 # --- Montageöffnung für das Lesemodul (Rev. 8) ----------------------------------
 # Die Antenne wird außerhalb der Box an das Lesemodul gelötet (in der Box ist kein Platz
@@ -301,13 +334,11 @@ SICHT_LUFT = 2.0               # unterer Rand des Sichtfelds so weit über dem N
 
 # --- Platzhalter der Elektronik (Schätzungen, vor dem Druck mit den Teilen vergleichen)
 # Name, (x ab Innenseite der Vorderwand, y, z ab Boxboden), Größe (x, y, z)
+# Akkuplatte, NP-F750 und 9-V-Block stehen hinten an der Rückwand, siehe akku() (Rev. 19).
 ELEKTRONIK = [
     ('REF_Lesemodul', (8.0, -57.0), MODUL),                  # ZC-134 hinter der Montageöffnung, am Durchlass
     ('REF_ESP32', (8.0, 4.0), (31.4, 58.4, 15.0)),           # ideaspark 58,4 x 31,4 (Nutzerangabe)
-    ('REF_NPF750', (45.0, -61.0), (39.0, 71.0, 39.0)),       # dahinter ca. 22 mm frei für USB
-    ('REF_9V_Akku', (45.0, 34.0), (17.5, 26.5, 48.5)),       # stehend
 ]
-USB_FREI = 22.0                # hinter dem NP-F750 (in +y) für den USB-Stecker
 
 # --- Antennenzuleitung ----------------------------------------------------------
 ANTENNE_ZULEITUNG = 100.0      # Länge der Zuleitung der 97er-Antenne (Angabe 24.11.2026)
@@ -357,6 +388,7 @@ def masse():
     x0 = L + BOX_LUFT
     m['box_x'] = (x0, x0 + 2 * BOX_WAND + BOX_INNEN_X)
     m['xf'] = x0 + BOX_WAND                        # Innenseite der Vorderwand
+    m['hinten'] = m['box_x'][1] - BOX_WAND         # Innenseite der Rückwand
     m['innen_y'] = SOCKEL_B / 2 - BOX_WAND
     # Laschen, Taschen, Zapfen
     m['zapfen_x'] = x0 - LASCHE_L / 2
@@ -558,15 +590,46 @@ def _kreis_rechteck_abstand(cx, cy, r, rect):
     return math.hypot(dx, dy) - r
 
 
+def akku(m):
+    """Akkuplatte an der Rückwand (Rev. 19): Platte, NP-F750 und 9-V-Block als ((x0, x1), (y0, y1),
+    (z0, z1)), dazu Stützen, Loch der Schraube und der Raum zum Abnehmen des Akkus."""
+    pl, ph, pd = AKKUPLATTE
+    xh, yp, z0 = m['hinten'], AKKUPLATTE_Y, AKKUPLATTE_UNTEN
+    al, ab = AKKU_NPF
+    g = {'platte': ((xh - pd, xh), (yp - pl / 2, yp + pl / 2), (z0, z0 + ph))}
+    zm = z0 + ph / 2
+    # NP-F750 mittig auf der Platte, so dick wie gemessen (Stapel minus Platte)
+    g['npf'] = ((xh - AKKU_STAPEL, xh - pd), (yp - al / 2, yp + al / 2), (zm - ab / 2, zm + ab / 2))
+    g['loch'] = (yp, zm)                           # Schraube mittig in der Platte
+    sy0, sy1 = g['platte'][1]
+    g['stuetzen'] = [((xh - STUETZE[0], xh), (y, y + STUETZE[1]), (BOX_BODEN, z0))
+                     for y in (sy0 + STUETZE_RAND, sy1 - STUETZE_RAND - STUETZE[1])]
+    # Abnehmen: Akku AKKU_ABNEHMEN nach vorn von der Platte ziehen, dann nach oben heraus
+    ax, ay, az = g['npf']
+    g['abnehmen'] = ((ax[0] - AKKU_ABNEHMEN, ax[1]), ay, (az[0], BOX_H))
+    # 9-V-Block liegend unter der Platte, an der Rückwand, zwischen den Stützen
+    nx, ny, nz = NEUN_V
+    g['neun_v'] = ((xh - 1.0 - nx, xh - 1.0), (yp - ny / 2, yp + ny / 2), (BOX_BODEN, BOX_BODEN + nz))
+    return g
+
+
 def elektronik_quader(m):
-    """Platzhalter der Elektronik als ((x0, x1), (y0, y1), (z0, z1)) im Modell."""
+    """Platzhalter der Elektronik als (name, (x0, x1), (y0, y1), (z0, z1)) im Modell."""
     aus = []
     for name, (dx, y), (sx, sy, sz) in ELEKTRONIK:
         if name == 'REF_Lesemodul' and SOCKEL == 'rund':
             # zweites Lesemodul: der Länge nach durch die Montageöffnung, dann quer gelegt
             sx, sy, sz = MODUL_RUND[1], MODUL_RUND[0], MODUL_RUND[2]
         aus.append((name, (m['xf'] + dx, m['xf'] + dx + sx), (y, y + sy), (BOX_BODEN, BOX_BODEN + sz)))
+    g = akku(m)
+    for name, schluessel in (('REF_Akkuplatte', 'platte'), ('REF_NPF750', 'npf'), ('REF_9V_Akku', 'neun_v')):
+        aus.append((name,) + g[schluessel])
     return aus
+
+
+def _quader_abstand(a, b):
+    """Abstand zweier achsparalleler Quader ((x0, x1), (y0, y1), (z0, z1)), 0 bei Überlappung."""
+    return math.sqrt(sum(max(0.0, max(a[i][0], b[i][0]) - min(a[i][1], b[i][1])) ** 2 for i in range(3)))
 
 
 def _pruefen_flach(m, zeilen, fehler):
@@ -861,30 +924,72 @@ def pruefen():
             zeilen.append('Antennenzuleitung reicht: {:.0f} mm, nötig ca. {:.0f} mm{}'.format(
                 ANTENNE_ZULEITUNG, bedarf, ' (flacher Sockel: {:.0f} mm, reicht ohne Zug)'.format(bedarf_flach)
                 if SOCKEL == 'geneigt' else ''))
-    # Elektronik in der Box
-    innen = ((m['xf'], m['box_x'][1] - BOX_WAND), (-m['innen_y'], m['innen_y']))
-    schacht = ((m['xf'], m['schiene_x'][1]), (-m['wange_y'], m['wange_y']))
-    durchlass = ((m['xf'], m['xf'] + 6), m['durchlass_y'])
-    fuehrungen = ((m['xf'], m['fuehrung_x'][1]), (-m['innen_y'], m['steg_y'][1]))
+    # Elektronik in der Box (Rev. 19: in 3D, die Akkuplatte hängt über dem Boden)
+    innen = ((m['xf'], m['hinten']), (-m['innen_y'], m['innen_y']))
+    schacht = ((m['xf'], m['schiene_x'][1]), (-m['wange_y'], m['wange_y']), (BOX_BODEN, m['kanal_oben']))
+    durchlass = ((m['xf'], m['xf'] + 6), m['durchlass_y'], (0.0, 10.0))
+    fuehrungen = ((m['xf'], m['fuehrung_x'][1]), (-m['innen_y'], m['steg_y'][1]), (BOX_BODEN, m['kanal_oben']))
+    ys = SENSOR_PLATINE[0] / 2 + 5.0
+    kabel = ((m['xf'], m['xf'] + SENSOR_KABEL), (-ys, ys), (m['z_stop'], m['kanal_oben']))
+    ak = akku(m)
+    hindernisse = [('den Sensorschacht', schacht), ('den Durchlass der Zuleitung', durchlass),
+                   ('Schieber und Führungen', fuehrungen)]
+    hindernisse += [('eine Stütze der Akkuplatte', st) for st in ak['stuetzen']]
     quader = elektronik_quader(m)
     if SOCKEL != 'rund' and (modul[2][0] < oy0 or modul[2][1] > oy1):
         fehler.append('Platzhalter des Lesemoduls liegt nicht hinter der Montageöffnung')
     for i, (name, qx, qy, qz) in enumerate(quader):
-        if qx[0] < innen[0][0] or qx[1] > innen[0][1] or qy[0] < innen[1][0] or qy[1] > innen[1][1]:
+        if qx[0] < innen[0][0] - 1e-6 or qx[1] > innen[0][1] + 1e-6 or qy[0] < innen[1][0] or qy[1] > innen[1][1]:
             fehler.append('{} passt nicht in die Box'.format(name))
         if qz[1] > m['kanal_oben']:
             fehler.append('{} ist höher als die Box'.format(name))
-        for ding, r in (('den Sensorschacht', schacht), ('den Durchlass der Zuleitung', durchlass),
-                        ('Schieber und Führungen', fuehrungen)):
-            if _rechteck_abstand((qx, qy), r) < 1:
+        for ding, r in hindernisse:
+            if _quader_abstand((qx, qy, qz), r) < 1 and not (name == 'REF_Akkuplatte' and 'Stütze' in ding):
                 fehler.append('{} stößt an {}'.format(name, ding))
-        for name2, qx2, qy2, _ in quader[i + 1:]:
-            if _rechteck_abstand((qx, qy), (qx2, qy2)) < 1:
+        for name2, qx2, qy2, qz2 in quader[i + 1:]:
+            if {name, name2} == {'REF_Akkuplatte', 'REF_NPF750'}:
+                continue                               # der Akku steckt auf der Platte
+            if _quader_abstand((qx, qy, qz), (qx2, qy2, qz2)) < 1:
                 fehler.append('{} und {} überschneiden sich'.format(name, name2))
-    npf = [q for q in quader if q[0] == 'REF_NPF750'][0]
-    neun = [q for q in quader if q[0] == 'REF_9V_Akku'][0]
-    if neun[2][0] - npf[2][1] < USB_FREI - 0.01:
-        fehler.append('Hinter dem NP-F750 kein Platz für den USB-Stecker')
+    # Akkuplatte (Rev. 19): Stützen tragen sie, Schraube durch die Rückwand, vorn Platz für die
+    # Kabel des VL53L0X und zum Abnehmen des Akkus
+    pl = ak['platte']
+    for st in ak['stuetzen']:
+        if abs(st[2][1] - pl[2][0]) > 1e-6 or st[1][0] < pl[1][0] or st[1][1] > pl[1][1]:
+            fehler.append('Stütze trägt die Akkuplatte nicht')
+    ly, lz = ak['loch']
+    if not (pl[1][0] + 10 < ly < pl[1][1] - 10 and pl[2][0] + 10 < lz < pl[2][1] - 10):
+        fehler.append('Loch der Schraube liegt nicht unter der Akkuplatte')
+    if min(m['innen_y'] - abs(ly), lz - BOX_BODEN, BOX_H - lz) < M6_SCHEIBE / 2 + BOX_ECKE_R:
+        fehler.append('Scheibe der Schraube zu dicht am Rand der Rückwand')
+    if pl[2][1] > m['kanal_oben'] - 10:
+        fehler.append('Akkuplatte zu hoch, der Akku lässt sich nicht aufschieben')
+    abn = ak['abnehmen']
+    for name, qx, qy, qz in quader:
+        if name not in ('REF_Akkuplatte', 'REF_NPF750') and _quader_abstand((qx, qy, qz), abn) < 1:
+            fehler.append('{} liegt im Weg, wenn der Akku abgenommen wird'.format(name))
+    for ding, r in hindernisse[:3] + [('die Kabel hinter dem VL53L0X', kabel)]:
+        if _quader_abstand(abn, r) < 1:
+            fehler.append('Akku stößt beim Abnehmen an {}'.format(ding))
+    # nötige Innentiefe: alles, was vorn in Höhe und Breite des Akkus liegt, plus Abnehmen plus Stapel
+    vorn = [kabel] + [r for _, r in hindernisse[:3]] + [(qx, qy, qz) for name, qx, qy, qz in quader
+                                                        if name not in ('REF_Akkuplatte', 'REF_NPF750')]
+    bis = max([m['xf']] + [r[0][1] for r in vorn if r[0][1] < abn[0][0] + 1 and
+                           _quader_abstand(((0, 1), r[1], r[2]), ((0, 1), abn[1], abn[2])) < 1])
+    noetig = bis - m['xf'] + 1.0 + AKKU_ABNEHMEN + AKKU_STAPEL
+    frei_y = (pl[1][0] + m['innen_y'], m['innen_y'] - pl[1][1])
+    zeilen.append('Akkuplatte {:.0f} x {:.0f} x {:.0f} mm (mit NP-F750 {:.0f} mm dick) hochkant an der Rückwand, '
+                  'Unterkante {:.0f} mm über dem Boden auf zwei Stützen, M6-Schraube von außen durch die Rückwand, '
+                  'Loch Ø {:.1f} bei y = {:.0f}, z = {:.0f} mm. Daneben frei: links {:.1f}, rechts {:.1f} mm '
+                  '(aus Sicht der Katze)'.format(AKKUPLATTE[0], AKKUPLATTE[1], AKKUPLATTE[2],
+                                                                 AKKU_STAPEL, AKKUPLATTE_UNTEN, M6_LOCH, ly, lz,
+                                                                 frei_y[1], frei_y[0]))
+    zeilen.append('Box innen {:.0f} mm tief, nötig mindestens {:.0f} mm: Kabel hinter dem VL53L0X bis {:.0f} mm, '
+                  '{:.0f} mm zum Abnehmen, Platte mit Akku {:.0f} mm'.format(
+                      BOX_INNEN_X, noetig, bis - m['xf'], AKKU_ABNEHMEN, AKKU_STAPEL))
+    if BOX_INNEN_X < noetig - 1e-6:
+        fehler.append('Box zu kurz für die Akkuplatte: innen {:.0f} mm, nötig {:.0f} mm (BOX_INNEN_X)'.format(
+            BOX_INNEN_X, noetig))
     # Seitenwände
     wand_l = m['wand_x'][1] - m['wand_x'][0]
     zeilen.append('Seitenwände: {:.0f} mm lang, {:.0f} mm hoch. Gang {:.0f} mm breit und {:.0f} mm tief (vom '
@@ -1260,6 +1365,35 @@ class Bauer:
         sk.sketchCurves.sketchCircles.addByCenterRadius(pt(cx, cy, 0), d / 20.0)
         return self._hoch(sk, name, z0, z1, op, koerper)
 
+    def ebene_yz(self, x_mm):
+        """Konstruktionsebene parallel zu YZ bei x = x_mm (Vorzeichen geprüft, wie in Teststation.py)."""
+        ebenen = self.root.constructionPlanes
+        for vz in (1, -1):
+            pi = ebenen.createInput()
+            pi.setByOffset(self.root.yZConstructionPlane, VI('{} mm'.format(vz * x_mm)))
+            e = ebenen.add(pi)
+            if abs(e.geometry.origin.x * 10 - x_mm) < 0.01:
+                e.isLightBulbOn = False
+                return e
+            e.deleteMe()
+        raise RuntimeError('Ebene bei x = {} mm nicht anlegbar'.format(x_mm))
+
+    def zylinder_x(self, name, cy, cz, d, x0, x1, op=None, koerper=None):
+        """Waagerechter Zylinder entlang x von x0 bis x1 (mm), Mitte bei (cy, cz)."""
+        xm = (x0 + x1) / 2
+        sk = self.root.sketches.add(self.ebene_yz(xm))
+        sk.name = name
+        sk.sketchCurves.sketchCircles.addByCenterRadius(sk.modelToSketchSpace(pt(xm, cy, cz)), d / 20.0)
+        ei = self.feats.extrudeFeatures.createInput(kleinstes_profil(sk), op if op is not None else NEU)
+        ei.setSymmetricExtent(VI('{} mm'.format(x1 - x0)), True)
+        if koerper is not None:
+            ei.participantBodies = [koerper]
+        f = self.feats.extrudeFeatures.add(ei)
+        if op is None:
+            f.bodies.item(0).name = name
+            return f.bodies.item(0)
+        return f
+
     def rundquader(self, name, x0, x1, y0, y1, z0, z1, r):
         """Quader mit gerundeten senkrechten Kanten, neuer Körper."""
         k = self.quader(name, x0, x1, y0, y1, z0, z1)
@@ -1575,6 +1709,13 @@ def box_bauen(b, m):
     b.quader('Elektronikbox_Fuehrung', m['xf'] - 0.01, fx1, m['steg_y'][0], m['steg_y'][1], gz0, gz1, DAZU, box)
     b.quader('Elektronikbox_Fuehrung', fx0, fx1, m['schieber_y'][1] - FUEHRUNG_GRIFF, m['steg_y'][1],
              gz0, gz1, DAZU, box)
+    # Akkuplatte an der Rückwand (Rev. 19): zwei Stützen tragen sie, die M6-Schraube geht von außen
+    # durch die Rückwand in ihr Innengewinde
+    ak = akku(m)
+    for (qx, qy, qz) in ak['stuetzen']:
+        b.quader('Elektronikbox_Akkustuetze', qx[0], qx[1] + 0.01, qy[0], qy[1], qz[0] - 0.01, qz[1], DAZU, box)
+    ly, lz = ak['loch']
+    b.zylinder_x('Elektronikbox_Loch_M6', ly, lz, M6_LOCH, m['hinten'] - 1, x1 + 1, WEG, box)
     b.kanten_runden(box, lambda k: _kante_bei(k, z=0), KANTE_UNTEN_R, 'Box unten')
 
     # Schieber wie eingebaut (flach drucken): steht auf dem Boden, liegt an der Vorderwand an.
@@ -1774,6 +1915,25 @@ def geneigt_hinweise(m):
     ]
 
 
+def akku_hinweise(m):
+    """Akkuplatte an der Rückwand (Rev. 19), Bericht in Fusion und docs/12."""
+    ak = akku(m)
+    gewinde_max = 10.0 - BOX_WAND - 1.6            # M6 x 10 mit Scheibe: so tief geht sie ins Gewinde
+    return [
+        'Akkuplatte (Rev. 19): hochkant an die Rückwand stellen, die lange Seite waagerecht, Unterkante auf die zwei '
+        'Stützen. Von außen eine M6-Schraube mit Scheibe (Ø {:.0f}) durch das Loch Ø {:.1f} in ihr Innengewinde. M6 x 10 '
+        'geht {:.0f} mm ins Gewinde: vorher messen, wie tief das Gewinde ist. Die Schraube darf nicht tiefer gehen, '
+        'sonst sitzt sie im Gewinde auf oder drückt in die Platte (dann M6 x 8). Nur handfest anziehen, die Rückwand ist {:.1f} mm dick. Ist es doch 1/4"-20 (bei '
+        'Kamerazubehör üblich), passt das Loch auch, nur die Schraube ist eine andere.'.format(
+            M6_SCHEIBE, M6_LOCH, gewinde_max, BOX_WAND),
+        'NP-F750 bei abgenommenem Deckel aufschieben und nach oben herausnehmen. Vor dem Akku bleiben {:.0f} mm zum '
+        'Abziehen, darüber ist alles frei. Kabel von 8-V- und USB-Ausgang nach unten oder zur Seite führen, nicht '
+        'vor den Akku. Neben der Platte sind je Seite {:.1f} mm frei: Braucht ein gerader Stecker an einer Schmalseite '
+        'mehr, AKKUPLATTE_Y verschieben.'.format(AKKU_ABNEHMEN, m['innen_y'] - ak['platte'][1][1]),
+        '9-V-Block (nur Variante B oder zum Vergleich) liegend unter der Akkuplatte zwischen den Stützen.',
+    ]
+
+
 def rund_hinweise(m):
     """Messen, Druck und Zusammenbau des runden Sockels (Bericht in Fusion und docs/12)."""
     g = rund(m)
@@ -1863,10 +2023,12 @@ def run(context):
             validierungs_bericht(app, design, ui, zeilen + [''] + passprobe_hinweise() + b.warnungen)
             return
         if SOCKEL == 'geneigt':
-            validierungs_bericht(app, design, ui, zeilen + [''] + geneigt_hinweise(m) + b.warnungen)
+            validierungs_bericht(app, design, ui, zeilen + [''] + geneigt_hinweise(m)[:-1] + akku_hinweise(m) +
+                                ['REF_-Körper nicht drucken.'] + b.warnungen)
             return
         if SOCKEL == 'rund':
-            validierungs_bericht(app, design, ui, zeilen + [''] + rund_hinweise(m) + b.warnungen)
+            validierungs_bericht(app, design, ui, zeilen + [''] + rund_hinweise(m)[:-1] + akku_hinweise(m) +
+                                ['REF_-Körper nicht drucken.'] + b.warnungen)
             return
         hinweise = zeilen + [
             '',
@@ -1894,6 +2056,7 @@ def run(context):
             'dem Druck prüfen: Elektronik in der Box (REF_-Quader). Lesemodul {:.0f} x {:.0f} x {:.0f} mm (Höhe mit '
             'Bauteilen gemessen), danach richtet sich die Montageöffnung.'.format(NAPF_FUSS_D, NAPF_OBEN_D, NAPF_H,
                                                                                 MULDE_D, *MODUL),
+        ] + akku_hinweise(m) + [
             'REF_-Körper nicht drucken.',
         ] + b.warnungen
         validierungs_bericht(app, design, ui, hinweise)
@@ -1947,6 +2110,19 @@ def schnitt_svg(pfad):
     rechteck(x0, x1, 0, BOX_H, 'fill="#eee" ' + dunkel)
     rechteck(m['xf'], x1 - BOX_WAND, BOX_BODEN, BOX_H + 1, 'fill="#fafafa" stroke="none"')
     text(x0 + 6, 40, 'Elektronikbox', 'font-size="12"')
+    # Akkuplatte mit NP-F750 an der Rückwand (Rev. 19), Stützen dahinter, M6-Schraube durch die Rückwand
+    ak = akku(m)
+    for st in ak['stuetzen'][:1]:
+        rechteck(st[0][0], st[0][1], st[2][0], st[2][1], 'fill="none" stroke="#777" ' + gestrichelt)
+    (px, _, pz), (nx, _, nz) = ak['platte'], ak['npf']
+    rechteck(px[0], px[1], pz[0], pz[1], 'fill="#555" stroke="none"')
+    rechteck(nx[0], nx[1], nz[0], nz[1], 'fill="#8a8a8a" ' + duenn)
+    _, lz = ak['loch']
+    rechteck(px[1] - 8, x1 + 1.6, lz - M6_LOCH / 2 + 0.6, lz + M6_LOCH / 2 - 0.6, 'fill="#333" stroke="none"')
+    rechteck(x1, x1 + 1.6, lz - M6_SCHEIBE / 2, lz + M6_SCHEIBE / 2, 'fill="#333" stroke="none"')
+    rechteck(x1 + 1.6, x1 + 5.6, lz - 5, lz + 5, 'fill="#333" stroke="none"')
+    text(nx[0] + 2, nz[1] + 5, 'NP-F750 auf der Akkuplatte', 'font-size="11"')
+    text(x1 + 1, lz + 9, 'M6', 'font-size="11"')
     frei = [z for z in m['sensor_mitten'] if sicht_frei(m, z) >= SICHT_LUFT]
     zs = frei[0] if frei else SENSOR_MITTE_MIN
     t = math.tan(math.radians(SENSOR_FOV / 2))
@@ -2010,6 +2186,12 @@ def schnitt_svg(pfad):
                  'fill="#eee" stroke="#999"', plan=True)
     rechteck(x0, x1, -SOCKEL_B / 2, SOCKEL_B / 2, 'fill="#eee" ' + dunkel, plan=True)
     text(x0 + 6, 0, 'Box', 'font-size="12"', plan=True)
+    rechteck(nx[0], nx[1], ak['npf'][1][0], ak['npf'][1][1], 'fill="#8a8a8a" ' + duenn, plan=True)
+    rechteck(px[0], px[1], ak['platte'][1][0], ak['platte'][1][1], 'fill="#555" stroke="none"', plan=True)
+    for st in ak['stuetzen']:
+        rechteck(st[0][0], st[0][1], st[1][0], st[1][1], 'fill="none" stroke="#777" ' + gestrichelt, plan=True)
+    rechteck(x1, x1 + 5.6, -5, 5, 'fill="#333" stroke="none"', plan=True)
+    text(nx[0] + 2, -2, 'Akku', 'font-size="12"', plan=True)
     if SOCKEL == 'rund':
         bogen = [(g['xc'] + g['rs'] * math.cos(w), g['rs'] * math.sin(w))
                  for w in [math.pi / 2 + math.pi * i / 48 for i in range(49)]]
@@ -2042,7 +2224,7 @@ def schnitt_svg(pfad):
     kreis(xb, 0, ro, 'fill="none" stroke="#333" ' + gestrichelt)
     text(xb - 14, 3, 'Napf', 'font-size="12"', plan=True)
     text(x_min + 2, 4, '◀ Katze', 'font-size="13"', plan=True)
-    breite, hoehe = X(x1 + 8) + rand, Y(-y_max) + rand
+    breite, hoehe = X(x1 + 10) + rand, Y(-y_max) + rand
     svg = ['<svg xmlns="http://www.w3.org/2000/svg" width="{:.0f}" height="{:.0f}" viewBox="0 0 {:.0f} {:.0f}" '
            'font-family="Helvetica, Arial, sans-serif">'.format(breite, hoehe, breite, hoehe),
            '<rect width="100%" height="100%" fill="#fff"/>'] + teile + ['</svg>']
