@@ -3,9 +3,9 @@
 Ein zweiter Teststand am Napf, diesmal **komplett gedruckt** (keine Spanplatte, kein Laser, keine Fräse). Er hat zwei Aufgaben:
 
 - **Entfernungssensor VL53L0X testen:** Er sitzt hinter dem Napf und schaut über den Napf zur Katze. Damit lässt sich prüfen, ob er einen Besuch am Napf zuverlässig erkennt, auch ohne Chiplesung.
-- **Flache Antenne als Ausgangspunkt:** Die 97er-Antenne des ZC-134 liegt flach unter dem Napf. Seit Rev. 15 gibt es dazu einen [geneigten Sockel](#geneigter-sockel-rev-15) für dieselbe Antenne, seit Rev. 16 einen [Sockel für die runde Antenne Ø 130](#runde-antenne-ø-130-rev-16) des zweiten Lesemoduls. Alle nutzen dieselbe Box.
+- **Flache Antenne als Ausgangspunkt:** Die 97er-Antenne des ZC-134 liegt flach unter dem Napf. Seit Rev. 15 gibt es dazu einen [geneigten Sockel](#geneigter-sockel-rev-15) für dieselbe Antenne, seit Rev. 16 einen [Sockel für die runde Antenne Ø 130](#runde-antenne-ø-130-rev-16) des zweiten Lesemoduls, seit Rev. 20 dieselbe runde Antenne [schräg um den Napf](#ring-um-den-napf-rev-20). Alle nutzen dieselbe Box.
 
-**Stand 26.11.2026:** Fusion-Skript `cad/Napfstation/Napfstation.py` (Rev. 14: für den Napf des Entwicklers, unten Ø 75, oben Ø 105, 45 mm hoch; kurze Seitenwände, Antennendeckel; Schacht für die VL53L0X-Platine HW-843, Fenster oben offen; Montageöffnung mit Schieber für das Lesemodul; Passprobe mit `PASSPROBE = True`; Antennennut mit reichlich Spiel) geschrieben. Getestet sind nur die Maßprüfung ohne Fusion und ein Lauf gegen eine Nachbildung der Fusion-Schnittstelle, nicht in Fusion selbst. Gedruckt (25.11.2026): die [Passprobe](#passprobe), danach die Box nach Rev. 13. Sensorschacht, Schwalbenschwanz und Antennendeckel passten in der Probe, der echte Schieber gleitet in den Führungen (Schlitz 2,4 mm) gut. Im Sockel nach Rev. 13 ging die Antenne nicht ganz in die Nut, der Antennendeckel nicht bündig hinein: Rev. 14 gibt der Nut deutlich mehr Spiel. Sockel und Antennendeckel nach Rev. 14 gedruckt (26.11.2026), die Antenne passt. Elektronik aufgebaut (26.11.2026) nach Variante A des [Schaltplans](../hardware/schaltplan_napfstation.svg): TXD über die Diode an GPIO 26, R1 an 3V3 des ESP32, RXD frei, ohne Optokoppler. Die Firmware passt dazu ohne Änderung (`MODUL_RX_INVERTIERT = false`, `RXD_PIN = -1`). **Rev. 15 (26.11.2026):** [geneigter Sockel](#geneigter-sockel-rev-15) für dieselbe Antenne, nur der Sockel wird neu gedruckt (25°, Napf 20 mm höher, Sensor bei 100 mm). Geschrieben und ohne Fusion geprüft, noch nicht gedruckt. **Rev. 16 (26.11.2026):** [Sockel für die runde Antenne Ø 130](#runde-antenne-ø-130-rev-16) des zweiten Lesemoduls, der Entwickler testet sie als Erstes. Schalter `SOCKEL` (`'rund'`, `'flach'`, `'geneigt'`) statt `NEIGUNG`. **Rev. 17:** Ring (Ø 131 / 129), Zuleitung (110 mm) und Modul FK-134H (45 × 20 × 4 mm) gemessen, nur die Dicke des Rings fehlt. Der Händler nennt mit dieser Antenne nur 11 cm Reichweite: vor dem Druck messen. **Rev. 18 (27.11.2026):** Im gedruckten Sockel_rund lag die Antenne ca. 2–3 mm breiter als die Ringnut und wurde gestaucht, die Nut hat jetzt außen 5,5 mm Spiel (Ø 124–142), Sockel und Antennendeckel neu drucken. **Rev. 19 (27.11.2026, für eine spätere Box):** [Akkuplatte an der Rückwand](#akkuplatte-an-der-rückwand-rev-19), mit einer M6-Schraube von außen verschraubt, die Box dafür innen 110 statt 86 mm tief. Ohne Fusion geprüft, noch nicht gedruckt; die gedruckte Box (Rev. 13) passt weiter zu allen Sockeln. Firmware mit VL53L0X (`firmware/teststation`, 23.11.2026): baut, 29 Tests bestanden, am Sensor noch ungeprüft. App (`ios/`, 24.11.2026) zeigt Abstand, Schwelle und Sensorbesuche: Logik unter Linux getestet, Oberfläche noch nicht in Xcode gebaut.
+**Stand 26.11.2026:** Fusion-Skript `cad/Napfstation/Napfstation.py` (Rev. 14: für den Napf des Entwicklers, unten Ø 75, oben Ø 105, 45 mm hoch; kurze Seitenwände, Antennendeckel; Schacht für die VL53L0X-Platine HW-843, Fenster oben offen; Montageöffnung mit Schieber für das Lesemodul; Passprobe mit `PASSPROBE = True`; Antennennut mit reichlich Spiel) geschrieben. Getestet sind nur die Maßprüfung ohne Fusion und ein Lauf gegen eine Nachbildung der Fusion-Schnittstelle, nicht in Fusion selbst. Gedruckt (25.11.2026): die [Passprobe](#passprobe), danach die Box nach Rev. 13. Sensorschacht, Schwalbenschwanz und Antennendeckel passten in der Probe, der echte Schieber gleitet in den Führungen (Schlitz 2,4 mm) gut. Im Sockel nach Rev. 13 ging die Antenne nicht ganz in die Nut, der Antennendeckel nicht bündig hinein: Rev. 14 gibt der Nut deutlich mehr Spiel. Sockel und Antennendeckel nach Rev. 14 gedruckt (26.11.2026), die Antenne passt. Elektronik aufgebaut (26.11.2026) nach Variante A des [Schaltplans](../hardware/schaltplan_napfstation.svg): TXD über die Diode an GPIO 26, R1 an 3V3 des ESP32, RXD frei, ohne Optokoppler. Die Firmware passt dazu ohne Änderung (`MODUL_RX_INVERTIERT = false`, `RXD_PIN = -1`). **Rev. 15 (26.11.2026):** [geneigter Sockel](#geneigter-sockel-rev-15) für dieselbe Antenne, nur der Sockel wird neu gedruckt (25°, Napf 20 mm höher, Sensor bei 100 mm). Geschrieben und ohne Fusion geprüft, noch nicht gedruckt. **Rev. 16 (26.11.2026):** [Sockel für die runde Antenne Ø 130](#runde-antenne-ø-130-rev-16) des zweiten Lesemoduls, der Entwickler testet sie als Erstes. Schalter `SOCKEL` (`'rund'`, `'flach'`, `'geneigt'`) statt `NEIGUNG`. **Rev. 17:** Ring (Ø 131 / 129), Zuleitung (110 mm) und Modul FK-134H (45 × 20 × 4 mm) gemessen, nur die Dicke des Rings fehlt. Der Händler nennt mit dieser Antenne nur 11 cm Reichweite: vor dem Druck messen. **Rev. 18 (27.11.2026):** Im gedruckten Sockel_rund lag die Antenne ca. 2–3 mm breiter als die Ringnut und wurde gestaucht, die Nut hat jetzt außen 5,5 mm Spiel (Ø 124–142), Sockel und Antennendeckel neu drucken. **Rev. 19 (27.11.2026, für eine spätere Box):** [Akkuplatte an der Rückwand](#akkuplatte-an-der-rückwand-rev-19), mit einer M6-Schraube von außen verschraubt, die Box dafür innen 110 statt 86 mm tief. Ohne Fusion geprüft, noch nicht gedruckt; die gedruckte Box (Rev. 13) passt weiter zu allen Sockeln. **Rev. 20 (27.11.2026):** [Ring um den Napf](#ring-um-den-napf-rev-20): Die runde Antenne liegt schräg um den Napf, an der Box hoch, der Napf steht flach (Winkel einstellbar, Start 30°). Neuer Standard `SOCKEL = 'ring'`, Sockel, Antennenträger und Deckel neu drucken, Zuleitung verlängern. Ohne Fusion und gegen eine Nachbildung geprüft, noch nicht gedruckt. Firmware mit VL53L0X (`firmware/teststation`, 23.11.2026): baut, 29 Tests bestanden, am Sensor noch ungeprüft. App (`ios/`, 24.11.2026) zeigt Abstand, Schwelle und Sensorbesuche: Logik unter Linux getestet, Oberfläche noch nicht in Xcode gebaut.
 
 ## Vorgaben (23.11.2026)
 
@@ -18,6 +18,7 @@ Ein zweiter Teststand am Napf, diesmal **komplett gedruckt** (keine Spanplatte, 
 | Neigung | erste Fassung **flach**, ohne Neigung der Antenne. **26.11.2026:** dieselbe Antenne geneigt, **nur der Sockel wird neu gedruckt** ([Geneigter Sockel](#geneigter-sockel-rev-15)) |
 | Sensor | VL53L0X (Time of Flight), vorhanden |
 | Runde Antenne | **26.11.2026:** zweites Lesemodul mit runder Antenne **Ø 130 mm** angekommen, soll als Erstes getestet werden, nur der Sockel wird neu gedruckt ([Runde Antenne](#runde-antenne-ø-130-rev-16)) |
+| Runde Antenne geneigt | **27.11.2026:** flach reicht die Reichweite nicht. Die Antenne **an der Seite der Elektronikbox anheben, 30–45°**, weil die Katze beim Fressen den Kopf senkt und ihre Schulter dann dorthin zeigt. **Der Napf bleibt flach.** Winkel im Skript einstellbar, Start 30° ([Ring um den Napf](#ring-um-den-napf-rev-20)) |
 
 ## Aufbau
 
@@ -237,9 +238,83 @@ So gerechnet läse der Ring im Freifeld ca. 16 cm. **Der Händler nennt für das
 5. Das alte Lesemodul (ZC-134 mit der 97er) aus der Box nehmen: Deckel ab, Schieber heraus, über den Sockel herausziehen. Das FK-134H der Länge nach durch die Montageöffnung, quer vor den Sensorschacht legen. Anschluss wie beim ZC-134: Pin 5 (TXD) über die Diode an GPIO 26, Pin 8 an GND, Pin 9 an den 8-V-Zweig hinter S1 und der Sicherung. Die Firmware braucht keine Änderung, das Datenformat ist dasselbe.
 6. Box hinter den Sockel stellen, Sockel auf die Laschen absenken, Trimmer abgleichen (Deckel der Box ab). VL53L0X wie bisher.
 
+## Ring um den Napf (Rev. 20)
+
+Wunsch des Entwicklers (27.11.2026): Mit der flach liegenden runden Antenne reicht die Reichweite nicht. Sie soll **an der Seite der Elektronikbox angehoben** werden (30–45°), weil die Katze beim Fressen den Kopf senkt und ihre Schulter dann in diese Richtung zeigt. **Der Napf bleibt flach**, der Winkel soll zum Ausprobieren einstellbar sein, Start 30°.
+
+Unter den Napf passt der gekippte Ring nicht: Bei 30° steigt er auf 65 mm. Als Keil ganz vor dem Napf stünde dort ein 80–110 mm hoher Kamm, den der VL53L0X sieht, und die Zuleitung bräuchte 12–15 cm mehr. Deshalb liegt der Ring **um den Napf**: vorn (Katze) tief, an der Box hoch, der Napf steht flach in seiner Mulde und ragt durch die Ringöffnung. So hat es der Entwickler gewählt (27.11.2026). Im Skript: `SOCKEL = 'ring'` (seit Rev. 20 Standard), Winkel `RING_NEIGUNG`.
+
+![Schnitt und Draufsicht: runde Antenne schräg um den Napf](../cad/Napfstation/schnitt_ring.svg)
+
+Maßstäblich aus dem Skript: `python3 cad/Napfstation/Napfstation.py --schnitt` schreibt `cad/Napfstation/schnitt_ring.svg`.
+
+### Aufbau bei 30°
+
+| Teil | Maße | Bemerkung |
+|---|---|---|
+| Sockel_ring | 158 × 171 × 8,5 mm, vorn halbrund (R 86), Stützen bis 51 mm hoch | Napfmulde Ø 76 wie beim flachen Sockel, Napfboden 5,5 mm. Gleiche Hinterkante, Taschen und Zapfen für die Laschen der Box. Zu den Seitenwänden bleiben je 4,5 mm |
+| Antennentraeger | Ring Ø 153 / 113 × 7 mm, zwei Ohren bis 84 mm neben der Mitte | Ringnut Ø 124–142 mm und Vertiefung für den Deckel von unten wie beim runden Sockel (Rev. 18), darüber 2 mm. In jedem Ohr ein Sackloch Ø 5,2 von unten. **Hängt nicht vom Winkel ab** |
+| Antennendeckel_ring | Ring Ø 148 / 118 × 1,5 mm | 8 Klemmrippen wie beim runden Deckel, Loch Ø 5 für die Zuleitung. Kerbe vorn im Träger zum Heraushebeln |
+| Antenne | 30°, Mitte 13 mm vor der Napfmitte und 50 mm über dem Boden | liegt auf dem Deckel in der Ringnut. Der Träger reicht von 9,5 bis 92 mm über dem Boden, hinten bis 1 mm vor die Box |
+| Stützen | links und rechts 12 × 10,5 mm, 44–51 mm hoch, oben ein Stift Ø 5 × 4,5 mm senkrecht zum Träger; vorn 10 × 10 mm, 15–20 mm hoch | Der Träger steckt mit den Ohren auf den Stiften (klemmen leicht, `STIFT_SPIEL` 0,2) und liegt vorn auf. Durch die vordere Stütze geht die Zuleitung (Durchgang 4 × 4 mm) |
+| Zuleitung | verlässt den Ring vorn rechts (y = −25), geht durch Deckel und vordere Stütze nach unten und im Kanal 6 × 4 mm unter dem Sockel zur Box | nötig ca. **183 mm**, vorhanden 110 mm: **um ca. 12 cm verlängern**, dann reicht sie für jeden Winkel von 20 bis 45° ([Antennenzuleitung](#antennenzuleitung)). Der Kanal ist 4 mm tief, damit die Lötstellen hineinpassen |
+| Napf | flach in der Mulde, mindestens 3,9 mm Luft zum Träger | Hinten liegt der Träger über dem Napf: bis 47 mm vor den hinteren Rand, an den Seiten 9 mm über dem Rand, in der Mitte höher. Zum Herausnehmen den Träger abziehen |
+| VL53L0X | beide Distanzstücke, Sensormitte 100 mm | schaut über den Träger hinweg. Ab 35° schaut er auf 80 mm durch die Ringöffnung |
+
+### Andere Winkel
+
+`RING_NEIGUNG` ändern und das Skript laufen lassen, dann **nur `Sockel_ring` neu drucken**: Träger und Deckel passen bei jedem Winkel. `ring()` sucht für jeden Winkel die Lage des Trägers: so tief wie möglich, dann so weit hinten wie möglich, mit mindestens 3 mm Luft zum Napf, 1 mm über dem Sockel und 1 mm vor der Box. Der VL53L0X muss auf mindestens einer Höhe frei über Napf und Träger sehen. Hinten darf der Träger höchstens 50 mm über die Napföffnung ragen und muss dort mindestens 8 mm über dem Rand liegen (`RING_UEBER_NAPF`, `RING_LUFT_RAND`, Annahmen für Kopf und Schnurrhaare der Katze). Flacher als 20° läge er sonst 3–5 mm über dem Rand quer über drei Viertel des Napfs. **Es gehen 20–45°**, für 15° und 50° meldet die Prüfung einen Fehler.
+
+| Winkel | Träger oben | Mitte vor der Napfmitte / über dem Boden | Seitenstützen | hinten über dem Napf: wie weit / wie hoch über dem Rand | VL53L0X | Zuleitung nötig | Sockel lang | Modell bei 15 / 11 cm |
+|---|---|---|---|---|---|---|---|---|
+| 20° | 83 mm | 18 / 53 mm | 48–53 mm | 50 / 8 mm | 90 oder 100 mm | 205 mm | 164 mm | 91 / 36 % |
+| 25° | 88 mm | 16 / 51 mm | 46–52 mm | 49 / 8 mm | 100 mm | 194 mm | 162 mm | 87 / 32 % |
+| **30°** | **92 mm** | **13 / 50 mm** | **44–51 mm** | **47 / 9 mm** | **100 mm** | **183 mm** | **158 mm** | **85 / 27 %** |
+| 35° | 104 mm | 10 / 57 mm | 50–59 mm | 45 / 18 mm | 80 mm | 178 mm | 155 mm | 88 / 31 % |
+| 40° | 113 mm | 6 / 61 mm | 54–63 mm | 43 / 26 mm | 80 mm | 171 mm | 151 mm | 88 / 31 % |
+| 45° | 123 mm | 10 / 66 mm | 58–69 mm | 48 / 30 mm | 80 oder 90 mm | 172 mm | 154 mm | 94 / 38 % |
+
+Ab 35° liegt der Träger an der Box höher als der Sensor, der VL53L0X schaut dann durch die Ringöffnung über den Napf. Bei 35° lässt sich der Napf auch schräg nach vorn oben durch die Ringöffnung herausziehen (3,4 mm Luft), sonst den Träger abziehen. Mit 12 cm Verlängerung (zusammen ca. 230 mm) reicht die Zuleitung für jeden dieser Winkel, nötig sind höchstens ca. 205 mm.
+
+### Was das Modell zum Ring um den Napf sagt
+
+`python3 sim/teststation.py --reichweite 15`, Teil 6, gleiche Nackenzonen wie in Teil 3 und 5. Bei gleichem Strom wie die 97er:
+
+| Antenne | wie angenommen | 3 cm weiter vorn | 3 cm höher | 3 cm tiefer | Chip links |
+|---|---|---|---|---|---|
+| Ø 131 flach unter dem Sockel (Rev. 18) | 53 % | 44 % | 17 % | 91 % | 47 % |
+| **Ø 131 um den Napf, 30°** | **96 %** | **73 %** | **63 %** | **100 %** | **91 %** |
+| Ø 131 um den Napf, 45° | 99 % | 82 % | 77 % | 100 % | 97 % |
+
+Mit der Freifeld-Reichweite des FK-134H selbst gerechnet (Anteil, Nacken wie angenommen):
+
+| Freifeld-Reichweite | 4 cm | 8 cm | 11 cm (Händler) | 15 cm |
+|---|---|---|---|---|
+| flach (Rev. 18) | 0 % | 0 % | 1 % | 41 % |
+| um den Napf, 30° | 0 % | 4 % | 27 % | 85 % |
+| um den Napf, 45° | 0 % | 8 % | 38 % | 94 % |
+
+- **Der Ring um den Napf liest im Modell deutlich besser als flach**, bei jedem Winkel von 20 bis 45° ähnlich gut. Seine Mitte liegt ca. 50 mm höher als flach, also näher am Nacken, und er zeigt schräg nach vorn oben zur Katze.
+- **Bei der bisher gemessenen Reichweite (ca. 4 cm) liest keine Lage.** Erst ab ca. 10 cm Freifeld-Reichweite lohnt der Ring. Zuerst also die Reichweite des FK-134H verbessern und messen: Trimmer abgleichen, fern von PC und Netzteilen ([06](06-testplan.md)).
+- Frisst die Katze schräg (30°): 93 % (flach 49 %), mit Chip links je nach Seite 79–95 % (flach 27–55 %). Von der Seite 72 %, die Seitenwände verhindern das aber.
+
+### Drucken und Einbauen
+
+1. `SOCKEL = 'ring'`, `RING_NEIGUNG = 30`. `python3 cad/Napfstation/Napfstation.py` muss „Prüfung bestanden“ melden. In Fusion ausführen (Dokument `Napfstation_ring30_r20`), `Sockel_ring`, `Antennentraeger` und `Antennendeckel_ring` als STL exportieren.
+2. Drucken (PETG, ohne Stützen): den Sockel wie modelliert, Unterseite aufs Bett. Die Stützen stehen senkrecht, die Stifte sind nur um den Winkel geneigt. Den Träger mit der glatten Oberseite aufs Bett, Ringnut, Vertiefung und Sacklöcher oben. Den Deckel flach. Träger und Deckel liegen im Modell schräg, im Slicer auf die große Fläche legen.
+3. Zuleitung am Modul ablöten (Pin 1 und 2) und um ca. 12 cm verlängern: zwei Litzen verdrillt, Lötstellen mit Schrumpfschlauch ([Antennenzuleitung](#antennenzuleitung)).
+4. Antenne einlegen: Träger mit der Oberseite nach unten hinlegen, den Ring in die Ringnut legen und so drehen, dass die Zuleitung vorn rechts (aus Sicht der Katze) herauskommt. Zuleitung durch das Loch im Deckel fädeln, Deckel eindrücken, bis er bündig ist.
+5. Zuleitung von oben durch die vordere Stütze und den Sockel in den Kanal fädeln. Den Träger mit den Ohren auf die Stifte drücken, bis er auf allen drei Stützen aufliegt. Zuleitung im Kanal nach hinten, ans Lesemodul löten, ca. 3 cm Reserve in der Box lassen. Dann lässt sich der Träger zum Herausnehmen des Napfs abziehen und nach vorn klappen. Das Modul der Länge nach durch die Montageöffnung in die Box legen, die Zuleitung in die Kerbe des Schiebers.
+6. Napf einsetzen (Träger abgezogen), Träger wieder aufstecken. VL53L0X mit beiden Distanzstücken (100 mm). **Trimmer neu abgleichen**: Die Antenne liegt anders, die Zuleitung ist länger.
+7. Stifte zu stramm: `STIFT_SPIEL` von 0,2 auf 0,3. Hält der Träger nicht: auf 0,1.
+
+Wie bei den anderen Sockeln ist kein Kabel erreichbar: Die Zuleitung läuft im Deckel, in der Stütze und im Kanal unter dem Sockel. Der Träger hat oben gerundete Kanten, die Ohren runde Ecken.
+
+**An den Katzen beobachten:** Fressen sie unter dem Träger, der hinten über dem Napf liegt? Stoßen sie beim Auslecken an? Ist das ein Problem, einen steileren Winkel probieren: Dort liegt der Träger höher über dem Rand (35°: 18 mm, 45°: 30 mm).
+
 ## Geneigter Sockel (Rev. 15)
 
-Wunsch des Entwicklers (26.11.2026): dieselbe Antenne geneigt, und **nur der Sockel wird neu gedruckt**. Box, Seitenwände, Schieber, Distanzstücke, Napf, Antenne und Lesemodul bleiben, der Antennendeckel wird nicht gebraucht. Im Skript baut `SOCKEL = 'geneigt'` den `Sockel_geneigt` (Winkel `NEIGUNG`, 25°), `SOCKEL = 'flach'` den flachen Sockel. Bis Rev. 15 wählte `NEIGUNG` selbst den Sockel. **Offen (26.11.2026):** Der Entwickler wollte die hohe Kante eigentlich weg von der Katze. Mit der vorhandenen Box passen so unter dem Napf nur ca. 12°, im Modell liest das schlechter als flach (21–45 % je nach Nackenhöhe). Gut läse diese Richtung nur als Keil ganz vor dem Napf (30°: ca. 50 %), dafür müsste die Zuleitung ca. 11 cm länger sein und vor dem Napf stünde ein ca. 55 mm hoher Keil. Noch nicht entschieden, zuerst kommt die runde Antenne.
+Wunsch des Entwicklers (26.11.2026): dieselbe Antenne geneigt, und **nur der Sockel wird neu gedruckt**. Box, Seitenwände, Schieber, Distanzstücke, Napf, Antenne und Lesemodul bleiben, der Antennendeckel wird nicht gebraucht. Im Skript baut `SOCKEL = 'geneigt'` den `Sockel_geneigt` (Winkel `NEIGUNG`, 25°), `SOCKEL = 'flach'` den flachen Sockel. Bis Rev. 15 wählte `NEIGUNG` selbst den Sockel. **Offen (26.11.2026):** Der Entwickler wollte die hohe Kante eigentlich weg von der Katze. Mit der vorhandenen Box passen so unter dem Napf nur ca. 12°, im Modell liest das schlechter als flach (21–45 % je nach Nackenhöhe). Gut läse diese Richtung nur als Keil ganz vor dem Napf (30°: ca. 50 %), dafür müsste die Zuleitung ca. 11 cm länger sein und vor dem Napf stünde ein ca. 55 mm hoher Keil. Noch nicht entschieden, zuerst kommt die runde Antenne. **27.11.2026:** Für die runde Antenne entschieden: hohe Kante an der Box, Napf flach, der Ring liegt um den Napf ([Ring um den Napf](#ring-um-den-napf-rev-20)).
 
 ![Schnitt durch den geneigten Sockel](../cad/Napfstation/schnitt_geneigt.svg)
 
@@ -331,7 +406,11 @@ Danach die Ergebnisse in [06](06-testplan.md#napfstation-passprobe) eintragen, d
 
 Die Zuleitung der 97er-Antenne ist 100 mm lang (Angabe 24.11.2026). Vom hinteren Rand der Antenne durch den Kanal und den Durchlass bis zu den Anschlüssen im Lesemodul sind es mit dem Napf Ø 105 ca. 91 mm (davon 35 mm im Modul und als Reserve, geschätzt). **Sie reicht also ohne Verlängerung**, mit wenig Luft, beim Zusammenbau bestätigt (26.11.2026: ohne Zug): Die Antenne so drehen, dass die Zuleitung hinten rechts herauskommt, und das Lesemodul vorn in der Box neben den Durchlass legen. Die Antenne ist schon angelötet, das Modul kommt durch die Montageöffnung in die Box ([Drucken und Zusammenbauen](#drucken-und-zusammenbauen), Schritt 9).
 
-Mit dem ersten Napf (oben Ø 160) wären es ca. 160 mm gewesen. Falls doch verlängert werden muss:
+Mit dem ersten Napf (oben Ø 160) wären es ca. 160 mm gewesen.
+
+**Ring um den Napf (Rev. 20):** Die runde Antenne hat 110 mm Zuleitung. Aus dem schrägen Ring durch die vordere Stütze und den Kanal unter dem Sockel sind es bei 30° ca. 183 mm, bei 20–45° höchstens ca. 205 mm. Sie muss also verlängert werden, am besten um ca. 12 cm, dann reicht sie für jeden Winkel. Die Lötstellen liegen im Kanal unter dem Sockel (4 mm tief). Danach den Trimmer neu abgleichen.
+
+Falls verlängert werden muss:
 
 - Zwei Litzen (z. B. 0,25 mm²) **verdrillen**, anlöten, jede Lötstelle mit Schrumpfschlauch isolieren. Hat die Zuleitung einen Stecker, geht auch ein kurzes Verlängerungskabel mit Buchse.
 - Elektrisch unkritisch: 10 cm verdrillte Leitung bringen nur wenige pF. Bei ca. 580 µH (Annahme, Induktivität ungemessen) gehören ca. 2,4 nF zum Schwingkreis, die Resonanz verschiebt sich damit um weniger als 0,5 %.
@@ -361,7 +440,8 @@ Bis Ø 100 oben reichen die 100 mm (die 35 mm im Modul und als Reserve sind gesc
 5. **Katzen:** Sensorbesuche auswerten (App, Tab *Auswertung*, oder `tofverlauf`). Wie viele haben keine Nummer, also eine Katze am Napf ohne Lesung? Dabei beobachten, aus welcher Richtung die Katzen fressen ([von der Seite](#katze-frisst-von-der-seite) liest die versetzte Antenne schlechter).
 6. **Mit und ohne Seitenwände:** je einige Tage, Anteil der Sensorbesuche ohne Lesung vergleichen. Nehmen die Katzen den Gang an?
 7. **Runde Antenne gegen 97er:** je einige Tage mit dem [runden Sockel](#runde-antenne-ø-130-rev-16) und dem flachen, Anteil der Sensorbesuche ohne Lesung vergleichen. Vorher die Freifeld-Reichweite beider Module messen.
-8. **Flach gegen geneigt:** je einige Tage mit dem flachen und dem [geneigten Sockel](#geneigter-sockel-rev-15) (Sensor bei 100 mm), Anteil der Sensorbesuche ohne Lesung vergleichen. Zur Kontrolle der flache Sockel mit 20 mm Unterlage unter dem Napf: Daran zeigt sich, ob der Nacken mit dem Napf steigt.
+8. **Ring flach gegen Ring um den Napf:** je einige Tage mit [Sockel_ring](#ring-um-den-napf-rev-20) (30°, danach andere Winkel) und Sockel_rund, Anteil der Sensorbesuche ohne Lesung vergleichen. Vorher die Freifeld-Reichweite des FK-134H messen: Unter ca. 10 cm liest laut Modell keine Lage.
+9. **Flach gegen geneigt:** je einige Tage mit dem flachen und dem [geneigten Sockel](#geneigter-sockel-rev-15) (Sensor bei 100 mm), Anteil der Sensorbesuche ohne Lesung vergleichen. Zur Kontrolle der flache Sockel mit 20 mm Unterlage unter dem Napf: Daran zeigt sich, ob der Nacken mit dem Napf steigt.
 
 Messwerte in [06](06-testplan.md) eintragen.
 
@@ -374,7 +454,8 @@ Messwerte in [06](06-testplan.md) eintragen.
 5. Runde Antenne (Rev. 16/17): Kondensatoren einlöten, Trimmer abgleichen, Freifeld-Reichweite des FK-134H messen (Händler: 11 cm, unter ca. 15 cm bringt der Ring nichts), Dicke des Rings eintragen, dann den runden Sockel drucken ([Runde Antenne](#runde-antenne-ø-130-rev-16)). Geneigter Sockel (Rev. 15): geschrieben, noch nicht gedruckt. Passt die Spule in den Schrägschlitz, reicht die Zuleitung (nötig ca. 96 von 100 mm)? Danach flach gegen geneigt an den Katzen messen ([Geneigter Sockel](#geneigter-sockel-rev-15)).
 6. Nehmen die Katzen den Gang an (180 mm breit, 113 mm tief, 150 mm hoch)? Sonst `GANG_B` oder `WAND_H` ändern. Zwischen Napfrand und Wand bleiben je 37 mm.
 7. Passungen: mit der [Passprobe](#passprobe) eingestellt (25.11.2026). Sensorschacht, Schwalbenschwanz und Antennendeckel passen mit den Startwerten, der Schieberschlitz ist 2,4 mm (`SCHIEBER_SPIEL` 0,4). Am echten Schieber (108 mm) bestätigt. Antennennut: Mit 0,2 mm Spiel je Seite und 0,3 mm Luft ging die Antenne nicht ganz hinein (25.11.2026), seit Rev. 14 1,5 mm je Seite und 1 mm Luft. Nachgedruckt am 26.11.2026, die Antenne passt ([06](06-testplan.md#napfstation-passprobe)).
-8. Akkuplatte an der Rückwand (Rev. 19, nächste Box): Lage der Ausgänge und Länge der Stecker, Tiefe des M6-Gewindes, Weg des Akkus beim Abnehmen an den echten Teilen prüfen, ebenso den Platz hinter dem VL53L0X (geschätzt 30 mm). Dann Box und Deckel drucken ([Akkuplatte an der Rückwand](#akkuplatte-an-der-rückwand-rev-19)).
+8. Ring um den Napf (Rev. 20): Reichweite des FK-134H zuerst verbessern und messen. Dicke des Rings messen (`RUND_DICKE`, auch für die Nut im Träger). Nach dem Druck prüfen: Klemmen die Stifte richtig (`STIFT_SPIEL`), fressen die Katzen unter dem Träger? Zuleitung um ca. 12 cm verlängern, Trimmer neu abgleichen ([Ring um den Napf](#ring-um-den-napf-rev-20)).
+9. Akkuplatte an der Rückwand (Rev. 19, nächste Box): Lage der Ausgänge und Länge der Stecker, Tiefe des M6-Gewindes, Weg des Akkus beim Abnehmen an den echten Teilen prüfen, ebenso den Platz hinter dem VL53L0X (geschätzt 30 mm). Dann Box und Deckel drucken ([Akkuplatte an der Rückwand](#akkuplatte-an-der-rückwand-rev-19)).
 
 ## Quellen
 

@@ -42,6 +42,12 @@ Napfmitte wie die 97er. Wie überall ist sie auf dieselbe Induktivität abgestim
 angenommen und das Modul treibt denselben Strom. Das neue Modul kann stärker oder
 schwächer sein, absolute Werte erst nach der Messung seiner Freifeld-Reichweite.
 
+Teil 6 (Ring um den Napf, Rev. 20, Maße und Lage aus ring() in
+cad/Napfstation/Napfstation.py): dieselbe runde Antenne schräg um den Napf, vorn tief,
+an der Box hoch (Wunsch des Entwicklers 27.11.2026), der Napf steht flach in der
+Ringöffnung. Für jeden Winkel sucht ring() die Lage des Trägers (so tief wie möglich, Luft
+zum Napf, Sensor frei).
+
 Nicht im Modell: ein Napf aus Metall. Aluminium ist bei 134 kHz ein guter
 Leiter und schirmt bzw. verstimmt die Antenne, siehe docs/11.
 
@@ -225,6 +231,7 @@ def main():
 
     teil4(n, r, skal, z, gebaut, richtungen)
     teil5(n, r, skal, z, gebaut, richtungen)
+    teil6(n, r, skal, richtungen)
 
 
 def geneigt(n, g):
@@ -313,6 +320,55 @@ def teil5(n, r, skal, z_flach, gebaut, richtungen):
         teile = [f"{anteil_gedreht(ant, zonen[0][1], skal, w)*100:3.0f} / {anteil_gedreht(ant, zonen[4][1], skal, w)*100:3.0f} %"
                  for _, w in richtungen]
         print(f"{name:34s}" + "".join(f"{t:>13s}" for t in teile))
+
+
+
+def um_napf(n, g):
+    """Runde Antenne schräg um den Napf (Ring um den Napf, Rev. 20), relativ zu Napfmitte und Napfboden."""
+    d = (NAPF.RUND_AUSSEN + NAPF.RUND_INNEN) / 2000
+    x, _, z = g["antenne_mitte"]
+    mitte = [(x - n["xb"]) / 1000, 0, (z - g["napf_boden"]) / 1000]
+    return Antenne(kreis(mitte, [g["s"][0], 0, g["s"][1]], [0, 1, 0], d), windungen_kreis(d))
+
+
+def teil6(n, r, skal, richtungen):
+    print(f"\nTEIL 6: Ring um den Napf, an der Box hoch (cad/Napfstation, Rev. {NAPF.REVISION}, SOCKEL = 'ring')")
+    zonen = zonen_napf(r)
+    d = (NAPF.RUND_AUSSEN + NAPF.RUND_INNEN) / 2000
+    flach = ring(n, NAPF.rund(n))
+    kopf("Runde Antenne Ø 131, gleicher Strom wie die 97er. Lage je Winkel aus ring(), Napf flach", zonen)
+    zeile("flach unter dem Sockel (Rev. 18)", flach, skal, zonen)
+    lagen = []
+    for grad in (20, 25, 30, 35, 40, 45):
+        g = NAPF.ring(n, grad)
+        if g["T"] is None:
+            print(f"{grad}°: keine Lage")
+            continue
+        lagen.append((grad, g))
+        x, _, z = g["antenne_mitte"]
+        name = f"{grad}°, Mitte {n['xb'] - x:.0f} vor, {z:.0f} hoch" + (" *" if grad == NAPF.RING_NEIGUNG else "")
+        zeile(name, um_napf(n, g), skal, zonen)
+    print(f"* = RING_NEIGUNG im Skript. Mitte: Mitte des Rings vor der Napfmitte und über dem Boden (mm).")
+    ref_r = Antenne(kreis([0, 0, 0], [1, 0, 0], [0, 1, 0], d), windungen_kreis(d))
+    print("\nMit der Freifeld-Reichweite der runden Antenne statt gleichem Strom, Anteil mit Reserve >= 1 (wie angenommen):")
+    stufen = (4.0, 8.0, RUND_HAENDLER_CM, 15.0)
+    print(f"{'':34s}" + "".join(f"{f'{cm:.0f} cm':>10s}" for cm in stufen))
+    for name, ant in [("flach (Rev. 18)", flach)] + [(f"{gr}°", um_napf(n, g)) for gr, g in lagen]:
+        werte = []
+        for cm in stufen:
+            s_r = B_TH / np.linalg.norm(ref_r.feld(np.array([[0, 0, cm / 100]]))[0])
+            werte.append(kennzahl(ant, zonen[0][1], s_r)[1])
+        print(f"{name:34s}" + "".join(f"{w * 100:9.0f}%" for w in werte))
+    print("4 cm: so weit las das FK-134H bisher (26.11.2026, Messung noch unsicher). 11 cm: Händlerangabe.")
+    g = NAPF.ring(n)
+    if g["T"] is not None:
+        print(f"\n== Katze frisst von vorn, schräg oder von der Seite, Ring um den Napf {g['grad']:.0f}° ==")
+        print("Anteil mit Reserve >= 1: Nacken wie angenommen / Chip links im Nacken")
+        print(f"{'':34s}" + "".join(f"{nm:>13s}" for nm, _ in richtungen))
+        for name, ant in (("flach (Rev. 18)", flach), (f"um den Napf {g['grad']:.0f}°", um_napf(n, g))):
+            teile = [f"{anteil_gedreht(ant, zonen[0][1], skal, w)*100:3.0f} / {anteil_gedreht(ant, zonen[4][1], skal, w)*100:3.0f} %"
+                     for _, w in richtungen]
+            print(f"{name:34s}" + "".join(f"{t:>13s}" for t in teile))
 
 
 if __name__ == "__main__":

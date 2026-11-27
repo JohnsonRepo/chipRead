@@ -20,6 +20,10 @@
 #   - Sockel_rund und Antennendeckel_rund (Rev. 16, SOCKEL = 'rund'): für das zweite Lesemodul
 #     mit runder Antenne Ø 130. Vorn halbrund, Ringnut von unten, runder Antennendeckel mit
 #     Klemmrippen, gleiche Taschen und gleiche Lage zum Napf wie der flache Sockel.
+#   - Sockel_ring, Antennentraeger und Antennendeckel_ring (Rev. 20, SOCKEL = 'ring'): dieselbe runde
+#     Antenne schräg um den Napf, vorn (Katze) tief, an der Box hoch, Winkel RING_NEIGUNG. Der Napf
+#     steht flach in der Mulde in der Ringöffnung. Die Antenne liegt in einem flachen Träger mit Deckel,
+#     der auf drei Stützen des Sockels sitzt.
 #   - Elektronikbox hinter dem Napf: Lesemodul, ESP32, 9-V-Akku, NP-F750 auf der Akkuplatte.
 #     Die Akkuplatte steht innen an der Rückwand auf zwei Stützen und ist mit einer M6-Schraube
 #     von außen durch die Rückwand verschraubt (Rev. 19). In der
@@ -55,7 +59,7 @@ except ImportError:            # außerhalb von Fusion: nur Maßprüfung
     adsk = None
 
 SKRIPT_NAME = 'Napfstation'    # = Dateiname des Skripts
-REVISION = 19                  # bei jeder Änderung hochzählen
+REVISION = 20                  # bei jeder Änderung hochzählen
 # r1: Erste Fassung (Vorgabe 23.11.2026): Antenne flach in einer Nut unter dem Sockel,
 #     Napfmulde Ø 80, Box hinter dem Napf mit Schacht für den VL53L0X.
 # r2: Sockellänge richtet sich auch nach Antenne, Sammelkanal und Taschen. Mit kleinem
@@ -150,16 +154,29 @@ REVISION = 19                  # bei jeder Änderung hochzählen
 #     auf 5 mm aufgerundet): Vor dem Akku braucht es Platz für Stecker und Kabel hinter dem VL53L0X
 #     und zum Abnehmen des Akkus. Die Vorderseite bleibt, Sockel, Seitenwände, Schieber und
 #     Distanzstücke passen weiter. Die gedruckte Box (Rev. 13) hat das nicht: Box und Deckel neu drucken.
+# r20: Ring um den Napf (Wunsch des Entwicklers 27.11.2026: Die runde Antenne liest flach zu schlecht, sie soll
+#     an der Seite der Elektronikbox angehoben werden, weil die Katze beim Fressen den Kopf senkt und ihre
+#     Schulter dann dorthin zeigt; der Napf bleibt flach; der Winkel soll zum Ausprobieren einstellbar sein,
+#     Start 30°). SOCKEL = 'ring' (neuer Standard) baut Sockel_ring, Antennentraeger und Antennendeckel_ring.
+#     Unter den Napf passt der gekippte Ring nicht, deshalb liegt er um ihn herum: vorn tief, an der Box
+#     hoch, der Napf steht flach in der Mulde in der Ringöffnung. Die Antenne liegt in der Ringnut eines flachen
+#     Antennenträgers, der Antennendeckel hält sie von unten (wie beim runden Sockel). Der Träger steckt mit
+#     zwei Stiften an seinen Ohren in zwei Stützen neben dem Napf und liegt vorn auf einer dritten Stütze,
+#     durch die die Zuleitung in einen Kanal unter dem Sockel geht. ring() sucht für RING_NEIGUNG die Lage des
+#     Trägers: so tief wie möglich, Luft zum Napf, vor der Box, und der VL53L0X schaut auf mindestens einer
+#     Höhe frei über Napf und Träger. Für einen anderen Winkel nur den Sockel neu drucken, Träger und Deckel
+#     bleiben. Die 110-mm-Zuleitung reicht nicht mehr, sie muss verlängert werden.
 
 # True: nur die Passprobe statt der Station (eigenes Dokument). Danach die gefundenen Spiele
 # unten eintragen und wieder False setzen.
 PASSPROBE = False
 
-# Welcher Sockel gebaut wird (Rev. 16): 'rund' = runde Antenne Ø 130 (Sockel_rund und
-# Antennendeckel_rund), 'flach' = 97er-Antenne flach (Sockel_flach und Antennendeckel, Rev. 14,
-# gedruckt 26.11.2026), 'geneigt' = 97er-Antenne um NEIGUNG geneigt (Sockel_geneigt, Rev. 15).
-# Box, Seitenwände, Schieber und Distanzstücke sind bei allen gleich.
-SOCKEL = 'rund'
+# Welcher Sockel gebaut wird (Rev. 16): 'ring' = runde Antenne Ø 130 schräg um den Napf, Winkel
+# RING_NEIGUNG (Sockel_ring, Antennentraeger und Antennendeckel_ring, Rev. 20), 'rund' = runde Antenne
+# flach (Sockel_rund und Antennendeckel_rund, Rev. 17 gedruckt 27.11.2026), 'flach' = 97er-Antenne flach
+# (Sockel_flach und Antennendeckel, Rev. 14, gedruckt 26.11.2026), 'geneigt' = 97er-Antenne um NEIGUNG
+# geneigt (Sockel_geneigt, Rev. 15). Box, Seitenwände, Schieber und Distanzstücke sind bei allen gleich.
+SOCKEL = 'ring'
 
 BAURAUM_MM = 256.0             # Bambu Lab A1
 
@@ -236,6 +253,38 @@ RUND_SPIEL_INNEN = 2.5         # Nut innen Ø 129 - 2 x 2,5 = 124
 MODUL_RUND = (45.0, 20.0, 4.0) # zweites Lesemodul: Länge, Breite, Höhe mit Bauteilen (gemessen 26.11.2026)
 RAND_RUND = 7.0                # Sockel außen um die Vertiefung des Antennendeckels (vorn die Kerbe)
 RUND_RIPPEN = 8                # Klemmrippen am Außenrand des runden Antennendeckels
+
+# --- Ring um den Napf (Rev. 20, SOCKEL = 'ring') ----------------------------------
+# Dieselbe runde Antenne schräg um den Napf: vorn (Katze) tief, an der Box hoch (Wunsch des Entwicklers
+# 27.11.2026). Der Napf steht flach in der Mulde in der Ringöffnung. Die Antenne liegt im Antennentraeger,
+# einem flachen Ring mit Ringnut und Vertiefung von unten wie beim runden Sockel (RUND_*, NUT_LUFT,
+# ANT_DECKEL_*), der Antennendeckel_ring hält sie. Der Träger hat an den Seiten zwei Ohren, mit denen er auf
+# zwei Seitenstützen des Sockels steckt (Stift auf der Stütze, Sackloch von unten im Ohr). Vorn liegt er auf einer
+# dritten Stütze, durch die die Zuleitung in den Kanal unter dem Sockel geht. Seine Lage rechnet ring() für jeden
+# Winkel aus. Träger und Deckel hängen nicht vom Winkel ab, für einen anderen Winkel nur den Sockel neu drucken.
+RING_NEIGUNG = 30.0            # Grad, hohe Kante an der Box; zum Ausprobieren einstellbar (Start 30°, 27.11.2026)
+TRAEGER_DECKE = 2.0            # Material über der Ringnut, Oberseite zur Katze
+TRAEGER_RAND = 2.5             # Träger innen und außen um die Vertiefung des Deckels
+RING_LUFT_NAPF = 3.0           # Napf bis zum Träger mindestens
+RING_LUFT_SOCKEL = 1.0         # Träger über dem Sockel mindestens
+RING_LUFT_BOX = 1.0            # Träger bis zur Vorderwand der Box
+RING_UEBER_NAPF = 50.0         # so weit darf der Träger hinten über die Napföffnung ragen (ab dem hinteren Rand)
+RING_LUFT_RAND = 8.0           # und liegt dort mindestens so hoch über dem Napfrand (Kopf und Schnurrhaare der Katze).
+                               # Beides Annahmen (27.11.2026): flacher als 30° läge der Träger 3-5 mm über dem Rand
+                               # quer über drei Viertel des Napfs. An den Katzen prüfen, ob sie darunter fressen.
+OHR = (18.0, 7.5)              # Ohren an den Seiten des Trägers: Breite, so weit über den Träger hinaus
+OHR_R = 3.0                    # äußere Ecken der Ohren
+STIFT_D, STIFT_L = 5.0, 4.5    # Stift auf jeder Seitenstütze, senkrecht zum Träger, steckt von unten im Ohr
+STIFT_RAND = 2.5               # Stiftmitte so weit außerhalb des Trägerrands
+STIFT_SPIEL = 0.2              # Sackloch im Ohr = Stift + Spiel (gesamt), der Stift klemmt leicht
+STUETZE_SEITE = 12.0           # Länge (x) der Seitenstützen, höchstens so lang, dass sie unter dem Ohr bleiben;
+                               # Breite vom Trägerrand - 3 mm bis zum Ende der Ohren
+STUETZE_VORN = (11.0, 10.0)    # Stütze vorn mit dem Durchgang der Zuleitung: Länge in der Neigung, Breite (y)
+STUETZE_KANTE_R = 1.5          # senkrechte Kanten der Stützen
+RAND_STUETZE = 1.5             # Sockel seitlich außerhalb der Seitenstützen
+LEITUNG_LOCH = (4.0, 4.0)      # Durchgang der Zuleitung in der Stütze vorn und im Sockel (x, y), ohne Lötstelle
+LEITUNG_D = 5.0                # Loch der Zuleitung im Antennendeckel_ring
+KANAL_T_RING = 4.0             # Kanal der Zuleitung unter dem Sockel, tief genug für die Lötstellen der Verlängerung
 
 # --- Spiele (druckgerecht.md) -------------------------------------------------
 SPIEL_LOCKER = 0.4
@@ -412,7 +461,7 @@ def masse():
         m['napf_boden'] = m['mulde_boden'] + NAPF_HOEHER
     elif SOCKEL == 'rund':
         m['napf_boden'] = rund(m)['napf_boden']
-    else:
+    else:                                          # flach und ring (Rev. 20): Sockel SOCKEL_H dick
         m['napf_boden'] = m['mulde_boden']
     m['napf_rand'] = m['napf_boden'] + NAPF_H
     m['napf_rand_x'] = (xb - NAPF_OBEN_D / 2, xb + NAPF_OBEN_D / 2)   # vorderer, hinterer Rand
@@ -540,6 +589,174 @@ def rund_rippen(g):
     return [(g['xc'] + r * math.cos(w), r * math.sin(w)) for w in winkel]
 
 
+_RING_LAGEN = {}               # ring() rechnet je Winkel nur einmal
+
+
+def _traeger_abstand(g, T, p):
+    """Abstand (mm) des Punkts p = (x, y, z) vom Antennenträger (Ring ohne Ohren) in der Lage T = (x, z) der
+    Mitte seiner Unterseite, 0 im Träger."""
+    ca, sa = g['s']
+    qx, qy, qz = p[0] - T[0], p[1], p[2] - T[1]
+    u, w = qx * ca + qz * sa, -qx * sa + qz * ca
+    r = math.hypot(u, qy)
+    dr = max(g['r_in'] - r, 0.0) + max(r - g['r_aus'], 0.0)
+    dw = max(-w, 0.0) + max(w - g['dicke'], 0.0)
+    return math.hypot(dr, dw)
+
+
+def ring(m, neigung=None):
+    """Geometrie für den Ring um den Napf (Rev. 20, SOCKEL = 'ring') in mm. Ohne Angabe gilt RING_NEIGUNG, auch
+    wenn SOCKEL einen anderen Sockel wählt (für Vergleiche in sim/teststation.py).
+
+    Der Antennenträger ist ein flacher Ring. Eigene Koordinaten u, v, w: u in der Neigung nach hinten oben,
+    v = y, w senkrecht zum Träger nach oben (vorn zur Katze), Ursprung in der Mitte seiner Unterseite. Ein Punkt
+    (u, v, w) liegt im Modell bei T + u * s + v * y + w * n. Die Lage T sucht ring() so: der Träger so tief wie
+    möglich (dann so weit hinten wie möglich), mindestens RING_LUFT_NAPF vom Napf, RING_LUFT_SOCKEL über dem
+    Sockel, RING_LUFT_BOX vor der Box, über der Napföffnung höchstens RING_UEBER_NAPF weit und mindestens
+    RING_LUFT_RAND über dem Rand, und der VL53L0X sieht auf mindestens einer Höhe frei über Napf und Träger
+    hinweg (darüber oder durch die Ringöffnung). Ohne Lage ist g['T'] None."""
+    grad = RING_NEIGUNG if neigung is None else float(neigung)
+    schluessel = (round(grad, 4), round(m['L'], 4), round(m['xb'], 4), round(m['sensor_x'], 4))
+    if schluessel in _RING_LAGEN:
+        return _RING_LAGEN[schluessel]
+    a = math.radians(grad)
+    ca, sa = math.cos(a), math.sin(a)
+    ri = max(1.0, RUND_INNEN / 2 - RUND_SPIEL_INNEN)       # Ringnut wie beim runden Sockel (Rev. 18)
+    ra = RUND_AUSSEN / 2 + RUND_SPIEL_AUSSEN
+    vi, va = ri - ANT_DECKEL_RAND, ra + ANT_DECKEL_RAND    # Vertiefung des Deckels
+    nut_w = (ANT_DECKEL_D, ANT_DECKEL_D + RUND_DICKE + NUT_LUFT)
+    h, xb = SOCKEL_H, m['xb']
+    g = dict(grad=grad, a=a, s=(ca, sa), n=(-sa, ca), ri=ri, ra=ra, vi=vi, va=va, r_in=vi - TRAEGER_RAND,
+             r_aus=va + TRAEGER_RAND, nut_w=nut_w, dicke=nut_w[1] + TRAEGER_DECKE, h=h, napf_boden=h - MULDE_T,
+             antenne_w=(ANT_DECKEL_D, ANT_DECKEL_D + RUND_DICKE), T=None, sensor_frei=[])
+    _RING_LAGEN[schluessel] = g
+    nb = g['napf_boden']
+    napf = []                                            # Außenseite des Napfs (Kegelstumpf) als Punkte
+    for i in range(15):
+        z = nb + NAPF_H * i / 14.0
+        rr = NAPF_FUSS_D / 2 + (z - nb) * (NAPF_OBEN_D - NAPF_FUSS_D) / (2 * NAPF_H)
+        napf += [(xb + rr * math.cos(2 * math.pi * j / 90), rr * math.sin(2 * math.pi * j / 90), z) for j in range(90)]
+    g['napf_punkte'] = napf
+    # Sensorhöhen, bei denen das Sichtfeld über den Napf geht (wie sicht_frei, mit dem Napf dieses Sockels)
+    tf = math.tan(math.radians(SENSOR_FOV / 2))
+    sx, rand = m['sensor_x'], nb + NAPF_H
+    g['sensor_ueber_napf'] = [z for z in m['sensor_mitten'] if min(
+        z - SENSOR_CHIP_H / 2 - tf * (sx - xr) - rand for xr in (xb - NAPF_OBEN_D / 2, xb + NAPF_OBEN_D / 2)) >= SICHT_LUFT]
+    x_ende = xb - NAPF_OBEN_D / 2                        # bis über den vorderen Napfrand
+    strahlen = [(0.0, 0.0)] + [(tf * math.sin(2 * math.pi * k / 12), tf * math.cos(2 * math.pi * k / 12))
+                               for k in range(12)]
+
+    def napf_frei(T):
+        return all(_traeger_abstand(g, T, p) >= RING_LUFT_NAPF for p in napf)
+
+    ro = NAPF_OBEN_D / 2
+    rand_punkte = [(r * math.cos(2 * math.pi * j / 72), r * math.sin(2 * math.pi * j / 72), w)
+                   for r in (g['r_in'], (g['r_in'] + g['r_aus']) / 2, g['r_aus']) for j in range(72) for w in (0.0, g['dicke'])]
+
+    def ueber_napf(T):
+        """Wie weit der Träger über die Napföffnung ragt (ab dem hinteren Rand) und wie hoch er dort mindestens über
+        dem Rand liegt. Teile unter dem Rand (vorn unter dem breiteren Napfrand) zählen nicht."""
+        weit, hoch = 0.0, 1e9
+        for u, v, w in rand_punkte:
+            x, z = T[0] + u * ca - w * sa, T[1] + u * sa + w * ca
+            if z > rand and (x - xb) ** 2 + v ** 2 < ro ** 2:
+                weit, hoch = max(weit, xb + ro - x), min(hoch, z - rand)
+        return weit, hoch
+
+    def sensor_frei(z, T):
+        for dz0 in (-SENSOR_CHIP_H / 2, SENSOR_CHIP_H / 2):
+            for dy, dz in strahlen:
+                for i in range(1, 31):
+                    d = (sx - x_ende) * i / 30.0
+                    if _traeger_abstand(g, T, (sx - d, dy * d, z + dz0 + dz * d)) < SICHT_LUFT:
+                        return False
+        return True
+
+    beste = None
+    x_max = m['L'] + BOX_LUFT - RING_LUFT_BOX            # hinterste Stelle des Trägers
+    for k in range(41):
+        xh = x_max - k
+        Tx = xh - g['r_aus'] * ca
+        napf_ok = 0
+        for j in range(141):
+            zu = h + RING_LUFT_SOCKEL + 0.5 * j          # unterste Stelle des Trägers (vorn)
+            if beste is not None and zu > beste[0][0]:
+                break
+            T = (Tx, zu + g['r_aus'] * sa)
+            if not napf_frei(T):
+                continue
+            weit, hoch = ueber_napf(T)
+            if weit > RING_UEBER_NAPF or hoch < RING_LUFT_RAND:
+                continue
+            napf_ok += 1
+            sensor = [z for z in g['sensor_ueber_napf'] if sensor_frei(z, T)]
+            if sensor:
+                if beste is None or (zu, -xh) < beste[0]:
+                    beste = ((zu, -xh), T, sensor)
+                break
+            if napf_ok > 40:
+                break
+    if beste is None:
+        return g
+    _, T, sensor = beste
+    Tx, Tz = T
+    g['T'], g['T3'], g['sensor_frei'] = T, (Tx, 0.0, Tz), sensor
+    welt = lambda u, v, w: (Tx + u * ca - w * sa, v, Tz + u * sa + w * ca)
+    g['welt'] = welt
+    g['ebene'] = lambda x: Tz + (x - Tx) * sa / ca     # Unterseite des Trägers (w = 0) über x, für jedes y
+    g['unten'] = Tz - g['r_aus'] * sa
+    g['oben'] = Tz + g['r_aus'] * sa + g['dicke'] * ca
+    g['hinten'] = Tx + g['r_aus'] * ca
+    g['vorn'] = Tx - g['r_aus'] * ca - g['dicke'] * sa
+    g['antenne_mitte'] = welt(0.0, 0.0, sum(g['antenne_w']) / 2)
+    g['napf_luft'] = min(_traeger_abstand(g, T, p) for p in napf)
+    g['ueber_napf'] = ueber_napf(T)                     # (wie weit, wie hoch über dem Rand)
+    # Ohren mit Sackloch, darunter die Seitenstützen mit Stift
+    g['ohr_v'] = (g['r_aus'] - 3.0, g['r_aus'] + OHR[1])
+    g['stift_v'] = g['r_aus'] + STIFT_RAND
+    ls = min(STUETZE_SEITE, (OHR[0] - 3.0) * ca)        # bleibt unter dem Ohr
+    sx0, sx1 = Tx - ls / 2, Tx + ls / 2
+    sy0, sy1 = g['ohr_v']
+    stuetzen = [('Sockel_Stuetze_links', (sx0, sx1), (sy0, sy1)), ('Sockel_Stuetze_rechts', (sx0, sx1), (-sy1, -sy0))]
+    # Stütze vorn: Dort verlässt die Zuleitung den Ring (bei y = KANAL_Y) und geht durch Deckel und Stütze nach unten
+    rm = (RUND_AUSSEN + RUND_INNEN) / 4
+    uL = -math.sqrt(max(0.0, rm ** 2 - KANAL_Y ** 2))
+    xL = Tx + uL * ca
+    g['leitung_uv'], g['leitung_x'] = (uL, KANAL_Y), xL
+    stuetzen.append(('Sockel_Stuetze_vorn', (xL - STUETZE_VORN[0] / 2 * ca, xL + STUETZE_VORN[0] / 2 * ca),
+                     (KANAL_Y - STUETZE_VORN[1] / 2, KANAL_Y + STUETZE_VORN[1] / 2)))
+    g['stuetzen'] = stuetzen
+    g['stuetzen_oben'] = max(g['ebene'](x) for _, xx, _ in stuetzen for x in xx)
+    g['leitung_loch'] = ((xL - LEITUNG_LOCH[0] / 2, xL + LEITUNG_LOCH[0] / 2),
+                         (KANAL_Y - LEITUNG_LOCH[1] / 2, KANAL_Y + LEITUNG_LOCH[1] / 2))
+    g['kanal_x'] = (xL - LEITUNG_LOCH[0] / 2, m['L'] + 1)
+    g['austritt_z'] = welt(uL, KANAL_Y, sum(g['antenne_w']) / 2)[2]   # Zuleitung verlässt die Wicklung
+    # Sockel: vorn halbrund ab der Vorderkante der Seitenstützen, seitlich RAND_STUETZE über die Stützen hinaus
+    g['rs'] = sy1 + RAND_STUETZE
+    g['sockel_x'] = sx0
+    g['x_vorn'] = sx0 - g['rs']
+    # Kerbe vorn in der Vertiefung zum Heraushebeln des Deckels, nach außen offen
+    g['griff'] = (-g['r_aus'] - 1.0, -va + 1.0, -GRIFF_B / 2, GRIFF_B / 2)
+    return g
+
+
+def ring_zuleitung(m, g):
+    """Nötige Länge der Zuleitung (mm) beim Ring um den Napf: aus der Wicklung durch Deckel und Stütze vorn nach
+    unten, durch den Kanal unter dem Sockel und den Durchlass bis in das Lesemodul (mit ZULEITUNG_ZUGABE)."""
+    modul = [q for q in elektronik_quader(m) if q[0] == 'REF_Lesemodul'][0]
+    return (g['austritt_z'] - KANAL_T_RING / 2) + (m['L'] - g['leitung_x']) + (modul[1][0] - m['L']) + ZULEITUNG_ZUGABE
+
+
+def ring_rippen(g):
+    """Mittelpunkte (u, v) der Klemmrippen am Außenrand des Antennendeckel_ring, gleichmäßig verteilt, keine an
+    der Kerbe vorn (u < 0, v = 0)."""
+    k = ANT_DECKEL_RIPPE_D / 2 - ANT_DECKEL_PRESS
+    r = g['va'] - k
+    schritt = 2 * math.pi / RUND_RIPPEN
+    return [(r * math.cos(math.pi + schritt * (j + 0.5)), r * math.sin(math.pi + schritt * (j + 0.5)))
+            for j in range(RUND_RIPPEN)]
+
+
 def sicht_frei(m, z_mitte):
     """Wie weit der untere Rand des Sichtfelds über dem Napfrand liegt (mm, kleinster Wert
     von vorderem und hinterem Rand). Negativ: der Sensor sieht den Napf."""
@@ -617,7 +834,7 @@ def elektronik_quader(m):
     """Platzhalter der Elektronik als (name, (x0, x1), (y0, y1), (z0, z1)) im Modell."""
     aus = []
     for name, (dx, y), (sx, sy, sz) in ELEKTRONIK:
-        if name == 'REF_Lesemodul' and SOCKEL == 'rund':
+        if name == 'REF_Lesemodul' and SOCKEL in ('rund', 'ring'):
             # zweites Lesemodul: der Länge nach durch die Montageöffnung, dann quer gelegt
             sx, sy, sz = MODUL_RUND[1], MODUL_RUND[0], MODUL_RUND[2]
         aus.append((name, (m['xf'] + dx, m['xf'] + dx + sx), (y, y + sy), (BOX_BODEN, BOX_BODEN + sz)))
@@ -800,15 +1017,122 @@ def _pruefen_rund(m, zeilen, fehler):
         fehler.append('Runder Sockel zu breit für den Gang zwischen den Seitenwänden')
 
 
+def _pruefen_ring(m, zeilen, fehler):
+    """Sockel_ring, Antennentraeger und Antennendeckel_ring (SOCKEL = 'ring')."""
+    L, xb = m['L'], m['xb']
+    g = ring(m)
+    if g['T'] is None:
+        fehler.append('Ring um den Napf: Für {:.0f}° gibt es keine Lage des Antennenträgers mit {:.0f} mm Luft zum Napf, vor der '
+                      'Box, höchstens {:.0f} mm über der Napföffnung und mindestens {:.0f} mm über dem Rand und mit freiem Sichtfeld '
+                      'des VL53L0X (RING_NEIGUNG ändern, 20-45° gehen)'.format(g['grad'], RING_LUFT_NAPF, RING_UEBER_NAPF,
+                                                                            RING_LUFT_RAND))
+        return
+    ca, sa = g['s']
+    Tx, Tz = g['T']
+    h, ebene = g['h'], g['ebene']
+    xa, _, za = g['antenne_mitte']
+    zeilen.append('Sockel_ring {:.0f} x {:.0f} x {:.1f} mm, vorn halbrund (R {:.0f}), Napfmulde Ø {:.0f} mm, {:.0f} mm tief, '
+                  'der Napf steht flach, Napfboden {:.1f} mm über dem Boden'.format(
+                      L - g['x_vorn'], 2 * g['rs'], h, g['rs'], MULDE_D, MULDE_T, g['napf_boden']))
+    zeilen.append('Runde Antenne Ø {:.0f} mm schräg um den Napf, {:.0f}° (RING_NEIGUNG), vorn tief, an der Box hoch. Mitte '
+                  '{:.0f} mm vor der Napfmitte, {:.0f} mm über dem Boden'.format(RUND_AUSSEN, g['grad'], xb - xa, za))
+    zeilen.append('Antennenträger Ø {:.0f} / {:.0f} x {:.1f} mm, Ohren bis {:.0f} mm neben der Mitte. Ringnut Ø {:.0f}-{:.0f} mm, '
+                  '{:.1f} mm tief, darüber {:.1f} mm. Er reicht von {:.1f} bis {:.1f} mm über dem Boden, von x = {:.0f} bis {:.0f} '
+                  '({:.1f} mm vor der Box)'.format(
+                      2 * g['r_aus'], 2 * g['r_in'], g['dicke'], g['ohr_v'][1], 2 * g['ri'], 2 * g['ra'],
+                      g['nut_w'][1] - g['nut_w'][0], TRAEGER_DECKE, g['unten'], g['oben'], g['vorn'], g['hinten'],
+                      L + BOX_LUFT - g['hinten']))
+    zeilen.append('Antennendeckel_ring: Ring Ø {:.0f} / {:.0f} x {:.1f} mm, {} Klemmrippen, Loch Ø {:.0f} für die Zuleitung, '
+                  'Kerbe vorn im Träger zum Heraushebeln'.format(2 * g['va'], 2 * g['vi'], ANT_DECKEL_D, RUND_RIPPEN, LEITUNG_D))
+    if g['napf_luft'] < RING_LUFT_NAPF - 1e-6:
+        fehler.append('Antennenträger zu dicht am Napf ({:.1f} mm)'.format(g['napf_luft']))
+    # Wie weit der Träger hinten über dem Napf liegt (die Katze frisst darunter)
+    weit, hoch = g['ueber_napf']
+    if weit > 0:
+        zeilen.append('Hinten liegt der Träger über dem Napf: bis {:.0f} mm vor den hinteren Napfrand (höchstens {:.0f}), dort '
+                      'mindestens {:.0f} mm über dem Rand (mindestens {:.0f})'.format(weit, RING_UEBER_NAPF, hoch, RING_LUFT_RAND))
+    # Napf herausnehmen: senkrecht zum Träger (schräg nach vorn oben) muss er ganz durch die Ringöffnung passen
+    r_napf = 0.0
+    for p in g['napf_punkte']:
+        qx, qz = p[0] - Tx, p[2] - Tz
+        if -qx * sa + qz * ca < g['dicke']:
+            r_napf = max(r_napf, math.hypot(qx * ca + qz * sa, p[1]))
+    g['napf_heraus'] = r_napf < g['r_in'] - 0.5
+    zeilen.append('Napf herausnehmen: {}'.format(
+        'schräg nach vorn oben durch die Ringöffnung ({:.1f} mm Luft), oder den Träger abziehen'.format(g['r_in'] - r_napf)
+        if g['napf_heraus'] else 'Träger abziehen, durch die Ringöffnung passt er nicht'))
+    # Stützen: ganz unter dem Träger, hoch genug, im Sockel, nicht am Napf
+    for name, (x0, x1), (y0, y1) in g['stuetzen']:
+        for x in (x0, x1):
+            for y in (y0, y1):
+                u, v = (x - Tx) / ca, y
+                r = math.hypot(u, v)
+                unter = g['r_in'] - 1e-6 <= r <= g['r_aus'] + 1e-6 or (
+                    abs(u) <= OHR[0] / 2 and g['ohr_v'][0] - 1e-6 <= abs(v) <= g['ohr_v'][1] + 1e-6)
+                im_sockel = (math.hypot(x - g['sockel_x'], y) if x < g['sockel_x'] else abs(y)) <= g['rs'] - 1.0 and x <= L - 2
+                if not unter:
+                    fehler.append('{} steht nicht ganz unter dem Antennenträger'.format(name))
+                if not im_sockel:
+                    fehler.append('{} steht nicht ganz auf dem Sockel'.format(name))
+        if min(ebene(x0), ebene(x1)) - h < 3.0:
+            fehler.append('{} zu niedrig ({:.1f} mm), RING_LUFT_SOCKEL erhöhen'.format(name, min(ebene(x0), ebene(x1)) - h))
+        stuetze = ((x0, x1), (y0, y1), (h, max(ebene(x0), ebene(x1))))
+        luft = min(_quader_abstand(((p[0], p[0]), (p[1], p[1]), (p[2], p[2])), stuetze) for p in g['napf_punkte'])
+        if luft < 2.0:
+            fehler.append('{} zu dicht am Napf ({:.1f} mm)'.format(name, luft))
+    (sx0, sx1), (sy0, sy1) = g['stuetzen'][0][1:]
+    (vx0, vx1), (vy0, vy1) = g['stuetzen'][2][1:]
+    zeilen.append('Stützen: links und rechts {:.0f} x {:.1f} mm, {:.0f}-{:.0f} mm hoch, mit Stift Ø {:.0f} x {:.1f} (senkrecht zum '
+                  'Träger, steckt im Ohr); vorn {:.0f} x {:.0f} mm, {:.0f}-{:.0f} mm hoch, Durchgang {:.0f} x {:.0f} mm für die '
+                  'Zuleitung'.format(sx1 - sx0, sy1 - sy0, ebene(sx0), ebene(sx1), STIFT_D, STIFT_L, vx1 - vx0, vy1 - vy0,
+                                     ebene(vx0), ebene(vx1), LEITUNG_LOCH[0], LEITUNG_LOCH[1]))
+    # Sackloch im Ohr: Wand nach außen, Boden darüber
+    wand = g['ohr_v'][1] - g['stift_v'] - (STIFT_D + STIFT_SPIEL) / 2
+    if wand < 1.5 or g['dicke'] - (STIFT_L + 0.5) < 1.2:
+        fehler.append('Sackloch für den Stift zu dicht am Rand des Ohrs oder zu tief')
+    # Zuleitung: Loch im Deckel über dem Durchgang, Kanal unter dem Sockel
+    uL, vL = g['leitung_uv']
+    if not g['vi'] + LEITUNG_D / 2 + 1 <= math.hypot(uL, vL) <= g['va'] - LEITUNG_D / 2 - 1:
+        fehler.append('Loch der Zuleitung liegt nicht im Antennendeckel_ring')
+    if g['napf_boden'] - KANAL_T_RING < DECKE_MIN - 1e-6:
+        fehler.append('Kanal der Zuleitung zu dicht unter der Mulde')
+    for x, y in ring_rippen(g):
+        if _rechteck_abstand(((x, x), (y, y)), (g['griff'][:2], g['griff'][2:])) < 3:
+            fehler.append('Klemmrippe des Antennendeckel_ring an der Kerbe')
+    # Taschen für die Laschen: nicht am Kanal oder an den Stützen
+    kanal = (g['kanal_x'], (KANAL_Y - KANAL_B / 2, KANAL_Y + KANAL_B / 2))
+    for vz in (1, -1):
+        tasche = (m['tasche_x'], tuple(sorted((vz * LASCHE_Y - LASCHE_B / 2 - 0.2, vz * LASCHE_Y + LASCHE_B / 2 + 0.2))))
+        if _rechteck_abstand(tasche, kanal) < 2:
+            fehler.append('Tasche für die Lasche schneidet den Kanal der Zuleitung')
+        for name, xx, yy in g['stuetzen']:
+            if _rechteck_abstand(tasche, (xx, yy)) < 2:
+                fehler.append('Tasche für die Lasche schneidet {}'.format(name))
+    if m['tasche_d'] > h - 2.5:
+        fehler.append('Tasche zu tief für den Sockel')
+    # Seitenwände
+    luft = m['gang_y'] - max(g['rs'], g['ohr_v'][1])
+    zeilen.append('Sockel {:.0f} mm breit (Box {:.0f} mm), zu den Seitenwänden je {:.1f} mm'.format(2 * g['rs'], SOCKEL_B, luft))
+    if luft < 3:
+        fehler.append('Sockel_ring oder Antennenträger zu breit für den Gang zwischen den Seitenwänden')
+    zeilen.append('VL53L0X: Über Napf und Träger frei bei Sensormitte {} mm ({})'.format(
+        ' / '.join('{:.0f}'.format(z) for z in g['sensor_frei']),
+        'schaut über den Träger' if min(g['sensor_frei']) > g['oben'] - 5 else 'schaut durch die Ringöffnung'))
+
+
 def pruefen():
     """Abstände und Bauraum ohne Fusion. Gibt (zeilen, fehler) zurück."""
     m = masse()
     zeilen, fehler = [], []
     w, h, d = SENSOR_PLATINE
     L, xa, xb = m['L'], m['xa'], m['xb']
-    if SOCKEL not in ('rund', 'flach', 'geneigt'):
-        return zeilen, ["SOCKEL muss 'rund', 'flach' oder 'geneigt' sein, nicht {!r}".format(SOCKEL)]
-    if SOCKEL == 'geneigt':
+    if SOCKEL not in ('ring', 'rund', 'flach', 'geneigt'):
+        return zeilen, ["SOCKEL muss 'ring', 'rund', 'flach' oder 'geneigt' sein, nicht {!r}".format(SOCKEL)]
+    if SOCKEL == 'ring':
+        _pruefen_ring(m, zeilen, fehler)
+        if ring(m)['T'] is None:
+            return zeilen, fehler
+    elif SOCKEL == 'geneigt':
         _pruefen_geneigt(m, zeilen, fehler)
     elif SOCKEL == 'rund':
         _pruefen_rund(m, zeilen, fehler)
@@ -865,18 +1189,18 @@ def pruefen():
         zeilen.append('Der geneigte Sockel ist hinten {:.1f} mm hoch und steht vor der Montageöffnung (bis {:.1f} mm): '
                       'Lesemodul bei abgenommener Box auf Höhe des Bodens einsetzen, dann die Box ansetzen'.format(
                           schraeg(m)['oben'], oz1))
-    elif SOCKEL == 'rund':
-        hr = rund(m)['h']
+    elif SOCKEL in ('rund', 'ring'):
+        hr = rund(m)['h'] if SOCKEL == 'rund' else SOCKEL_H
         ml, mb, mh = MODUL_RUND
         if min(ml, mb) + 2 > oy1 - oy0 or mh + 1 > oz1 - oz0:
             fehler.append('Das zweite Lesemodul ({:.0f} x {:.0f} x {:.0f} mm) passt nicht durch die Montageöffnung'.format(
                 ml, mb, mh))
         elif oz1 - hr < mh + 1:
-            zeilen.append('Der runde Sockel ist {:.1f} mm hoch, über ihn passt das zweite Lesemodul ({:.0f} mm hoch) nicht '
+            zeilen.append('Der Sockel ist {:.1f} mm hoch, über ihn passt das zweite Lesemodul ({:.0f} mm hoch) nicht '
                           'durch die Montageöffnung (bis {:.1f} mm): bei abgenommener Box einsetzen'.format(hr, mh, oz1))
         else:
             zeilen.append('Zweites Lesemodul {:.0f} x {:.0f} x {:.0f} mm: geht der Länge nach durch die Montageöffnung, auch '
-                          'bei angesetzter Box über den runden Sockel ({:.1f} mm hoch, darüber {:.1f} mm frei), und liegt in '
+                          'bei angesetzter Box über den Sockel ({:.1f} mm hoch, darüber {:.1f} mm frei), und liegt in '
                           'der Box quer vor dem Sensorschacht'.format(ml, mb, mh, hr, oz1 - hr))
     elif oz1 - SOCKEL_H < MODUL[2] + 1:
         fehler.append('Bei angesetzter Box passt das Lesemodul über dem Sockel nicht durch die Montageöffnung')
@@ -901,7 +1225,17 @@ def pruefen():
     # Durchlass bis zu den Anschlüssen im Lesemodul
     modul = [q for q in elektronik_quader(m) if q[0] == 'REF_Lesemodul'][0]
     bedarf_flach = (L - (xa + SPULE_AUSSEN / 2)) + (modul[1][0] - L) + ZULEITUNG_ZUGABE
-    if SOCKEL == 'rund':
+    if SOCKEL == 'ring':
+        # Ring um den Napf: aus der Wicklung durch Deckel und Stütze vorn nach unten, durch den Kanal zur Box
+        bedarf = ring_zuleitung(m, ring(m))
+        if bedarf > RUND_ZULEITUNG:
+            zeilen.append('ACHTUNG Zuleitung der runden Antenne: {:.0f} mm vorhanden, bis ins Lesemodul nötig ca. {:.0f} mm '
+                          '(durch die Stütze vorn und den Kanal unter dem Sockel). Um mindestens ca. {:.0f} mm verlängern, '
+                          'verdrillt (docs/12).'.format(RUND_ZULEITUNG, bedarf,
+                                                        math.ceil((bedarf - RUND_ZULEITUNG) / 10) * 10))
+        else:
+            zeilen.append('Zuleitung der runden Antenne reicht: {:.0f} mm, nötig ca. {:.0f} mm'.format(RUND_ZULEITUNG, bedarf))
+    elif SOCKEL == 'rund':
         # runde Antenne: Ring so drehen, dass die Zuleitung am Kanal herauskommt
         bedarf = (L - rund(m)['ausgang_x']) + (modul[1][0] - L) + ZULEITUNG_ZUGABE
         if RUND_ZULEITUNG is None:
@@ -936,7 +1270,7 @@ def pruefen():
                    ('Schieber und Führungen', fuehrungen)]
     hindernisse += [('eine Stütze der Akkuplatte', st) for st in ak['stuetzen']]
     quader = elektronik_quader(m)
-    if SOCKEL != 'rund' and (modul[2][0] < oy0 or modul[2][1] > oy1):
+    if SOCKEL not in ('rund', 'ring') and (modul[2][0] < oy0 or modul[2][1] > oy1):
         fehler.append('Platzhalter des Lesemoduls liegt nicht hinter der Montageöffnung')
     for i, (name, qx, qy, qz) in enumerate(quader):
         if qx[0] < innen[0][0] - 1e-6 or qx[1] > innen[0][1] + 1e-6 or qy[0] < innen[1][0] or qy[1] > innen[1][1]:
@@ -1020,6 +1354,11 @@ def pruefen():
     if SOCKEL == 'geneigt':
         g = schraeg(m)
         sockel = {'Sockel_geneigt': (m['L'] - g['x_vorn'], g['grat'][1], SOCKEL_B)}   # auf der Seite gedruckt
+    elif SOCKEL == 'ring':
+        g = ring(m)
+        sockel = {'Sockel_ring': (m['L'] - g['x_vorn'], 2 * g['rs'], g['stuetzen_oben']),
+                  'Antennentraeger': (2 * g['r_aus'], 2 * g['ohr_v'][1], g['dicke']),
+                  'Antennendeckel_ring': (2 * g['va'], 2 * g['va'], ANT_DECKEL_D)}
     elif SOCKEL == 'rund':
         g = rund(m)
         sockel = {'Sockel_rund': (m['L'] - g['x_vorn'], 2 * g['rs'], g['h']),
@@ -1378,6 +1717,19 @@ class Bauer:
             e.deleteMe()
         raise RuntimeError('Ebene bei x = {} mm nicht anlegbar'.format(x_mm))
 
+    def ebene_xz(self, y_mm):
+        """Konstruktionsebene parallel zu XZ bei y = y_mm (Vorzeichen geprüft wie bei ebene_yz)."""
+        ebenen = self.root.constructionPlanes
+        for vz in (1, -1):
+            pi = ebenen.createInput()
+            pi.setByOffset(self.root.xZConstructionPlane, VI('{} mm'.format(vz * y_mm)))
+            e = ebenen.add(pi)
+            if abs(e.geometry.origin.y * 10 - y_mm) < 0.01:
+                e.isLightBulbOn = False
+                return e
+            e.deleteMe()
+        raise RuntimeError('Ebene bei y = {} mm nicht anlegbar'.format(y_mm))
+
     def zylinder_x(self, name, cy, cz, d, x0, x1, op=None, koerper=None):
         """Waagerechter Zylinder entlang x von x0 bis x1 (mm), Mitte bei (cy, cz)."""
         xm = (x0 + x1) / 2
@@ -1449,12 +1801,13 @@ class Bauer:
         f.bodies.item(0).name = name
         return f.bodies.item(0)
 
-    def profil_xz(self, name, punkte_xz, breite, op=None, koerper=None):
-        """Polygon in der xz-Ebene (mm), symmetrisch um y = 0 auf die ganze Breite extrudiert."""
-        sk = self.root.sketches.add(self.root.xZConstructionPlane)
+    def profil_xz(self, name, punkte_xz, breite, op=None, koerper=None, y_mitte=0.0):
+        """Polygon in der xz-Ebene (mm), symmetrisch um y = y_mitte auf die ganze Breite extrudiert."""
+        ebene = self.root.xZConstructionPlane if abs(y_mitte) < 1e-9 else self.ebene_xz(y_mitte)
+        sk = self.root.sketches.add(ebene)
         sk.name = name
         linien = sk.sketchCurves.sketchLines
-        ps = [sk.modelToSketchSpace(pt(x, 0, z)) for x, z in punkte_xz]
+        ps = [sk.modelToSketchSpace(pt(x, y_mitte, z)) for x, z in punkte_xz]
         erste = vorige = None
         for i in range(len(ps)):
             start = vorige.endSketchPoint if vorige else ps[0]
@@ -1474,10 +1827,15 @@ class Bauer:
 
     def kippen(self, koerper, winkel, ziel_xz):
         """Körper um die y-Achse durch den Ursprung drehen (+x geht nach unten) und seinen
-        Ursprung nach (x, 0, z) schieben. Nur für REF_-Körper."""
+        Ursprung nach (x, 0, z) schieben."""
+        self.bewegen(koerper, winkel, (ziel_xz[0], 0.0, ziel_xz[1]))
+
+    def bewegen(self, koerper, winkel, ziel):
+        """Körper um die y-Achse durch den Ursprung drehen (positiver Winkel: +x geht nach unten, negativer:
+        +x geht nach oben) und seinen Ursprung nach ziel = (x, y, z) in mm schieben."""
         mat = adsk.core.Matrix3D.create()
         mat.setToRotation(winkel, adsk.core.Vector3D.create(0, 1, 0), adsk.core.Point3D.create(0, 0, 0))
-        mat.translation = adsk.core.Vector3D.create(ziel_xz[0] / 10.0, 0, ziel_xz[1] / 10.0)
+        mat.translation = adsk.core.Vector3D.create(ziel[0] / 10.0, ziel[1] / 10.0, ziel[2] / 10.0)
         menge = adsk.core.ObjectCollection.create()
         menge.add(koerper)
         try:
@@ -1486,6 +1844,14 @@ class Bauer:
         except:
             mi = self.feats.moveFeatures.createInput(menge, mat)
         self.feats.moveFeatures.add(mi)
+
+    def vereinen(self, ziel, werkzeug):
+        wz = adsk.core.ObjectCollection.create()
+        wz.add(werkzeug)
+        ci = self.feats.combineFeatures.createInput(ziel, wz)
+        ci.operation = DAZU
+        ci.isKeepToolBodies = False
+        self.feats.combineFeatures.add(ci)
 
     def abziehen(self, ziel, werkzeug):
         wz = adsk.core.ObjectCollection.create()
@@ -1593,6 +1959,104 @@ def sockel_rund_bauen(b, m):
     b.kanten_runden(s, lambda k: _kante_bei(k, z=h), KANTE_R, 'Sockel oben')
     b.kanten_runden(s, lambda k: _kante_bei(k, z=0), KANTE_UNTEN_R, 'Sockel unten')
     return s
+
+
+def sockel_ring_bauen(b, m):
+    """Sockel_ring (Rev. 20): flache Platte mit Napfmulde (der Napf steht flach), drei Stützen für den
+    Antennenträger (links und rechts mit Stift, vorn mit dem Durchgang der Zuleitung), Kanal der Zuleitung unten
+    zur Box, Taschen und Zapfen für die Laschen wie beim flachen Sockel. Wie modelliert drucken (Unterseite aufs
+    Bett): Die Stützen stehen senkrecht, die Stifte sind um RING_NEIGUNG geneigt."""
+    g = ring(m)
+    L, h, rs, xs = m['L'], g['h'], g['rs'], g['sockel_x']
+    s = b.quader('Sockel_ring', xs, L, -rs, rs, 0, h)
+    b.zylinder('Sockel_ring_vorn', xs, 0, 2 * rs, 0, h, DAZU, s)
+    b.kanten_runden(s, lambda k: _senkrecht(k) and _kante_bei(k, x=L), ECKE_R, 'Sockel Ecken hinten')
+    b.zylinder('Sockel_Mulde', m['xb'], 0, MULDE_D, g['napf_boden'], h + 1, WEG, s)
+    # Kanal der Zuleitung unten, von der Stütze vorn bis zur Hinterkante (tief genug für die Lötstellen)
+    kx0, kx1 = g['kanal_x']
+    b.quader('Sockel_Kanal', kx0, kx1, KANAL_Y - KANAL_B / 2, KANAL_Y + KANAL_B / 2, -1, KANAL_T_RING, WEG, s)
+    # Taschen für die Laschen der Box, darin je ein Zapfen (wie beim flachen Sockel)
+    for vz in (1, -1):
+        b.quader('Sockel_Tasche', m['tasche_x'][0], m['tasche_x'][1], vz * LASCHE_Y - LASCHE_B / 2 - 0.2,
+                 vz * LASCHE_Y + LASCHE_B / 2 + 0.2, -1, m['tasche_d'], WEG, s)
+        b.zylinder('Sockel_Zapfen', m['zapfen_x'], vz * LASCHE_Y, ZAPFEN_D, 0, m['tasche_d'] + 0.01, DAZU, s)
+    # Stützen: oben schräg wie die Unterseite des Trägers
+    ebene = g['ebene']
+    for name, (x0, x1), (y0, y1) in g['stuetzen']:
+        b.profil_xz(name, [(x0, h - 0.01), (x1, h - 0.01), (x1, ebene(x1)), (x0, ebene(x0))], y1 - y0, DAZU, s,
+                    y_mitte=(y0 + y1) / 2)
+    ecken = [(x, y) for _, xx, yy in g['stuetzen'] for x in xx for y in yy]
+    b.kanten_runden(s, lambda k: _senkrecht(k) and any(_kante_bei(k, x=x, y=y) for x, y in ecken),
+                    STUETZE_KANTE_R, 'Stützen Ecken')
+    # Durchgang der Zuleitung durch die Stütze vorn und den Sockel bis in den Kanal
+    (lx0, lx1), (ly0, ly1) = g['leitung_loch']
+    b.quader('Sockel_Leitung', lx0, lx1, ly0, ly1, -1, g['stuetzen_oben'] + 1, WEG, s)
+    # Stifte auf den Seitenstützen, senkrecht zum Träger: flach am Ursprung bauen, kippen und anfügen
+    for vz in (1, -1):
+        stift = b.zylinder('Sockel_Stift', 0, vz * g['stift_v'], STIFT_D, -0.5, STIFT_L)
+        b.kanten_runden(stift, lambda k: _kante_bei(k, z=STIFT_L), 0.6, 'Stift')
+        try:
+            b.bewegen(stift, -g['a'], g['T3'])
+            b.vereinen(s, stift)
+        except:
+            b.warnungen.append('Stift auf der Seitenstütze ließ sich nicht kippen: Sockel_ring nicht drucken, Fehler melden')
+    # Oberkanten und Rand der Mulde runden (Katze), Unterkanten gegen den Elefantenfuß
+    b.kanten_runden(s, lambda k: _kante_bei(k, z=h), KANTE_R, 'Sockel oben')
+    b.kanten_runden(s, lambda k: _kante_bei(k, z=0), KANTE_UNTEN_R, 'Sockel unten')
+    return s
+
+
+def traeger_ring_bauen(b, m):
+    """Antennentraeger und Antennendeckel_ring (Rev. 20): flach um den Ursprung gebaut (Unterseite z = 0), dann um
+    RING_NEIGUNG gekippt (an der Box hoch) und in die Lage aus ring() geschoben. Beide hängen nicht vom Winkel ab.
+    Den Träger mit der glatten Oberseite aufs Bett drucken (Ringnut, Vertiefung und Sacklöcher oben), den Deckel
+    flach."""
+    g = ring(m)
+    d = g['dicke']
+    t = b.zylinder('Antennentraeger', 0, 0, 2 * g['r_aus'], 0, d)
+    for vz in (1, -1):
+        y0, y1 = sorted((vz * g['ohr_v'][0], vz * g['ohr_v'][1]))
+        b.quader('Antennentraeger_Ohr', -OHR[0] / 2, OHR[0] / 2, y0, y1, 0, d, DAZU, t)
+    b.zylinder('Antennentraeger_innen', 0, 0, 2 * g['r_in'], -1, d + 1, WEG, t)
+    b.kanten_runden(t, lambda k: _senkrecht(k) and abs(k.startVertex.geometry.y * 10) > g['r_aus'] + 1, OHR_R, 'Ohren')
+    # Ringnut über der Vertiefung für den Deckel, beide von unten; Kerbe vorn zum Heraushebeln
+    z0, z1 = g['nut_w']
+    nut = b.zylinder('Antennentraeger_Nut', 0, 0, 2 * g['ra'], z0 - 0.01, z1)
+    b.zylinder('Antennentraeger_Nut_innen', 0, 0, 2 * g['ri'], z0 - 1, z1 + 1, WEG, nut)
+    b.abziehen(t, nut)
+    vt = b.zylinder('Antennentraeger_Vertiefung', 0, 0, 2 * g['va'], -1, ANT_DECKEL_D)
+    b.zylinder('Antennentraeger_Vertiefung_innen', 0, 0, 2 * g['vi'], -2, ANT_DECKEL_D + 1, WEG, vt)
+    gx0, gx1, gy0, gy1 = g['griff']
+    b.quader('Antennentraeger_Vertiefung', gx0, gx1, gy0, gy1, -1, ANT_DECKEL_D, DAZU, vt)
+    b.abziehen(t, vt)
+    # Sacklöcher für die Stifte der Seitenstützen, von unten in die Ohren
+    for vz in (1, -1):
+        b.zylinder('Antennentraeger_Stiftloch', 0, vz * g['stift_v'], STIFT_D + STIFT_SPIEL, -1, STIFT_L + 0.5, WEG, t)
+    b.kanten_runden(t, lambda k: _kante_bei(k, z=d), KANTE_R, 'Antennenträger oben')
+    # Deckel: Ring mit Klemmrippen, Loch für die Zuleitung, bündig in der Unterseite (0,05 mm zurück)
+    sp = ANT_DECKEL_SPIEL
+    hd = ANT_DECKEL_D - 0.05
+    ad = b.zylinder('Antennendeckel_ring', 0, 0, 2 * (g['va'] - sp), 0, hd)
+    b.zylinder('Antennendeckel_ring_innen', 0, 0, 2 * (g['vi'] + sp), -1, hd + 1, WEG, ad)
+    for u, v in ring_rippen(g):
+        b.zylinder('Antennendeckel_ring_Rippe', u, v, ANT_DECKEL_RIPPE_D, 0, hd, DAZU, ad)
+    uL, vL = g['leitung_uv']
+    b.zylinder('Antennendeckel_ring_Leitung', uL, vL, LEITUNG_D, -1, hd + 1, WEG, ad)
+    b.kanten_runden(ad, lambda k: _kante_bei(k, z=0), 0.3, 'Antennendeckel unten')
+    for k, name in ((t, 'Antennentraeger'), (ad, 'Antennendeckel_ring')):
+        try:
+            b.bewegen(k, -g['a'], g['T3'])
+        except:
+            b.warnungen.append('{} ließ sich nicht kippen, er liegt flach am Ursprung (zum Drucken richtig)'.format(name))
+    try:
+        bb = b.root.bRepBodies.itemByName('Antennentraeger').boundingBox
+        if abs(bb.maxPoint.z * 10 - g['oben']) > 2.0 or abs(bb.maxPoint.x * 10 - g['hinten']) > 2.0:
+            b.warnungen.append('Antennentraeger liegt nicht wie berechnet (oben {:.1f} statt {:.1f} mm, hinten {:.1f} statt {:.1f} '
+                               'mm): Fehler melden, zum Drucken flach legen'.format(bb.maxPoint.z * 10, g['oben'],
+                                                                                   bb.maxPoint.x * 10, g['hinten']))
+    except:
+        pass
+    return t, ad
 
 
 def antennendeckel_rund_bauen(b, m):
@@ -1814,7 +2278,17 @@ def passprobe_bauen(b, m):
 
 def referenz_bauen(b, m):
     r_innen = max(0.5, SPULE_ECKRADIUS - (SPULE_AUSSEN - SPULE_INNEN) / 2)
-    if SOCKEL == 'rund':
+    if SOCKEL == 'ring':
+        # flach um den Ursprung bauen (liegt auf dem Deckel im Träger), dann wie der Träger kippen und schieben
+        g = ring(m)
+        za, zb = g['antenne_w']
+        ant = b.zylinder('REF_Antenne', 0, 0, RUND_AUSSEN, za, zb)
+        b.zylinder('REF_Antenne_innen', 0, 0, RUND_INNEN, za - 1, zb + 1, WEG, ant)
+        try:
+            b.bewegen(ant, -g['a'], g['T3'])
+        except:
+            b.warnungen.append('REF_Antenne ließ sich nicht kippen, nur Ansicht')
+    elif SOCKEL == 'rund':
         g = rund(m)
         za, zb = g['antenne_z']
         ant = b.zylinder('REF_Antenne', g['xc'], 0, RUND_AUSSEN, za, zb)
@@ -1852,7 +2326,9 @@ def referenz_bauen(b, m):
     sx0 = m['schlitz_x'][0] + SENSOR_SCHLITZ_SPIEL / 2
     # Mit dem geneigten Sockel steht der Sensor auf den Distanzstücken (unterste Höhe über den Napf)
     frei = [z for z in m['sensor_mitten'] if sicht_frei(m, z) >= SICHT_LUFT]
-    zs = m['z_stop'] + ((frei[0] - SENSOR_MITTE_MIN) if (SOCKEL == 'geneigt' and frei) else 0.0)
+    if SOCKEL == 'ring' and ring(m)['sensor_frei']:
+        frei = ring(m)['sensor_frei']
+    zs = m['z_stop'] + ((frei[0] - SENSOR_MITTE_MIN) if (SOCKEL in ('geneigt', 'ring') and frei) else 0.0)
     vl = b.quader('REF_VL53L0X', sx0, sx0 + d, -SENSOR_KOERPER_B / 2, SENSOR_KOERPER_B / 2, zs, zs + h)
     lz, lh = SENSOR_LASCHE
     b.quader('REF_VL53L0X_Laschen', sx0, sx0 + d, -w / 2, w / 2, zs + lz - lh / 2, zs + lz + lh / 2, DAZU, vl)
@@ -1964,6 +2440,49 @@ def rund_hinweise(m):
     ]
 
 
+def ring_hinweise(m):
+    """Druck und Zusammenbau des Rings um den Napf (Rev. 20), Bericht in Fusion und docs/12."""
+    g = ring(m)
+    bedarf = ring_zuleitung(m, g)
+    verl = max(0, math.ceil((bedarf - RUND_ZULEITUNG) / 10) * 10)
+    # für alle Winkel, die gehen (20-45°), damit nach einem Wechsel nicht neu gelötet werden muss
+    alle = [ring_zuleitung(m, gw) for gw in (ring(m, w) for w in range(20, 50, 5)) if gw['T'] is not None]
+    verl_alle = max(0, math.ceil((max(alle + [bedarf]) - RUND_ZULEITUNG) / 10) * 10 + 20)
+    zs = g['sensor_frei']
+    distanz = {0: 'ohne Distanzstück', 10: 'mit dem 10er', 20: 'mit dem 20er', 30: 'mit beiden Distanzstücken'}
+    return [
+        'Winkel {:.0f}° (RING_NEIGUNG). Für einen anderen Winkel RING_NEIGUNG ändern, das Skript neu laufen lassen und nur '
+        'Sockel_ring neu drucken: Antennenträger und Antennendeckel_ring passen bei jedem Winkel.'.format(g['grad']),
+        'Drucken (PETG, ohne Stützen): Sockel_ring wie modelliert (Unterseite aufs Bett, {:.0f} x {:.0f} mm, {:.0f} mm hoch), '
+        'Antennentraeger mit der glatten Oberseite aufs Bett (Ringnut, Vertiefung und Sacklöcher oben), Antennendeckel_ring '
+        'flach. Im Slicer beide auf die große Fläche legen, im Modell liegen sie schräg. Box, Seitenwände, Schieber und '
+        'Distanzstücke bleiben.'.format(m['L'] - g['x_vorn'], 2 * g['rs'], g['stuetzen_oben']),
+        'Zuleitung: {:.0f} mm, bis ins Lesemodul nötig ca. {:.0f} mm. Am Modul ablöten (Pin 1 und 2) und um mindestens '
+        '{:.0f} mm verlängern ({:.0f} mm reichen für jeden Winkel von 20 bis 45°): zwei Litzen verdrillt, Lötstellen mit '
+        'Schrumpfschlauch, sie liegen im Kanal unter dem Sockel ({:.0f} mm tief). Danach den Trimmer neu '
+        'abgleichen.'.format(RUND_ZULEITUNG, bedarf, verl + 20, verl_alle, KANAL_T_RING),
+        'Antenne einlegen: Träger mit der Oberseite nach unten hinlegen, den Ring in die Ringnut legen und so drehen, dass '
+        'die Zuleitung vorn rechts (aus Sicht der Katze, bei y = {:.0f}) herauskommt. Zuleitung durch das Loch im '
+        'Antennendeckel_ring fädeln, Deckel eindrücken, bis er bündig ist (Klemmrippen). Öffnen: an der Kerbe vorn '
+        'heraushebeln.'.format(KANAL_Y),
+        'Einbauen: Zuleitung von oben durch die Stütze vorn und den Sockel in den Kanal fädeln, den Träger mit den Ohren auf '
+        'die Stifte der Seitenstützen drücken, bis er auf allen drei Stützen aufliegt. Zuleitung im Kanal nach hinten legen, '
+        'verlängern, ans Lesemodul löten. Das Modul der Länge nach durch die Montageöffnung in die Box, quer vor den '
+        'Sensorschacht, Zuleitung in die Kerbe des Schiebers. Stifte zu stramm: STIFT_SPIEL erhöhen.',
+        'Napf: {} Er steht flach in der Mulde (Napfboden {:.1f} mm). Der Träger liegt hinten über dem Napf: Beim Auslecken '
+        'hinten kann die Katze mit dem Kopf anstoßen.'.format(
+            'zum Herausnehmen schräg nach vorn oben durch die Ringöffnung ziehen.' if g.get('napf_heraus')
+            else 'zum Herausnehmen den Träger von den Stiften ziehen und nach vorn klappen. Die Zuleitung bleibt dabei '
+                 'in der Stütze, dafür ca. 3 cm Reserve in der Box lassen.',
+            g['napf_boden']),
+        'VL53L0X {} (Sensormitte {} mm): {}.'.format(
+            distanz.get(int(round(zs[0] - SENSOR_MITTE_MIN)), '') if zs else '', ' / '.join('{:.0f}'.format(z) for z in zs),
+            'dort schaut er über den Träger' if zs and min(zs) > g['oben'] - 5 else 'dort schaut er durch die Ringöffnung'),
+        "Zurück zum flachen Ring: SOCKEL = 'rund' (Sockel_rund mit Antennendeckel_rund).",
+        'REF_-Körper nicht drucken.',
+    ]
+
+
 def run(context):
     ui = None
     try:
@@ -1980,7 +2499,8 @@ def run(context):
         doc = app.documents.add(adsk.core.DocumentTypes.FusionDesignDocumentType)
         try:
             doc.name = '{}{}_r{}'.format(SKRIPT_NAME, '_Passprobe' if PASSPROBE else
-                                         {'flach': '', 'geneigt': '_geneigt', 'rund': '_rund'}[SOCKEL], REVISION)
+                                         {'flach': '', 'geneigt': '_geneigt', 'rund': '_rund',
+                                          'ring': '_ring{:.0f}'.format(RING_NEIGUNG)}[SOCKEL], REVISION)
         except RuntimeError:
             pass
         design = adsk.fusion.Design.cast(app.activeProduct)
@@ -1992,7 +2512,10 @@ def run(context):
         if PASSPROBE:
             passprobe_bauen(b, m)
         else:
-            if SOCKEL == 'geneigt':
+            if SOCKEL == 'ring':
+                sockel_ring_bauen(b, m)
+                traeger_ring_bauen(b, m)
+            elif SOCKEL == 'geneigt':
                 sockel_geneigt_bauen(b, m)
             elif SOCKEL == 'rund':
                 sockel_rund_bauen(b, m)
@@ -2010,8 +2533,8 @@ def run(context):
                 if k.name.startswith(praefix):
                     material_zuweisen(app, design, k, mat)
                     break
-        for name in ('Sockel_flach', 'Sockel_geneigt', 'Sockel_rund', 'Elektronikbox', 'Seitenwand_links',
-                     'Seitenwand_rechts'):
+        for name in ('Sockel_flach', 'Sockel_geneigt', 'Sockel_rund', 'Sockel_ring', 'Antennentraeger', 'Elektronikbox',
+                     'Seitenwand_links', 'Seitenwand_rechts'):
             try:
                 root.bRepBodies.itemByName(name).opacity = 0.4      # Antenne und Inhalt sichtbar
             except:
@@ -2028,6 +2551,10 @@ def run(context):
             return
         if SOCKEL == 'rund':
             validierungs_bericht(app, design, ui, zeilen + [''] + rund_hinweise(m)[:-1] + akku_hinweise(m) +
+                                ['REF_-Körper nicht drucken.'] + b.warnungen)
+            return
+        if SOCKEL == 'ring':
+            validierungs_bericht(app, design, ui, zeilen + [''] + ring_hinweise(m)[:-1] + akku_hinweise(m) +
                                 ['REF_-Körper nicht drucken.'] + b.warnungen)
             return
         hinweise = zeilen + [
@@ -2124,6 +2651,8 @@ def schnitt_svg(pfad):
     text(nx[0] + 2, nz[1] + 5, 'NP-F750 auf der Akkuplatte', 'font-size="11"')
     text(x1 + 1, lz + 9, 'M6', 'font-size="11"')
     frei = [z for z in m['sensor_mitten'] if sicht_frei(m, z) >= SICHT_LUFT]
+    if SOCKEL == 'ring':
+        frei = ring(m)['sensor_frei']
     zs = frei[0] if frei else SENSOR_MITTE_MIN
     t = math.tan(math.radians(SENSOR_FOV / 2))
     for vz in (1, -1):
@@ -2132,7 +2661,35 @@ def schnitt_svg(pfad):
              SENSOR_PLATINE[1], 'fill="#c33" stroke="none"')
     text(m['xf'] + 6, zs + 6, 'VL53L0X {} mm'.format(zahl(zs)), 'font-size="12" fill="#c33"')
     # Sockel, Schlitz bzw. Nut, Mulde, Antenne
-    if SOCKEL == 'geneigt':
+    if SOCKEL == 'ring':
+        g = ring(m)
+        welt, ebene, h = g['welt'], g['ebene'], g['h']
+        rechteck(g['x_vorn'], m['L'], 0, h, holz + dunkel)
+        for name, (sx0, sx1), _ in g['stuetzen']:       # Stützen liegen neben dem Schnitt
+            poly([(sx0, h), (sx1, h), (sx1, ebene(sx1)), (sx0, ebene(sx0))], 'fill="none" stroke="#777" ' + gestrichelt)
+        sx0, sx1 = g['stuetzen'][0][1]
+        text(sx0 - 4, g['napf_boden'] + NAPF_H + 4, 'Stützen (seitlich)', 'font-size="11" fill="#555"')
+
+        def schnitt_uw(u0, u1, w0, w1, stil):
+            poly([welt(u, 0.0, w)[0::2] for u, w in ((u0, w0), (u1, w0), (u1, w1), (u0, w1))], stil)
+        for vz in (-1, 1):                              # Träger, Deckel, Nut und Antenne vorn und hinten
+            a, b_ = sorted((vz * g['r_in'], vz * g['r_aus']))
+            schnitt_uw(a, b_, 0.0, g['dicke'], holz + dunkel)
+            a, b_ = sorted((vz * g['ri'], vz * g['ra']))
+            schnitt_uw(a, b_, g['nut_w'][0], g['nut_w'][1], 'fill="#fff" stroke="none"')
+            a, b_ = sorted((vz * g['vi'], vz * g['va']))
+            schnitt_uw(a, b_, 0.0, ANT_DECKEL_D, 'fill="#9a9a9a" stroke="none"')
+            a, b_ = sorted((vz * RUND_INNEN / 2, vz * RUND_AUSSEN / 2))
+            schnitt_uw(a, b_, g['antenne_w'][0], g['antenne_w'][1], kupfer)
+        mulde_b, oben = g['napf_boden'], h
+        text(g['x_vorn'] + 2, g['napf_boden'] + NAPF_H + 16, 'Antennenträger {:.0f}°, Antenne Ø {:.0f}'.format(
+            g['grad'], RUND_AUSSEN), 'font-size="12" fill="#7a4a1f"')
+        xh, _, zh = welt(g['r_aus'], 0.0, g['dicke'])
+        text(xh - 48, zh + 8, 'oben {} mm'.format(zahl(g['oben'])), 'font-size="11" fill="#555"')
+        text(g['x_vorn'] + 2, -9, 'Zuleitung aus dem Träger durch die Stütze vorn (gestrichelt) in den Kanal unter dem '
+             'Sockel, zur Box', 'font-size="11" fill="#555"')
+        titel = 'Ring um den Napf, {:.0f}°'.format(g['grad'])
+    elif SOCKEL == 'geneigt':
         g = schraeg(m)
         poly(g['profil'], holz + dunkel)
         poly([(x, max(z, 0.0)) for x, z in g['schlitz']], 'fill="#fff" ' + duenn)
@@ -2192,7 +2749,28 @@ def schnitt_svg(pfad):
         rechteck(st[0][0], st[0][1], st[1][0], st[1][1], 'fill="none" stroke="#777" ' + gestrichelt, plan=True)
     rechteck(x1, x1 + 5.6, -5, 5, 'fill="#333" stroke="none"', plan=True)
     text(nx[0] + 2, -2, 'Akku', 'font-size="12"', plan=True)
-    if SOCKEL == 'rund':
+    if SOCKEL == 'ring':
+        bogen = [(g['sockel_x'] + g['rs'] * math.cos(w), g['rs'] * math.sin(w))
+                 for w in [math.pi / 2 + math.pi * i / 48 for i in range(49)]]
+        poly([(m['L'], -g['rs']), (m['L'], g['rs'])] + bogen, holz + dunkel, plan=True)
+        for name, xx, yy in g['stuetzen']:
+            rechteck(xx[0], xx[1], yy[0], yy[1], 'fill="#c9b994" ' + duenn, plan=True)
+
+        def umriss(r, stil):
+            poly([(welt(r * math.cos(w), r * math.sin(w), 0.0)[0], r * math.sin(w))
+                  for w in [2 * math.pi * i / 96 for i in range(96)]], stil, plan=True)
+        umriss(g['r_aus'], 'fill="none" ' + dunkel)
+        umriss(g['r_in'], 'fill="none" ' + dunkel)
+        umriss((RUND_AUSSEN + RUND_INNEN) / 4, 'fill="none" stroke="#b87333" stroke-width="{:.1f}"'.format(
+            (RUND_AUSSEN - RUND_INNEN) / 2 * sk))
+        for vz in (1, -1):                              # Ohren mit Stift
+            x0_, x1_ = welt(-OHR[0] / 2, 0, 0)[0], welt(OHR[0] / 2, 0, 0)[0]
+            rechteck(x0_, x1_, vz * g['r_aus'], vz * g['ohr_v'][1], 'fill="none" ' + dunkel, plan=True)
+            kreis(welt(0, 0, 0)[0], vz * g['stift_v'], STIFT_D / 2, 'fill="#777" stroke="none"')
+        kanal_x = g['kanal_x']
+        text(g['vorn'] + 4, g['r_aus'] - 14, 'Antennenträger, Antenne Ø {:.0f}'.format(RUND_AUSSEN),
+             'font-size="12" fill="#7a4a1f"', plan=True)
+    elif SOCKEL == 'rund':
         bogen = [(g['xc'] + g['rs'] * math.cos(w), g['rs'] * math.sin(w))
                  for w in [math.pi / 2 + math.pi * i / 48 for i in range(49)]]
         poly([(m['L'], -g['rs']), (m['L'], g['rs'])] + bogen, holz + dunkel, plan=True)
