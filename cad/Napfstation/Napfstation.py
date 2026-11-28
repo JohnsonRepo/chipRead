@@ -42,8 +42,10 @@
 #     Sensor_Distanz_10 und _20 (heben den Sensor im Schacht)
 #   - Seitenwand_links und Seitenwand_rechts: von oben auf Schwalbenschwänze an der Box
 #     gesteckt. Sie bilden einen Gang wie in der Kastenfalle, die Katze frisst von vorn.
-#   - Seitenwand_links_antenne und Antennendeckel_seite (Rev. 26, SEITE_ANTENNE = True, statt Seitenwand_links): die
+#   - Seitenwand_links_antenne und Antennendeckel_seite (Rev. 26, SEITE_ANTENNE = '97', statt Seitenwand_links): die
 #     97er-Antenne senkrecht in der linken Wand, das Lesemodul ZC-134 in einer Tasche im Füllstück.
+#   - Seitenwand_links_rund und Antennendeckel_seite_rund (Rev. 27, SEITE_ANTENNE = 'rund', statt Seitenwand_links): die
+#     runde Antenne Ø 130 senkrecht in einer zweiten linken Wand zum Tauschen, das FK-134H in einer Tasche im Füllstück.
 #   - REF_Antenne, REF_Napf, REF_VL53L0X und Platzhalter der Elektronik: nur Ansicht
 #
 # Koordinaten (mm): x ab der Vorderkante des Sockels (Seite der Katze) nach hinten,
@@ -66,7 +68,7 @@ except ImportError:            # außerhalb von Fusion: nur Maßprüfung
     adsk = None
 
 SKRIPT_NAME = 'Napfstation'    # = Dateiname des Skripts
-REVISION = 26                  # bei jeder Änderung hochzählen
+REVISION = 27                  # bei jeder Änderung hochzählen
 # r1: Erste Fassung (Vorgabe 23.11.2026): Antenne flach in einer Nut unter dem Sockel,
 #     Napfmulde Ø 80, Box hinter dem Napf mit Schacht für den VL53L0X.
 # r2: Sockellänge richtet sich auch nach Antenne, Sammelkanal und Taschen. Mit kleinem
@@ -215,6 +217,16 @@ REVISION = 26                  # bei jeder Änderung hochzählen
 #     Versorgung und TXD gehen durch ein Loch Ø 8 im Füllstück und in der linken Seitenwand der Box (gedruckte Box: durch das
 #     Loch der Wand anbohren). Ein Deckel mit Klemmrippen deckt Nut, Kanal und Tasche ab. Laut sim/teststation.py (Teil 9)
 #     liest die Wand bei 15 cm Reichweite von vorn 56 % (flach 41 %), mit dem Chip links im Nacken fast immer.
+# r27: Zweite linke Wand für die runde Antenne zum Tauschen (Wunsch des Entwicklers 28.11.2026: runde und rechteckige
+#     Antenne in der Seitenwand vergleichen). SEITE_ANTENNE ist jetzt '97', 'rund' oder None (True gilt weiter als '97').
+#     'rund' baut Seitenwand_links_rund und Antennendeckel_seite_rund: Ringnut von außen, Mitte wie bei der 97er 35 mm vor
+#     der Napfmitte, die Antenne liegt unten in der Nut auf (Mitte 88 mm hoch). Die Wand ist dafür 173 statt 150 mm hoch,
+#     7 statt 6 mm dick (zum Gang bleiben 2 mm) und beginnt 12,5 mm vor dem Sockel. Das FK-134H liegt flach in einer Tasche
+#     im Füllstück, darunter Platz für C1, Trimmer und Elko; die 110-mm-Zuleitung reicht durch einen Kanal. Versorgung und
+#     TXD durch dasselbe Loch in der Box wie bei der 97er, die Box bleibt. In der rechten Wand läse die runde Antenne laut
+#     Modell nie (der Chip sitzt links), und beide Antennen zugleich koppeln über den Gang: deshalb tauschen. Laut
+#     sim/teststation.py (Teil 10) mit den gemessenen 11 cm 24 / 88 % (Nacken irgendwo / Chip links), die 97er in der Wand
+#     bei 11 cm 24 / 82 %. Mit einer Seitenantenne zeigt referenz_bauen keine Antenne im Sockel mehr (nur ein Lesemodul).
 
 # True: nur die Passprobe statt der Station (eigenes Dokument). Danach die gefundenen Spiele
 # unten eintragen und wieder False setzen.
@@ -226,9 +238,11 @@ PASSPROBE = False
 # RING_NEIGUNG (Sockel_ring, Antennentraeger und Antennendeckel_ring, Rev. 20), 'rund' = runde Antenne
 # flach (Sockel_rund und Antennendeckel_rund, Rev. 17 gedruckt 27.11.2026), 'flach' = 97er-Antenne flach
 # (Sockel_flach und Antennendeckel, Rev. 14, gedruckt 26.11.2026), 'geneigt' = 97er-Antenne um NEIGUNG
-# geneigt (Sockel_geneigt, Rev. 15). Box, Seitenwände, Schieber und Distanzstücke sind bei allen gleich. Die 97er-Antenne in
-# der linken Seitenwand (Rev. 26) schaltet SEITE_ANTENNE, unabhängig vom Sockel.
-SOCKEL = 'tor'
+# geneigt (Sockel_geneigt, Rev. 15). Box, Seitenwände, Schieber und Distanzstücke sind bei allen gleich. Eine Antenne in
+# der linken Seitenwand (Rev. 26/27) schaltet SEITE_ANTENNE, unabhängig vom Sockel. Rev. 27: Standard wieder 'flach'
+# (28.11.2026: Der Keil wird nicht mehr gebraucht, der Entwickler stellt wieder einen flachen Sockel auf; für die
+# Seitenwände bleibt seine Nut leer).
+SOCKEL = 'flach'
 
 # VL53L0X eingebaut? (Rev. 23: erst einmal ohne, Wunsch des Entwicklers 27.11.2026, um sich auf das Chiplesen zu
 # konzentrieren.) False: Das Sichtfeld begrenzt die Sockel nicht mehr, REF_VL53L0X entfällt. Der Schacht in der Box
@@ -382,7 +396,7 @@ TOR_KANTE_R = 2.0              # Kanten am Umriss des Tors (Katze)
 TOR_STUETZE = (6.0, 40.0, 60.0)   # Knotenbleche an den Seiten: Breite (y), Länge hinter dem Tor (x), Höhe über dem Sockel
 TOR_KEHLE_R = 3.0              # Kehle zwischen Tor und Sockel (Rückseite)
 
-# --- 97er-Antenne in der linken Seitenwand (Rev. 26, SEITE_ANTENNE = True) -----------------------
+# --- Antenne in der linken Seitenwand (Rev. 26, SEITE_ANTENNE = '97'; Rev. 27, 'rund') ---------------------------
 # Wunsch des Entwicklers (27.11.2026): die rechteckige 97er-Antenne (ZC-134) in einer Seitenwand verstecken, um zu testen,
 # ob der Chip von der Seite gelesen wird, auch wenn der Winkel schlecht ist. Links, weil der Chip bei allen eigenen Katzen
 # links im Nacken sitzt. Statt Seitenwand_links baut das Skript Seitenwand_links_antenne und Antennendeckel_seite, die
@@ -393,7 +407,11 @@ TOR_KEHLE_R = 3.0              # Kehle zwischen Tor und Sockel (Rückseite)
 # Tasche ab. Die Wand wird vorn länger, damit die vordere senkrechte Kante der Spule neben dem Nacken liegt: Dort läuft ihr
 # Feld in Laufrichtung, also längs zum Chip. Laut sim/teststation.py (Teil 9) liest sie so besser als flach unter dem Napf.
 # Nie zwei Lesemodule zugleich betreiben: Für den Test nur das ZC-134 anschließen, die runde Antenne aus dem Sockel nehmen.
-SEITE_ANTENNE = True
+# Rev. 27: Für den Vergleich gibt es eine zweite linke Wand mit der runden Antenne Ø 130 (siehe SEITE_RUND_*). Beide Wände
+# werden getauscht, in der Station steckt immer nur eine Antenne.
+# '97' = 97er in Seitenwand_links_antenne (Rev. 26), 'rund' = runde Antenne in Seitenwand_links_rund (Rev. 27),
+# None = alte linke Wand ohne Antenne. True gilt wie in Rev. 26 als '97'.
+SEITE_ANTENNE = 'rund'
 SEITE_VERSATZ = 35.0           # Spulenmitte so weit vor der Napfmitte (mm). Im Modell lesen 30-50 mm fast gleich, 0 (Spule
                                # in der alten Wandlänge neben dem Napf) deutlich schlechter
 SEITE_MITTE_Z = 88.0           # Mitte der Nut über dem Boden, die Spule liegt unten in der Nut auf. Höher liest etwas
@@ -403,7 +421,19 @@ SEITE_TASCHE_X = 3.0           # Tasche des Lesemoduls beginnt so weit hinter de
 SEITE_TASCHE_Z = 12.5          # Unterkante der Tasche über dem Boden
 SEITE_TASCHE_LUFT = 1.0        # Tasche je Seite größer und so viel tiefer als das Modul (MODUL, steht hochkant)
 SEITE_KABEL = (29.0, 30.0, 8.0)   # Loch für Versorgung und TXD: hinter der Vorderkante der Box (zwischen den
-                               # Schwalbenschwänzen), Höhe über dem Boden, Durchmesser (einzelne Dupont-Stecker passen)
+                               # Schwalbenschwänzen), Höhe über dem Boden, Durchmesser (einzelne Dupont-Stecker passen).
+                               # Gilt für beide Wände: Die Box hat nur ein Loch.
+# Runde Antenne in der linken Seitenwand (Rev. 27, SEITE_ANTENNE = 'rund'): Ringnut von außen wie beim runden Sockel
+# (RUND_SPIEL_*, NUT_LUFT, ANT_DECKEL_*), die Antenne liegt unten in der Nut auf. Die Wand ist so hoch wie nötig (Deckel
+# Ø 148 plus SEITE_RAND) und vorn so lang wie nötig. Das FK-134H liegt flach in der Tasche im Füllstück, Bauteile zum
+# Deckel, darunter Platz für C1, Trimmer und Elko sowie das Loch zur Box (SEITE_KABEL).
+SEITE_RUND_VERSATZ = 35.0      # Ringmitte so weit vor der Napfmitte (mm), wie die 97er. Im Modell lesen 25-50 mm fast gleich
+SEITE_RUND_MITTE_Z = 93.5      # Mitte der Ringnut über dem Boden, die Antenne liegt RUND_SPIEL_AUSSEN tiefer (88 mm wie die
+                               # 97er). Höher liest etwas besser, die Wand wird dann höher (Mitte 95: 180 mm)
+SEITE_RUND_WAND_D = 7.0        # Wand dicker als WAND_D: Die Ringnut ist 3,5 mm tief, zum Gang bleiben so 2 mm (Gang bleibt)
+SEITE_RUND_TASCHE_Z = (20.0, 57.0)   # Tasche des FK-134H über dem Boden: unten Kondensatoren und das Loch, oben das Modul
+SEITE_RUND_TASCHE_T = 13.0     # Tiefe der Tasche (wie bei der 97er), für Elko und Folienkondensator
+SEITE_RUND_KANAL_Z = 46.0      # Mitte des Kanals der Zuleitung (Höhe über dem Boden), führt auf halber Höhe in die Tasche
 
 # --- Spiele (druckgerecht.md) -------------------------------------------------
 SPIEL_LOCKER = 0.4
@@ -1186,7 +1216,7 @@ def seite(m, versatz=None, mitte_z=None):
     xc = m['xb'] - v
     gy = m['gang_y']
     na, ni, r = m['nut_a'], m['nut_i'], ANT_DECKEL_RAND
-    g = dict(versatz=v, xc=xc, zc=zc, y_aussen=gy + WAND_D)
+    g = dict(art='97', versatz=v, xc=xc, zc=zc, y_aussen=gy + WAND_D, wand_d=WAND_D, wand_h=WAND_H)
     g['y_vertiefung'] = g['y_aussen'] - ANT_DECKEL_D            # Boden der Vertiefung = Innenseite des Deckels
     g['y_nut'] = g['y_vertiefung'] - m['nut_t']                 # Grund der Nut, dahinter die Wand zum Gang
     g['haut'] = g['y_nut'] - gy
@@ -1250,7 +1280,7 @@ def _pruefen_seite(m, zeilen, fehler):
     (vx0, vx1), (vz0, vz1) = g['v_x'], g['v_z']
     (tx0, tx1), (tz0, tz1) = g['tasche']
     kx, kz, kd = g['kabel']
-    zeilen.append('Antenne in der linken Seitenwand (SEITE_ANTENNE): Seitenwand_links_antenne {:.0f} x {:.0f} mm, beginnt {:.0f} mm '
+    zeilen.append('97er-Antenne in der linken Seitenwand (SEITE_ANTENNE = \'97\'): Seitenwand_links_antenne {:.0f} x {:.0f} mm, beginnt {:.0f} mm '
                   'weiter vorn als die rechte Wand. 97er senkrecht, Mitte {:.0f} mm vor der Napfmitte und {:.1f} mm über dem '
                   'Boden (liegt unten in der Nut auf), vordere Kante {:.0f} mm vor dem oberen Napfrand. Nut von außen, zum Gang '
                   'bleiben {:.1f} mm Wand'.format(x1 - x0, WAND_H, m['wand_x'][0] - x0, g['versatz'], g['antenne_zc'],
@@ -1296,7 +1326,14 @@ def _pruefen_seite(m, zeilen, fehler):
         fehler.append('Seitenwand: Kanal der Zuleitung trifft die Tasche nicht')
     if g['sammel'][0][1] + ANT_DECKEL_RAND > tx0 - ANT_DECKEL_RAND:
         fehler.append('Seitenwand: Spule zu weit hinten, Sammelkanal und Tasche treffen sich')
-    # Loch: in der Tasche, nicht an den Schwalbenschwänzen, in der Box frei von Elektronik und Domen
+    _pruefen_kabelloch(m, g, fehler)
+
+
+def _pruefen_kabelloch(m, g, fehler):
+    """Loch für Versorgung und TXD der Seitenantenne (Rev. 26/27): in der Tasche, nicht an den Schwalbenschwänzen, in der
+    Box frei von Elektronik und Domen."""
+    (tx0, tx1), (tz0, tz1) = g['tasche']
+    kx, kz, kd = g['kabel']
     if not (tx0 + kd / 2 + 1 < kx < tx1 - kd / 2 - 1 and tz0 + kd / 2 + 1 < kz < tz1 - kd / 2 - 1):
         fehler.append('Seitenwand: Loch für die Leitung liegt nicht in der Tasche (SEITE_KABEL)')
     for xs in m['schwalbe_x']:
@@ -1311,6 +1348,177 @@ def _pruefen_seite(m, zeilen, fehler):
             fehler.append('Loch für die Leitung der Seitenantenne trifft einen Dom der Box')
     if kz - kd / 2 < BOX_BODEN + 2:
         fehler.append('Loch für die Leitung der Seitenantenne zu tief')
+
+
+def seite_art():
+    """Welche Antenne in der linken Seitenwand steckt: '97' (Rev. 26), 'rund' (Rev. 27) oder None. True gilt als '97'."""
+    if SEITE_ANTENNE is True:
+        return '97'
+    if SEITE_ANTENNE in (None, False):
+        return None
+    if SEITE_ANTENNE in ('97', 'rund'):
+        return SEITE_ANTENNE
+    raise ValueError("SEITE_ANTENNE muss '97', 'rund' oder None sein, nicht {!r}".format(SEITE_ANTENNE))
+
+
+def seite_wand(m):
+    """Maße der linken Wand mit Antenne, die SEITE_ANTENNE wählt (seite() oder seite_rund()), sonst None."""
+    art = seite_art()
+    return seite(m) if art == '97' else seite_rund(m) if art == 'rund' else None
+
+
+def seite_rund(m, versatz=None, mitte_z=None):
+    """Runde Antenne Ø 130 in einer zweiten linken Seitenwand zum Tauschen (Rev. 27). Maße in mm wie seite(), dieselben
+    Schlüssel, wo es sie dort gibt. Die Wand liegt zwischen y = gang_y (Gang) und y_aussen, sie ist SEITE_RUND_WAND_D dick.
+    Von außen eingelassen: Vertiefung des Deckels (Ring mit Stücken über Kanal und Tasche), darunter die Ringnut wie beim
+    runden Sockel, der Kanal der Zuleitung (so tief wie die Nut) und die Tasche des FK-134H im Füllstück. Rechtecke als
+    ((x0, x1), (z0, z1)). Ohne Angabe gelten SEITE_RUND_VERSATZ und SEITE_RUND_MITTE_Z."""
+    v = SEITE_RUND_VERSATZ if versatz is None else versatz
+    zc = SEITE_RUND_MITTE_Z if mitte_z is None else mitte_z
+    xc = m['xb'] - v
+    gy = m['gang_y']
+    r = ANT_DECKEL_RAND
+    ra = RUND_AUSSEN / 2 + RUND_SPIEL_AUSSEN                 # Ringnut wie beim runden Sockel (Rev. 18)
+    ri = max(1.0, RUND_INNEN / 2 - RUND_SPIEL_INNEN)
+    va, vi = ra + r, max(1.0, ri - r)                        # Vertiefung des Deckels (Ring)
+    g = dict(art='rund', versatz=v, xc=xc, zc=zc, ra=ra, ri=ri, va=va, vi=vi, wand_d=SEITE_RUND_WAND_D,
+             y_aussen=gy + SEITE_RUND_WAND_D, nut_t=RUND_DICKE + NUT_LUFT)
+    g['y_vertiefung'] = g['y_aussen'] - ANT_DECKEL_D         # Boden der Vertiefung = Innenseite des Deckels
+    g['y_nut'] = g['y_vertiefung'] - g['nut_t']              # Grund der Nut, dahinter die Wand zum Gang
+    g['haut'] = g['y_nut'] - gy
+    # Die Antenne hängt unten in der Nut und liegt am Deckel an
+    g['antenne_xc'], g['antenne_zc'] = xc, zc - (ra - RUND_AUSSEN / 2)
+    g['antenne_y'] = (g['y_vertiefung'] - RUND_DICKE, g['y_vertiefung'])
+    g['antenne_mitte'] = (xc, sum(g['antenne_y']) / 2, g['antenne_zc'])
+    # Tasche im Füllstück: oben liegt das FK-134H flach auf dem Boden der Tasche (Bauteile zum Deckel), darunter
+    # Platz für C1, Trimmer und Elko und das Loch zur Box
+    bx0 = m['box_x'][0]
+    ml, mb, md = MODUL_RUND
+    lu = SEITE_TASCHE_LUFT
+    tz0, tz1 = SEITE_RUND_TASCHE_Z
+    tx0 = bx0 + SEITE_TASCHE_X
+    tx1 = tx0 + ml + 2 * lu
+    g['tasche'] = ((tx0, tx1), (tz0, tz1))
+    g['tasche_y'] = (g['y_vertiefung'] - SEITE_RUND_TASCHE_T, g['y_vertiefung'])
+    g['modul'] = ((tx0 + lu, tx0 + lu + ml), (g['tasche_y'][0], g['tasche_y'][0] + md), (tz1 - lu - mb, tz1 - lu))
+    # Kanal der Zuleitung waagerecht vom Ring (hinten unten) in die Tasche. Er beginnt 1 mm innerhalb des Außenrands
+    # der Nut, mit seiner ganzen Breite
+    kz0, kz1 = SEITE_RUND_KANAL_Z - KANAL_B / 2, SEITE_RUND_KANAL_Z + KANAL_B / 2
+    dz = max(abs(kz0 - zc), abs(kz1 - zc))
+    g['kanal'] = ((xc + math.sqrt(max(0.0, (ra - 1.0) ** 2 - dz ** 2)), tx0 + 1.0), (kz0, kz1))
+    rm = (RUND_AUSSEN + RUND_INNEN) / 4
+    dza = SEITE_RUND_KANAL_Z - g['antenne_zc']
+    g['ausgang_x'] = xc + math.sqrt(max(0.0, rm ** 2 - dza ** 2))   # dort verlässt die Zuleitung den Ring
+    # Vertiefung des Deckels: Ring um die Nut, Stück über dem Kanal, Stück über der Tasche, hinten eine Kerbe
+    dzv = max(abs(kz0 - r - zc), abs(kz1 + r - zc))
+    g['v_kanal'] = ((xc + math.sqrt(max(0.0, (va - 1.0) ** 2 - dzv ** 2)), tx0), (kz0 - r, kz1 + r))
+    g['v_tasche'] = ((tx0 - r, tx1 + r), (tz0 - r, tz1 + r))
+    g['v_stuecke'] = [g['v_kanal'], g['v_tasche']]
+    zk = (tz0 + tz1) / 2
+    g['v_griff'] = ((tx1 + r - 1.0, tx1 + r + GRIFF_L), (zk - GRIFF_B / 2, zk + GRIFF_B / 2))
+    g['v_x'] = (xc - va, g['v_griff'][0][1])
+    g['v_z'] = (min(zc - va, tz0 - r), zc + va)
+    # Wand so hoch und vorn so lang, dass SEITE_RAND um die Vertiefung bleibt, hinten wie die rechte Wand
+    g['wand_h'] = max(WAND_H, math.ceil(zc + va + SEITE_RAND))
+    g['wand_x'] = (min(m['wand_x'][0], xc - va - SEITE_RAND), m['wand_x'][1])
+    kx, kz, kd = SEITE_KABEL
+    g['kabel'] = (bx0 + kx, kz, kd)
+    # Zuleitung ab dem Ausgang am Ring durch den Kanal in die Tasche bis zu den Anschlüssen im Modul
+    g['zuleitung'] = (tx0 + lu) - g['ausgang_x'] + ZULEITUNG_ZUGABE
+    return g
+
+
+def _rippen_kreis(xc, zc, r, vermeiden, n):
+    """n Punkte (x, z) gleichmäßig auf dem Kreis, so gedreht, dass sie möglichst weit von den Winkeln in vermeiden
+    (Grad) liegen."""
+    schritt = 360.0 / n
+    abstand = lambda w, s: abs((w - s + 180.0) % 360.0 - 180.0)
+    start = max((i * 0.5 for i in range(int(schritt * 2))),
+                key=lambda p: min(abstand(p + schritt * j, s) for j in range(n) for s in vermeiden))
+    return [(xc + r * math.cos(math.radians(start + schritt * j)), zc + r * math.sin(math.radians(start + schritt * j)))
+            for j in range(n)]
+
+
+def seite_rund_rippen(g):
+    """Mittelpunkte (x, z) der Klemmrippen am Rand des Antennendeckel_seite_rund: RUND_RIPPEN am Ring (nicht am Stück über
+    dem Kanal), dazu sechs am Stück über der Tasche wie bei der 97er."""
+    k = ANT_DECKEL_RIPPE_D / 2 - ANT_DECKEL_PRESS
+    xc, zc, va = g['xc'], g['zc'], g['va']
+    dz = SEITE_RUND_KANAL_Z - zc
+    kanal = math.degrees(math.atan2(dz, math.sqrt(max(0.0, va ** 2 - dz ** 2))))
+    (tx0, tx1), (tz0, tz1) = g['v_tasche']
+    zg0, zg1 = g['v_griff'][1]
+    return (_rippen_kreis(xc, zc, va - k, (kanal,), RUND_RIPPEN) +
+            [(x, tz1 - k) for x in (tx0 + 8, tx1 - 8)] + [(x, tz0 + k) for x in (tx0 + 8, tx1 - 8)] +
+            [(tx1 - k, (tz0 + zg0) / 2), (tx1 - k, (zg1 + tz1) / 2)])
+
+
+def _pruefen_seite_rund(m, zeilen, fehler):
+    """Runde Antenne in der zweiten linken Seitenwand (Rev. 27)."""
+    g = seite_rund(m)
+    x0, x1 = g['wand_x']
+    h = g['wand_h']
+    xc, zc, va = g['xc'], g['zc'], g['va']
+    (vx0, vx1), (vz0, vz1) = g['v_x'], g['v_z']
+    (tx0, tx1), (tz0, tz1) = g['tasche']
+    (kx0, kx1), (kz0, kz1) = g['kanal']
+    mx, my, mz = g['modul']
+    kx, kz, kd = g['kabel']
+    zeilen.append('Runde Antenne in der linken Seitenwand (SEITE_ANTENNE = \'rund\'): Seitenwand_links_rund {:.1f} x {:.0f} x '
+                  '{:.0f} mm, beginnt {:.1f} mm weiter vorn als die rechte Wand ({:.1f} mm vor der Vorderkante von Sockel_flach), '
+                  '{:.0f} mm höher. Antenne Ø {:.0f} senkrecht, Mitte {:.0f} mm vor der Napfmitte und {:.1f} mm über dem Boden '
+                  '(liegt unten in der Nut auf), vordere Kante {:.0f} mm vor dem oberen Napfrand. Ringnut Ø {:.0f}–{:.0f} von '
+                  'außen, zum Gang bleiben {:.1f} mm Wand'.format(
+                      x1 - x0, h, g['wand_d'], m['wand_x'][0] - x0, -x0, h - WAND_H, RUND_AUSSEN, g['versatz'],
+                      g['antenne_zc'], m['napf_rand_x'][0] - (xc - RUND_AUSSEN / 2), 2 * g['ri'], 2 * g['ra'], g['haut']))
+    zeilen.append('FK-134H flach in einer Tasche im Füllstück ({:.0f} x {:.0f} mm, {:.0f} mm tief, {:.0f}-{:.0f} mm über dem '
+                  'Boden), Modul oben ({:.1f}-{:.1f} mm), darunter {:.0f} mm für C1, Trimmer und Elko. Versorgung und TXD '
+                  'durch das Loch Ø {:.0f} wie bei der 97er-Wand, die Box bleibt. Antennendeckel_seite_rund {:.0f} x {:.0f} x '
+                  '{:.1f} mm mit {} Klemmrippen'.format(tx1 - tx0, tz1 - tz0, g['tasche_y'][1] - g['tasche_y'][0], tz0, tz1,
+                                                       mz[0], mz[1], mz[0] - tz0, kd, vx1 - vx0 - GRIFF_L, vz1 - vz0,
+                                                       ANT_DECKEL_D, len(seite_rund_rippen(g))))
+    if g['zuleitung'] > RUND_ZULEITUNG:
+        zeilen.append('ACHTUNG Zuleitung der runden Antenne: {:.0f} mm vorhanden, ab dem Ring bis ins Modul nötig ca. {:.0f} mm. '
+                      'Um ca. {:.0f} mm verlängern, verdrillt (docs/12)'.format(
+                          RUND_ZULEITUNG, g['zuleitung'], math.ceil((g['zuleitung'] - RUND_ZULEITUNG) / 10) * 10))
+    else:
+        zeilen.append('Zuleitung der runden Antenne: ab dem Ring (hinten unten am Kanal) bis ins Modul ca. {:.0f} mm, vorhanden '
+                      '{:.0f} mm, es bleiben {:.0f} mm (liegen in der Nut neben dem Ring)'.format(
+                          g['zuleitung'], RUND_ZULEITUNG, RUND_ZULEITUNG - g['zuleitung']))
+    if g['haut'] < DECKE_MIN - 1e-6:
+        fehler.append('Seitenwand_links_rund: zwischen Ringnut und Gang bleiben nur {:.1f} mm'.format(g['haut']))
+    if vz0 < 3.0:
+        fehler.append('Seitenwand_links_rund: Vertiefung des Deckels reicht zu nah an den Boden (SEITE_RUND_MITTE_Z)')
+    if h > BAURAUM_MM - 6:
+        fehler.append('Seitenwand_links_rund zu hoch für den A1 ({:.0f} mm)'.format(h))
+    # obere vordere Ecke der Wand (Radius WAND_ECKE_R) gegen den Ring der Vertiefung
+    ex, ez = x0 + WAND_ECKE_R, h - WAND_ECKE_R
+    rest = min(math.hypot(ex + WAND_ECKE_R * math.cos(math.radians(w)) - xc,
+                          ez + WAND_ECKE_R * math.sin(math.radians(w)) - zc) for w in range(90, 181, 2)) - va
+    if rest < 3.0:
+        fehler.append('Seitenwand_links_rund: an der oberen vorderen Ecke bleiben neben der Vertiefung nur {:.1f} mm'.format(rest))
+    # Tasche im Füllstück, nicht an den Schwalbenschwanznuten, Platz unter dem Modul
+    bx0 = m['box_x'][0]
+    nut_y = SOCKEL_B / 2 + SCHWALBE[2] + SCHWALBE_SPIEL + 0.1
+    if tx0 < bx0 + 2.0 or vx1 > x1 - 3.0 or g['v_tasche'][1][1] > BOX_H - 5.0:
+        fehler.append('Seitenwand_links_rund: Tasche des Lesemoduls oder Kerbe liegt nicht ganz im Füllstück')
+    if g['tasche_y'][0] - nut_y < 3.0:
+        fehler.append('Seitenwand_links_rund: Tasche zu tief, sie trifft die Schwalbenschwanznuten')
+    if mz[0] - tz0 < 12.0:
+        fehler.append('Seitenwand_links_rund: unter dem Modul weniger als 12 mm für Kondensatoren und Elko')
+    if kz + kd / 2 + 1.0 > mz[0]:
+        fehler.append('Seitenwand_links_rund: Das Modul liegt über dem Loch für die Leitung (SEITE_RUND_TASCHE_Z)')
+    # Kanal: in der Tasche, vom Außenrand der Nut, ohne den Steg innerhalb der Nut anzuschneiden
+    if not (tz0 + 1 < kz0 and kz1 < tz1 - 1):
+        fehler.append('Seitenwand_links_rund: Kanal der Zuleitung trifft die Tasche nicht (SEITE_RUND_KANAL_Z)')
+    dz_nah = min(abs(kz0 - zc), abs(kz1 - zc))
+    if dz_nah < g['ri'] and kx0 < xc + math.sqrt(g['ri'] ** 2 - dz_nah ** 2) + 1.0:
+        fehler.append('Seitenwand_links_rund: Kanal schneidet in den Steg innerhalb der Ringnut (SEITE_RUND_KANAL_Z)')
+    if kz0 - zc < -g['ra'] + 1.0 or kz1 - zc > g['ra'] - 1.0:
+        fehler.append('Seitenwand_links_rund: Kanal erreicht die Ringnut nicht')
+    if g['v_kanal'][0][1] - g['v_kanal'][0][0] < 3.0 or xc + va > tx0 - ANT_DECKEL_RAND - 3.0:
+        fehler.append('Seitenwand_links_rund: Ring zu weit hinten, Vertiefung und Tasche treffen sich (SEITE_RUND_VERSATZ)')
+    _pruefen_kabelloch(m, g, fehler)
 
 
 def ring_zuleitung(m, g):
@@ -1975,9 +2183,19 @@ def pruefen():
             fehler.append('Schwalbenschwanz zu dicht an der Boxecke')
     if m['schwalbe_x'][1] - m['schwalbe_x'][0] < 40:
         fehler.append('Schwalbenschwänze zu dicht beieinander, die Wand wackelt')
-    if SEITE_ANTENNE:
+    gs = seite_wand(m)
+    if seite_art() == '97':
         _pruefen_seite(m, zeilen, fehler)
-    wand_vorn = seite(m)['wand_x'][0] if SEITE_ANTENNE else m['wand_x'][0]
+    elif seite_art() == 'rund':
+        _pruefen_seite_rund(m, zeilen, fehler)
+    if gs and SOCKEL in ('tor', 'keil', 'ring', 'geneigt'):
+        zeilen.append('Antenne in der Seitenwand: Für den Test Sockel_flach (Nut leer) oder Sockel_rund (ohne Ring) aufstellen, '
+                      'beide sind gedruckt, für beide Wände denselben. Der Sockel dieses Dokuments ({}) wird dafür nicht '
+                      'gebraucht, er verändert, wo die Katze den Nacken hat'.format(SOCKEL))
+    elif gs:
+        zeilen.append('Antenne in der Seitenwand: Sockel_{} ohne Antenne aufstellen, in der Station steckt nur eine '
+                      'Antenne'.format(SOCKEL))
+    wand_vorn = gs['wand_x'][0] if gs else m['wand_x'][0]
     winkel = math.degrees(math.atan2(m['gang_y'], m['sensor_x'] - wand_vorn))
     if winkel < SENSOR_FOV / 2 + 5:
         fehler.append('Seitenwände im Sichtfeld des VL53L0X')
@@ -2013,18 +2231,18 @@ def pruefen():
         'Elektronikbox_Schieber': (m['schieber_z'][1] - m['schieber_z'][0], sy1 - sy0, SCHIEBER_D),   # flach
         'Seitenwand': (wand_l, WAND_H, WAND_D + m['fuell_y'][1] - m['fuell_y'][0]),   # flach gedruckt
     })
-    if SEITE_ANTENNE:
-        gs = seite(m)
-        teile['Seitenwand_links_antenne'] = (gs['wand_x'][1] - gs['wand_x'][0], WAND_H,
-                                             WAND_D + m['fuell_y'][1] - m['fuell_y'][0])
-        teile['Antennendeckel_seite'] = (gs['v_x'][1] - gs['v_x'][0], gs['v_z'][1] - gs['v_z'][0], ANT_DECKEL_D)
+    if gs:
+        name = {'97': 'Seitenwand_links_antenne', 'rund': 'Seitenwand_links_rund'}[gs['art']]
+        teile[name] = (gs['wand_x'][1] - gs['wand_x'][0], gs['wand_h'], gs['wand_d'] + m['fuell_y'][1] - m['fuell_y'][0])
+        teile[{'97': 'Antennendeckel_seite', 'rund': 'Antennendeckel_seite_rund'}[gs['art']]] = (
+            gs['v_x'][1] - gs['v_x'][0], gs['v_z'][1] - gs['v_z'][0], ANT_DECKEL_D)
     for name, g in teile.items():
         if max(g[0], g[1]) > BAURAUM_MM - 6:
             fehler.append('{} passt nicht auf den A1 ({:.0f} x {:.0f} mm)'.format(name, g[0], g[1]))
         if g[2] > BAURAUM_MM - 6:
             fehler.append('{} zu hoch für den A1 ({:.0f} mm)'.format(name, g[2]))
     zeilen.append('Gesamt {:.0f} x {:.0f} mm mit Seitenwänden, Box {:.0f} mm hoch'.format(
-        m['box_x'][1] - x_anfang, GANG_B + 2 * WAND_D, BOX_H))
+        m['box_x'][1] - x_anfang, GANG_B + WAND_D + (gs['wand_d'] if gs else WAND_D), BOX_H))
     return zeilen, fehler
 
 
@@ -3096,10 +3314,10 @@ def box_bauen(b, m):
         b.zylinder('Elektronikbox_Einsatzloch', xm, ym, EINSATZ[0], zt - EINSATZ_TIEFE, zt + 1, WEG, box)
         b.zylinder('Elektronikbox_Einsatzloch_Fase', xm, ym, EINSATZ[0] + 2 * EINSATZ_FASE, zt - EINSATZ_FASE, zt + 1,
                    WEG, box)
-    # Loch für Versorgung und TXD des Lesemoduls in der linken Seitenwand (Rev. 26). In die schon gedruckte Box durch das
-    # Loch im Füllstück der aufgesteckten Wand bohren.
-    if SEITE_ANTENNE:
-        kx, kz, kd = seite(m)['kabel']
+    # Loch für Versorgung und TXD des Lesemoduls in der linken Seitenwand (Rev. 26, für beide Wände an derselben Stelle).
+    # In die schon gedruckte Box durch das Loch im Füllstück der aufgesteckten Wand bohren.
+    if seite_art():
+        kx, kz, kd = seite_wand(m)['kabel']
         b.zylinder_y('Elektronikbox_Kabelloch_links', kx, kz, kd, yi - 1, SOCKEL_B / 2 + 1, WEG, box)
     b.kanten_runden(box, lambda k: _kante_bei(k, z=0), KANTE_UNTEN_R, 'Box unten')
 
@@ -3149,16 +3367,16 @@ def box_bauen(b, m):
     return box, deckel
 
 
-def _seitenwand(b, m, vz, name, x0):
-    """Eine Wand, Lage wie eingebaut (vz +1 links, -1 rechts), vorn ab x0. Hinten ein Füllstück bis zur Boxseite mit zwei
-    Schwalbenschwanznuten: Wand von oben auf die Leisten der Box schieben."""
+def _seitenwand(b, m, vz, name, x0, h=WAND_H, d=WAND_D):
+    """Eine Wand, Lage wie eingebaut (vz +1 links, -1 rechts), vorn ab x0, h hoch, d dick (nach außen). Hinten ein
+    Füllstück bis zur Boxseite mit zwei Schwalbenschwanznuten: Wand von oben auf die Leisten der Box schieben."""
     x1 = m['wand_x'][1]
     gy = m['gang_y']
     fx0 = m['box_x'][0]
-    ya, yb = sorted((vz * gy, vz * (gy + WAND_D)))
-    w = b.quader(name, x0, x1, ya, yb, 0, WAND_H)
+    ya, yb = sorted((vz * gy, vz * (gy + d)))
+    w = b.quader(name, x0, x1, ya, yb, 0, h)
     # obere vordere Ecke groß runden, dann alle Kanten außer unten (Boden) und hinten
-    b.kanten_runden(w, lambda k: _kante_bei(k, x=x0, z=WAND_H), WAND_ECKE_R, name + ' Ecke')
+    b.kanten_runden(w, lambda k: _kante_bei(k, x=x0, z=h), WAND_ECKE_R, name + ' Ecke')
     b.kanten_runden(w, lambda k: not _kante_bei(k, z=0) and not _kante_bei(k, x=x1), WAND_KANTE_R,
                     name + ' Kanten')
     fa, fb = sorted((vz * m['fuell_y'][0], vz * (gy + 0.5)))
@@ -3171,11 +3389,13 @@ def _seitenwand(b, m, vz, name, x0):
 
 
 def seitenwaende_bauen(b, m):
-    """Zwei Wände, Lage wie eingebaut. Mit SEITE_ANTENNE (Rev. 26) die linke mit der 97er-Antenne."""
+    """Zwei Wände, Lage wie eingebaut. Mit SEITE_ANTENNE die linke mit der 97er (Rev. 26) bzw. der runden Antenne (Rev. 27)."""
     waende = []
     for vz, name in ((1, 'Seitenwand_links'), (-1, 'Seitenwand_rechts')):
-        if vz == 1 and SEITE_ANTENNE:
+        if vz == 1 and seite_art() == '97':
             waende.append(seitenwand_antenne_bauen(b, m))
+        elif vz == 1 and seite_art() == 'rund':
+            waende.append(seitenwand_rund_bauen(b, m))
         else:
             waende.append(_seitenwand(b, m, vz, name, m['wand_x'][0]))
     return waende
@@ -3237,6 +3457,69 @@ def antennendeckel_seite_bauen(b, m):
     return ad
 
 
+def seitenwand_rund_bauen(b, m):
+    """Seitenwand_links_rund (Rev. 27): zweite linke Wand zum Tauschen, höher, dicker und vorn länger, von außen Ringnut und
+    Kanal für die runde Antenne, Tasche für das FK-134H im Füllstück, Vertiefung für den Deckel und das Loch für die Leitung
+    zur Box (an derselben Stelle wie bei der 97er-Wand). Gedruckt mit der Außenseite aufs Bett."""
+    g = seite_rund(m)
+    name = 'Seitenwand_links_rund'
+    w = _seitenwand(b, m, 1, name, g['wand_x'][0], g['wand_h'], g['wand_d'])
+    ya, yv, yn = g['y_aussen'], g['y_vertiefung'], g['y_nut']
+    xc, zc = g['xc'], g['zc']
+    # Ringnut, darunter bleibt die Wand zum Gang geschlossen
+    nut = b.zylinder_y(name + '_Nut', xc, zc, 2 * g['ra'], yn, yv + 0.01)
+    b.zylinder_y(name + '_Nut_innen', xc, zc, 2 * g['ri'], yn - 1, yv + 1, WEG, nut)
+    b.abziehen(w, nut)
+    (x0, x1), (z0, z1) = g['kanal']
+    b.quader(name + '_Kanal', x0, x1, yn, yv + 0.01, z0, z1, WEG, w)
+    (tx0, tx1), (tz0, tz1) = g['tasche']
+    b.quader(name + '_Tasche', tx0, tx1, g['tasche_y'][0], yv + 0.01, tz0, tz1, WEG, w)
+    # Vertiefung für den Deckel: Ring um die Nut, Stücke über Kanal und Tasche, Kerbe hinten
+    vt = b.zylinder_y(name + '_Deckelvertiefung', xc, zc, 2 * g['va'], yv, ya + 1)
+    b.zylinder_y(name + '_Deckelvertiefung_innen', xc, zc, 2 * g['vi'], yv - 1, ya + 2, WEG, vt)
+    for (x0, x1), (z0, z1) in g['v_stuecke'] + [g['v_griff']]:
+        b.quader(name + '_Deckelvertiefung', x0, x1, yv, ya + 1, z0, z1, DAZU, vt)
+    b.abziehen(w, vt)
+    # Loch für Versorgung und TXD vom Boden der Tasche durch das Füllstück zur Box
+    kx, kz, kd = g['kabel']
+    b.zylinder_y(name + '_Kabelloch', kx, kz, kd, m['fuell_y'][0] - 1, g['tasche_y'][0] + 0.01, WEG, w)
+    # Rand der Vertiefung brechen: liegt beim Druck auf dem Bett (Elefantenfuß), außen erreichbar
+    (vx0, vx1), (vz0, vz1) = g['v_x'], g['v_z']
+    innen = lambda p: vx0 - 0.5 <= p.x * 10 <= vx1 + 0.5 and vz0 - 0.5 <= p.z * 10 <= vz1 + 0.5
+    b.kanten_runden(w, lambda k: (_kante_bei(k, y=ya) and innen(k.startVertex.geometry) and
+                                  innen(k.endVertex.geometry)), KANTE_UNTEN_R, name + ' Vertiefung außen')
+    try:
+        bb = w.boundingBox
+        ist = (bb.minPoint.x * 10, bb.maxPoint.x * 10, bb.maxPoint.z * 10, bb.maxPoint.y * 10)
+        soll = (g['wand_x'][0], g['wand_x'][1], g['wand_h'], ya)
+        if any(abs(a - b_) > 0.5 for a, b_ in zip(ist, soll)):
+            b.warnungen.append('Seitenwand_links_rund reicht von x = {:.1f} bis {:.1f}, {:.1f} hoch, außen bei y = {:.1f} statt '
+                               '{:.1f} bis {:.1f}, {:.0f} hoch, {:.1f}: nicht drucken, Fehler melden'.format(*(ist + soll)))
+    except:
+        pass
+    return w
+
+
+def antennendeckel_seite_rund_bauen(b, m):
+    """Antennendeckel_seite_rund (Rev. 27): Ring mit Stücken über Kanal und Tasche, wird von außen bündig in die Vertiefung
+    der Seitenwand_links_rund gedrückt (Lage wie eingebaut, flach drucken)."""
+    g = seite_rund(m)
+    sp = ANT_DECKEL_SPIEL
+    yv, xc, zc = g['y_vertiefung'], g['xc'], g['zc']
+    h = ANT_DECKEL_D - 0.05                        # 0,05 mm zurück, steht nie über
+    ad = b.zylinder_y('Antennendeckel_seite_rund', xc, zc, 2 * (g['va'] - sp), yv, yv + h)
+    b.zylinder_y('Antennendeckel_seite_rund_innen', xc, zc, 2 * (g['vi'] + sp), yv - 1, yv + h + 1, WEG, ad)
+    (kx0, kx1), (kz0, kz1) = g['v_kanal']
+    # Stück über dem Kanal: beginnt im Ring, ragt 1 mm in das Stück über der Tasche
+    b.quader('Antennendeckel_seite_rund_Stueck', kx0, kx1 + 1.0, yv, yv + h, kz0 + sp, kz1 - sp, DAZU, ad)
+    (tx0, tx1), (tz0, tz1) = g['v_tasche']
+    b.quader('Antennendeckel_seite_rund_Stueck', tx0 + sp, tx1 - sp, yv, yv + h, tz0 + sp, tz1 - sp, DAZU, ad)
+    for x, z in seite_rund_rippen(g):
+        b.zylinder_y('Antennendeckel_seite_rund_Rippe', x, z, ANT_DECKEL_RIPPE_D, yv, yv + h, DAZU, ad)
+    b.kanten_runden(ad, lambda k: _kante_bei(k, y=yv), 0.3, 'Antennendeckel_seite_rund innen')
+    return ad
+
+
 def passprobe_bauen(b, m):
     """Teile der Passprobe nebeneinander, jedes ein Körper (Schritte aus passprobe_teile)."""
     teile, _ = passprobe_anordnen(m)
@@ -3277,7 +3560,9 @@ def passprobe_bauen(b, m):
 
 def referenz_bauen(b, m):
     r_innen = max(0.5, SPULE_ECKRADIUS - (SPULE_AUSSEN - SPULE_INNEN) / 2)
-    if SOCKEL == 'tor':
+    if seite_art():
+        pass                   # nur ein Lesemodul zugleich: Die Antenne steckt in der Seitenwand, der Sockel bleibt leer
+    elif SOCKEL == 'tor':
         # senkrecht, liegt unten in der Ringnut auf
         g = tor(m)
         xa0, xa1 = g['antenne_x']
@@ -3324,8 +3609,7 @@ def referenz_bauen(b, m):
                                    'Ansicht'.format(oben, g['spule_oben']))
         except:
             pass
-    elif not SEITE_ANTENNE:
-        # mit der Antenne in der Seitenwand bleibt die Nut des flachen Sockels leer (nur ein Lesemodul zugleich)
+    else:
         b.ring('REF_Antenne', m['xa'], 0, SPULE_AUSSEN, SPULE_INNEN, SPULE_ECKRADIUS, r_innen, *m['antenne_z'])
     z0, zt = m['napf_boden'], m['napf_boden'] + NAPF_H
     xb, rf, ro = m['xb'], NAPF_FUSS_D / 2, NAPF_OBEN_D / 2
@@ -3351,7 +3635,15 @@ def referenz_bauen(b, m):
         b.quader('REF_VL53L0X_Laschen', sx0, sx0 + d, -w / 2, w / 2, zs + lz - lh / 2, zs + lz + lh / 2, DAZU, vl)
     for name, qx, qy, qz in elektronik_quader(m):
         b.quader(name, qx[0], qx[1], qy[0], qy[1], qz[0], qz[1])
-    if SEITE_ANTENNE:
+    if seite_art() == 'rund':
+        # runde Antenne senkrecht in der linken Wand, liegt unten in der Nut und am Deckel an; FK-134H flach in der Tasche
+        g = seite_rund(m)
+        ya0, ya1 = g['antenne_y']
+        ant = b.zylinder_y('REF_Antenne_seite', g['antenne_xc'], g['antenne_zc'], RUND_AUSSEN, ya0, ya1)
+        b.zylinder_y('REF_Antenne_seite_innen', g['antenne_xc'], g['antenne_zc'], RUND_INNEN, ya0 - 1, ya1 + 1, WEG, ant)
+        (mx, my, mz) = g['modul']
+        b.quader('REF_Lesemodul_seite', mx[0], mx[1], my[0], my[1], mz[0], mz[1])
+    elif seite_art() == '97':
         # 97er senkrecht in der linken Wand, liegt unten in der Nut und am Deckel an; ZC-134 hochkant in der Tasche
         g = seite(m)
         xa, za, (ya0, ya1) = g['antenne_xc'], g['antenne_zc'], g['antenne_y']
@@ -3518,14 +3810,16 @@ def tor_hinweise(m):
 
 
 def seite_hinweise(m):
-    """Test, Druck und Zusammenbau der 97er-Antenne in der linken Seitenwand (Rev. 26), Bericht in Fusion und docs/12.
-    Leer, wenn SEITE_ANTENNE aus ist."""
-    if not SEITE_ANTENNE:
+    """Test, Druck und Zusammenbau der Antenne in der linken Seitenwand (Rev. 26: 97er, Rev. 27: rund), Bericht in Fusion
+    und docs/12. Leer, wenn SEITE_ANTENNE aus ist."""
+    if seite_art() == 'rund':
+        return seite_rund_hinweise(m)
+    if seite_art() != '97':
         return []
     g = seite(m)
     kx, kz, kd = g['kabel']
     return [
-        '97er-Antenne in der linken Seitenwand (SEITE_ANTENNE): Vorher die Freifeld-Reichweite der 97er mit dem Testchip '
+        '97er-Antenne in der linken Seitenwand (SEITE_ANTENNE = \'97\'): Vorher die Freifeld-Reichweite der 97er mit dem Testchip '
         'messen (bisher ca. 15 cm, Messart nicht notiert). Laut Modell liest die Wand bei 15 cm von vorn 56 %, mit dem Chip '
         'links im Nacken fast immer, bei 11 cm nur 24 bzw. 82 % (sim/teststation.py, Teil 9).',
         'Drucken (PETG, ohne Stützen): Seitenwand_links_antenne wie die anderen Wände flach mit der Außenseite aufs Bett, dann '
@@ -3547,7 +3841,43 @@ def seite_hinweise(m):
         'Sicherheit: Zum Gang bleibt die Wand geschlossen ({:.1f} mm), kein Kabel ist erreichbar, die Leitung geht aus der Tasche '
         'direkt durch das Füllstück in die Box. Die Wand ist {:.0f} mm länger als die rechte, ihre Vorderkante ist gerundet.'.format(
             g['haut'], m['wand_x'][0] - g['wand_x'][0]),
-        'Ohne Antenne in der Wand: SEITE_ANTENNE = False baut wieder die alte linke Wand.',
+        'Zum Vergleich gibt es eine zweite linke Wand mit der runden Antenne (SEITE_ANTENNE = \'rund\', Rev. 27), sie wird '
+        'getauscht. Ohne Antenne in der Wand: SEITE_ANTENNE = None baut wieder die alte linke Wand.',
+    ]
+
+
+def seite_rund_hinweise(m):
+    """Druck, Zusammenbau und Tausch der Seitenwand mit der runden Antenne (Rev. 27), Bericht in Fusion und docs/12."""
+    g = seite_rund(m)
+    kx, kz, kd = g['kabel']
+    (tx0, tx1), (tz0, tz1) = g['tasche']
+    return [
+        'Runde Antenne in der linken Seitenwand (SEITE_ANTENNE = \'rund\'): eine zweite linke Wand zum Tauschen gegen die '
+        'Wand mit der 97er (Rev. 26). Laut Modell mit den gemessenen 11 cm des FK-134H 24 % von vorn, mit dem Chip links im '
+        'Nacken 88 % (97er in der Wand bei 11 cm: 24 bzw. 82 %), sim/teststation.py, Teil 10. In der rechten Wand läse sie bei '
+        'Chip links nie.',
+        'Drucken (PETG, ohne Stützen): Seitenwand_links_rund ({:.0f} x {:.0f} mm) wie die anderen Wände flach mit der Außenseite '
+        'aufs Bett, dann liegen Vertiefung, Ringnut und Tasche unten. Über der Tasche ist eine Brücke von ca. {:.0f} mm. '
+        'Antennendeckel_seite_rund flach.'.format(g['wand_x'][1] - g['wand_x'][0], g['wand_h'], min(tx1 - tx0, tz1 - tz0)),
+        'Einbauen: Wand mit der Außenseite nach oben hinlegen. Die runde Antenne in die Ringnut legen und so drehen, dass die '
+        'Zuleitung hinten unten am Kanal herauskommt, den Rest der Zuleitung in der Nut neben dem Ring. Das FK-134H flach oben '
+        'in die Tasche, Bauteile und Trimmer zum Deckel, die Antennenanschlüsse (Pin 1 und 2) zum Kanal. C1 (2,2 nF) und '
+        'Trimmer von Pin 2 nach Pin 8, den Elko (Plus Pin 9, Minus Pin 8) unten in die Tasche, die drei Litzen (8 V über '
+        'Sicherung und S1, GND, TXD) durch das Loch Ø {:.0f} im Boden der Tasche. Modul mit einem Stück Moosgummi oder '
+        'Klebeband gegen Klappern sichern.'.format(kd),
+        'Box: dasselbe Loch wie für die 97er-Wand ({:.0f} mm hinter der Vorderkante der Box, {:.0f} mm hoch), die Box bleibt. '
+        'Anschluss wie bisher beim FK-134H (TXD über BAT85 an GPIO 26).'.format(SEITE_KABEL[0], kz),
+        'Tauschen: Deckel der Box ab, die drei Litzen in der Box abziehen und durch das Loch zurückziehen, Wand nach oben '
+        'abziehen, die andere Wand aufschieben, ihre Litzen hindurchfädeln und anstecken. Nie beide Antennen in der Station: '
+        'Die abgeschaltete Antenne ist ein Schwingkreis und verstimmt die andere. Den Sockel leer lassen (Sockel_flach ohne '
+        '97er oder Sockel_rund ohne Ring), für beide Wände denselben.',
+        'Abgleich: Trimmer im eingebauten Zustand auf größten Modulstrom (Wand aufgesteckt, Deckel der Wand ab, Multimeter in '
+        'der 8-V-Litze in der Box), dann Deckel eindrücken. Danach die Reichweite im Gang messen: Testchip längs, 3 cm und 6 cm '
+        'neben der Wand, auf Höhe der vorderen Kante des Rings und 3 cm davor.',
+        'Sicherheit: Zum Gang bleibt die Wand geschlossen ({:.1f} mm), kein Kabel ist erreichbar, an Pin 1/2 und C1 liegt hohe '
+        'Wechselspannung, sie sind unter dem Deckel. Die Wand ist {:.0f} mm höher und vorn {:.1f} mm länger als die rechte, '
+        'ihre Vorderkante ist gerundet.'.format(g['haut'], g['wand_h'] - WAND_H, m['wand_x'][0] - g['wand_x'][0]),
+        'Wand mit der 97er: SEITE_ANTENNE = \'97\'. Ohne Antenne in der Wand: SEITE_ANTENNE = None.',
     ]
 
 
@@ -3643,7 +3973,8 @@ def run(context):
                                          {'flach': '', 'geneigt': '_geneigt', 'rund': '_rund', 'tor': '_tor',
                                           'ring': '_ring{:.0f}'.format(RING_NEIGUNG),
                                           'keil': '_keil{:.0f}'.format(KEIL_NEIGUNG)}[SOCKEL] +
-                                         ('_seite' if SEITE_ANTENNE and not PASSPROBE else ''), REVISION)
+                                         ({'97': '_seite', 'rund': '_seite_rund', None: ''}[seite_art()]
+                                          if not PASSPROBE else ''), REVISION)
         except RuntimeError:
             pass
         design = adsk.fusion.Design.cast(app.activeProduct)
@@ -3674,8 +4005,10 @@ def run(context):
                 antennendeckel_bauen(b, m)
             box_bauen(b, m)
             seitenwaende_bauen(b, m)
-            if SEITE_ANTENNE:
+            if seite_art() == '97':
                 antennendeckel_seite_bauen(b, m)
+            elif seite_art() == 'rund':
+                antennendeckel_seite_rund_bauen(b, m)
             referenz_bauen(b, m)
 
         for i in range(root.bRepBodies.count):
@@ -3687,7 +4020,7 @@ def run(context):
         for name in ('Sockel_flach', 'Sockel_geneigt', 'Sockel_rund', 'Sockel_ring', 'Sockel_keil', 'Sockel_tor',
                      'Antennentraeger',
                      'Elektronikbox',
-                     'Seitenwand_links', 'Seitenwand_links_antenne', 'Seitenwand_rechts'):
+                     'Seitenwand_links', 'Seitenwand_links_antenne', 'Seitenwand_links_rund', 'Seitenwand_rechts'):
             try:
                 root.bRepBodies.itemByName(name).opacity = 0.4      # Antenne und Inhalt sichtbar
             except:
@@ -3792,9 +4125,20 @@ def schnitt_svg(pfad):
     text(xb - ro - 72, hn + 152, 'Nacken beim Fressen', 'font-size="12"')
     text(xb - ro - 72, hn + 140, '(Annahme im Modell)', 'font-size="12"')
     # Seitenwand dahinter, Box, Sensor mit Sichtfeld
-    if SEITE_ANTENNE:
+    gs = seite_wand(m)
+    if seite_art() == 'rund':
+        # zweite linke Wand mit der runden Antenne (Rev. 27): Ring, Kanal, Tasche mit FK-134H und Loch zur Box
+        rechteck(gs['wand_x'][0], gs['wand_x'][1], 0, gs['wand_h'], 'fill="none" stroke="#999" ' + gestrichelt)
+        text(gs['wand_x'][0] + 3, gs['wand_h'] + 3, 'linke Seitenwand (dahinter, {:.0f} mm hoch)'.format(gs['wand_h']),
+             'font-size="12" fill="#777"')
+        (a_, b_), (c_, d_) = gs['kanal']
+        rechteck(a_, b_, c_, d_, 'fill="none" stroke="#b87333" stroke-width="0.8" ' + gestrichelt)
+        teile.append('<circle cx="{:.1f}" cy="{:.1f}" r="{:.1f}" fill="none" stroke="#b87333" stroke-width="{:.1f}"/>'.format(
+            X(gs['antenne_xc']), Z(gs['antenne_zc']), (RUND_AUSSEN + RUND_INNEN) / 4 * sk,
+            max(1.5, (RUND_AUSSEN - RUND_INNEN) / 2 * sk)))
+        text(gs['antenne_xc'] - 48, gs['antenne_zc'] - 22, 'runde Antenne in der linken Wand', 'font-size="12" fill="#7a4a1f"')
+    elif seite_art() == '97':
         # linke Wand mit der 97er (Rev. 26): Spule, Sammelkanal, Kanal, Tasche mit Lesemodul und Loch zur Box
-        gs = seite(m)
         rechteck(gs['wand_x'][0], gs['wand_x'][1], 0, WAND_H, 'fill="none" stroke="#999" ' + gestrichelt)
         text(gs['wand_x'][0] + 3, WAND_H - 12, 'linke Seitenwand (dahinter)', 'font-size="12" fill="#777"')
         for teil in ('sammel', 'kanal'):
@@ -3834,7 +4178,10 @@ def schnitt_svg(pfad):
         kx_, kz_, kd_ = gs['kabel']
         teile.append('<circle cx="{:.1f}" cy="{:.1f}" r="{:.1f}" fill="#fff" stroke="#333"/>'.format(
             X(kx_), Z(kz_), kd_ / 2 * sk))
-        text(gs['tasche'][0][0], gs['tasche'][1][1] + 4, 'ZC-134 (in der Wand)', 'font-size="11" fill="#555"')
+        if gs['art'] == 'rund':             # über der Tasche steht die Beschriftung der Box
+            text(gs['tasche'][0][0], gs['tasche'][1][0] - 9, 'FK-134H (in der Wand)', 'font-size="11" fill="#555"')
+        else:
+            text(gs['tasche'][0][0], gs['tasche'][1][1] + 4, 'ZC-134 (in der Wand)', 'font-size="11" fill="#555"')
     frei = [z for z in m['sensor_mitten'] if sicht_frei(m, z) >= SICHT_LUFT]
     if SOCKEL == 'ring':
         frei = ring(m)['sensor_frei']
@@ -3986,18 +4333,18 @@ def schnitt_svg(pfad):
         text(x - 30 if beschriftung == 'Napfmitte' else x - 8, -17, '{} {}'.format(beschriftung, zahl(x)),
              'font-size="11" fill="#555"')
     text(x_min + 2, 20, '◀ Katze', 'font-size="13"')
-    if SEITE_ANTENNE:
-        titel += ', 97er in der linken Seitenwand'
+    if gs:
+        titel += ', {} in der linken Seitenwand'.format('runde Antenne' if gs['art'] == 'rund' else '97er')
     text(x_min + 2, z_max - 8, 'Napfstation, {} (Rev. {}): Schnitt in der Mitte und Draufsicht, Maße in mm'.format(
         titel, REVISION), 'font-size="14" font-weight="bold"')
     # --- Draufsicht ---
     text(x_min + 2, y_max - 4, 'Draufsicht', 'font-size="13" font-weight="bold"', plan=True)
     for vz in (1, -1):                              # Seitenwände
-        wx0 = seite(m)['wand_x'][0] if (vz == 1 and SEITE_ANTENNE) else m['wand_x'][0]
-        rechteck(wx0, m['wand_x'][1], vz * m['gang_y'], vz * (m['gang_y'] + WAND_D),
+        wx0 = gs['wand_x'][0] if (vz == 1 and gs) else m['wand_x'][0]
+        wd = gs['wand_d'] if (vz == 1 and gs) else WAND_D
+        rechteck(wx0, m['wand_x'][1], vz * m['gang_y'], vz * (m['gang_y'] + wd),
                  'fill="#eee" stroke="#999"', plan=True)
-    if SEITE_ANTENNE:
-        gs = seite(m)
+    if gs:
         (a_, b_), (c_, d_) = gs['tasche'][0], gs['tasche_y']
         rechteck(a_, b_, c_, d_, 'fill="#fff" stroke="#777"', plan=True)
         mx_, my_, _ = gs['modul']
@@ -4005,8 +4352,10 @@ def schnitt_svg(pfad):
         kx_, _, kd_ = gs['kabel']
         rechteck(kx_ - kd_ / 2, kx_ + kd_ / 2, m['innen_y'], gs['tasche_y'][0], 'fill="#fff" stroke="#333"', plan=True)
         ya0_, ya1_ = gs['antenne_y']
-        rechteck(gs['antenne_xc'] - SPULE_AUSSEN / 2, gs['antenne_xc'] + SPULE_AUSSEN / 2, ya0_, ya1_, kupfer, plan=True)
-        text(gs['antenne_xc'] + SPULE_AUSSEN / 2 - 8, m['gang_y'] + WAND_D + 3, '97er in der linken Wand',
+        breite_ = RUND_AUSSEN if gs['art'] == 'rund' else SPULE_AUSSEN
+        rechteck(gs['antenne_xc'] - breite_ / 2, gs['antenne_xc'] + breite_ / 2, ya0_, ya1_, kupfer, plan=True)
+        text(gs['antenne_xc'] + breite_ / 2 - 8, m['gang_y'] + gs['wand_d'] + 3,
+             '{} in der linken Wand'.format('runde Antenne' if gs['art'] == 'rund' else '97er'),
              'font-size="11" fill="#7a4a1f"', plan=True)
     rechteck(x0, x1, -SOCKEL_B / 2, SOCKEL_B / 2, 'fill="#eee" ' + dunkel, plan=True)
     text(x0 + 6, 0, 'Box', 'font-size="12"', plan=True)
@@ -4112,8 +4461,9 @@ if __name__ == '__main__' and adsk is None:
     if '--schnitt' in sys.argv:
         import os
         print('geschrieben:', schnitt_svg(os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                                                      'schnitt_{}{}.svg'.format(SOCKEL, '_seite' if SEITE_ANTENNE
-                                                                                else ''))))
+                                                      'schnitt_{}{}.svg'.format(SOCKEL, {'97': '_seite',
+                                                                                         'rund': '_seite_rund',
+                                                                                         None: ''}[seite_art()]))))
     z, f = pruefen()
     if PASSPROBE or '--passprobe' in sys.argv:
         pz, pf = passprobe_pruefen(masse())

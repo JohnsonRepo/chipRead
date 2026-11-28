@@ -11,7 +11,7 @@
 <text x="203.8" y="233.8" font-size="12" fill="#7a4a1f">97er in der linken Wand</text>
 <polygon points="611.0,605.0 955.4,605.0 955.4,263.0 611.0,263.0" fill="#eee" stroke="#333" stroke-width="1.2"/>
 <polygon points="618.2,599.0 948.2,599.0 948.2,260.0 618.2,260.0" fill="#fafafa" stroke="none"/>
-<text x="629.0" y="485.0" font-size="12">Elektronikbox</text>
+<text x="629.0" y="425.0" font-size="12">Elektronikbox</text>
 <polygon points="912.2,599.0 948.2,599.0 948.2,539.0 912.2,539.0" fill="none" stroke="#777" stroke-dasharray="4 3"/>
 <polygon points="879.2,539.0 948.2,539.0 948.2,383.0 879.2,383.0" fill="#555" stroke="none"/>
 <polygon points="735.2,518.3 879.2,518.3 879.2,403.7 735.2,403.7" fill="#8a8a8a" stroke="#666" stroke-width="0.8"/>
@@ -23,7 +23,7 @@
 <polygon points="620.0,567.5 725.0,567.5 725.0,462.5 620.0,462.5" fill="none" stroke="#777" stroke-dasharray="4 3"/>
 <polygon points="623.0,564.5 722.0,564.5 722.0,465.5 623.0,465.5" fill="#9bb59b" fill-opacity="0.6" stroke="none"/>
 <circle cx="698.0" cy="515.0" r="12.0" fill="#fff" stroke="#333"/>
-<text x="620.0" y="450.5" font-size="11" fill="#555">ZC-134 in der Tasche (Wand)</text>
+<text x="620.0" y="450.5" font-size="11" fill="#555">ZC-134 (in der Wand)</text>
 <text x="636.2" y="320.0" font-size="12" fill="#999">ohne VL53L0X</text>
 <polygon points="140.0,605.0 610.1,605.0 610.1,579.5 140.0,579.5" fill="#dccfb4" stroke="#333" stroke-width="1.2"/>
 <polygon points="174.5,600.5 474.5,600.5 474.5,595.1 174.5,595.1" fill="#fff" stroke="none"/>
@@ -37,7 +37,7 @@
 <line x1="611.0" y1="608.0" x2="611.0" y2="620.0" stroke="#666" stroke-width="0.8"/>
 <text x="587.0" y="656.0" font-size="11" fill="#555">Box 157</text>
 <text x="26.0" y="545.0" font-size="13">◀ Katze</text>
-<text x="26.0" y="44.0" font-size="14" font-weight="bold">Napfstation, flacher Sockel, 97er in der linken Seitenwand (Rev. 26): Schnitt in der Mitte und Draufsicht, Maße in mm</text>
+<text x="26.0" y="44.0" font-size="14" font-weight="bold">Napfstation, flacher Sockel, 97er in der linken Seitenwand (Rev. 27): Schnitt in der Mitte und Draufsicht, Maße in mm</text>
 <text x="26.0" y="737.0" font-size="13" font-weight="bold">Draufsicht</text>
 <polygon points="161.0,755.0 797.0,755.0 797.0,737.0 161.0,737.0" fill="#eee" stroke="#999"/>
 <polygon points="272.0,1295.0 797.0,1295.0 797.0,1313.0 272.0,1313.0" fill="#eee" stroke="#999"/>

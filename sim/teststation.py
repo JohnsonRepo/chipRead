@@ -62,6 +62,11 @@ rechteckige Antenne senkrecht in der linken Wand, Achse quer zur Laufrichtung (W
 ob der Chip von der Seite gelesen wird). Neben ihren senkrechten Kanten läuft das Feld in Laufrichtung, also längs zum
 Chip. Verglichen werden Lage und Höhe der Spule, die Reichweite der 97er und eine seitlich verschobene Katze.
 
+Teil 10 (runde Antenne in einer zweiten linken Seitenwand, Rev. 27, Maße aus seite_rund() in
+cad/Napfstation/Napfstation.py): dieselbe Idee mit der runden Antenne des FK-134H, zum Tauschen gegen die Wand mit der 97er
+(Wunsch des Entwicklers 28.11.2026). Gerechnet mit der Freifeld-Reichweite der runden Antenne selbst (gemessen 11 cm).
+Zum Vergleich dieselbe Antenne in der rechten Wand: Der Chip sitzt links, dort liest sie nicht.
+
 Nicht im Modell: ein Napf aus Metall. Aluminium ist bei 134 kHz ein guter
 Leiter und schirmt bzw. verstimmt die Antenne, siehe docs/11.
 
@@ -251,6 +256,7 @@ def main():
     teil7(n, r, skal, richtungen)
     teil8(n, r, skal, richtungen)
     teil9(n, r, skal, richtungen)
+    teil10(n, r)
 
 
 def geneigt(n, g):
@@ -514,7 +520,7 @@ def in_wand(n, g):
 
 
 def teil9(n, r, skal, richtungen):
-    print(f"\nTEIL 9: 97er senkrecht in der linken Seitenwand (cad/Napfstation, Rev. {NAPF.REVISION}, SEITE_ANTENNE)")
+    print(f"\nTEIL 9: 97er senkrecht in der linken Seitenwand (cad/Napfstation, Rev. {NAPF.REVISION}, SEITE_ANTENNE = '97')")
     zonen = zonen_napf(r)
     g0 = NAPF.seite(n)
     z_flach = (n["antenne_mitte_z"] - n["mulde_boden"]) / 1000
@@ -561,6 +567,61 @@ def teil9(n, r, skal, richtungen):
         teile = [f"{anteil_gedreht(ant, zonen[0][1], skal, w)*100:3.0f} / {anteil_gedreht(ant, zonen[4][1], skal, w)*100:3.0f} %"
                  for _, w in richtungen[:5]]
         print(f"{name:34s}" + "".join(f"{t:>13s}" for t in teile))
+
+
+
+def in_wand_rund(n, g, rechts=False):
+    """Runde Antenne senkrecht in der linken Seitenwand (Rev. 27), relativ zu Napfmitte und Napfboden: Ebene xz, Achse y.
+    rechts: gespiegelt in die rechte Wand (nur zum Vergleich, so nicht gebaut)."""
+    d = (NAPF.RUND_AUSSEN + NAPF.RUND_INNEN) / 2000
+    x, y, z = g["antenne_mitte"]
+    y = -y if rechts else y
+    return Antenne(kreis([(x - n["xb"]) / 1000, y / 1000, (z - n["napf_boden"]) / 1000], [1, 0, 0], [0, 0, 1], d),
+                   windungen_kreis(d))
+
+
+def teil10(n, r):
+    print(f"\nTEIL 10: runde Antenne Ø {NAPF.RUND_AUSSEN:.0f} in einer zweiten linken Seitenwand (cad/Napfstation, Rev. "
+          f"{NAPF.REVISION}, SEITE_ANTENNE = 'rund')")
+    zonen = zonen_napf(r)
+    d = (NAPF.RUND_AUSSEN + NAPF.RUND_INNEN) / 2000
+    ref_r = Antenne(kreis([0, 0, 0], [1, 0, 0], [0, 1, 0], d), windungen_kreis(d))
+    ref_97 = Antenne(rechteck([0, 0, 0], [1, 0, 0], [0, 1, 0], A, A), N)
+    s_r = lambda cm: B_TH / np.linalg.norm(ref_r.feld(np.array([[0, 0, cm / 100]]))[0])
+    s_97 = lambda cm: B_TH / np.linalg.norm(ref_97.feld(np.array([[0, 0, cm / 100]]))[0])
+    g0 = NAPF.seite_rund(n)
+    spiel = g0["zc"] - g0["antenne_zc"]
+    kopf(f"Reichweite der runden Antenne {RUND_HAENDLER_CM:.0f} cm (gemessen), Mitte x vor der Napfmitte, Höhe der "
+         "Antennenmitte über dem Boden", zonen)
+    for v in (20.0, 25.0, NAPF.SEITE_RUND_VERSATZ, 50.0):
+        for za in (80.0, 88.0, 95.0):
+            g = NAPF.seite_rund(n, v, za + spiel)
+            stern = " *" if (v == NAPF.SEITE_RUND_VERSATZ and abs(g["zc"] - NAPF.SEITE_RUND_MITTE_Z) < 0.01) else ""
+            zeile(f"{v:.0f} vor, {za:.0f} hoch, Wand {g['wand_h']:.0f}{stern}", in_wand_rund(n, g), s_r(RUND_HAENDLER_CM),
+                  zonen)
+    print("* = SEITE_RUND_VERSATZ, SEITE_RUND_MITTE_Z. Wand: Höhe der Wand (mm), die Antenne liegt unten in der Ringnut auf.")
+    print("\nMit der eigenen Freifeld-Reichweite der jeweiligen Antenne, Anteil mit Reserve >= 1: Nacken wie angenommen / "
+          "Chip links im Nacken")
+    stufen = (8.0, RUND_HAENDLER_CM, 15.0)
+    print(f"{'':34s}" + "".join(f"{f'{cm:.0f} cm':>13s}" for cm in stufen))
+    zeilen = [("rund flach (Sockel_rund)", ring(n, NAPF.rund(n)), s_r),
+              ("rund als Tor (Rev. 25)", vor_tor(n, NAPF.tor(n)), s_r),
+              ("rund, linke Wand *", in_wand_rund(n, g0), s_r),
+              ("rund, rechte Wand (nur Vergleich)", in_wand_rund(n, g0, rechts=True), s_r),
+              ("97er, linke Wand (Rev. 26)", in_wand(n, NAPF.seite(n)), s_97)]
+    for name, ant, s in zeilen:
+        werte = [f"{kennzahl(ant, zonen[0][1], s(cm))[1]*100:3.0f} / {kennzahl(ant, zonen[4][1], s(cm))[1]*100:3.0f} %"
+                 for cm in stufen]
+        print(f"{name:34s}" + "".join(f"{w:>13s}" for w in werte))
+    print(f"Runde Antenne: {RUND_HAENDLER_CM:.0f} cm gemessen (27.11.2026). 97er: 15 cm bisher gemessen (Messart nicht notiert).")
+    print("\n== Katze steht nicht mittig im Gang: Nackenmitte seitlich verschoben, Chip 3-6 cm links davon ==")
+    print("Anteil mit Reserve >= 1. + = näher an der linken Wand")
+    print(f"{'':34s}" + "".join(f"{f'{dy:+.0f} cm':>8s}" for dy in (-4, -2, 0, 2, 4)))
+    for name, ant, s in (("rund, linke Wand, 11 cm", in_wand_rund(n, g0), s_r(RUND_HAENDLER_CM)),
+                         ("97er, linke Wand, 11 cm", in_wand(n, NAPF.seite(n)), s_97(11.0)),
+                         ("97er, linke Wand, 15 cm", in_wand(n, NAPF.seite(n)), s_97(15.0))):
+        werte = [kennzahl(ant, nacken_napf(r, y=(0.03 + dy, 0.06 + dy)), s)[1] * 100 for dy in (-0.04, -0.02, 0.0, 0.02, 0.04)]
+        print(f"{name:34s}" + "".join(f"{w:7.0f}%" for w in werte))
 
 
 if __name__ == "__main__":
