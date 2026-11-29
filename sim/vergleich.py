@@ -16,6 +16,7 @@ Aufruf:  python3 vergleich.py            (Standardtabellen)
          python3 vergleich.py --kasten   (Kastenfalle: Antennen außen)
          python3 vergleich.py --boden    (Kastenfalle: Antenne im Boden am Napf)
          python3 vergleich.py --ring-seite   (Ring plus Rechteckantenne links daneben)
+         python3 vergleich.py --tuer     (Kastenfalle: Spule an der Türöffnung)
 """
 import sys
 import numpy as np
@@ -291,6 +292,89 @@ def kasten_boden():
         print(f"{name:28s} " + " | ".join(teile))
 
 
+# Antenne an der Türöffnung (Frage 29.11.2026). Koordinaten wie oben, x ab Innenseite Stirnbrett,
+# die Katze kommt von außen (x < 0) herein. Öffnung 190 x 220 mm, kein Gitter (k = 0).
+K_TUER_LAUF_X = (-0.25, 0.65)
+K_TUER_LAUF = raster(K_TUER_LAUF_X, (KYC - 0.04, KYC + 0.04), (0.10, 0.20), (91, 5, 6))   # geduckt durch die Tür
+K_TUER_LAUF_L = raster(K_TUER_LAUF_X, (KYC + 0.03, KYC + 0.06), (0.10, 0.20), (91, 4, 6))  # Chip links
+K_SITZ = raster((0.05, 0.62), (KYC - 0.08, KYC + 0.08), (0.08, 0.20), (24, 7, 7))           # nach dem Fang
+K_NASE_CHIP = 0.12        # Nase bis Chip mindestens [m], Annahme
+K_LS_T = 0.025            # Türschranke T hinter dem Stirnbrett
+
+
+def k_rechteck_quer(x, b, z0, z1):
+    """Selbst gewickelte Rechteckspule quer zur Falle (Ebene x), Breite b, von z0 bis z1, auf 580 µH."""
+    N = windungen_rechteck(b, z1 - z0)
+    return Antenne(rechteck([x, KYC, (z0 + z1) / 2], [0, 1, 0], [0, 0, 1], b, z1 - z0), N)
+
+
+def k_tuer_stirnbrett():
+    """Spule um die Türöffnung: senkrechte Schenkel in einer Nut in der Vorderseite des Stirnbretts
+    unter den Führungsschienen (111 mm neben der Mitte), oberer Schenkel 12 mm über der Öffnung,
+    unterer Schenkel im Boden (gerechnet 12 mm unter der Bodenoberseite; in einer Nut von oben
+    vor der Tür, 3 mm tief, liest es 3 % mehr). Drahtmitte 222 x 244 mm."""
+    return k_rechteck_quer(-0.017, 0.222, -0.012, 0.232)
+
+
+def k_tuer_rahmen(x=0.125):
+    """Rahmenspule wie Stufe 2 (außen um den Kasten), aber kurz hinter dem Stirnbrett."""
+    return k_rechteck_quer(x, KY + 0.014, -0.022, K_Z_DACH)
+
+
+def kasten_tuer():
+    """Spule an der Türöffnung, verglichen mit dem Plan (Dach + Bodenspule) und Stufe 2.
+    Drei Kalibrierungen: Händlerangabe WL-134, 97er bei 15 cm (Angabe 20.11.2026, Messart offen),
+    FK-134H mit runder Antenne Ø 130 bei 11 cm (27.11.2026). Spule jeweils auf die Induktivität
+    der Originalantenne gewickelt, also gleicher Strom wie dort."""
+    ref97 = Antenne(rechteck([0, 0, 0], [1, 0, 0], [0, 1, 0], 0.097, 0.097), windungen_quadrat(0.097))
+    ref_fk = Antenne(kreis([0, 0, 0], [1, 0, 0], [0, 1, 0], 0.130), windungen_kreis(0.130))
+    achse = lambda a, d: np.linalg.norm(a.feld(np.array([[0, 0, d]]))[0])
+    eichung = [("WL-134 laut Händler, 97er 18 cm", 1.0),
+               ("97er bei 15 cm (Messart offen)", B_TH / achse(ref97, 0.15)),
+               ("FK-134H, Ø 130 bei 11 cm", B_TH / achse(ref_fk, 0.11))]
+    boden = k_boden_ring(K_NAPF_X - 0.04, 0.16)
+    st = k_tuer_stirnbrett()
+    varianten = [(f"Stirnbrett 222x244, N={st.N:.0f}", [st]),
+                 (f"Rahmen 125 mm hinter Stirnbrett, N={k_tuer_rahmen().N:.0f}", [k_tuer_rahmen()]),
+                 ("Stirnbrett + Bodenspule", [st, boden]),
+                 ("Plan: Dach + Bodenspule", [k_dach(0.50), boden]),
+                 ("Stufe 2: Rahmen bei 525 mm", [k_tuer_rahmen(0.525)])]
+    xs = np.linspace(*K_TUER_LAUF_X, K_TUER_LAUF[1][0])
+    dx = xs[1] - xs[0]
+    ab_t = xs >= K_LS_T - K_NASE_CHIP          # Nase an T: Chip noch mindestens 9,5 cm vor dem Stirnbrett
+    ab_0 = xs >= 0.0                           # später geweckt: Chip schon an der Innenseite des Stirnbretts
+    print("\n== Kastenfalle: Spule an der Türöffnung (Öffnung 190 x 220 mm), kein Metall gerechnet ==")
+    print("Lauf: Nacken 10-20 cm hoch, ±4 cm, von 25 cm vor der Tür bis zum Napf, Chip längs. "
+          "links = Chip 3-6 cm links (längs / quer).")
+    print("Strecke ab T: Weg mit Reserve >= 1, nachdem die Nase Türschranke T erreicht (Chip 12 cm hinter der Nase), "
+          "ab 0 = Chip schon an der Innenseite des Stirnbretts. Median in cm, bei 0,3 m/s sind 30 cm 1 s.")
+    for titel, f in eichung:
+        print(f"\n-- {titel}: Reserven x {f:.2f} --")
+        print(f"{'Variante':40s} {'Lauf Min':>8s} {'>=1':>5s} {'>=2':>5s} | {'links':>5s} {'quer':>5s} | "
+              f"{'ab T':>5s} {'ab 0':>5s} | {'Fress':>5s} {'Sitz':>5s}")
+        for name, antennen in varianten:
+            lauf = lambda zone, e: f * np.max([reserve([a], zone[0], e) for a in antennen], axis=0).reshape(zone[1])
+            rl, rll, rlq = lauf(K_TUER_LAUF, E_H), lauf(K_TUER_LAUF_L, E_H), lauf(K_TUER_LAUF_L, E_Q)
+            rf = f * np.max([reserve([a], K_FRESS[0], e) for a in antennen for e in (E_T, E_H)], axis=0)
+            rs = f * np.max([reserve([a], K_SITZ[0], E_H) for a in antennen], axis=0)
+            q = lambda r, s=1: (r.max(axis=0) >= s).mean() * 100
+            strecke = lambda maske: np.median((rl[maske] >= 1).sum(axis=0)) * dx * 100
+            print(f"{name:40s} {rl.max(axis=0).min():8.1f} {q(rl):4.0f}% {q(rl, 2):4.0f}% | {q(rll):4.0f}% "
+                  f"{q(rlq):4.0f}% | {strecke(ab_t):5.0f} {strecke(ab_0):5.0f} | {(rf >= 1).mean()*100:4.0f}% "
+                  f"{(rs >= 1).mean()*100:4.0f}%")
+    print("\nNötige Freifeld-Reichweite der 97er (2 x 12 mm, längs), damit Lauf überall Reserve >= 2 hat:")
+    for name, a in (("Stirnbrett 222x244", st), ("Rahmen 125 mm", k_tuer_rahmen())):
+        rmin = reserve([a], K_TUER_LAUF[0], E_H).reshape(K_TUER_LAUF[1]).max(axis=0).min()
+        d = next(d for d in np.arange(0.02, 0.30, 0.0025) if rmin * B_TH / achse(ref97, d) >= 2)
+        print(f"  {name:20s} ab {d*100:.1f} cm")
+    print("\nWindungen für 580 µH und Draht (Gleichstromwiderstand Kupferlackdraht, mit 1 m Zuleitung):")
+    for name, b, h in (("Stirnbrett 222x244", 0.222, 0.244), ("Rahmen 290x280", 0.290, 0.280)):
+        N = windungen_rechteck(b, h)
+        laenge = 2 * (b + h) * N + 1.0
+        print(f"  {name:20s} N={N:.0f}, Draht {laenge:.0f} m, " + ", ".join(
+            f"{d} mm: {laenge*0.0175/(np.pi*(d/2)**2):.1f} Ω" for d in (0.3, 0.4, 0.5)))
+
+
 def koppelfaktor(sender, empfaenger, n=41):
     """Koppelfaktor k = M / L zweier auf 580 µH abgestimmter Antennen, ohne Gitter.
     Fluss der Senderschleife durch die Fläche der (rechteckigen) Empfängerschleife."""
@@ -369,6 +453,8 @@ if __name__ == "__main__":
         kasten_boden()
     elif "--ring-seite" in sys.argv:
         ring_seite()
+    elif "--tuer" in sys.argv:
+        kasten_tuer()
     else:
         for s in (0.03, 0.05):
             for k in (1.0, 0.5):

@@ -1,6 +1,6 @@
 # 08 – Konzept: Katze erkennen und Chip prüfen, bevor die Falle auslöst
 
-**Stand 12.11.2026: Konzept für die eigene Kastenfalle ([07](07-kastenfalle.md)), nichts davon ist gebaut oder gemessen. Neu: Statt der Seitenantenne ist eine Ringspule im Boden vor dem Napf eingeplant ([Antenne im Boden am Napf](#antenne-im-boden-am-napf)).** Zahlen aus der Simulation sind Vergleichswerte (siehe [05](05-antenne.md)), Händlerangaben sind ungeprüft.
+**Stand 12.11.2026: Konzept für die eigene Kastenfalle ([07](07-kastenfalle.md)), nichts davon ist gebaut oder gemessen. Neu: Statt der Seitenantenne ist eine Ringspule im Boden vor dem Napf eingeplant ([Antenne im Boden am Napf](#antenne-im-boden-am-napf)). 29.11.2026: Spule an der Türöffnung gerechnet, nicht entschieden ([Antenne an der Türöffnung](#antenne-an-der-türöffnung)).** Zahlen aus der Simulation sind Vergleichswerte (siehe [05](05-antenne.md)), Händlerangaben sind ungeprüft.
 
 ## Aufgabe
 
@@ -144,6 +144,54 @@ Auf einem Blechtisch, einer Ladefläche aus Metall oder einem Gitterrost liest d
 - Der Napf muss an seinem Platz bleiben (rutschfeste Unterseite, Platz markieren). Die Spule liest vor dem Napf, nicht darüber.
 - **Erst messen, dann fräsen:** Antenne oder eine probeweise gewickelte Spule lose unter den Boden legen (Falle auf zwei Leisten) und mit dem Transponder in Fresshaltung testen, siehe [06](06-testplan.md), Schritt 11.
 - **Frästest ohne Falle (geplant 13.11.2026, nicht mehr aktuell seit 29.11.2026, nie gebaut):** zwei Spanplatten mit eingefräster Antenne, von denen die eigenen Katzen fressen, eine mit der gekauften Antenne, eine mit einer Ringspule Ø 16 cm. Sie liefern die Reichweite des Moduls und prüfen, ob die selbst gewickelte Spule so viel Feld trägt wie hier angenommen. Beschreibung in [13](13-fraestest.md), Rechnung mit `python3 fraestest.py`.
+
+### Antenne an der Türöffnung
+
+**Frage des Entwicklers 29.11.2026, nicht entschieden, nichts gebaut, nicht im CAD-Modell.** Gerechnet mit `python3 vergleich.py --tuer`. Die Spule umschließt die Türöffnung, die Katze läuft hindurch wie bei einer Chip-Katzenklappe.
+
+**Größe:** Die Spule muss die Öffnung (190 × 220 mm) umschließen, größer muss sie nicht sein. Bei gleicher Induktivität hat eine kleinere Spule mehr Windungen und in der Öffnung mehr Feld (Stirnbrett-Spule kleinster Wert 9,6, Rahmen um den Kasten 7,5). Unten darf nichts über den Boden stehen (keine Schwelle), der untere Schenkel liegt deshalb im Boden.
+
+| | **Stirnbrett-Spule** | **Rahmen kurz hinter dem Stirnbrett** |
+|---|---|---|
+| Drahtmitte | **222 × 244 mm** | 290 × 280 mm (wie Stufe 2) |
+| Windungen für 580 µH (Startwert) | **27** | 25 |
+| Kupferlackdraht mit 1 m Zuleitung | 26 m (0,3 mm: 6,5 Ω, 0,4 mm: 3,7 Ω) | 29 m (0,3 mm: 7,3 Ω) |
+| Lage | senkrecht: Nut 3 mm breit in der Vorderseite des Stirnbretts unter den Führungsschienen, Mitte 111,5 mm neben der Mitte. Oben: Nut 12 mm über der Öffnung, darüber hängt die gespannte Tür (Unterkante 230 mm). Unten: im Boden, siehe unten | Spulenhalter der Stufe 2 bei 125 mm (`rahmen_x`), zwischen den Lochspalten bei 100 und 150 mm |
+| Metall in der Nähe (rechnet das Modell nicht) | Hubmagnet und Riegelstift ca. 4–6 cm über dem oberen Schenkel, Akku, Pi und HAT ca. 8–15 cm, Führungs- und Bodenschrauben 2 mm neben der Nut | Gehäuse 35 mm davor und 55 mm höher, Akku ca. 7–12 cm, Magnet ca. 9 cm |
+| CAD | eng: Die Nut passt nur zwischen Bodenschraube (106 mm) und unterste Führungsschraube (116,75 mm), je knapp 2 mm Holz | `pruefen.py` mit `rahmen_x = 125 mm`: Ring frei, nur der Kabelarm reicht nicht bis zum Lesemodul-Gehäuse (388–500 mm), das Gehäuse muss nach vorn neben den Ring. Bei 75 mm stößt der Ring an Gehäusefüße und Kamerahaube |
+
+**Ergebnis** (Lauf: Nacken 10–20 cm hoch, ±4 cm, von 25 cm vor der Tür bis zum Napf, Chip längs; links quer = Chip 3–6 cm links, quer liegend; ab T = Lesestrecke in cm, nachdem die Nase die Türschranke T erreicht hat, Chip 12 cm hinter der Nase angenommen; Sitz = Nacken irgendwo in der geschlossenen Falle):
+
+| Variante | Lauf Min | Lauf ≥ 2 | links quer ≥ 1 | ab T | Fressen ≥ 1 | Sitz ≥ 1 |
+|---|---|---|---|---|---|---|
+| *WL-134 laut Händler (18 cm)* | | | | | | |
+| Stirnbrett-Spule | 9,6 | 100 % | 96 % | 31 cm | 0 % | 28 % |
+| Rahmen bei 125 mm | 7,5 | 100 % | 62 % | 47 cm | 0 % | 55 % |
+| Plan: Dach + Bodenspule | 1,2 | 53 % | 88 % | 21 cm | 100 % | 26 % |
+| Stufe 2: Rahmen bei 525 mm | 7,5 | 100 % | 62 % | 38 cm | 100 % | 58 % |
+| *97er bei 15 cm (Angabe 20.11.2026)* | | | | | | |
+| Stirnbrett-Spule | 5,9 | 100 % | 58 % | 26 cm | 0 % | 20 % |
+| Plan: Dach + Bodenspule | 0,7 | 27 % (≥ 1: 67 %) | 54 % | 10 cm | 89 % | 12 % |
+| *FK-134H mit Ø 130 bei 11 cm (27.11.2026)* | | | | | | |
+| Stirnbrett-Spule | 2,3 | 100 % | 0 % | 18 cm | 0 % | 7 % |
+| Plan: Dach + Bodenspule | 0,3 | 0 % (≥ 1: 17 %) | 17 % | 0 cm | 0 % | 1 % |
+| Stufe 2: Rahmen bei 525 mm | 1,8 | 40 % (≥ 1: 100 %) | 0 % | 20 cm | 100 % | 32 % |
+
+**Was das heißt:**
+
+- **Beim Hereinlaufen liest die Türspule viel sicherer als das Dach**, auch mit schwachem Modul: Lauf überall ≥ 2 schon ab ca. 10 cm Freifeld-Reichweite der 97er (Rahmen bei 125 mm ab 11 cm). Jede Katze muss durch die Öffnung, auch eine, die vor dem Napf umkehrt.
+- **Am Napf liest sie nicht** (0 %), nach dem Fang nur, wenn die Katze nah an der Tür sitzt. Für das Lesen am Napf bleibt die Bodenspule (zweites Modul, abwechselnd; Stirnbrett-Spule + Bodenspule am Napf bei 15 cm 58 %, mit Dach 89 %). Wer sowieso einen Rahmen bauen will, liest mit Stufe 2 bei 525 mm beides mit einem Modul. Die Türspule lohnt sich vor allem, wenn früh gelesen werden soll, also für „Lesen vor dem Auslösen“ (Betriebsart B).
+- **Der Leser muss schon laufen, wenn die Katze durch die Tür geht.** Heute liest er erst nach dem Auslösen ([10](10-schaltung.md)). Für die Türspule weckt die Türschranke T den ESP32 und schaltet den Leser ein, bis gelesen ist oder einige Sekunden vergangen sind, danach erst Pi und Video (nie gleichzeitig). Es bleiben 18–31 cm Lesestrecke, bei 0,3 m/s 0,6–1 s. Die Einschaltzeit des Moduls muss deutlich darunter liegen ([06](06-testplan.md), Schritt 10). Mit 0,3 s Entprellung wie bei A sind es nur noch 9–22 cm, T sollte zum Wecken schneller reagieren.
+- **Chip quer** liest die Stirnbrett-Spule mit dem WL-134 fast überall, mit schwachem Modul nicht. Chip längs ist der Normalfall.
+
+**Unterer Schenkel im Boden, zwei Wege:**
+
+- **Nut von oben vor der Tür** (empfohlen, wenn die Stirnbrett-Spule kommt): 3 mm breit, 4 mm tief, in der Bodenoberseite vor dem Stirnbrett unter der Türebene, von Ecke zu Ecke. Die Spule liegt dann ganz auf Flächen, die von vorn zugänglich sind: fertig gewickelt einlegen, mit Epoxidharz bündig vergießen und abziehen. Der Boden bleibt flach, keine Kante. Die Fuge liegt draußen im Regen und muss dicht versiegelt sein. An der Ecke knickt der Draht unter dem Fuß der Führungsschiene nach vorn, dort braucht die Schiene unten hinten eine Kerbe.
+- **Nut in der Unterseite** wie bei der Bodenspule: Oberseite unberührt, aber an den unteren Ecken muss der Draht durch den Boden. Eine fertig gewickelte Spule geht nicht durch zwei Löcher, man müsste jede Windung einzeln durchfädeln. Das Loch hat neben dem Kopf der Bodenschraube nur Platz für Ø 4.
+
+**Bauen und abgleichen:** Wie bei jeder selbst gewickelten Antenne ([05](05-antenne.md#bauhinweise), [07](07-kastenfalle.md#bodenspule)): erst Induktivität und Widerstand der Originalantenne messen, Draht so wählen, dass der Widerstand ähnlich ist (0,3 mm passt meist), auf einer Schablone 2–3 Windungen mehr wickeln, Bündel abbinden, Zuleitung verdrillen, Windungen bis zur Induktivität der Originalantenne abnehmen, den Rest mit den Kondensatoren des Moduls abgleichen, **eingebaut** nachstimmen. Eine Windung ändert die Induktivität um ca. 7 %, fein abgleichen geht nur über die Kondensatoren. Lesemodul nah an die Spule, Zuleitung kurz und verdrillt.
+
+**Vorher messen** ([06](06-testplan.md), Schritt 11): Probespule lose vor die Öffnung halten bzw. mit Klebeband an Stirnbrett und Boden, einmal mit und einmal ohne Hubmagnet und Akku daneben, Transponder am Stab durch die Öffnung führen.
 
 ## Ablauf
 

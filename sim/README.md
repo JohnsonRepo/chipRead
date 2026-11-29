@@ -17,6 +17,7 @@ python3 eigenbau.py --antenne 97x97 --reichweite 15   # mit Testbox-Messung kali
 python3 vergleich.py --kasten  # Kastenfalle: Antennen außen, dazu Chip links (docs/08)
 python3 vergleich.py --boden   # Kastenfalle: Antenne im Boden am Napf, Metall unter der Falle (docs/08)
 python3 vergleich.py --ring-seite  # Ring plus Rechteckantenne links neben dem Napf (docs/05)
+python3 vergleich.py --tuer    # Kastenfalle: Spule an der Türöffnung, drei Kalibrierungen (docs/08)
 python3 schwanz.py             # Kastenfalle: Spalte an der Tür, Reichweite des Schwanzes, Wucht (docs/07)
 python3 teststation.py        # Teststation am Napf: Spule 45° im Schrägschlitz unter dem Napf, allgemeine Varianten (docs/11), Teil 3 Napfstation flach (docs/12)
 python3 teststation.py --reichweite 12   # mit gemessener Freifeld-Reichweite in cm
