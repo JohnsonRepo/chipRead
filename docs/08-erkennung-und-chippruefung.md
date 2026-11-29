@@ -15,7 +15,7 @@ Koordinaten wie im CAD-Modell: x ab Innenseite Stirnbrett (Tür) nach hinten, He
 ## Ergebnis vorweg
 
 1. **Erkennen mit zwei IR-Lichtschranken**, 940 nm, mit 38 kHz moduliert. Sender und Empfänger sitzen außen und **strahlen durch die Polycarbonat-Seitenwände**. **A** liegt hinter der Tür („Katze kommt rein“), **B** ist die im CAD-Modell schon vorgesehene Lichtschranke am Napf (65 cm, 10 cm hoch). Den Schwanz schützt keine Lichtschranke, sondern die Mechanik: Die Tür bleibt 25 mm über dem Boden stehen ([07](07-kastenfalle.md#schwanzschutz-nachrechnung)).
-2. **Antennen: eine auf dem Dach, dazu eine Ringspule im Boden vor dem Napf** (eingeplant am 12.11.2026, Rev. 13 des CAD-Modells). Unter dem nur 25 cm hohen Dach läuft die Katze geduckt, ihr Nacken ist dann nur wenige Zentimeter von der Dachantenne (Mitte bei 50 cm) entfernt. **Die Dachantenne liest also schon beim Hereinlaufen.** Die Bodenspule (Ø 20 cm, von unten in den Boden gefräst, Mitte 4 cm vor der Napfmitte) liest beim Fressen. Laut Simulation erreichen alle Laufbahnen und alle Nackenpositionen beim Fressen Reserve ≥ 1, auch mit links sitzendem Chip.
+2. **Antennen: eine auf dem Dach, dazu eine Ringspule im Boden vor dem Napf** (eingeplant am 12.11.2026, Rev. 13 des CAD-Modells, ab Rev. 20 mit Ø 16 cm). Unter dem nur 25 cm hohen Dach läuft die Katze geduckt, ihr Nacken ist dann nur wenige Zentimeter von der Dachantenne (Mitte bei 50 cm) entfernt. **Die Dachantenne liest also schon beim Hereinlaufen.** Die Bodenspule (Ø 16 cm, bis Rev. 19 Ø 20 cm, von unten in den Boden gefräst, Mitte 4 cm vor der Napfmitte) liest beim Fressen. Laut Simulation erreichen alle Laufbahnen und alle Nackenpositionen beim Fressen Reserve ≥ 1, auch mit links sitzendem Chip.
 3. **Bis 12.11.2026 geplant, jetzt Alternative: zweite Antenne an der linken Seitenwand** bei 50 cm. Mit ihr erreichen beim Fressen 86 % der Nackenpositionen Reserve ≥ 1 (siehe [Chip links](#chip-links-warum-eine-antenne-an-die-linke-seite-gehört)). **Rückwand und Boden** lesen mit der gekauften 100 × 100-Antenne von außen fast nichts.
 4. **Stufe 2: eine Rahmenspule außen um den Kasten**, wie bei einer Chip-Katzenklappe. Die Katze läuft durch die Spule hindurch. Laut Simulation überall Reserve ≥ 2, beim Fressen etwa viermal so viel wie Dach plus Seite. Dafür reicht ein Modul.
 5. **Auslösen:** Der ESP32 schaltet den Hubmagneten der Kastenfalle direkt. Betriebsart A fängt jede Katze und meldet die Nummer, Betriebsart B fängt nur Katzen ohne Chip. Was gilt, entscheidet der Verein (offene Entscheidung 3).
@@ -91,7 +91,7 @@ Im CAD-Modell der Kastenfalle ([`cad/Kastenfalle`](../cad/README.md#kastenfalle)
 
 ### Antenne im Boden am Napf
 
-**Stand 12.11.2026: eingeplant als Ringspule Ø 20 cm, von unten in den Boden gefräst (Rev. 13 des CAD-Modells, Maße und Einbau in [07](07-kastenfalle.md#bodenspule)). Nichts gebaut, nichts gemessen.** Die Antenne wird in die Bodenplatte eingefräst, der Innenraum bleibt leer. Gerechnet mit `python3 vergleich.py --boden`. Die Napfmitte liegt 68 cm hinter dem Stirnbrett (7 cm vor dem Heckbrett), alle Zonen wie oben.
+**Stand 12.11.2026: eingeplant als Ringspule Ø 16 cm, von unten in den Boden gefräst (Rev. 20 des CAD-Modells, bis Rev. 19 Ø 20 cm, Maße und Einbau in [07](07-kastenfalle.md#bodenspule)). Nichts gebaut, nichts gemessen.** Die Antenne wird in die Bodenplatte eingefräst, der Innenraum bleibt leer. Gerechnet mit `python3 vergleich.py --boden`. Die Napfmitte liegt 68 cm hinter dem Stirnbrett (7 cm vor dem Heckbrett), alle Zonen wie oben.
 
 | Variante | Fressen Median | ≥ 1 | ≥ 2 | Laufen ≥ 1 | Chip links, Fressen ≥ 1 |
 |---|---|---|---|---|---|
@@ -100,9 +100,10 @@ Im CAD-Modell der Kastenfalle ([`cad/Kastenfalle`](../cad/README.md#kastenfalle)
 | Gekaufte Antenne 100 × 100 genau unter der Napfmitte | 0,9 | 36–41 % | 2–4 % | 0 % | 29–33 % |
 | Gekaufte Antenne, Mitte 5 cm vor der Napfmitte | 1,2–1,4 | 69–77 % | 17–24 % | 0 % | 62–69 % |
 | Ringspule Ø 16 cm (39 Windungen), Mitte 4 cm vor der Napfmitte | 1,8 | 99 % | 42 % | 0 % | 95 % |
-| **Ringspule Ø 20 cm (34 Windungen), Mitte 4 cm vor der Napfmitte** | **2,1–2,3** | **100 %** | **55–64 %** | 14–20 % | **100 %** |
+| Ringspule Ø 20 cm (34 Windungen), Mitte 4 cm vor der Napfmitte | 2,1–2,3 | 100 % | 55–64 % | 14–20 % | 100 % |
 | Dach + gekaufte Antenne im Boden (5 cm vor der Napfmitte) | 1,8 | 100 % | 38 % | 100 % | 100 % |
-| **Dach + Ringspule Ø 20 cm im Boden** | **2,4** | **100 %** | **76 %** | **100 %** | **100 %** |
+| Dach + Ringspule Ø 20 cm im Boden (bis Rev. 19) | 2,4 | 100 % | 76 % | 100 % | 100 % |
+| **Dach + Ringspule Ø 16 cm im Boden (CAD ab Rev. 20)** | **2,2** | **100 %** | **63 %** | **100 %** | **100 %** |
 
 Bei Spannen gilt der kleinere Wert für die von unten eingefräste Spule (gerechnet mit der Spulenmitte 10 mm unter der Bodenoberseite, im Modell sind es 7–8 mm), der größere für die von oben eingefräste unter einem dünnen Deckel (4 mm). Einzelwerte gelten von unten. Die Windungszahlen gelten für 580 µH.
 
@@ -110,11 +111,11 @@ Bei Spannen gilt der kleinere Wert für die von unten eingefräste Spule (gerech
 
 - **Genau unter dem Napf ist die gekaufte Antenne schlechter als auf dem Dach.** Über der Spulenmitte steht das Feld senkrecht. Erst über dem Spulenrand und davor kippen die Feldlinien nach vorn und passen dann zum schräg nach unten liegenden Chip. Der Nacken ist beim Fressen 8–15 cm vor der Napfmitte, dafür liegt die kleine Antenne zu weit hinten.
 - **5 cm weiter vorn** (Mitte unter dem vorderen Napfrand) erreicht sie am Napf etwa die Dachantenne.
-- **Eine größere, selbst gewickelte Spule im Boden ist am Napf klar besser** als Dach und als Dach plus Seite. Ø 20 cm passt in den 25 cm breiten Boden: Die Nut bleibt gut 2 cm von den Seitenwandnuten und 6 cm von den Bodenschrauben im Heckbrett entfernt.
+- **Eine größere, selbst gewickelte Spule im Boden ist am Napf klar besser** als Dach und als Dach plus Seite. Ø 20 cm passt in den 25 cm breiten Boden: Die Nut bleibt gut 2 cm von den Seitenwandnuten und 6 cm von den Bodenschrauben im Heckbrett entfernt. **Seit Rev. 20 ist Ø 16 cm eingeplant:** etwas weniger Reserve (zusammen mit dem Dach am Napf Median 2,2 statt 2,4, Reserve ≥ 2 bei 63 % statt 76 % der Fresspositionen, kleinster Wert 1,3 statt 1,4; die Spule allein erreicht nur noch 99 % ≥ 1 und mit links sitzendem Chip 95 %), dafür 4 cm Abstand zu den Seitenwandnuten und 7,5 cm zu den Bodenschrauben.
 - **Beim Hereinlaufen liest der Boden nicht,** der Nacken ist dann 15–21 cm hoch. Dafür bleibt die Dachantenne nötig. Die Bodenspule ersetzt also die Seitenantenne, nicht das Dach.
 - **Kopfhaltung:** Mit waagerechtem Chip (0°) sinkt der Anteil ≥ 1 bei der Ringspule auf 68 %, bei 30° und 60° sind es 100 %. Dach und gekaufte Antenne im Boden liegen bei 0° unter 40 %.
 
-**Metall unter der Falle** (Ringspule Ø 20 cm von unten, ungünstigster Fall, geschlossene Blechfläche):
+**Metall unter der Falle** (gerechnet für die Ringspule Ø 20 cm von unten, Ø 16 cm nicht gesondert; ungünstigster Fall, geschlossene Blechfläche):
 
 | Untergrund | Fressen Median | ≥ 1 |
 |---|---|---|
@@ -129,7 +130,7 @@ Auf einem Blechtisch, einer Ladefläche aus Metall oder einem Gitterrost liest d
 **Einbau, Boden bleibt glatt:**
 
 - **Von unten fräsen (so eingeplant).** Die Oberseite des Bodens bleibt unberührt: keine Fuge, keine Stufe, nichts für Krallen und Nässe. Restdicke oben 6 mm. Das kostet gegenüber dem Einbau von oben etwa 10 % Reserve.
-  - *Ringspule:* Kreisnut mit dem Fräszirkel, 5 mm breit (im Modell, 4–6 mm gehen), 13 mm tief. 34 Windungen Kupferlackdraht 0,3 mm sind nur ein Bündel von gut 2 mm. Dazu eine gerade Nut für die verdrillte Zuleitung bis zur Bodenkante. Erst abgleichen, dann mit Epoxidharz oder Heißkleber vergießen.
+  - *Ringspule:* Kreisnut mit dem Fräszirkel, 5 mm breit (im Modell, 4–6 mm gehen), 13 mm tief. 39 Windungen (Ø 16 cm) Kupferlackdraht 0,3 mm sind nur ein Bündel von gut 2 mm. Dazu eine gerade Nut für die verdrillte Zuleitung bis zur Bodenkante. Erst abgleichen, dann mit Epoxidharz oder Heißkleber vergießen.
   - *Gekaufte Antenne:* Tasche in Antennengröße plus 2 mm, Antenne satt in Silikon oder Montagekleber betten, damit sie die dünne Stelle stützt. Von unten ein Deckel aus 3–4 mm Kunststoff in einem Falz, bündig oder leicht vertieft, eingeklebt oder mit Kunststoffschrauben.
   - Die Falle auf zwei Holzleisten als Kufen stellen, damit der Boden nicht auf der Spule aufliegt und Abstand zum Untergrund hat.
 - **Von oben, Draht in einer Nut:** Nut 4 mm breit und 4 mm tief, Draht einlegen, mit Epoxidharz leicht überfüllt vergießen, nach dem Aushärten plan abziehen und den Boden lackieren. Kein Deckel, also keine Kante. Die Beschichtung der Platte ist an der Nut aber durchbrochen und muss dicht versiegelt werden.

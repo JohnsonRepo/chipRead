@@ -252,6 +252,7 @@ def kasten_boden():
         (f"Ring d=20, N={windungen_kreis(0.20):.0f}, von unten", [ring()]),
         ("Dach + 100x100 im Boden (5 cm vor)", [k_dach(0.50), k_boden(napf - 0.05)]),
         ("Dach + Ring d=20 im Boden", [k_dach(0.50), ring()]),
+        ("Dach + Ring d=16 im Boden (CAD ab Rev. 20)", [k_dach(0.50), k_boden_ring(napf - 0.04, 0.16)]),
     ]
     print(f"\n== Kastenfalle: Antenne im Boden am Napf (Napfmitte x = {napf*100:.0f} cm) ==")
     print("links = Chip 3-6 cm links der Mitte, längs, Anteil der Fresspositionen mit Reserve >= 1")

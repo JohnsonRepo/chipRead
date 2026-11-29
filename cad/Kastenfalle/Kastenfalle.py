@@ -89,7 +89,7 @@
 import adsk.core, adsk.fusion, traceback, math, os
 
 SKRIPT_NAME = 'Kastenfalle'   # = Dateiname des Skripts
-REVISION = 19                 # bei jeder Änderung hochzählen
+REVISION = 20                 # bei jeder Änderung hochzählen
 # r2: Dach aus Polycarbonat statt Spanplatte, getragen von zwei Dachleisten
 #     (Spanplatte) oben innen. Lüftungslöcher nur noch in Polycarbonat
 #     (Seitenwände und Dach), Ø 10 statt 8, höchstens 30 mm. Rückwand ohne Löcher.
@@ -194,6 +194,10 @@ REVISION = 19                 # bei jeder Änderung hochzählen
 #     Seitenantenne bleibt ausgeblendet im Modell und ihre Haube entfällt;
 #     False = Dach- und Seitenantenne mit Hauben wie in r14. Bohrung der
 #     Lichtschranken Ø 9 wie in r11, die Abdeckungen aus r15 sitzen darüber.
+# r20: Bodenspule Ø 160 statt 200 mm (Nutmitte, Fräszirkel 80 mm bis zur
+#     Fräsermitte), Mitte unverändert 40 mm vor der Napfmitte. Startwert
+#     39 statt 34 Windungen. Die Zuleitungsnut wandert mit dem hinteren
+#     Scheitel 20 mm nach vorn.
 
 BAURAUM_MM = 256.0            # Bambu Lab A1
 EPS = 1e-6                    # cm
@@ -318,12 +322,12 @@ PARAMETER = [
     ('ring_vor_napf', '75 mm',  'mm', 'Ringebene vor der Napfmitte (5–8 cm)'),
     ('ring_boden',    '5 mm',   'mm', 'Ring-Unterkante über Boden'),
     # Bodenspule (docs/08): Ringspule in einer Kreisnut in der Unterseite des Bodens
-    ('spule_d',        '200 mm', 'mm', 'Bodenspule: Ø der Nutmitte (Fräszirkel: Radius spule_d / 2 bis Fräsermitte)'),
+    ('spule_d',        '160 mm', 'mm', 'Bodenspule: Ø der Nutmitte (Fräszirkel: Radius spule_d / 2 bis Fräsermitte)'),
     ('spule_vor_napf', '40 mm',  'mm', 'Bodenspule: Mitte vor der Napfmitte (sim/vergleich.py --boden)'),
     ('spule_nut_b',    '5 mm',   'mm', 'Bodenspule: Nutbreite, gleicher Fräser wie die Nuten für das Polycarbonat'),
     ('spule_rest',     '6 mm',   'mm', 'Bodenspule: Restdicke des Bodens über der Kreisnut'),
     ('spule_zul_t',    '6 mm',   'mm', 'Bodenspule: Tiefe der Zuleitungsnut (kreuzt unter der Seitenwandnut)'),
-    ('spule_draht',    '3 mm',   'mm', 'Bodenspule: Wickelbündel am Nutgrund (Platzhalter, ca. 34 Wdg. 0,3 mm)'),
+    ('spule_draht',    '3 mm',   'mm', 'Bodenspule: Wickelbündel am Nutgrund (Platzhalter, ca. 39 Wdg. 0,3 mm)'),
     # Antennen außen (docs/08), Lage aus der Simulation
     ('ant_a',          '100 mm', 'mm', 'Antenne Kantenlänge (vorhandene Antennen 100 x 100)'),
     ('ant_w',          '6 mm',   'mm', 'Antenne Wickelbreite (Platzhalter, messen)'),
@@ -2703,10 +2707,11 @@ def hinweise_bodenspule(b):
              'mit Zuleitung). Mit dem LCR-Meter auf die Induktivität der Originalantenne des Moduls '
              'abgleichen, dann vergießen. Liest am Napf, nicht beim Hereinlaufen und kaum auf '
              'Metalluntergrund (docs/08).'.format(wdg, wdg * math.pi * mm('spule_d') / 1000.0 + 1.5))
-    h.append('Kabel der Bodenspule: an der linken Bodenkante bei x = {:.0f} mm heraus, in der Ecke vor dem '
-             'Heckbrett nach oben und am Oberholm nach vorn, {:.0f} mm bis zum Ende des Kabelkanals '
-             '(x = {:.0f} mm, ohne Platzhalter im Modell)'.format(
-                 mm('spule_zul_x'), mm('innen_l') - mm('ls_x + 20 mm'), mm('ls_x + 20 mm')))
+    h.append('Kabel der Bodenspule: an der linken Bodenkante bei x = {:.0f} mm heraus ({:.0f} mm vor dem '
+             'Heckbrett), in der Vertiefung nach oben und am Oberholm nach vorn, {:.0f} mm bis zum Ende des '
+             'Kabelkanals (x = {:.0f} mm, ohne Platzhalter im Modell)'.format(
+                 mm('spule_zul_x'), mm('innen_l - spule_zul_x'), mm('spule_zul_x') - mm('ls_x + 20 mm'),
+                 mm('ls_x + 20 mm')))
     return h
 
 
