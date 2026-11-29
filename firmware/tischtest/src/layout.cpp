@@ -36,10 +36,20 @@ bool live(const Zustand& z, uint32_t jetzt) {
 void status(const Zustand& z, uint32_t jetzt, char* text, size_t n) {
   if (z.hinweis[0] && static_cast<int32_t>(z.hinweis_bis_ms - jetzt) > 0)
     snprintf(text, n, "%s", z.hinweis);
+  else if (z.lesen && z.ohne_limit)
+    snprintf(text, n, "LESEN \xEC");  // CP437: Unendlich-Zeichen
   else if (z.lesen)
     snprintf(text, n, "LESEN %lus", static_cast<unsigned long>(z.rest_s));
   else
     snprintf(text, n, "BEREIT");
+}
+
+// Zeile unter "Taster drücken": was ein Druck auslöst
+void fensterText(const Zustand& z, char* text, size_t n) {
+  if (z.fenster_s == 0)
+    snprintf(text, n, "-> ohne Zeitlimit");
+  else
+    snprintf(text, n, "-> %lu s lesen", static_cast<unsigned long>(z.fenster_s));
 }
 
 // Text rechtsbündig bis x_rechts
@@ -118,8 +128,12 @@ void layoutKlein(GFXcanvas1& c, const Zustand& z, uint32_t jetzt) {
     c.setCursor(0, 24);
     c.print("Taster dr\x81" "cken");
     c.setCursor(0, 36);
-    snprintf(text, sizeof(text), "-> %lu s lesen", static_cast<unsigned long>(z.fenster_s));
+    fensterText(z, text, sizeof(text));
     c.print(text);
+    if (z.app_verbunden) {
+      c.setCursor(0, 52);
+      c.print("App verbunden");
+    }
   }
 }
 
@@ -189,8 +203,12 @@ void layoutGross(GFXcanvas1& c, const Zustand& z, uint32_t jetzt) {
     c.setTextSize(2);
     c.setCursor(4, 50);
     c.print("Taster dr\x81" "cken");
-    snprintf(text, sizeof(text), "-> %lu s lesen", static_cast<unsigned long>(z.fenster_s));
+    fensterText(z, text, sizeof(text));
     c.setCursor(4, 76);
     c.print(text);
+    if (z.app_verbunden) {
+      c.setCursor(4, 106);
+      c.print("App verbunden");
+    }
   }
 }

@@ -2,7 +2,7 @@
 
 Chip-Lesegerät für eine Lebendfalle eines Tierschutzvereins. Wenn eine Streunerkatze in die Falle geht, soll ihre **Mikrochipnummer** (ISO 11784/11785, FDX-B, 134,2 kHz) automatisch ausgelesen und angezeigt oder verschickt werden.
 
-## Stand (05.11.2026)
+## Stand (13.11.2026)
 
 - ✅ **Lichtschranke der Falle repariert:** gebrochene Lötstelle am Empfänger nachgelötet, die Falle funktioniert wieder. Isolierung und Zugentlastung sind noch offen.
 - ✅ **Konzept Chip-Leser:** LF-Lesemodul + ESP32 + eigener Akku, angebunden per Optokoppler am Hubmagneten.
@@ -14,9 +14,10 @@ Chip-Lesegerät für eine Lebendfalle eines Tierschutzvereins. Wenn eine Streune
 - 📝 **Konzept Erkennung vor dem Auslösen (31.10.2026):** für die Kastenfalle. IR-Lichtschranken und die zwei 100-mm-Antennen sitzen außen (Dach und linke Seitenwand), der ESP32 löst den Hubmagneten selbst aus ([`docs/08`](docs/08-erkennung-und-chippruefung.md)). Noch nichts gebaut.
 - ✅ **Schaltung der Eigenbau-Falle geplant (05.11.2026):** ESP32 mit gepulsten Lichtschranken, Hubmagnet und Leser, dazu Kamera und LTE über Pi Zero 2 W und SIM7600G-H-HAT, nur bei Bedarf eingeschaltet, Fernstart per SMS oder Anruf, Benachrichtigung per SMS und E-Mail, wechselbarer Kamera-Akku, Funkfernbedienung für die Handauslösung, Türschranke als Sicherung, Videoaufnahme, sobald ein Tier hereinkommt ([`docs/10`](docs/10-schaltung.md)).
 - 🛠️ **Elektronik im CAD-Modell (05.–12.11.2026, Rev. 12–18):** Elektronikgehäuse vorn auf dem Dach mit Akkufach und Klappe, Kamerahaube mit IR-Strahlern für die Starlight-Kamera Arducam B0423 (Rev. 18), Lesemodul-Gehäuse neben den Antennen, Türschranke hinter der Tür, Hauben für Dach- und Seitenantenne, Abdeckungen der Lichtschranken. Für die Rahmenspule (Stufe 2, per Schalter im Skript) Spulenhalter um den Kasten und Kufen. Kein Lüftungsloch wird zugedeckt, unter der Kamerahaube entfallen zwei ([`docs/07`](docs/07-kastenfalle.md#elektronik-auf-dem-dach-rev-12)).
+- 📝 **Frästest ohne Falle (13.11.2026):** zwei Spanplatten mit von unten eingefräster Antenne, von denen die eigenen Katzen fressen. Eine mit der gekauften Antenne 100 × 100 mm, eine mit einer Ringspule Ø 160 mm auf einem herausnehmbaren Spulenträger. Sie liefern die Reichweite des Moduls und zeigen, ob beim Fressen gelesen wird. CAD-Skript, Fräsplan und Simulation sind fertig, gebaut ist nichts ([`docs/13`](docs/13-fraestest.md)).
 - 📝 **Teststation am Napf geplant (20.11.2026):** Eine gedruckte Abdeckung steckt in einer gelaserten Rechtecknut der Spanplatte und klemmt die 97er-Antenne 45° geneigt zwischen zwei Schrägen ein, ihre untere Kante 20 mm tief in einer gelaserten Grube. Oben trägt die Abdeckung Silikonmatte und Napf, die Elektronikbox hängt an der Seite. Der ESP32 speichert die Lesungen und gibt sie per BLE an eine iPhone-App. Damit wird an den eigenen Katzen gemessen, wie eine Antenne unter dem Napf liest ([`docs/11`](docs/11-teststation-napf.md)).
 - 📝 **Napfstation geplant (23.11.2026):** komplett gedruckt, 97er-Antenne flach unter einem Sockel mit Napfmulde für den Napf des Entwicklers (Ø 75 unten, Ø 105 oben; Antenne von unten mit einem Antennendeckel gehalten), dahinter die Elektronikbox mit einem VL53L0X, der über den Napf zur Katze schaut. Seitenwände an der Box führen die Katze von vorn an den Napf, wie in der Kastenfalle. Damit wird der Entfernungssensor als Besuchszähler getestet. Seit 26.11.2026 gibt es dazu einen geneigten Sockel für dieselbe Antenne (25°, Napf 20 mm höher) und einen Sockel für die runde Antenne Ø 130 eines zweiten Lesemoduls, die als Erstes getestet wird. Jeweils wird nur der Sockel neu gedruckt ([`docs/12`](docs/12-napfstation.md)).
-- ⏳ **Nächster Schritt:** Test-Transponder besorgen, Tischtest, Testbox bauen und messen. Danach die Antenne der Kastenfalle wählen, anbauen bzw. wickeln und testen. Kamera (Arducam B0423), ESP32-S3-Board und NP-F-Akkus bestellen, die Schaltung auf dem Steckbrett aufbauen und den Strom messen.
+- ⏳ **Nächster Schritt:** Test-Transponder besorgen, Tischtest, Testbox bauen und messen, die zwei Testplatten fräsen und messen. Danach die Antenne der Kastenfalle wählen, anbauen bzw. wickeln und testen. Kamera (Arducam B0423), ESP32-S3-Board und NP-F-Akkus bestellen, die Schaltung auf dem Steckbrett aufbauen und den Strom messen.
 - ❓ **Offen:** Modulwahl, Ausgabe an der Vereinsfalle, Lesen vor dem Auslösen (Verein), ob die Kastenfalle ohne Netz scharf gehen darf (Verein).
 
 ## Inhalt
@@ -36,11 +37,12 @@ Chip-Lesegerät für eine Lebendfalle eines Tierschutzvereins. Wenn eine Streune
 | [`docs/10-schaltung.md`](docs/10-schaltung.md) | Schaltung der Eigenbau-Falle: Lichtschranken, Hubmagnet, Leser, Kamera und LTE, Pinbelegung, Strombilanz |
 | [`docs/11-teststation-napf.md`](docs/11-teststation-napf.md) | Teststation am Napf: Abdeckung in gelaserter Rechtecknut, Spule 45° im Schrägschlitz, untere Kante in einer 20 mm tiefen Grube, Rand für die Matte, Lasern mit CNCjs, Verkabelung ESP32 und Lesemodul, Firmware mit BLE, iOS-App, Messablauf |
 | [`docs/12-napfstation.md`](docs/12-napfstation.md) | Napfstation, gedruckt: Antenne flach unter dem Sockel, 25° geneigt im Schrägschlitz oder runde Antenne Ø 130, Napfmulde für den vorhandenen Napf, Elektronikbox mit VL53L0X, Seitenwände, Modell, Zusammenbau, Messablauf |
+| [`docs/13-fraestest.md`](docs/13-fraestest.md) | Frästest ohne Falle: zwei Spanplatten mit eingefräster Antenne, Erwartung des Modells, Messablauf mit Test-Transponder und Katzen |
 | [`docs/quellen.md`](docs/quellen.md) | Datenblätter und Quellen |
-| [`cad/`](cad/README.md) | Fusion-Skripte: Prüfstand für das Lesemodul, Kastenfalle mit Elektronikgehäuse, Zuschnitt und Prüfung ohne Fusion |
+| [`cad/`](cad/README.md) | Fusion-Skripte: Prüfstand für das Lesemodul, Halter für den Katzentest, Testplatten mit eingefräster Antenne samt Fräsplan, Kastenfalle mit Elektronikgehäuse, Zuschnitt und Prüfung ohne Fusion |
 | [`firmware/tischtest/`](firmware/tischtest/README.md) | ESP32-Firmware für den Tischtest: Chipnummer live aufs Display |
 | [`hardware/`](hardware/) | Schaltplan der Eigenbau-Falle als Übersicht (`schaltplan.svg`, erzeugt mit `schaltplan.py`), Schaltplan der Napf- und Teststation (`schaltplan_napfstation.svg`, erzeugt mit `schaltplan_napfstation.py`) und Stückliste (`stueckliste.md`) |
-| [`sim/`](sim/) | Feldmodell (Python/numpy) zum Vergleich von Antennenpositionen, Eigenbau-Varianten, Kastenfalle, Kalibrierung mit Messwerten |
+| [`sim/`](sim/) | Feldmodell (Python/numpy) zum Vergleich von Antennenpositionen, Eigenbau-Varianten, Kastenfalle, Teststation, Napfstation, Testplatten (Frästest), Kalibrierung mit Messwerten |
 | `docs/fotos/` | Fotos der Falle und der Sensoren |
 
 ## Simulation ausführen

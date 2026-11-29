@@ -21,6 +21,10 @@ constexpr uint32_t LANG_DRUECKEN_MS = 1500;  // lang drücken beendet das Lesefe
 // Ein Druck öffnet das Lesefenster, wie später der Hubmagnet in der Falle.
 constexpr uint32_t LESEFENSTER_S = 60;       // per USB-Konsole änderbar: "fenster 120"
 
+// Bluetooth LE für die iOS-App (ios/ChipLeser). false: kein Funk, Taster und
+// USB-Konsole arbeiten wie bisher.
+constexpr bool BLUETOOTH_EIN = true;
+
 // Später: Highside-Schalter für die Modulversorgung, -1 = Modul hängt fest an 5 V.
 constexpr int MODUL_EIN_PIN = -1;
 

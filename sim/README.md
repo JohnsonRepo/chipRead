@@ -20,6 +20,8 @@ python3 vergleich.py --ring-seite  # Ring plus Rechteckantenne links neben dem N
 python3 schwanz.py             # Kastenfalle: Spalte an der Tür, Reichweite des Schwanzes, Wucht (docs/07)
 python3 teststation.py        # Teststation am Napf: Spule 45° im Schrägschlitz unter dem Napf, allgemeine Varianten (docs/11), Teil 3 Napfstation flach (docs/12)
 python3 teststation.py --reichweite 12   # mit gemessener Freifeld-Reichweite in cm
+python3 fraestest.py          # Frästest: Testplatten mit eingefräster Antenne, Lesekarte und Napfposition (docs/13)
+python3 fraestest.py --hoehe 12   # mit dem Messwert von Platte R (Chip senkrecht über der Mitte, cm)
 ```
 
 ## Begriffe
@@ -32,6 +34,7 @@ python3 teststation.py --reichweite 12   # mit gemessener Freifeld-Reichweite in
 - **Zylinderspule:** Windungen gleichmäßig über eine Länge um den Fallenkörper verteilt. Induktivität nach Wheeler, gegen das Neumann-Integral geprüft.
 - **Kippwinkel:** größte Neigung des Chips gegen die Längsachse, bei der beim Fressen überall noch gelesen wird.
 - **Kalibrierung:** `kalibrierung.py` ersetzt die Händlerangabe durch die in der Testbox gemessene Reichweite eines Moduls ([`docs/09-testbox.md`](../docs/09-testbox.md)). Weil der Ring auf dieselbe Induktivität gewickelt wird wie die Originalantenne, skalieren alle Reserven mit einem Faktor.
+- **Lesekarte** (`fraestest.py`): Höhe über der Testplatte, in der ein Chip beim Absenken von oben zuerst gelesen wird, je Messpunkt und Chiplage. Mit `--hoehe` oder `--reichweite` gilt ein Messwert statt der Händlerangabe, das Skript rechnet dann auch die Zeilen der Kastenfalle neu.
 
 ## Was das Modell nicht abbildet
 
@@ -40,4 +43,4 @@ python3 teststation.py --reichweite 12   # mit gemessener Freifeld-Reichweite in
 - **Abschirmung durch Körpergewebe:** Bei 134 kHz gering.
 - **Exakte Chiplage:** Sie streut je Tier.
 
-Die Ergebnisse stehen in [`docs/05-antenne.md`](../docs/05-antenne.md), für die Antennen außen an der Kastenfalle in [`docs/08`](../docs/08-erkennung-und-chippruefung.md).
+Die Ergebnisse stehen in [`docs/05-antenne.md`](../docs/05-antenne.md), für die Antennen außen an der Kastenfalle in [`docs/08`](../docs/08-erkennung-und-chippruefung.md), für die zwei Testplatten in [`docs/13`](../docs/13-fraestest.md).

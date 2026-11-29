@@ -433,7 +433,7 @@ Eine selbst gewickelte Ringspule liegt in einer Kreisnut in der **Unterseite** d
 - **Kabel:** kommt an der linken Bodenkante 30 mm vor dem Heckbrett heraus und läuft in der Vertiefung nach oben, am Oberholm 50 mm nach vorn bis zum Kabelkanal und darin zur Elektronik auf dem Dach. Dort steht das Holz 12,5 mm über, das Kabel liegt geschützt und außerhalb des Innenraums. Die Zuleitung gehört zum Schwingkreis: kurz halten, verdrillen, nach dem Verlegen nachstimmen.
 - **Einkauf:** ca. 25 m Kupferlackdraht 0,3 mm, Epoxidharz zum Vergießen, Lack für die Nuten.
 - **Untergrund:** Auf Blech (Ladefläche, Blechtisch, Gitterrost) liest die Bodenspule kaum ([08](08-erkennung-und-chippruefung.md#antenne-im-boden-am-napf)). Zwei Holzleisten als Kufen unter dem Boden geben Abstand und schützen den Kabelaustritt. Die Kufen der Stufe 2 passen dafür nicht unverändert: Die hintere liegt 705–735 mm hinter dem Stirnbrett unter der Kreisnut (558–723 mm), ihre Schrauben würden die Spule treffen. Kufen für die Bodenspule sind noch nicht im Modell.
-- **Erst messen, dann fräsen:** Die Induktivität der Originalantenne ist noch nicht gemessen. Vor dem Fräsen eine Probespule lose unter den Boden legen und mit dem Transponder testen ([06](06-testplan.md), Schritt 11).
+- **Erst messen, dann fräsen:** Die Induktivität der Originalantenne ist noch nicht gemessen. Vor dem Fräsen eine Probespule lose unter den Boden legen und mit dem Transponder testen ([06](06-testplan.md), Schritt 11). Vorab gibt es zwei Testplatten ohne Falle, eine mit der gekauften Antenne und eine mit einer Ringspule Ø 160 mm auf einem herausnehmbaren Spulenträger ([13](13-fraestest.md), geplant 13.11.2026). Bewährt sich der Träger, kann er das Vergießen ersetzen.
 
 ### Antennenhauben (Rev. 14)
 

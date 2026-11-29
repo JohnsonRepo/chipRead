@@ -8,6 +8,7 @@ Die Simulation vergleicht nur Varianten. Ob das Konzept trägt, zeigen erst Mess
 - **Vorhanden (31.10.2026):** 2 Lesemodule 134,2 kHz (ZOCORFID ZC-134, Bauart WL-134) mit je einer Antenne 97 × 97 mm (anfangs als 100 × 100 mm notiert), Versorgung über einen 9-V-Eingang. Erster Test am 07.11.2026 siehe [Fehlersuche](#fehlersuche-reichweite-viel-zu-gering)
 - **Testbox** (Messschiene) für reproduzierbare Abstände, Bauplan und Messreihen in [09](09-testbox.md)
 - **Prüfstand** für Schritt 1 und 2: [`cad/ChipLeser_Pruefstand`](../cad/README.md) (Antennenhalter, Messschiene mit Skala, Transponder-Schlitten), das gedruckte Gegenstück zur Testbox
+- **Zwei Testplatten** für Schritt 19–22 (geplant 13.11.2026): Spanplatte 450 × 250 × 19 mm mit eingefräster Antenne, eine mit der gekauften Antenne 100 × 100 mm, eine mit einer Ringspule Ø 160 mm, dazu Chipwinkel für den Transponder. Bau und Messablauf in [13](13-fraestest.md), CAD in [`cad/ChipLeser_Fraestest`](../cad/README.md#chipleser_fraestest)
 - ESP32 ideaspark mit Display (58,4 × 31,4 mm) zum Anzeigen der Nummer, Firmware: [`firmware/tischtest`](../firmware/tischtest/README.md). Am Prüfstand: OLED-Variante (SSD1306, I2C an GPIO 21/22, 0x3C), USB-Seriell CH340
 - **Test-Transponder FDX-B**, möglichst beide Größen: 2 × 12 mm und **1,4 × 8 mm** (z. B. 10 Stück für ca. 32 €). Aufbewahrung in gedruckten Dosen mit eingedrücktem Deckel: [`cad/Chipdosen`](../cad/README.md#chipdosen)
 - ESP32 oder USB-UART-Adapter zum Mitlesen
@@ -41,6 +42,15 @@ Die Simulation vergleicht nur Varianten. Ob das Konzept trägt, zeigen erst Mess
 16. **Versorgung aus einem NP-F750** (Akkuplatte mit 8-V- und 12-V-Ausgang): Spannung am 8-V-Ausgang mit vollem und mit halb leerem Akku messen. Folgt sie der Ladung (voll ca. 8,2–8,4 V), liegt die Akkuspannung direkt an. Bleibt sie immer gleich, steckt ein Wandler in der Platte. Dann die Freifeld-Reichweite, gleicher Chip, gleiche Lage: Modul am eigenen 9-V-Akku, Modul am 8-V-Ausgang (USB-Kabel am ESP32 abgezogen), am 8-V-Ausgang mit ESP32 und VL53L0X. Seit 26.11.2026 ist S1 zweipolig und schaltet beide. Den 12-V-Ausgang nie ans Modul. Ergebnis unten in [Napf- und Teststation: Versorgung](#napf--und-teststation-versorgung).
 17. **Geneigter Sockel der Napfstation** ([12](12-napfstation.md#geneigter-sockel-rev-15), Rev. 15): Geht die Antenne von unten ganz in den Schrägschlitz, steht sie aufgestellt mit der unteren Kante auf dem Boden? Reicht die Zuleitung (Rechnung ca. 96 von 100 mm)? Freifeld-Reichweite einmal im Sockel messen. Dann je einige Tage flach und geneigt (Sensor bei 100 mm) und zur Kontrolle flach mit 20 mm Unterlage unter dem Napf: Anteil der Sensorbesuche ohne Lesung. Ergebnis unten in [Napfstation: Passprobe](#napfstation-passprobe).
 18. **Runde Antenne Ø 130 (zweites Lesemodul FK-134H)** ([12](12-napfstation.md#runde-antenne-ø-130-rev-16), Rev. 17): Kondensatoren einlöten (2,2 nF und Trimmer von Pin 2 nach GND, 1000 µF an VCC), Trimmer im fertigen Aufbau auf größten Modulstrom stellen (Strom notieren), dann die **Freifeld-Reichweite** mit gleichem Chip und gleicher Messart wie bei der 97er messen (Händler: 11 cm mit 2 × 12-mm-Glaschip an 9 V; erst ab ca. 15 cm liest der Ring im Modell so gut wie die 97er). Dicke des Rings messen (`RUND_DICKE`). Danach den Sockel drucken und im Sockel gegen die 97er vergleichen. Ergebnis unten in [Napfstation: Passprobe](#napfstation-passprobe).
+
+### Frästest: Antenne in der Platte, Katze frisst ohne Falle ([13](13-fraestest.md))
+
+Zwei Testplatten mit von unten eingefräster Antenne: Platte R mit der gekauften Antenne 100 × 100 mm, Platte K mit einer Ringspule Ø 160 mm. Sie nehmen die Messung für die Bodenspule aus Schritt 11 vorweg. Ablauf und Erwartungswerte in [13](13-fraestest.md), Werte in die Tabellen [Frästest (gemessen)](#frästest-gemessen).
+
+19. **Antennen frei auf dem Tisch:** Widerstand und Induktivität der Originalantenne messen, den Ring darauf abgleichen. Chip senkrecht über der Antennenmitte, von oben absenken, Höhe der ersten Lesung notieren. Für die Originalantenne ist das die Freifeld-Reichweite, also auch ein Wert für Schritt 2.
+20. **Lesekarte in der Platte:** an den Messpunkten P1 bis P6 den Chip im Chipwinkel von oben absenken, senkrecht, längs waagerecht und längs 30° geneigt, an P6 auch quer. Je dreimal, mittleren Wert eintragen. Mindestens P1 senkrecht und P3 geneigt an beiden Platten.
+21. **Einflüsse:** P1 senkrecht auf dem Boden des Testraums und auf einem 20 cm hohen Karton (Metall im Boden), mit frischer und gebrauchter Batterie, mit und ohne ESP32, Platte R gegen den freien Aufbau.
+22. **Fresstest:** je Katze Chipnummer, Chiplage und Nackenhöhe beim Fressen notieren. Je Platte und Napfmarke (0, 5, 10) mindestens 5 Besuche: gelesen ja oder nein, Zeit bis zur Lesung, Haltung. Nur unter Aufsicht. Auswertung mit `cd sim && python3 fraestest.py --hoehe <cm>` (P1 senkrecht an Platte R).
 
 ## Moduldaten (gemessen)
 
@@ -78,6 +88,68 @@ Eigenbau-Falle, Schaltung aus [10](10-schaltung.md). Ruhestrom mit dem Multimete
 | Nachts, Aufnahme läuft (IR-Strahler an): Werte ohne LED an hinten, Tür und A | unter 2/3 des Messbereichs, keine Schranke geblendet | | sonst R5, R5b, R5c anpassen oder Strahler anders ausrichten |
 | 5-V-Schiene aus, Pi aus | 0 µA | | Kontrolle: keine Rückspeisung über die UART |
 | Alle drei Lichtschranken in voller Sonne: Wert ohne LED | unter 2/3 des Messbereichs | | sonst R5, R5b bzw. R5c anpassen |
+
+## Frästest (gemessen)
+
+Zu Schritt 19–22, Ablauf in [13](13-fraestest.md). „Modell“ ist die Vorhersage von `python3 fraestest.py` mit der ungeprüften Händlerangabe (18 cm). Sie liegt vermutlich zu hoch. Mit dem ersten Messwert an P1 neu rechnen (`--hoehe`) und die Modellzeilen ersetzen.
+
+**Antennen** (Schritt 19):
+
+| | Platte R: Originalantenne | Platte K: Ring Ø 160 |
+|---|---|---|
+| Maße der Wicklung (außen, Breite, Dicke) | | Spulenträger, mittlerer Ø 160,8 mm |
+| Windungen | – | Startwert 39, gewickelt …, nach dem Abgleich … |
+| Gleichstromwiderstand (Ω) | | |
+| Induktivität mit Zuleitung (µH) | | |
+| Länge der Zuleitung (mm) | | |
+| Modul (1 oder 2), Versorgung, Spannung am Modul unter Last (V) | | |
+| frei auf dem Tisch: Chip senkrecht über der Mitte, Höhe der ersten Lesung (cm) | | |
+
+**Lesekarte** (Schritt 20): Höhe der Chipmitte über der Platte bei der ersten Lesung in cm, Chip von oben abgesenkt. Chip (Größe, Nummer): …
+
+| Platte R | P1 (X 270) | P2 (X 245) | P3 (X 220) | P4 (X 190) | P5 (X 160) | P6 (4 cm links von P1) |
+|---|---|---|---|---|---|---|
+| senkrecht, Modell | 17,2 | 16,9 | 15,9 | 13,1 | 3,7 | 16,4 |
+| senkrecht, gemessen | | | | | | |
+| längs waagerecht, Modell | 0 | 9,9 | 11,9 | 12,5 | 11,7 | 0 |
+| längs waagerecht, gemessen | | | | | | |
+| längs 30° geneigt, Modell | 13,1 | 14,6 | 15,1 | 14,6 | 12,9 | 12,1 |
+| längs 30° geneigt, gemessen | | | | | | |
+| quer waagerecht, Modell | 0 | 0 | 0 | 0 | 0 | 11,3 |
+| quer waagerecht, gemessen | | | | | | |
+
+| Platte K | P1 (X 270) | P2 (X 230) | P3 (X 190) | P4 (X 160) | P5 (X 130) | P6 (4 cm links von P1) |
+|---|---|---|---|---|---|---|
+| senkrecht, Modell | 20,2 | 19,6 | 17,3 | 12,8 | 4,2 | 19,6 |
+| senkrecht, gemessen | | | | | | |
+| längs waagerecht, Modell | 0 | 12,1 | 14,3 | 14,4 | 13,4 | 0 |
+| längs waagerecht, gemessen | | | | | | |
+| längs 30° geneigt, Modell | 15,2 | 17,3 | 17,5 | 16,6 | 14,5 | 14,4 |
+| längs 30° geneigt, gemessen | | | | | | |
+| quer waagerecht, Modell | 0 | 0 | 0 | 0 | 0 | 12,1 |
+| quer waagerecht, gemessen | | | | | | |
+
+**Einflüsse** (Schritt 21), jeweils P1 senkrecht:
+
+| Messung | Platte | Höhe (cm) | Bemerkung |
+|---|---|---|---|
+| auf dem Boden des Testraums | | | Bodenbelag notieren |
+| auf einem 20 cm hohen Karton | | | gleich wie am Boden heißt: kein Metall im Boden |
+| frische Batterie / gebrauchte Batterie | | | Spannung am Modul unter Last |
+| ohne ESP32 / mit ESP32 | | | |
+| Platte R eingebaut + 0,75 cm gegen frei auf dem Tisch | R | | Erwartung: gleich |
+
+**Katzen** (Schritt 22):
+
+| Katze | Chipnummer | Chip: Größe, Lage | Nackenhöhe beim Fressen (cm) | Bemerkung |
+|---|---|---|---|---|
+| | | | | |
+
+**Fresstest** (Schritt 22). Modell: Anteil der Nackenpositionen mit Reserve ≥ 1 bei Napfmarke 0 / 5 / 10: Platte R 35 / 69 / 55 %, Platte K 85 / 99 / 83 %.
+
+| Datum | Platte | Napfmarke | Katze | Besuche | davon gelesen | Zeit bis zur Lesung (s) | Haltung, Napf oder Teller | Spannung am Modul (V) | Bemerkung |
+|---|---|---|---|---|---|---|---|---|---|
+| | | | | | | | | | |
 
 ## Fehlersuche: Reichweite viel zu gering
 
