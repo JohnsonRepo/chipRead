@@ -1,6 +1,6 @@
 # 13 – Frästest: Antenne in die Platte gefräst, Katze frisst von der Platte
 
-**Stand 13.11.2026: geplant. Nichts gefräst, nichts gedruckt, nichts gemessen.** Alle Zahlen zur Reichweite stammen aus dem Feldmodell mit der ungeprüften Händlerangabe des WL-134 (18 cm).
+**Nicht mehr aktuell** (Entscheidung des Entwicklers 29.11.2026). Stand 13.11.2026: geplant, nichts gefräst, nichts gedruckt, nichts gemessen. Der Plan bleibt zum Nachlesen im Repo. Alle Zahlen zur Reichweite stammen aus dem Feldmodell mit der ungeprüften Händlerangabe des WL-134 (18 cm).
 
 > Entstand parallel zur [Teststation am Napf](11-teststation-napf.md) in einem eigenen Zweig und hieß dort `docs/11-teststation-fraesen.md`. Beim Zusammenführen (29.11.2026) umbenannt, dazu die Rechnung `sim/teststation.py` in `sim/fraestest.py` und die Testplan-Schritte 14–17 in 19–22.
 

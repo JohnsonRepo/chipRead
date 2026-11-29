@@ -8,7 +8,7 @@ Die Simulation vergleicht nur Varianten. Ob das Konzept trägt, zeigen erst Mess
 - **Vorhanden (31.10.2026):** 2 Lesemodule 134,2 kHz (ZOCORFID ZC-134, Bauart WL-134) mit je einer Antenne 97 × 97 mm (anfangs als 100 × 100 mm notiert), Versorgung über einen 9-V-Eingang. Erster Test am 07.11.2026 siehe [Fehlersuche](#fehlersuche-reichweite-viel-zu-gering)
 - **Testbox** (Messschiene) für reproduzierbare Abstände, Bauplan und Messreihen in [09](09-testbox.md)
 - **Prüfstand** für Schritt 1 und 2: [`cad/ChipLeser_Pruefstand`](../cad/README.md) (Antennenhalter, Messschiene mit Skala, Transponder-Schlitten), das gedruckte Gegenstück zur Testbox
-- **Zwei Testplatten** für Schritt 19–22 (geplant 13.11.2026): Spanplatte 450 × 250 × 19 mm mit eingefräster Antenne, eine mit der gekauften Antenne 100 × 100 mm, eine mit einer Ringspule Ø 160 mm, dazu Chipwinkel für den Transponder. Bau und Messablauf in [13](13-fraestest.md), CAD in [`cad/ChipLeser_Fraestest`](../cad/README.md#chipleser_fraestest)
+- **Zwei Testplatten** für Schritt 19–22 (geplant 13.11.2026, **nicht mehr aktuell** seit 29.11.2026): Spanplatte 450 × 250 × 19 mm mit eingefräster Antenne, eine mit der gekauften Antenne 100 × 100 mm, eine mit einer Ringspule Ø 160 mm, dazu Chipwinkel für den Transponder. Bau und Messablauf in [13](13-fraestest.md), CAD in [`cad/ChipLeser_Fraestest`](../cad/README.md#chipleser_fraestest)
 - ESP32 ideaspark mit Display (58,4 × 31,4 mm) zum Anzeigen der Nummer, Firmware: [`firmware/tischtest`](../firmware/tischtest/README.md). Am Prüfstand: OLED-Variante (SSD1306, I2C an GPIO 21/22, 0x3C), USB-Seriell CH340
 - **Test-Transponder FDX-B**, möglichst beide Größen: 2 × 12 mm und **1,4 × 8 mm** (z. B. 10 Stück für ca. 32 €). Aufbewahrung in gedruckten Dosen mit eingedrücktem Deckel: [`cad/Chipdosen`](../cad/README.md#chipdosen)
 - ESP32 oder USB-UART-Adapter zum Mitlesen
@@ -44,6 +44,8 @@ Die Simulation vergleicht nur Varianten. Ob das Konzept trägt, zeigen erst Mess
 18. **Runde Antenne Ø 130 (zweites Lesemodul FK-134H)** ([12](12-napfstation.md#runde-antenne-ø-130-rev-16), Rev. 17): Kondensatoren einlöten (2,2 nF und Trimmer von Pin 2 nach GND, 1000 µF an VCC), Trimmer im fertigen Aufbau auf größten Modulstrom stellen (Strom notieren), dann die **Freifeld-Reichweite** mit gleichem Chip und gleicher Messart wie bei der 97er messen (Händler: 11 cm mit 2 × 12-mm-Glaschip an 9 V; erst ab ca. 15 cm liest der Ring im Modell so gut wie die 97er). Dicke des Rings messen (`RUND_DICKE`). Danach den Sockel drucken und im Sockel gegen die 97er vergleichen. Ergebnis unten in [Napfstation: Passprobe](#napfstation-passprobe).
 
 ### Frästest: Antenne in der Platte, Katze frisst ohne Falle ([13](13-fraestest.md))
+
+**Nicht mehr aktuell** (Entscheidung 29.11.2026): Die Platten werden nicht gebaut, die Schritte 19–22 bleiben nur zum Nachlesen.
 
 Zwei Testplatten mit von unten eingefräster Antenne: Platte R mit der gekauften Antenne 100 × 100 mm, Platte K mit einer Ringspule Ø 160 mm. Sie nehmen die Messung für die Bodenspule aus Schritt 11 vorweg. Ablauf und Erwartungswerte in [13](13-fraestest.md), Werte in die Tabellen [Frästest (gemessen)](#frästest-gemessen).
 
@@ -91,7 +93,7 @@ Eigenbau-Falle, Schaltung aus [10](10-schaltung.md). Ruhestrom mit dem Multimete
 
 ## Frästest (gemessen)
 
-Zu Schritt 19–22, Ablauf in [13](13-fraestest.md). „Modell“ ist die Vorhersage von `python3 fraestest.py` mit der ungeprüften Händlerangabe (18 cm). Sie liegt vermutlich zu hoch. Mit dem ersten Messwert an P1 neu rechnen (`--hoehe`) und die Modellzeilen ersetzen.
+**Nicht mehr aktuell** (29.11.2026), die Tabellen bleiben leer. Zu Schritt 19–22, Ablauf in [13](13-fraestest.md). „Modell“ ist die Vorhersage von `python3 fraestest.py` mit der ungeprüften Händlerangabe (18 cm). Sie liegt vermutlich zu hoch. Mit dem ersten Messwert an P1 neu rechnen (`--hoehe`) und die Modellzeilen ersetzen.
 
 **Antennen** (Schritt 19):
 
