@@ -135,6 +135,38 @@ Zwei kleine Dosen für die Test-Transponder 2 × 12 mm und 1,4 × 8 mm (Rev. 1, 
 - **Öse Ø 3** für eine Schnur, z. B. am Holzstab. Beim Messen keinen Schlüsselring aus Metall daran.
 - **Vor dem Druck:** Chips mit der Schieblehre messen. Viele „2 × 12“ sind 2,12 × 12 mm, manche 12,5 mm lang; die Tasche (Ø + 0,6, Länge + 1,5) deckt das ab. Andere Maße in `CHIPS` oben im Skript eintragen.
 
+## Wickelschablone
+
+Schablone zum Wickeln der Spule an der Türöffnung der Kastenfalle (Rev. 1, Wunsch 30.11.2026, [`docs/08`](../docs/08-erkennung-und-chippruefung.md#antenne-an-der-türöffnung)): Drahtmitte 222 × 244 mm, 30 Windungen Kupferlackdraht 0,3 mm. Taugt auch für die Probespule ([`docs/06`](../docs/06-testplan.md), Schritt 11) und andere Rechteckspulen bis ca. 400 × 400 mm (`DRAHT_B`, `DRAHT_H`, `N_WICKELN` oben im Skript). `python3 cad/Wickelschablone/Wickelschablone.py` prüft die Maße ohne Fusion.
+
+```
+  Draufsicht                              Schnitt an einer Ecke
+
+  ┌╮─────────────────────╭┐                Kappe  ┌─────────┐
+  ╰╲  Arm_2       Arm_1 ╱╯              Draht ▓▓ │ Pfosten │  Wickelraum 3 mm
+    ╲      ┌────┐      ╱                    ══════╧═════════╧══ Arm 6 mm
+     ╲─────│Nabe│─────╱       Draht liegt außen an den vier Pfosten,
+     ╱─────│ M8 │─────╲       zwischen den Ecken frei (dort abbinden)
+    ╱      └────┘      ╲
+  ╭╱  Arm_3       Arm_4 ╲╮
+  └╯─────────────────────╰┘
+```
+
+| Körper | Druck | Hinweis |
+|---|---|---|
+| `Nabe` (Ø 84 × 12 mm) | Unterseite mit den Mutterntaschen aufs Bett | Achsloch Ø 8,4 für eine M8-Schraube oder Gewindestange, läuft lose |
+| `Arm_1` … `Arm_4` (je 109 × 118 × 10,6 mm) | flach, Pfosten nach oben | Arm_1 = Arm_3, Arm_2 = Arm_4, die Paare gespiegelt. Ankerloch Ø 3 für den Drahtanfang |
+| `Kappe_1` … `Kappe_4` (26 × 26 × 3,2 mm) | umgedreht, Oberseite aufs Bett | Klemmrippen wie der Antennendeckel der Napfstation (Spalt 0,15, Rippen drücken 0,15) |
+| `REF_Spule` | nicht drucken | Drahtbündel ca. 1,4 × 3 mm |
+| `Bohrlehre_Nabe` (ausgeblendet) | nur bei Bedarf | Lochbild von Achse und M3-Schrauben |
+
+- **Material:** PLA reicht, die Schablone ist ein Werkzeug für drinnen. Zusammengebaut 229 × 251 mm, jedes Teil einzeln drucken.
+- **Kaufteile:** 4 × M3 × 12 mit Mutter (Arme an der Nabe), M8-Schraube (ca. 60 mm) oder Gewindestange mit 2 Muttern und 2 Scheiben als Achse.
+- **Zusammenbau:** Muttern von unten in die Nabe, Arme von oben in die Schlitze, M3 von oben. Beim Wickeln drückt der Draht die Arme gegen den Anschlag im Schlitz, die Ecken stehen dann genau.
+- **Wickeln:** Achse in den Schraubstock, Schablone dreht sich lose, eine Umdrehung = eine Windung. Drahtanfang 40 cm durch ein Ankerloch und mit Klebeband sichern, Rolle auf einem Stift, leichter gleichmäßiger Zug, Strichliste. Danach zwischen den Pfosten abbinden, Kappen abziehen (Fingernagel unter den inneren Rand), Spule nach oben abheben.
+- **Ecken R 2,5 (Bündel innen):** Das Bündel passt auch in die Ecken einer eckig gefrästen 3-mm-Nut im Stirnbrett. Mit `NUT_B` prüft das Skript das für eine andere Nut.
+- **Klemmrippen:** Kappe zu stramm: `KAPPE_PRESS` auf 0,1, zu lose: auf 0,2.
+
 ## ChipLeser_Fraestest
 
 **Nicht mehr aktuell** (Entscheidung 29.11.2026), nie gebaut, bleibt im Repo. Zwei Teststationen ohne Falle (Rev. 1, geplant 13.11.2026): Spanplatten 450 × 250 × 19 mm mit von unten eingefräster Antenne, auf denen eine Katze frisst. Aufgabe, Erwartung des Modells und Messablauf stehen in [`docs/13`](../docs/13-fraestest.md).

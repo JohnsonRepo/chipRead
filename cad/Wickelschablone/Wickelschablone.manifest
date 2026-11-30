@@ -1,0 +1,10 @@
+{
+    "autodeskProduct": "Fusion360",
+    "type": "script",
+    "author": "Johnson",
+    "description": {
+        "": "Wickelschablone für die Türspule der Kastenfalle (Drahtmitte 222 x 244 mm, Kupferlackdraht 0,3 mm): Nabe auf M8-Achse, vier Arme mit Eckpfosten, aufgesteckte Kappen mit Klemmrippen"
+    },
+    "supportedOS": "windows|mac",
+    "editEnabled": true
+}
