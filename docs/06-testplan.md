@@ -82,8 +82,8 @@ Ziel für jede selbst gewickelte Spule: dieselbe Induktivität wie die Originala
 
 | Antenne | Datum | Zuleitung (mm) | L (µH) bei f | Rs (Ω) bei 100 kHz | Q bei 100 kHz | Gleichstromwiderstand (Ω) | Bemerkung |
 |---|---|---|---|---|---|---|---|
-| 97er des ZC-134, Nr. 1 | | | | | | | |
-| 97er des ZC-134, Nr. 2 | | | | | | | |
+| 97er des ZC-134 (welches der zwei: nicht notiert) | 30.11.2026 | wie geliefert | **590,06 µH bei 1 kHz** (0,6 V) | | | **ca. 6,5 Ω** (aus Q = 0,574 bei 1 kHz: Rs = 2π · 1 kHz · L / Q) | FNIRSI LC1020E. Ob die Antenne am Modul hing, nicht notiert (bei 1 kHz stören die Kondensatoren kaum). Ziel für selbst gewickelte Spulen: 590 µH mit Zuleitung, Widerstand ähnlich; 0,3-mm-Draht für die Türspule passt (ca. 7 Ω). Noch offen: 100 kHz mit abgetrennter Antenne |
+| 97er des ZC-134, zweites Modul | | | | | | | |
 | Ring Ø 130 des FK-134H | | 110 | | | | | Händler: 590 µH |
 | Türspule 222 × 244 (gewickelt, vor dem Abgleich) | | | | | | | Windungen: … |
 | Türspule nach dem Abgleich | | | | | | | Windungen: … |
@@ -287,12 +287,21 @@ Ausschnitte aus `cad/Napfstation/Napfstation.py` mit `PASSPROBE = True` ([12](12
 | 27.11.2026 | Sockel_rund (Rev. 17) mit der runden Antenne gedruckt | Antenne passt nicht ganz hinein: ca. 2–3 mm breiter als die Ringnut (Ø 126–134), der Antennendeckel staucht sie | Rev. 18: `RUND_SPIEL_AUSSEN` 5,5, `RUND_SPIEL_INNEN` 2,5 mm, Nut Ø 124–142, Sockel 176 × 162 mm, Antennendeckel Ø 148 / 118. Beide neu drucken |
 | 27.11.2026 | NP-F-Akkuplatte gemessen (für die Befestigung an der Rückwand) | 92 × 52 × 23 mm ohne Akku, mit NP-F750 71 mm dick, M6-Innengewinde mittig | Rev. 19: `AKKUPLATTE` (92, 52, 23), `AKKU_STAPEL` 71, Loch Ø 6,8 in der Rückwand, Box innen 110 statt 86 mm tief ([12](12-napfstation.md#akkuplatte-an-der-rückwand-rev-19)) |
 | 27.11.2026 | Napfstation am eigenen Kater (zwei Fotos des Entwicklers), runde Antenne flach unter dem Napf | Chip wird **nicht gelesen**. Auf den Fotos steckt nur der Kopf zwischen den Seitenwänden, der Kater kauert davor, Nacken und Schulter (dort sitzt der Chip) bleiben vor den Wänden und hoch über der Antenne | so wie im Modell (flach bei 11 cm ca. 1 %). Eine senkrechte Antenne als Tor vor dem Napf (Ringebene 2–3 cm vor dem Napfrand, Mitte ca. 9 cm über dem Napfboden, Achse in Laufrichtung) läse im Modell bei 11 cm ca. 93–99 %, Keil (Rev. 24) 4 %, Ring um den Napf (Rev. 20) 27 %. Erst als Provisorium testen (Antenne mit Pappe senkrecht vor den Napf). Noch prüfen: liest das Modul den Chip des Katers direkt am Nacken, Reichweite im fertigen Aufbau mit der Akkuplatte daneben, Napf aus Kunststoff oder Keramik, Trimmer nach dem Einbau nachgestimmt (Antenne im Sockel Rev. 17 gestaucht) |
+| 30.11.2026 | Teststationen an mehreren eigenen Katzen (Angabe des Entwicklers) | Ob gelesen wird, hängt stark von der Lage des Chips im Nacken ab: bei manchen Katzen klappt es sehr gut, bei anderen schwer | Passt zum Modell: Ein Glaschip nimmt nur das Feld längs seiner Achse auf, über der Mitte einer flachen Antenne steht das Feld senkrecht. Je Katze Chiplage notieren (Tabelle [Katzen: Chiplage](#katzen-chiplage-und-lesung)), dann Lage und Lesung vergleichen |
 | offen | Akkuplatte an der Rückwand (Rev. 19): Tiefe des M6-Gewindes, Lage der Ausgänge und Länge der Stecker, Weg des Akkus beim Abnehmen, Platz hinter dem VL53L0X (geschätzt 30 mm) | – | Schraubenlänge wählen (M6 × 10 geht ca. 6 mm ins Gewinde), bei Bedarf `AKKUPLATTE_Y`, `AKKU_ABNEHMEN`, `SENSOR_KABEL` ändern, dann Box und Deckel drucken |
 | offen | Tor vor dem Napf (Rev. 25): Pappring mit Loch Ø 118 mm (Mitte 95 mm über dem Boden) vor den Napf, frisst der Kater durch die Öffnung? Danach die Antenne provisorisch senkrecht dort, Reichweite mit dem Testchip vor dem Tor | – | passt die Höhe nicht: `TOR_MITTE_Z` ändern; dann `Sockel_tor` und `Antennendeckel_tor` drucken ([12](12-napfstation.md#tor-vor-dem-napf-rev-25)) |
 | offen | 97er in der linken Seitenwand (Rev. 26): zuerst die Freifeld-Reichweite der 97er mit dem Testchip (2 × 12 mm, längs zur Achse, 8 oder 9 V, fern vom PC), Messart notieren. Nach dem Einbau die Reichweite im Gang: Testchip längs, 3 und 6 cm neben der Wand, auf Höhe der vorderen Spulenkante und 3 cm davor | – | Modell (`sim/teststation.py`, Teil 9): bei 15 cm 56 % von vorn, mit dem Chip links im Nacken fast immer; bei 11 cm 24 / 82 %. Flach bei 15 cm 41 / 32 % ([12](12-napfstation.md#antenne-in-der-seitenwand-rev-26)) |
 | offen | Runde Antenne in der zweiten linken Seitenwand (Rev. 27, zum Tauschen gegen die 97er-Wand): FK-134H mit C1, Trimmer und Elko in der Tasche, Trimmer in der Wand auf größten Modulstrom (Strom notieren). Reichweite im Gang wie bei der 97er-Wand: Testchip längs, 3 und 6 cm neben der Wand, auf Höhe der vorderen Kante des Rings und 3 cm davor. Dicke des Rings messen (`RUND_DICKE`). Dann je einige Tage runde und 97er-Wand, derselbe flache Sockel mit leerer Nut, Zeitpunkt jedes Tauschs notieren | – | Modell (`sim/teststation.py`, Teil 10) mit den gemessenen 11 cm: 24 / 88 % (Nacken irgendwo / Chip links), die 97er in der Wand bei 11 cm 24 / 82 %, bei 15 cm 56 / 100 %. In der rechten Wand 0 % mit dem Chip links ([12](12-napfstation.md#runde-antenne-in-der-seitenwand-rev-27)) |
 | offen | Runde Antenne: Dicke des Rings, Modulstrom nach dem Abgleich, Messbedingungen der 11 cm (Chip, Versorgung) | – | `RUND_DICKE` eintragen, Reichweite mit der 97er vergleichen, erst dann Sockel_rund drucken |
 | offen | Sockel_geneigt (Rev. 15) mit der echten Antenne: Schrägschlitz (3,0 mm, vorn 1,5 mm Spiel), Spule unten auf dem Boden, Zuleitung (ca. 96 mm nötig) | – | klemmt die Spule: `SCHLITZ_SPIEL` erhöhen; reicht die Zuleitung nicht: Modul in der Box weiter nach vorn oder verlängern ([12](12-napfstation.md#antennenzuleitung)) |
+
+## Katzen: Chiplage und Lesung
+
+Für die Beobachtung vom 30.11.2026 (bei manchen Katzen liest es gut, bei anderen schwer). Lage mit einem Handlesegerät suchen: langsam über Nacken und Schultern führen, Stelle der ersten Lesung bei kleinstem Abstand notieren, die Richtung, in der das Gerät aus dem größten Abstand liest, zeigt die Chipachse. Ohne Handlesegerät: mit dem Testaufbau (Modul mit 97er, Antenne in der Hand) genauso abtasten.
+
+| Katze | Chipnummer (die ersten 3 Ziffern: Land oder Hersteller) | Lage (links/Mitte/rechts, Nacken/Schulter) | Richtung (längs/quer/schräg) | Tiefe bzw. Abstand der ersten Lesung (cm) | Station, Antenne | Besuche / davon gelesen | Haltung beim Fressen |
+|---|---|---|---|---|---|---|---|
+| | | | | | | | |
 
 ## Napf- und Teststation: Versorgung
 
