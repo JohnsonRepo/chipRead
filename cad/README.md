@@ -137,7 +137,7 @@ Zwei kleine Dosen für die Test-Transponder 2 × 12 mm und 1,4 × 8 mm (Rev. 1, 
 
 ## Wickelschablone
 
-Schablone zum Wickeln der Spule an der Türöffnung der Kastenfalle (Rev. 1, Wunsch 30.11.2026, [`docs/08`](../docs/08-erkennung-und-chippruefung.md#antenne-an-der-türöffnung)): Drahtmitte 222 × 244 mm, 30 Windungen Kupferlackdraht 0,3 mm. Taugt auch für die Probespule ([`docs/06`](../docs/06-testplan.md), Schritt 11) und andere Rechteckspulen bis ca. 400 × 400 mm (`DRAHT_B`, `DRAHT_H`, `N_WICKELN` oben im Skript). `python3 cad/Wickelschablone/Wickelschablone.py` prüft die Maße ohne Fusion.
+Schablone zum Wickeln selbst gemachter Rechteckspulen (Rev. 2). **`SPULE`** oben im Skript wählt die Spule: `'kastenfalle'` = Spule an der Türöffnung der Kastenfalle (Rev. 1, Wunsch 30.11.2026, [`docs/08`](../docs/08-erkennung-und-chippruefung.md#antenne-an-der-türöffnung)), Drahtmitte 222 × 244 mm, 30 Windungen Kupferlackdraht 0,3 mm, so gedruckt; `'vereinsfalle'` (Standard seit Rev. 2, 30.11.2026) = Spule 350 × 350 mm für ein Brett in der Türführung der Vereinsfalle ([`docs/05`](../docs/05-antenne.md#brett-mit-spule-in-der-türführung-test-ab-30112026)), 24 Windungen, Startwert 21. Nabe und Arme gehören zur Spulengröße (die Schlitze der Nabe zeigen zu den Ecken: 48,0° bzw. 45,0°), **die Kappen passen zu beiden**. Für eine andere Spule einen Eintrag in `SPULEN` anlegen. `python3 cad/Wickelschablone/Wickelschablone.py` prüft die Maße ohne Fusion. Taugt auch für die Probespule ([`docs/06`](../docs/06-testplan.md), Schritt 11).
 
 ```
   Draufsicht                              Schnitt an einer Ecke
@@ -154,19 +154,19 @@ Schablone zum Wickeln der Spule an der Türöffnung der Kastenfalle (Rev. 1, Wun
 
 | Körper | Druck | Hinweis |
 |---|---|---|
-| `Nabe` (Ø 84 × 12 mm) | Unterseite mit den Mutterntaschen aufs Bett | Achsloch Ø 8,4 für eine M8-Schraube oder Gewindestange, läuft lose |
-| `Arm_1` … `Arm_4` (je 109 × 118 × 10,6 mm) | flach, Pfosten nach oben | Arm_1 = Arm_3, Arm_2 = Arm_4, die Paare gespiegelt. Ankerloch Ø 3 für den Drahtanfang |
+| `Nabe` (Ø 84 × 12 mm, Vereinsfalle Ø 84 × 16 mm) | Unterseite mit den Mutterntaschen aufs Bett | Achsloch Ø 8,4 für eine M8-Schraube oder Gewindestange, läuft lose. Je Spule eine eigene Nabe |
+| `Arm_1` … `Arm_4` (je 109 × 118 × 10,6 mm, Vereinsfalle 172 × 172 × 14,6 mm) | flach, Pfosten nach oben | Arm_1 = Arm_3, Arm_2 = Arm_4, die Paare gespiegelt (bei der quadratischen Spule alle gleich). Ankerloch Ø 3 für den Drahtanfang. Vereinsfalle: Arme 10 statt 6 mm dick, weil sie 217 statt 134 mm lang sind und der Draht außermittig auf die Pfosten drückt |
 | `Kappe_1` … `Kappe_4` (26 × 26 × 3,2 mm) | umgedreht, Oberseite aufs Bett | Klemmrippen wie der Antennendeckel der Napfstation (Spalt 0,15, Rippen drücken 0,15) |
-| `REF_Spule` | nicht drucken | Drahtbündel ca. 1,4 × 3 mm |
+| `REF_Spule` | nicht drucken | Drahtbündel ca. 1,4 × 3 mm (Vereinsfalle 1,1 × 3 mm) |
 | `Bohrlehre_Nabe` (ausgeblendet) | nur bei Bedarf | Lochbild von Achse und M3-Schrauben |
 
-- **Material:** PLA reicht, die Schablone ist ein Werkzeug für drinnen. Zusammengebaut 229 × 251 mm, jedes Teil einzeln drucken.
-- **Kaufteile:** 4 × M3 × 12 mit Mutter (Arme an der Nabe), M8-Schraube (ca. 60 mm) oder Gewindestange mit 2 Muttern und 2 Scheiben als Achse.
+- **Material:** PLA reicht, die Schablone ist ein Werkzeug für drinnen. Zusammengebaut 229 × 251 mm (Vereinsfalle 357 × 357 mm), jedes Teil einzeln drucken.
+- **Kaufteile:** 4 × M3 × 12 mit Mutter (Arme an der Nabe; Vereinsfalle M3 × 16), M8-Schraube (ca. 60 mm) oder Gewindestange mit 2 Muttern und 2 Scheiben als Achse.
 - **Zusammenbau:** Muttern von unten in die Nabe, Arme von oben in die Schlitze, M3 von oben. Beim Wickeln drückt der Draht die Arme gegen den Anschlag im Schlitz, die Ecken stehen dann genau.
 - **Wickeln:** Achse in den Schraubstock, Schablone dreht sich lose, eine Umdrehung = eine Windung. Drahtanfang 40 cm durch ein Ankerloch und mit Klebeband sichern, Rolle auf einem Stift, leichter gleichmäßiger Zug, Strichliste. Danach zwischen den Pfosten abbinden, Kappen abziehen (Fingernagel unter den inneren Rand), Spule nach oben abheben.
-- **Ecken R 2,5 (Bündel innen):** Das Bündel passt auch in die Ecken einer eckig gefrästen 3-mm-Nut im Stirnbrett. Mit `NUT_B` prüft das Skript das für eine andere Nut.
+- **Ecken R 2,5 (Bündel innen):** Das Bündel passt auch in die Ecken einer eckig gefrästen 3-mm-Nut im Stirnbrett. Mit `nut` in `SPULEN` prüft das Skript das für eine andere Nut.
 - **Klemmrippen:** Kappe zu stramm: `KAPPE_PRESS` auf 0,1, zu lose: auf 0,2.
-- **Messen mit dem LCR-Meter:** Erst messen, wenn beide Drahtenden frei sind. Solange der Draht noch an der Rolle hängt, misst man die Rolle mit, und die hat viel mehr Induktivität als die Spule. Den Anfang vor dem Wickeln verzinnen, nach 30 Windungen mit 40 cm Zuleitung abschneiden, das Ende verzinnen, messen (1 kHz wie bei der Originalantenne, 590 µH am 30.11.2026). Nötige Windungen: N_ziel = N · √(590 µH / L_gemessen), eine Windung macht bei 27 etwa 7 % (ca. 40 µH). Dann Windung für Windung abwickeln und nachmessen. Lieber knapp unter 590 µH bleiben: Fehlende Induktivität gleicht ein kleiner Kondensator parallel am Modul aus (100 pF entsprechen ca. 25 µH), zu viel nur, wenn man am Modul Kapazität wegnehmen kann. Die M8-Achse aus Stahl steckt mitten in der Spule und erhöht die Induktivität etwas: für den letzten Wert die Achse herausziehen (oder einmal mit und ohne messen) und Werkzeug, Handy und das LCR-Meter selbst ca. 20 cm entfernt halten. Endgültig abgleichen erst eingebaut, mit der endgültigen Zuleitung.
+- **Messen mit dem LCR-Meter:** Erst messen, wenn beide Drahtenden frei sind. Solange der Draht noch an der Rolle hängt, misst man die Rolle mit, und die hat viel mehr Induktivität als die Spule. Den Anfang vor dem Wickeln verzinnen, nach 30 Windungen mit 40 cm Zuleitung abschneiden, das Ende verzinnen, messen (1 kHz wie bei der Originalantenne, 590 µH am 30.11.2026). Nötige Windungen: N_ziel = N · √(590 µH / L_gemessen), eine Windung macht bei 27 etwa 7 % (ca. 40 µH). Dann Windung für Windung abwickeln und nachmessen. Lieber knapp unter 590 µH bleiben: Fehlende Induktivität gleicht ein kleiner Kondensator parallel am Modul aus (100 pF entsprechen ca. 25 µH), zu viel nur, wenn man am Modul Kapazität wegnehmen kann. Die M8-Achse aus Stahl steckt mitten in der Spule und erhöht die Induktivität etwas: für den letzten Wert die Achse herausziehen (oder einmal mit und ohne messen) und Werkzeug, Handy und das LCR-Meter selbst ca. 20 cm entfernt halten. Endgültig abgleichen erst eingebaut, mit der endgültigen Zuleitung. **Neben Metall** (Vereinsfalle: Alu-Führungen, Stahlgitter) bei 100 kHz messen, bei 1 kHz wirken Wirbelströme im Metall kaum; die 97er dann auch bei 100 kHz als Bezug. Bei der 35er macht eine Windung ca. 10 %.
 
 ## ChipLeser_Fraestest
 

@@ -17,11 +17,12 @@ Aufruf:  python3 vergleich.py            (Standardtabellen)
          python3 vergleich.py --boden    (Kastenfalle: Antenne im Boden am Napf)
          python3 vergleich.py --ring-seite   (Ring plus Rechteckantenne links daneben)
          python3 vergleich.py --tuer     (Kastenfalle: Spule an der Türöffnung)
+         python3 vergleich.py --vereinstuer  (Vereinsfalle: Brett mit Spule in der Türführung)
 """
 import sys
 import numpy as np
-from feldmodell import (Antenne, rechteck, kreis, windungen_quadrat,
-                        windungen_rechteck, windungen_kreis, schleifen_feld, B_TH, L_ZIEL)
+from feldmodell import (Antenne, rechteck, kreis, windungen_quadrat, windungen_rechteck, windungen_kreis,
+                        schleifen_feld, gegeninduktivitaet, B_TH, L_ZIEL, MU0)
 
 LX, LY, LZ = 0.82, 0.37, 0.37   # Falle innen [m]
 YC = LY / 2
@@ -375,6 +376,85 @@ def kasten_tuer():
             f"{d} mm: {laenge*0.0175/(np.pi*(d/2)**2):.1f} Ω" for d in (0.3, 0.4, 0.5)))
 
 
+# Vereinsfalle: Brett mit Spule in der Türführung (Frage 30.11.2026). Die Tür läuft in zwei
+# Alu-Führungen, 37 cm auseinander; statt der Tür steckt ein Brett mit einer Spule darin, die
+# Katzen laufen hindurch. Spule in der Türebene x = 0, unterer Schenkel 1 cm über dem Boden.
+V_TUER_LAUF = raster((-0.25, 0.45), (YC - 0.08, YC + 0.08), (0.12, 0.25), (71, 9, 7))
+V_TUER_LAUF_L = raster((-0.25, 0.45), (YC + 0.03, YC + 0.06), (0.12, 0.25), (71, 4, 7))
+L_97_GEMESSEN = 590e-6      # 97er des ZC-134, gemessen 30.11.2026 bei 1 kHz
+
+
+def v_tuer(b, x=0.0, z0=0.01):
+    """Quadratische Spule b x b (Drahtmitte) in der Türebene der Vereinsfalle, auf 580 µH."""
+    return Antenne(rechteck([x, YC, z0 + b / 2], [0, 1, 0], [0, 0, 1], b, b), windungen_rechteck(b, b))
+
+
+def verein_tuer():
+    """Spule im Brett in der Türführung der Vereinsfalle, verglichen mit der Türspule der Kastenfalle,
+    die am 30.11.2026 gut gelesen hat. Ohne Metall gerechnet, dazu eine Abschätzung für einen
+    geschlossenen Metallring (Gitterrand oder Führungen mit Querstreben) dicht hinter der Spule."""
+    ref97 = Antenne(rechteck([0, 0, 0], [1, 0, 0], [0, 1, 0], 0.097, 0.097), windungen_quadrat(0.097))
+    achse97 = lambda d: np.linalg.norm(ref97.feld(np.array([[0.0, 0.0, d]]))[0])
+    tuer = k_rechteck_quer(0.0, 0.222, -0.012, 0.232)          # Kastenfalle, 222 x 244
+    mitte = lambda a: np.array([[a.punkte[:, 0].mean(), a.punkte[:, 1].mean(), a.punkte[:, 2].mean()]])
+    achse = lambda a, d: abs(a.feld(mitte(a) + [d, 0.0, 0.0])[0, 0])
+    eichung = [("97er 18 cm (Händler)", 1.0), ("97er 15 cm", B_TH / achse97(0.15)),
+               ("97er 11 cm", B_TH / achse97(0.11))]
+    groessen = (0.30, 0.33, 0.35)
+
+    print("\n== Vereinsfalle: Spule im Brett in der Türführung, kein Metall gerechnet ==")
+    print(f"Windungen für {L_97_GEMESSEN*1e6:.0f} µH (97er gemessen), Kupferlackdraht 0,3 mm, 2 x 40 cm Zuleitung:")
+    for name, b, h in [("Türspule Kastenfalle 222x244", 0.222, 0.244)] + [(f"{b*100:.0f} x {b*100:.0f} cm", b, b)
+                                                                       for b in groessen]:
+        N = windungen_rechteck(b, h) * np.sqrt(L_97_GEMESSEN / L_ZIEL)
+        n = round(N)
+        laenge = 2 * (b + h) * n + 0.8
+        print(f"  {name:30s} N = {N:4.1f} -> {n}, Draht {laenge:4.1f} m, {laenge*0.0175/(np.pi*0.15**2):3.1f} Ω, "
+              f"eine Windung = {((n + 1)**2/n**2 - 1)*100:.0f} %")
+
+    print("\nFeld auf der Achse (Chip längs) im Verhältnis zur Türspule der Kastenfalle, gleicher Strom:")
+    for b in groessen:
+        print(f"  {b*100:.0f} x {b*100:.0f} cm: " + ", ".join(
+            f"{d*100:.0f} cm vor der Spule {achse(v_tuer(b), -d)/achse(tuer, -d):.2f}" for d in (0.0, 0.05, 0.10, 0.20)))
+    print("Lesereichweite auf der Achse (cm vor der Spulenebene), wenn die 97er im Freifeld r schafft:")
+    for r in (0.11, 0.13, 0.15):
+        teile = []
+        for name, a in [("Türspule", tuer)] + [(f"{b*100:.0f}er", v_tuer(b)) for b in groessen]:
+            grenze = achse97(r)
+            d = next((d for d in np.arange(0, 0.6, 0.0025) if achse(a, -d) < grenze), None)
+            teile.append(f"{name} {d*100:.1f}" if d else f"{name} -")
+        print(f"  97er {r*100:.0f} cm: " + ", ".join(teile))
+
+    print("\nLauf durch die Tür: Nacken 12-25 cm hoch, ±8 cm, von 25 cm davor bis 45 cm dahinter. "
+          "Min = schwächste Laufbahn (bestes Feld unterwegs), links = Chip 3-6 cm links (längs / quer).")
+    for titel, f in eichung:
+        print(f"-- {titel}: Reserven x {f:.2f}")
+        for b in groessen:
+            a = v_tuer(b)
+            r = lambda zone, e: f * reserve([a], zone[0], e).reshape(zone[1]).max(axis=0)
+            rl, rll, rlq = r(V_TUER_LAUF, E_H), r(V_TUER_LAUF_L, E_H), r(V_TUER_LAUF_L, E_Q)
+            print(f"   {b*100:.0f} x {b*100:.0f} cm: Min {rl.min():4.1f}, >=2 {(rl >= 2).mean()*100:4.0f} %, "
+                  f"links {(rll >= 2).mean()*100:4.0f} % / {(rlq >= 1).mean()*100:4.0f} %")
+
+    print("\nGeschlossener Metallring 37 x 37 cm hinter einer 35 x 35-Spule (Gitterrand oder Führungen, oben und "
+          "unten leitend verbunden), Ring als eine Windung, Draht Ø 2 mm. Bei 134 kHz, ohne Nachstimmen:")
+    sp = rechteck([0, 0, 0], [0, 1, 0], [0, 0, 1], 0.35, 0.35)
+    L1 = lambda a, r: 2 * MU0 * a / np.pi * (np.log(a / r) - 0.774)
+    w = 2 * np.pi * 134.2e3
+    P = np.array([[0.0, 0.0, 0.0], [-0.10, 0.0, 0.0]])
+    for dx in (0.01, 0.03, 0.05):
+        ring = rechteck([dx, 0, 0], [0, 1, 0], [0, 0, 1], 0.37, 0.37)
+        M, Ls, Lr = gegeninduktivitaet(sp, ring), L1(0.35, 0.0015), L1(0.37, 0.001)
+        teile = []
+        for R in (0.0, 1.0, 3.0):
+            i2 = -1j * w * M / (R + 1j * w * Lr)                # Ringstrom je A Spulenstrom
+            b0, b1 = schleifen_feld(P, sp)[:, 0], schleifen_feld(P, ring)[:, 0]
+            rel = np.abs(b0 + i2 * b1) / np.abs(b0)
+            teile.append(f"R {R:.0f} Ω: L {np.real(Ls + M * i2)/Ls*100:3.0f} %, Feld {rel[0]*100:3.0f} %")
+        print(f"  {dx*100:.0f} cm dahinter (k = {M/np.sqrt(Ls*Lr):.2f}): " + " | ".join(teile))
+    print("  Bei 1 kHz ist der Blindwiderstand des Rings über 100-mal kleiner, dort wirkt er kaum: Metall bei 100 kHz messen.")
+
+
 def koppelfaktor(sender, empfaenger, n=41):
     """Koppelfaktor k = M / L zweier auf 580 µH abgestimmter Antennen, ohne Gitter.
     Fluss der Senderschleife durch die Fläche der (rechteckigen) Empfängerschleife."""
@@ -455,6 +535,8 @@ if __name__ == "__main__":
         ring_seite()
     elif "--tuer" in sys.argv:
         kasten_tuer()
+    elif "--vereinstuer" in sys.argv:
+        verein_tuer()
     else:
         for s in (0.03, 0.05):
             for k in (1.0, 0.5):

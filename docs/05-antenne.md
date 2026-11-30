@@ -4,6 +4,7 @@
 
 - **Vereinsfalle mit Stahlgitter:** Ein Ring um den Futternapf ist mit großem Abstand die beste Lösung. Die Deckenmontage scheidet auch mit Abstand zum Gitter aus.
 - **Eigenbau-Falle ohne Gitter:** Eine **Zylinderspule um den Fallenkörper** ist die beste Lösung, eine Antenne reicht. Siehe [Eigenbau-Falle ohne Gitter](#eigenbau-falle-ohne-gitter).
+- **Vereinsfalle, Test ab 30.11.2026:** Brett mit einer Spule 35 × 35 cm statt der Tür in der Türführung, die Katzen laufen hindurch (Prinzip der Türspule der Kastenfalle). Ohne Metall gerechnet reicht es gut; ob Alu-Führungen und Gitter es zulassen, zeigt erst die Messung bei 100 kHz. Siehe [Brett mit Spule in der Türführung](#brett-mit-spule-in-der-türführung-test-ab-30112026).
 
 ## Simulationsergebnisse
 
@@ -117,6 +118,50 @@ Vorgehen: ein paar Windungen mehr wickeln, mit dem **LCR-Meter** messen, Windung
 - **Abstand zum Gitter** mindestens 3–4 cm, mehr ist besser. Alternativ **Ferritfolie** für 125/134 kHz zwischen Antenne und Gitter.
 - **Seitenmontage außen:** Das Gitter vor der Antenne durch eine **Polycarbonatplatte** ersetzen, mindestens doppelt so groß wie die Antenne, damit kein Metallrahmen eng um die Spule liegt.
 - Antenne **über bzw. hinter dem Köder** platzieren, denn dort senkt die Katze den Kopf.
+
+## Brett mit Spule in der Türführung (Test ab 30.11.2026)
+
+**Anlass:** Die selbst gewickelte Türspule der Kastenfalle (222 × 244 mm, [08](08-erkennung-und-chippruefung.md#antenne-an-der-türöffnung)) liest laut Entwickler sehr gut (30.11.2026). Das Prinzip soll jetzt an der Vereinsfalle laufen: Ihre Tür (vorn, ein Brett) läuft in zwei Alu-Führungen, 37 cm auseinander, „2 mm dick“ (ob Schlitzbreite oder Materialstärke, noch klären). Statt der Tür steckt für den Test ein Brett mit einer **Spule 35 × 35 cm** (Drahtmitte) in den Führungen, die Katzen laufen hindurch. An der Falle wird nichts umgebaut, das Brett wird nur eingesteckt. Rechnung: `cd sim && python3 vergleich.py --vereinstuer`.
+
+| Spule (Drahtmitte) | Windungen für 590 µH | Draht 0,3 mm (mit 2 × 40 cm Zuleitung) | Gleichstromwiderstand | eine Windung mehr |
+|---|---|---|---|---|
+| Türspule Kastenfalle 222 × 244 | 27 | 26 m | 6,4 Ω | +8 % |
+| 30 × 30 cm | 23 | 28 m | 7,0 Ω | +9 % |
+| 33 × 33 cm | 22 | 30 m | 7,4 Ω | +9 % |
+| **35 × 35 cm** | **21** | **30 m** (gewickelt werden 24: 34 m) | **7,5 Ω** | **+10 %** |
+
+Hat die Türspule 27 Windungen, liegt das Modell dort 2 % neben der Messung (577 statt 578,9 µH). Wickeln mit der [Wickelschablone](../cad/README.md#wickelschablone), `SPULE = 'vereinsfalle'` (Rev. 2): 24 Windungen, dann abnehmen.
+
+**Ohne Metall gerechnet** (gleicher Strom wie die 97er, Chip längs):
+
+- In der Spulenmitte hat die 35er nur ca. **die Hälfte des Felds der Türspule** (0,52): größere Fläche, weniger Windungen bei gleicher Induktivität. Weiter vorn gleicht sich das aus (10 cm davor 0,74, 20 cm davor 1,09).
+- Reichweite auf der Achse fast wie die Türspule: schafft die 97er im Freifeld 15 cm, sind es ca. 20 cm vor der Spulenebene (Türspule 19,5), bei 13 cm ca. 15,5 (16), bei 11 cm ca. 9,5 (12,5).
+- Lauf durch die Tür (Nacken 12–25 cm hoch, ±8 cm): schwächste Laufbahn Reserve **3,0** bei 15 cm Reichweite der 97er (5,0 bei 18 cm, 1,4 bei 11 cm), also bei 15 cm überall ≥ 2. Ein quer liegender Chip liest kaum, wie bei der Türspule der Kastenfalle.
+- 30 × 30 wäre etwas stärker (Reserve 3,9 statt 3,0) und läge weiter vom Alu weg, lässt aber eine kleinere Öffnung.
+
+**Metall ist hier das eigentliche Risiko,** das Modell rechnet ohne. Der Draht liegt ca. 1 cm neben den Alu-Führungen, das Stahlgitter beginnt direkt dahinter.
+
+- Gefährlich ist ein **geschlossener Metallring um die Öffnung**: Gitter ringsum leitend verbunden (verschweißt, Drahtringe, Alu-Leisten) oder die Führungen oben und unten über Metall verbunden. Abschätzung mit einem Ring 37 × 37 cm, 1 cm hinter der Spule: bei 1 Ω Ringwiderstand L −16 %, Feld 75 %; ideal leitend L −26 %, Feld 56 %. 5 cm dahinter Feld 87 % bzw. 78 %. Ohne Nachstimmen kostet die Verstimmung noch mehr (−16 % L = Resonanz +9 %).
+- Offene Teile (eine einzelne Führung, Gitterflächen ohne Verbindung um die Ecken) senken L nur um wenige Prozent, das gleicht der Abgleich aus.
+- **Bei 1 kHz sieht das LCR-Meter das nicht:** Dort ist der Blindwiderstand eines solchen Rings über 100-mal kleiner, er wirkt kaum. Neben Metall immer **bei 100 kHz** messen, auch die 97er als Bezug.
+
+**Vorgehen** (Schritte 23–25 in [06](06-testplan.md#vereinsfalle-brett-mit-spule-in-der-türführung-05)):
+
+1. **Durchgang** mit dem Multimeter: linke gegen rechte Führung, Führung gegen Gitter, Gitter links gegen rechts, oben und Boden. Wenige Ohm oder weniger heißt: Es kann einen geschlossenen Ring geben.
+2. **Vortest mit der vorhandenen Türspule:** bei 100 kHz L und Rs frei messen, dann mittig in die Türebene der Falle halten (Tür heraus) und noch einmal. Danach dort ein Lesetest mit dem Testchip am Stab. Das zeigt, wie viel das Metall ausmacht, bevor die große Spule gewickelt ist.
+3. **Wickeln:** 24 Windungen auf die Schablone, mit Zuleitung 2 × 40 cm.
+4. **Abgleich eingebaut:** Brett mit Spule in die Führung stecken, bei 100 kHz messen und Windungen abnehmen, bis L der 97er bei 100 kHz entspricht. Die freie Messung dient nur dem Vergleich.
+5. **Lesetest** wie Schritt 11 in [06](06-testplan.md) (Chip am Stab, längs, 25 cm davor bis 30 cm dahinter, 12/18/24 cm hoch, mittig und ±8 cm), erst danach Katzen.
+
+**Brett und Sicherheit:**
+
+- Die **Tür für den Test herausnehmen** und die Falle ausschalten, damit der Hubmagnet nicht auslöst und nichts auf das Brett fällt.
+- Die Öffnung im Brett mindestens so groß wie die Öffnung der Falle. Der Draht liegt im Rahmen darum, **mindestens 1 cm innerhalb der Kanten der Führungen** (nicht unter dem Alu), besser 2–3 cm.
+- Spule auf der Außenseite (weg vom Fallenrahmen, damit sie beim Einschieben nicht schleift), ganz abgedeckt (Klebeband oder Abdeckleiste), kein Draht für die Katze erreichbar. Kein Metall am Brett: kleben oder Kunststoffschrauben.
+- Untere Leiste flach und gerundet, die Katze steigt darüber. Zuleitung oben heraus, verdrillt, Modul nicht neben Hubmagnet oder Akku.
+- Ist der Schlitz 2 mm breit: Brett 2 mm (Polycarbonat oder Modellbausperrholz) und die Spule außen aufkleben, oder ein dickeres Brett, an den Rändern auf 2 mm abgesetzt.
+
+**Noch messen:** Schlitzbreite und wie weit die Führungen das Brett überdecken, lichte Öffnung der Falle vorn (B × H), was die Führungen oben und unten verbindet, Boden unter der Tür, Höhe der Führungen.
 
 ## Eigenbau-Falle ohne Gitter
 

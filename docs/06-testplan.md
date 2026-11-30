@@ -54,6 +54,14 @@ Zwei Testplatten mit von unten eingefräster Antenne: Platte R mit der gekauften
 21. **Einflüsse:** P1 senkrecht auf dem Boden des Testraums und auf einem 20 cm hohen Karton (Metall im Boden), mit frischer und gebrauchter Batterie, mit und ohne ESP32, Platte R gegen den freien Aufbau.
 22. **Fresstest:** je Katze Chipnummer, Chiplage und Nackenhöhe beim Fressen notieren. Je Platte und Napfmarke (0, 5, 10) mindestens 5 Besuche: gelesen ja oder nein, Zeit bis zur Lesung, Haltung. Nur unter Aufsicht. Auswertung mit `cd sim && python3 fraestest.py --hoehe <cm>` (P1 senkrecht an Platte R).
 
+### Vereinsfalle: Brett mit Spule in der Türführung ([05](05-antenne.md#brett-mit-spule-in-der-türführung-test-ab-30112026))
+
+Statt der Tür steckt ein Brett mit einer Spule 35 × 35 cm in den Alu-Führungen, die Katzen laufen hindurch. Tür für den Test herausnehmen, Falle ausschalten, nichts an der Falle umbauen. Werte in [Vereinsfalle: Brett in der Türführung (gemessen)](#vereinsfalle-brett-in-der-türführung-gemessen).
+
+23. **Metall prüfen:** Durchgang mit dem Multimeter zwischen linker und rechter Führung, Führung und Gitter, Gitter links, rechts, oben und Boden. Maße notieren: Schlitzbreite, wie weit die Führungen das Brett überdecken, lichte Öffnung vorn, Höhe der Führungen. **97er bei 100 kHz** messen (Bezug, bisher nur 1 kHz). **Vortest mit der Türspule 222 × 244:** bei 100 kHz L und Rs frei, dann mittig in der Türebene der Falle (Tür heraus), danach Lesetest dort.
+24. **Spule 35 × 35 wickeln** (Wickelschablone `SPULE = 'vereinsfalle'`, 24 Windungen), bei 100 kHz frei messen, dann im Brett in der Führung. Windungen abnehmen, bis L eingebaut der 97er bei 100 kHz entspricht (eine Windung ca. 10 %). Weicht L eingebaut mehr als 5 % von frei ab oder steigt Rs deutlich, gibt es Metall in der Nähe, das mitwirkt: notieren.
+25. **Lesetest:** ZC-134 mit der Spule statt der 97er, gleiche Versorgung (9-V-Block oder Akku direkt). Transponder am Stab waagerecht längs von 25 cm vor der Tür bis 30 cm dahinter, 12, 18 und 24 cm hoch, mittig und 8 cm links und rechts, Strecke mit Lesung notieren. Ergebnis gegen `python3 vergleich.py --vereinstuer` halten. Erst danach Katzen durchlaufen lassen, unter Aufsicht.
+
 ## Moduldaten (gemessen)
 
 Aus der Inbetriebnahme, siehe [09](09-testbox.md).
@@ -87,6 +95,8 @@ Ziel für jede selbst gewickelte Spule: dieselbe Induktivität wie die Originala
 | Ring Ø 130 des FK-134H | | 110 | | | | | Händler: 590 µH |
 | Türspule 222 × 244 (gewickelt, vor dem Abgleich) | | | | | | | Windungen: … |
 | Türspule nach dem Abgleich | 30.11.2026 | 2 × 40 cm (geplant) | **578,9 µH** (vermutlich 1 kHz) | | | | Auf der Wickelschablone, M8-Achse herausgezogen, die vier M3-Schrauben drin. Windungen: noch nachtragen. 1,9 % unter der 97er (590 µH): passt, eine Windung mehr wären ca. +7 %. Für 134,2 kHz braucht sie ca. 46 pF mehr Schwingkreiskapazität als die 97er (2430 statt 2384 pF), erst nach dem Lesetest entscheiden. Noch messen: von der Schablone abgenommen, ESR bzw. Q bei 1 kHz |
+| Spule 35 × 35 Vereinsfalle, frei | | 2 × 40 cm | | | | | 100 kHz, auf dem Holztisch. Windungen: … |
+| Spule 35 × 35 Vereinsfalle, im Brett in der Türführung | | 2 × 40 cm | | | | | 100 kHz, Tür heraus. Ziel: L wie die 97er bei 100 kHz. Windungen: … |
 
 ## Strom der Schaltung (gemessen)
 
@@ -249,6 +259,7 @@ Reichweite d_max = größter Abstand mit mindestens 9 von 10 Lesungen, d_ein = e
 | 26.11.2026 | – | Lesen nicht geprüft | Napfstation | – | ESP32 per USB am Mac | keiner | – | Inbetriebnahme: Teststation-Firmware 1.2 geflasht, Speicher (LittleFS) beim ersten Start angelegt. iPhone-App nach 3,5 s per BLE verbunden, Uhr gestellt, Besuche und Sensorbesuche abgefragt, `live` 0 angenommen | NimBLE-Arduino 1.4.2 mit dem iPhone bestätigt. VL53L0X zuerst nicht gefunden: SDA und SCL vertauscht (I²C-Scan: 0x29 nur mit SDA an GPIO 22, SCL an GPIO 21). Nach dem Tauschen erkannt, Modell-ID 0xEE, 10 Hz, 0 I²C-Fehler. Werte am Schreibtisch dauernd 18–25 mm, Ursache offen (etwas vor dem Sensor oder Schutzfolie). Aufbau 0 (nicht gesetzt, Tab Aufbau ausgeblendet) |
 | 26.11.2026 | – | ZC-134 (Bauart WL-134), Napfstation, Variante A | Originalantenne 97 × 97 mm flach im Sockel | ohne Gitter | NP-F750 laut Aufbau, U nicht gemessen; ESP32 per USB am Mac | Testchip `901 021000239915` | senkrecht über der Antennenmitte, ca. 2–3 cm über dem Sockel | Modul liest (blaue LED bei jedem Hinhalten), zuerst aber **kein Byte an GPIO 26** (Mithörer: keine Flanken). Gegen GND des ESP32: TXD 3,27 V, GPIO 26 3,25 V (Soll TXD ca. 4,5 V). Nach einer Änderung an der Verkabelung saubere 30-Byte-Pakete bei jedem Hinhalten, Nummer bis in die App | Abstand nicht gemessen. Was geändert wurde, ist nicht notiert; vermutet war eine fehlende gemeinsame Masse. Die einzige frühere Lesung (999 000000123456) kam vom Selbsttest, der über GPIO 25 → R6 läuft und das Modul nicht braucht |
 | bis 20.11.2026 | – | ZC-134 (Bauart WL-134) | Originalantenne 97 × 97 mm (hohle Drahtspule, außen 100, innen 97, 1,8 mm dick) | ohne Gitter | nicht notiert (Batterie) | nicht notiert | nicht notiert | **ca. 15 cm** (Angabe 20.11.2026, Messart nicht notiert) | Noch nicht zur Kalibrierung: Chipgröße, Batterie und ob d_max oder d_ein fehlen. Für die Teststation vorläufig `python3 sim/teststation.py --reichweite 15` ([11](11-teststation-napf.md)) |
+| 30.11.2026 | – | ZC-134 (Bauart WL-134) | Türspule 222 × 244 mm, selbst gewickelt (578,9 µH auf der Schablone) | ohne Gitter | nicht notiert | nicht notiert | nicht notiert | **liest sehr gut** (Angabe des Entwicklers) | Abstände nicht notiert. Nachtragen: Windungen, Reichweite auf der Achse, dieselbe Messung mit der 97er am selben Modul. Daraufhin Test an der Vereinsfalle geplant (Schritte 23–25) |
 | | | | | | | | | | |
 
 ## Laser: Materialtest für die Teststation
@@ -294,6 +305,22 @@ Ausschnitte aus `cad/Napfstation/Napfstation.py` mit `PASSPROBE = True` ([12](12
 | offen | Runde Antenne in der zweiten linken Seitenwand (Rev. 27, zum Tauschen gegen die 97er-Wand): FK-134H mit C1, Trimmer und Elko in der Tasche, Trimmer in der Wand auf größten Modulstrom (Strom notieren). Reichweite im Gang wie bei der 97er-Wand: Testchip längs, 3 und 6 cm neben der Wand, auf Höhe der vorderen Kante des Rings und 3 cm davor. Dicke des Rings messen (`RUND_DICKE`). Dann je einige Tage runde und 97er-Wand, derselbe flache Sockel mit leerer Nut, Zeitpunkt jedes Tauschs notieren | – | Modell (`sim/teststation.py`, Teil 10) mit den gemessenen 11 cm: 24 / 88 % (Nacken irgendwo / Chip links), die 97er in der Wand bei 11 cm 24 / 82 %, bei 15 cm 56 / 100 %. In der rechten Wand 0 % mit dem Chip links ([12](12-napfstation.md#runde-antenne-in-der-seitenwand-rev-27)) |
 | offen | Runde Antenne: Dicke des Rings, Modulstrom nach dem Abgleich, Messbedingungen der 11 cm (Chip, Versorgung) | – | `RUND_DICKE` eintragen, Reichweite mit der 97er vergleichen, erst dann Sockel_rund drucken |
 | offen | Sockel_geneigt (Rev. 15) mit der echten Antenne: Schrägschlitz (3,0 mm, vorn 1,5 mm Spiel), Spule unten auf dem Boden, Zuleitung (ca. 96 mm nötig) | – | klemmt die Spule: `SCHLITZ_SPIEL` erhöhen; reicht die Zuleitung nicht: Modul in der Box weiter nach vorn oder verlängern ([12](12-napfstation.md#antennenzuleitung)) |
+
+## Vereinsfalle: Brett in der Türführung (gemessen)
+
+Schritte 23–25, Plan in [05](05-antenne.md#brett-mit-spule-in-der-türführung-test-ab-30112026).
+
+| Datum | Messung | Ergebnis | Bemerkung |
+|---|---|---|---|
+| | Durchgang linke – rechte Führung (Ω) | | |
+| | Durchgang Führung – Gitter (Ω) | | |
+| | Durchgang Gitter links – rechts – oben – Boden (Ω) | | |
+| | Maße: Schlitzbreite, Überdeckung der Führungen, lichte Öffnung vorn (B × H), Höhe der Führungen | | |
+| | 97er bei 100 kHz: L / Rs | | Bezug für den Abgleich |
+| | Türspule 222 × 244 bei 100 kHz: frei / in der Türebene der Falle (L, Rs) | | Vortest |
+| | Türspule 222 × 244 in der Türebene: Lesestrecke längs, mittig 18 cm hoch | | Vortest |
+| | Spule 35 × 35: Lesestrecke längs (mittig / 8 cm links / 8 cm rechts; 12 / 18 / 24 cm hoch) | | Modell (97er 15 cm): ca. 20 cm vor der Spulenebene auf der Achse |
+| | Katzen: Durchgänge / davon gelesen | | |
 
 ## Katzen: Chiplage und Lesung
 

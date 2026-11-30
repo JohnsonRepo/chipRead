@@ -3,7 +3,12 @@
 # Wunsch des Entwicklers 30.11.2026: ein druckbares Modell, um die Spule für die
 # Türöffnung der Kastenfalle zu wickeln (docs/08, "Antenne an der Türöffnung").
 # Gilt auch für die Probespule aus docs/06, Schritt 11, und für andere Rechteckspulen
-# bis ca. 400 × 400 mm (DRAHT_B, DRAHT_H unten ändern).
+# bis ca. 400 × 400 mm. SPULE unten wählt die Spule:
+#   'kastenfalle'   Türspule der Kastenfalle 222 × 244 mm (Rev. 1, so gedruckt)
+#   'vereinsfalle'  Spule 350 × 350 mm für ein Brett in der Türführung der Vereinsfalle
+#                   (docs/05, Wunsch 30.11.2026)
+# Nabe und Arme gehören zur Spulengröße (die Schlitze der Nabe zeigen zu den Ecken),
+# die Kappen passen zu beiden.
 #
 #              Kappe (aufgesteckt)        Draufsicht, eine Ecke
 #           ┌──────────┐                        ┌─────────────╮  ← Kappe, ragt 4 mm über
@@ -51,20 +56,33 @@ except ImportError:            # außerhalb von Fusion: nur Maßprüfung
     adsk = None
 
 SKRIPT_NAME = 'Wickelschablone'  # = Dateiname des Skripts
-REVISION = 1                     # bei jeder Änderung hochzählen
+REVISION = 2                     # bei jeder Änderung hochzählen
 # r1: Erste Fassung (30.11.2026): Nabe auf M8-Achse, vier Arme mit Eckpfosten (Ecken R 2,5),
 #     aufgesteckte Kappen mit Klemmrippen, für die Türspule 222 x 244 mm (Drahtmitte).
+# r2: Schalter SPULE (30.11.2026): zusätzlich 350 x 350 mm für die Vereinsfalle, mit 10 mm dicken
+#     Armen (233 mm lang statt 151 mm) und eigener Nabe (Schlitze unter 45°). 'kastenfalle' wie r1.
 
-# --- Spule (docs/08, python3 sim/vergleich.py --tuer) ------------------------------
-DRAHT_B = 222.0                # Drahtmitte quer (x), Türspule: senkrechte Schenkel 111 mm neben der Mitte
-DRAHT_H = 244.0                # Drahtmitte hoch (y), Türspule: 12 mm unter dem Boden bis 12 mm über der Öffnung
+# --- Spule ------------------------------------------------------------------------
+SPULE = 'vereinsfalle'         # Schlüssel aus SPULEN
+SPULEN = {
+    # b x h = Drahtmitte (mm); n_start = Startwert für 590 µH (Modell, python3 sim/vergleich.py
+    # --tuer bzw. --vereinstuer); n_wickeln = so viele wickeln, dann abnehmen; arm_d = Dicke der
+    # Arme (lange Arme dicker, der Draht drückt außermittig auf die Pfosten); nut = Breite der Nut,
+    # in die das Bündel später kommt (nur für die Prüfung), None = keine Nut
+    'kastenfalle': dict(b=222.0, h=244.0, n_start=27, n_wickeln=30, arm_d=6.0, nut=3.0,
+                        name='Türspule der Kastenfalle (docs/08)'),
+    'vereinsfalle': dict(b=350.0, h=350.0, n_start=21, n_wickeln=24, arm_d=10.0, nut=None,
+                         name='Brett in der Türführung der Vereinsfalle (docs/05)'),
+}
+DRAHT_B = SPULEN[SPULE]['b']   # Drahtmitte quer (x)
+DRAHT_H = SPULEN[SPULE]['h']   # Drahtmitte hoch (y)
 DRAHT_D = 0.30                 # Kupferlackdraht, blank
 DRAHT_D_LACK = 0.33            # mit Lack (Grad 1)
-N_START = 27                   # Startwert für 580 µH (Modell), danach mit dem LCR-Meter abgleichen
-N_WICKELN = 30                 # so viele wickeln, dann abnehmen
+N_START = SPULEN[SPULE]['n_start']
+N_WICKELN = SPULEN[SPULE]['n_wickeln']
 ZULEITUNG = 400.0              # Anfang und Ende je so lang stehen lassen
 FUELLFAKTOR = 0.8              # gewickeltes Bündel: Anteil Draht gegenüber dichtester Lage
-NUT_B = 3.0                    # Nut im Stirnbrett, in die das Bündel später kommt (nur für die Prüfung)
+NUT_B = SPULEN[SPULE]['nut']   # Nut, in die das Bündel später kommt (nur für die Prüfung)
 
 # --- Eckpfosten und Flansche --------------------------------------------------------
 WICKEL_H = 3.0                 # Wickelraum zwischen Arm und Kappe (Bündelhöhe, = Nuttiefe im Holz minus Luft)
@@ -82,7 +100,7 @@ KAPPE_PRESS = 0.15             # so weit drücken die Rippen in die Taschenwand
 RIPPE_D = 1.0                  # Klemmrippen am Pfosten, je zwei an den zwei Innenseiten
 
 # --- Arme und Nabe ------------------------------------------------------------------
-ARM_D = 6.0                    # Dicke der Arme (= unterer Flansch)
+ARM_D = SPULEN[SPULE]['arm_d'] # Dicke der Arme (= unterer Flansch)
 ARM_B = 14.0                   # Breite der Arme
 NABE_D = 84.0                  # Durchmesser der Nabe
 NABE_UNTEN = 6.0               # Nabe reicht so weit unter die Arme (Boden der Schlitze, Mutterntaschen)
@@ -110,6 +128,11 @@ MATERIAL_PRAEFIX = [('Nabe', 'PLA'), ('Arm_', 'PLA'), ('Kappe_', 'PLA'), ('Bohrl
 # =============================================================================
 # Maße (ohne Fusion)
 # =============================================================================
+
+def schraube_m3():
+    """Länge der M3-Schrauben durch Arm und Nabe bis in die Mutter (Normlängen)."""
+    return next(l for l in (12, 16, 20, 25) if l >= ARM_D + NABE_UNTEN)
+
 
 def buendel():
     """Dicke des Drahtbündels quer zur Wickelfläche (mm)."""
@@ -221,10 +244,11 @@ def pruefen():
     umfang = 2 * (DRAHT_B + DRAHT_H) - (8 - 2 * math.pi) * rc
     laenge = (N_WICKELN * umfang + 2 * ZULEITUNG) / 1000.0
     ohm = laenge * CU_RHO / (math.pi * (DRAHT_D / 2) ** 2)
-    zeilen.append('Spule: Drahtmitte {:.0f} x {:.0f} mm, Ecken R {:.1f} (Bündel innen R {:.1f}), Umfang {:.0f} mm'.format(
+    zeilen.append('Spule {!r}: {}'.format(SPULE, SPULEN[SPULE]['name']))
+    zeilen.append('  Drahtmitte {:.0f} x {:.0f} mm, Ecken R {:.1f} (Bündel innen R {:.1f}), Umfang {:.0f} mm'.format(
         DRAHT_B, DRAHT_H, rc, ECKE_R, umfang))
     zeilen.append('  {} Windungen {:.2f} mm mit 2 x {:.0f} cm Zuleitung: {:.1f} m Draht, ca. {:.1f} Ohm '
-                  '(Startwert {} Windungen für 580 µH)'.format(N_WICKELN, DRAHT_D, ZULEITUNG / 10, laenge, ohm, N_START))
+                  '(Startwert {} Windungen für 590 µH)'.format(N_WICKELN, DRAHT_D, ZULEITUNG / 10, laenge, ohm, N_START))
     zeilen.append('  Wickelflächen {:.1f} x {:.1f} mm, Wickelraum {:.1f} mm hoch, Bündel ca. {:.1f} mm dick'.format(
         2 * xi, 2 * yi, WICKEL_H, b))
 
@@ -232,8 +256,10 @@ def pruefen():
     if b > BORD - 1.0:
         fehler.append('Bündel {:.1f} mm dick, Flansche ragen nur {:.1f} mm über (BORD oder WICKEL_H erhöhen)'.format(b, BORD))
     # Bündel passt in eine eckig gefräste Nut NUT_B (Bündel mittig, innere Nutecke scharf)
-    stoerung = math.sqrt(2) * (ECKE_R + b / 2 - NUT_B / 2) - ECKE_R
-    if b > NUT_B - 0.5:
+    stoerung = math.sqrt(2) * (ECKE_R + b / 2 - (NUT_B or 0) / 2) - ECKE_R
+    if NUT_B is None:
+        pass
+    elif b > NUT_B - 0.5:
         fehler.append('Bündel {:.1f} mm dick, Nut im Stirnbrett nur {:.1f} mm breit'.format(b, NUT_B))
     elif stoerung > 0.05:
         zeilen.append('  Hinweis: In einer eckig gefrästen {:.0f}-mm-Nut drückt die innere Nutecke {:.1f} mm ins Bündel, '
@@ -268,8 +294,11 @@ def pruefen():
         fehler.append('Nabe: Schlitze nur {:.1f} mm auseinander'.format(wand))
     if not SCHLITZ_R < SCHRAUBE_R < NABE_D / 2 - MUTTER_SW:
         fehler.append('Nabe: M3-Schraube liegt nicht im Schlitz')
-    zeilen.append('Nabe Ø {:.0f} mm, Arme unter {:.1f}° / {:.1f}°, Wand zwischen den Schlitzen mindestens {:.1f} mm, '
-                  'Achsloch Ø {:.1f}'.format(NABE_D, math.degrees(winkel[0]), math.degrees(winkel[1]) % 360, wand, ACHSE_D))
+    zeilen.append('Nabe Ø {:.0f} x {:.0f} mm, Arme unter {:.1f}° / {:.1f}°, Wand zwischen den Schlitzen mindestens {:.1f} mm, '
+                  'Achsloch Ø {:.1f}'.format(NABE_D, NABE_UNTEN + ARM_D, math.degrees(winkel[0]),
+                                            math.degrees(winkel[1]) % 360, wand, ACHSE_D))
+    zeilen.append('  M3-Schrauben {} mm lang (Arm {:.0f} + Nabe darunter {:.0f} mm)'.format(
+        schraube_m3(), ARM_D, NABE_UNTEN))
 
     # Arm: Steg bleibt innerhalb der Wickelflächen, Ankerloch im Steg, Rippen am Pfosten
     if any(x > xi - 1 or y > yi - 1 for x, y in m['steg']):
@@ -674,11 +703,14 @@ def hinweise(m):
         'Arme flach wie im Modell, Pfosten nach oben. Nabe mit der Unterseite (Mutterntaschen) aufs Bett. '
         'Kappen umgedreht, Oberseite aufs Bett. Arm_1 = Arm_3 und Arm_2 = Arm_4, die beiden Paare sind '
         'gespiegelt. REF_Spule nicht drucken, Bohrlehre_Nabe (ausgeblendet) nur zum Prüfen der Löcher.',
-        'Kaufteile: 4 Schrauben M3 x 12 mit 4 Muttern M3; Achse M8 (Schraube M8 x 60 oder Gewindestange) '
-        'mit 2 Muttern und 2 Scheiben.',
+        'Spule {!r} ({}). Nabe und Arme gehören zu dieser Spulengröße, die Kappen passen zu jeder. '
+        'Für die andere Spule SPULE oben im Skript umstellen.'.format(SPULE, SPULEN[SPULE]['name']),
+        'Kaufteile: 4 Schrauben M3 x {} mit 4 Muttern M3; Achse M8 (Schraube M8 x 60 oder Gewindestange) '
+        'mit 2 Muttern und 2 Scheiben.'.format(schraube_m3()),
         'Zusammenbau: Muttern von unten in die Nabe drücken, Arme von oben in die Schlitze legen (Ankerloch '
-        'zur Nabe hin), M3 x 12 von oben durch Arm und Nabe. Auf die M8-Achse stecken, die Schablone muss sich '
-        'lose drehen, Achse in den Schraubstock. Der Draht drückt die Arme beim Wickeln gegen den Anschlag.',
+        'zur Nabe hin), M3 x {} von oben durch Arm und Nabe. Auf die M8-Achse stecken, die Schablone muss sich '
+        'lose drehen, Achse in den Schraubstock. Der Draht drückt die Arme beim Wickeln gegen den Anschlag.'
+        .format(schraube_m3()),
         'Wickeln: Kappen abziehen. Drahtanfang {:.0f} cm stehen lassen, durch ein Ankerloch fädeln und mit '
         'Klebeband am Arm sichern. Kappen aufstecken. Drahtrolle auf einen Stift, damit sie sich dreht (Draht '
         'nie über die Rollenkante abziehen). {} Windungen = {} Umdrehungen, unter leichtem, gleichmäßigem Zug, '
@@ -686,10 +718,12 @@ def hinweise(m):
                                                                   ZULEITUNG / 10),
         'Abbinden: an jeder Seite zwischen den Pfosten 2-3 Stellen mit Kapton- oder Isolierband. Kappen abziehen '
         '(Fingernagel unter den inneren Rand), Spule nach oben abheben, die Ecken abbinden. Zuleitung verdrillen.',
-        'Abgleichen und einbauen wie in docs/08 ("Antenne an der Türöffnung"): Windungen bis zur Induktivität der '
-        'Originalantenne abnehmen (eine Windung ca. 7 %), fein über die Kondensatoren des Moduls, eingebaut nachstimmen.',
-        'Kappe zu stramm: KAPPE_PRESS auf 0,1 senken, zu lose: auf 0,2 erhöhen. Andere Spule: DRAHT_B, DRAHT_H, '
-        'N_WICKELN oben im Skript ändern und neu laufen lassen.',
+        'Abgleichen und einbauen wie in docs/08 ("Antenne an der Türöffnung") bzw. docs/05 (Vereinsfalle): '
+        'Windungen bis zur Induktivität der Originalantenne abnehmen (eine Windung ca. {:.0f} %), fein über die '
+        'Kondensatoren des Moduls, eingebaut nachstimmen. Neben Metall bei 100 kHz messen, nicht bei 1 kHz.'
+        .format(((N_START + 1) ** 2 / N_START ** 2 - 1) * 100),
+        'Kappe zu stramm: KAPPE_PRESS auf 0,1 senken, zu lose: auf 0,2 erhöhen. Andere Spule: einen Eintrag in '
+        'SPULEN anlegen, SPULE darauf stellen und neu laufen lassen.',
     ]
 
 
@@ -705,7 +739,7 @@ def run(context):
 
         doc = app.documents.add(adsk.core.DocumentTypes.FusionDesignDocumentType)
         try:
-            doc.name = '{}_r{}'.format(SKRIPT_NAME, REVISION)
+            doc.name = '{}_{}_r{}'.format(SKRIPT_NAME, SPULE, REVISION)
         except RuntimeError:
             pass
         design = adsk.fusion.Design.cast(app.activeProduct)

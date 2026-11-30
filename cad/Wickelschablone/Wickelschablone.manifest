@@ -3,7 +3,7 @@
     "type": "script",
     "author": "Johnson",
     "description": {
-        "": "Wickelschablone für die Türspule der Kastenfalle (Drahtmitte 222 x 244 mm, Kupferlackdraht 0,3 mm): Nabe auf M8-Achse, vier Arme mit Eckpfosten, aufgesteckte Kappen mit Klemmrippen"
+        "": "Wickelschablone für selbst gewickelte Rechteckspulen aus Kupferlackdraht 0,3 mm (SPULE: Türspule der Kastenfalle 222 x 244 mm oder Spule 350 x 350 mm für die Türführung der Vereinsfalle): Nabe auf M8-Achse, vier Arme mit Eckpfosten, aufgesteckte Kappen mit Klemmrippen"
     },
     "supportedOS": "windows|mac",
     "editEnabled": true
