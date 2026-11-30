@@ -13,7 +13,7 @@ Ausführlich in `docs/01`–`13`. Diese Datei ist die Kurzfassung.
 - Spricht **Deutsch**. Doku, Kommentare und Antworten auf Deutsch, metrische Einheiten.
 - Hauptberuflich iOS-Entwickler (Swift/SwiftUI). Eine eventuelle Begleit-App wäre also nativ in Swift.
 - CAD per **Python-Skript in Autodesk Fusion**, 3D-Druck auf **Bambu Lab A1**. Für Außenteile PETG oder ASA, nicht PLA.
-- Hat Multimeter und Lötwerkzeug und misst selbst. Messwerte immer in `docs/06-testplan.md` eintragen.
+- Hat Multimeter, LCR-Meter (seit 30.11.2026) und Lötwerkzeug und misst selbst. Messwerte immer in `docs/06-testplan.md` eintragen.
 
 ## Die Vereinsfalle (Fakten)
 

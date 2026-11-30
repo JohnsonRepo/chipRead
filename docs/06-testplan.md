@@ -12,7 +12,7 @@ Die Simulation vergleicht nur Varianten. Ob das Konzept trägt, zeigen erst Mess
 - ESP32 ideaspark mit Display (58,4 × 31,4 mm) zum Anzeigen der Nummer, Firmware: [`firmware/tischtest`](../firmware/tischtest/README.md). Am Prüfstand: OLED-Variante (SSD1306, I2C an GPIO 21/22, 0x3C), USB-Seriell CH340
 - **Test-Transponder FDX-B**, möglichst beide Größen: 2 × 12 mm und **1,4 × 8 mm** (z. B. 10 Stück für ca. 32 €). Aufbewahrung in gedruckten Dosen mit eingedrücktem Deckel: [`cad/Chipdosen`](../cad/README.md#chipdosen)
 - ESP32 oder USB-UART-Adapter zum Mitlesen
-- LCR-Meter, Kupferlackdraht ca. 0,3 mm
+- LCR-Meter (vorhanden seit 30.11.2026), Kupferlackdraht ca. 0,3 mm
 - Holzstab oder Kunststoffstab als Transponderhalter (kein Metall)
 - Akku 2S Li-Ion oder Labornetzteil (linear, kein Schaltnetzteil)
 
@@ -68,6 +68,25 @@ Aus der Inbetriebnahme, siehe [09](09-testbox.md).
 | Ausgabeverhalten (einmal / wiederholt, Takt) | | |
 | Datenformat: Rohdaten (Hex) und Nummer vom Aufkleber | | |
 | Fehllesungen in 5 min ohne Chip | | |
+
+## Antennen: Induktivität und Widerstand (LCR-Meter)
+
+Ziel für jede selbst gewickelte Spule: dieselbe Induktivität wie die Originalantenne des Moduls, ähnlicher Widerstand. So messen:
+
+- **Antenne vom Modul trennen** (mindestens einen Draht abklemmen oder ablöten). Sonst misst das LCR-Meter die Kondensatoren des Moduls mit.
+- **Zuleitung mitmessen**, so lang wie eingebaut, an den abisolierten Enden.
+- Vorher **Nullabgleich** mit den Messklemmen (offen und kurzgeschlossen), falls das Gerät ihn anbietet, sonst Klemmen kurzschließen und den Wert abziehen.
+- **Reihenersatzschaltung** (Ls / Rs, oft „SER“). In der Parallelschaltung (Lp / Rp) ist der angezeigte Widerstand nicht der der Spule.
+- **Messfrequenz** möglichst 100 kHz (nah an 134,2 kHz), sonst die höchste und notieren. Die Induktivität einer Luftspule hängt kaum davon ab, der Widerstand schon.
+- Spule flach auf einen Holztisch, Werkzeug, Handy und Hände mindestens 20 cm entfernt.
+
+| Antenne | Datum | Zuleitung (mm) | L (µH) bei f | Rs (Ω) bei 100 kHz | Q bei 100 kHz | Gleichstromwiderstand (Ω) | Bemerkung |
+|---|---|---|---|---|---|---|---|
+| 97er des ZC-134, Nr. 1 | | | | | | | |
+| 97er des ZC-134, Nr. 2 | | | | | | | |
+| Ring Ø 130 des FK-134H | | 110 | | | | | Händler: 590 µH |
+| Türspule 222 × 244 (gewickelt, vor dem Abgleich) | | | | | | | Windungen: … |
+| Türspule nach dem Abgleich | | | | | | | Windungen: … |
 
 ## Strom der Schaltung (gemessen)
 
