@@ -86,7 +86,7 @@ Ziel für jede selbst gewickelte Spule: dieselbe Induktivität wie die Originala
 | 97er des ZC-134, zweites Modul | | | | | | | |
 | Ring Ø 130 des FK-134H | | 110 | | | | | Händler: 590 µH |
 | Türspule 222 × 244 (gewickelt, vor dem Abgleich) | | | | | | | Windungen: … |
-| Türspule nach dem Abgleich | | | | | | | Windungen: … |
+| Türspule nach dem Abgleich | 30.11.2026 | 2 × 40 cm (geplant) | **578,9 µH** (vermutlich 1 kHz) | | | | Auf der Wickelschablone, M8-Achse herausgezogen, die vier M3-Schrauben drin. Windungen: noch nachtragen. 1,9 % unter der 97er (590 µH): passt, eine Windung mehr wären ca. +7 %. Für 134,2 kHz braucht sie ca. 46 pF mehr Schwingkreiskapazität als die 97er (2430 statt 2384 pF), erst nach dem Lesetest entscheiden. Noch messen: von der Schablone abgenommen, ESR bzw. Q bei 1 kHz |
 
 ## Strom der Schaltung (gemessen)
 
