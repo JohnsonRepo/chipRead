@@ -123,7 +123,7 @@ Vorgehen: ein paar Windungen mehr wickeln, mit dem **LCR-Meter** messen, Windung
 
 ## Brett mit Spule in der Türführung (Test ab 30.11.2026)
 
-**Zurückgestellt (Planänderung 30.11.2026):** Der Entwickler druckt stattdessen eine [Gangstation](14-gangstation.md) mit Tor, Gang und Napf und setzt die vorhandene Türspule ins Tor. Der Plan hier bleibt für später.
+**Zurückgestellt (Planänderung 30.11.2026):** Der Entwickler druckt stattdessen eine [Gangstation](14-gangstation.md) mit Tor, Gang und Napf. Seit 01.12.2026 hat sie innen 35 × 35 cm wie die geplante Falle für den Verein und eine Spule 35 × 35 cm im Tor, also genau die Spule von hier, nur ohne Metall daneben. Der Plan hier bleibt für später.
 
 **Anlass:** Die selbst gewickelte Türspule der Kastenfalle (222 × 244 mm, [08](08-erkennung-und-chippruefung.md#antenne-an-der-türöffnung)) liest laut Entwickler sehr gut (30.11.2026). Das Prinzip soll jetzt an der Vereinsfalle laufen: Ihre Tür (vorn, ein Brett) läuft in zwei Alu-Führungen, 37 cm auseinander, „2 mm dick“ (ob Schlitzbreite oder Materialstärke, noch klären). Statt der Tür steckt für den Test ein Brett mit einer **Spule 35 × 35 cm** (Drahtmitte) in den Führungen, die Katzen laufen hindurch. An der Falle wird nichts umgebaut, das Brett wird nur eingesteckt. Rechnung: `cd sim && python3 vergleich.py --vereinstuer`.
 

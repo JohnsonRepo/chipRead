@@ -137,22 +137,23 @@ Zwei kleine Dosen für die Test-Transponder 2 × 12 mm und 1,4 × 8 mm (Rev. 1, 
 
 ## Gangstation
 
-Teststand für die eigenen Katzen ([`docs/14`](../docs/14-gangstation.md), Rev. 2, Wunsch 30.11.2026): ein Tor mit der selbst gewickelten Türspule (gemessen 01.12.2026: außen 225 × 245 mm, `SPULE_AUSSEN`; Öffnung 190 × 220), dahinter ein Gang 428 mm lang, 250 mm hoch und 235 mm breit, am Ende eine Napfablage. Das Dach sind die zwei vorhandenen Polycarbonatplatten 214 × 236 × 4 mm, hintereinander in den Dachnuten der Seitenwände; zum Napf füllen die hintere Platte nach hinten herausziehen. `python3 cad/Gangstation/Gangstation.py` prüft Maße, Druckbett und mit numpy alle Teile auf Überschneidungen (ca. 40 s, `--schnell` ohne). `python3 cad/Gangstation/schnitte.py` zeichnet [`schnitte.png`](Gangstation/schnitte.png) (numpy, Pillow).
+Teststand für die eigenen Katzen ([`docs/14`](../docs/14-gangstation.md), Rev. 3, 01.12.2026): Tor mit einer Spule 35 × 35 cm (Drahtmitte, gewickelt mit der Wickelschablone `'vereinsfalle'`; Außenmaß nach dem Wickeln in `SPULE_AUSSEN`), Öffnung 318 × 326, dahinter ein Gang innen 350 × 350 mm und 428 mm lang, am Ende die Napfablage. Dach: die zwei Polycarbonatplatten 214 × 236 × 4 als Fensterstreifen in der Mitte, links und rechts Dachleisten mit Dachnut (Decke 45°, druckt ohne Stützen). Rev. 1/2 (25 cm, Türspule 222 × 244) in der Git-Geschichte, Commit `c5a4149`. `python3 cad/Gangstation/Gangstation.py` prüft Maße, Druckbett und mit numpy alle Teile auf Überschneidungen (ca. 1 min, `--schnell` ohne). `python3 cad/Gangstation/schnitte.py` zeichnet [`schnitte.png`](Gangstation/schnitte.png) (numpy, Pillow).
 
 | Körper | Druck (PETG) | Hinweis |
 |---|---|---|
-| `Tor_unten` (249 × 236 × 30), `Tor_oben` (249 × 30 × 26) | auf der Rückseite, Nut oben | zwei Holzdübel 6 × 30 verbinden sie. Vorn Nut 5 × 4,5 für das Bündel und Vertiefung 10 × 1,5 für die Deckel, Kanal für die Zuleitung oben rechts (von vorn), hinten die Schlitze für die Seitenwände |
-| `Deckel_unten`, `Deckel_oben` | flach | Klemmrippen wie beim Antennendeckel der Napfstation |
-| `Boden_vorn`, `Boden_hinten` | Platte unten | Randleisten 30 mm hoch mit Schlitz, die Wände stehen 20 mm tief darin |
-| `Wand_links_vorn` … `Wand_rechts_hinten` | Außenseite unten | 4 mm, oben Dachschiene 8 mm mit Dachnut (Platte 4,5 mm tief drin). Fuge bei 180 mm, Boden und Dach bei 214 mm |
-| `Rueckwand` (250 × 249 × 14) | auf der Rückseite | knapp für den A1. Pfosten mit Schlitzen halten die Wandenden |
-| `Napfablage` (150 × 140 × 30) | aufrecht | Napfmulde Ø 78 × 3 |
-| `REF_Spule`, `REF_Dach_*`, `REF_Napf` | nicht drucken | |
-| `Bohrlehre_Tor` (ausgeblendet) | nur bei Bedarf | Lage der Dübellöcher |
+| `Tor_unten_*`, `Tor_oben_*` (je 2, bis 190 × 183 × 30) | auf der Rückseite, Nut oben | acht Holzdübel 6 × 30: senkrecht in den Pfosten, quer in Schwelle und Balken. Vorn Nut 5 × 4,5 und Vertiefung 10 × 1,5, Zuleitung oben rechts (von vorn), hinten Schlitze für die Wände. Kein Metall |
+| `Deckel_*` (4) | flach | Klemmrippen wie beim Antennendeckel der Napfstation |
+| `Boden_vorn_*`, `Boden_hinten_*` (4) | Platte unten | Randleisten mit Schlitz, hinten auch für die Rückwand |
+| `Wand_*` (8, 4 mm) | flach | glatte Platten in Schlitzen. Alternativ je Seite eine zugeschnittene 4-mm-Platte 436 × 351, dann ohne die Seiten-H-Leisten |
+| `Verbinder_*` (6) | stehend | H-Leisten zwischen unteren und oberen Platten (Seiten und Rückwand) |
+| `Rueckwand_*` (4) | Außenseite unten | Platte mit Eckrippe, in deren Schlitz das Ende der Seitenwand steckt |
+| `Dachleiste_*` (4, 70 × 18) | Schlitz nach unten | Wand steckt 15 mm von unten darin, innen die Dachnut (Platte 4,5 mm tief) |
+| `Napfablage` | aufrecht | Napfmulde Ø 78 × 3 |
+| `REF_*` | nicht drucken | |
+| `Bohrlehre_Tor_*` (3, ausgeblendet) | nur bei Bedarf | Lage der Dübellöcher |
 
-- **Spule:** `SPULE_AUSSEN` ist das gemessene Außenmaß (225 × 245 mm, 01.12.2026), daraus die Drahtmitte. Das Bündel darf 1,8 mm je Seite davon abweichen (221,4–228,6 × 241,4–248,6 mm). Zuerst `Tor_oben` drucken und Bündel und Deckel darin probieren.
-- Kein Metall am Tor. Lesemodul und Akku sind nicht im Modell.
-- Teile werden in `teile()` als Liste von Quadern und Zylindern beschrieben. Daraus baut Fusion die Körper, und dieselbe Liste nutzt die Prüfung ohne Fusion.
+- Spiele: Schlitze 0,2 mm je Seite (`STECK_SPIEL`), Deckel wie die Napfstation. Zuerst `Tor_oben_rechts` als Passprobe, dazu eine Wandplatte in H-Leiste und Randleiste.
+- Teile werden in `teile()` als Listen von Quadern, Zylindern und yz-Profilen beschrieben. Daraus baut Fusion die Körper, und dieselbe Liste nutzt die Prüfung ohne Fusion.
 
 ## Wickelschablone
 
