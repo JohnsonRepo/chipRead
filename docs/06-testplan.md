@@ -56,11 +56,19 @@ Zwei Testplatten mit von unten eingefräster Antenne: Platte R mit der gekauften
 
 ### Vereinsfalle: Brett mit Spule in der Türführung ([05](05-antenne.md#brett-mit-spule-in-der-türführung-test-ab-30112026))
 
-Statt der Tür steckt ein Brett mit einer Spule 35 × 35 cm in den Alu-Führungen, die Katzen laufen hindurch. Tür für den Test herausnehmen, Falle ausschalten, nichts an der Falle umbauen. Werte in [Vereinsfalle: Brett in der Türführung (gemessen)](#vereinsfalle-brett-in-der-türführung-gemessen).
+**Zurückgestellt (Planänderung 30.11.2026):** stattdessen die Gangstation (Schritte 26–28). Statt der Tür steckt ein Brett mit einer Spule 35 × 35 cm in den Alu-Führungen, die Katzen laufen hindurch. Tür für den Test herausnehmen, Falle ausschalten, nichts an der Falle umbauen. Werte in [Vereinsfalle: Brett in der Türführung (gemessen)](#vereinsfalle-brett-in-der-türführung-gemessen).
 
 23. **Metall prüfen:** Durchgang mit dem Multimeter zwischen linker und rechter Führung, Führung und Gitter, Gitter links, rechts, oben und Boden. Maße notieren: Schlitzbreite, wie weit die Führungen das Brett überdecken, lichte Öffnung vorn, Höhe der Führungen. **97er bei 100 kHz** messen (Bezug, bisher nur 1 kHz). **Vortest mit der Türspule 222 × 244:** bei 100 kHz L und Rs frei, dann mittig in der Türebene der Falle (Tür heraus), danach Lesetest dort.
 24. **Spule 35 × 35 wickeln** (Wickelschablone `SPULE = 'vereinsfalle'`, 24 Windungen), bei 100 kHz frei messen, dann im Brett in der Führung. Windungen abnehmen, bis L eingebaut der 97er bei 100 kHz entspricht (eine Windung ca. 10 %). Weicht L eingebaut mehr als 5 % von frei ab oder steigt Rs deutlich, gibt es Metall in der Nähe, das mitwirkt: notieren.
 25. **Lesetest:** ZC-134 mit der Spule statt der 97er, gleiche Versorgung (9-V-Block oder Akku direkt). Transponder am Stab waagerecht längs von 25 cm vor der Tür bis 30 cm dahinter, 12, 18 und 24 cm hoch, mittig und 8 cm links und rechts, Strecke mit Lesung notieren. Ergebnis gegen `python3 vergleich.py --vereinstuer` halten. Erst danach Katzen durchlaufen lassen, unter Aufsicht.
+
+### Gangstation ([14](14-gangstation.md))
+
+Tor mit der Türspule 222 × 244 mm, dahinter ein Gang mit Polycarbonatdach und Napfablage. Die Katze läuft durch die Spule zum Napf und wieder hinaus. Werte in [Gangstation (gemessen)](#gangstation-gemessen).
+
+26. **Vor dem Druck:** Außenmaß des Spulenbündels messen (laut Skript 220,8–226 × 242,8–248 mm, sonst `SPULE_B`/`SPULE_H` anpassen), Windungen zählen. Zuerst `Tor_oben` drucken und Bündel und `Deckel_oben` darin probieren.
+27. **Eingebaut:** L und Rs der Spule im Tor bei 1 kHz und 100 kHz (Bezug: dieselbe Spule frei). Lesestrecke mit dem Testchip am Stab, längs, durch die Öffnung: mittig und 6 cm links und rechts, 6, 12 und 18 cm über dem Boden des Gangs, von 25 cm vor dem Tor bis 30 cm dahinter. Dieselbe Messung mit der 97er am selben Modul und mit derselben Versorgung (9-V-Block oder Akku direkt). Ergebnis gegen `python3 vergleich.py --tuer` (Variante Stirnbrett) halten.
+28. **Katzen:** je Katze Durchgänge und Lesungen zählen (hinein und hinaus), mit Chiplage aus [Katzen: Chiplage und Lesung](#katzen-chiplage-und-lesung). Besonders die Katzen, die an der Napfstation schlecht gelesen wurden. Beobachten, ob sie bis zum Napf gehen und wie sie wieder herauskommen (umdrehen oder rückwärts).
 
 ## Moduldaten (gemessen)
 
@@ -97,6 +105,7 @@ Ziel für jede selbst gewickelte Spule: dieselbe Induktivität wie die Originala
 | Türspule nach dem Abgleich | 30.11.2026 | 2 × 40 cm (geplant) | **578,9 µH** (vermutlich 1 kHz) | | | | Auf der Wickelschablone, M8-Achse herausgezogen, die vier M3-Schrauben drin. Windungen: noch nachtragen. 1,9 % unter der 97er (590 µH): passt, eine Windung mehr wären ca. +7 %. Für 134,2 kHz braucht sie ca. 46 pF mehr Schwingkreiskapazität als die 97er (2430 statt 2384 pF), erst nach dem Lesetest entscheiden. Noch messen: von der Schablone abgenommen, ESR bzw. Q bei 1 kHz |
 | Spule 35 × 35 Vereinsfalle, frei | | 2 × 40 cm | | | | | 100 kHz, auf dem Holztisch. Windungen: … |
 | Spule 35 × 35 Vereinsfalle, im Brett in der Türführung | | 2 × 40 cm | | | | | 100 kHz, Tür heraus. Ziel: L wie die 97er bei 100 kHz. Windungen: … |
+| Türspule 222 × 244, im Tor der Gangstation | | 2 × 40 cm | | | | | 1 kHz und 100 kHz, Deckel drin. Vergleich mit derselben Spule frei |
 
 ## Strom der Schaltung (gemessen)
 
@@ -321,6 +330,18 @@ Schritte 23–25, Plan in [05](05-antenne.md#brett-mit-spule-in-der-türführung
 | | Türspule 222 × 244 in der Türebene: Lesestrecke längs, mittig 18 cm hoch | | Vortest |
 | | Spule 35 × 35: Lesestrecke längs (mittig / 8 cm links / 8 cm rechts; 12 / 18 / 24 cm hoch) | | Modell (97er 15 cm): ca. 20 cm vor der Spulenebene auf der Achse |
 | | Katzen: Durchgänge / davon gelesen | | |
+
+## Gangstation (gemessen)
+
+Schritte 26–28, Plan in [14](14-gangstation.md).
+
+| Datum | Messung | Ergebnis | Bemerkung |
+|---|---|---|---|
+| | Außenmaß des Spulenbündels (mm), Windungen | | Skript: 220,8–226 × 242,8–248 |
+| | Passprobe `Tor_oben`: Bündel in der Nut, `Deckel_oben` (Klemmrippen) | | zu stramm: `DECKEL_PRESS` 0,1, zu lose: 0,2 |
+| | Lesestrecke Türspule im Tor, längs (mittig / 6 cm links / 6 cm rechts; 6 / 12 / 18 cm hoch) | | |
+| | Dieselbe Messung mit der 97er am selben Modul | | Vergleich |
+| | Katzen: Durchgänge / davon gelesen (hinein, hinaus) | | |
 
 ## Katzen: Chiplage und Lesung
 

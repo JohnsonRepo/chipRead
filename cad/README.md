@@ -135,6 +135,25 @@ Zwei kleine Dosen für die Test-Transponder 2 × 12 mm und 1,4 × 8 mm (Rev. 1, 
 - **Öse Ø 3** für eine Schnur, z. B. am Holzstab. Beim Messen keinen Schlüsselring aus Metall daran.
 - **Vor dem Druck:** Chips mit der Schieblehre messen. Viele „2 × 12“ sind 2,12 × 12 mm, manche 12,5 mm lang; die Tasche (Ø + 0,6, Länge + 1,5) deckt das ab. Andere Maße in `CHIPS` oben im Skript eintragen.
 
+## Gangstation
+
+Teststand für die eigenen Katzen ([`docs/14`](../docs/14-gangstation.md), Rev. 1, Wunsch 30.11.2026): ein Tor mit der selbst gewickelten Türspule (Drahtmitte 222 × 244 mm, Öffnung 190 × 220), dahinter ein Gang 428 mm lang, 250 mm hoch und 235 mm breit, am Ende eine Napfablage. Das Dach sind die zwei vorhandenen Polycarbonatplatten 214 × 236 × 4 mm, hintereinander in den Dachnuten der Seitenwände; zum Napf füllen die hintere Platte nach hinten herausziehen. `python3 cad/Gangstation/Gangstation.py` prüft Maße, Druckbett und mit numpy alle Teile auf Überschneidungen (ca. 40 s, `--schnell` ohne). `python3 cad/Gangstation/schnitte.py` zeichnet [`schnitte.png`](Gangstation/schnitte.png) (numpy, Pillow).
+
+| Körper | Druck (PETG) | Hinweis |
+|---|---|---|
+| `Tor_unten` (249 × 236 × 30), `Tor_oben` (249 × 30 × 26) | auf der Rückseite, Nut oben | zwei Holzdübel 6 × 30 verbinden sie. Vorn Nut 4 × 4,5 für das Bündel und Vertiefung 10 × 1,5 für die Deckel, Kanal für die Zuleitung oben rechts (von vorn), hinten die Schlitze für die Seitenwände |
+| `Deckel_unten`, `Deckel_oben` | flach | Klemmrippen wie beim Antennendeckel der Napfstation |
+| `Boden_vorn`, `Boden_hinten` | Platte unten | Randleisten 30 mm hoch mit Schlitz, die Wände stehen 20 mm tief darin |
+| `Wand_links_vorn` … `Wand_rechts_hinten` | Außenseite unten | 4 mm, oben Dachschiene 8 mm mit Dachnut (Platte 4,5 mm tief drin). Fuge bei 180 mm, Boden und Dach bei 214 mm |
+| `Rueckwand` (250 × 249 × 14) | auf der Rückseite | knapp für den A1. Pfosten mit Schlitzen halten die Wandenden |
+| `Napfablage` (150 × 140 × 30) | aufrecht | Napfmulde Ø 78 × 3 |
+| `REF_Spule`, `REF_Dach_*`, `REF_Napf` | nicht drucken | |
+| `Bohrlehre_Tor` (ausgeblendet) | nur bei Bedarf | Lage der Dübellöcher |
+
+- **Vor dem Druck die Spule messen:** Das Bündel darf 1,3 mm je Seite von der Sollage abweichen (Außenmaß 220,8–226 × 242,8–248 mm), sonst `SPULE_B`, `SPULE_H` ändern. Zuerst `Tor_oben` drucken und Bündel und Deckel darin probieren.
+- Kein Metall am Tor. Lesemodul und Akku sind nicht im Modell.
+- Teile werden in `teile()` als Liste von Quadern und Zylindern beschrieben. Daraus baut Fusion die Körper, und dieselbe Liste nutzt die Prüfung ohne Fusion.
+
 ## Wickelschablone
 
 Schablone zum Wickeln selbst gemachter Rechteckspulen (Rev. 2). **`SPULE`** oben im Skript wählt die Spule: `'kastenfalle'` = Spule an der Türöffnung der Kastenfalle (Rev. 1, Wunsch 30.11.2026, [`docs/08`](../docs/08-erkennung-und-chippruefung.md#antenne-an-der-türöffnung)), Drahtmitte 222 × 244 mm, 30 Windungen Kupferlackdraht 0,3 mm, so gedruckt; `'vereinsfalle'` (Standard seit Rev. 2, 30.11.2026) = Spule 350 × 350 mm für ein Brett in der Türführung der Vereinsfalle ([`docs/05`](../docs/05-antenne.md#brett-mit-spule-in-der-türführung-test-ab-30112026)), 24 Windungen, Startwert 21. Nabe und Arme gehören zur Spulengröße (die Schlitze der Nabe zeigen zu den Ecken: 48,0° bzw. 45,0°), **die Kappen passen zu beiden**. Für eine andere Spule einen Eintrag in `SPULEN` anlegen. `python3 cad/Wickelschablone/Wickelschablone.py` prüft die Maße ohne Fusion. Taugt auch für die Probespule ([`docs/06`](../docs/06-testplan.md), Schritt 11).

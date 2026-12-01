@@ -1,0 +1,10 @@
+{
+    "autodeskProduct": "Fusion360",
+    "type": "script",
+    "author": "Johnson",
+    "description": {
+        "": "Gangstation: Tor mit Nut für die Türspule 222 x 244 mm, Gang 428 x 25 cm hoch mit Dach aus zwei Polycarbonatplatten 214 x 236, gedruckter Boden, Seitenwände, Rückwand und Napfablage"
+    },
+    "supportedOS": "windows|mac",
+    "editEnabled": true
+}

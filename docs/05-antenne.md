@@ -4,7 +4,7 @@
 
 - **Vereinsfalle mit Stahlgitter:** Ein Ring um den Futternapf ist mit großem Abstand die beste Lösung. Die Deckenmontage scheidet auch mit Abstand zum Gitter aus.
 - **Eigenbau-Falle ohne Gitter:** Eine **Zylinderspule um den Fallenkörper** ist die beste Lösung, eine Antenne reicht. Siehe [Eigenbau-Falle ohne Gitter](#eigenbau-falle-ohne-gitter).
-- **Vereinsfalle, Test ab 30.11.2026:** Brett mit einer Spule 35 × 35 cm statt der Tür in der Türführung, die Katzen laufen hindurch (Prinzip der Türspule der Kastenfalle). Ohne Metall gerechnet reicht es gut; ob Alu-Führungen und Gitter es zulassen, zeigt erst die Messung bei 100 kHz. Siehe [Brett mit Spule in der Türführung](#brett-mit-spule-in-der-türführung-test-ab-30112026).
+- **Vereinsfalle, Test ab 30.11.2026 (zurückgestellt, stattdessen die [Gangstation](14-gangstation.md)):** Brett mit einer Spule 35 × 35 cm statt der Tür in der Türführung, die Katzen laufen hindurch (Prinzip der Türspule der Kastenfalle). Ohne Metall gerechnet reicht es gut; ob Alu-Führungen und Gitter es zulassen, zeigt erst die Messung bei 100 kHz. Siehe [Brett mit Spule in der Türführung](#brett-mit-spule-in-der-türführung-test-ab-30112026).
 
 ## Simulationsergebnisse
 
@@ -120,6 +120,8 @@ Vorgehen: ein paar Windungen mehr wickeln, mit dem **LCR-Meter** messen, Windung
 - Antenne **über bzw. hinter dem Köder** platzieren, denn dort senkt die Katze den Kopf.
 
 ## Brett mit Spule in der Türführung (Test ab 30.11.2026)
+
+**Zurückgestellt (Planänderung 30.11.2026):** Der Entwickler druckt stattdessen eine [Gangstation](14-gangstation.md) mit Tor, Gang und Napf und setzt die vorhandene Türspule ins Tor. Der Plan hier bleibt für später.
 
 **Anlass:** Die selbst gewickelte Türspule der Kastenfalle (222 × 244 mm, [08](08-erkennung-und-chippruefung.md#antenne-an-der-türöffnung)) liest laut Entwickler sehr gut (30.11.2026). Das Prinzip soll jetzt an der Vereinsfalle laufen: Ihre Tür (vorn, ein Brett) läuft in zwei Alu-Führungen, 37 cm auseinander, „2 mm dick“ (ob Schlitzbreite oder Materialstärke, noch klären). Statt der Tür steckt für den Test ein Brett mit einer **Spule 35 × 35 cm** (Drahtmitte) in den Führungen, die Katzen laufen hindurch. An der Falle wird nichts umgebaut, das Brett wird nur eingesteckt. Rechnung: `cd sim && python3 vergleich.py --vereinstuer`.
 

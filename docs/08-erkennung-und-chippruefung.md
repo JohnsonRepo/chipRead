@@ -147,6 +147,8 @@ Auf einem Blechtisch, einer Ladefläche aus Metall oder einem Gitterrost liest d
 
 ### Antenne an der Türöffnung
 
+**Test an Katzen (Plan 30.11.2026):** Die gewickelte Spule liest laut Entwickler sehr gut. Sie kommt in das Tor einer gedruckten [Gangstation](14-gangstation.md) (Öffnung 190 × 220 wie hier, Gang mit Napf dahinter).
+
 **Frage des Entwicklers 29.11.2026, nicht entschieden, nichts gebaut, nicht im CAD-Modell.** Gerechnet mit `python3 vergleich.py --tuer`. Die Spule umschließt die Türöffnung, die Katze läuft hindurch wie bei einer Chip-Katzenklappe.
 
 **Größe:** Die Spule muss die Öffnung (190 × 220 mm) umschließen, größer muss sie nicht sein. Bei gleicher Induktivität hat eine kleinere Spule mehr Windungen und in der Öffnung mehr Feld (Stirnbrett-Spule kleinster Wert 9,6, Rahmen um den Kasten 7,5). Unten darf nichts über den Boden stehen (keine Schwelle), der untere Schenkel liegt deshalb im Boden.
