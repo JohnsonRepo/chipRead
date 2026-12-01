@@ -66,19 +66,22 @@ except ImportError:            # außerhalb von Fusion: nur Maßprüfung
     adsk = None
 
 SKRIPT_NAME = 'Gangstation'    # = Dateiname des Skripts
-REVISION = 1                   # bei jeder Änderung hochzählen
+REVISION = 2                   # bei jeder Änderung hochzählen
 # r1: Erste Fassung (30.11.2026): Tor in zwei Teilen mit Nut für die Türspule 222 x 244,
 #     Gang 428 x 229 x 250 mm innen, Dach aus zwei Polycarbonatplatten, Boden und Wände
 #     in je zwei Teilen, Rückwand, Napfablage.
+# r2: Spule gemessen (01.12.2026): außen 225 x 245 mm statt 223,4 x 245,4 nach der
+#     Schablone. Drahtmitte daraus (SPULE_AUSSEN), Nut 5 statt 4 mm breit (±1,8 mm).
 
 # --- Türspule (docs/08) und Tor --------------------------------------------------------
-SPULE_B = 222.0                # Drahtmitte quer (y)
-SPULE_H = 244.0                # Drahtmitte hoch (z)
+SPULE_AUSSEN = (225.0, 245.0)  # Außenmaß des Bündels quer (y) x hoch (z), gemessen 01.12.2026 (22,5 x 24,5 cm)
 BUENDEL = (1.4, 3.0)           # Bündel: quer in der Torebene, längs (x); von der Wickelschablone, ca.
+SPULE_B = SPULE_AUSSEN[0] - BUENDEL[0]   # Drahtmitte quer (Schablone: 222)
+SPULE_H = SPULE_AUSSEN[1] - BUENDEL[0]   # Drahtmitte hoch (Schablone: 244)
 OEFFNUNG_B = 190.0             # Öffnung im Tor wie bei der Kastenfalle
 OEFFNUNG_H = 220.0
 SPULE_UNTER = 8.0              # unterer Schenkel so weit unter der Öffnung (oben bleiben 16 mm)
-NUT_B = 4.0                    # Nut für das Bündel, Breite in der Torebene (±1,3 mm Luft)
+NUT_B = 5.0                    # Nut für das Bündel, Breite in der Torebene (±1,8 mm Luft)
 NUT_T = 4.5                    # Nuttiefe hinter dem Deckel
 DECKEL_B = 10.0                # Vertiefung für den Deckel über der Nut
 DECKEL_D = 1.5                 # Deckel = Tiefe der Vertiefung (bündig)
@@ -340,7 +343,9 @@ def pruefen():
     T = teile(m)
     zeilen.append('Tor: Öffnung {:.0f} x {:.0f} mm, Schwelle {:.0f} mm über dem Boden des Gangs ({:.0f} mm über dem '
                   'Untergrund)'.format(OEFFNUNG_B, OEFFNUNG_H, m['zo'] - m['zb'], m['zo']))
-    zeilen.append('  Spule Drahtmitte {:.0f} x {:.0f} mm: Seiten {:.0f} mm neben der Öffnung, unten {:.0f}, oben {:.0f} mm; '
+    zeilen.append('  Spule außen {:.1f} x {:.1f} mm (gemessen), Drahtmitte {:.1f} x {:.1f}'.format(
+        SPULE_AUSSEN[0], SPULE_AUSSEN[1], SPULE_B, SPULE_H))
+    zeilen.append('  Drahtmitte {:.1f} x {:.1f} mm: Seiten {:.1f} mm neben der Öffnung, unten {:.1f}, oben {:.1f} mm; '
                   'Nut {:.1f} breit, {:.1f} tief hinter dem Deckel {:.1f} x {:.1f}'.format(
                       SPULE_B, SPULE_H, m['ys'] - OEFFNUNG_B / 2, SPULE_UNTER, m['zs1'] - m['zo1'],
                       NUT_B, NUT_T, DECKEL_B, DECKEL_D))
@@ -902,8 +907,8 @@ class Bauer:
 
 def hinweise(m):
     return [
-        'Vor dem Druck die Spule messen: Außenmaß des Bündels (siehe oben). Passt es nicht, SPULE_B/SPULE_H '
-        'auf die gemessene Drahtmitte setzen. Erst Tor_oben drucken (klein) und Bündel und Deckel darin probieren.',
+        'Spule: SPULE_AUSSEN ist gemessen (01.12.2026). Ändert sie sich (neu gewickelt, anders abgebunden), dort '
+        'eintragen. Erst Tor_oben drucken (klein) und Bündel und Deckel darin probieren.',
         'Druck: PETG, Schicht 0,2 mm, ohne Stützen, Lage je Teil in der Liste oben. Die Schlitze auf der '
         'Rückseite der Torteile und der Rückwand liegen auf dem Bett (Brücke 4,4 mm). REF_ nicht drucken, '
         'Bohrlehre_Tor (ausgeblendet) nur bei Bedarf.',

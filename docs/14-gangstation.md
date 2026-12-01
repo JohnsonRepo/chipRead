@@ -4,7 +4,7 @@ Ein Teststand für die eigenen Katzen: ein **kleiner Eingang mit einem Tor, in d
 
 **Anlass:** Die selbst gewickelte Türspule (222 × 244 mm, 578,9 µH) liest laut Entwickler sehr gut (30.11.2026). Zuerst war ein Brett mit einer neuen Spule 35 × 35 cm in der Türführung der Vereinsfalle geplant ([05](05-antenne.md#brett-mit-spule-in-der-türführung-test-ab-30112026)). **Planänderung 30.11.2026:** stattdessen diese Station, mit der vorhandenen Türspule.
 
-**Stand 30.11.2026:** Fusion-Skript `cad/Gangstation/Gangstation.py` (Rev. 1). Ohne Fusion geprüft (Maße, Druckbett, Überschneidungen aller Teile, Öffnung und Gang frei) und gegen eine Nachbildung der Fusion-API durchgespielt. **Noch nicht in Fusion gelaufen, noch nicht gedruckt.** Schnittbilder: [`cad/Gangstation/schnitte.png`](../cad/Gangstation/schnitte.png).
+**Stand 01.12.2026:** Fusion-Skript `cad/Gangstation/Gangstation.py` (Rev. 2: Spule gemessen, außen 225 × 245 mm, Nut 5 mm breit). Ohne Fusion geprüft (Maße, Druckbett, Überschneidungen aller Teile, Öffnung und Gang frei) und gegen eine Nachbildung der Fusion-API durchgespielt. **Noch nicht in Fusion gelaufen, noch nicht gedruckt.** Schnittbilder: [`cad/Gangstation/schnitte.png`](../cad/Gangstation/schnitte.png).
 
 ## Vorgaben (30.11.2026)
 
@@ -36,12 +36,12 @@ Ein Teststand für die eigenen Katzen: ein **kleiner Eingang mit einem Tor, in d
 | Außen | 464 × 249 × 262 mm (lang × breit × hoch) |
 | Gang innen | 428 mm lang, 250 mm hoch, 235 mm breit zwischen den Wänden (227 an den Dachschienen oben, 229 an den Randleisten unten) |
 | Öffnung im Tor | 190 × 220 mm, Schwelle 12 mm über dem Boden des Gangs (16 mm über dem Untergrund), untere Ecken R 10 |
-| Spule | Drahtmitte 222 × 244 mm: Seiten 16 mm neben der Öffnung, unten 8 mm darunter, oben 16 mm darüber |
+| Spule | **gemessen 01.12.2026: außen 225 × 245 mm** (22,5 × 24,5 cm, nach der Schablone wären es 223,4 × 245,4). Drahtmitte 223,6 × 243,6 mm: Seiten 16,8 mm neben der Öffnung, unten 8 mm darunter, oben 15,6 mm darüber |
 | Napfablage | 150 × 140 × 30 mm vor der Rückwand, Napfmulde Ø 78, 3 mm tief |
 
 **Tor** (zwei Teile, weil es mit 262 mm nicht auf den A1 passt): `Tor_unten` (zwei Pfosten und Schwelle) und `Tor_oben` (Querbalken), verbunden mit **zwei Holzdübeln 6 × 30**. Kein Metall am Tor.
 
-- In der Vorderseite eine **Nut 4 mm breit, 4,5 mm tief** für das Spulenbündel (ca. 1,4 × 3 mm), darüber eine **Vertiefung 10 × 1,5 mm** für die Deckel. Das Bündel darf in der Nut 1,3 mm je Seite von der Sollage abweichen: **Außenmaß der Spule 220,8–226 × 242,8–248 mm**.
+- In der Vorderseite eine **Nut 5 mm breit, 4,5 mm tief** für das Spulenbündel (ca. 1,4 × 3 mm), darüber eine **Vertiefung 10 × 1,5 mm** für die Deckel. Die Nut folgt dem gemessenen Außenmaß (`SPULE_AUSSEN`), das Bündel darf 1,8 mm je Seite davon abweichen: **Außenmaß 221,4–228,6 × 241,4–248,6 mm**. Mit 5 statt 4 mm Breite ist es auch egal, ob die 225 × 245 außen oder an der Drahtmitte gemessen sind.
 - `Deckel_unten` und `Deckel_oben` halten die Spule und werden bündig eingedrückt, **Klemmrippen** wie beim Antennendeckel der Napfstation (Spalt 0,15, Rippen drücken 0,15).
 - Die **Zuleitung** läuft in einem Kanal oben rechts (von vorn gesehen) aus dem Tor, `Deckel_oben` deckt den Kanal ab.
 - Hinten je Seite ein **Schlitz** für die Seitenwand.
@@ -76,7 +76,7 @@ Die Schlitze auf der Rückseite der Torteile liegen auf dem Bett (Brücke 4,4 mm
 
 ## Zusammenbau
 
-1. **Spule messen** (Außenmaß des Bündels, siehe oben). Passt es nicht, `SPULE_B` und `SPULE_H` im Skript auf die gemessene Drahtmitte setzen.
+1. **Spule gemessen** (01.12.2026: 225 × 245 mm außen, steht in `SPULE_AUSSEN`). Wird sie neu gewickelt oder anders abgebunden, neu messen und eintragen.
 2. `Boden_vorn` und `Boden_hinten` hintereinander legen, `Tor_unten` mit der Rückseite an `Boden_vorn`.
 3. Seitenwände von oben in die Randleisten und vorn in die Schlitze von `Tor_unten` stecken (vorn die kurzen, hinten die langen).
 4. Dübel in `Tor_unten`, `Tor_oben` aufsetzen.

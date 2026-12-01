@@ -66,7 +66,7 @@ Zwei Testplatten mit von unten eingefräster Antenne: Platte R mit der gekauften
 
 Tor mit der Türspule 222 × 244 mm, dahinter ein Gang mit Polycarbonatdach und Napfablage. Die Katze läuft durch die Spule zum Napf und wieder hinaus. Werte in [Gangstation (gemessen)](#gangstation-gemessen).
 
-26. **Vor dem Druck:** Außenmaß des Spulenbündels messen (laut Skript 220,8–226 × 242,8–248 mm, sonst `SPULE_B`/`SPULE_H` anpassen), Windungen zählen. Zuerst `Tor_oben` drucken und Bündel und `Deckel_oben` darin probieren.
+26. **Vor dem Druck:** Außenmaß des Spulenbündels messen (**erledigt 01.12.2026: 225 × 245 mm**, steht in `SPULE_AUSSEN`, Rev. 2), Windungen zählen. Zuerst `Tor_oben` drucken und Bündel und `Deckel_oben` darin probieren.
 27. **Eingebaut:** L und Rs der Spule im Tor bei 1 kHz und 100 kHz (Bezug: dieselbe Spule frei). Lesestrecke mit dem Testchip am Stab, längs, durch die Öffnung: mittig und 6 cm links und rechts, 6, 12 und 18 cm über dem Boden des Gangs, von 25 cm vor dem Tor bis 30 cm dahinter. Dieselbe Messung mit der 97er am selben Modul und mit derselben Versorgung (9-V-Block oder Akku direkt). Ergebnis gegen `python3 vergleich.py --tuer` (Variante Stirnbrett) halten.
 28. **Katzen:** je Katze Durchgänge und Lesungen zählen (hinein und hinaus), mit Chiplage aus [Katzen: Chiplage und Lesung](#katzen-chiplage-und-lesung). Besonders die Katzen, die an der Napfstation schlecht gelesen wurden. Beobachten, ob sie bis zum Napf gehen und wie sie wieder herauskommen (umdrehen oder rückwärts).
 
@@ -337,7 +337,7 @@ Schritte 26–28, Plan in [14](14-gangstation.md).
 
 | Datum | Messung | Ergebnis | Bemerkung |
 |---|---|---|---|
-| | Außenmaß des Spulenbündels (mm), Windungen | | Skript: 220,8–226 × 242,8–248 |
+| 01.12.2026 | Außenmaß des Spulenbündels (mm), Windungen | **225 × 245** (Angabe 22,5 × 24,5 cm). Windungen: … | Nach der Schablone wären es 223,4 × 245,4: quer 1,6 mm breiter, die Spule ist nach dem Abnehmen etwas aufgegangen. Rev. 2 nimmt das Maß, Nut 5 mm breit (zulässig 221,4–228,6 × 241,4–248,6) |
 | | Passprobe `Tor_oben`: Bündel in der Nut, `Deckel_oben` (Klemmrippen) | | zu stramm: `DECKEL_PRESS` 0,1, zu lose: 0,2 |
 | | Lesestrecke Türspule im Tor, längs (mittig / 6 cm links / 6 cm rechts; 6 / 12 / 18 cm hoch) | | |
 | | Dieselbe Messung mit der 97er am selben Modul | | Vergleich |
