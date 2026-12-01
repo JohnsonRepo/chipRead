@@ -109,6 +109,8 @@ Grobe Startwerte aus [`sim/feldmodell.py`](../sim/feldmodell.py), Kupferlackdrah
 | 20 cm | ca. 34 |
 | 24 cm | ca. 30 |
 
+**Abgleich mit einer Messung (01.12.2026):** Die Türspule 222 × 244 mm hat mit **28 Windungen 578,9 µH** (auf der Wickelschablone, 1 kHz). Das Modell gibt dafür 618 µH an, also ca. 6 % zu viel. Selbst gewickelte Spulen brauchen deshalb etwa **3–4 % mehr Windungen** als die Startwerte hier, bei 30–40 Windungen also eine mehr (Ring Ø 16 cm für 590 µH ca. 41, Ø 20 cm ca. 35, Spule 35 × 35 cm ca. 22). Das Feld bei gleichem Strom ist dann eher etwas stärker als gerechnet. Die Startwerte im Modell bleiben, bis eine zweite Spule das bestätigt.
+
 Vorgehen: ein paar Windungen mehr wickeln, mit dem **LCR-Meter** messen, Windungen abnehmen bis ca. 580 µH, dann **im eingebauten Zustand** mit den Resonanzkondensatoren des Moduls abstimmen.
 
 **Anderes Modul:** Die Tabelle gilt für 580 µH. Für ein anderes Modul die Induktivität seiner Originalantenne messen und die Windungen mit `python3 kalibrierung.py --induktivitaet <µH>` bestimmen. Der Ring braucht mehr Draht als die Originalantenne, daher etwas dickeren Draht nehmen, damit der Gleichstromwiderstand nicht höher wird.
