@@ -181,7 +181,7 @@ Zwei kleine Dosen für die Test-Transponder 2 × 12 mm und 1,4 × 8 mm (Rev. 1, 
 
 ## Kastenfalle
 
-Modell der **eigenen Kastenfalle** (Rev. 23), innen 750 × 330 × 250 mm (bis Rev. 22 250 mm breit), mit der Elektronik auf dem Dach und der **Eingangsspule im Stirnbrett**. Konzept, Zuschnittliste und offene Punkte stehen in [`docs/07`](../docs/07-kastenfalle.md), die Entscheidung für die Eingangsspule in [`docs/08`](../docs/08-erkennung-und-chippruefung.md#entscheidung-02122026-eingangsspule), die Schaltung in [`docs/10`](../docs/10-schaltung.md).
+Modell der **eigenen Kastenfalle** (Rev. 24), innen 750 × 330 × 250 mm (bis Rev. 22 250 mm breit), mit der Elektronik auf dem Dach und der **Eingangsspule im Stirnbrett**. Konzept, Zuschnittliste und offene Punkte stehen in [`docs/07`](../docs/07-kastenfalle.md), die Entscheidung für die Eingangsspule in [`docs/08`](../docs/08-erkennung-und-chippruefung.md#entscheidung-02122026-eingangsspule), die Schaltung in [`docs/10`](../docs/10-schaltung.md).
 
 ```
   Tür  Stirnbrett  Halter  Magnet (auf dem Dach)
@@ -236,7 +236,7 @@ Alle Maße sind Parameter und bauen das Modell live um. Die Türhöhe wird so be
 
 **Lüftung:** `lueft_d` = 10 mm (Vorgabe: höchstens 30 mm, der Bericht warnt darüber). Die Löcher liegen in Reihen im Abstand `lueft_raster` (längs) und `lueft_raster_quer` (Dach, quer) und halten `lueft_rand` Abstand zu den Oberholmen. Die obere Reihe der Seitenwände rückt bei größeren Löchern automatisch nach unten.
 
-**Nuten** (ab Rev. 5): `nut_t` (Tiefe), `nut_spiel` (Nutbreite = Plattendicke + Spiel), `nut_luft` (Luft am Nutgrund für die Wärmedehnung). Ab Rev. 23 bestimmt die Eingangsspule die Außenbreite: `es_rand` Holz außen neben der Spulennut (statt `nut_wand` neben der Seitenwandnut). Der Validierungsbericht nennt Nutmaße, Überstand, Stege zwischen den Nuten und die Dehnung bei 40 K. Die Lichtschranken-Abdeckungen sitzen auf dem Polycarbonat (`pg_aussen`).
+**Nuten** (ab Rev. 5): `nut_t` (Tiefe), `nut_spiel` (Nutbreite = Plattendicke + Spiel; ab Rev. 24 2 mm, die Seitenwände sitzen mit je 1 mm Spiel nicht fest, ein weiches Dichtband `sw_band` füllt den Spalt), `nut_luft` (Luft am Nutgrund für die Wärmedehnung). Ab Rev. 23 bestimmt die Eingangsspule die Außenbreite: `es_rand` Holz außen neben der Spulennut (statt `nut_wand` neben der Seitenwandnut). Der Validierungsbericht nennt Nutmaße, Überstand, Stege zwischen den Nuten und die Dehnung bei 40 K. Die Lichtschranken-Abdeckungen sitzen auf dem Polycarbonat (`pg_aussen`).
 
 **Annahmen, vor dem Bau prüfen:**
 

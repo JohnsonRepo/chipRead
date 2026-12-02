@@ -1,6 +1,6 @@
 # 07 – Eigene Kastenfalle: Gerüst und Auslösemechanik
 
-**Stand 02.12.2026: Planung, Rev. 23 des Modells. Neu: [Eingangsspule](#eingangsspule-im-stirnbrett-rev-23) und breitere Falle.** Der Entwickler hat eine gekaufte Rahmenantenne 35,5 × 36 cm (innen frei, 2 mm dick), der Reader liest damit. Nach seinen Tests ist eine Spule direkt am Eingang, durch die die Katze läuft, viel besser als alle anderen Antennen. Sie steckt jetzt versteckt im Stirnbrett und mit dem unteren Schenkel im Boden, dafür ist die Falle innen 330 statt 250 mm breit. Dach-, Seiten-, Boden- und Rahmenspule mit Hauben, Spulenhaltern und Kufen sind aus dem Modell entfernt ([unten](#frühere-antennen-bis-rev-22)). Bis Rev. 22: zweite Tür hinten statt Rückwand, Riegel per Hand, Lichtschranken-Bohrung Ø 9, jedes Teil eine eigene Komponente, einzeln als STEP exportierbar (Rev. 11), Boden mit Stirn- und Heckbrett verschraubt (Rev. 12), Elektronik auf dem Dach mit Gehäuse und Akkufach, Kamerahaube, Türschranke (Rev. 12); Lichtschranke A startet die Videoaufnahme (Rev. 13); Abdeckungen der Lichtschranken (Rev. 15); Stoß der Führungsschienen nicht mehr an einem Loch (Rev. 17); Kamerahaube für die Arducam B0423 mit IMX462 (Rev. 18); Materialblock (Rev. 21). CAD-Modell: [`cad/Kastenfalle`](../cad/README.md#kastenfalle), Schaltung: [10](10-schaltung.md). Noch nichts gebaut. Das Polycarbonat liegt im Warenkorb, siehe [Bestellung](#bestellung-polycarbonat): **Seit Rev. 23 ist nur das Dach anders (763 × 336 statt 263 mm, 96 statt 68 Lüftungslöcher).** Seitenwände und Türen bleiben gleich.
+**Stand 02.12.2026: Planung, Rev. 24 des Modells. Neu: [Eingangsspule](#eingangsspule-im-stirnbrett-rev-23) und breitere Falle (Rev. 23), [Seitenwände mit Spiel](#seitenwände-mit-spiel-rev-24) (Rev. 24).** Der Entwickler hat eine gekaufte Rahmenantenne 35,5 × 36 cm (innen frei, 2 mm dick), der Reader liest damit. Nach seinen Tests ist eine Spule direkt am Eingang, durch die die Katze läuft, viel besser als alle anderen Antennen. Sie steckt jetzt versteckt im Stirnbrett und mit dem unteren Schenkel im Boden, dafür ist die Falle innen 330 statt 250 mm breit. Dach-, Seiten-, Boden- und Rahmenspule mit Hauben, Spulenhaltern und Kufen sind aus dem Modell entfernt ([unten](#frühere-antennen-bis-rev-22)). Bis Rev. 22: zweite Tür hinten statt Rückwand, Riegel per Hand, Lichtschranken-Bohrung Ø 9, jedes Teil eine eigene Komponente, einzeln als STEP exportierbar (Rev. 11), Boden mit Stirn- und Heckbrett verschraubt (Rev. 12), Elektronik auf dem Dach mit Gehäuse und Akkufach, Kamerahaube, Türschranke (Rev. 12); Lichtschranke A startet die Videoaufnahme (Rev. 13); Abdeckungen der Lichtschranken (Rev. 15); Stoß der Führungsschienen nicht mehr an einem Loch (Rev. 17); Kamerahaube für die Arducam B0423 mit IMX462 (Rev. 18); Materialblock (Rev. 21). CAD-Modell: [`cad/Kastenfalle`](../cad/README.md#kastenfalle), Schaltung: [10](10-schaltung.md). Noch nichts gebaut. Das Polycarbonat liegt im Warenkorb, siehe [Bestellung](#bestellung-polycarbonat): **Seit Rev. 23 ist nur das Dach anders (763 × 336 statt 263 mm, 96 statt 68 Lüftungslöcher).** Seitenwände und Türen bleiben gleich.
 
 Die Falle des Vereins ([01](01-falle-bestand.md)) bleibt unverändert. Hier wird eine **eigene Kastenfalle** geplant.
 
@@ -48,24 +48,47 @@ Die Falle des Vereins ([01](01-falle-bestand.md)) bleibt unverändert. Hier wird
    ══════════════════════════════════╗
              ┌───────────────────────┴──┐
              │      Oberholm    ┌─┐     │
-             └──────────────────┤ ├─────┘  ← Nut 5 × 8 mm unten im Oberholm
+             └──────────────────┤ ├─────┘  ← Nut 6 × 8 mm unten im Oberholm
      Innenraum                  │ │
                                 │ │  ← Seitenwand 4 mm, steckt oben und unten 6,5 mm tief
                                 │ │
    ┌────────────────────────────┤ ├─────┐
-   │      Boden                 └─┘     │  ← Nut 5 × 8 mm oben im Boden
+   │      Boden                 └─┘     │  ← Nut 6 × 8 mm oben im Boden
    └────────────────────────────────────┘
-                                   ◄─30,5─►  Holz außen neben der Nut, steht 31 mm über
+                                   ◄─30─►  Holz außen neben der Nut, steht 31 mm über
 ```
 
-- **Seitenwände** stecken ringsum in Nuten: unten im Boden, oben im Oberholm, vorn im Stirnbrett, hinten im Heckbrett. Außen bleiben 30,5 mm Holz stehen, das Holz steht also 31 mm über die Platte (bis Rev. 22: 12,5 mm). In diesem Rand liegt im Stirnbrett die Spulennut der Eingangsspule. Eine Wand oder ein Türrahmen trifft zuerst das Holz. Die Lichtschranken sitzen in dieser Vertiefung auf dem Polycarbonat.
+- **Seitenwände** stecken ringsum in Nuten: unten im Boden, oben im Oberholm, vorn im Stirnbrett, hinten im Heckbrett. Außen bleiben 30 mm Holz stehen, das Holz steht also 31 mm über die Platte (bis Rev. 22: 12,5 mm). Die Wände sitzen bewusst nicht fest, sie haben Spiel ([unten](#seitenwände-mit-spiel-rev-24)). In diesem Rand liegt im Stirnbrett die Spulennut der Eingangsspule. Eine Wand oder ein Türrahmen trifft zuerst das Holz. Die Lichtschranken sitzen in dieser Vertiefung auf dem Polycarbonat.
 - **Dach** liegt auf den Oberholmen und ist seitlich 32 mm von den Außenkanten eingerückt (bis Rev. 22: 10 mm). So endet seine Nut im Stirnbrett 6,5 mm vor der Spulennut. Vorn und hinten steckt es in einer Nut in Stirn- und Heckbrett. Es liegt bewusst nicht in einer Nut zwischen den Holmen, sonst entstünde oben eine Wanne, in der Regen steht und durch die Lüftungslöcher in die Falle läuft.
-- **Nuten:** 5 mm breit (Plattendicke + 1 mm), 8 mm tief, 30,5 mm von der Außenkante. Sie liegen alle in Plattenflächen, keine in einer Spanplattenkante, dort würde die Spanplatte ausbrechen. Am Nutgrund bleiben je Seite 1,5 mm Luft. Polycarbonat dehnt sich bei 40 K Temperaturunterschied auf dieser Länge um ca. 1 mm je Seite.
-- **Werkzeug:** Oberfräse mit 5-mm-Nutfräser oder Tischkreissäge (zwei Schnitte nebeneinander). Durchgehende Nuten (Boden, Oberholme) gehen auch mit der Säge. An Stirn- und Heckbrett enden die Nuten über der Seitenwand (bei 239 mm Höhe) bzw. neben dem Dach. Das geht am einfachsten mit der Oberfräse. Mit der Säge durchgehend nuten und den sichtbaren Rest oben mit einer Leiste füllen.
+- **Nuten:** 6 mm breit (Plattendicke + 2 mm, je Seite 1 mm Spiel, bis Rev. 23 5 mm), 8 mm tief, 30 mm von der Außenkante. Sie liegen alle in Plattenflächen, keine in einer Spanplattenkante, dort würde die Spanplatte ausbrechen. Am Nutgrund bleiben je Seite 1,5 mm Luft. Polycarbonat dehnt sich bei 40 K Temperaturunterschied auf dieser Länge um ca. 1 mm je Seite.
+- **Werkzeug:** Oberfräse mit 6-mm-Nutfräser (derselbe wie für die Spulennut) oder Tischkreissäge (zwei Schnitte nebeneinander). Durchgehende Nuten (Boden, Oberholme) gehen auch mit der Säge. An Stirn- und Heckbrett enden die Nuten über der Seitenwand (bei 239 mm Höhe) bzw. neben dem Dach. Das geht am einfachsten mit der Oberfräse. Mit der Säge durchgehend nuten und den sichtbaren Rest oben mit einer Leiste füllen.
+
+### Seitenwände mit Spiel (Rev. 24)
+
+**Vorgabe 02.12.2026:** Die Seitenwände dürfen nicht ganz fest sitzen, sie brauchen etwas Spiel, damit sich eine Katze in der Falle nicht verletzt.
+
+```
+ Schnitt durch die Bodennut, vergrößert
+
+        innen │ Seitenwand 4 mm │ außen
+              │                 │
+   ═══════════╪═╗             ╔═╪════════  Bodenoberseite
+              ║▒│             │▒║
+              ║▒│             │▒║  ▒ weiches Dichtband 1,5 mm,
+              ║▒│             │▒║    auf 1 mm zusammengedrückt
+              ║ └─────────────┘ ║
+              ╚═════════════════╝  Nut 6 × 8 mm, unten 1,5 mm Luft
+```
+
+- **Spiel:** Die Nuten sind 6 statt 5 mm breit, die 4-mm-Platte hat also je Seite 1 mm Luft (`nut_spiel` = 2 mm). Ihre Kanten können bis ca. 17° kippen, die Wand liegt in den Nuten frei auf, statt eingespannt zu sein. Grob gerechnet biegt sie sich bei einem Stoß von 100 N mitten auf die Wand ca. 6 mm durch statt ca. 3 mm eingespannt: Sie gibt nach und federt zurück. Polycarbonat bricht dabei nicht.
+- **Kein offener Spalt:** Ein Spalt von 1–2 mm, der beim Anstoßen auf- und zugeht, wäre eine Klemmstelle für eine Kralle, gerade unten am Boden und vorn am Stirnbrett. Deshalb klebt je Seite ein **weiches Dichtband** (Zellkautschuk oder Moosgummi, selbstklebend, ca. 1,5 × 6 mm) am Plattenrand, auf allen vier Kanten, wo die Platte in der Nut steckt (6,5 mm Rand). Es wird auf ca. 1 mm zusammengedrückt, hält die Wand mittig, lässt sie nachgeben und schließt den Spalt. Die Wand klappert auch nicht.
+- **Kein Silikon, kein Kleber, keine Schrauben** in den Nuten der Seitenwände: Das würde sie wieder fest machen. (Bis Rev. 23 stand hier noch „ein paar Tupfer Silikon gegen Klappern“, das gilt nicht mehr.)
+- **Einschieben:** Die Unterkante gleitet beim Einbau 75 cm durch die Bodennut. Dichtband dort mit etwas Seifenwasser benetzen.
+- **Was sich nicht ändert:** Zuschnitt und Bohrungen des Polycarbonats bleiben gleich, die Platte steckt weiter 6,5 mm tief. Das Dach liegt auf und ist verschraubt wie bisher, seine Nut vorn und hinten ist nur ebenfalls 6 mm hoch. Die Abdeckungen der Lichtschranken stehen jetzt 1,5 mm vor der Wand (bisher 0,5), damit die Wand frei bleibt.
 
 ## Verschraubung
 
-- **Die Seitenwände brauchen keine Schrauben.** Sie sind auf allen vier Seiten gefangen und können weder nach innen noch nach außen. Löcher wären nur im 6,5 mm schmalen Rand in der Nut möglich, dort würde das Polycarbonat ausreißen. Gegen Klappern einen Streifen dünnes Dichtband (Moosgummi, 1 mm) oder ein paar Tupfer Silikon in die Nut geben.
+- **Die Seitenwände brauchen keine Schrauben.** Sie sind auf allen vier Seiten gefangen und können nicht herausfallen. Löcher wären nur im 6,5 mm schmalen Rand in der Nut möglich, dort würde das Polycarbonat ausreißen. Sie sollen auch nicht fest sitzen: je Seite 1 mm Spiel mit weichem Dichtband, ohne Silikon ([Seitenwände mit Spiel](#seitenwände-mit-spiel-rev-24)).
 - **Dach mit Spax:** Löcher **Ø 7 mm** (1,5 mm Luft je Seite gegen ca. 1 mm Wärmedehnung), Halbrund- oder Linsenkopf mit **Karosseriescheibe 4,3 × 15**. Kein Senkkopf direkt auf das Polycarbonat und die Löcher nicht ansenken, der Kegel drückt die Platte auseinander. Nur handfest anziehen.
 - **Druckteile** (Führungsschienen, Magnethalter): Löcher Ø 4,5, Spax mit Linsen- oder Senkkopf.
 - **Das Holz wird untereinander verschraubt** und hält damit alles zusammen: Boden von unten in Stirn- und Heckbrett, je Seite eine Spax 4 × 50 mit Senkkopf, **191 mm neben der Mitte**, also außen neben der Spulennut (Rev. 23). Weiter innen geht es vorn nicht mehr: Unter dem Stirnbrett liegt im Boden die Quernut der Eingangsspule über die ganze Spulenbreite. Hinten sitzen die Schrauben an derselben Stelle. Vorn und hinten hält je Seite eine lange Schraube (4 × 50) durch Führungsschiene und Brett den Oberholm, in 240 mm Höhe und 151 mm neben der Mitte. Alle Schrauben von außen vorbohren (Ø 2,5 mm), keine Spitze darf in den Innenraum oder in die Spulennut ragen.
@@ -73,7 +96,7 @@ Die Falle des Vereins ([01](01-falle-bestand.md)) bleibt unverändert. Hier wird
 
 | Wo | Stück | Spax | Einschraubtiefe | Spitze bleibt vor der Innenseite |
 |---|---|---|---|---|
-| Dach in die Oberholme, 16,75 mm vom Dachrand | 10 | **4 × 20** | 16 mm | 3 mm (Holm nur 19 mm dick) |
+| Dach in die Oberholme, 17 mm vom Dachrand | 10 | **4 × 20** | 16 mm | 3 mm (Holm nur 19 mm dick) |
 | Füße des Elektronikgehäuses durch die Dachlöcher bei 30 mm in die Oberholme (statt 2 Dachschrauben) | 2 | **4 × 30** | 16 mm | 3 mm |
 | Elektronikgehäuse von innen ins Stirnbrett | 2 | **4 × 16** | 13 mm | 6 mm vor der Vorderseite, an der die Tür läuft |
 | Führungsschienen in Stirn- und Heckbrett (vorn A2) | 20 | 4 × 25 | 13 mm | 6 mm |
@@ -91,21 +114,21 @@ Maße in mm, Lochmitte.
 
 | Teil | Löcher | ab Vorderkante (Tür) | quer |
 |---|---|---|---|
-| Dach (763 × 336) | 2 Reihen à 6, Ø 7 | 36,5, 174,5, 312,5, 450,5, 588,5, 726,5 | je 16,75 vom Rand (151,25 von der Mitte) |
+| Dach (763 × 336) | 2 Reihen à 6, Ø 7 | 36,5, 174,5, 312,5, 450,5, 588,5, 726,5 | je 17 vom Rand (151 von der Mitte) |
 | Boden (824 × 400), Schrauben in Stirn- und Heckbrett | 4 × Ø 4,5, von unten ansenken | 27,5 und 796,5 (Mitte von Stirn- bzw. Heckbrett) | 9 vom Rand (191 von der Mitte) |
 | Boden, **Quernut** der [Eingangsspule](#eingangsspule-im-stirnbrett-rev-23) | 6 breit, 11 tief, von oben | 27 bis 33 (Fräsermitte 30), liegt unter dem Stirnbrett | 18 bis 382, also 182 nach jeder Seite |
 | Stirnbrett, **Spulennut** (Innenseite) | 6 breit, 8 tief | senkrecht von der Unterkante bis 356,5 hoch, quer von 350,5 bis 356,5 hoch | senkrecht 18 bis 24 vom Rand (176 bis 182 von der Mitte), quer über 364 |
 
 | Teil | Löcher | ab Unterkante des Teils | quer |
 |---|---|---|---|
-| Führungsschiene, Abschnitt 1 (vorn und hinten je 2 ×, 250 × 71,25 × 12, unten 25 mm ohne Schlitz = Anschlag) | Ø 4,5 | 20, 125, **240,5** (lange Schraube in den Oberholm) | 15 von der Außenkante (151,25 von der Mitte) |
-| Führungsschiene, Abschnitt 2 (vorn und hinten je 2 ×, 236 × 71,25 × 12) | Ø 4,5 | 20, 118, 216 | 15 von der Außenkante |
+| Führungsschiene, Abschnitt 1 (vorn und hinten je 2 ×, 250 × 71 × 12, unten 25 mm ohne Schlitz = Anschlag) | Ø 4,5 | 20, 125, **240,5** (lange Schraube in den Oberholm) | 15 von der Außenkante (151 von der Mitte) |
+| Führungsschiene, Abschnitt 2 (vorn und hinten je 2 ×, 236 × 71 × 12) | Ø 4,5 | 20, 118, 216 | 15 von der Außenkante |
 | Führungsschiene hinten, zusätzlich für die Steckbolzen | Ø 5,5 | Abschnitt 1: 227,5 (offen halten), Abschnitt 2: 16 (= 266 über dem Boden, verriegelt) | 6 von der Innenkante (101 von der Mitte) |
 | Heckbrett, Sacklöcher für die Steckbolzen | Ø 5,5 × 8 tief, von außen | 227,5 und 266 über dem Boden | je 101 neben der Mitte |
 | Magnethalter, Wand am Stirnbrett | Ø 4,5 Schrauben, Ø 5,2 Stiftführung | 11 über der Unterseite | Stift mittig, Schrauben je 16 daneben |
 | Stirn- und Heckbrett, Unterkante | Ø 2,5 × 31 tief in die Kante, mittig in der Dicke. Beim Zusammenbau durch die Löcher im Boden bohren | – | je 191 neben der Mitte |
 
-Die Abschnitte stehen von unten nach oben auf dem Boden: Abschnitt 1 von 0 bis 250 mm, Abschnitt 2 bis 486 mm Höhe. Der Stoß liegt 7,25 mm über dem Loch der langen Schraube und 13,25 mm unter dem oberen Steckloch, und keine Türkante läuft über ihn (bis Rev. 16 lag er bei 243 mm, nur 0,25 mm über dem Schraubenloch). Zwischen ca. 246 und 258 mm Höhe sitzt keine Schraube, dort liegt hinten im Stirnbrett die Nut für das Dach, ebenso nicht zwischen 348 und 359 mm (obere Spulennut). Die Schienen enden seit Rev. 23 15 mm hinter ihren Schrauben (71,25 statt bis zur Außenkante), das spart Druckmaterial.
+Die Abschnitte stehen von unten nach oben auf dem Boden: Abschnitt 1 von 0 bis 250 mm, Abschnitt 2 bis 486 mm Höhe. Der Stoß liegt 7,25 mm über dem Loch der langen Schraube und 13,25 mm unter dem oberen Steckloch, und keine Türkante läuft über ihn (bis Rev. 16 lag er bei 243 mm, nur 0,25 mm über dem Schraubenloch). Zwischen ca. 246 und 258 mm Höhe sitzt keine Schraube, dort liegt hinten im Stirnbrett die Nut für das Dach, ebenso nicht zwischen 348 und 359 mm (obere Spulennut). Die Schienen enden seit Rev. 23 15 mm hinter ihren Schrauben (71 mm breit statt bis zur Außenkante), das spart Druckmaterial.
 
 ## Montage
 
@@ -113,7 +136,7 @@ Die Abschnitte stehen von unten nach oben auf dem Boden: Abschnitt 1 von 0 bis 2
 
 1. Seitenwände und Dach kommen gebohrt vom Zuschnitt ([Bestellung](#bestellung-polycarbonat)). Alle Löcher und Kanten beidseitig entgraten, die Türunterkanten runden.
 2. **Stirnbrett zuerst** (Rev. 23, wegen der Spule): senkrecht von oben auf den Boden setzen (Innenseite 37 mm hinter der Vorderkante des Bodens), dabei taucht der untere Schenkel in die Quernut. Durch die zwei Löcher im Boden Ø 2,5 in die Kante vorbohren und von unten mit Spax 4 × 50 (Senkkopf, Edelstahl A2) verschrauben.
-3. Seitenwände von hinten in die Nuten von Boden und Stirnbrett schieben. Ihre vordere untere Ecke taucht dabei in die Quernut, 1,5 mm über der Wicklung.
+3. Dichtband auf beide Seiten der Plattenränder kleben ([Seitenwände mit Spiel](#seitenwände-mit-spiel-rev-24)), dann die Seitenwände von hinten in die Nuten von Boden und Stirnbrett schieben (Unterkante mit Seifenwasser). Ihre vordere untere Ecke taucht dabei in die Quernut, 1,5 mm über der Wicklung. Kein Silikon in diese Nuten.
 4. Oberholme von oben auf die Seitenwände setzen, die Nut über die Oberkante. Vordere Führungsschienen (je Seite 2 Abschnitte, der mit dem Anschlag unten) anschrauben. Die langen Schrauben (4 × 50) gehen durch Führung und Stirnbrett und halten die Oberholme vorn. Vorn Edelstahl A2.
 5. Dach von hinten in die Nut im Stirnbrett schieben und in die Oberholme schrauben.
 6. Heckbrett hinten ansetzen, die Nuten über Seitenwände und Dachhinterkante, und von unten mit dem Boden verschrauben wie das Stirnbrett. Hintere Führungsschienen mit den langen Schrauben anschrauben. Weil das Heckbrett zum Plattentausch abgenommen wird, diese Schrauben nur handfest anziehen. Hält eine in der Kante nicht mehr, das Loch mit Holzleim und Zahnstochern füllen und neu vorbohren.
@@ -312,19 +335,19 @@ Die Maße folgen den Parametern im Fusion-Skript. Ändert sich etwas, steht die 
 
 **Polycarbonat bestellen:** Zeichnungen mit allen Bohrungen in [`cad/Kastenfalle/zuschnitt/Zuschnitt_Polycarbonat.pdf`](../cad/Kastenfalle/zuschnitt/Zuschnitt_Polycarbonat.pdf), dazu je Teil eine DXF. Zusammen 5 Platten, 0,73 m², 170 Bohrungen. Das Riegelloch der vorderen Tür nicht mitbestellen, es wird beim Einbau gebohrt (Montage, Schritt 9).
 
-**Spanplatte:** Zeichnungen mit Ausschnitten, Nuten und Sacklöchern in [`cad/Kastenfalle/zuschnitt/Zuschnitt_Spanplatte.pdf`](../cad/Kastenfalle/zuschnitt/Zuschnitt_Spanplatte.pdf). Alle Seitenwandnuten liegen 30,5 bis 35,5 mm von der Außenkante, das ist eine Anschlageinstellung für alle Teile. Die Spulennut im Stirnbrett liegt 18 bis 24 mm von der Außenkante (zweite Anschlageinstellung), die Quernut im Boden 27 bis 33 mm hinter seiner Vorderkante. Der Boden ist mit vier Spax von unten mit Stirn- und Heckbrett verschraubt (siehe [Verschraubung](#verschraubung)). Der Boden ist ab Rev. 23 im Maßstab 1:5 gezeichnet, das Blatt „Boden, Unterseite“ entfällt.
+**Spanplatte:** Zeichnungen mit Ausschnitten, Nuten und Sacklöchern in [`cad/Kastenfalle/zuschnitt/Zuschnitt_Spanplatte.pdf`](../cad/Kastenfalle/zuschnitt/Zuschnitt_Spanplatte.pdf). Alle Seitenwandnuten liegen 30 bis 36 mm von der Außenkante, das ist eine Anschlageinstellung für alle Teile. Die Spulennut im Stirnbrett liegt 18 bis 24 mm von der Außenkante (zweite Anschlageinstellung), die Quernut im Boden 27 bis 33 mm hinter seiner Vorderkante. Der Boden ist mit vier Spax von unten mit Stirn- und Heckbrett verschraubt (siehe [Verschraubung](#verschraubung)). Der Boden ist ab Rev. 23 im Maßstab 1:5 gezeichnet, das Blatt „Boden, Unterseite“ entfällt.
 
 | Teil | Stück | Maß in mm | Material | Bearbeitung |
 |---|---|---|---|---|
 | Boden | 1 | 824 × 400 | Spanplatte 19 | ragt vorn und hinten je 18 mm über Stirn- bzw. Heckbrett (37 mm vor deren Innenseite), Führungen und Türen stehen darauf, flach durch die Türebenen. Kanten runden. Oben 2 Nuten längs, durchgehend, und die Quernut 6 × 11 für die Eingangsspule unter dem Stirnbrett (gestoppt, 364 lang). 4 Löcher Ø 4,5 für die Schrauben in Stirn- und Heckbrett, unten angesenkt |
-| Stirnbrett | 1 | 486 hoch × 400 | Spanplatte 19 | Ausschnitt 190 × 220 unten mittig, Riegelbohrung Ø 5,5 durch, mittig in 266 mm Höhe. Hinten 2 Nuten senkrecht bis 239 mm Höhe, 1 Nut waagerecht für das Dach (249,5–254,5 mm hoch, 339 mm lang, mittig), Spulennut 6 × 8 als U: senkrecht von der Unterkante bis 356,5 mm, 176–182 mm neben der Mitte, oben quer von 350,5 bis 356,5 mm. Unten 2 Vorbohrungen Ø 2,5 in der Kante (beim Zusammenbau) |
+| Stirnbrett | 1 | 486 hoch × 400 | Spanplatte 19 | Ausschnitt 190 × 220 unten mittig, Riegelbohrung Ø 5,5 durch, mittig in 266 mm Höhe. Hinten 2 Nuten senkrecht bis 239 mm Höhe, 1 Nut waagerecht für das Dach (249–255 mm hoch, 339 mm lang, mittig), Spulennut 6 × 8 als U: senkrecht von der Unterkante bis 356,5 mm, 176–182 mm neben der Mitte, oben quer von 350,5 bis 356,5 mm. Unten 2 Vorbohrungen Ø 2,5 in der Kante (beim Zusammenbau) |
 | Heckbrett | 1 | 486 hoch × 400 | Spanplatte 19 | wie das Stirnbrett: Ausschnitt 190 × 220 unten mittig, innen 2 Nuten senkrecht bis 239 mm Höhe und 1 Nut für das Dach. Statt der Riegelbohrung 4 Sacklöcher Ø 5,5 × 8 für die Steckbolzen (Bohrplan). Unten 2 Vorbohrungen Ø 2,5 in der Kante (beim Zusammenbau) |
 | Oberholm | 2 | 750 × 62 | Spanplatte 19 | unten 1 Nut längs, durchgehend |
 | Seitenwand | 2 | 763 × 244 | Polycarbonat 4 | je 28 Lüftungslöcher Ø 10 (2 Reihen), Lichtschranken T, A und B je Ø 9, keine Schraublöcher |
 | Dach | 1 | 763 × 336 | Polycarbonat 4 | 96 Lüftungslöcher Ø 10 (7 Reihen, Raster 50 × 40, vorn rechts unter der Kamerahaube 2 ausgelassen), 12 Schraublöcher Ø 7. Lochbild nicht symmetrisch, Einbaulage beachten |
 | Tür vorn | 1 | 214 breit × 236 hoch | Polycarbonat 4 | Loch Ø 6 mittig, 36 mm über der Unterkante (beim Einbau bohren). Unterkante runden |
 | Tür hinten | 1 | 214 breit × 236 hoch | Polycarbonat 4 | ohne Loch. Unterkante runden |
-| Führungsschiene | 4 + 4 | 250 bzw. 236 × 71,25 × 12 | PETG-Druck | vorn und hinten je Seite 2 Abschnitte, hinten zusätzlich 2 Löcher Ø 5,5 für die Steckbolzen, Schlitz 5 × 14 mm, im unteren Abschnitt endet der Schlitz 25 mm über dem Boden (Anschlag). Schraublöcher Ø 4,5 (Bohrplan) |
+| Führungsschiene | 4 + 4 | 250 bzw. 236 × 71 × 12 | PETG-Druck | vorn und hinten je Seite 2 Abschnitte, hinten zusätzlich 2 Löcher Ø 5,5 für die Steckbolzen, Schlitz 5 × 14 mm, im unteren Abschnitt endet der Schlitz 25 mm über dem Boden (Anschlag). Schraublöcher Ø 4,5 (Bohrplan) |
 | Magnethalter | 1 | 42 × 44 × 23 | PETG-Druck | Stiftführung Ø 5,2, 2 Schraublöcher Ø 4,5 |
 | Riegelstift | 1 | Ø 5 × ca. 51 | Stahl | Spitze leicht gerundet, Verbindung zum Magnetanker je nach Magnet |
 | Steckbolzen | 2 | Ø 5, ca. 20 mm Schaft + Kopf/Ring | Stahl | z. B. Steckbolzen mit Ring oder 5-mm-Stahlstift mit umgebogenem Griff, an einer Schnur sichern |
@@ -340,7 +363,7 @@ Die Maße folgen den Parametern im Fusion-Skript. Ändert sich etwas, steht die 
 | Abdeckleiste Quernut, Boden | 1 | 189,4 × 5,4 × 7,5 | PETG oder ASA, dunkel | in Silikon bündig in die Quernut in der Türöffnung, die Katze läuft darüber |
 | Eingangsspule | 1 | innen frei 355 × 360, Wicklung 2 dick | Kaufteil | vorhanden (gekaufte Rahmenantenne). Breite der Wicklung, Lage und Länge der Zuleitung noch messen |
 
-Alle Nuten für das Polycarbonat: 5 mm breit, 8 mm tief, Außenkante der Nut 30,5 mm von der Außenkante des Holzteils. Spulennut und Quernut: 6 mm breit, 8 bzw. 11 mm tief.
+Alle Nuten für das Polycarbonat: 6 mm breit, 8 mm tief, Außenkante der Nut 30 mm von der Außenkante des Holzteils (Seitenwände mit 1 mm Spiel je Seite und Dichtband). Spulennut und Quernut: 6 mm breit, 8 bzw. 11 mm tief.
 
 **Außenmaße** des Kastens ca. 824 × 400 × 505 mm (Führung und Magnet liegen innerhalb, bis Rev. 22 283 mm breit). Die Abdeckungen der Lichtschranken stehen seitlich je ca. 6 mm über das Holz, die Kabelkanäle ca. 12 mm. Das Elektronikgehäuse liegt innerhalb dieser Maße. **Gewicht** grob geschätzt ca. 15 kg, davon ca. 9,8 kg Spanplatte, 3,5 kg Polycarbonat und 1,8 kg gedruckte Führungen (aus den Flächen hochgerechnet, der Validierungsbericht in Fusion nennt den genauen Wert). Dazu kommt die Elektronik mit Gehäuse und Akku, geschätzt 1–1,5 kg. Mit 16-mm-Platte wird sie leichter, dann werden aber die Nutwangen dünner.
 
@@ -389,7 +412,7 @@ Der Shop misst von der linken Kante und von der Unterkante der Platte bis zur Lo
 |---|---|---|
 | **Öffnung 190 × 220 mm** statt voller Querschnitt | Neben der Öffnung brauchen Türüberdeckung, Führung und Schrauben je ca. 30 mm. Seit Rev. 23 ist die Falle breiter, die Öffnung blieb gleich (die Schrauben der Führungsschienen liegen jetzt bei ±151 mm auf dem Oberholm). | breitere Öffnung möglich, dann Tür und Führungen anpassen; die Spule umschließt sie bis 355 mm |
 | **Spanplatte 19 mm** | Bei 8 mm tiefen Nuten bleiben 11 mm Holz unter der Nut | 16 mm, leichter, dann Nuten höchstens 6–7 mm tief |
-| **Nuten 5 × 8 mm**, 30,5 mm Holz außen (darin die Spulennut, außen 18 mm Holz) | Übliche Werte aus dem Möbelbau für 19-mm-Spanplatte, genug Überstand als Stoßschutz | Parameter `nut_t`, `nut_spiel`, `nut_luft`, `es_rand` |
+| **Nuten 6 × 8 mm** (je Seite 1 mm Spiel, Vorgabe 02.12.2026), 30 mm Holz außen (darin die Spulennut, außen 18 mm Holz) | Tiefe aus dem Möbelbau für 19-mm-Spanplatte, genug Überstand als Stoßschutz. Die Breite gibt der Wand Spiel, das Dichtband schließt den Spalt | Parameter `nut_t`, `nut_spiel`, `nut_luft`, `es_rand` |
 | **Seitenwände ohne Schrauben** | In der Nut gefangen, Bohrungen am Rand würden ausreißen | Wenn doch verschraubt werden soll: Platte in einen Falz legen und mit einer aufgeschraubten Holzleiste halten (wie eine Glasleiste am Fenster). Dann gehen die Schrauben durch die Leiste, nicht durch das Polycarbonat |
 | **Lüftungslöcher Ø 10 mm** (Vorgabe: höchstens 30) | Bei ca. 10 mm passt keine Pfote durch. Zwischen etwa 15 und 30 mm kann eine Jungtierpfote durchrutschen und beim Zurückziehen hängen bleiben. Lieber mehr kleine Löcher. | Parameter `lueft_d`, Abstand `lueft_raster`, `lueft_raster_quer` |
 | Stift **Ø 5 mm**, Sperrspalt **2,5 mm** | | Parameter `stift_d`, `sperr_spalt` |
@@ -401,8 +424,9 @@ Der Shop misst von der linken Kante und von der Unterkante der Platte bis zur Lo
 - **UV-geschütztes Polycarbonat** bestellen (UV-Schutzschicht nach außen). Ohne Schutz vergilbt es im Freien und wird spröde.
 - **Schwanz:** Ein ausgestreckter Schwanz kann bis unter die Tür reichen. Maßnahmen und Rechnung im Abschnitt [Schwanzschutz](#schwanzschutz-nachrechnung).
 - **Kanten:** Alle Polycarbonatkanten entgraten, die Türunterkante runden.
+- **Wände mit Spiel (Rev. 24):** Die Seitenwände sitzen nicht fest, sie geben beim Anspringen nach und federn zurück. Der Spalt in der Nut ist mit weichem Dichtband gefüllt, damit sich keine Kralle darin verklemmt ([Seitenwände mit Spiel](#seitenwände-mit-spiel-rev-24)).
 - **Schrauben:** nur von außen setzen, sie dürfen nirgends in den Innenraum oder in den Türschlitz ragen. Senkköpfe im Bereich der Tür bündig versenken.
-- **Polycarbonat dehnt sich** bei Wärme (ca. 2 mm auf 765 mm bei 40 K). Dafür bleibt in den Nuten Luft, im Dach und in den Leisten Löcher Ø 7 mit Karosseriescheiben (siehe [Verschraubung](#verschraubung)).
+- **Polycarbonat dehnt sich** bei Wärme (ca. 2 mm auf 765 mm bei 40 K). Dafür bleibt in den Nuten Luft am Nutgrund, im Dach und in den Leisten Löcher Ø 7 mit Karosseriescheiben (siehe [Verschraubung](#verschraubung)).
 - **Lichtschranken:** Die Abdeckungen stehen außen etwa 6 mm über das Holz (Rev. 23, vorher 24 mm).
 - **Eingangsspule (Rev. 23):** Die Wicklung liegt ganz im Holz, unter bündigen Abdeckleisten in Silikon. Innen bleibt alles glatt, keine Kante, kein Kabel erreichbar, auch nicht für Marder und andere Tiere draußen. Die Bodenleiste in der Türöffnung liegt bündig, 25 mm unter der geschlossenen Tür; sie ist keine Schwelle und ändert am [Schwanzschutz](#schwanzschutz-nachrechnung) nichts.
 - **Lüftungslöcher** kommen gebohrt vom Zuschnitt. Beide Seiten entgraten, damit sich keine Kralle an einem Grat verfängt. Selbst bohren nur mit einem scharfen Bohrer (Kunststoff- oder Stufenbohrer), langsam, Platte unterlegen.
@@ -455,7 +479,7 @@ Bis Rev. 22 wählten `STUFE` und `BODENSPULE` im Skript zwischen Dachantenne 100
 3. **Wer löst aus?** Entschieden (05.11.2026, [10](10-schaltung.md)): Lichtschranke oder Funk, umschaltbar mit dem Kippschalter AUTO/FUNK, der ESP32 schaltet den Magneten. Ursprüngliche Frage: Funk, Lichtschranke oder der ESP32 des Chip-Lesers. Weil die Falle neu ist, kann der ESP32 den Magneten direkt schalten (MOSFET mit Freilaufdiode), ein Optokoppler wie bei der Vereinsfalle ist dann nicht nötig. Damit wäre auch „Lesen vor dem Auslösen“ möglich. Das entscheidet der Verein ([04](04-hardware-konzept.md)).
 4. **Entnahme der Katze:** vorn oder hinten, siehe [Hintere Tür](#hintere-tür-und-herausholen-der-katze). Erledigt mit Rev. 10. Die Transportbox des Vereins an der Öffnung (190 × 220 mm) ausprobieren.
 5. Griff zum Anheben der Tür. **Akku und Elektronik:** erledigt mit Rev. 12, Gehäuse vorn auf dem Dach, in die Oberholme geschraubt, kein Dachloch zugedeckt ([Elektronik auf dem Dach](#elektronik-auf-dem-dach-rev-12)). Offen sind noch die Maße der Kaufteile und die Abdeckungen der Lichtschranken.
-6. **Funktionstest** nach dem Bau: Tür 20-mal auslösen, jedes Mal prüfen, ob der Stift über der Tür einrastet. Mit einem Gegenstand von innen gegen die Tür drücken und hebeln.
+6. **Funktionstest** nach dem Bau: Tür 20-mal auslösen, jedes Mal prüfen, ob der Stift über der Tür einrastet. Mit einem Gegenstand von innen gegen die Tür drücken und hebeln. Seitenwände von innen eindrücken: Sie sollen nachgeben und zurückfedern, nicht klappern, und am Nutrand darf kein offener Spalt entstehen.
 7. **Schwanzschutz:** Spalt unter der Tür (25 mm) mit dem kleinsten Tier prüfen, das gefangen werden soll, und mit Schwanzattrappen nachstellen ([06](06-testplan.md), Schritt 12).
 8. **Eingangsspule:** Spule nachmessen (Seiten, Wicklung, Eckradius, Zuleitung), Typ und Maße des Lesemoduls eintragen, dann fräsen. Im fertigen Aufbau abgleichen und lesen, mit und ohne Akku ([06](06-testplan.md), Schritt 23).
 9. **Polycarbonat:** im Warenkorb nur das Dach auf 763 × 336 mm mit dem neuen Lochbild ändern ([Bestellung](#bestellung-polycarbonat)).

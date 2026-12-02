@@ -84,7 +84,7 @@
 import adsk.core, adsk.fusion, traceback, math, os
 
 SKRIPT_NAME = 'Kastenfalle'   # = Dateiname des Skripts
-REVISION = 23                 # bei jeder Änderung hochzählen
+REVISION = 24                 # bei jeder Änderung hochzählen
 # r2: Dach aus Polycarbonat statt Spanplatte, getragen von zwei Dachleisten
 #     (Spanplatte) oben innen. Lüftungslöcher nur noch in Polycarbonat
 #     (Seitenwände und Dach), Ø 10 statt 8, höchstens 30 mm. Rückwand ohne Löcher.
@@ -217,6 +217,13 @@ REVISION = 23                 # bei jeder Änderung hochzählen
 #     direkt hinein; Lesemodul-Gehäuse entfällt. Entfallen sind auch STUFE und
 #     BODENSPULE mit Dach-, Seiten- und Bodenspule, Antennenhauben, Rahmenspule,
 #     Spulenhaltern, Kufen und dem Ring innen.
+# r24: Seitenwände mit Spiel (Vorgabe 02.12.2026: nicht ganz fest, damit sich eine Katze
+#     in der Falle nicht verletzt). Nut 6 statt 5 mm breit (nut_spiel 2 mm, gleicher
+#     Fräser 6 mm wie die Spulennut): je Seite 1 mm Luft, die Kante kann kippen, die Wand
+#     liegt frei auf und gibt bei einem Stoß nach. Ein weiches Dichtband (sw_band) je
+#     Seite am Plattenrand füllt die Luft, damit kein offener Spalt für Krallen bleibt;
+#     kein Silikon, kein Kleber in diesen Nuten. Abdeckungen der Lichtschranken 1,5 statt
+#     0,5 mm vor der Wand (sh_spalt), damit die Wand frei bleibt. Polycarbonat unverändert.
 
 BAURAUM_MM = 256.0            # Bambu Lab A1
 EPS = 1e-6                    # cm
@@ -259,8 +266,9 @@ PARAMETER = [
     ('dach_d', 'pg_d',  'mm', 'Dach (Polycarbonat)'),
     # Nuten für das Polycarbonat (in Plattenflächen, nie in Spanplattenkanten)
     ('nut_t',       '8 mm',   'mm', 'Nuttiefe'),
-    ('nut_spiel',   '1 mm',   'mm', 'Nut breiter als die Platte (Nutbreite = Plattendicke + nut_spiel)'),
+    ('nut_spiel',   '2 mm',   'mm', 'Nut breiter als die Platte (Nutbreite = Plattendicke + nut_spiel): je Seite 1 mm Spiel, die Seitenwand sitzt nicht fest (Rev. 24)'),
     ('nut_luft',    '1.5 mm', 'mm', 'Luft am Nutgrund je Seite, Wärmedehnung des Polycarbonats'),
+    ('sw_band',     '1.5 mm', 'mm', 'Seitenwand: weiches Dichtband (Zellkautschuk) je Seite am Plattenrand, füllt das Spiel in der Nut, nur für den Bericht'),
     ('holm_b',      '62 mm',  'mm', 'Oberholm quer (Spanplattenstreifen, außen bündig), reicht 27 mm über die Seitenwandnut nach innen'),
     ('holm_h',      'span_d', 'mm', 'Oberholm hoch'),
     ('dach_einzug', '32 mm',  'mm', 'Dach endet so weit vor den Außenkanten; seine Nut im Stirnbrett bleibt vor der Spulennut'),
@@ -458,7 +466,7 @@ PARAMETER = [
     ('kanal_b',         '15 mm',   'mm', 'Kabelkanal hoch (selbstklebend, außen an den Oberholmen)'),
     ('kanal_t',         '12 mm',   'mm', 'Kabelkanal tief'),
     # Abdeckungen der Lichtschranken: Luft zur Seitenwand und Klemmung mit Moosgummi
-    ('sh_spalt',        '0.5 mm',  'mm', 'Abdeckung Lichtschranke: Luft zur Seitenwand'),
+    ('sh_spalt',        '1.5 mm',  'mm', 'Abdeckung Lichtschranke: Luft zur Seitenwand, mehr als ihr Spiel in der Nut (Rev. 24)'),
     ('sh_klemm',        '1 mm',    'mm', 'Abdeckung Lichtschranke: Luft an den Strebenenden für Moosgummi'),
     ('lsh_b',           '24 mm',   'mm', 'Abdeckung Lichtschranke: Gehäuse um das Röhrchen, breit und hoch'),
     ('lsh_hinten',      '4 mm',    'mm', 'Abdeckung Lichtschranke: Raum hinter dem Bauteil für Beinchen und Kabel'),
@@ -2509,6 +2517,16 @@ def hinweise_sammeln(b, anzahl_loecher):
     # Nuten, Überstand, Wärmedehnung der Seitenwand in der Nut
     laenge = mm('innen_l + 2 * sw_rand')
     dehnung_sw = ALPHA_PC * laenge * 40 / 2
+    je_seite = mm('nut_spiel / 2')
+    kippen = math.degrees(math.atan2(mm('nut_spiel'), mm('sw_rand')))
+    druck = (mm('sw_band') - je_seite) / mm('sw_band') * 100
+    h.append('{}Seitenwände mit Spiel (Rev. 24): je Seite {:.1f} mm Luft in der Nut, die Kante kann bis {:.0f}° '
+             'kippen, die Wand liegt also frei auf und gibt bei einem Stoß nach. Kein Silikon, kein Kleber, '
+             'keine Schrauben. Weiches Dichtband {:.1f} mm je Seite am Plattenrand ({:.0f} % zusammengedrückt) '
+             'füllt den Spalt, dort klemmt keine Kralle, und die Wand klappert nicht. Abdeckungen der '
+             'Lichtschranken {:.1f} mm vor der Wand'.format(
+                 ok(je_seite >= 0.75 and 15 <= druck <= 50 and mm('sh_spalt') > je_seite),
+                 je_seite, kippen, mm('sw_band'), druck, mm('sh_spalt')))
     h.append('{}Nuten {:.0f} x {:.0f} mm, Polycarbonat steckt {:.1f} mm tief, Luft am Nutgrund '
              '{:.1f} mm je Seite (Dehnung der Seitenwand bei 40 K ca. {:.1f} mm je Ende)'.format(
                  ok(mm('nut_luft') >= dehnung_sw), mm('pg_d + nut_spiel'), mm('nut_t'),
