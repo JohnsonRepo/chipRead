@@ -4,6 +4,7 @@ Schreibt nach fertigung/:
   gerber/ und steuerplatine_gerber.zip   Gerber (4 Lagen) und Bohrdaten
   steuerplatine_stueckliste.csv          Stückliste im Format von PCBWay (ohne nicht bestückte Teile)
   steuerplatine_bestueckung.csv          Bestückungsplan (Designator, Mid X, Mid Y, Layer, Rotation)
+  steuerplatine_bestueckungszeichnung.pdf  Bestückungszeichnung für PCBWay (Assembly Instruction Drawing)
   steuerplatine_schaltplan.pdf, steuerplatine_layout.pdf, ansicht_oben.png, ansicht_unten.png
   drc.txt, erc.txt
 
@@ -86,6 +87,16 @@ def bestueckung():
     return pfad, n
 
 
+def bestueckungszeichnung():
+    """Für PCBWay („Assembly Instruction Drawing“): Seite 1 Bestückungslage mit Referenzen, Pads und
+    durchgestrichenen DNP-Plätzen, Seite 2 Bestückungsdruck. Ohne Rahmen, damit nichts die Platine verdeckt."""
+    pfad = os.path.join(AUS, s.PROJEKT + "_bestueckungszeichnung.pdf")
+    cli("pcb", "export", "pdf", "--mode-multipage", "--layers", "F.Fab,F.Silkscreen", "--common-layers", "Edge.Cuts",
+        "--crossout-DNP-footprints-on-fab-layers", "--sketch-pads-on-fab-layers", "--exclude-value",
+        "--black-and-white", "--scale", "0", "-o", pfad, PCB)
+    return pfad
+
+
 def main():
     if os.path.exists(AUS):
         shutil.rmtree(AUS)
@@ -105,6 +116,7 @@ def main():
     cli("sch", "export", "pdf", "-o", os.path.join(AUS, s.PROJEKT + "_schaltplan.pdf"), SCH)
     cli("pcb", "export", "pdf", "--layers", "F.Cu,F.Silkscreen,F.Fab,Edge.Cuts", "--mode-multipage",
         "-o", os.path.join(AUS, s.PROJEKT + "_layout.pdf"), PCB)
+    bestueckungszeichnung()
     for seite in ("top", "bottom"):
         cli("pcb", "render", "--side", seite, "--width", "1600", "--height", "1600", "--quality", "high",
             "-o", os.path.join(AUS, "ansicht_{}.png".format("oben" if seite == "top" else "unten")), PCB)

@@ -58,7 +58,55 @@ $KPY erzeugen_pcb.py && $KPY routen.py --ses steuerplatine.ses && python3 fertig
 
 ## Vor der Bestellung
 
-- Induktivität der Eingangsspule messen, Kondensatoren C25–C31 danach festlegen (`docs/15`).
-- OV7725-Modul mit M12-Fassung: Belegung der Stiftleiste gegen J15 prüfen, NoIR-Objektiv (2,8 mm, F1,2–F1,6) besorgen.
-- Teilenummern bei PCBWay prüfen lassen (Verfügbarkeit, Alternativen). „China alternatives“ = No, Kondensatoren C25, C26, C32 nur C0G/NP0 500 V.
-- Bei PCBWay: 4 Lagen, 1,6 mm, HASL bleifrei oder ENIG, 5 Platinen, davon 2 bestücken (Testserie).
+- Erledigt: Induktivität der Eingangsspule 570 µH (02.12.2026), C25/C26 danach gewählt.
+- Offen, blockiert die Bestellung nicht: OV7725-Modul mit M12-Fassung kaufen und seine Stiftleiste gegen J15 prüfen (notfalls mit Steckbrücken umverdrahten), NoIR-Objektiv 2,8 mm, F1,2–F1,6.
+- Offen: Widerstand der Spule (beeinflusst nur die Reichweite, R7/R8 lassen sich tauschen).
+- Das Layout hat kein erfahrener Layouter geprüft (siehe oben).
+
+## Bestellung bei PCBWay (Testserie: 5 Platinen, 2 bestückt)
+
+Hochladen: `fertigung/steuerplatine_gerber.zip` (Platine), `fertigung/steuerplatine_stueckliste.csv` (BOM), `fertigung/steuerplatine_bestueckung.csv` (Centroid), unter „Other files“ `fertigung/steuerplatine_bestueckungszeichnung.pdf` und `fertigung/steuerplatine_schaltplan.pdf`. Function test und Firmware loading: No.
+
+**Platine**
+
+| Feld | Wert |
+|---|---|
+| Board type | Single pieces |
+| Size | 100 × 100 mm |
+| Quantity | 5 |
+| Layers | 4 |
+| Material | FR-4, Standard-TG |
+| Thickness | 1,6 mm |
+| Min track/spacing | 6/6 mil (0,15 mm) |
+| Min hole size | 0,2 mm (nur die 12 Wärmevias im Pad des ESP32, alle anderen ab 0,3 mm) |
+| Solder mask / Silkscreen | Grün / Weiß |
+| Surface finish | ENIG (flach, gut für USB-C, FPC 0,5 mm, TSSOP); HASL bleifrei geht auch |
+| Via process | Tenting vias |
+| Finished copper | außen 1 oz, innen Standard (nur GND-Flächen) |
+| Impedance control, Gold fingers, Castellated holes, Edge plating | No |
+| Confirm production file | Yes (Freigabe der aufbereiteten Daten vor der Fertigung) |
+
+**Bestückung**
+
+| Feld | Wert |
+|---|---|
+| Service | Turnkey (PCBWay beschafft alle Teile) |
+| Board type | Single pieces |
+| Assembly side | Top side |
+| Quantity | 2 |
+| Alternatives/substitutes made in China | No |
+| Unique parts | 63 |
+| SMD parts | 146 (448 Pads) |
+| BGA/QFP parts | 0 |
+| Through-hole parts | 10 (70 Pins: J1, J3, J5, J6, J8, J9, J11, J12, J13, J15) |
+
+**Bemerkung an PCBWay** (Feld „Detailed information of assembly“ oder Remarks):
+
+```
+Layer stack: L1 = F_Cu (.gtl), L2 = In1_Cu (.g1, GND plane), L3 = In2_Cu (.g2, GND plane), L4 = B_Cu (.gbl).
+All components on top side. Centroid origin = bottom left board corner, units mm.
+Not populated on purpose: C27-C31, J2, J10, J14, TP1-TP7, H1-H4.
+C25, C26, C32 must be C0G/NP0 500 V as specified (antenna resonance circuit), no substitutes.
+Please confirm orientation of polarized parts (C1, C13, C53, D1-D4, U1-U9) before assembly.
+If break-away rails are needed for assembly (USB-C J4 and ESP32 U5 at the board edge), please add them.
+```
