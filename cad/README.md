@@ -135,6 +135,60 @@ Zwei kleine Dosen für die Test-Transponder 2 × 12 mm und 1,4 × 8 mm (Rev. 1, 
 - **Öse Ø 3** für eine Schnur, z. B. am Holzstab. Beim Messen keinen Schlüsselring aus Metall daran.
 - **Vor dem Druck:** Chips mit der Schieblehre messen. Viele „2 × 12“ sind 2,12 × 12 mm, manche 12,5 mm lang; die Tasche (Ø + 0,6, Länge + 1,5) deckt das ab. Andere Maße in `CHIPS` oben im Skript eintragen.
 
+## Spulenhalterung
+
+Druckzeit-optimierter, zu 100 % metallfreier und rundum katzensicher geschlossener Hohlrahmen zum Einlegen einer fertig gewickelten Rechteckspule (Rev. 3: Spule 360 × 350 mm = 50,2 cm Diagonale, 2 mm Dicke, Nut 6,5 × 32 mm mit reichlich Spiel, lichter Durchgang 346 × 336 mm) inklusive zwei Fachwerk-Standfüßen für den Bambu Lab A1. Durch das `2,4 mm` dünne U-Profil (= 6 durchgehende Wandlinien, **0 % Infill**) und bündig einrastende `2 mm` Klemmdeckel sinkt das Gesamtgewicht auf ca. **420 g PETG** (~3,5–4,5 h Gesamtdruckzeit). Seit Rev. 4 (02.12.2026) sitzt oben eine **Elektronikbox** (siehe unten, Schalter `ELEKTRONIKBOX`). `python3 cad/Spulenhalterung/Spulenhalterung.py` prüft Maße, Spiel, Wandstärken, Box und den A1-Bauraum ohne Fusion, `--schnitt` zeichnet die Box als SVG (`Spulenhalterung/schnitt_elektronikbox.svg`).
+
+```
+  Querschnitt durch das geschlossene Kastenprofil (11,3 mm schmal, 0 % Infill)
+
+               2,0 mm Klemmdeckel (bündig versenkt, mit Klemmrippen, katzensicher)
+                   ▼
+       ┌──────────╦═╦──────────┐  z = 36,0 mm
+       │ 2,4 mm   ╚╦╝   2,4 mm │
+       │ Innenwand ║  Außenwand│  ◄── 6,5 × 32,0 mm Spulennut (für 2 × 30 mm Spule + Spiel)
+       │ (glatt)  ▓▓▓          │
+       └───────────────────────┘  z = 0,0 mm (2,0 mm geschlossener Boden)
+```
+
+| Komponente | Druck (PETG) | Hinweis |
+|---|---|---|
+| `Rahmen_A` (2 ×, 204,8 × 199,8 × 36,0 mm) | flach auf `z = 0`, 6 Wandlinien, ohne Stützen | Oben-Rechts (`0°`) & Unten-Links (`180°`), Schwalbenschwanz-Zapfen außen, Boden-Puzzlenasen, Außenlasche und `0,45 mm` Ausbrechmembran für die Zuleitung |
+| `Rahmen_B` (2 ×, 194,8 × 189,8 × 36,0 mm) | flach auf `z = 0`, 6 Wandlinien, ohne Stützen | Oben-Links (`0°`) & Unten-Rechts (`180°`), passende Schwalbenschwanz-Taschen; im Slicer lassen sich 2–3 L-Segmente ineinander verschachteln |
+| `Deckel_A`, `Deckel_B` (je 2 ×, ~10 g) | lokal bereits glatt auf `z = 0`, ohne Stützen | bündiger `2 mm` Klemmdeckel mit Klemmrippen (`0,15 mm` Spiel, `0,15 mm` Pressung) und feiner Schraubendreher-Hebelkerbe |
+| `Standfuss` (2 ×, 136 × 31,6 × 16 mm) | seitlich flach (`z = 0`), ohne Stützen | gewichtsoptimiertes Fachwerk (~18 g), greift an den Außenlaschen an (Spulenkammer bleibt zu) |
+| `Verbindungskeil` (4 ×) | flach, ohne Stützen | verriegelt die 4 äußeren Schwalbenschwanz-Muffen bündig |
+| `Riegel_Standfuss` (2 ×, mit Box 4 ×) | flach, ohne Stützen | werkzeugloser Steckriegel mit geschlitzter Snap-Fit-Federzunge, hält Standfüße und Box |
+| `Elektronikbox` (1 ×, 210 × 90 × 102,9 mm, ca. 224 g) | aufrecht (Klauen unten), Brim, ohne Stützen | Kasten für Akku, ESP32 und Lesemodul oben auf dem Rahmen |
+| `Elektronikbox_Deckel` (1 ×, ca. 52 g) | flach, Kragen oben | 4 × M3 in Einschmelzgewinden |
+| `REF_Spule`, `REF_Akku` | nicht drucken | Platzhalter der eingelegten `360 × 350 × 30 mm` Spule, Akkuplatte und NP-F750 |
+
+- **Parameter:** Alle Hauptmaße (`coil_width`, `coil_height`, `outer_play`, `slot_width`, `slot_depth`, `corner_radius`, `wall_thick`, `floor_thick`, `lid_thick`, `clearance`, `foot_span`, `foot_drop`) stehen oben im Skript und werden in Fusion unter *Ändern → Parameter ändern* angelegt. Falls die Spule flacher als 30 mm ist (z. B. dünner Drahtstrang), einfach `NUT_TIEFE` (`slot_depth`) kleiner stellen.
+- **STL-Export:** `STL_EXPORT = True` oben im Skript schreibt alle Druckteile (mit Box 9) nach `~/Desktop/FusionExport/Spulenhalterung`.
+
+**Elektronikbox (Rev. 4, Wunsch 02.12.2026: Kasten für die Elektronik wie die Box der Napfstation, befestigt wie die Standfüße).** Sie sitzt mittig auf dem oberen Schenkel und hält genauso wie ein Standfuß: Zwei Klauen umgreifen die beiden oberen Laschen (x = ±93,7 mm), außen 49,4 mm auseinander wie die Backen des Standfußes. Je ein `Riegel_Standfuss` geht quer durch Klaue, Laschenschlitz und Klaue und rastet ein. Die Box liegt mit zwei Auflagen auf den Laschen; das Riegelloch der Klaue ist unten 0,5 mm länger, damit der Riegel nicht klemmt, falls die Auflage beim Druck etwas durchhängt.
+
+```
+  Querschnitt an einer Lasche (Blick entlang des Schenkels)
+
+         ┌──────────────────────────────┐  Deckel mit Kragen, 4 x M3
+         │  Akkuplatte ▓  NP-F750 ░░░   │
+         │             ▓                │
+         └╲                            ╱┘  45°: druckt ohne Stützen
+           ╲___________  ____________╱
+      Riegel ══╪═══╪══════════╪═══╪══►    Klaue | Lasche mit Schlitz | Klaue
+               │   │▒ Lasche ▒│   │
+               │   └──────────┘   │       Tunnelwand reicht 5 mm über den Rahmen
+```
+
+- **Tunnel:** Unter dem Boden läuft ein Tunnel über den Schenkel (0,3 mm Spalt je Seite, Wände 5 mm tief über die Rahmenflächen), über der Verbindermuffe 1,5 mm Luft. Darüber geht die Box mit 45° auf die volle Tiefe, so druckt sie aufrecht ohne Stützen; die Brücke über dem Tunnel ist 36,6 mm lang.
+- **Zuleitung:** Ausbrechmembran bei x = 58 mm in Rahmen_A öffnen, die Leitung kommt durch einen Durchlass 12 × 34 mm in der Tunneldecke in die Box. Den Durchlass gibt es auf beiden Seiten, die Box passt in beiden Richtungen.
+- **Innen:** 205 × 85 mm, Boden 13,9 mm über dem Rahmen, Oberkante 97,9 mm. Die NP-F-Akkuplatte (92 × 52 × 23 mm, gemessen für die Napfstation) steht hochkant an einer Längswand auf zwei Stützen und wird wie bei der Napfstation mit M6 × 10 von außen verschraubt; vor dem NP-F750 bleiben 14 mm zum Abziehen. ESP32 und Lesemodul kommen auf die andere Hälfte (über dem genutzten Durchlass).
+- **Deckel:** Kragen innen, vier Einschmelzgewinde M3 (ruthex RX-M3 × 5,7, Bohrung Ø 4,0, 7,5 tief) in Domen in den Ecken, Schrauben M3 × 10.
+- **Spule abgleichen** erst mit aufgesetzter, bestückter Box: Akku und Elektronik sitzen direkt über der Spule.
+- **Standsicherheit (Schätzung):** Mit Box und Akku liegt der Schwerpunkt ca. 34 cm hoch, die Halterung kippt quer schon ab ca. 11° (ohne Box 18°). Wenn sie zu leicht umfällt: `FUSS_SPANNWEITE` vergrößern (für 20° ca. 247 mm, braucht neue Standfüße) oder die Füße beschweren.
+- Ohne Fusion mit einer nachgebauten API geprüft (02.12.2026: keine Überschneidung mit Rahmen, Deckeln, Keilen, Riegeln und Akku-Platzhaltern), noch nicht in Fusion gelaufen, noch nicht gedruckt.
+
 ## ChipLeser_Fraestest
 
 **Nicht mehr aktuell** (Entscheidung 29.11.2026), nie gebaut, bleibt im Repo. Zwei Teststationen ohne Falle (Rev. 1, geplant 13.11.2026): Spanplatten 450 × 250 × 19 mm mit von unten eingefräster Antenne, auf denen eine Katze frisst. Aufgabe, Erwartung des Modells und Messablauf stehen in [`docs/13`](../docs/13-fraestest.md).
