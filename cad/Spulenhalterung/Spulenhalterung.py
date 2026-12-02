@@ -24,14 +24,19 @@
 #        │          ▓▓▓          │
 #        └───────────────────────┘  z = 0,0 mm (2,0 mm geschlossener Boden)
 #
-# Erzeugt ein neues Dokument mit sieben druckbaren Komponenten (PETG) und REF_Spule (Kupfer):
-#   - Rahmen_A (2 ×: Oben-Rechts 0° & Unten-Links 180°): U-Kanal mit Schwalbenschwanz-Zapfen
-#     außen, Boden-Puzzlenase, Standfuß-/Aufhängelasche und 0,45-mm-Ausbrechmembran für die
-#     Zuleitung.
-#   - Rahmen_B (2 ×: Oben-Links 0° & Unten-Rechts 180°): gespiegeltes Gegenstück mit
-#     Schwalbenschwanz-Taschen.
-#   - Deckel_A, Deckel_B (je 2 ×, lokal auf z = 0): 2,0 mm flache Klemmdeckel mit Klemmrippen
-#     (0,15 mm Spiel, 0,15 mm Pressung wie bei Napfstation/Wickelschablone) und Hebelkerbe.
+# Erzeugt ein neues Dokument mit den druckbaren Komponenten (PETG) und REF_Spule (Kupfer):
+#   - Rahmen_A (Unten-Links 180°) und Rahmen_A_oben (Oben-Rechts 0°): U-Kanal mit
+#     Schwalbenschwanz-Zapfen außen, Boden-Puzzlenase, Standfuß-/Aufhängelasche und
+#     0,45-mm-Ausbrechmembran für die Zuleitung.
+#   - Rahmen_B (Unten-Rechts 180°) und Rahmen_B_oben (Oben-Links 0°): gespiegeltes Gegenstück
+#     mit Schwalbenschwanz-Taschen.
+#   - Deckel_A, Deckel_B (unten) und Deckel_A_oben, Deckel_B_oben (lokal auf z = 0): 2,0 mm
+#     flache Klemmdeckel mit Klemmrippen (0,15 mm Spiel, 0,15 mm Pressung wie bei
+#     Napfstation/Wickelschablone) und Hebelkerbe.
+#   - Rev. 5: Die oberen Teile (_oben) haben um OBEN_LAENGER (12 mm) längere senkrechte Schenkel,
+#     die Nut ist dadurch 12 mm höher. Die unteren Teile sind dieselben wie in Rev. 3 und
+#     bleiben (schon gedruckt). Mit OBEN_LAENGER = 0 sind oben und unten wieder gleich (je 2 ×
+#     Rahmen_A, Rahmen_B, Deckel_A, Deckel_B wie Rev. 3).
 #   - Standfuss (2 ×): gewichtsoptimierter Fachwerk-Standfuß (greift an den Außenlaschen an,
 #     ohne die Spulenkammer zu öffnen).
 #   - Verbindungskeil (4 ×): bündiger Riegelstift für die 4 Schwalbenschwanz-Stöße.
@@ -76,7 +81,7 @@ except ImportError:            # außerhalb von Fusion: nur Maßprüfung
     adsk = None
 
 SKRIPT_NAME = 'Spulenhalterung'  # = Dateiname des Skripts
-REVISION = 4                     # bei jeder Änderung hochzählen
+REVISION = 5                     # bei jeder Änderung hochzählen
 # r1: Erste Fassung (01.12.2026): massiver Wickelkörper 350 x 350 x 30 mm zum direkten Bewickeln.
 # r2: Rundum katzensichere Kapselung (01.12.2026) mit separater L-Haube im Labyrinthfalz.
 # r3: Druckzeit-Optimierung für fertig gewickelte Einlegespule 360 x 350 mm, 2 mm Dicke
@@ -87,13 +92,22 @@ REVISION = 4                     # bei jeder Änderung hochzählen
 #     Elektronik wie die Box der Napfstation, aber mit dem Mechanismus der Standfüße). Klauen an
 #     den beiden oberen Laschen mit Riegel_Standfuss, Tunnel über Muffe und Zuleitung, Akkuplatte,
 #     Deckel mit 4 x M3. Rahmen, Deckel, Standfuß und Riegel unverändert wie r3.
+# r5: Nut 12 mm höher (02.12.2026, Rückmeldung des Entwicklers: die Breite passt, in der Höhe wird
+#     die Spule im gedruckten Rahmen zusammengedrückt; Wunsch: nur eine Seite ändern, damit nicht
+#     alle vier Rahmenteile neu gedruckt werden müssen). Nur die oberen Teile werden länger:
+#     Rahmen_A_oben, Rahmen_B_oben und ihre Deckel_A_oben, Deckel_B_oben haben je 12 mm längere
+#     senkrechte Schenkel (OBEN_LAENGER). Die Stöße an den Seiten bleiben bei y = 0, unten passen
+#     die gedruckten Rahmen_A, Rahmen_B, Deckel_A, Deckel_B, Standfüße, Keile und Riegel
+#     unverändert. Die Elektronikbox sitzt 12 mm höher, sonst wie r4.
 
 STL_EXPORT = False               # True: schreibt die Druckteile als STL in EXPORT_ORDNER
 EXPORT_ORDNER = os.path.expanduser('~/Desktop/FusionExport/Spulenhalterung')
 
 # --- Spulen- & Rahmenmaße (mm, werden in Fusion auch als Benutzerparameter angelegt) -
 SPULE_B = 360.0                  # Außenmaß der fertigen Rechteckspule quer (36 cm)
-SPULE_H = 350.0                  # Außenmaß der fertigen Rechteckspule hoch (35 cm; Diagonale ~50 cm)
+SPULE_H = 350.0                  # Außenmaß hoch, nach dem die UNTEREN Rahmenteile gebaut sind (Rev. 3, gedruckt)
+OBEN_LAENGER = 12.0              # Rev. 5: obere Rahmenteile und Deckel mit so viel längeren senkrechten Schenkeln,
+                                 # die Nut wird so viel höher (Spule ca. 362 statt 350 mm); 0 = oben wie unten
 SPULE_DICKE = 2.0                # gemessene Dicke des Drahtbündels (2 mm, für Spielberechnung)
 NUT_SPIEL_AUSSEN = 2.0           # radiales Einlegespiel außen je Seite (Nut außen = 364 x 354 mm)
 NUT_BREITE = 6.5                 # Gesamtbreite der Spulennut (2 mm Spule -> 4,5 mm Gesamtspiel)
@@ -193,8 +207,15 @@ def abgeleitete_masse(
     clearance=STECK_SPIEL,
     foot_span=FUSS_SPANNWEITE,
     foot_drop=FUSS_FREI,
+    top_extra=OBEN_LAENGER,
 ):
-    """Berechnet alle abgeleiteten Geometriegrößen (in mm) aus den Grundparametern."""
+    """Berechnet alle abgeleiteten Geometriegrößen (in mm) aus den Grundparametern.
+
+    Die Maße gelten für die unteren Rahmenteile. p['oben'] enthält dieselben Größen für die oberen
+    Teile (Rev. 5): Sie sind wie für eine um 2 * top_extra höhere Spule gebaut, also mit um
+    top_extra längeren senkrechten Schenkeln; der Stoß an den Seiten bleibt bei y = 0. Ohne
+    top_extra ist p['oben'] dasselbe Wörterbuch wie p.
+    """
     hx_slot_out = coil_width / 2.0 + outer_play
     hy_slot_out = coil_height / 2.0 + outer_play
     hx_slot_in = hx_slot_out - slot_width
@@ -227,7 +248,7 @@ def abgeleitete_masse(
     s_cable_x = 58.0
     s_foot_x = min(cx - 22.0, max(78.0, cx * 0.66))
 
-    return {
+    d = {
         'coil_width': coil_width,
         'coil_height': coil_height,
         'outer_play': outer_play,
@@ -283,6 +304,14 @@ def abgeleitete_masse(
         'foot_thick': 16.0,
         'jaw_wall': 6.5,
     }
+    d['top_extra'] = top_extra
+    if abs(top_extra) < 1e-9:
+        d['oben'] = d
+    else:
+        d['oben'] = abgeleitete_masse(
+            coil_width, coil_height + 2.0 * top_extra, outer_play, slot_width, slot_depth, corner_radius,
+            wall_thick, floor_thick, lid_thick, clearance, foot_span, foot_drop, top_extra=0.0)
+    return d
 
 
 def standfuss_profil_pts(p):
@@ -483,42 +512,55 @@ def box_volumen(p, g=None):
     return v / 1000.0, z_s, deckel / 1000.0
 
 
+def masse_viertel(q):
+    """Geschätzte PETG-Masse (g) eines Rahmenteils und seines Deckels (q = p oder p['oben'])."""
+    viertel_l_cm = ((q['cx'] + q['cy']) + 0.5 * math.pi * q['corner_radius']) / 10.0
+    querschnitt_u_cm2 = (
+        (q['hx_out'] - q['hx_in']) * q['floor_thick']
+        + 2.0 * q['wall_thick'] * (q['slot_depth'] + q['lid_thick'])
+        - 2.0 * q['lid_shelf'] * q['lid_thick']
+    ) / 100.0
+    rahmen = (querschnitt_u_cm2 * viertel_l_cm + 3.8) * PETG_DICHTE
+    deckel = (((q['slot_width'] + 2 * q['lid_shelf']) * q['lid_thick'] + 2.4 * q['lid_tongue_h'])
+              / 100.0 * viertel_l_cm) * PETG_DICHTE
+    return rahmen, deckel
+
+
 def masse_spulenhalterung(p):
     """Geschätzte PETG-Masse (g) der Spulenhalterung ohne Box: Rahmen, Deckel, Füße, Keile, Riegel."""
-    viertel_l_cm = ((p['cx'] + p['cy']) + 0.5 * math.pi * p['corner_radius']) / 10.0
-    querschnitt_u_cm2 = (
-        (p['hx_out'] - p['hx_in']) * p['floor_thick']
-        + 2.0 * p['wall_thick'] * (p['slot_depth'] + p['lid_thick'])
-        - 2.0 * p['lid_shelf'] * p['lid_thick']
-    ) / 100.0
-    masse_rahmen_4x = 4.0 * (querschnitt_u_cm2 * viertel_l_cm + 3.8) * PETG_DICHTE
-    masse_deckel_4x = 4.0 * (((p['slot_width'] + 2 * p['lid_shelf']) * p['lid_thick'] + 2.4 * p['lid_tongue_h'])
-                             / 100.0 * viertel_l_cm) * PETG_DICHTE
-    return masse_rahmen_4x + masse_deckel_4x + 42.0
+    # je zwei Rahmenteile mit Deckel unten (p) und oben (p['oben'], ab Rev. 5 länger)
+    return 2.0 * sum(masse_viertel(p)) + 2.0 * sum(masse_viertel(p['oben'])) + 42.0
 
 
 def standsicherheit(p, g=None):
     """Kippwinkel quer zur Spulenebene (über die Standfüße) mit Box, Akku und Elektronik."""
     g = g or box_masse(p)
-    h0 = p['hy_out'] + p['lug_extra'] + p['foot_drop']   # Rahmenmitte über dem Boden
+    h0 = p['hy_out'] + p['lug_extra'] + p['foot_drop']   # Stoß der Rahmenteile an den Seiten (y = 0) über dem Boden
+    h_rahmen = h0 + p['top_extra'] / 2.0                 # Rahmenmitte (ab Rev. 5 ist die obere Hälfte länger)
+    h_box = h0 + p['oben']['hy_out']                     # Oberseite des oberen Schenkels
     v_box, z_box, v_deckel = box_volumen(p, g)
     a = box_akku(g)
     teile = [  # (kg, Höhe über dem Boden in mm)
-        (masse_spulenhalterung(p) / 1000.0 + SPULE_MASSE, h0),
-        ((v_box + v_deckel) * PETG_DICHTE / 1000.0, h0 + p['hy_out'] + z_box),
-        (AKKU_MASSE, h0 + p['hy_out'] + (a['platte'][2][0] + a['platte'][2][1]) / 2.0),
-        (ELEKTRONIK_MASSE, h0 + p['hy_out'] + g['z_cf'] + 10.0),
+        (masse_spulenhalterung(p) / 1000.0 + SPULE_MASSE, h_rahmen),
+        ((v_box + v_deckel) * PETG_DICHTE / 1000.0, h_box + z_box),
+        (AKKU_MASSE, h_box + (a['platte'][2][0] + a['platte'][2][1]) / 2.0),
+        (ELEKTRONIK_MASSE, h_box + g['z_cf'] + 10.0),
     ]
     m = sum(t[0] for t in teile)
     h = sum(t[0] * t[1] for t in teile) / m
     halb = p['foot_span'] / 2.0
-    h_oben = h0 + p['hy_out'] + g['z_top'] + BOX_DECKEL_D
+    h_oben = h_box + g['z_top'] + BOX_DECKEL_D
     return {
         'masse': m, 'h': h, 'winkel': math.degrees(math.atan2(halb, h)),
-        'winkel_ohne': math.degrees(math.atan2(halb, h0)),
+        'winkel_ohne': math.degrees(math.atan2(halb, h_rahmen)),
         'kraft_oben': m * 9.81 * halb / h_oben, 'h_oben': h_oben,
         'spannweite_20': 2.0 * h * math.tan(math.radians(20.0)),
     }
+
+
+def rahmen_a_oben(p):
+    """Name des oberen Rahmen_A (rechts oben, unter der Elektronikbox)."""
+    return 'Rahmen_A_oben' if p['oben'] is not p else 'Rahmen_A'
 
 
 def box_pruefen(p):
@@ -581,9 +623,9 @@ def box_pruefen(p):
     if g['x_kabel'] + KABEL_DURCHLASS / 2.0 > g['x_lasche'] - KLAUE_B / 2.0 or \
             g['x_kabel'] - KABEL_DURCHLASS / 2.0 < p['boss_flat'] + p['boss_extra']:
         fehler.append('Kabeldurchlass trifft Auflage oder Verbindermuffe')
-    zeilen.append('  Zuleitung: Membran bei x = {:.0f} mm in Rahmen_A ausbrechen, Durchlass {:.0f} x {:.0f} mm in der '
+    zeilen.append('  Zuleitung: Membran bei x = {:.0f} mm in {} ausbrechen, Durchlass {:.0f} x {:.0f} mm in der '
                   'Tunneldecke (bei x = ±{:.0f}, Box in beiden Richtungen)'.format(
-                      g['x_kabel'], KABEL_DURCHLASS, 2 * g['y_kabel'], g['x_kabel']))
+                      g['x_kabel'], rahmen_a_oben(p), KABEL_DURCHLASS, 2 * g['y_kabel'], g['x_kabel']))
 
     # Akku
     (px0, px1), (py0, py1), (pz0, pz1) = a['platte']
@@ -623,38 +665,67 @@ def pruefen(p=None):
     if p is None:
         p = abgeleitete_masse()
     zeilen, fehler = [], []
+    po = p['oben']
+    getrennt = po is not p
 
-    diag_cm = math.hypot(p['coil_width'], p['coil_height']) / 10.0
+    # Spule und Nut: unten wie gebaut, oben um top_extra höher (Rev. 5)
+    spule_h = p['coil_height'] + p['top_extra']
+    diag_cm = math.hypot(p['coil_width'], spule_h) / 10.0
     innen_spiel = (p['coil_width'] / 2.0 - SPULE_DICKE) - p['hx_slot_in']
     zeilen.append(
         'Spulenhalterung (Schnelldruck-Einlegerahmen): Spule {:.0f} x {:.0f} mm (Diagonale {:.1f} cm), '
         'lichter Durchgang {:.0f} x {:.0f} mm'.format(
-            p['coil_width'], p['coil_height'], diag_cm,
-            2.0 * p['hx_in'], 2.0 * p['hy_in']
+            p['coil_width'], spule_h, diag_cm,
+            2.0 * p['hx_in'], p['hy_in'] + po['hy_in']
         )
     )
     zeilen.append(
         '  Spulennut {:.1f} x {:.1f} mm (innen {:.0f}x{:.0f} bis außen {:.0f}x{:.0f} mm -> '
         'bei {:.1f} mm Spule {:.1f} mm Außen- und {:.1f} mm Innenspiel je Seite)'.format(
             p['slot_width'], p['slot_depth'],
-            2.0 * p['hx_slot_in'], 2.0 * p['hy_slot_in'],
-            2.0 * p['hx_slot_out'], 2.0 * p['hy_slot_out'],
+            2.0 * p['hx_slot_in'], p['hy_slot_in'] + po['hy_slot_in'],
+            2.0 * p['hx_slot_out'], p['hy_slot_out'] + po['hy_slot_out'],
             SPULE_DICKE, p['outer_play'], innen_spiel
         )
     )
+    if getrennt:
+        zeilen.append(
+            '  Rev. 5: nur die oberen Teile neu (Rahmen_A_oben, Rahmen_B_oben, Deckel_A_oben, Deckel_B_oben): '
+            'senkrechte Schenkel vom Stoß bis außen {:.1f} statt {:.1f} mm, Nut {:.0f} mm höher. Rahmen_A, Rahmen_B, '
+            'Deckel_A, Deckel_B (unten), Standfüße, Keile und Riegel bleiben wie gedruckt.'.format(
+                po['hy_out'], p['hy_out'], po['hy_slot_out'] - p['hy_slot_out']))
+        if abs((po['hy_slot_out'] - p['hy_slot_out']) - p['top_extra']) > 1e-9 or \
+                abs(po['hx_out'] - p['hx_out']) > 1e-9 or abs(po['s_foot_x'] - p['s_foot_x']) > 1e-9:
+            fehler.append('Obere Rahmenteile passen nicht an die unteren (Breite, Laschen oder Stoß verschoben)')
 
-    segA_x = p['hx_out'] + p['boss_extra'] + p['L_dove']
-    segA_y = p['hy_out'] + max(p['boss_extra'], p['lug_extra']) + p['L_dove']
-    segB_x = p['hx_out'] + p['boss_extra']
-    segB_y = p['hy_out'] + max(p['boss_extra'], p['lug_extra'])
-    lid_x = p['cx'] + p['r_lid_out']
-    lid_y = p['cy'] + p['r_lid_out']
     L_span = p['H_total'] + 2.0 * p['clearance'] + 2.0 * p['jaw_wall']
 
-    teile_masse = [
-        ('Rahmen_A (2x)', segA_x, segA_y, p['H_total']),
-        ('Rahmen_B (2x)', segB_x, segB_y, p['H_total']),
-        ('Deckel_A / Deckel_B (je 2x)', lid_x, lid_y, p['lid_thick'] + p['lid_tongue_h']),
+    def rahmen_masse(q):
+        segA = (q['hx_out'] + q['boss_extra'] + q['L_dove'],
+                q['hy_out'] + max(q['boss_extra'], q['lug_extra']) + q['L_dove'])
+        segB = (q['hx_out'] + q['boss_extra'], q['hy_out'] + max(q['boss_extra'], q['lug_extra']))
+        lid = (q['cx'] + q['r_lid_out'], q['cy'] + q['r_lid_out'])
+        return segA, segB, lid
+
+    hz_lid = p['lid_thick'] + p['lid_tongue_h']
+    if getrennt:
+        (ua, ub, ul), (oa, ob, ol) = rahmen_masse(p), rahmen_masse(po)
+        teile_masse = [
+            ('Rahmen_A_oben (1x, neu)', oa[0], oa[1], p['H_total']),
+            ('Rahmen_B_oben (1x, neu)', ob[0], ob[1], p['H_total']),
+            ('Deckel_A_oben / Deckel_B_oben (je 1x, neu)', ol[0], ol[1], hz_lid),
+            ('Rahmen_A (1x, unten wie Rev. 3)', ua[0], ua[1], p['H_total']),
+            ('Rahmen_B (1x, unten wie Rev. 3)', ub[0], ub[1], p['H_total']),
+            ('Deckel_A / Deckel_B (je 1x, unten wie Rev. 3)', ul[0], ul[1], hz_lid),
+        ]
+    else:
+        ua, ub, ul = rahmen_masse(p)
+        teile_masse = [
+            ('Rahmen_A (2x)', ua[0], ua[1], p['H_total']),
+            ('Rahmen_B (2x)', ub[0], ub[1], p['H_total']),
+            ('Deckel_A / Deckel_B (je 2x)', ul[0], ul[1], hz_lid),
+        ]
+    teile_masse += [
         ('Standfuss (2x, Fachwerk)', p['foot_span'], p['foot_drop'] + p['lug_extra'], p['foot_thick']),
         ('Verbindungskeil (4x)', p['w_pin_hole'], p['boss_extra'] + 1.0, p['h_pin_rect']),
         ('Riegel_Standfuss ({}x)'.format(4 if ELEKTRONIKBOX else 2), L_span + 12.0, p['w_foot_slot'] + 5.0, p['h_foot_slot']),
@@ -674,6 +745,9 @@ def pruefen(p=None):
             profil_b, p['wall_thick'], masse_spulenhalterung(p)
         )
     )
+    if getrennt:
+        zeilen.append('  Neu zu drucken (Rev. 5): Rahmen_A_oben und Rahmen_B_oben je ca. {:.0f} g, Deckel_A_oben und '
+                      'Deckel_B_oben je ca. {:.0f} g PETG'.format(*masse_viertel(po)))
 
     # Mindestwandstärken prüfen
     oben_rand = p['wall_thick'] - p['lid_shelf']
@@ -1622,8 +1696,8 @@ def build_riegel_standfuss(comp, p):
     extrude_sketch(comp, sk_slot, vec_z, bar_thick + 1.0, WEG)
 
 
-def rund_rechteck_pts(hx, hy, radius, z_mm=0.0):
-    """Geschlossenes gerundetes Rechteck (als Polygon) für den Platzhalter REF_Spule."""
+def rund_rechteck_pts(hx, hy, radius, z_mm=0.0, y0=0.0):
+    """Geschlossenes gerundetes Rechteck (als Polygon, Mitte bei y = y0) für den Platzhalter REF_Spule."""
     ecken = [
         ((-hx, -hy), (1, 1), 180.0),
         ((hx, -hy), (-1, 1), 270.0),
@@ -1636,14 +1710,16 @@ def rund_rechteck_pts(hx, hy, radius, z_mm=0.0):
         cx, cy = ex + dx * radius, ey + dy * radius
         for i in range(n + 1):
             a = math.radians(a0 + 90.0 * i / n)
-            pts.append((cx + radius * math.cos(a), cy + radius * math.sin(a), z_mm))
+            pts.append((cx + radius * math.cos(a), y0 + cy + radius * math.sin(a), z_mm))
     return pts
 
 
 def build_ref_spule(root_comp, p):
-    """Erzeugt `REF_Spule` (Ansichtskörper der eingelegten 360 x 350 x 2 mm Spule in der Nut)."""
+    """Erzeugt `REF_Spule` (Ansichtskörper der eingelegten Spule in der Nut, 2 mm dick). Ab Rev. 5 ist sie
+    top_extra höher und sitzt top_extra / 2 über der Mitte, weil nur die obere Hälfte länger wurde."""
     hx_out = p['coil_width'] / 2.0
-    hy_out = p['coil_height'] / 2.0
+    hy_out = (p['coil_height'] + p['top_extra']) / 2.0
+    y0 = p['top_extra'] / 2.0
     hx_in = hx_out - SPULE_DICKE
     hy_in = hy_out - SPULE_DICKE
     r_out = max(4.0, p['corner_radius'] - p['outer_play'])
@@ -1652,8 +1728,8 @@ def build_ref_spule(root_comp, p):
     sk = root_comp.sketches.add(root_comp.xYConstructionPlane)
     sk.name = 'REF_Spule_Skizze'
     sk.isComputeDeferred = True
-    add_closed_polygon(sk, rund_rechteck_pts(hx_out, hy_out, r_out, 0.0))
-    add_closed_polygon(sk, rund_rechteck_pts(hx_in, hy_in, r_in, 0.0))
+    add_closed_polygon(sk, rund_rechteck_pts(hx_out, hy_out, r_out, 0.0, y0))
+    add_closed_polygon(sk, rund_rechteck_pts(hx_in, hy_in, r_in, 0.0, y0))
     sk.isComputeDeferred = False
 
     ring_prof = min(
@@ -1843,7 +1919,8 @@ def hinweise_box(p):
         'über dem Tunnel ist {:.1f} mm lang). Deckel flach, Kragen oben.'.format(2 * g['t_in']),
         'Anbauen: Box von oben auf den oberen Schenkel setzen (Klauen über die beiden Laschen), je einen '
         'Riegel_Standfuss quer durch Klaue, Laschenschlitz und Klaue stecken, bis er einrastet. Zuleitung: Membran '
-        'bei x = {:.0f} mm in Rahmen_A ausbrechen, durch den Durchlass in der Tunneldecke in die Box.'.format(g['x_kabel']),
+        'bei x = {:.0f} mm in {} ausbrechen, durch den Durchlass in der Tunneldecke in die Box.'.format(
+            g['x_kabel'], rahmen_a_oben(p)),
         'Deckel: 4 Einschmelzgewinde M3 (ruthex RX-M3 x 5,7) mit dem Lötkolben in die Dome, Schrauben {}. '
         'Akkuplatte mit M6 x 10 und Scheibe von außen durch die Längswand (Gewindetiefe vorher messen).'.format(
             SCHRAUBE_DECKEL),
@@ -1856,11 +1933,29 @@ def hinweise_box(p):
 
 
 def hinweise(p):
-    teile = ('2x Rahmen_A, 2x Rahmen_B, 2x Deckel_A, 2x Deckel_B, 2x Standfuss, 4x Verbindungskeil, '
-             '{}x Riegel_Standfuss'.format(4 if ELEKTRONIKBOX else 2))
+    getrennt = p['oben'] is not p
+    if getrennt:
+        teile = ('je 1x Rahmen_A_oben, Rahmen_B_oben, Deckel_A_oben, Deckel_B_oben (neu, Rev. 5) und je 1x '
+                 'Rahmen_A, Rahmen_B, Deckel_A, Deckel_B (unten, wie Rev. 3)')
+    else:
+        teile = '2x Rahmen_A, 2x Rahmen_B, 2x Deckel_A, 2x Deckel_B'
+    teile += ', 2x Standfuss, 4x Verbindungskeil, {}x Riegel_Standfuss'.format(4 if ELEKTRONIKBOX else 2)
     if ELEKTRONIKBOX:
         teile += ', 1x Elektronikbox, 1x Elektronikbox_Deckel'
-    return [
+    anzahl_stl = 7 + (4 if getrennt else 0) + (2 if ELEKTRONIKBOX else 0)
+    rev5 = []
+    if getrennt:
+        rev5 = [
+            'Rev. 5 (Nut {:.0f} mm höher): Von den gedruckten Rev.-3-Teilen bleiben die unteren Rahmen_A '
+            '(links unten) und Rahmen_B (rechts unten) mit ihren Deckel_A und Deckel_B, die Standfüße, Keile und '
+            'Riegel. Neu drucken nur Rahmen_A_oben (rechts oben), Rahmen_B_oben (links oben) und ihre Deckel_A_oben, '
+            'Deckel_B_oben: Die alten oberen Deckel sind {:.0f} mm zu kurz und ließen an den Seiten einen Spalt '
+            'über der Spule.'.format(p['top_extra'], p['top_extra']),
+            'Rahmen_A_oben und Rahmen_B_oben stecken an denselben Stößen in die unteren Teile wie bisher '
+            '(Schwalbenschwänze und Bodennasen auf gleicher Höhe), nur ihre senkrechten Schenkel sind {:.0f} mm länger. '
+            'Die Ausbrechmembran für die Zuleitung ist im neuen Rahmen_A_oben noch zu.'.format(p['top_extra']),
+        ]
+    return rev5 + [
         'Schnelldruck auf dem Bambu Lab A1 (PETG, Schicht 0,2 mm, 6 Wandlinien -> 0 % Infill, 0 % Stützen, '
         'Rahmen, Deckel, Füße, Keile und Riegel liegen lokal flach auf z = 0): {}. REF_Spule und REF_Akku '
         'nicht drucken.'.format(teile),
@@ -1872,13 +1967,13 @@ def hinweise(p):
         'die 4 Verbindungskeil bündig eindrücken. Fertig gewickelte Spule ({:.0f} x {:.0f} mm) in die {:.1f} mm '
         'breite Nut legen, Zuleitung an einem Rahmen_A durch die {:.2f}-mm-Ausbrechmembran nach außen führen und '
         'die 4 Deckel_A / Deckel_B bündig einklipsen (Klemmrippen halten katzensicher ohne Schrauben).'.format(
-            p['coil_width'], p['coil_height'], p['slot_width'], p['knockout_wall']
+            p['coil_width'], p['coil_height'] + p['top_extra'], p['slot_width'], p['knockout_wall']
         ),
         'Falls deine Spule in Durchlaufrichtung flacher als {:.0f} mm ist (z. B. dünner Drahtstrang 5 mm statt '
         '30 mm Band), einfach NUT_TIEFE bzw. Parameter slot_depth kleiner stellen – das halbiert die Druckzeit '
         'nochmals.'.format(p['slot_depth'] - 2.0),
         'STL-Export: Oben im Skript STL_EXPORT = True setzen (schreibt alle {} Druckteile nach '
-        '~/Desktop/FusionExport/Spulenhalterung).'.format(9 if ELEKTRONIKBOX else 7),
+        '~/Desktop/FusionExport/Spulenhalterung).'.format(anzahl_stl),
     ] + (hinweise_box(p) if ELEKTRONIKBOX else [])
 
 
@@ -1915,14 +2010,20 @@ def run(context):
         clearance = ensure_user_param(design, 'clearance', STECK_SPIEL, 'Steckspiel der Verbinder (mm)')
         foot_span = ensure_user_param(design, 'foot_span', FUSS_SPANNWEITE, 'Standfuss-Spannweite quer (mm)')
         foot_drop = ensure_user_param(design, 'foot_drop', FUSS_FREI, 'Bodenfreiheit im Stand (mm)')
+        top_extra = ensure_user_param(design, 'top_extra', OBEN_LAENGER,
+                                      'Obere Rahmenteile: senkrechte Schenkel so viel laenger (mm, Rev. 5)')
 
         params = abgeleitete_masse(
             coil_width, coil_height, outer_play, slot_width, slot_depth,
-            corner_radius, wall_thick, floor_thick, lid_thick, clearance, foot_span, foot_drop,
+            corner_radius, wall_thick, floor_thick, lid_thick, clearance, foot_span, foot_drop, top_extra,
         )
+        # Rev. 5: obere Rahmenteile und Deckel mit längeren senkrechten Schenkeln (eigene Komponenten)
+        p_oben = params['oben']
+        getrennt = p_oben is not params
 
         H_total = params['H_total']
-        hy_out = params['hy_out']
+        hy_out = params['hy_out']            # unten (Standfüße)
+        hy_out_oben = p_oben['hy_out']       # oben (Elektronikbox, oberer Verbindungskeil)
         hx_out = params['hx_out']
         s_foot_x = params['s_foot_x']
         foot_thick = params['foot_thick']
@@ -1938,34 +2039,46 @@ def run(context):
                     pass
             initial_occs.append(new_occ)
 
-        # 1. Alle 7 Einzelteil-Komponenten lokal flach auf z = 0 aufbauen
-        occ_ra_1 = occs.addNewComponent(make_z_rot_matrix(0.0, 0.0))
-        isolate_and_register(occ_ra_1)
-        comp_ra = occ_ra_1.component
-        comp_ra.name = 'Rahmen_A'
-        build_rahmen_segment(comp_ra, params, is_male_a=True)
+        # 1. Alle Einzelteil-Komponenten lokal flach auf z = 0 aufbauen.
+        #    Oben (0°): Rahmen_A rechts, Rahmen_B links; unten die 180°-Instanzen. Ab Rev. 5 sind die
+        #    oberen eigene, längere Komponenten (_oben), die unteren bleiben wie Rev. 3.
+        mat_oben = make_z_rot_matrix(0.0, 0.0)
+        mat_unten = make_z_rot_matrix(180.0, 0.0)
+        # Deckel #1 (180° um Y gedreht -> liegt bündig oben auf dem oberen Rahmen), Deckel #2 (180° um X
+        # gedreht -> liegt auf dem unteren Rahmen in -X/-Y bzw. +X/-Y)
+        mat_deckel_oben = make_cs_matrix(0.0, 0.0, H_total, (-1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, -1.0))
+        mat_deckel_unten = make_cs_matrix(0.0, 0.0, H_total, (1.0, 0.0, 0.0), (0.0, -1.0, 0.0), (0.0, 0.0, -1.0))
 
-        occ_rb_1 = occs.addNewComponent(make_z_rot_matrix(0.0, 0.0))
-        isolate_and_register(occ_rb_1)
-        comp_rb = occ_rb_1.component
-        comp_rb.name = 'Rahmen_B'
-        build_rahmen_segment(comp_rb, params, is_male_a=False)
+        def neues_teil(name, matrix, baue):
+            occ = occs.addNewComponent(matrix)
+            isolate_and_register(occ)
+            occ.component.name = name
+            baue(occ.component)
+            return occ
 
-        # Deckel_A (180° um Y gedreht -> liegt bündig oben auf Rahmen_A #1 in +X/+Y)
-        mat_da_1 = make_cs_matrix(0.0, 0.0, H_total, (-1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, -1.0))
-        occ_da_1 = occs.addNewComponent(mat_da_1)
-        isolate_and_register(occ_da_1)
-        comp_da = occ_da_1.component
-        comp_da.name = 'Deckel_A'
-        build_deckel_segment(comp_da, params, for_rahmen_a=True)
-
-        # Deckel_B (180° um Y gedreht -> liegt bündig oben auf Rahmen_B #1 in -X/+Y)
-        mat_db_1 = make_cs_matrix(0.0, 0.0, H_total, (-1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, -1.0))
-        occ_db_1 = occs.addNewComponent(mat_db_1)
-        isolate_and_register(occ_db_1)
-        comp_db = occ_db_1.component
-        comp_db.name = 'Deckel_B'
-        build_deckel_segment(comp_db, params, for_rahmen_a=False)
+        sfx = '_oben' if getrennt else ''
+        comp_ra_o = neues_teil('Rahmen_A' + sfx, mat_oben,
+                               lambda c: build_rahmen_segment(c, p_oben, is_male_a=True)).component
+        comp_rb_o = neues_teil('Rahmen_B' + sfx, mat_oben,
+                               lambda c: build_rahmen_segment(c, p_oben, is_male_a=False)).component
+        comp_da_o = neues_teil('Deckel_A' + sfx, mat_deckel_oben,
+                               lambda c: build_deckel_segment(c, p_oben, for_rahmen_a=True)).component
+        comp_db_o = neues_teil('Deckel_B' + sfx, mat_deckel_oben,
+                               lambda c: build_deckel_segment(c, p_oben, for_rahmen_a=False)).component
+        bauorte_unten = []
+        if getrennt:
+            # Die unteren Teile entstehen wie in Rev. 3 an derselben Stelle wie die oberen (Rahmen ungedreht,
+            # Deckel #1) und werden in Schritt 2 wie bisher als 180°-Instanz nach unten gesetzt; ihr Bauort
+            # wird danach entfernt. So entstehen sie genau wie die gedruckten Rev.-3-Teile.
+            bauorte_unten = [
+                neues_teil('Rahmen_A', mat_oben, lambda c: build_rahmen_segment(c, params, is_male_a=True)),
+                neues_teil('Rahmen_B', mat_oben, lambda c: build_rahmen_segment(c, params, is_male_a=False)),
+                neues_teil('Deckel_A', mat_deckel_oben, lambda c: build_deckel_segment(c, params, for_rahmen_a=True)),
+                neues_teil('Deckel_B', mat_deckel_oben, lambda c: build_deckel_segment(c, params, for_rahmen_a=False)),
+            ]
+            comp_ra, comp_rb, comp_da, comp_db = (occ.component for occ in bauorte_unten)
+        else:
+            comp_ra, comp_rb, comp_da, comp_db = comp_ra_o, comp_rb_o, comp_da_o, comp_db_o
 
         # Standfuss links unten (bei X = -s_foot_x, Y = -hy_out)
         mat_foot_l = make_cs_matrix(
@@ -1981,7 +2094,7 @@ def run(context):
         # Verbindungskeil #1 (Stoß oben bei X = -d_pin, von außen nach innen gesteckt)
         z_pin = params['z_pin_bot'] + 0.7 * clearance
         mat_keil_top = make_cs_matrix(
-            -params['d_pin'], hy_out + params['boss_extra'], z_pin,
+            -params['d_pin'], hy_out_oben + params['boss_extra'], z_pin,
             (-1.0, 0.0, 0.0), (0.0, -1.0, 0.0), (0.0, 0.0, 1.0),
         )
         occ_keil_1 = occs.addNewComponent(mat_keil_top)
@@ -1992,7 +2105,8 @@ def run(context):
 
         # Riegel_Standfuss links
         bar_thick = params['h_foot_slot'] - 1.5 * clearance
-        y_fslot = hy_out + params['lug_extra'] * 0.52
+        y_fslot = hy_out + params['lug_extra'] * 0.52              # untere Laschen (Standfüße)
+        y_fslot_oben = hy_out_oben + params['lug_extra'] * 0.52    # obere Laschen (Elektronikbox)
         jaw_outer_z = H_total + clearance + params['jaw_wall']
         mat_fpin_l = make_cs_matrix(
             -s_foot_x, -y_fslot - bar_thick / 2.0, jaw_outer_z,
@@ -2010,7 +2124,8 @@ def run(context):
         comp_box = comp_deckel = None
         if ELEKTRONIKBOX:
             gb = box_masse(params)
-            mat_box = make_cs_matrix(0.0, hy_out, H_total / 2.0, (1.0, 0.0, 0.0), (0.0, 0.0, -1.0), (0.0, 1.0, 0.0))
+            mat_box = make_cs_matrix(0.0, hy_out_oben, H_total / 2.0, (1.0, 0.0, 0.0), (0.0, 0.0, -1.0),
+                                     (0.0, 1.0, 0.0))
             occ_box = occs.addNewComponent(mat_box)
             isolate_and_register(occ_box)
             comp_box = occ_box.component
@@ -2018,7 +2133,7 @@ def run(context):
             build_elektronikbox(comp_box, params, warnungen)
 
             # Deckel liegt zum Drucken flach (Kragen oben), im Modell gewendet auf der Box
-            mat_deckel = make_cs_matrix(0.0, hy_out + gb['z_top'] + BOX_DECKEL_D, H_total / 2.0,
+            mat_deckel = make_cs_matrix(0.0, hy_out_oben + gb['z_top'] + BOX_DECKEL_D, H_total / 2.0,
                                         (1.0, 0.0, 0.0), (0.0, 0.0, 1.0), (0.0, -1.0, 0.0))
             occ_deckel = occs.addNewComponent(mat_deckel)
             isolate_and_register(occ_deckel)
@@ -2046,13 +2161,15 @@ def run(context):
             except Exception:
                 pass
 
-        # 2. Gegenüberliegende 180°-Instanzen platzieren
-        occs.addExistingComponent(comp_ra, make_z_rot_matrix(180.0, 0.0))
-        occs.addExistingComponent(comp_rb, make_z_rot_matrix(180.0, 0.0))
-        # Deckel_A #2 & Deckel_B #2 (180° um X gedreht -> liegen in -X/-Y bzw. +X/-Y)
-        mat_flip_x = make_cs_matrix(0.0, 0.0, H_total, (1.0, 0.0, 0.0), (0.0, -1.0, 0.0), (0.0, 0.0, -1.0))
-        occs.addExistingComponent(comp_da, mat_flip_x)
-        occs.addExistingComponent(comp_db, mat_flip_x)
+        # 2. Gegenüberliegende 180°-Instanzen platzieren (ab Rev. 5 die eigenen unteren Teile)
+        occs.addExistingComponent(comp_ra, mat_unten)
+        occs.addExistingComponent(comp_rb, mat_unten)
+        occs.addExistingComponent(comp_da, mat_deckel_unten)
+        occs.addExistingComponent(comp_db, mat_deckel_unten)
+        for occ_bau in bauorte_unten:      # Bauort der unteren Teile entfernen (Komponente bleibt unten)
+            if occ_bau in initial_occs:
+                initial_occs.remove(occ_bau)
+            occ_bau.deleteMe()
 
         # Übrige 3 Verbindungskeile (unten, rechts, links)
         occs.addExistingComponent(
@@ -2099,7 +2216,7 @@ def run(context):
                 occs.addExistingComponent(
                     comp_fpin,
                     make_cs_matrix(
-                        sx * s_foot_x, y_fslot - bar_thick / 2.0, jaw_outer_z,
+                        sx * s_foot_x, y_fslot_oben - bar_thick / 2.0, jaw_outer_z,
                         (0.0, 0.0, -1.0), (-1.0, 0.0, 0.0), (0.0, 1.0, 0.0),
                     ),
                 )
@@ -2120,11 +2237,25 @@ def run(context):
         if STL_EXPORT:
             os.makedirs(EXPORT_ORDNER, exist_ok=True)
             export_mgr = design.exportManager
-            stl_ziele = [
-                (comp_ra, '1_Rahmen_A_2x.stl'),
-                (comp_rb, '2_Rahmen_B_2x.stl'),
-                (comp_da, '3_Deckel_A_2x.stl'),
-                (comp_db, '4_Deckel_B_2x.stl'),
+            if getrennt:
+                stl_ziele = [
+                    (comp_ra_o, '1_Rahmen_A_oben_1x.stl'),
+                    (comp_rb_o, '2_Rahmen_B_oben_1x.stl'),
+                    (comp_da_o, '3_Deckel_A_oben_1x.stl'),
+                    (comp_db_o, '4_Deckel_B_oben_1x.stl'),
+                    (comp_ra, '1_Rahmen_A_1x.stl'),
+                    (comp_rb, '2_Rahmen_B_1x.stl'),
+                    (comp_da, '3_Deckel_A_1x.stl'),
+                    (comp_db, '4_Deckel_B_1x.stl'),
+                ]
+            else:
+                stl_ziele = [
+                    (comp_ra, '1_Rahmen_A_2x.stl'),
+                    (comp_rb, '2_Rahmen_B_2x.stl'),
+                    (comp_da, '3_Deckel_A_2x.stl'),
+                    (comp_db, '4_Deckel_B_2x.stl'),
+                ]
+            stl_ziele += [
                 (comp_foot, '5_Standfuss_2x.stl'),
                 (comp_keil, '6_Verbindungskeil_4x.stl'),
                 (comp_fpin, '7_Riegel_Standfuss_{}x.stl'.format(4 if ELEKTRONIKBOX else 2)),

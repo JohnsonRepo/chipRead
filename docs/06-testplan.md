@@ -275,6 +275,15 @@ Ausschnitte aus `cad/Napfstation/Napfstation.py` mit `PASSPROBE = True` ([12](12
 | offen | Runde Antenne: Dicke des Rings, Modulstrom nach dem Abgleich, Messbedingungen der 11 cm (Chip, Versorgung) | – | `RUND_DICKE` eintragen, Reichweite mit der 97er vergleichen, erst dann Sockel_rund drucken |
 | offen | Sockel_geneigt (Rev. 15) mit der echten Antenne: Schrägschlitz (3,0 mm, vorn 1,5 mm Spiel), Spule unten auf dem Boden, Zuleitung (ca. 96 mm nötig) | – | klemmt die Spule: `SCHLITZ_SPIEL` erhöhen; reicht die Zuleitung nicht: Modul in der Box weiter nach vorn oder verlängern ([12](12-napfstation.md#antennenzuleitung)) |
 
+## Spulenhalterung: Passprobe
+
+Gedruckte Teile aus `cad/Spulenhalterung/Spulenhalterung.py` mit der fertig gewickelten Rechteckspule ([cad/README](../cad/README.md#spulenhalterung)).
+
+| Datum | Teil | Ergebnis | neuer Wert im Skript |
+|---|---|---|---|
+| 02.12.2026 | Rahmen und Deckel (Rev. 3) mit der eingelegten Spule | Breite passt, in der Höhe wird die Spule im Rahmen **zusammengedrückt**. Die Nut muss ca. 1,2 cm höher sein (Angabe des Entwicklers, Spule nicht nachgemessen) | Rev. 5: `OBEN_LAENGER` 12 mm. Nur die oberen Teile werden länger: Rahmen_A_oben, Rahmen_B_oben, Deckel_A_oben, Deckel_B_oben neu drucken. Die unteren Rahmen_A, Rahmen_B, Deckel_A, Deckel_B, Standfüße, Keile und Riegel bleiben. Nut außen 364 × 366 statt 364 × 354 mm |
+| offen | Spule außen nachmessen (Breite und Höhe), vor dem Druck der oberen Teile | – | Nut außen 366 mm hoch: mit 2 mm Spiel je Seite für ca. 362 mm Spule. Ist die Spule höher, `OBEN_LAENGER` entsprechend vergrößern |
+
 ## Napf- und Teststation: Versorgung
 
 Schaltplan `hardware/schaltplan_napfstation.svg`. Reichweite mit gleichem Chip, gleicher Lage und gleicher Messart.
