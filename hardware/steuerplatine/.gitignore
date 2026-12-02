@@ -1,0 +1,6 @@
+# KiCad: lokale Einstellungen und Sicherungen
+*.kicad_prl
+*-backups/
+fp-info-cache
+_autosave-*
+*.lck

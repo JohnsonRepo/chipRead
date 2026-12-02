@@ -1,0 +1,47 @@
+Item,Designator,Quantity,Manufacturer Name,Manufacturer Part Number,Description,Package,Type
+1,U1,1,Espressif Systems,ESP32-S3-WROOM-1-N8,"WiFi+BLE SoC Module, 8MB Quad Flash, PCB Antenna (Alt: ESP32-S3-WROOM-1-N16R8)",SMD Module 18x25.5mm,SMD
+2,U2,1,EM Microelectronic,EM4095HMSO16B+,125kHz/134.2kHz CMOS RFID Base Station Transceiver IC (Alt: EM4095HMSO16A+),SOIC-16_3.9x9.9mm,SMD
+3,U3,1,STMicroelectronics,USBLC6-2SC6,Very Low Capacitance ESD Protection Array for USB 2.0,SOT-23-6,SMD
+4,U4,1,Advanced Monolithic Systems,AMS1117-3.3,3.3V 1A Low Dropout Linear Voltage Regulator (Alt: NCP1117ST33T3G),SOT-223-3,SMD
+5,"U5, U6",2,Texas Instruments,SN74AHCT1G125DBVR,"Single Bus Buffer Gate with 3-State Output, 5V TTL-Input Level Shifter (Alt: 74AHCT1G125GV,125)",SOT-23-5,SMD
+6,"Q1, Q5",2,onsemi,2N7002LT1G,"N-Channel Enhancement MOSFET 60V 115mA (Alt: 2N7002,215)",SOT-23-3,SMD
+7,"Q2, Q3",2,Alpha & Omega Semiconductor,AO3400A,"30V 5.7A Logic-Level N-Channel Power MOSFET, Rds_on 26mOhm @ 2.5V (Dual Parallel = 11.4A Trap Magnet Driver)",SOT-23-3,SMD
+8,Q4,1,Alpha & Omega Semiconductor,AO3401A,30V 4.0A Logic-Level P-Channel MOSFET (High-Side Camera Power Switch),SOT-23-3,SMD
+9,D1,1,Diodes Incorporated,B5819W-7-F,Schottky Barrier Diode 40V 1A Freewheeling (Alt: 1N5819HW-7-F),SOD-123,SMD
+10,D5,1,Diodes Incorporated,B340A-13-F,40V 3.0A Heavy-Duty Schottky Flyback Diode for Trap Electromagnet (Alt: SS34),SMA (DO-214AC),SMD
+11,"D2, D6",2,Lite-On,LTST-C170KRKT,"SMD LED Red 631nm (D2 = 3.3V Power, D6 = Trap Magnet Trigger Indicator)",0805,SMD
+12,D3,1,Lite-On,LTST-C170TBKT,SMD LED Blue 468nm RF Field Active Indicator,0805,SMD
+13,D4,1,Lite-On,LTST-C170KGKT,SMD LED Green 571nm Tag Read OK Indicator,0805,SMD
+14,FB1,1,Murata,BLM21PG601SN1D,"Ferrite Bead 600 Ohm @ 100MHz, 1.5A, DCR 0.08 Ohm",0805,SMD
+15,J1,1,Korean Hroparts Elec,TYPE-C-31-M-12,"USB Type-C 2.0 16-Pin Receptacle, Horizontal Top Mount with THT Shield Tabs",USB-C-16P,Hybrid
+16,"J2, J5, J6",3,Phoenix Contact,1729128,"PCB Screw Terminal Block 2-Pos 5.08mm Pitch MKDS 1,5/ 2-5,08 (J2=400uH Coil, J5=Magnet Out, J6=Ext 6-24V In)",THT_1x02_P5.08mm,THT
+17,JP1,1,Wurth Elektronik,61300311121,"Pin Header 1x03 Vertical 2.54mm Pitch (Magnet Voltage Selector: Jumper 1-2 = 5V Int, 2-3 = Ext 6-24V; include 2.54mm Shunt)",THT_1x03_P2.54mm,THT
+18,J3,1,Wurth Elektronik,61300411121,Pin Header 1x04 Vertical 2.54mm Pitch (I2C OLED Connector),THT_1x04_P2.54mm,THT
+19,J4,1,Wurth Elektronik,61300611121,Pin Header 1x06 Vertical 2.54mm Pitch (4G-HAT / UART Expansion Header),THT_1x06_P2.54mm,THT
+20,J8,1,Wurth Elektronik,61300811121,"Pin Header 1x08 Vertical 2.54mm Pitch (ESP32-S3 Spare GPIO Expansion Header: GND, 3V3, IO2, IO38-IO42)",THT_1x08_P2.54mm,THT
+21,J7,1,JST Sales America,B8B-XH-A(LF)(SN),JST-XH 8-Pin Locking Shrouded Header 2.50mm Vertical (Wired Low-Light/Starlight Camera Port),THT_1x08_P2.50mm,THT
+22,BZ1,1,Same Sky,CST-931RP-A,Magnetic Buzzer Transducer 3V 2730Hz 85dBA 9mm THT (CUI Devices CST-931RP-A),THT_D9.0mm_P4.0mm,THT
+23,"SW1, SW2",2,Omron,B3U-1000P,Subminiature SMD Tactile Switch SPST-NO 3.0x2.5mm (RESET / BOOT),SMD_3.0x2.5mm,SMD
+24,C21,1,KEMET,C1206C222JCGACTU,2.2nF (2200pF) 500V C0G/NP0 5% MLCC - DO NOT SUBSTITUTE WITH X7R (Alt: TDK C3216C0G2E222J160AA 250V C0G),1206,SMD
+25,C22,1,KEMET,C1206C102JCGACTU,1.0nF (1000pF) 500V C0G/NP0 5% MLCC - DO NOT SUBSTITUTE WITH X7R (Alt: TDK C3216C0G2E102J085AA 250V C0G),1206,SMD
+26,C23,1,KEMET,C1206C221JCGACTU,220pF 500V C0G/NP0 5% MLCC - DO NOT SUBSTITUTE WITH X7R (Alt: TDK C3216C0G2E221J060AA 250V C0G),1206,SMD
+27,"C18, C24",2,KEMET,C1206C470JCGACTU,47pF 500V C0G/NP0 5% MLCC - DO NOT SUBSTITUTE WITH X7R (Alt: TDK C3216C0G2E470J060AA 250V C0G),1206,SMD
+28,C19,1,Murata,GRM2165C1H222JA01D,2.2nF 50V C0G/NP0 5% MLCC (DEMOD_IN Capacitive Divider Lower Arm),0805,SMD
+29,C16,1,Murata,GRM2165C1H102JA01D,1.0nF 50V C0G/NP0 5% MLCC (AGND HF Bypass),0805,SMD
+30,"C17, C20",2,Murata,GRM21BR71H103KA01L,10nF 50V X7R 10% MLCC (EM4095 FCAP & DC2 Filter),0805,SMD
+31,"C2, C4, C6, C8, C10, C12, C13, C14, C15",9,Samsung Electro-Mechanics,CL21B104KBCNNNC,100nF 50V X7R 10% MLCC,0805,SMD
+32,C11,1,Samsung Electro-Mechanics,CL21B105KBFNNNE,1uF 50V X7R 10% MLCC (ESP32-S3 EN Delay),0805,SMD
+33,"C1, C5, C7, C9, C27",5,Samsung Electro-Mechanics,CL21A106KAYNNNE,10uF 25V X5R 10% MLCC,0805,SMD
+34,C26,1,Samsung Electro-Mechanics,CL31B106KBHNNNE,10uF 50V X7R 10% MLCC (Electromagnet Supply Decoupling up to 24V),1206,SMD
+35,C3,1,Samsung Electro-Mechanics,CL21A226MAQNNNE,22uF 25V X5R 20% MLCC (3.3V LDO Output),0805,SMD
+36,R3,1,Yageo,RC0805JR-070RL,0 Ohm Jumper Resistor,0805,SMD
+37,R4,1,Yageo,RC0805FR-074R7L,4.7 Ohm 1% 0.125W Thick Film Resistor (EM4095 VDD_ANA Filter),0805,SMD
+38,R10,1,Yageo,RC0805FR-0722RL,22 Ohm 1% 0.125W Thick Film Resistor (Buzzer Series Limiter),0805,SMD
+39,"R20, R21",2,Yageo,RC1206FR-0747RL,47 Ohm 1% 0.25W Thick Film Power Resistor (Antenna Tank Damping 2x47R = 23.5R 0.5W),1206,SMD
+40,R23,1,Yageo,RC0805FR-07100RL,100 Ohm 1% 0.125W Thick Film Resistor (Magnet MOSFET Gate Damper),0805,SMD
+41,"R11, R12, R13, R24",4,Yageo,RC0805FR-071KL,1k Ohm 1% 0.125W Thick Film Resistor,0805,SMD
+42,"R7, R8, R16, R18",4,Yageo,RC0805FR-074K7L,4.7k Ohm 1% 0.125W Thick Film Resistor,0805,SMD
+43,"R1, R2",2,Yageo,RC0805FR-075K1L,5.1k Ohm 1% 0.125W Thick Film Resistor (USB-C CC1/CC2 Rd),0805,SMD
+44,"R17, R19",2,Yageo,RC0805FR-078K2L,8.2k Ohm 1% 0.125W Thick Film Resistor,0805,SMD
+45,"R5, R6, R14, R15, R22",5,Yageo,RC0805FR-0710KL,10k Ohm 1% 0.125W Thick Film Resistor,0805,SMD
+46,"R9, R25, R26",3,Yageo,RC0805FR-0747KL,47k Ohm 1% 0.125W Thick Film Resistor,0805,SMD

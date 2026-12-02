@@ -1,0 +1,188 @@
+# 15 – Steuerplatine der Kastenfalle (Planung seit 02.12.2026)
+
+Eigene Platine für die Kastenfalle: Chip-Leser, Steuerung, Kamera und Modem auf einer Leiterplatte. Bestellt wird bei PCBWay (bestückt). Ausgangspunkt ist der Entwurf `em4095-esp32-134khz-reader` (Rev 2.0 vom 01.12.2026, Kopie in `hardware/em4095_vorlage_rev2`). Davon bleiben das EM4095-Symbol, der Schwingkreis-Aufbau und die Magnetstufe, der Rest ist neu.
+
+Stand 02.12.2026: Schaltplan, Layout und Fertigungsdateien erzeugt (`hardware/steuerplatine`, Rev 0.1). ERC 0, DRC 0 Fehler, alle Verbindungen verdrahtet (Freerouting). Nichts bestellt, nichts gemessen. Erzeugt per Python aus `schaltung.py` und `platzierung.py`, siehe README dort.
+
+## Vorgaben des Entwicklers (02.12.2026)
+
+- **Eigene Platine mit EM4095** statt gekaufter Lesemodule: günstiger bei mehreren Fallen (5 Platinen bei PCBWay), echte Bauteile statt möglicher Nachbauten.
+- **Nur ein Leser** mit der **Eingangsspule** im Stirnbrett (Rahmen ca. 35,5 × 36 cm, Kastenfalle Rev. 23 auf dem Branch `claude/funny-thompson-iuelxo`, noch nicht in `main`).
+- **Kein Raspberry Pi.** Eine Kamera direkt am ESP32 reicht. Die Arducam B0423 entfällt.
+- **SIM7600G-H-HAT direkt am ESP32.**
+- **Akku: ca. 10 h pro Einsatz reichen** (bisher 30 h). Damit darf der Leser während des Einsatzes dauernd lesen.
+- Das Elektronikfach wird an die Platine angepasst, nicht umgekehrt.
+
+Was gleich bleibt (`docs/10`): NP-F-Akku, Auslösen per Lichtschranke oder Funk (Kippschalter AUTO/FUNK), Türschranke T verhindert das Fallen der Tür, Lichtschranke A startet die Aufnahme, nur der ESP32 schaltet den Hubmagneten, Bedienung nur mit Akku, Taster mit Leuchtring und Kippschalter.
+
+## Blockschaltbild
+
+```
+ NP-F-Akku 7,2 V ─ Akkuplatte ─ J1 ─ Sicherung 5 A ─ Verpolschutz ─ VBAT (6,0–8,4 V)
+                                                                      │
+ USB-C (Flashen, Tischbetrieb) ── Schottky ───────────────────────────┤
+                                                                      │
+ ├─ U1 Step-down 3,3 V (immer an) ─► ESP32-S3, Port-Expander, Kamera-LDOs
+ ├─ U3 LDO 5 V (MCP1703A) ─────────► EM4095 (Leser) ── Schwingkreis ── J2 Eingangsspule
+ ├─ U2 Step-down 5 V, EN vom ESP32 ─► J5 SIM7600G-H-HAT (Bereitschaft, Senden)
+ ├─ Q Hubmagnet ───────────────────► J3 Hubmagnet (Puls ≥ 0,5 s)
+ ├─ Q IR-LEDs der Lichtschranken ──► J6 Sender T, A, hinten (gepulst)
+ ├─ Q IR-Strahler der Kamera ──────► J8 IR-Strahler 940 nm
+ └─ Q Leuchtring ──────────────────► J9 Taster mit Leuchtring
+
+ ESP32-S3 ── DVP (14 Leitungen) ── J7 Kamera (OV5640 ohne IR-Sperrfilter, FPC 24-polig)
+          ── I²C ── Port-Expander (Leuchtring, IR, Modem PWR/DTR, Sensorversorgung,
+                                    AUTO/FUNK, Türkontakt)
+          ── ADC ── Lichtschranken T, A, hinten, Akkuspannung
+          ── UART, RI ── Modem
+```
+
+## Versorgung und Strombilanz
+
+| Schiene | Quelle | Verbraucher | Hinweis |
+|---|---|---|---|
+| VBAT 6,0–8,4 V | NP-F über J1, Sicherung 5 A, Verpolschutz (P-MOSFET), TVS | alles | |
+| 3V3 | Step-down 3,3 V AP63203 (U1, 22 µA Ruhestrom, 2 A) | ESP32-S3, Port-Expander, Lichtschranken-Empfänger, 433-MHz-Empfänger, Kamera | Immer an. Ein LDO wie der MCP1703A reicht nicht mehr, die Kamera braucht mehr als 250 mA |
+| 5V_LESER | LDO 5 V MCP1703A-5002 (U3, SOT-223, 250 mA, 2 µA, bis 16 V) | EM4095 | Kein Schaltregler (kostet Reichweite). Verlust bis ca. 0,45 W, SOT-223 mit Kühlfläche |
+| 5V_MODEM | Step-down 5 V AP63205 (U2), EN von GPIO 10 (Pulldown, also standardmäßig aus) | HAT | 1000 µF low ESR auf der Platine an J5. Spitzen bis ca. 2 A (Stromgrenze 2,5–3,1 A) |
+| Kamera | LDOs TLV75528 (2,8 V für AVDD und DOVDD) und TLV75515 (1,5 V für DVDD) aus 3V3, EN von GPIO 8 | Kamera | Pulldown: bei jedem Reset aus. Spannungen wie ESP32-S3-EYE |
+
+**Strombilanz im Einsatz** (Schätzung, alles am Akku, messen):
+
+| Verbraucher | Strom |
+|---|---|
+| EM4095 mit Eingangsspule, dauernd | ca. 130 mA |
+| ESP32-S3 aktiv ohne Funk, über den Step-down | ca. 25 mA |
+| Lichtschranken (gepulst) und 433-MHz-Empfänger | ca. 5 mA |
+| Modem in Bereitschaft | ca. 5–10 mA |
+| **Summe** | **ca. 170 mA** |
+| je Aufnahme mit Upload (Kamera, IR, LTE) | ca. 10 mAh |
+
+Für 10 h mit 5 Aufnahmen also ca. 1,75 Ah. Der **NP-F750** (ca. 3,5 Ah nutzbar) reicht sicher, etwa 20 h. Der NP-F550 wäre knapp.
+
+**Gepulstes Lesen** als Reserve: Ein FDX-B-Telegramm dauert 30,5 ms (128 Bit × 32 Perioden / 134,2 kHz). Feld alle 0,5 s für ca. 0,1 s an spart etwa 100 mA. Die Firmware kann das später, die Schaltung bleibt gleich.
+
+**Modem und Leser gleichzeitig:** Bisher galt „nie gleichzeitig“ (`docs/10`). Mit Dauerlesung muss das Modem für den Fernstart in Bereitschaft bleiben. Getrennte Regler und Filter sollen das ermöglichen. Testen, ob der Leser beim Einbuchen und Senden des Modems Lesungen verliert. Falls ja, pausiert die Firmware das Lesen, solange das Modem sendet.
+
+## Leser: EM4095 mit Eingangsspule
+
+- **EM4095** von EM Microelectronic, 100–150 kHz, Brücke an 5 V. Seine PLL folgt der Resonanz der Antenne. RDY/CLK geht an einen Zähler (PCNT), so zeigt die Firmware die Resonanzfrequenz zum Abgleichen an.
+- **Spitzenstrom der Antenne höchstens 250 mA** (Application Note von EM). Vorwiderstand 2 × 47 Ω parallel (umbestückbar). Mit der Eingangsspule (angenommen 585 µH, ca. 7,5 Ω) ergibt das ca. 0,17 A Spitze, Güte ca. 13 und ca. 190 Vss an der Spule.
+- **Schwingkreis auf der Platine direkt an J2.** Die Zuleitung der Spule aus dem Stirnbrett ins Elektronikfach ist kurz. Für 585 µH braucht es ca. 2,4 nF.
+  - Bestückt: 2,2 nF und 220 pF, C0G, 1206, 500 V.
+  - Frei zum Abgleichen: drei weitere 1206-Plätze und zwei Plätze für Folienkondensatoren (THT, von Hand lötbar).
+  - Damit gehen ca. 300–1000 µH. Vor der Bestückung die Spule mit dem LCR-Meter messen und die Werte festlegen, danach eingebaut abgleichen.
+  - Kein Trimmer: Kleine Keramiktrimmer sind meist nur bis 100 V spezifiziert, an der Spule liegen bis ca. 95 V Spitze.
+- **DEMOD_IN** über einen kapazitiven Teiler vom heißen Ende der Spule (AN404: CDV2 1–2 nF nach VSS, Signal ca. 4 Vss): CDV1 33 pF (C0G 500 V), CDV2 1,5 nF. Bei ca. 170 Vss an der Spule kommen 3,6 Vss an.
+- Weitere Werte nach AN404: CDEC 100 nF, CDC2 10 nF, CFCAP 10 nF, CAGND 1 µF, 100 nF direkt zwischen DVDD und DVSS. MOD fest an VSS (AN404: Lesen ohne Schreiben).
+- **SHD über einen Inverter** (2N7002, 10 kΩ nach 5 V): GPIO 11 High = Feld an. Bei Reset, beim Flashen und im Tiefschlaf zieht 100 kΩ den GPIO auf Low, SHD ist dann High und das Feld aus.
+- DEMOD_OUT und RDY/CLK über Teiler 4,7 k / 8,2 k auf 3,3 V. Die Dekodierung übernimmt die RMT-Einheit, nicht eine Interruptroutine.
+- **Rückfallebene:** Stiftleiste J10 (5V_LESER, GND, TX) für ein fertiges Lesemodul. Eine Lötbrücke legt dann dessen TX statt DEMOD_OUT an den Eingang, der EM4095 bleibt aus.
+
+## Kamera
+
+- **OV5640 ohne IR-Sperrfilter** (NoIR, 5 MP, JPEG in Hardware), 24-polige FPC-Buchse wie bei den ESP32-Kameraplatinen, DVP-Schnittstelle des ESP32-S3.
+- Bei Nacht deutlich schwächer als die IMX462 der B0423 (Entscheidung des Entwicklers: reicht). IR-Strahler 940 nm wie entschieden, am Ausgang J8 (VBAT, Low-Side-MOSFET, bis 1 A).
+- Erstes Bild nach weniger als 1 s statt 10–30 s mit dem Pi: Die Aufnahme an A kommt rechtzeitig.
+- Video nur als MJPEG in kleiner Auflösung oder als Fotoserie. Upload per LTE über PPP.
+- Die Kamera sitzt in der Kamerahaube unter dem Gehäuse, die Platine im Elektronikfach. FPC-Verlängerung 24-polig, so kurz wie möglich (DVP läuft mit ca. 20 MHz).
+- FPC-Belegung und Spannungen wie beim ESP32-S3-EYE (Espressif, V2.2): Pin 3 SDA, 5 SCL, 6 RESET, 7 VSYNC, 8 PWDN, 9 HREF, 12 Y9, 13 XCLK, 14 Y8, 16 Y7, 17 PCLK, 18 Y6, 19 Y2, 20 Y5, 21 Y3, 22 Y4, 4 AVDD 2,8 V, 10 DVDD 1,5 V, 11 DOVDD 2,8 V. RESET mit 10 kΩ nach DOVDD, PWDN mit 10 kΩ nach GND, XCLK über 33 Ω.
+- Vor der Bestellung ein konkretes Modul wählen und prüfen, ob es dieselbe Belegung hat und auf welcher Seite die Kontakte liegen (Buchse Hirose FH12-24S-0.5SH, FPC-Kabel Typ A oder B).
+
+## Modem: SIM7600G-H-HAT direkt am ESP32
+
+- UART (TX, RX) mit 3,3 V, dazu RI (Weckquelle), PWR (Ein/Aus-Puls) und DTR (Schlafmodus) über den Port-Expander, alle Leitungen mit 1 kΩ in Reihe. 5 V über U2, 3,3 V für die Pegelseite des HATs aus 3V3 (`docs/10`).
+- Internet über PPP mit `esp_modem` von Espressif (unterstützt den SIM7600). Damit gehen E-Mails mit Fotos und SMS direkt vom ESP32.
+- Der UART-Jumper des HATs muss das Modem an die Stiftleiste legen (bisher war die Stellung für den Pi so gewählt, dass es dort nicht hängt). Im Waveshare-Wiki prüfen.
+- Power-LED des HATs ablöten, NET-LED per `AT+CNETLIGHT=0` aus (wie bisher).
+
+## Lichtschranken, Hubmagnet, Bedienung
+
+- **Lichtschranken T, A, hinten** wie in `docs/10`: alle IR-LEDs gemeinsam gepulst (Q4, je 68 Ω 1206 auf der Platine), Empfänger (Fototransistoren) mit Lastwiderstand 4,7 kΩ und RC-Filter (1 kΩ, 10 nF) an je einem ADC-Eingang. Die Empfänger hängen an einer schaltbaren Sensorschiene V_SENS (3,3 V, P-MOSFET Q5 über den Port-Expander).
+- **Das Gate von Q4 ist über 100 nF gekoppelt:** Auch wenn GPIO 5 hängt, leuchten die LEDs höchstens ca. 1 ms (sonst je 0,7 W in den Widerständen).
+- Stecker nach Seiten getrennt, weil Sender und Empfänger in gegenüberliegenden Kabelkanälen liegen: J6 Sender (Anoden T, A, hinten, gemeinsame Kathode), J13 Empfänger (V_SENS, T, A, hinten, GND).
+- **Hubmagnet** an VBAT, Low-Side mit zwei AO3400A, Freilaufdiode, 100-kΩ-Pulldown am Gate (aus beim Start, Schlafen und Neustart). Die Firmware löst nur aus, wenn die Türschranke frei ist.
+- **Taster mit Leuchtring** (J9: 3,3 V, Taster, Ring + über 47 Ω an VBAT, Ring − über 2N7002), **Kippschalter AUTO/FUNK** und **Türkontakt** (J11), **433-MHz-Empfänger** (J12) wie in `docs/10`: Der Kippschalter legt in FUNK 3,3 V an den Empfänger und an den Eingang des Expanders. Der Taster (aktiv High) weckt den ESP32 aus dem Tiefschlaf.
+- Status-LED D3 auf der Platine (über den Expander) für die Fehlersuche im Gehäuse.
+- Kein Summer, kein Display: Die Elektronik ist verschlossen und verborgen.
+
+## Pinbelegung (ESP32-S3-WROOM-1-N8R2)
+
+Modul mit Quad-PSRAM (2 MB, reicht für JPEG bis 2 MP), damit GPIO 35–37 frei bleiben. Beim N8R8/N16R8 (Octal-PSRAM) wären sie belegt, dann reichen die Pins nicht.
+
+| GPIO | Funktion | Hinweis |
+|---|---|---|
+| 0 | Taster BOOT | Strapping-Pin, nur zum Flashen |
+| 1 | Lichtschranke T (Tür) | ADC1 |
+| 2 | Lichtschranke A (Eingang) | ADC1 |
+| 3 | Lichtschranke hinten | ADC1, Strapping-Pin (wirkt nur mit eFuse), Lastwiderstand zieht ihn beim Start auf Low |
+| 4 | Akkuspannung | ADC1, Teiler 1 MΩ / 330 kΩ, 100 nF |
+| 5 | IR-LEDs der Lichtschranken | gepulst |
+| 6 | Hubmagnet | 100 kΩ nach GND, im Tiefschlaf Low halten |
+| 7 | Taster „Scharf“ | RTC-Pin, Weckquelle |
+| 8 | Kamera-Schiene ein | Pulldown: bei jedem Reset aus |
+| 9 | Modem RI | RTC-Pin, Weckquelle |
+| 10 | 5V_MODEM ein | Pulldown, im Tiefschlaf per RTC-Hold halten |
+| 11 | EM4095 SHD über Inverter | High = Feld an, 100 kΩ nach GND = Feld aus |
+| 12 | EM4095 DEMOD_OUT | RMT-Empfang |
+| 13 | EM4095 RDY/CLK | PCNT, Frequenzanzeige |
+| 14, 15 | I²C SDA, SCL (Port-Expander) | eigener Bus, nicht der der Kamera |
+| 16, 17 | Modem UART TX, RX | |
+| 18 | Kamera HREF | |
+| 19, 20 | USB D−, D+ | Flashen und Konsole (USB-CDC statt UART0) |
+| 21 | Kamera XCLK | |
+| 35–42 | Kamera D0–D7 | |
+| 43, 44 | Kamera SIOD, SIOC | UART0 frei, Pull-ups an der Kameraschiene |
+| 45 | frei | Strapping-Pin (VDD_SPI), nur mit Vorsicht |
+| 46 | 433-MHz-Empfänger D0 | nur Eingang (ob GPIO 46 auch Ausgang kann, ist unklar), Strapping-Pin, wirkt nur im Download-Modus |
+| 47 | Kamera PCLK | |
+| 48 | Kamera VSYNC | |
+
+**Port-Expander** (TCA9535, 16 Bit, ca. 1 µA in Ruhe): Leuchtring, IR-Strahler, Modem PWR, Modem DTR, Sensorschiene, Status-LED, Eingänge AUTO/FUNK und Türkontakt, Rest als Reserve. Alles, was beim Start sicher aus sein muss (Hubmagnet, Modem, Kamera), hängt direkt am ESP32 mit Pulldown.
+
+Weil der Leser im Einsatz dauernd liest, schläft der ESP32 nur, solange die Falle nicht scharf ist. Der ULP wird dafür nicht gebraucht.
+
+## Stecker
+
+| | Funktion | Bauform |
+|---|---|---|
+| J1 | Akku (NP-F-Platte) | Schraubklemme 5,08 mm |
+| J2 | Eingangsspule | Schraubklemme 5,08 mm |
+| J3 | Hubmagnet | Schraubklemme 5,08 mm |
+| J4 | USB-C | Flashen, Tischbetrieb |
+| J5 | SIM7600-HAT: 5 V (2×), GND (2×), TX, RX, RI, PWR, DTR, 3V3 | JST-XH 10-polig |
+| J6 | Lichtschranken Sender | JST-XH 4-polig |
+| J7 | Kamera | FPC 24-polig, 0,5 mm |
+| J8 | IR-Strahler | JST-XH 2-polig |
+| J9 | Taster mit Leuchtring | JST-XH 4-polig |
+| J10 | Lesemodul (Rückfallebene) | Stiftleiste 3-polig, nicht bestückt |
+| J11 | Kippschalter AUTO/FUNK, Türkontakt | JST-XH 4-polig |
+| J12 | 433-MHz-Empfänger | Stiftleiste 3-polig |
+| J13 | Lichtschranken Empfänger | JST-XH 5-polig |
+| J14 | freie Pins des Expanders | Stiftleiste 6-polig, nicht bestückt |
+
+Unterschiedliche Bauformen für Spule, Magnet und Akku, damit nichts vertauscht wird (Farbe oder Rastermaß der Klemmen, Beschriftung im Bestückungsdruck).
+
+## Platine
+
+- 100 × 100 mm, **4 Lagen** (F.Cu Signale, In1 GND, In2 GND, B.Cu Signale), 1,6 mm, alle Bauteile oben. 4 statt 2 Lagen wegen der Schaltregler, der Kamera (DVP ca. 20 MHz) und des empfindlichen Empfangsteils des EM4095: Das kostet bei PCBWay mehr als 2 Lagen, den Aufpreis im Angebot prüfen.
+- ESP32-Antenne am oberen Rand. Der Footprint sperrt darunter und davor x 24–72 mm, y 0–6 mm auf allen Lagen (Funk bleibt aus, aber BLE soll später gehen können).
+- Getrennte Zonen: Leser (EM4095, Schwingkreis an J2) weg vom Step-down des Modems und vom Magneten. Hochstrompfade (Akku, Magnet, Modem) kurz und breit.
+- Schutzlack nach dem Test (Feuchte im Freien).
+
+## Ablauf
+
+1. Plan prüfen (dieses Dokument). Erledigt 02.12.2026.
+2. Schaltplan in KiCad, erzeugt per Skript, ERC sauber. Werte des EM4095 nach AN404. Erledigt 02.12.2026, Kameramodul noch festlegen.
+3. Layout und Routing (Freerouting), DRC sauber, Fertigungsdateien für PCBWay (Gerber, Stückliste, Bestückungsplan) in `hardware/steuerplatine/fertigung`. Erledigt 02.12.2026 (Autorouter, vor der Bestellung Schaltregler, Schwingkreis und Kameraleitungen ansehen).
+4. **Testserie:** 5 Platinen bestellen, 2 davon bestücken lassen. Reichweite an der Napfstation gegen das FK-134H messen (11 cm), dann erst die Falle bauen. Messwerte in `docs/06`.
+5. Elektronikfach der Kastenfalle an die Platine anpassen (nach dem Zusammenführen von Rev. 23/24).
+6. Firmware: EM4095 per RMT, Lichtschranken, Hubmagnet, Kamera, PPP und SMS.
+
+## Offen
+
+- Induktivität der Eingangsspule (LCR-Meter), danach die Kondensatoren.
+- Konkretes Kameramodul (OV5640 NoIR, Spannungen, FPC-Länge), IR-Strahler (Leistung, Anschluss).
+- Hubmagnet (6 V, Strom) noch nicht gewählt.
+- Ob Leser und Modem gleichzeitig laufen können (Test).
+- Ob die Falle ohne Netz scharf gehen darf (Verein, `CLAUDE.md`).
