@@ -25897,11 +25897,11 @@
 		)
 	)
 	(symbol
-		(lib_id "Connector:Screw_Terminal_01x02")
+		(lib_id "Connector_Generic:Conn_01x02")
 		(at 543.5600000000001 111.76 0)
 		(unit 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
 		(dnp no)
 		(uuid "154aa852-5ae7-5afe-8029-e7c7245e6a85")
@@ -25921,7 +25921,7 @@
 				)
 			)
 		)
-		(property "Footprint" "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal"
+		(property "Footprint" "Connector_Wire:SolderWire-0.5sqmm_1x02_P4.6mm_D0.9mm_OD2.1mm_Relief"
 			(at 543.56 111.76 0)
 			(effects
 				(font
@@ -25939,7 +25939,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Eingangsspule (570 µH gemessen), Pin 2 führt bis ca. 170 Vss"
+		(property "Description" "Lötanschluss Eingangsspule (570 µH) mit Zugentlastung, Pin 2 bis ca. 170 Vss"
 			(at 543.56 111.76 0)
 			(effects
 				(font
@@ -25948,7 +25948,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "1729128"
+		(property "MPN" ""
 			(at 543.56 111.76 0)
 			(effects
 				(font
@@ -25957,7 +25957,7 @@
 				(hide yes)
 			)
 		)
-		(property "Hersteller" "Phoenix Contact"
+		(property "Hersteller" ""
 			(at 543.56 111.76 0)
 			(effects
 				(font

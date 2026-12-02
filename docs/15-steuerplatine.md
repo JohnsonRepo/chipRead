@@ -69,6 +69,8 @@ Für 10 h mit 5 Aufnahmen also ca. 1,75 Ah. Der **NP-F750** (ca. 3,5 Ah nutzbar)
 - **EM4095** von EM Microelectronic, 100–150 kHz, Brücke an 5 V. Seine PLL folgt der Resonanz der Antenne. RDY/CLK geht an einen Zähler (PCNT), so zeigt die Firmware die Resonanzfrequenz zum Abgleichen an.
 - **Spitzenstrom der Antenne höchstens 250 mA** (Application Note von EM). Vorwiderstand 2 × 47 Ω parallel (umbestückbar). Mit der Eingangsspule (angenommen 585 µH, ca. 7,5 Ω) ergibt das ca. 0,17 A Spitze, Güte ca. 13 und ca. 190 Vss an der Spule.
 - **Schwingkreis auf der Platine direkt an J2.** Die Zuleitung der Spule aus dem Stirnbrett ins Elektronikfach ist kurz.
+  - **Anschluss gelötet statt geklemmt** (Hinweis des Entwicklers 02.12.2026): Der Kupferlackdraht (ca. 0,3 mm, 0,07 mm²) liegt unter dem Mindestquerschnitt einer Schraubklemme (0,14 mm²), die Schraube kann ihn abquetschen, und ein einzelner dünner Draht lockert sich mit Erschütterung und Temperatur. J2 sind deshalb zwei Lötaugen mit je einem Zugentlastungsloch 12,6 mm dahinter: Kabel von unten durch das Loch, dann ins Lötauge.
+  - **Empfehlung:** Den Kupferlackdraht nicht bis zur Platine führen. Am Ausgang der Spulennut im Stirnbrett an eine verdrillte Litze (Silikonlitze 0,25–0,5 mm²) löten, Lötstelle mit Schrumpfschlauch isolieren und im Silikon der Nut festlegen. Die Litze geht durch die Vorderwand ins Elektronikfach und wird in J2 gelötet. Lackdraht bricht leicht an Knickstellen, und an der Durchführung kann der Lack durchscheuern (Pin 2 führt bis ca. 170 Vss). Danach eingebaut abgleichen, die Litze zählt mit zur Induktivität.
   - **Eingangsspule gemessen: 570 µH** (Entwickler, 02.12.2026, Messfrequenz nicht notiert). Für 134,2 kHz braucht es 2467 pF. Davon liefert der Teiler CDV1/CDV2 32 pF, Leitungen, Klemme und Spule geschätzt ca. 15 pF. Bleiben ca. 2420 pF.
   - Bestückt: 2,2 nF (C25) und 220 pF (C26), C0G, 1206, 500 V. Ohne Streukapazität ergibt das 134,6 kHz, mit 15 pF ca. 134,2 kHz.
   - Toleranz der Kondensatoren ± 5 %, also ± 2,5 % Frequenz. Die PLL des EM4095 folgt der Resonanz, für die beste Reichweite trotzdem eingebaut abgleichen (Frequenz an RDY/CLK, Firmware zeigt sie an).
@@ -160,7 +162,7 @@ Weil der Leser im Einsatz dauernd liest, schläft der ESP32 nur, solange die Fal
 | | Funktion | Bauform |
 |---|---|---|
 | J1 | Akku (NP-F-Platte) | Schraubklemme 5,08 mm |
-| J2 | Eingangsspule | Schraubklemme 5,08 mm |
+| J2 | Eingangsspule | Lötaugen mit Zugentlastungsloch (für Litze bis 0,5 mm², Abstand 4,6 mm), kein Stecker |
 | J3 | Hubmagnet | Schraubklemme 5,08 mm |
 | J4 | USB-C | Flashen, Tischbetrieb |
 | J5 | SIM7600-HAT: 5 V (2×), GND (2×), TX, RX, RI, PWR, DTR, 3V3 | JST-XH 10-polig |

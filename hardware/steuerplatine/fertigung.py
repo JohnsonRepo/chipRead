@@ -41,7 +41,7 @@ def cli(*args):
 def stueckliste():
     gruppen = {}
     for t in s.TEILE:
-        if t["dnp"] or t["sym"].startswith(("Mechanical:", "Jumper:")) or t["sym"] == "Connector:TestPoint":
+        if t["dnp"] or s.ohne_bestueckung(t):
             continue
         key = (t["mpn"], t["hersteller"], t["wert"], t["fp"])
         gruppen.setdefault(key, []).append(t)
@@ -69,8 +69,7 @@ def bestueckung():
     cli("pcb", "export", "pos", "--format", "csv", "--units", "mm", "--side", "front",
         "--exclude-dnp", "--use-drill-file-origin", "-o", roh, PCB)
     dnp = {t["ref"] for t in s.TEILE if t["dnp"]}
-    ohne = {t["ref"] for t in s.TEILE if t["sym"].startswith(("Mechanical:", "Jumper:"))
-            or t["sym"] == "Connector:TestPoint"}
+    ohne = {t["ref"] for t in s.TEILE if s.ohne_bestueckung(t)}
     pfad = os.path.join(AUS, s.PROJEKT + "_bestueckung.csv")
     n = 0
     with open(roh, encoding="utf-8") as fin, open(pfad, "w", newline="", encoding="utf-8") as fout:

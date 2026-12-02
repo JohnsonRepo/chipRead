@@ -41,12 +41,13 @@ $KPY erzeugen_pcb.py && $KPY routen.py --ses steuerplatine.ses && python3 fertig
 
 ## Stand 02.12.2026 (Rev 0.1)
 
-- 179 Teile, 117 Netze, davon 157 Teile bestückt, 7 Teile frei (Abgleich C27–C31, J10, J14).
+- 179 Teile, 117 Netze, davon 156 Teile bestückt, 7 Teile frei (Abgleich C27–C31, J10, J14). J2 (Spule) sind nur Lötaugen.
 - Schwingkreis für die Eingangsspule mit 570 µH (gemessen 02.12.2026): C25 2,2 nF + C26 220 pF.
+- Spule an J2 gelötet (Lötaugen mit Zugentlastung, keine Schraubklemme), am besten über eine Litze 0,25–0,5 mm² (`docs/15`).
 - Kamera: OV7725-Modul mit M12-Objektiv an J15 (2 × 9, 3,3 V geschaltet), FPC J7 als Reserve. Immer nur eine Kamera stecken.
 - ERC 0, DRC 0 Fehler, 0 offene Verbindungen, Schaltplan und Platine stimmen überein. Übrig: 6 Hinweise, dass der Bestückungsdruck von USB-C und ESP32 an der Kante abgeschnitten wird (Teile stehen bündig).
-- 1415 Leiterbahnen, 218 Vias. Strom (Akku, Magnet, Modem, IR) 1,0 mm, Versorgung 0,5 mm, Schwingkreis 0,6 mm.
-- Autorouter-Layout, nicht von einem erfahrenen Layouter geprüft. Kritisch ansehen: Schaltregler U1/U2, Schwingkreis (ANT_HV 58 mm, ANT_RET 44 mm lang, weil sieben Kondensatorplätze parallel liegen), Kameraleitungen (bis ca. 70 mm, weil sie J7 und J15 erreichen, teils mit Vias).
+- 1471 Leiterbahnen, 225 Vias. Strom (Akku, Magnet, Modem, IR) 1,0 mm, Versorgung 0,5 mm, Schwingkreis 0,6 mm.
+- Autorouter-Layout, nicht von einem erfahrenen Layouter geprüft. Kritisch ansehen: Schaltregler U1/U2, Schwingkreis (ANT_HV und ANT_RET je ca. 44 mm lang, weil sieben Kondensatorplätze parallel liegen), Kameraleitungen (bis ca. 70 mm, weil sie J7 und J15 erreichen, teils mit Vias).
 - Stecker J1 und J3: Pin 1 (links, Dreieck) = +.
 
 ## Aufbau

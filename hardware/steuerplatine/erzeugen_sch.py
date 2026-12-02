@@ -207,7 +207,7 @@ def main():
             at = k.first(p, "at")
             return ox + float(at[1]), oy - float(at[2]), int(float(at[3])) if len(at) > 3 else 0
 
-        ist_mech = t["sym"].startswith(("Mechanical:", "Jumper:")) or t["sym"] == "Connector:TestPoint"
+        ist_mech = s.ohne_bestueckung(t)
         rx, ry, rw = pos("Reference")
         vx, vy, vw = pos("Value")
         inst = ["symbol", ["lib_id", k.Q(t["sym"])], ["at", ox, oy, 0], ["unit", 1],

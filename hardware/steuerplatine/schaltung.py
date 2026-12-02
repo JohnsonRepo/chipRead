@@ -155,8 +155,12 @@ C("C23", "10nF", "EM_DC2", "GND", B, beschreibung="CDC2")
 C("C24", "10nF", "EM_FCAP", "GND", B, beschreibung="CFCAP")
 R("R7", "47", "EM_ANT1", "ANT_A", B, fp=R2512, beschreibung="Vorwiderstand Antenne (2 x 47 = 23,5 Ω)")
 R("R8", "47", "EM_ANT1", "ANT_A", B, fp=R2512, beschreibung="Vorwiderstand Antenne (2 x 47 = 23,5 Ω)")
-teil("J2", "Connector:Screw_Terminal_01x02", "SPULE", MKDS2, {"1": "ANT_A", "2": "ANT_HV"}, B,
-     "1729128", "Phoenix Contact", "Eingangsspule (570 µH gemessen), Pin 2 führt bis ca. 170 Vss")
+# Kein Klemmstecker für die Spule: Der Kupferlackdraht (ca. 0,3 mm, 0,07 mm²) liegt unter dem
+# Mindestquerschnitt der Schraubklemme (0,14 mm²). Lötaugen mit Zugentlastungsloch, angeschlossen
+# wird eine verdrillte Litze 0,25-0,5 mm² (an der Spule angelötet) oder der Draht selbst.
+teil("J2", "Connector_Generic:Conn_01x02", "SPULE",
+     "Connector_Wire:SolderWire-0.5sqmm_1x02_P4.6mm_D0.9mm_OD2.1mm_Relief", {"1": "ANT_A", "2": "ANT_HV"}, B,
+     "", "", "Lötanschluss Eingangsspule (570 µH) mit Zugentlastung, Pin 2 bis ca. 170 Vss")
 # Schwingkreis: CRES zwischen heißem Ende und ANT2. Eingangsspule 570 µH (gemessen 02.12.2026):
 # C = 1/((2π·134,2 kHz)²·570 µH) = 2467 pF. Davon 32 pF aus dem Teiler CDV1/CDV2 und ca. 15 pF
 # Streukapazität (Leitungen, Klemme, Spule, geschätzt) -> CRES ca. 2420 pF = 2,2 nF + 220 pF.
@@ -430,6 +434,12 @@ NETZKLASSEN = {
                                                         "LS_K", "LED_T", "LED_A", "LED_H", "V_SENS"]),
     "Antenne": dict(breite=0.6, abstand=0.5, netze=["ANT_A", "ANT_HV", "ANT_RET", "EM_ANT1"]),
 }
+
+
+def ohne_bestueckung(t):
+    """Teile, die PCBWay nicht bestückt und die nicht in die Stückliste gehören (nur Kupfer/Bohrung)."""
+    return (t["sym"].startswith(("Mechanical:", "Jumper:")) or t["sym"] == "Connector:TestPoint"
+            or t["fp"].startswith("Connector_Wire:"))
 
 
 def netze():

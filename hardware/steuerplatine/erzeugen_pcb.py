@@ -179,7 +179,7 @@ def main(pfad=None):
         fp.SetPath(pcbnew.KIID_PATH("/" + uid("sym", t["ref"])))
         fp.SetSheetname("/")
         fp.SetSheetfile(s.PROJEKT + ".kicad_sch")
-        mech = t["sym"].startswith("Mechanical:") or t["sym"] == "Connector:TestPoint"
+        mech = s.ohne_bestueckung(t)
         if mech:
             fp.SetExcludedFromBOM(True)
         if t["dnp"]:
