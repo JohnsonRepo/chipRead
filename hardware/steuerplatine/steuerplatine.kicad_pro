@@ -449,6 +449,10 @@
       },
       {
         "netclass": "Versorgung",
+        "pattern": "CAM_3V3"
+      },
+      {
+        "netclass": "Versorgung",
         "pattern": "LS_K"
       },
       {

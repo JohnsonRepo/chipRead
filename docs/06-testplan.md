@@ -151,6 +151,7 @@ Eigenbau-Falle, Schaltung aus [10](10-schaltung.md). Ruhestrom mit dem Multimete
 
 | Datum | Platte | Napfmarke | Katze | Besuche | davon gelesen | Zeit bis zur Lesung (s) | Haltung, Napf oder Teller | Spannung am Modul (V) | Bemerkung |
 |---|---|---|---|---|---|---|---|---|---|
+| 02.12.2026 | Induktivität | – | Eingangsspule der Kastenfalle (Rahmen ca. 35,5 × 36 cm), frei; Messfrequenz nicht notiert | – | LCR-Meter | – | – | **570 µH** | Angabe des Entwicklers. Schwingkreis der Steuerplatine darauf ausgelegt: 2,2 nF + 220 pF + 32 pF Teiler, ca. 134,6 kHz ohne Streukapazität (`docs/15`). Nachtragen: Widerstand, Messfrequenz, Wert eingebaut im Stirnbrett |
 | | | | | | | | | | |
 
 ## Fehlersuche: Reichweite viel zu gering

@@ -156,12 +156,15 @@ C("C24", "10nF", "EM_FCAP", "GND", B, beschreibung="CFCAP")
 R("R7", "47", "EM_ANT1", "ANT_A", B, fp=R2512, beschreibung="Vorwiderstand Antenne (2 x 47 = 23,5 Ω)")
 R("R8", "47", "EM_ANT1", "ANT_A", B, fp=R2512, beschreibung="Vorwiderstand Antenne (2 x 47 = 23,5 Ω)")
 teil("J2", "Connector:Screw_Terminal_01x02", "SPULE", MKDS2, {"1": "ANT_A", "2": "ANT_HV"}, B,
-     "1729128", "Phoenix Contact", "Eingangsspule (ca. 580 µH), Pin 2 führt bis ca. 170 Vss")
-# Schwingkreis: CRES zwischen heißem Ende und ANT2
+     "1729128", "Phoenix Contact", "Eingangsspule (570 µH gemessen), Pin 2 führt bis ca. 170 Vss")
+# Schwingkreis: CRES zwischen heißem Ende und ANT2. Eingangsspule 570 µH (gemessen 02.12.2026):
+# C = 1/((2π·134,2 kHz)²·570 µH) = 2467 pF. Davon 32 pF aus dem Teiler CDV1/CDV2 und ca. 15 pF
+# Streukapazität (Leitungen, Klemme, Spule, geschätzt) -> CRES ca. 2420 pF = 2,2 nF + 220 pF.
+# Ohne Streukapazität ergibt das 134,6 kHz. Feinabgleich mit C27-C31, eingebaut nachmessen.
 C("C25", "2.2nF", "ANT_HV", "ANT_RET", B, fp=C1206, mpn="C1206C222JCGACTU", hersteller="KEMET",
   beschreibung="CRES 2,2 nF C0G 500 V")
-C("C26", "180pF", "ANT_HV", "ANT_RET", B, fp=C1206, mpn="C1206C181JCGACTU", hersteller="KEMET",
-  beschreibung="CRES 180 pF C0G 500 V")
+C("C26", "220pF", "ANT_HV", "ANT_RET", B, fp=C1206, mpn="C1206C221JCGACTU", hersteller="KEMET",
+  beschreibung="CRES 220 pF C0G 500 V")
 for ref in ("C27", "C28", "C29"):
     C(ref, "DNP", "ANT_HV", "ANT_RET", B, fp=C1206, mpn="C0G 500 V nach Abgleich", hersteller="-",
       beschreibung="Abgleich, frei (C0G 1206 500 V)", dnp=True)
@@ -270,6 +273,25 @@ R("R25", "4.7k", "CAM_SIOC", "CAM_DOVDD", B)
 R("R26", "10k", "CAM_RESET", "CAM_DOVDD", B)
 R("R27", "10k", "CAM_PWDN", "GND", B)
 R("R28", "33", "CAM_XCLK_MCU", "CAM_XCLK", B)
+# Hauptkamera: OV7725-Modul mit M12-Objektiv an einer 2x9-Stiftleiste (Belegung der üblichen
+# OV7670/OV7725-Module, Paar 1/2 = 3,3 V/GND). Der FPC-Stecker J7 bleibt als Reserve für
+# ESP32-Kameramodule (OV2640/OV5640); immer nur eine Kamera stecken.
+teil("J15", "Connector_Generic:Conn_02x09_Odd_Even", "KAMERA OV7725",
+     "Connector_PinHeader_2.54mm:PinHeader_2x09_P2.54mm_Vertical",
+     {"1": "CAM_3V3", "2": "GND", "3": "CAM_SIOC", "4": "CAM_SIOD", "5": "CAM_VSYNC", "6": "CAM_HREF",
+      "7": "CAM_PCLK", "8": "CAM_XCLK", "9": "CAM_Y9", "10": "CAM_Y8", "11": "CAM_Y7", "12": "CAM_Y6",
+      "13": "CAM_Y5", "14": "CAM_Y4", "15": "CAM_Y3", "16": "CAM_Y2", "17": "CAM_RESET", "18": "CAM_PWDN"},
+     B, "61301821121", "Würth",
+     "Kamera OV7725 (2x9, 3V3 GND SIOC SIOD VSYNC HREF PCLK XCLK D7..D0 RESET PWDN)")
+# 3,3 V für das OV7725-Modul, mit GPIO 8 (CAM_EIN) geschaltet, Anlauf ca. 1 ms
+teil("Q9", "Transistor_FET:AO3401A", "AO3401A", SOT23, {"1": "CAM_3V3_G", "2": "+3V3", "3": "CAM_3V3"}, B,
+     "AO3401A", "Alpha & Omega", "Schalter 3,3 V für das Kameramodul")
+teil("Q10", "Transistor_FET:2N7002", "2N7002", SOT23, {"1": "CAM_EIN", "2": "GND", "3": "CAM_3V3_N"}, B,
+     "2N7002LT1G", "onsemi", "Treiber für Q9")
+R("R65", "100k", "CAM_3V3_G", "+3V3", B, beschreibung="Kamera-3,3 V aus beim Start")
+R("R66", "10k", "CAM_3V3_N", "CAM_3V3_G", B)
+C("C54", "100nF", "CAM_3V3_G", "+3V3", B, beschreibung="Sanfter Anlauf (ca. 1 ms)")
+C("C55", "4.7uF", "CAM_3V3", "GND", B, fp=C0805)
 teil("J8", "Connector_Generic:Conn_01x02", "IR-STRAHLER", XH.format(n=2),
      {"1": "VBAT", "2": "IR_K"}, B, "B2B-XH-A(LF)(SN)", "JST", "IR-Strahler 940 nm (VBAT, geschaltet nach GND)")
 teil("Q3", "Transistor_FET:AO3400A", "AO3400A", SOT23, {"1": "IR_G", "2": "GND", "3": "IR_K"}, B,
@@ -404,7 +426,7 @@ NETZKLASSEN = {
     "Strom": dict(breite=1.0, abstand=0.2, netze=["VBAT_IN", "VBAT_F", "VBAT", "MAG_K", "5V_MODEM",
                                                    "SW_5V", "IR_K"]),
     "Versorgung": dict(breite=0.5, abstand=0.2, netze=["VBUS", "+3V3", "SW_3V3", "5V_LESER", "+5VD", "+5VA",
-                                                        "CAM_2V8", "CAM_AVDD", "CAM_DOVDD", "CAM_DVDD",
+                                                        "CAM_2V8", "CAM_AVDD", "CAM_DOVDD", "CAM_DVDD", "CAM_3V3",
                                                         "LS_K", "LED_T", "LED_A", "LED_H", "V_SENS"]),
     "Antenne": dict(breite=0.6, abstand=0.5, netze=["ANT_A", "ANT_HV", "ANT_RET", "EM_ANT1"]),
 }

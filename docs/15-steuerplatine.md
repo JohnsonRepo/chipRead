@@ -30,7 +30,7 @@ Was gleich bleibt (`docs/10`): NP-F-Akku, Auslösen per Lichtschranke oder Funk 
  ├─ Q IR-Strahler der Kamera ──────► J8 IR-Strahler 940 nm
  └─ Q Leuchtring ──────────────────► J9 Taster mit Leuchtring
 
- ESP32-S3 ── DVP (14 Leitungen) ── J7 Kamera (OV5640 ohne IR-Sperrfilter, FPC 24-polig)
+ ESP32-S3 ── DVP (14 Leitungen) ── J15 Kamera OV7725 mit M12-Objektiv (Reserve: J7, FPC 24-polig)
           ── I²C ── Port-Expander (Leuchtring, IR, Modem PWR/DTR, Sensorversorgung,
                                     AUTO/FUNK, Türkontakt)
           ── ADC ── Lichtschranken T, A, hinten, Akkuspannung
@@ -45,7 +45,7 @@ Was gleich bleibt (`docs/10`): NP-F-Akku, Auslösen per Lichtschranke oder Funk 
 | 3V3 | Step-down 3,3 V AP63203 (U1, 22 µA Ruhestrom, 2 A) | ESP32-S3, Port-Expander, Lichtschranken-Empfänger, 433-MHz-Empfänger, Kamera | Immer an. Ein LDO wie der MCP1703A reicht nicht mehr, die Kamera braucht mehr als 250 mA |
 | 5V_LESER | LDO 5 V MCP1703A-5002 (U3, SOT-223, 250 mA, 2 µA, bis 16 V) | EM4095 | Kein Schaltregler (kostet Reichweite). Verlust bis ca. 0,45 W, SOT-223 mit Kühlfläche |
 | 5V_MODEM | Step-down 5 V AP63205 (U2), EN von GPIO 10 (Pulldown, also standardmäßig aus) | HAT | 1000 µF low ESR auf der Platine an J5. Spitzen bis ca. 2 A (Stromgrenze 2,5–3,1 A) |
-| Kamera | LDOs TLV75528 (2,8 V für AVDD und DOVDD) und TLV75515 (1,5 V für DVDD) aus 3V3, EN von GPIO 8 | Kamera | Pulldown: bei jedem Reset aus. Spannungen wie ESP32-S3-EYE |
+| Kamera | OV7725 an J15: 3,3 V über Q9 (P-MOSFET). Reserve-FPC J7: LDOs TLV75528 (2,8 V für AVDD und DOVDD) und TLV75515 (1,5 V für DVDD). Beides an GPIO 8 | Kamera | Pulldown: bei jedem Reset aus |
 
 **Strombilanz im Einsatz** (Schätzung, alles am Akku, messen):
 
@@ -68,8 +68,10 @@ Für 10 h mit 5 Aufnahmen also ca. 1,75 Ah. Der **NP-F750** (ca. 3,5 Ah nutzbar)
 
 - **EM4095** von EM Microelectronic, 100–150 kHz, Brücke an 5 V. Seine PLL folgt der Resonanz der Antenne. RDY/CLK geht an einen Zähler (PCNT), so zeigt die Firmware die Resonanzfrequenz zum Abgleichen an.
 - **Spitzenstrom der Antenne höchstens 250 mA** (Application Note von EM). Vorwiderstand 2 × 47 Ω parallel (umbestückbar). Mit der Eingangsspule (angenommen 585 µH, ca. 7,5 Ω) ergibt das ca. 0,17 A Spitze, Güte ca. 13 und ca. 190 Vss an der Spule.
-- **Schwingkreis auf der Platine direkt an J2.** Die Zuleitung der Spule aus dem Stirnbrett ins Elektronikfach ist kurz. Für 585 µH braucht es ca. 2,4 nF.
-  - Bestückt: 2,2 nF und 220 pF, C0G, 1206, 500 V.
+- **Schwingkreis auf der Platine direkt an J2.** Die Zuleitung der Spule aus dem Stirnbrett ins Elektronikfach ist kurz.
+  - **Eingangsspule gemessen: 570 µH** (Entwickler, 02.12.2026, Messfrequenz nicht notiert). Für 134,2 kHz braucht es 2467 pF. Davon liefert der Teiler CDV1/CDV2 32 pF, Leitungen, Klemme und Spule geschätzt ca. 15 pF. Bleiben ca. 2420 pF.
+  - Bestückt: 2,2 nF (C25) und 220 pF (C26), C0G, 1206, 500 V. Ohne Streukapazität ergibt das 134,6 kHz, mit 15 pF ca. 134,2 kHz.
+  - Toleranz der Kondensatoren ± 5 %, also ± 2,5 % Frequenz. Die PLL des EM4095 folgt der Resonanz, für die beste Reichweite trotzdem eingebaut abgleichen (Frequenz an RDY/CLK, Firmware zeigt sie an).
   - Frei zum Abgleichen: drei weitere 1206-Plätze und zwei Plätze für Folienkondensatoren (THT, von Hand lötbar).
   - Damit gehen ca. 300–1000 µH. Vor der Bestückung die Spule mit dem LCR-Meter messen und die Werte festlegen, danach eingebaut abgleichen.
   - Kein Trimmer: Kleine Keramiktrimmer sind meist nur bis 100 V spezifiziert, an der Spule liegen bis ca. 95 V Spitze.
@@ -81,13 +83,24 @@ Für 10 h mit 5 Aufnahmen also ca. 1,75 Ah. Der **NP-F750** (ca. 3,5 Ah nutzbar)
 
 ## Kamera
 
-- **OV5640 ohne IR-Sperrfilter** (NoIR, 5 MP, JPEG in Hardware), 24-polige FPC-Buchse wie bei den ESP32-Kameraplatinen, DVP-Schnittstelle des ESP32-S3.
-- Bei Nacht deutlich schwächer als die IMX462 der B0423 (Entscheidung des Entwicklers: reicht). IR-Strahler 940 nm wie entschieden, am Ausgang J8 (VBAT, Low-Side-MOSFET, bis 1 A).
-- Erstes Bild nach weniger als 1 s statt 10–30 s mit dem Pi: Die Aufnahme an A kommt rechtzeitig.
-- Video nur als MJPEG in kleiner Auflösung oder als Fotoserie. Upload per LTE über PPP.
-- Die Kamera sitzt in der Kamerahaube unter dem Gehäuse, die Platine im Elektronikfach. FPC-Verlängerung 24-polig, so kurz wie möglich (DVP läuft mit ca. 20 MHz).
+**Gewählt (02.12.2026, Vorgabe: möglichst gute Bilder bei wenig Licht): OV7725 auf einer Modulplatine mit M12-Objektivfassung**, angeschlossen an der 2×9-Stiftleiste J15.
+
+| Sensor (vom ESP32-S3 unterstützt) | Auflösung | Pixel | Empfindlichkeit (Datenblatt) |
+|---|---|---|---|
+| **OV7725** | 640 × 480 | **6,0 µm** | **3,0 V/(lux·s)** |
+| OV7670 | 640 × 480 | 3,6 µm | 1,3 V/(lux·s) |
+| OV2640 | 1600 × 1200 | 2,2 µm | 0,6 V/(lux·s) |
+| OV5640 | 2592 × 1944 | 1,4 µm | kleinere Pixel als OV2640 |
+
+- Der OV7725 ist je Pixel etwa fünfmal so empfindlich wie der OV2640 der üblichen ESP32-Kameras. 640 × 480 reicht, um zu sehen, welches Tier in der Falle ist. Nachtmodus im Sensor: Er senkt bei wenig Licht selbst die Bildrate (bis 1/8) und verstärkt bis 32×.
+- **Objektiv ist so wichtig wie der Sensor:** M12-Objektiv **ohne IR-Sperrfilter**, lichtstark (F1,2–F1,6), Brennweite 2,8 mm (ca. 70° waagerecht auf dem 1/4"-Sensor). Die meisten Module werden mit IR-Sperrfilter verkauft: Entweder steckt er im Objektiv (dann ein NoIR-Objektiv kaufen) oder als Glasplättchen in der Fassung (dann herausnehmen).
+- IR-Strahler 940 nm wie entschieden, am Ausgang J8 (VBAT, Low-Side-MOSFET, bis 1 A). Die Sensoren sehen 940 nm deutlich schwächer als 850 nm: lieber einen kräftigen Strahler nehmen.
+- Kein JPEG im Sensor: Der ESP32 nimmt RGB565/YUV auf und wandelt in JPEG (`esp32-camera` kann OV7725 und `frame2jpg`). Fotoserie oder MJPEG mit wenigen Bildern pro Sekunde. Erstes Bild nach weniger als 1 s.
+- **Versorgung:** 3,3 V (AVDD 3,0–3,6 V, Kern 1,8 V intern), RESET aktiv Low, PWDN aktiv High (Datenblatt OV7725 V1.2). J15 bekommt geschaltete 3,3 V (Q9/Q10, an mit GPIO 8 wie die FPC-Kamera, Anlauf ca. 1 ms).
+- **J15, Belegung der üblichen OV7670/OV7725-Module (2 × 9, 2,54 mm):** 1 3V3, 2 GND, 3 SIOC, 4 SIOD, 5 VSYNC, 6 HREF, 7 PCLK, 8 XCLK, 9 D7, 10 D6, 11 D5, 12 D4, 13 D3, 14 D2, 15 D1, 16 D0, 17 RESET, 18 PWDN. Die Reihenfolge ist bei manchen Herstellern anders: **vor dem Einstecken mit dem Aufdruck des Moduls vergleichen.** Verbindung mit einem 18-poligen Flachkabel (Buchse–Buchse, 1:1) aus dem Elektronikfach in die Kamerahaube, so kurz wie möglich.
+- **Reserve: FPC-Buchse J7** (24-polig, wie ESP32-S3-EYE) für die üblichen ESP32-Kameramodule (OV2640, OV5640 NoIR). Sie hängt an denselben Leitungen. **Immer nur eine Kamera anschließen.**
 - FPC-Belegung und Spannungen wie beim ESP32-S3-EYE (Espressif, V2.2): Pin 3 SDA, 5 SCL, 6 RESET, 7 VSYNC, 8 PWDN, 9 HREF, 12 Y9, 13 XCLK, 14 Y8, 16 Y7, 17 PCLK, 18 Y6, 19 Y2, 20 Y5, 21 Y3, 22 Y4, 4 AVDD 2,8 V, 10 DVDD 1,5 V, 11 DOVDD 2,8 V. RESET mit 10 kΩ nach DOVDD, PWDN mit 10 kΩ nach GND, XCLK über 33 Ω.
-- Vor der Bestellung ein konkretes Modul wählen und prüfen, ob es dieselbe Belegung hat und auf welcher Seite die Kontakte liegen (Buchse Hirose FH12-24S-0.5SH, FPC-Kabel Typ A oder B).
+- Wird die Reserve genutzt: prüfen, ob das Modul dieselbe Belegung hat und auf welcher Seite die Kontakte liegen (Buchse Hirose FH12-24S-0.5SH, FPC-Kabel Typ A oder B).
 
 ## Modem: SIM7600G-H-HAT direkt am ESP32
 
@@ -152,7 +165,7 @@ Weil der Leser im Einsatz dauernd liest, schläft der ESP32 nur, solange die Fal
 | J4 | USB-C | Flashen, Tischbetrieb |
 | J5 | SIM7600-HAT: 5 V (2×), GND (2×), TX, RX, RI, PWR, DTR, 3V3 | JST-XH 10-polig |
 | J6 | Lichtschranken Sender | JST-XH 4-polig |
-| J7 | Kamera | FPC 24-polig, 0,5 mm |
+| J7 | Kamera (Reserve, ESP32-Kameramodule) | FPC 24-polig, 0,5 mm |
 | J8 | IR-Strahler | JST-XH 2-polig |
 | J9 | Taster mit Leuchtring | JST-XH 4-polig |
 | J10 | Lesemodul (Rückfallebene) | Stiftleiste 3-polig, nicht bestückt |
@@ -160,6 +173,7 @@ Weil der Leser im Einsatz dauernd liest, schläft der ESP32 nur, solange die Fal
 | J12 | 433-MHz-Empfänger | Stiftleiste 3-polig |
 | J13 | Lichtschranken Empfänger | JST-XH 5-polig |
 | J14 | freie Pins des Expanders | Stiftleiste 6-polig, nicht bestückt |
+| J15 | Kamera OV7725 (Hauptkamera) | Stiftleiste 2 × 9, 2,54 mm |
 
 Unterschiedliche Bauformen für Spule, Magnet und Akku, damit nichts vertauscht wird (Farbe oder Rastermaß der Klemmen, Beschriftung im Bestückungsdruck).
 
@@ -181,8 +195,8 @@ Unterschiedliche Bauformen für Spule, Magnet und Akku, damit nichts vertauscht 
 
 ## Offen
 
-- Induktivität der Eingangsspule (LCR-Meter), danach die Kondensatoren.
-- Konkretes Kameramodul (OV5640 NoIR, Spannungen, FPC-Länge), IR-Strahler (Leistung, Anschluss).
+- Widerstand der Eingangsspule messen (für Strom und Spannung am Schwingkreis), eingebaut im Stirnbrett die Induktivität nachmessen.
+- OV7725-Modul mit M12-Fassung kaufen, Belegung gegen J15 prüfen, NoIR-Objektiv 2,8 mm F1,2–F1,6. IR-Strahler (Leistung, Anschluss).
 - Hubmagnet (6 V, Strom) noch nicht gewählt.
 - Ob Leser und Modem gleichzeitig laufen können (Test).
 - Ob die Falle ohne Netz scharf gehen darf (Verein, `CLAUDE.md`).

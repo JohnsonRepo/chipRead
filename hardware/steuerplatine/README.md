@@ -41,10 +41,12 @@ $KPY erzeugen_pcb.py && $KPY routen.py --ses steuerplatine.ses && python3 fertig
 
 ## Stand 02.12.2026 (Rev 0.1)
 
-- 172 Teile, 114 Netze, davon 150 Teile bestückt (63 Positionen), 7 Teile frei (Abgleich C27–C31, J10, J14).
+- 179 Teile, 117 Netze, davon 157 Teile bestückt, 7 Teile frei (Abgleich C27–C31, J10, J14).
+- Schwingkreis für die Eingangsspule mit 570 µH (gemessen 02.12.2026): C25 2,2 nF + C26 220 pF.
+- Kamera: OV7725-Modul mit M12-Objektiv an J15 (2 × 9, 3,3 V geschaltet), FPC J7 als Reserve. Immer nur eine Kamera stecken.
 - ERC 0, DRC 0 Fehler, 0 offene Verbindungen, Schaltplan und Platine stimmen überein. Übrig: 6 Hinweise, dass der Bestückungsdruck von USB-C und ESP32 an der Kante abgeschnitten wird (Teile stehen bündig).
-- 1300 Leiterbahnen, 198 Vias. Strom (Akku, Magnet, Modem, IR) 1,0 mm, Versorgung 0,5 mm, Schwingkreis 0,6 mm.
-- Autorouter-Layout, nicht von einem erfahrenen Layouter geprüft. Kritisch ansehen: Schaltregler U1/U2, Schwingkreis (ANT_HV 58 mm, ANT_RET 44 mm lang, weil sieben Kondensatorplätze parallel liegen), Kameraleitungen (30–38 mm, teils mit Vias).
+- 1415 Leiterbahnen, 218 Vias. Strom (Akku, Magnet, Modem, IR) 1,0 mm, Versorgung 0,5 mm, Schwingkreis 0,6 mm.
+- Autorouter-Layout, nicht von einem erfahrenen Layouter geprüft. Kritisch ansehen: Schaltregler U1/U2, Schwingkreis (ANT_HV 58 mm, ANT_RET 44 mm lang, weil sieben Kondensatorplätze parallel liegen), Kameraleitungen (bis ca. 70 mm, weil sie J7 und J15 erreichen, teils mit Vias).
 - Stecker J1 und J3: Pin 1 (links, Dreieck) = +.
 
 ## Aufbau
@@ -56,6 +58,6 @@ $KPY erzeugen_pcb.py && $KPY routen.py --ses steuerplatine.ses && python3 fertig
 ## Vor der Bestellung
 
 - Induktivität der Eingangsspule messen, Kondensatoren C25–C31 danach festlegen (`docs/15`).
-- Kameramodul wählen und gegen die FPC-Belegung (wie ESP32-S3-EYE) prüfen, auch welche Seite die Kontakte hat (FH12 Typ, FPC-Kabel Typ A oder B).
+- OV7725-Modul mit M12-Fassung: Belegung der Stiftleiste gegen J15 prüfen, NoIR-Objektiv (2,8 mm, F1,2–F1,6) besorgen.
 - Teilenummern bei PCBWay prüfen lassen (Verfügbarkeit, Alternativen). „China alternatives“ = No, Kondensatoren C25, C26, C32 nur C0G/NP0 500 V.
 - Bei PCBWay: 4 Lagen, 1,6 mm, HASL bleifrei oder ENIG, 5 Platinen, davon 2 bestücken (Testserie).

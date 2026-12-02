@@ -56,6 +56,10 @@ def main(durchlaeufe=40, ses_vorhanden=None):
             print("Freerouting: {:.0f} s".format(time.time() - t0))
         if not pcbnew.ImportSpecctraSES(board, ses):
             raise SystemExit("Session-Import fehlgeschlagen")
+        if r is not None:
+            # Ergebnis behalten: routen.py --ses steuerplatine.ses baut den Stand ohne Freerouting nach
+            import shutil
+            shutil.copyfile(ses, os.path.join(HIER, s.PROJEKT + ".ses"))
     # Restring der Vias mindestens 0,15 mm (Freerouting mischt manchmal 0,6 mm mit 0,4 mm Bohrung)
     for v in board.GetTracks():
         if v.GetClass() == "PCB_VIA":

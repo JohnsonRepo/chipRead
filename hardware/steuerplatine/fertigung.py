@@ -24,7 +24,8 @@ PCB = os.path.join(HIER, s.PROJEKT + ".kicad_pcb")
 SCH = os.path.join(HIER, s.PROJEKT + ".kicad_sch")
 ALLGEMEIN = {
     "AO3400A": "N-MOSFET 30 V 5,7 A, Logikpegel (IR-Strahler, Lichtschranken, Hubmagnet)",
-    "2N7002LT1G": "N-MOSFET 60 V 0,3 A (SHD-Treiber, Leuchtring)",
+    "2N7002LT1G": "N-MOSFET 60 V 0,3 A (SHD-Treiber, Leuchtring, Kamera-3,3 V)",
+    "AO3401A": "P-MOSFET -30 V -4 A, Logikpegel (Sensorschiene, Kamera-3,3 V)",
     "SS34": "Schottky 40 V 3 A (USB-Einspeisung, Freilauf Hubmagnet)",
 }
 THT = ("TerminalBlock", "Connector_JST", "Connector_PinHeader", "Capacitor_THT", "MountingHole")
@@ -57,8 +58,8 @@ def stueckliste():
             if len(texte) == 1:
                 beschr = "{} – {}".format(wert, teile[0]["beschreibung"])
             else:
-                beschr = ALLGEMEIN.get(mpn) or "{} {}".format(
-                    "Widerstand" if teile[0]["sym"] == "Device:R" else "Kondensator", wert)
+                art = {"Device:R": "Widerstand", "Device:C": "Kondensator"}.get(teile[0]["sym"], "")
+                beschr = ALLGEMEIN.get(mpn) or "{} {}".format(art, wert).strip()
             w.writerow([i, ", ".join(refs), len(refs), herst, mpn, beschr, fp.split(":")[1], typ])
     return pfad, len(gruppen)
 
