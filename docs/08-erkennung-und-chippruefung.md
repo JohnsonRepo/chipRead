@@ -1,6 +1,15 @@
 # 08 – Konzept: Katze erkennen und Chip prüfen, bevor die Falle auslöst
 
-**Stand 12.11.2026: Konzept für die eigene Kastenfalle ([07](07-kastenfalle.md)), nichts davon ist gebaut oder gemessen. Neu: Statt der Seitenantenne ist eine Ringspule im Boden vor dem Napf eingeplant ([Antenne im Boden am Napf](#antenne-im-boden-am-napf)).** Zahlen aus der Simulation sind Vergleichswerte (siehe [05](05-antenne.md)), Händlerangaben sind ungeprüft.
+**Stand 02.12.2026: Die Antenne ist entschieden: nur eine Spule direkt am Eingang** ([unten](#entscheidung-02122026-eingangsspule)). Alles ab „Aufgabe“ ist der Stand bis 12.11.2026 mit den damals geplanten Antennen außen (Dach, Seite, Boden, Rahmenspule). Es bleibt als Verlauf stehen, ebenso die Lichtschranken, die Auslösung und die Betriebsarten, die weiter gelten. Zahlen aus der Simulation sind Vergleichswerte (siehe [05](05-antenne.md)), Händlerangaben sind ungeprüft.
+
+## Entscheidung 02.12.2026: Eingangsspule
+
+- **Entscheidung des Entwicklers nach eigenen Tests:** Eine gekaufte Rahmenantenne, innen frei 35,5 × 36 cm, 2 mm dick, sitzt direkt am Eingang im Stirnbrett. Der Reader liest damit (Typ, Messwerte und Messart noch in [06](06-testplan.md) nachtragen). Die anderen Varianten waren in seinen Tests viel schlechter.
+- **Die Katze läuft durch die Spule hindurch.** Deshalb ist die Reichweite zweitrangig: Ob der Chip 10 oder 15 cm vor der Falle gelesen wird, ist egal. Im ganzen Querschnitt der Spule läuft das Feld längs zur Falle, also längs zum Chip im Nacken. Das passt zu den Rechnungen oben: Eine Spule, durch die die Katze läuft, war schon als Rahmenspule (Stufe 2) im Modell die beste Variante.
+- **Einbau** ([07](07-kastenfalle.md#eingangsspule-im-stirnbrett-rev-23)): U-Nut in der Innenseite des Stirnbretts, unterer Schenkel in einer Quernut im Boden unter dem Stirnbrett, Abdeckleisten in Silikon. Die Falle ist dafür innen 330 statt 250 mm breit. Das Lesemodul sitzt im Elektronikgehäuse, die Zuleitung geht direkt aus der Nut hinein.
+- **Metall in der Nähe:** Hubmagnet und Riegelstift liegen innerhalb der Spule, der Akku 32 mm hinter dem oberen Schenkel, Schrauben bis 8 mm daneben. Darum im fertigen Aufbau abgleichen und lesen ([06](06-testplan.md), Schritt 23), Schrauben dort aus Edelstahl A2.
+- **Wann gelesen wird:** Bisher liest der Leser erst nach dem Auslösen ([10](10-schaltung.md#ablauf), Schritt 7). Am Napf liest die Eingangsspule nicht mehr, wohl aber, wenn die gefangene Katze an der Tür steht (Nacken bis ca. 10–15 cm hinter der Spule). Am sichersten liest sie beim **Hereinlaufen**: Die Türschranke T (25 mm hinter dem Stirnbrett) könnte den Leser einschalten. Das passt gut zu „Lesen vor dem Auslösen“ (Betriebsart B, Entscheidung des Vereins). Offen ist, wie sich das mit dem Start der Videoaufnahme an A verträgt, weil der Leser nie gleichzeitig mit Pi, Modem und 5-V-Schiene laufen soll. Noch nicht entschieden, noch keine Firmware.
+- **Nicht mehr im Modell:** Dachantenne, Seitenantenne, Bodenspule, Rahmenspule mit Spulenhaltern und Kufen, der Ring um den Napf und das Lesemodul-Gehäuse am Oberholm (bis Rev. 22, im Git-Verlauf).
 
 ## Aufgabe
 
@@ -74,7 +83,7 @@ Im CAD-Modell der Kastenfalle ([`cad/Kastenfalle`](../cad/README.md#kastenfalle)
 - **Dachantenne** mittig auf dem Dach, Mitte 50 cm hinter dem Stirnbrett. **Auf Abstandshaltern (≥ 5 mm)**, damit die Lüftungslöcher im Dach frei bleiben. Ist die Antenne innen offen (nur Wicklung), verdeckt sie kaum Löcher. Ist sie eine geschlossene Platte, die Löcher darunter nicht als Lüftung mitzählen.
 - **Seitenantenne** an der linken Seitenwand, Mitte 50 cm hinter dem Stirnbrett, von 7 bis 17 cm Höhe. Sie liegt zwischen den beiden Lochreihen (3 cm und knapp 22 cm hoch) und verdeckt kein Loch.
 - **Halter** aus PETG oder ASA, **Kunststoffschrauben**, kein Metall in Spulennähe. In die vorhandenen Schraubstellen des Polycarbonats oder mit Klemmen, damit sie sich rückstandslos abnehmen lassen.
-  **Umgesetzt im CAD-Modell ab Rev. 14:** Antennenhauben für Dach und Seite, ohne Metall und ohne neue Löcher. Die Dachhaube hängt an einem Querträger auf den vorhandenen Dachschrauben, die Seitenhaube (nur ohne Bodenspule) ist zwischen Boden und Oberholm eingeklemmt. Beschreibung in [07](07-kastenfalle.md#antennenhauben-rev-14).
+  **Umgesetzt im CAD-Modell ab Rev. 14:** Antennenhauben für Dach und Seite, ohne Metall und ohne neue Löcher. Die Dachhaube hängt an einem Querträger auf den vorhandenen Dachschrauben, die Seitenhaube (nur ohne Bodenspule) ist zwischen Boden und Oberholm eingeklemmt. Beschreibung bis Rev. 22 in [07](07-kastenfalle.md) (Git-Verlauf), seit Rev. 23 entfallen ([07](07-kastenfalle.md#frühere-antennen-bis-rev-22)).
 - **Undurchsichtig verkleiden:** Polycarbonat ist durchsichtig, die Katze soll keine Antenne und kein Kabel sehen. Wie geplant die Falle abdecken (siehe [07](07-kastenfalle.md)).
 - **Module nah an den Antennen,** Zuleitungen kurz und verdrillt. **Akku** (Zellen mit Stahlbecher) und **Hubmagnet** mindestens 15 cm von den Antennen entfernt.
 - **Nach dem Anbau abstimmen.** Die Stahlschrauben des Daches in den Oberholmen liegen mindestens 61 mm neben der Dachantenne. Die Seitenwände haben keine Schrauben mehr (Rev. 5, in Nuten), die Seitenantenne sitzt in der Vertiefung zwischen den Holzteilen.
@@ -85,13 +94,13 @@ Im CAD-Modell der Kastenfalle ([`cad/Kastenfalle`](../cad/README.md#kastenfalle)
 
 - **Rechteckspule außen um Seitenwände, Dach und Boden**, Startwert **25 Windungen** für 580 µH, Kupferlackdraht 0,3 mm, ca. 30 m. Mit dem LCR-Meter abgleichen, eingebaut nachstimmen.
 - **Lage 52,5 cm hinter dem Stirnbrett** (CAD, `rahmen_x`), zwischen zwei Lochspalten der Seitenwände (Raster 5 cm). 57,5 cm ginge auch.
-- **Spulenhalter** (CAD ab Rev. 16, [07](07-kastenfalle.md#spulenhalter-der-rahmenspule-rev-16)): ein gedruckter Ring aus vier Trägern mit Nut und vier Deckeln, ohne Schrauben, in der Vertiefung zwischen Boden und Oberholm eingeklemmt. Die Wicklung liegt geschlossen darin. **Unter dem Boden** trägt sie nicht: Die Falle steht auf **zwei Kufen**, der Ring bleibt 2 mm über dem Untergrund.
+- **Spulenhalter** (CAD Rev. 16 bis 22, [07](07-kastenfalle.md#frühere-antennen-bis-rev-22)): ein gedruckter Ring aus vier Trägern mit Nut und vier Deckeln, ohne Schrauben, in der Vertiefung zwischen Boden und Oberholm eingeklemmt. Die Wicklung liegt geschlossen darin. **Unter dem Boden** trägt sie nicht: Die Falle steht auf **zwei Kufen**, der Ring bleibt 2 mm über dem Untergrund.
 - **Größe:** Im Modell misst die Wicklung an der Drahtmitte 290 × 280 mm, weil sie außen um das überstehende Holz läuft. Die Simulation rechnet mit 264 × 279 mm. An der Stelle des Modells sinkt die Reserve am Napf dadurch von 6,9 auf 6,5 (Median), beim Laufen und Fressen bleibt sie überall ≥ 2. Rechnerisch reichen 24 statt 25 Windungen, das gleicht der Abgleich aus.
 - Ein Modul, kein Wechselbetrieb. Das zweite Modul bleibt Ersatz. Die Spulenenden laufen durch einen Kabelarm in das Lesemodul-Gehäuse, die Kabel von Lichtschranke B unter der Wicklung durch die Vertiefung.
 
 ### Antenne im Boden am Napf
 
-**Stand 12.11.2026: eingeplant als Ringspule Ø 16 cm, von unten in den Boden gefräst (Rev. 20 des CAD-Modells, bis Rev. 19 Ø 20 cm, Maße und Einbau in [07](07-kastenfalle.md#bodenspule)). Nichts gebaut, nichts gemessen.** Die Antenne wird in die Bodenplatte eingefräst, der Innenraum bleibt leer. Gerechnet mit `python3 vergleich.py --boden`. Die Napfmitte liegt 68 cm hinter dem Stirnbrett (7 cm vor dem Heckbrett), alle Zonen wie oben.
+**Stand 12.11.2026: eingeplant als Ringspule Ø 16 cm, von unten in den Boden gefräst (Rev. 20 des CAD-Modells, bis Rev. 19 Ø 20 cm, Maße und Einbau bis Rev. 22 in [07](07-kastenfalle.md#frühere-antennen-bis-rev-22), seit 02.12.2026 entfallen). Nichts gebaut, nichts gemessen.** Die Antenne wird in die Bodenplatte eingefräst, der Innenraum bleibt leer. Gerechnet mit `python3 vergleich.py --boden`. Die Napfmitte liegt 68 cm hinter dem Stirnbrett (7 cm vor dem Heckbrett), alle Zonen wie oben.
 
 | Variante | Fressen Median | ≥ 1 | ≥ 2 | Laufen ≥ 1 | Chip links, Fressen ≥ 1 |
 |---|---|---|---|---|---|

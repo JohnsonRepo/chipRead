@@ -1,6 +1,6 @@
 # Stückliste Eigenbau-Falle (Kastenfalle)
 
-Stand 05.11.2026. Alle Teile für eine Falle, passend zum Schaltplan [`schaltplan.svg`](schaltplan.svg), zu [`docs/10`](../docs/10-schaltung.md) und zum CAD-Modell [`cad/Kastenfalle`](../cad/README.md#kastenfalle) (Rev. 12). Bezeichnungen wie Q4 oder R5 stehen so im Schaltplan. Holz, Polycarbonat und die Druckteile der Mechanik stehen in der Zuschnittliste von [`docs/07`](../docs/07-kastenfalle.md#zuschnittliste-standardparameter).
+Stand 05.11.2026, Eingangsspule und Gehäuseteile aktualisiert am 02.12.2026 (CAD Rev. 23). Alle Teile für eine Falle, passend zum Schaltplan [`schaltplan.svg`](schaltplan.svg), zu [`docs/10`](../docs/10-schaltung.md) und zum CAD-Modell [`cad/Kastenfalle`](../cad/README.md#kastenfalle) (Rev. 12). Bezeichnungen wie Q4 oder R5 stehen so im Schaltplan. Holz, Polycarbonat und die Druckteile der Mechanik stehen in der Zuschnittliste von [`docs/07`](../docs/07-kastenfalle.md#zuschnittliste-standardparameter).
 
 Status: **vorhanden**, **bestellt**, **kaufen**, **drucken** (Bambu A1, PETG oder ASA), **optional**. Kleinteile wie Transistoren, Widerstände und LEDs lieber in 5er- oder 10er-Packungen kaufen, als Reserve.
 
@@ -11,7 +11,8 @@ Status: **vorhanden**, **bestellt**, **kaufen**, **drucken** (Bambu A1, PETG ode
 | 1 | ESP32-S3-Board (U3) | Soldered NULA DeepSleep ESP32-S3 | **kaufen**. Alternative: Espressif ESP32-S3-DevKitM-1 |
 | 1 | Lesemodul 134,2 kHz FDX-B (U4) | WL-134 mit 97 × 97-mm-Antenne | **kaufen**, Empfehlung. Endgültig nach der Messung in der Testbox ([04](../docs/04-hardware-konzept.md)) |
 | 1 | Testmodul | DONGKER 26 × 26 mm mit Antenne | **bestellt**, nur für Tischtest und Testbox |
-| 2 | Lesemodule mit Antenne 100 × 100 mm | Typ, Spannung und Induktivität unbekannt | **vorhanden** (31.10.2026). Stufe 1 der Kastenfalle: Dach- und Seitenantenne ([08](../docs/08-erkennung-und-chippruefung.md)). Maße messen und im CAD eintragen (`mod_*`) |
+| 1 | Reader mit Rahmenantenne (Eingangsspule) | Rahmenantenne innen frei 35,5 × 36 cm, 2 mm dick; Reader-Typ noch eintragen | **vorhanden** (02.12.2026), Reader liest damit. Kommt ins Stirnbrett der Kastenfalle ([07](../docs/07-kastenfalle.md#eingangsspule-im-stirnbrett-rev-23)), das Lesemodul ins Elektronikfach. Maße, Versorgung und Strom messen ([06](../docs/06-testplan.md), Schritt 23) |
+| 2 | Lesemodule mit Antenne 100 × 100 mm | Typ, Spannung und Induktivität unbekannt | **vorhanden** (31.10.2026), ZC-134 (Bauart WL-134). Waren für Dach- und Seitenantenne der Kastenfalle gedacht, die entfallen seit 02.12.2026 ([08](../docs/08-erkennung-und-chippruefung.md#entscheidung-02122026-eingangsspule)); im Einsatz an der Napfstation |
 | 1 | Raspberry Pi Zero 2 W (U6) | | **vorhanden** |
 | 1 | LTE-Modem (U5) | Waveshare SIM7600G-H-4G-HAT mit LTE-Antenne | **vorhanden**. Power-LED ablöten |
 | 1 | Kamera | Arducam B0423: 2 MP, IMX462 (Starlight), motorisierter IR-Sperrfilter, Objektiv M12 | **kaufen** (Entscheidung 12.11.2026). Die Kamerahaube ist ab Rev. 18 dafür ausgelegt, Platine 38 × 38 mm. IR-Sperrfilter dauerhaft offen ([10](../docs/10-schaltung.md#kamera-und-ir-strahler)). Maße messen und im CAD eintragen (`kam_*`) |
@@ -110,28 +111,26 @@ Gedruckt nach dem CAD-Modell [`cad/Kastenfalle`](../cad/README.md#kastenfalle) a
 | 1 | Elektronikgehäuse mit Akkufach und Elektronikfach, 90 × 250 × 136 mm | **drucken**, ASA oder PETG, hell |
 | 1 | Deckel Elektronikfach mit Löchern für Taster und Kippschalter | **drucken** |
 | 1 | Klappe Akkufach mit Scharnier und Regenschürze | **drucken** |
-| 2 | Füße des Elektronikgehäuses | **drucken** |
+| 2 | Füße des Elektronikgehäuses, L-förmig (Rev. 23) | **drucken** |
 | 1 | Kamerahaube mit Kamerafach und 2 IR-Fächern, 71 × 70 × 53 mm | **drucken**, schwarz, erst wenn die Kamera da ist und gemessen wurde |
-| 1 + 1 | Lesemodul-Gehäuse mit Deckel | **drucken** |
-| 1 | Antennenhaube Dach: Rahmen über der Wicklung mit Querträger und Kabelarm | **drucken**, nur Stufe 1, ASA oder PETG |
-| 1 | Antennenhaube Seite mit Streben | **drucken**, nur Stufe 1, ASA oder PETG |
-| 4 + 4 | Spulenhalter der Rahmenspule: Träger mit Nut und Deckel mit Feder | **drucken**, nur Stufe 2, ASA oder PETG (CAD ab Rev. 16) |
-| 2 | Kufen unter dem Boden | **drucken**, nur Stufe 2, damit der Spulenhalter unten nicht trägt |
+| 7 | Abdeckleisten der Eingangsspule: 6 für die Spulennut im Stirnbrett, 1 für die Quernut in der Türöffnung | **drucken**, PETG oder ASA, dunkel (CAD ab Rev. 23). Lesemodul-Gehäuse, Antennenhauben, Spulenhalter und Kufen entfallen |
 | 1 | Bohrlehre für die Schrauben ins Stirnbrett | **drucken**, PLA, ca. 10 min |
 | 6 | Abdeckungen für Sender und Empfänger der Lichtschranken T, A und B, zugleich die Röhrchen | **drucken**, schwarzes PETG (CAD ab Rev. 15) |
 | 1 | Scharnierstift Edelstahl Ø 3 × 81 mm | **kaufen**, Stab ablängen und entgraten |
 | 2 | Neodym-Magnet 6 × 3 mm | **kaufen**, hält die Klappe zu |
-| 8 | Gewindeeinsätze M3 (z. B. ruthex RX-M3 × 5,7) | **kaufen**. 4 Deckel, 2 Kamerahaube, 2 Lesemodul-Gehäuse |
-| 4 | Gewindeeinsätze M4 (z. B. ruthex RX-M4 × 8,1) | **kaufen**. Füße |
-| 8 | Zylinderschrauben M3 × 8, Edelstahl | **kaufen** |
+| 6 | Gewindeeinsätze M3 (z. B. ruthex RX-M3 × 5,7) | **kaufen**. 4 Deckel, 2 Kamerahaube |
+| 4 | Gewindeeinsätze M4 (z. B. ruthex RX-M4 × 8,1) | **kaufen**. Arme der Füße |
+| 6 | Zylinderschrauben M3 × 8, Edelstahl | **kaufen** |
+| 4 | Abstandsbolzen M3 × 18 (Kunststoff) | **kaufen**. Lesemodul im Elektronikfach, Lochbild am Modul messen |
 | 4 | Zylinderschrauben M4 × 10, Edelstahl | **kaufen** |
 | 4 + 4 | Schrauben M2 × 8 und Abstandshülsen 3 mm (Kunststoff) | **kaufen**. Kamera an die Halteplatte der Kamerahaube, Lochbild an der Kamera messen |
-| 2 / 3 / 2 | Spax 4 × 30 / 4 × 25 / 4 × 16 | **kaufen**. Füße, Lesemodul-Gehäuse und Querträger der Antennenhaube statt fünf Dachschrauben, Gehäuse ins Stirnbrett. Stufe 2: Querträger entfällt (2 × 4 × 25 weniger), dazu 6 × 4 × 16 für die Kufen |
+| 2 / 2 | Spax 4 × 30 / 4 × 16 | **kaufen**. Füße statt zwei Dachschrauben, Gehäuse ins Stirnbrett. Die übrigen Spax stehen in [07](../docs/07-kastenfalle.md#verschraubung), vorn an der Spule in Edelstahl A2 |
 | 3 | Kabelverschraubungen M12 (Kabel 3–6,5 mm) | **kaufen**. Hubmagnet, Kabel links, Kabel rechts |
 | 1 | Druckausgleichselement M12 | **kaufen**, gegen Kondenswasser |
-| 3 | Kabeldurchführungen PG7 oder Gummitüllen für Ø 8 | **kaufen**, am Lesemodul-Gehäuse (Stufe 2: 2) |
-| 1 | Moosgummi-Dichtband 3 × 10 mm, selbstklebend | **kaufen**. Deckel, Klappe, Unterkante der Kamerahaube, Strebenenden der Antennenhaube Seite und der Lichtschranken-Abdeckungen, Zungen der Spulenhalter |
-| 1 | Heißkleber, schwarz | Antennen in den Hauben fixieren, Fassungen und Kabelnuten der Lichtschranken-Abdeckungen lichtdicht schließen |
+| 1 | Gummitülle für Ø 8 | **kaufen**, Zuleitung der Eingangsspule durch die Vorderwand des Elektronikgehäuses |
+| 1 | Moosgummi-Dichtband 3 × 10 mm, selbstklebend | **kaufen**. Deckel, Klappe, Unterkante der Kamerahaube, Strebenenden der Lichtschranken-Abdeckungen |
+| 1 | Heißkleber, schwarz | Fassungen und Kabelnuten der Lichtschranken-Abdeckungen lichtdicht schließen |
+| 1 Kartusche | Silikon, neutralvernetzend (essigsauer greift Kupfer an) | **kaufen**. Abdeckleisten der Eingangsspule, Fuge Stirnbrett–Boden |
 | 2 × ca. 70 cm | Kabelkanal selbstklebend, ca. 15 × 12 mm | **kaufen**, außen an den Oberholmen |
 | 4 | Kammleisten für eine Zylinderspule | **drucken**, nur wenn die Spule gewählt wird |
 | nach Bedarf | Halter für den Reedkontakt | **drucken**, Lage noch offen |
@@ -139,15 +138,13 @@ Gedruckt nach dem CAD-Modell [`cad/Kastenfalle`](../cad/README.md#kastenfalle) a
 
 ## Falle und Antennen
 
-Die Falle selbst ist die Kastenfalle aus [`docs/07`](../docs/07-kastenfalle.md): Spanplatte, Polycarbonat (5 Platten, 0,67 m², Zeichnungen in [`cad/Kastenfalle/zuschnitt`](../cad/Kastenfalle/zuschnitt/Zuschnitt_Polycarbonat.pdf)), gedruckte Führungen, Magnethalter, Riegelstift, Steckbolzen und Spax. Die Liste dort gilt.
+Die Falle selbst ist die Kastenfalle aus [`docs/07`](../docs/07-kastenfalle.md): Spanplatte, Polycarbonat (5 Platten, 0,73 m², ab Rev. 23 Dach 763 × 336, Zeichnungen in [`cad/Kastenfalle/zuschnitt`](../cad/Kastenfalle/zuschnitt/Zuschnitt_Polycarbonat.pdf)), gedruckte Führungen, Magnethalter, Riegelstift, Steckbolzen und Spax. Die Liste dort gilt.
 
 | Menge | Teil | Hinweis |
 |---|---|---|
 | 1 | Napf aus Kunststoff oder Keramik | kein Edelstahl |
-| – | Antennen Stufe 1: die zwei vorhandenen 100 × 100-mm-Antennen | Dach und linke Seitenwand, in den Antennenhauben (Druckteile oben). Maße messen und im CAD eintragen (`ant_*`) |
-| ca. 30 m | Kupferlackdraht 0,3 mm | nur für Stufe 2, Rahmenspule um den Kasten (ca. 25 Windungen) in den Spulenhaltern |
-| ca. 75 m | Kupferlackdraht 0,5–0,6 mm | nur für eine Zylinderspule über die Länge (`sim/eigenbau.py`) |
-| nach Bedarf | Kunststoffschrauben | Antennenhalter, kein Metall in Antennennähe |
+| 1 | Eingangsspule: die vorhandene Rahmenantenne 35,5 × 36 cm | im Stirnbrett unter Abdeckleisten (Druckteile oben). Maße messen und im CAD eintragen (`es_*`). Dach-, Seiten-, Boden- und Rahmenspule entfallen (02.12.2026) |
+| 14 | Spax in Edelstahl A2: 10 × 4 × 25, 2 × 4 × 50, 2 × 4 × 50 Senkkopf | vordere Führungsschienen und vordere Bodenschrauben, nah an der Spule (nicht magnetisch) |
 
 ## Testen und Messen
 

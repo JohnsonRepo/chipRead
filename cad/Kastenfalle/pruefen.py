@@ -5,21 +5,20 @@ Wertet alle Parameter mit ihren Standardwerten aus, baut das Modell mit einem
 Aufzeichner nach (Quader, Zylinder und Prismen in mm, Reihenfolge wie im
 Skript) und prüft:
 
-  - beide Antennen-Stufen (STUFE 1: Dachantenne mit Haube und Bodenspule
-    bzw. mit BODENSPULE = False die Seitenantenne mit Haube, ab Rev. 19;
-    STUFE 2: Rahmenspule mit Spulenhaltern und Kufen, ab Rev. 16)
   - Überschneidungen zwischen den Führungsschienen, den Teilen der
-    Elektronik, den Antennenhauben, den Spulenhaltern, den Kufen und den
+    Elektronik, der Eingangsspule mit ihren Abdeckleisten (ab Rev. 23), den
     Abdeckungen der Lichtschranken und allen anderen Teilen, auf einem Raster
     von 0,5–2 mm
+  - dass die Eingangsspule ringsum in ihren Nuten liegt: Jeder Punkt der
+    Wicklung ist frei von Stirnbrett, Boden, Seitenwänden und Leisten
   - dass jeder Quader, Zylinder und jedes Prisma von klein nach groß
     angegeben ist (sonst bricht Fusion bei der Bemaßung ab)
   - die Klappe des Akkufachs beim Öffnen bis 90°
   - die neuen Druckteile gegen den Bauraum des A1
-  - die Berichte des Skripts zu Führungsschienen, Elektronik, Antenne und
-    Lichtschranken (Zeilen mit "!" sind Fehler)
+  - die Berichte des Skripts zu Führungsschienen, Elektronik, Eingangsspule
+    und Lichtschranken (Zeilen mit "!" sind Fehler)
 
-Aufruf:  python3 pruefen.py        (nur Python 3, keine Pakete, ca. 40 s)
+Aufruf:  python3 pruefen.py        (nur Python 3, keine Pakete, ca. 20 s)
 Rückgabe 1, wenn etwas nicht passt. Nach Änderungen am Skript laufen lassen.
 """
 import importlib.util
@@ -31,18 +30,15 @@ import sys
 import types
 
 PFAD = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'Kastenfalle.py')
-# Gewollte Überschneidungen (Paare von Teilnamen). Seit Rev. 16 keine mehr:
-# Rahmenspule und Dach-/Seitenantenne werden je nach STUFE getrennt gebaut.
+# Gewollte Überschneidungen (Paare von Teilnamen): keine.
 ERWARTET = set()
-# Baufunktionen in der Reihenfolge von run(), je Stufe
+# Baufunktionen in der Reihenfolge von run()
 BAUEN = ['geruest_bauen', 'tuer_bauen', 'riegel_bauen', 'riegel_hinten_bauen', 'lueftung_bauen',
          'lichtschranke_bauen', 'verschraubung_bauen', 'chipleser_referenz_bauen',
-         'chipleser_aussen_bauen', 'gehaeuse_bauen', 'kamera_bauen', 'lesemodul_bauen',
-         'kabelkanal_bauen']
-STUFEN = {1: ['antennenhauben_bauen'], 2: ['spulenhalter_bauen', 'kufen_bauen']}
+         'ls_bauteile_bauen', 'eingangsspule_bauen', 'gehaeuse_bauen', 'kamera_bauen', 'lesemodul_bauen',
+         'kabelkanal_bauen', 'ls_abdeckungen_bauen']
 NEU_PRAEFIX = ('Fuehrung_', 'Gehaeuse_', 'Deckel_', 'Klappe_', 'Fuss_', 'Kamerahaube', 'Scharnierstift', 'REF_LS_',
-               'Antennenhaube_', 'Abdeckung_LS_', 'Spulenhalter_', 'Kufe_', 'REF_Rahmenspule',
-               'REF_Antenne_', 'REF_Bodenspule')
+               'Abdeckung_LS_', 'Spulenleiste_', 'REF_Eingangsspule', 'REF_Lesemodul')
 
 
 def laden():
@@ -224,14 +220,10 @@ def raster(lo, hi, schritt):
         yield {'x': x, 'y': y, 'z': z}
 
 
-def modell(kf, ev, stufe, bodenspule):
-    """Baut das Modell der Stufe mit dem Aufzeichner nach, wie run() im Skript."""
-    kf.STUFE, kf.BODENSPULE = stufe, bodenspule
+def modell(kf, ev):
+    """Baut das Modell mit dem Aufzeichner nach, wie run() im Skript."""
     b = Mock(kf, ev)
-    vorher = BAUEN[:BAUEN.index('chipleser_aussen_bauen') + 1]
-    nachher = BAUEN[len(vorher):]
-    spule = ['bodenspule_bauen'] if stufe == 1 and bodenspule else []
-    for f in vorher + spule + nachher + STUFEN[stufe] + ['ls_abdeckungen_bauen']:
+    for f in BAUEN:
         getattr(kf, f)(b)
     return b
 
@@ -291,10 +283,29 @@ def klappe_pruefen(b, werte):
     return fehler
 
 
-def stufe_pruefen(kf, ev, werte, stufe, bodenspule=False):
-    b = modell(kf, ev, stufe, bodenspule)
+def spule_in_nut(b):
+    """Jeder Punkt der Wicklung (Raster 0,5 mm in der Spulenebene) liegt frei von
+    allen Teilen außer ihr selbst: Die Nuten sind groß genug. Gibt die Zahl der
+    Fehler zurück."""
+    spule = b.teile['REF_Eingangsspule']
+    lo, hi = aabb(spule)
+    punkte = [p for p in raster(lo, hi, 0.5) if im_teil(spule, p)]
+    andere = [t for n, t in b.teile.items() if n != 'REF_Eingangsspule']
+    treffer = {}
+    for p in punkte:
+        for t in andere:
+            if im_teil(t, p):
+                treffer[t.name] = treffer.get(t.name, 0) + 1
+    print('\nEingangsspule in der Nut ({} Punkte): {}'.format(
+        len(punkte), 'frei' if not treffer else ', '.join('{} {} Punkte FEHLER'.format(n, k)
+                                                          for n, k in sorted(treffer.items()))))
+    return len(treffer)
+
+
+def modell_pruefen(kf, ev, werte):
+    b = modell(kf, ev)
     neu = {n for n in b.teile if kf.gruppe_von(n) == 'Elektronik' or n.startswith(NEU_PRAEFIX)}
-    titel = 'STUFE {}{}'.format(stufe, '' if stufe == 2 else ', BODENSPULE = {}'.format(bodenspule))
+    titel = 'Kastenfalle Rev. {}'.format(kf.REVISION)
     print('\n' + '=' * 78)
     print('{}: {} Teile, davon geprüft: {}'.format(titel, len(b.teile), len(neu)))
     for g, _ in kf.GRUPPEN:
@@ -306,8 +317,8 @@ def stufe_pruefen(kf, ev, werte, stufe, bodenspule=False):
     if mehrfach:
         print('Teile ohne Grundkörper:', mehrfach)
     fehler += ueberschneidungen(b, neu)
-    if stufe == 1:
-        fehler += klappe_pruefen(b, werte)
+    fehler += spule_in_nut(b)
+    fehler += klappe_pruefen(b, werte)
 
     print('\nDruckteile (AABB in mm):')
     for n in sorted(neu):
@@ -319,10 +330,8 @@ def stufe_pruefen(kf, ev, werte, stufe, bodenspule=False):
             fehler += 1
         print('  {:30s} {:6.1f} x {:6.1f} x {:6.1f}{}'.format(n, *d, '  ZU GROSS' if max(d) > 250 else ''))
 
-    print('\nBericht Führungsschienen, Chip-Leser, Elektronik, {} und Lichtschranken:'.format(
-        'Antennenhauben' if stufe == 1 else 'Spulenhalter'))
-    zeilen = (kf.hinweise_fuehrung(b) + kf.hinweise_chipleser(b) + kf.hinweise_elektronik(b)
-              + (kf.hinweise_antennen(b) if stufe == 1 else kf.hinweise_rahmenspule(b))
+    print('\nBericht Führungsschienen, Eingangsspule, Elektronik und Lichtschranken:')
+    zeilen = (kf.hinweise_fuehrung(b) + kf.hinweise_eingangsspule(b) + kf.hinweise_elektronik(b)
               + kf.hinweise_lichtschranken(b))
     for zeile in zeilen:
         fehler += zeile.startswith('!')
@@ -334,10 +343,7 @@ def stufe_pruefen(kf, ev, werte, stufe, bodenspule=False):
 def main():
     kf = laden()
     ev, werte = auswerter(kf)
-    vorher = kf.STUFE, kf.BODENSPULE
-    fehler = sum(stufe_pruefen(kf, ev, werte, stufe, spule)
-                 for stufe, spule in ((1, True), (1, False), (2, False)))
-    kf.STUFE, kf.BODENSPULE = vorher
+    fehler = modell_pruefen(kf, ev, werte)
     print('\n' + ('Alles passt.' if not fehler else '{} Fehler.'.format(fehler)))
     return 1 if fehler else 0
 

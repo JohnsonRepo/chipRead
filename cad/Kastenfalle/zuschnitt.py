@@ -47,8 +47,8 @@ ZWECK = [
     (r'^Schraube_Boden_', 'Durchgang für die Spax in Stirn- bzw. Heckbrett, von unten ansenken (Senkkopf)'),
     (r'^Vorbohrung_Boden_', 'Vorbohrung für die Spax vom Boden. Beim Zusammenbau durch die Bohrung im Boden bohren'),
     (r'_Oeffnung$',       'Türöffnung'),
-    (r'^Spule_Kreisnut',  'für die Ringspule des Chip-Lesers (docs/08)'),
-    (r'^Spule_Zuleitung', 'Zuleitung der Ringspule, mündet in die Kreisnut'),
+    (r'^Spulennut_Stirnbrett', 'für die Eingangsspule (Chip-Leser)'),
+    (r'^Spulennut_Boden',  'für den unteren Schenkel der Eingangsspule, unter dem Stirnbrett'),
     (r'^Nut_.*_Dach$',    'für das Dach'),
     (r'^Nut_',            'für die Seitenwand'),
 ]
@@ -109,55 +109,30 @@ def _lage_bretter(b, ev):
                 z(s[0] - x0), z(s[1] - x0), z(h[0] - x0), z(h[1] - x0)))
 
 
-def _spule_fraesen(b, ev):
-    return ('Brett mit der Unterseite nach oben auflegen. Die Oberseite bleibt unberührt: Über der '
-            'Kreisnut bleiben {} mm stehen, Frästiefe an einem Reststück einstellen und nachmessen. '
-            'Loch für den Dorn des Fräszirkels höchstens 10 tief.'.format(z(ev('spule_rest'))))
-
-
-def _spule_zuleitung(b, ev):
-    x0 = b.grund['Boden'][1][0][0]
-    return ('Zuleitungsnut N1: Fräsermitte X {} (hinterer Scheitel der Kreisnut), von der Kante bis in '
-            'die Kreisnut. Nur {} tief, sie kreuzt unter der Seitenwandnut ({} mm Steg).'.format(
-                z(ev('spule_zul_x') - x0), z(ev('spule_zul_t')),
-                z(ev('span_d - nut_t - spule_zul_t'))))
-
-
-def _spule_wickeln(b, ev):
-    return ('Spule: Startwert {:.0f} Windungen Kupferlackdraht 0,3 mm am Nutgrund, Zuleitung verdrillt '
-            'durch N1. Nuten vorher lackieren. Mit dem LCR-Meter abgleichen, erst dann mit Epoxidharz '
-            'vergießen und bündig abziehen.'.format(b.kf.spule_windungen(ev('spule_d'))))
-
-
 def _boden_schrauben(b, ev):
-    return ('Von unten je Wange eine Spax {} × {} mit Senkkopf in Stirn- und Heckbrett. Löcher A unten '
-            'ansenken, die Vorbohrung in der Kante beim Zusammenbau durch sie bohren.'.format(
+    return ('Von unten je Seite eine Spax {} × {} (Senkkopf, vorn Edelstahl A2) in Stirn- und Heckbrett. '
+            'Löcher A unten ansenken, die Vorbohrung beim Zusammenbau durch sie bohren.'.format(
                 z(ev('spax_d')), z(ev('spax_l_boden'))))
 
 
+def _spulennut_stirnbrett(b, ev):
+    return ('Spulennut: erst die Spule nachmessen (innen {} × {}, docs/07).'.format(
+        z(ev('es_b')), z(ev('es_h'))))
+
+
 BLAETTER_SP = [
-    dict(teil='Boden', stueck=1, X='+x', Y='+y', massstab=MASSSTAB_LANG,
+    dict(teil='Boden', stueck=1, X='+x', Y='+y', massstab=5,       # ab Rev. 23 breiter: 1:5
          blick='von oben', seiten={'vorn': 'oben', 'hinten': 'unten'},
          kanten={'links': 'Vorderkante (Tür vorn)', 'rechts': 'Hinterkante (Tür hinten)'},
-         ohne=('hinten',),
-         ohne_text='Grau gestrichelt: Kreisnut und Zuleitungsnut der Bodenspule in der Unterseite. '
-                   'Maße auf dem Blatt „Boden, Unterseite“.',
          hinweise=[_lage_bretter,
-                   'Nuten durchgehend, gehen mit der Tischkreissäge.',
                    _boden_schrauben,
-                   'Kanten runden, Schnittkanten versiegeln.']),
-    dict(teil='Boden', zusatz=True, titel='Boden, Unterseite', stueck=1, X='+x', Y='-y',
-         massstab=MASSSTAB_LANG, blick='von unten', seiten={'vorn': 'unten', 'hinten': 'oben'},
-         kanten={'links': 'Vorderkante (Tür vorn)', 'rechts': 'Hinterkante (Tür hinten)',
-                 'unten': 'linke Längskante der Falle (von der Tür vorn aus gesehen)'},
-         ohne=('hinten', 'durch'),
-         ohne_text='Grau: Seitenwandnuten der Oberseite und Bohrungen A. Maße auf dem Blatt „Boden“. '
-                   'Die Bohrungen A von dieser Seite ansenken.',
-         hinweise=[_spule_fraesen, _spule_zuleitung, _spule_wickeln]),
+                   'Seitenwandnuten durchgehend (Tischkreissäge). Kanten runden, Schnittkanten und Nuten '
+                   'versiegeln.']),
     dict(teil='Stirnbrett', stueck=1, X='+y', Y='+z', massstab=MASSSTAB_LANG,
          blick='von innen (Fallenraum)', seiten={'vorn': 'innen', 'hinten': 'außen'},
          kanten={'unten': 'Unterkante, steht auf dem Boden'},
          hinweise=['Symmetrisch. Nuten auf der Innenseite.',
+                   _spulennut_stirnbrett,
                    'Außen werden die vorderen Führungsschienen angeschraubt. Die Schraublöcher '
                    'durch die Schienen bohren (Bohrplan docs/07).',
                    'Bohrungen E1 und E2 erst beim Zusammenbau bohren: die Riegelbohrung durch die '
@@ -191,10 +166,10 @@ def _allgemein_sp(b, ev):
             z(ev('aussen_y - nut_y0'))),
         'Gestoppte Nuten (Oberfräse): Fräsermitte bis zum Maß fahren, das runde Ende liegt dahinter. '
         'Durchgehende Nuten gehen mit der Tischkreissäge.',
-    ] + ([
-        'Boden: Die Kreisnut für die Ringspule des Chip-Lesers und ihre Zuleitungsnut liegen in der '
-        'Unterseite (Blatt „Boden, Unterseite“), gleicher Fräser {} mm. Die Oberseite bleibt glatt.'.format(
-            z(ev('spule_nut_b')))] if b.kf.STUFE == 1 and b.kf.BODENSPULE else []) + [
+        'Eingangsspule (Rahmenantenne des Chip-Lesers): Spulennut {} × {} in der Innenseite des Stirnbretts '
+        'und Quernut {} × {} im Boden unter dem Stirnbrett, Fräser {} mm. Die Spule erst nachmessen, dann '
+        'fräsen.'.format(z(ev('es_nut_b')), z(ev('es_nut_t')), z(ev('es_nut_b')), z(ev('es_boden_t')),
+                         z(ev('es_nut_b'))),
         'Zuschnitt ±0,5, Nutlage ±0,3. Die Seitenwände stecken ringsum in den Nuten, die Nuten '
         'aneinanderstoßender Teile müssen fluchten.',
         'Die Zeichnung ist nicht zum Abmessen gedacht, es gelten die Maßzahlen.',
@@ -221,7 +196,7 @@ SAETZE = [
          summe='Summe: {stueck} Platten, {flaeche:.2f} m², {loecher} Bohrungen',
          allgemein=lambda b, ev: ALLGEMEIN_PC,
          schriftfeld=['Bestellliste', 'Polycarbonat massiv 4 mm, UV-geschützt',
-                      'Innenmaß der Falle 750 × 250 × 250 mm', 'Maße in mm']),
+                      'Innenmaß der Falle 750 × 330 × 250 mm', 'Maße in mm']),
     dict(datei='Zuschnitt_Spanplatte', blaetter=BLAETTER_SP, dxf=False,
          kopf='Kastenfalle · Zuschnitt Spanplatte', fuellung='#f4ead8',
          material_kurz='Spanplatte, beschichtet',
@@ -232,7 +207,7 @@ SAETZE = [
          summe='Summe: {stueck} Teile, {flaeche:.2f} m² ohne Verschnitt',
          allgemein=_allgemein_sp,
          schriftfeld=['Zuschnittliste', 'Spanplatte 19 mm, beschichtet',
-                      'Innenmaß der Falle 750 × 250 × 250 mm', 'Maße in mm']),
+                      'Innenmaß der Falle 750 × 330 × 250 mm', 'Maße in mm']),
 ]
 
 
@@ -333,9 +308,7 @@ def modell_aufzeichnen(kf):
     kf.lichtschranke_bauen(b)
     kf.verschraubung_bauen(b)
     kf.chipleser_referenz_bauen(b)
-    kf.chipleser_aussen_bauen(b)
-    if kf.STUFE == 1 and kf.BODENSPULE:
-        kf.bodenspule_bauen(b)
+    kf.eingangsspule_bauen(b)
     return b, ev
 
 
@@ -1342,11 +1315,6 @@ def main():
     kf = skript_laden()
     REVISION = kf.REVISION
     b, ev = modell_aufzeichnen(kf)
-    if not (kf.STUFE == 1 and kf.BODENSPULE):
-        # Ohne Bodenspule kein Blatt für die Unterseite und kein Hinweis darauf
-        BLAETTER_SP[:] = [c for c in BLAETTER_SP if not c.get('zusatz')]
-        BLAETTER_SP[0].pop('ohne_text', None)
-        BLAETTER_SP[0]['ohne'] = ()
     os.makedirs(AUSGABE, exist_ok=True)
     for satz in SAETZE:
         satz_schreiben(satz, b, ev)

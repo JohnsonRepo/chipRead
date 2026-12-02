@@ -8,7 +8,7 @@
 
 **Vorgabe (12.11.2026):** zwei Spanplatten ohne Falle, in die eine eine rechteckige Antenne 100 × 100 mm gefräst, in die andere eine runde mit Ø 160 mm. Von unten sichern gedruckte Teile oder Klebeband die Antenne. Die eigenen Katzen fressen von der Platte. Nach den Tests kommen die Antennen wieder heraus.
 
-Die Antenne sitzt von unten in der Platte wie die [Bodenspule](07-kastenfalle.md#bodenspule) der Kastenfalle, mit derselben Plattenstärke und Restdicke.
+Die Antenne sitzt von unten in der Platte wie die frühere [Bodenspule](07-kastenfalle.md#frühere-antennen-bis-rev-22) der Kastenfalle (bis Rev. 22), mit derselben Plattenstärke und Restdicke.
 
 Die Stationen sollen vier Fragen beantworten:
 
