@@ -135,6 +135,100 @@ Zwei kleine Dosen für die Test-Transponder 2 × 12 mm und 1,4 × 8 mm (Rev. 1, 
 - **Öse Ø 3** für eine Schnur, z. B. am Holzstab. Beim Messen keinen Schlüsselring aus Metall daran.
 - **Vor dem Druck:** Chips mit der Schieblehre messen. Viele „2 × 12“ sind 2,12 × 12 mm, manche 12,5 mm lang; die Tasche (Ø + 0,6, Länge + 1,5) deckt das ab. Andere Maße in `CHIPS` oben im Skript eintragen.
 
+## Spulenhalterung
+
+Druckzeit-optimierter, zu 100 % metallfreier und rundum katzensicher geschlossener Hohlrahmen zum Einlegen einer fertig gewickelten Rechteckspule (Rev. 3: Spule 360 × 350 mm = 50,2 cm Diagonale, 2 mm Dicke, Nut 6,5 × 32 mm mit reichlich Spiel, lichter Durchgang 346 × 336 mm) inklusive zwei Fachwerk-Standfüßen für den Bambu Lab A1. Durch das `2,4 mm` dünne U-Profil (= 6 durchgehende Wandlinien, **0 % Infill**) und bündig einrastende `2 mm` Klemmdeckel sinkt das Gesamtgewicht auf ca. **420 g PETG** (~3,5–4,5 h Gesamtdruckzeit). Seit Rev. 4 (02.12.2026) sitzt oben eine **Elektronikbox** (siehe unten, Schalter `ELEKTRONIKBOX`). Seit Rev. 5 (02.12.2026) ist die Nut **12 mm höher, nur die oberen Teile wurden länger** (siehe unten, `OBEN_LAENGER`). `python3 cad/Spulenhalterung/Spulenhalterung.py` prüft Maße, Spiel, Wandstärken, Box und den A1-Bauraum ohne Fusion, `--schnitt` zeichnet die Box als SVG (`Spulenhalterung/schnitt_elektronikbox.svg`).
+
+```
+  Querschnitt durch das geschlossene Kastenprofil (11,3 mm schmal, 0 % Infill)
+
+               2,0 mm Klemmdeckel (bündig versenkt, mit Klemmrippen, katzensicher)
+                   ▼
+       ┌──────────╦═╦──────────┐  z = 36,0 mm
+       │ 2,4 mm   ╚╦╝   2,4 mm │
+       │ Innenwand ║  Außenwand│  ◄── 6,5 × 32,0 mm Spulennut (für 2 × 30 mm Spule + Spiel)
+       │ (glatt)  ▓▓▓          │
+       └───────────────────────┘  z = 0,0 mm (2,0 mm geschlossener Boden)
+```
+
+| Komponente | Druck (PETG) | Hinweis |
+|---|---|---|
+| `Rahmen_A_oben` (1 ×, 204,8 × 211,8 × 36,0 mm, ca. 87 g, **neu in Rev. 5**) | flach auf `z = 0`, 6 Wandlinien, ohne Stützen | Oben-Rechts (`0°`), senkrechter Schenkel 12 mm länger als bei `Rahmen_A`, sonst gleich (Zapfen, Bodennasen, Lasche, Ausbrechmembran) |
+| `Rahmen_B_oben` (1 ×, 194,8 × 201,8 × 36,0 mm, ca. 87 g, **neu in Rev. 5**) | flach auf `z = 0`, 6 Wandlinien, ohne Stützen | Oben-Links (`0°`), senkrechter Schenkel 12 mm länger als bei `Rahmen_B`, sonst gleich |
+| `Deckel_A_oben`, `Deckel_B_oben` (je 1 ×, ~10 g, **neu in Rev. 5**) | lokal bereits glatt auf `z = 0`, ohne Stützen | Deckel der oberen Rahmen, ebenfalls 12 mm länger. Die alten oberen Deckel ließen an den Seiten einen Spalt über der Spule |
+| `Rahmen_A` (1 ×, 204,8 × 199,8 × 36,0 mm) | flach auf `z = 0`, 6 Wandlinien, ohne Stützen | Unten-Links (`180°`), wie Rev. 3. Schwalbenschwanz-Zapfen außen, Boden-Puzzlenasen, Außenlasche und `0,45 mm` Ausbrechmembran für die Zuleitung |
+| `Rahmen_B` (1 ×, 194,8 × 189,8 × 36,0 mm) | flach auf `z = 0`, 6 Wandlinien, ohne Stützen | Unten-Rechts (`180°`), wie Rev. 3. Passende Schwalbenschwanz-Taschen; im Slicer lassen sich 2–3 L-Segmente ineinander verschachteln |
+| `Deckel_A`, `Deckel_B` (je 1 ×, ~10 g) | lokal bereits glatt auf `z = 0`, ohne Stützen | unten, wie Rev. 3. Bündiger `2 mm` Klemmdeckel mit Klemmrippen (`0,15 mm` Spiel, `0,15 mm` Pressung) und feiner Schraubendreher-Hebelkerbe |
+| `Standfuss` (2 ×, 136 × 31,6 × 16 mm) | seitlich flach (`z = 0`), ohne Stützen | gewichtsoptimiertes Fachwerk (~18 g), greift an den Außenlaschen an (Spulenkammer bleibt zu) |
+| `Verbindungskeil` (4 ×) | flach, ohne Stützen | verriegelt die 4 äußeren Schwalbenschwanz-Muffen bündig |
+| `Riegel_Standfuss` (2 ×, mit Box 4 ×) | flach, ohne Stützen | werkzeugloser Steckriegel mit geschlitzter Snap-Fit-Federzunge, hält Standfüße und Box |
+| `Elektronikbox` (1 ×, 210 × 90 × 102,9 mm, ca. 224 g) | aufrecht (Klauen unten), Brim, ohne Stützen | Kasten für Akku, ESP32 und Lesemodul oben auf dem Rahmen |
+| `Elektronikbox_Deckel` (1 ×, ca. 52 g) | flach, Kragen oben | 4 × M3 in Einschmelzgewinden |
+| `REF_Spule`, `REF_Akku` | nicht drucken | Platzhalter der eingelegten `360 × 350 × 30 mm` Spule, Akkuplatte und NP-F750 |
+
+- **Parameter:** Alle Hauptmaße (`coil_width`, `coil_height`, `outer_play`, `slot_width`, `slot_depth`, `corner_radius`, `wall_thick`, `floor_thick`, `lid_thick`, `clearance`, `foot_span`, `foot_drop`) stehen oben im Skript und werden in Fusion unter *Ändern → Parameter ändern* angelegt. Falls die Spule flacher als 30 mm ist (z. B. dünner Drahtstrang), einfach `NUT_TIEFE` (`slot_depth`) kleiner stellen.
+- **STL-Export:** `STL_EXPORT = True` oben im Skript schreibt alle Druckteile (mit Box und getrennten oberen Teilen 13) nach `~/Desktop/FusionExport/Spulenhalterung`. Für Rev. 5 nur `1_Rahmen_A_oben_1x`, `2_Rahmen_B_oben_1x`, `3_Deckel_A_oben_1x` und `4_Deckel_B_oben_1x` drucken.
+
+**Nut 12 mm höher, nur oben (Rev. 5, Rückmeldung 02.12.2026: die Breite passt, in der Höhe wird die Spule im gedruckten Rahmen zusammengedrückt; Wunsch: nicht alle vier Rahmenteile neu drucken).** Die Stöße an den Seiten liegen auf halber Höhe (`y = 0`). Deshalb lässt sich die Höhe ändern, indem nur die beiden oberen Teile längere senkrechte Schenkel bekommen: `OBEN_LAENGER = 12` macht `Rahmen_A_oben`, `Rahmen_B_oben`, `Deckel_A_oben` und `Deckel_B_oben` je 12 mm länger, die Nut außen ist dann 364 × 366 mm (vorher 364 × 354), für eine Spule von ca. 360 × 362 mm mit 2 mm Spiel je Seite. Schwalbenschwänze, Bodennasen und Querlöcher an den seitlichen Stößen bleiben an derselben Stelle, die gedruckten unteren `Rahmen_A`, `Rahmen_B`, `Deckel_A`, `Deckel_B`, die Standfüße, Keile und Riegel passen unverändert. Neu drucken: **2 Rahmen (je ca. 87 g) und 2 Deckel (je ca. 10 g)**. Die Deckel müssen mit, weil die alten oberen Deckel an jeder Seite 12 mm zu kurz wären und dort die Spule offen ließen. Die Elektronikbox sitzt 12 mm höher, die Box selbst ist unverändert. `OBEN_LAENGER = 0` baut wieder vier gleiche Teile wie Rev. 3. Im neuen `Rahmen_A_oben` ist die Ausbrechmembran für die Zuleitung noch geschlossen. Gegen eine nachgebaute Fusion-API geprüft (Nut ringsum vom Deckel bedeckt, Stöße, Schwalbenschwänze, Keile und Riegel passen, untere Teile identisch mit Rev. 3/4), noch nicht in Fusion gelaufen, noch nicht gedruckt. Vor dem Druck die Spule nachmessen.
+
+**Elektronikbox (Rev. 4, Wunsch 02.12.2026: Kasten für die Elektronik wie die Box der Napfstation, befestigt wie die Standfüße).** Sie sitzt mittig auf dem oberen Schenkel (ab Rev. 5 auf `Rahmen_A_oben` und `Rahmen_B_oben`) und hält genauso wie ein Standfuß: Zwei Klauen umgreifen die beiden oberen Laschen (x = ±93,7 mm), außen 49,4 mm auseinander wie die Backen des Standfußes. Je ein `Riegel_Standfuss` geht quer durch Klaue, Laschenschlitz und Klaue und rastet ein. Die Box liegt mit zwei Auflagen auf den Laschen; das Riegelloch der Klaue ist unten 0,5 mm länger, damit der Riegel nicht klemmt, falls die Auflage beim Druck etwas durchhängt.
+
+```
+  Querschnitt an einer Lasche (Blick entlang des Schenkels)
+
+         ┌──────────────────────────────┐  Deckel mit Kragen, 4 x M3
+         │  Akkuplatte ▓  NP-F750 ░░░   │
+         │             ▓                │
+         └╲                            ╱┘  45°: druckt ohne Stützen
+           ╲___________  ____________╱
+      Riegel ══╪═══╪══════════╪═══╪══►    Klaue | Lasche mit Schlitz | Klaue
+               │   │▒ Lasche ▒│   │
+               │   └──────────┘   │       Tunnelwand reicht 5 mm über den Rahmen
+```
+
+- **Tunnel:** Unter dem Boden läuft ein Tunnel über den Schenkel (0,3 mm Spalt je Seite, Wände 5 mm tief über die Rahmenflächen), über der Verbindermuffe 1,5 mm Luft. Darüber geht die Box mit 45° auf die volle Tiefe, so druckt sie aufrecht ohne Stützen; die Brücke über dem Tunnel ist 36,6 mm lang.
+- **Zuleitung:** Ausbrechmembran bei x = 58 mm in Rahmen_A (ab Rev. 5 `Rahmen_A_oben`) öffnen, die Leitung kommt durch einen Durchlass 12 × 34 mm in der Tunneldecke in die Box. Den Durchlass gibt es auf beiden Seiten, die Box passt in beiden Richtungen.
+- **Innen:** 205 × 85 mm, Boden 13,9 mm über dem Rahmen, Oberkante 97,9 mm. Die NP-F-Akkuplatte (92 × 52 × 23 mm, gemessen für die Napfstation) steht hochkant an einer Längswand auf zwei Stützen und wird wie bei der Napfstation mit M6 × 10 von außen verschraubt; vor dem NP-F750 bleiben 14 mm zum Abziehen. ESP32 und Lesemodul kommen auf die andere Hälfte (über dem genutzten Durchlass).
+- **Deckel:** Kragen innen, vier Einschmelzgewinde M3 (ruthex RX-M3 × 5,7, Bohrung Ø 4,0, 7,5 tief) in Domen in den Ecken, Schrauben M3 × 10.
+- **Spule abgleichen** erst mit aufgesetzter, bestückter Box: Akku und Elektronik sitzen direkt über der Spule.
+- **Standsicherheit (Schätzung):** Mit Box und Akku liegt der Schwerpunkt ca. 34 cm hoch, die Halterung kippt quer schon ab ca. 11° (ohne Box 18°). Wenn sie zu leicht umfällt: `FUSS_SPANNWEITE` vergrößern (für 20° ca. 247 mm, braucht neue Standfüße) oder die Füße beschweren.
+- Ohne Fusion mit einer nachgebauten API geprüft (02.12.2026: keine Überschneidung mit Rahmen, Deckeln, Keilen, Riegeln und Akku-Platzhaltern), noch nicht in Fusion gelaufen, noch nicht gedruckt.
+
+## Leitwaende
+
+Zwei gedruckte Wände hinter der [Spulenhalterung](#spulenhalterung), die die Katze zwingen, durch den Spulenrahmen zum Napf zu gehen, und ein flacher Kabelkanal, der die Antennenzuleitung vom Rahmen bis zur Box der Napfstation verdeckt (Wunsch des Entwicklers 03.12.2026, nach Fotos vom Aufbau). Entschieden: Wände komplett gedruckt, sie knicken hinter dem Napf ab und treffen sich in der Mitte (geschlossener Gang), ein Dach ist vorbereitet, aber noch nicht gebaut. `python3 cad/Leitwaende/Leitwaende.py` prüft ohne Fusion die Rahmenmaße gegen `Spulenhalterung.py`, den A1-Bauraum, ob jeder Schnitt Material trifft und Überschneidungen aller Teile mit Rahmen, Standfüßen, Box, Napfsockel und den Schrauben (Kopf, Schaft, Mutter, Raster ca. 1 mm); `--zeichnung` schreibt `Leitwaende/ansichten.svg` (Draufsicht, von vorn, von rechts, Schnitt mit dem Weg der Leitung). `python3 cad/Leitwaende/trockenlauf.py` lässt `run()` gegen eine nachgebaute Fusion-API laufen und vergleicht jede Extrusion mit dem Modell.
+
+```
+  Draufsicht (Katze kommt von oben)                       Querschnitt Kabelkanal
+
+  Klemme ##====== Spulenrahmen ======## Klemme ═══ Kanal ═══[Haube]|Box|       ______
+         |  Fuß []              [] Fuß  |                                     /  12  \     8 hoch
+         |        ( Napfsockel )        |  Seitenwand: Haut 1,6 mm innen,    /        \
+         |        (    Napf    )        |  Stege 12 mm außen, Schlitze 10 mm /___┌─┐___\
+         |______________________________|                                      Nut 6 × 4
+               Rückwand, in der Mitte verschraubt                            ←── 40 ──→
+```
+
+| Teil | Druck (PETG) | Hinweis |
+|---|---|---|
+| `Wand_rechts_seite_unten/_oben`, `Wand_links_seite_unten/_oben` (je 240,8 × 205 × 13,6 mm, ca. 76 g) | flach, glatte Innenseite aufs Bett, ohne Stützen | Seitenwand vom Rahmen bis hinter die Rückwand, zwei Reihen à 205 mm |
+| `Wand_rechts_hinten_unten/_oben`, `Wand_links_hinten_unten/_oben` (je 205 × 184,8 × 13,6 mm, ca. 62 g) | wie oben | halbe Rückwand, in der Mitte mit der anderen Hälfte verschraubt |
+| `Rahmenklemme_rechts_unten`, `_links_unten` (110 × 58,8 × 41,6 mm, ca. 36 g) | aufrecht, ohne Stützen | umfasst den senkrechten Schenkel vorn, außen und hinten (0,4 mm Spiel, Backen 8 mm über den Rahmenflächen) und deckt die untere Ecke ab (Eckschacht). Rechts mit Schlitz 26 × 10 mm (darüber 45°) für die Zunge des Kanals |
+| `Rahmenklemme_rechts_oben`, `_links_oben` (40 × 41,6 × 22 mm, ca. 8 g) | aufrecht | z = 315–355 mm, zwischen Verbindermuffe und oberer Ecke. Zuerst drucken: Passprobe für das Spiel |
+| `Kabelkanal_1` (163 × 40 × 8 mm, ca. 33 g) | flach, Unterseite aufs Bett | Zunge durch den Schlitz in den Eckschacht, Rampen ca. 30°, Leitungsnut 6 × 4 mm unten, Schwalbenschwanz zum zweiten Teil |
+| `Kabelkanal_2` (153 × 44 × 40 mm, ca. 60 g) | flach, Unterseite aufs Bett | Rampe bis vor die Box, Haube (25 mm breit, 44 hoch) zwischen den Schwalbenschwanzleisten der Box, innen ein Hohlraum 10 mm breit bis zum Loch Ø 8 in der Seitenwand der Box |
+| `REF_Rahmen`, `REF_Standfuss_*`, `REF_Box`, `REF_Napfsockel` | nicht drucken | Platzhalter (Spulenhalterung Rev. 5, Box der Napfstation Rev. 13, Sockel_rund) |
+
+- **Gang:** innen 369,6 mm breit (der lichte Durchgang des Rahmens ist 346 mm), 230 mm tief hinter dem Rahmen, Wände 410 mm hoch (Rahmen 402,4 mm). Der Napfsockel 162 × 176 mm passt zwischen die Standfüße direkt hinter den Rahmen, dann liegt der Nacken beim Fressen nah an der Spulenebene (nicht gemessen). Hinter dem Sockel bleiben 48 mm.
+- **Sichtschlitze** 10 mm breit, höchstens 40 mm lang (keine Pfote passt durch, wie die Lüftungslöcher der Kastenfalle), die Katze sieht hinaus. `SICHTSCHLITZE = False` macht die Haut geschlossen.
+- **Schrauben:** 30 × M4 × 10 aus Polyamid mit Mutter, kein Metall in Spulennähe. 8 Klemme–Wand, 10 im Stoß der Reihen (senkrecht durch die Stege), 8 an den Ecken (durch die Seitenhaut und den Endsteg der Rückwand), 4 hinten in der Mitte. Löcher Ø 4,5.
+- **Dach vorbereitet:** In den oberen Stegen sind dieselben Löcher wie im Stoß der Reihen (3 je Seite, 2 je Rückwandhälfte), für spätere Halter.
+- **Zuleitung:** Sie kommt aus der Rundung der unteren Ecke (auf den Fotos rechts, `KABEL_SEITE`), fällt im Eckschacht auf den Boden und läuft unter der Zunge durch den Schlitz in die Nut des Kanals. Weg im Kanal ca. 369 mm (Austritt bei 45° angenommen), gespannt ohne Kanal 313 mm. Box und Kanal liegen in der Mitte der Rahmentiefe (y = −18 mm), die Vorderkante der Box 28 mm davor, damit ihr Loch Ø 8 (gemessen 03.12.2026: 28 mm hinter der Vorderkante, 33 mm hoch) auf der Kanalmitte liegt. Die Haube (Rev. 2: 44 mm hoch) sitzt 1 mm hinter der vorderen Leiste.
+- **Abstand der Box** (`BOX_ABSTAND`, Rahmenaußenseite bis Seitenwand der Box, seit Rev. 3 300 mm: so steht die Box seit 03.12.2026; die Zuleitung ist lang genug, der Abstand frei wählbar). Steht die Box anders, nur `BOX_ABSTAND` ändern und die beiden Kabelkanäle neu drucken. `python3 sim/boxabstand.py` schätzt zwei Wirkungen: Der Inhalt der Box (Akkuzellen, Akkuplatte, Platinen) verstimmt die große Spule schon ab ca. 10 cm kaum noch (als leitende Kugel r = 3 cm: unter 0,01 %), weil er klein gegen die Spule ist. Störungen der Elektronik koppeln so stark ein, wie das Feld der Spule am Ort der Box ist: neben dem Rahmen bei 10 cm ca. 25 %, 20 cm 8 %, 30 cm 4 %, 40 cm 2 % der Spulenmitte; vor oder hinter der Spule ist es drei- bis viermal so viel. Deshalb: neben den Rahmen, mindestens 20 cm, 30 cm sind gut, mehr bringt wenig. Die Zuleitung selbst verstimmt mehr als die Box (ihre Kapazität liegt parallel zum Schwingkreis): verdrillt lassen, Überlänge in der Box hin und her legen, am endgültigen Platz nachstimmen. Mit zwei Kanalteilen geht das Skript von 15 bis 47 cm. Gemessen wird nach `docs/06`.
+- **Aufbau:** Je Seite die beiden Platten am Reihenstoß verschrauben, die Rückwandhälfte an die Seitenwand, dann die Klemmen an den vorderen Steg. Die Leitung flach auf den Boden legen, die Wand von der Seite an den Rahmen schieben, bis die Klemmen den Schenkel umfassen (der Schlitz geht über die Leitung). Hinten in der Mitte verschrauben. Kanal_1 mit der Zunge voran durch den Schlitz schieben, Kanal_2 einhängen, Box an die Haube stellen.
+- **Offen:** Die Wände sind oben offen, 41 cm überspringt eine Katze. Unter dem Rahmen bleiben wie bisher 31,6 mm frei. Reichweite nach dem Aufbau mit dem Testchip nachmessen (`docs/06`).
+- Ohne Fusion geprüft (03.12.2026: keine Überschneidung, alle Schnitte treffen Material, Trockenlauf in allen vier Achslagen), noch nicht in Fusion gelaufen, nicht gedruckt.
+
 ## ChipLeser_Fraestest
 
 **Nicht mehr aktuell** (Entscheidung 29.11.2026), nie gebaut, bleibt im Repo. Zwei Teststationen ohne Falle (Rev. 1, geplant 13.11.2026): Spanplatten 450 × 250 × 19 mm mit von unten eingefräster Antenne, auf denen eine Katze frisst. Aufgabe, Erwartung des Modells und Messablauf stehen in [`docs/13`](../docs/13-fraestest.md).

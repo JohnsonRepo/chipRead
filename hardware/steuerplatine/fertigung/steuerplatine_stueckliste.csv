@@ -1,0 +1,64 @@
+Item,Designator,Quantity,Manufacturer Name,Manufacturer Part Number,Description,Package,Type
+1,C1,1,Panasonic,EEE-FK1E101P,100uF 25V – Elko 100 µF 25 V,CP_Elec_6.3x7.7,SMD
+2,C13,1,Panasonic,EEE-FK1A102P,"1000uF 10V – Elko 1000 µF 10 V low ESR, Sendespitzen des Modems (docs/10)",CP_Elec_10x10.5,SMD
+3,C14,1,Samsung,CL21B105KBFNNNE,1uF – 1 µF 50 V X7R,C_0805_2012Metric,SMD
+4,"C15, C18, C20, C41, C43, C45, C55",7,Samsung,CL21A475KAQNNNE,"4.7uF – 4,7 µF 25 V X5R",C_0805_2012Metric,SMD
+5,"C2, C4, C5, C9, C10, C16, C17, C19, C21, C35, C42, C44, C46, C47, C51, C52, C54",17,Samsung,CL10B104KB8NNNC,100nF – 100 nF 50 V X7R,C_0603_1608Metric,SMD
+6,"C22, C36, C37, C38, C39, C40",6,Samsung,CL10B105KA8NNNC,1uF – 1 µF 25 V X7R,C_0603_1608Metric,SMD
+7,"C23, C24, C48, C49, C50",5,Samsung,CL10B103KB8NNNC,10nF – 10 nF 50 V X7R,C_0603_1608Metric,SMD
+8,C25,1,KEMET,C1206C222JCGACTU,"2.2nF – CRES 2,2 nF C0G 500 V",C_1206_3216Metric,SMD
+9,C26,1,KEMET,C1206C221JCGACTU,220pF – CRES 220 pF C0G 500 V,C_1206_3216Metric,SMD
+10,"C3, C8",2,Samsung,CL31A106KAHNNNE,10uF – 10 µF 25 V X5R,C_1206_3216Metric,SMD
+11,C32,1,Yageo,CC1206JRNPOBBN270,"27pF – CDV1 27 pF C0G 500 V (bis ca. 210 Vss -> 3,7 Vss)",C_1206_3216Metric,SMD
+12,C33,1,Murata,GRM1885C1H152JA01D,"1.5nF – CDV2 1,5 nF C0G 50 V",C_0603_1608Metric,SMD
+13,C53,1,Panasonic,EEE-FK1C471P,470uF 16V – Elko 470 µF 16 V am Hubmagneten,CP_Elec_8x10.5,SMD
+14,"C6, C7, C11, C12, C34",5,Samsung,CL21A226MAQNNNE,22uF – 22 µF 25 V X5R,C_0805_2012Metric,SMD
+15,D1,1,Littelfuse,SMAJ10A,SMAJ10A – TVS-Diode 10 V unidirektional,D_SMA,SMD
+16,"D2, D4",2,onsemi,SS34,"Schottky 40 V 3 A (USB-Einspeisung, Freilauf Hubmagnet)",D_SMA,SMD
+17,D3,1,Lite-On,LTST-C170KGKT,GRUEN – Status-LED im Gehäuse,LED_0805_2012Metric,SMD
+18,F1,1,Littelfuse,0466005.NR,"5A – Sicherung 5 A flink, 1206",Fuse_1206_3216Metric,SMD
+19,FB1,1,Murata,BLM21PG601SN1D,"600R – Ferrit 600 Ω, DVDD des EM4095",L_0805_2012Metric,SMD
+20,J1,1,Phoenix Contact,1729128,"AKKU 7,2V – Schraubklemme 2-polig 5,08 mm, NP-F-Akkuplatte (1 = +, 2 = -)","TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",THT
+21,J11,1,JST,B4B-XH-A(LF)(SN),"SCHALTER – Kippschalter AUTO/FUNK (1-2 zu = FUNK), Türkontakt (3-4 zu = Tür zu)",JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical,THT
+22,J12,1,Würth,61300311121,"433MHZ – 433-MHz-Empfänger (RX480E): VCC nur in FUNK, D0, GND",PinHeader_1x03_P2.54mm_Vertical,THT
+23,J13,1,JST,B5B-XH-A(LF)(SN),"LS EMPFAENGER – Fototransistoren: Kollektor an V_SENS, Emitter an RX_x",JST_XH_B5B-XH-A_1x05_P2.50mm_Vertical,THT
+24,J15,1,Würth,61301821121,"KAMERA OV7725 – Kamera OV7725 (2x9, 3V3 GND SIOC SIOD VSYNC HREF PCLK XCLK D7..D0 RESET PWDN)",PinHeader_2x09_P2.54mm_Vertical,THT
+25,J3,1,Phoenix Contact,1729128,"HUBMAGNET – Hubmagnet 6 V (1 = +, 2 = geschaltet)","TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",THT
+26,J4,1,Korean Hroparts,TYPE-C-31-M-12,USB-C – USB-C zum Flashen und für den Tischbetrieb,USB_C_Receptacle_HRO_TYPE-C-31-M-12,SMD
+27,J5,1,JST,B10B-XH-A(LF)(SN),"MODEM – SIM7600G-H-HAT: 5 V, GND, UART, RI, PWR, DTR, 3,3 V",JST_XH_B10B-XH-A_1x10_P2.50mm_Vertical,THT
+28,J6,1,JST,B4B-XH-A(LF)(SN),"LS SENDER – IR-LEDs T, A, hinten (Anoden), 4 = gemeinsame Kathoden",JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical,THT
+29,J7,1,Hirose,FH12-24S-0.5SH(55),"KAMERA FPC24 – FPC 24-polig 0,5 mm, Belegung wie ESP32-S3-EYE (OV2640/OV5640)",Hirose_FH12-24S-0.5SH_1x24-1MP_P0.50mm_Horizontal,SMD
+30,J8,1,JST,B2B-XH-A(LF)(SN),"IR-STRAHLER – IR-Strahler 940 nm (VBAT, geschaltet nach GND)",JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical,THT
+31,J9,1,JST,B4B-XH-A(LF)(SN),"TASTER – Taster Scharf (1-2) und Leuchtring (3 +, 4 -)",JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical,THT
+32,L1,1,Bourns,SRN4018-4R7M,"4.7uH – Speicherdrossel 4,7 µH (Datenblatt 3,9 µH, 2,2-10 µH zulässig)",L_Bourns-SRN4018,SMD
+33,L2,1,Bourns,SRN6045TA-4R7M,"4.7uH – Speicherdrossel 4,7 µH, für Sendespitzen des Modems",L_Bourns_SRN6045TA,SMD
+34,Q1,1,Alpha & Omega,AOD4185,"AOD4185 – P-MOSFET -40 V -40 A, Verpolschutz",TO-252-2,SMD
+35,"Q2, Q6, Q10",3,onsemi,2N7002LT1G,"N-MOSFET 60 V 0,3 A (SHD-Treiber, Leuchtring, Kamera-3,3 V)",SOT-23,SMD
+36,"Q3, Q4, Q7, Q8",4,Alpha & Omega,AO3400A,"N-MOSFET 30 V 5,7 A, Logikpegel (IR-Strahler, Lichtschranken, Hubmagnet)",SOT-23,SMD
+37,"Q5, Q9",2,Alpha & Omega,AO3401A,"P-MOSFET -30 V -4 A, Logikpegel (Sensorschiene, Kamera-3,3 V)",SOT-23,SMD
+38,"R1, R9, R17, R18, R26, R27, R41, R54, R60, R66",10,Yageo,RC0603FR-0710KL,Widerstand 10k,R_0603_1608Metric,SMD
+39,"R11, R13, R15, R24, R25, R42, R43, R44, R61, R62",10,Yageo,RC0603FR-074K7L,Widerstand 4.7k,R_0603_1608Metric,SMD
+40,"R12, R14, R16",3,Yageo,RC0603FR-078K2L,8.2k – Widerstand 8.2k 1 %,R_0603_1608Metric,SMD
+41,"R19, R20",2,Yageo,RC0603FR-075K1L,5.1k – Widerstand 5.1k 1 %,R_0603_1608Metric,SMD
+42,R2,1,Yageo,RC0603FR-071ML,1M – Akkuteiler oben,R_0603_1608Metric,SMD
+43,"R22, R23",2,Yageo,RC0603FR-070RL,0 – Widerstand 0 1 %,R_0603_1608Metric,SMD
+44,R28,1,Yageo,RC0603FR-0733RL,33 – Widerstand 33 1 %,R_0603_1608Metric,SMD
+45,"R29, R63",2,Yageo,RC0603FR-07100RL,100 – Widerstand 100 1 %,R_0603_1608Metric,SMD
+46,R3,1,Yageo,RC0603FR-07330KL,330k – Akkuteiler unten,R_0603_1608Metric,SMD
+47,"R31, R32, R33, R35, R37, R45, R46, R47, R49, R55, R57, R59",12,Yageo,RC0603FR-071KL,1k – Widerstand 1k 1 %,R_0603_1608Metric,SMD
+48,"R38, R39, R40",3,Yageo,RC1206FR-0768RL,68 – Widerstand 68 1 %,R_1206_3216Metric,SMD
+49,"R4, R10, R21, R30, R34, R36, R48, R50, R52, R53, R56, R58, R64, R65",14,Yageo,RC0603FR-07100KL,Widerstand 100k,R_0603_1608Metric,SMD
+50,R51,1,Yageo,RC1206FR-07330RL,330 – Vorwiderstand Leuchtring (für LED mit und ohne eigenen Vorwiderstand),R_1206_3216Metric,SMD
+51,R6,1,Yageo,RC0603FR-074R7L,4.7 – Filter VDD des EM4095,R_0603_1608Metric,SMD
+52,"R7, R8",2,Yageo,RC2512FR-0747RL,"47 – Vorwiderstand Antenne (2 x 47 = 23,5 Ω)",R_2512_6332Metric,SMD
+53,SW1,1,Omron,B3U-1000P,RESET – Taster Reset,SW_SPST_B3U-1000P,SMD
+54,SW2,1,Omron,B3U-1000P,BOOT – Taster Boot,SW_SPST_B3U-1000P,SMD
+55,U1,1,Diodes Inc.,AP63203WU-7,"AP63203WU-7 – Step-down 3,3 V 2 A, 22 µA Ruhestrom",TSOT-23-6,SMD
+56,U2,1,Diodes Inc.,AP63205WU-7,"AP63205WU-7 – Step-down 5 V 2 A, EN vom ESP32",TSOT-23-6,SMD
+57,U3,1,Microchip,MCP1703A-5002E/DB,"MCP1703A-5002E/DB – LDO 5 V 250 mA, 2 µA Ruhestrom, bis 16 V",SOT-223-3_TabPin2,SMD
+58,U4,1,EM Microelectronic,EM4095HMSO16B,"EM4095HMSO16B – RFID-Leser 100-150 kHz, MOD fest an VSS (AN404)",SOIC-16_3.9x9.9mm_P1.27mm,SMD
+59,U5,1,Espressif,ESP32-S3-WROOM-1-N8R2,"ESP32-S3-WROOM-1-N8R2 – WLAN/BLE-Modul, 8 MB Flash, 2 MB Quad-PSRAM (GPIO 35-37 frei)",ESP32-S3-WROOM-1,SMD
+60,U6,1,STMicroelectronics,USBLC6-2SC6,USBLC6-2SC6 – ESD-Schutz USB,SOT-23-6,SMD
+61,U7,1,Texas Instruments,TLV75528PDBVR,"TLV75528PDBVR – LDO 2,8 V für AVDD und DOVDD der Kamera",SOT-23-5,SMD
+62,U8,1,Texas Instruments,TLV75515PDBVR,"TLV75515PDBVR – LDO 1,5 V für DVDD der Kamera",SOT-23-5,SMD
+63,U9,1,Texas Instruments,TCA9535PWR,"TCA9535PWR – I²C-Port-Expander 16 Bit, Adresse 0x20",TSSOP-24_4.4x7.8mm_P0.65mm,SMD

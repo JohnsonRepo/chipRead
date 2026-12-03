@@ -1,5 +1,7 @@
 # 10 – Schaltung der Eigenbau-Falle
 
+> **Seit 02.12.2026 abgelöst durch die Steuerplatine ([15](15-steuerplatine.md)):** kein Pi, keine Arducam B0423, kein gekauftes Lesemodul (EM4095 auf der Platine), Akku 10 h statt 30 h. Lichtschranken, Hubmagnet, Bedienung, Modem-Anschluss und Sicherheitsregeln aus diesem Dokument gelten weiter.
+
 Stand 05.11.2026, Lage des Lesemoduls und Antenne aktualisiert am 02.12.2026 (Eingangsspule im Stirnbrett, CAD Rev. 23). Gilt für die Eigenbau-Falle, also die Kastenfalle aus [07](07-kastenfalle.md) (Spanplatte, Polycarbonat, Lichtschranken, Eingangsspule). Wo die Teile sitzen, zeigt das CAD-Modell ab Rev. 12 ([07, Elektronik auf dem Dach](07-kastenfalle.md#elektronik-auf-dem-dach-rev-12)). Für die Vereinsfalle bleibt es bei der Anbindung per Optokoppler aus [04](04-hardware-konzept.md).
 
 ## Ergebnis vorweg

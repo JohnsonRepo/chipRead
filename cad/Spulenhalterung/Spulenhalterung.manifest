@@ -1,0 +1,10 @@
+{
+    "autodeskProduct": "Fusion360",
+    "type": "script",
+    "author": "Johnson",
+    "description": {
+        "": "Druckzeit-optimierte, katzensicher geschlossene Spulenhalterung (Rev. 5) zum Einlegen einer fertig gewickelten Rechteckspule (360 x 362 mm, 2 mm Dicke mit Spiel; ab Rev. 5 nur die oberen Rahmenteile und Deckel 12 mm länger): dünnwandiger 2,4-mm-Hohlrahmen (0 % Infill), bündige 2-mm-Klemmdeckel mit Klemmrippen, Schwalbenschwanz-Verbinder ohne Metall und Fachwerk-Standfüße für Bambu Lab A1; Elektronikbox oben auf dem Rahmen, gehalten wie die Standfüße (Klauen an den Laschen, Riegel_Standfuss)"
+    },
+    "supportedOS": "windows|mac",
+    "editEnabled": true
+}
