@@ -19,7 +19,7 @@ from schaltplan import (dot, flag, gnd, kasten, line, notiz, poly, pwr, rahmen, 
                         schalter, sicherung, spule, taster, text, diode, foto, nmos)
 
 W, H = 1560, 1120
-STAND = "26.11.2026"
+STAND = "03.12.2026"
 
 
 def diode_waag(x, y, name="", wert="", kathode="links"):
@@ -208,11 +208,36 @@ def variante_b():
           "Ein Schalter für beide: S1 zweipolig, ein Pol je Akku.")
 
 
+def to92(cx, y, typ, pins, zusatz=""):
+    """TO-92 von vorn: flache Seite (Aufdruck) zum Betrachter, Beine unten, Pins von links."""
+    text(cx, y, typ, 11.5, "middle", 700)
+    if zusatz:
+        text(cx, y + 14, zusatz, 10.5, "middle", 400, "§MUTED§")
+    oben = y + 24
+    rect(cx - 17, oben, 34, 28, rx=5)
+    for i, p in enumerate(pins):
+        x = cx + (i - 1) * 11
+        line((x, oben + 28), (x, oben + 52))
+        text(x, oben + 68, p, 12, "middle", 700)
+
+
 def option_rxd():
     rahmen(780, 630, 1540, 1105, "Option: wiederholte Ausgabe über RXD (Variante A)")
     flag(1006, 710, "ZC-134 RXD", "up", "versorgung")
     line((1006, 710), (1006, 766))
     npn(1000, 790, "Q1", "2N3904", seite="right")
+    # Anschlüsse am Symbol benennen, damit die Skizzen rechts zuzuordnen sind
+    text(1012, 760, "C", 11, "start", 700, "§MUTED§")
+    text(1012, 828, "E", 11, "start", 700, "§MUTED§")
+    text(978, 783, "B", 11, "end", 700, "§MUTED§")
+    # Pinbelegung der NPN-Typen aus dem Transistor-Set (Aukenien, 10 Werte)
+    text(1110, 690, "Pinbelegung TO-92: flache Seite vorn, Beine unten", 11.5, "start", 700)
+    to92(1160, 715, "2N3904", "EBC", "auch S8050, 2N2222 (meist)")
+    to92(1290, 715, "BC337", "CBE")
+    to92(1420, 715, "C1815", "ECB")
+    notiz(1110, 845, "PNP passen nicht: 2N3906, BC327, S8550, A1015, 2N2907.",
+          "Prüfen mit dem Diodentest: rot an B, gegen E und C",
+          "je ca. 0,6–0,7 V, gegen E ein paar mV mehr.")
     line((976, 790), (940, 790))
     dot(940, 790)
     line((940, 790), (920, 790))
@@ -228,8 +253,8 @@ def option_rxd():
     notiz(800, 930, "Erst den Ruhepegel an RXD messen, dann anschließen.",
           "In config.h RXD_PIN = 33: Die Firmware zieht RXD ca. dreimal pro Sekunde",
           "für 50 ms auf Low, dann meldet das Modul die Nummer wiederholt.",
-          "Q1: jeder kleine NPN (2N3904, BC337, S8050 …), Pinbelegung prüfen.",
-          "Mit einem 2N7000 (MOSFET) statt Q1: R4 220 Ω.",
+          "Q1: 2N3904 aus dem Set (Entscheidung 03.12.2026), andere NPN gehen auch.",
+          "R5 hält Q1 beim Booten gesperrt. Mit einem 2N7000 statt Q1: R4 220 Ω.",
           "Bei Variante B statt Q1 einen zweiten PC817.")
 
 

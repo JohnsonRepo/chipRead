@@ -3,7 +3,7 @@
 <rect width="1560" height="1120" style="fill:#ffffff"/>
 <rect width="1560" height="1120" style="fill:url(#raster)"/>
 <text x="20" y="34" text-anchor="start" style="font-size:20px;font-weight:700;fill:#1d2329">ChipRead · Napfstation und Teststation am Napf · Schaltplan</text>
-<text x="1540" y="34" text-anchor="end" style="font-size:12px;font-weight:400;fill:#66727e">Stand 26.11.2026 · Pins wie firmware/teststation/src/config.h · Tabellen in firmware/teststation/README.md</text>
+<text x="1540" y="34" text-anchor="end" style="font-size:12px;font-weight:400;fill:#66727e">Stand 03.12.2026 · Pins wie firmware/teststation/src/config.h · Tabellen in firmware/teststation/README.md</text>
 <rect x="20" y="60" width="700" height="540" rx="6" style="fill:none;stroke:#66727e;stroke-width:1.2;stroke-dasharray:7 5"/>
 <text x="34" y="84" text-anchor="start" style="font-size:15px;font-weight:700;fill:#1d2329">Versorgung, Lesemodul und Pegelanpassung (Variante A)</text>
 <rect x="40" y="130" width="160" height="290" rx="3" style="fill:#ffffff;stroke:#1d2329;stroke-width:1.6"/>
@@ -244,6 +244,38 @@
 <polygon points="1006,801 1000.04,800.301 1002.84,795.898" style="fill:#1d2329;stroke:none;stroke-width:1.6;stroke-linejoin:round"/>
 <text x="1024" y="787" text-anchor="start" style="font-size:11.5px;font-weight:700;fill:#1d2329">Q1</text>
 <text x="1024" y="801" text-anchor="start" style="font-size:11.5px;font-weight:400;fill:#1d2329">2N3904</text>
+<text x="1012" y="760" text-anchor="start" style="font-size:11px;font-weight:700;fill:#66727e">C</text>
+<text x="1012" y="828" text-anchor="start" style="font-size:11px;font-weight:700;fill:#66727e">E</text>
+<text x="978" y="783" text-anchor="end" style="font-size:11px;font-weight:700;fill:#66727e">B</text>
+<text x="1110" y="690" text-anchor="start" style="font-size:11.5px;font-weight:700;fill:#1d2329">Pinbelegung TO-92: flache Seite vorn, Beine unten</text>
+<text x="1160" y="715" text-anchor="middle" style="font-size:11.5px;font-weight:700;fill:#1d2329">2N3904</text>
+<text x="1160" y="729" text-anchor="middle" style="font-size:10.5px;font-weight:400;fill:#66727e">auch S8050, 2N2222 (meist)</text>
+<rect x="1143" y="739" width="34" height="28" rx="5" style="fill:#ffffff;stroke:#1d2329;stroke-width:1.6"/>
+<polyline points="1149,767 1149,791" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<text x="1149" y="807" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#1d2329">E</text>
+<polyline points="1160,767 1160,791" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<text x="1160" y="807" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#1d2329">B</text>
+<polyline points="1171,767 1171,791" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<text x="1171" y="807" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#1d2329">C</text>
+<text x="1290" y="715" text-anchor="middle" style="font-size:11.5px;font-weight:700;fill:#1d2329">BC337</text>
+<rect x="1273" y="739" width="34" height="28" rx="5" style="fill:#ffffff;stroke:#1d2329;stroke-width:1.6"/>
+<polyline points="1279,767 1279,791" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<text x="1279" y="807" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#1d2329">C</text>
+<polyline points="1290,767 1290,791" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<text x="1290" y="807" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#1d2329">B</text>
+<polyline points="1301,767 1301,791" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<text x="1301" y="807" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#1d2329">E</text>
+<text x="1420" y="715" text-anchor="middle" style="font-size:11.5px;font-weight:700;fill:#1d2329">C1815</text>
+<rect x="1403" y="739" width="34" height="28" rx="5" style="fill:#ffffff;stroke:#1d2329;stroke-width:1.6"/>
+<polyline points="1409,767 1409,791" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<text x="1409" y="807" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#1d2329">E</text>
+<polyline points="1420,767 1420,791" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<text x="1420" y="807" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#1d2329">C</text>
+<polyline points="1431,767 1431,791" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<text x="1431" y="807" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#1d2329">B</text>
+<text x="1110" y="845" text-anchor="start" style="font-size:11.5px;font-weight:400;fill:#66727e">PNP passen nicht: 2N3906, BC327, S8550, A1015, 2N2907.</text>
+<text x="1110" y="860" text-anchor="start" style="font-size:11.5px;font-weight:400;fill:#66727e">Prüfen mit dem Diodentest: rot an B, gegen E und C</text>
+<text x="1110" y="875" text-anchor="start" style="font-size:11.5px;font-weight:400;fill:#66727e">je ca. 0,6–0,7 V, gegen E ein paar mV mehr.</text>
 <polyline points="976,790 940,790" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
 <circle cx="940" cy="790" r="3.3" style="fill:#1d2329"/>
 <polyline points="940,790 920,790" style="fill:none;stroke:#1d2329;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
@@ -272,7 +304,7 @@
 <text x="800" y="930" text-anchor="start" style="font-size:11.5px;font-weight:400;fill:#66727e">Erst den Ruhepegel an RXD messen, dann anschließen.</text>
 <text x="800" y="945" text-anchor="start" style="font-size:11.5px;font-weight:400;fill:#66727e">In config.h RXD_PIN = 33: Die Firmware zieht RXD ca. dreimal pro Sekunde</text>
 <text x="800" y="960" text-anchor="start" style="font-size:11.5px;font-weight:400;fill:#66727e">für 50 ms auf Low, dann meldet das Modul die Nummer wiederholt.</text>
-<text x="800" y="975" text-anchor="start" style="font-size:11.5px;font-weight:400;fill:#66727e">Q1: jeder kleine NPN (2N3904, BC337, S8050 …), Pinbelegung prüfen.</text>
-<text x="800" y="990" text-anchor="start" style="font-size:11.5px;font-weight:400;fill:#66727e">Mit einem 2N7000 (MOSFET) statt Q1: R4 220 Ω.</text>
+<text x="800" y="975" text-anchor="start" style="font-size:11.5px;font-weight:400;fill:#66727e">Q1: 2N3904 aus dem Set (Entscheidung 03.12.2026), andere NPN gehen auch.</text>
+<text x="800" y="990" text-anchor="start" style="font-size:11.5px;font-weight:400;fill:#66727e">R5 hält Q1 beim Booten gesperrt. Mit einem 2N7000 statt Q1: R4 220 Ω.</text>
 <text x="800" y="1005" text-anchor="start" style="font-size:11.5px;font-weight:400;fill:#66727e">Bei Variante B statt Q1 einen zweiten PC817.</text>
 </svg>
