@@ -291,7 +291,7 @@ Gedruckte Teile aus `cad/Leitwaende/Leitwaende.py` an der Spulenhalterung ([cad/
 
 | Datum | Teil | Ergebnis | neuer Wert im Skript |
 |---|---|---|---|
-| 03.12.2026 | Lage des Lochs Ø 8 in der Seitenwand der Box (Angabe des Entwicklers „28 von der Vorderkante, 33 in der Höhe“, als mm gelesen, in cm passt es nicht zur 9 cm tiefen Box) | 28 mm hinter der Vorderkante, 33 mm hoch (angenommen waren 29 / 30) | Rev. 2: `BOX_LOCH` (28, 33, 8), Haube 44 statt 40 mm hoch |
+| 03.12.2026 | Lage des Lochs Ø 8 in der Seitenwand der Box (gemessen vom Entwickler, Angabe in mm bestätigt) | 28 mm hinter der Vorderkante, 33 mm hoch (angenommen waren 29 / 30) | Rev. 2: `BOX_LOCH` (28, 33, 8), Haube 44 statt 40 mm hoch |
 | 03.12.2026 | Zuleitung und Abstand der Box | Zuleitung lang, der Abstand ist frei wählbar (Angabe des Entwicklers, Länge nicht gemessen) | `BOX_ABSTAND` bleibt 325 mm. Laut `sim/boxabstand.py` verstimmt der Inhalt der Box die Spule schon ab ca. 10 cm kaum noch, die Einkopplung von Störungen fällt bis 30 cm auf ca. 4 % (Feld dort im Vergleich zur Spulenmitte). Das Skript geht mit zwei Kanalteilen von 15 bis 47 cm |
 | offen | Box-Abstand an der fertigen Spule: Testchip an der Lesegrenze fest hinlegen, Box nacheinander 10, 20, 30, 40 cm neben den Rahmen stellen, jeweils mit ESP32 an und aus, Modulstrom notieren | – | Ändert sich zwischen 20 und 40 cm nichts, reicht der kleinere Abstand. Erst danach den Kanal drucken, am endgültigen Platz den Trimmer nachstellen |
 | offen | `Rahmenklemme_rechts_oben` (zuerst drucken, 8 g) auf den senkrechten Schenkel schieben | – | sitzt ohne Wackeln und lässt sich ohne Kraft schieben, sonst `KLEMME_SPIEL` (0,4) ändern |
