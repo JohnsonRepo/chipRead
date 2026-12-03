@@ -285,6 +285,16 @@ Gedruckte Teile aus `cad/Spulenhalterung/Spulenhalterung.py` mit der fertig gewi
 | 02.12.2026 | Rahmen und Deckel (Rev. 3) mit der eingelegten Spule | Breite passt, in der Höhe wird die Spule im Rahmen **zusammengedrückt**. Die Nut muss ca. 1,2 cm höher sein (Angabe des Entwicklers, Spule nicht nachgemessen) | Rev. 5: `OBEN_LAENGER` 12 mm. Nur die oberen Teile werden länger: Rahmen_A_oben, Rahmen_B_oben, Deckel_A_oben, Deckel_B_oben neu drucken. Die unteren Rahmen_A, Rahmen_B, Deckel_A, Deckel_B, Standfüße, Keile und Riegel bleiben. Nut außen 364 × 366 statt 364 × 354 mm |
 | offen | Spule außen nachmessen (Breite und Höhe), vor dem Druck der oberen Teile | – | Nut außen 366 mm hoch: mit 2 mm Spiel je Seite für ca. 362 mm Spule. Ist die Spule höher, `OBEN_LAENGER` entsprechend vergrößern |
 
+## Leitwände: Passprobe
+
+Gedruckte Teile aus `cad/Leitwaende/Leitwaende.py` an der Spulenhalterung ([cad/README](../cad/README.md#leitwaende)).
+
+| Datum | Teil | Ergebnis | neuer Wert im Skript |
+|---|---|---|---|
+| offen | Abstand Rahmenaußenseite bis Seitenwand der Box, Länge der freien Zuleitung ab dem Austritt an der Ecke, Lage des Lochs in der Box | – | `BOX_ABSTAND` (325 geschätzt), `BOX_LOCH` (29 / 30 / Ø 8). Weg der Leitung im Kanal laut Skript ca. 392 mm |
+| offen | `Rahmenklemme_rechts_oben` (zuerst drucken, 8 g) auf den senkrechten Schenkel schieben | – | sitzt ohne Wackeln und lässt sich ohne Kraft schieben, sonst `KLEMME_SPIEL` (0,4) ändern |
+| offen | Reichweite mit dem Testchip im Rahmen vor und nach dem Aufbau der Wände | – | Die Wände sind aus Kunststoff und sollten nichts verstimmen |
+
 ## Napf- und Teststation: Versorgung
 
 Schaltplan `hardware/schaltplan_napfstation.svg`. Reichweite mit gleichem Chip, gleicher Lage und gleicher Messart.
