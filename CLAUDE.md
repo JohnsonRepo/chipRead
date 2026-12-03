@@ -60,7 +60,7 @@ Ausführlich in `docs/01`–`13`. Diese Datei ist die Kurzfassung.
 
 ## Frästest mit zwei Testplatten (13.11.2026, nicht mehr aktuell)
 
-- **Nicht mehr aktuell** (Entscheidung des Entwicklers 29.11.2026), nie gebaut. Zwei Spanplatten 450 × 250 × 19 mm mit von unten eingefräster Antenne (gekaufte 100 × 100 mm bzw. Ringspule Ø 160 mm auf einem Spulenträger), die eigenen Katzen sollten davon fressen. Plan `docs/13`, CAD `cad/ChipLeser_Fraestest`, Rechnung `sim/fraestest.py` bleiben im Repo. Entstand parallel in einem eigenen Zweig, beim Zusammenführen (29.11.2026) umbenannt (vorher `docs/11-teststation-fraesen.md`, `sim/teststation.py`, Testplan-Schritte 14–17, jetzt 19–22).
+- **Nicht mehr aktuell** (Entscheidung des Entwicklers 29.11.2026), nie gebaut. Zwei Spanplatten 450 × 250 × 19 mm mit von unten eingefräster Antenne (gekaufte 100 × 100 mm bzw. Ringspule Ø 160 mm auf einem Spulenträger), die eigenen Katzen sollten davon fressen. Plan `docs/13`, CAD `cad/ChipLeser_Fraestest` (Rev. 2 vom 03.12.2026: nur neuer Materialblock, Geometrie wie Rev. 1), Rechnung `sim/fraestest.py` bleiben im Repo. Entstand parallel in einem eigenen Zweig, beim Zusammenführen (29.11.2026) umbenannt (vorher `docs/11-teststation-fraesen.md`, `sim/teststation.py`, Testplan-Schritte 14–17, jetzt 19–22).
 
 ## Teststation am Napf (Planung seit 20.11.2026)
 

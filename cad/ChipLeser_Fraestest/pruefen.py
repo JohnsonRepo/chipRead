@@ -15,6 +15,8 @@ Reihenfolge wie im Skript) und prüft:
   - dass Elektronikhalter und Haube neben der Platte bleiben
   - den Überhang des Spulenträgers beim Drucken (höchstens 45°)
   - die Druckteile gegen den Bauraum des A1
+  - dass jedes Material in MATERIAL_PRAEFIX ein Schlüssel in MATERIALIEN
+    (Standardblock) ist
   - den Bericht des Skripts (Zeilen mit "!" sind Fehler, bis auf die zwei
     festen Hinweise zum Messen und zur Sicherheit)
 
@@ -363,6 +365,14 @@ def main():
         fehler += zu_gross
         print('  {} x {:22s} {:6.1f} x {:6.1f} x {:5.1f}{}'.format(
             stueck, name, d[2], d[1], d[0], '  ZU GROSS' if zu_gross else ''))
+
+    unbekannt = sorted({m for _, m in mod.MATERIAL_PRAEFIX} - set(mod.MATERIALIEN))
+    fehler += len(unbekannt)
+    print('\nMaterialien (MATERIAL_PRAEFIX):', ', '.join('{} {:.2f} g/cm³'.format(m, mod.MATERIALIEN[m][0])
+                                                     for m in sorted({m for _, m in mod.MATERIAL_PRAEFIX})
+                                                     if m in mod.MATERIALIEN))
+    if unbekannt:
+        print('  FEHLER nicht in MATERIALIEN:', ', '.join(unbekannt))
 
     print('\nBericht des Skripts:')
     for zeile in mod.hinweise_sammeln(b):

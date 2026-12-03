@@ -15,9 +15,14 @@ die nur die Aufrufe kennt, die das Skript braucht. Er findet:
     Modell aus pruefen.py: Jede Extrusion wird aus Skizze, Startversatz und
     Tiefe in Modellkoordinaten zurückgerechnet und verglichen. Das läuft mit
     beiden möglichen Lagen der XZ-Skizze (Normale +y oder -y).
+  - Körper ohne Material, mit einem Material, das nicht in MATERIALIEN steht,
+    oder mit einer anderen Dichte als dort, und jede Zeile mit "!" im
+    Validierungsbericht (bis auf die festen Hinweise aus pruefen.py)
 
 Die Attrappe ersetzt keinen Lauf in Fusion: Sie bildet ab, wie die API laut
-Dokumentation arbeitet, nicht mehr.
+Dokumentation arbeitet, nicht mehr. Die Bibliothek der Attrappe ist englisch
+und vollständig. Andere Fälle (deutsche Namen, fehlende Bibliothek, Material
+ohne Dichte) testet cad/standardbloecke.py am Materialblock selbst.
 
 Aufruf:  python3 trockenlauf.py        (nur Python 3, keine Pakete)
 """
@@ -31,6 +36,7 @@ import types
 import pruefen
 
 EPS = 1e-6
+STAHL = 7.85        # g/cm³, Fusion-Standard für Körper ohne Material
 
 
 class Punkt:
@@ -61,19 +67,42 @@ class Liste:
     def itemByName(self, name):
         return next((x for x in self.e if x.name == name), None)
 
+    def itemById(self, id_):
+        return next((x for x in self.e if x.id == id_), None)
+
 
 class Material:
-    def __init__(self, name):
-        self.name = name
-        self.materialProperties = Liste([types.SimpleNamespace(name='Density', value=1.06)])
+    """Material mit Dichte-Eigenschaft wie in der Fusion-Bibliothek (Wert in kg/m³).
+    Der Materialblock kennt die Einheit nicht, er misst die Dichte am Körper nach."""
+
+    def __init__(self, name, dichte=1.06, eigenschaften=None):
+        self.name, self.id = name, 'Mat-' + name
+        self.materialProperties = Liste(eigenschaften or [types.SimpleNamespace(
+            id='structural_Density', name='Density', value=dichte * 1000.0, units='kg/m^3')])
+
+    def kopie(self, name):
+        """addByCopy: eigene Eigenschaften, die Bibliothek bleibt unverändert."""
+        return Material(name, eigenschaften=[types.SimpleNamespace(**vars(p))
+                                             for p in self.materialProperties.e])
+
+    def dichte(self):
+        """g/cm³ aus der Dichte-Eigenschaft."""
+        return self.materialProperties.itemById('structural_Density').value / 1000.0
 
 
 class Koerper:
+    VOLUMEN = 10.0      # cm³, gleich für alle Körper (die Masse zählt hier nur über die Dichte)
+
     def __init__(self, name):
         self.name, self.isLightBulbOn, self.material = name, True, None
         self.opacity, self.appearance = 1.0, None
         self.boundingBox = types.SimpleNamespace(minPoint=Punkt(0, 0, 0), maxPoint=Punkt(1, 1, 1))
-        self.physicalProperties = types.SimpleNamespace(mass=0.001)
+
+    @property
+    def physicalProperties(self):
+        """Masse in kg und Volumen in cm³ wie in der API, ohne Material Stahl."""
+        d = self.material.dichte() if self.material else STAHL
+        return types.SimpleNamespace(mass=self.VOLUMEN * d / 1000.0, volume=self.VOLUMEN)
 
 
 class Skizzenpunkt:
@@ -346,19 +375,22 @@ def attrappe(normale_y):
     core.DocumentTypes = types.SimpleNamespace(FusionDesignDocumentType='Design')
 
     bibliothek = types.SimpleNamespace(
-        name='Fusion Material Library',
-        materials=Liste([Material('ABS Plastic'), Material('Copper')]),
+        name='Fusion Material Library', isNative=True,
+        materials=Liste([Material('ABS Plastic', 1.06), Material('Copper', 8.93)]),
         appearances=Liste([types.SimpleNamespace(name='Oak')]))
 
-    def kopie(liste):
-        def addByCopy(vorlage, name):
-            neu = Material(name)
-            liste.e.append(neu)
-            return neu
-        return addByCopy
+    def material_kopie(vorlage, name):
+        neu = vorlage.kopie(name)
+        f.materialien.e.append(neu)
+        return neu
 
-    f.materialien.addByCopy = kopie(f.materialien)
-    f.optiken.addByCopy = kopie(f.optiken)
+    def optik_kopie(vorlage, name):
+        neu = types.SimpleNamespace(name=name)
+        f.optiken.e.append(neu)
+        return neu
+
+    f.materialien.addByCopy = material_kopie
+    f.optiken.addByCopy = optik_kopie
 
     def extrude_input(profil, op):
         assert isinstance(profil, Profil), 'kein Profil'
@@ -481,10 +513,15 @@ def lauf(normale_y, stl=False):
         for (op_s, form_s, n_s), (op_i, form_i, n_i) in zip(soll[name], ist[name]):
             if op_s != op_i or n_s != n_i or not gleich(form_s, form_i):
                 fehler.append('{} / {}: {} {} statt {} {}'.format(name, n_s, op_i, form_i, op_s, form_s))
-    # Körper, Material, Sichtbarkeit
+    # Körper, Material (Name und Dichte laut MATERIALIEN), Sichtbarkeit
     for k in f.koerper.e:
         if k.material is None:
             fehler.append('ohne Material: ' + k.name)
+        elif k.material.name not in mod.MATERIALIEN:
+            fehler.append('{}: Material {} steht nicht in MATERIALIEN'.format(k.name, k.material.name))
+        elif abs(k.material.dichte() / mod.MATERIALIEN[k.material.name][0] - 1) > 0.01:
+            fehler.append('{}: {} mit {:.2f} statt {:.2f} g/cm³'.format(
+                k.name, k.material.name, k.material.dichte(), mod.MATERIALIEN[k.material.name][0]))
     lehre_k = f.koerper.itemByName('Bohrlehre_Elektronikhalter')
     if lehre_k is not None and lehre_k.isLightBulbOn:
         fehler.append('Bohrlehre nicht ausgeblendet')
