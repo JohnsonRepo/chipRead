@@ -1,4 +1,4 @@
-# Leitwaende.py – Leitwände und Kabelkanal für die Spulenhalterung (Rev. 1, 03.12.2026)
+# Leitwaende.py – Leitwände und Kabelkanal für die Spulenhalterung (Rev. 2, 03.12.2026)
 #
 # Wunsch des Entwicklers (03.12.2026, Fotos vom Aufbau): Die Antennenzuleitung zwischen dem Spulenrahmen
 # und der Box der Napfstation soll verdeckt sein, und zwei Wände sollen die Katzen zwingen, durch den
@@ -60,10 +60,12 @@ except ImportError:            # außerhalb von Fusion: nur Prüfung und Zeichnu
     adsk = None
 
 SKRIPT_NAME = 'Leitwaende'       # = Dateiname des Skripts
-REVISION = 1                     # bei jeder Änderung hochzählen
+REVISION = 2                     # bei jeder Änderung hochzählen
 # r1: Erste Fassung (03.12.2026): zwei Winkelwände (Seite + halbe Rückwand) aus je vier gedruckten Platten,
 #     Rahmenklemmen mit Eckschacht, Kabelkanal in zwei Teilen mit Haube an der Box, Dach vorbereitet (Löcher
 #     in den oberen Stegen).
+# r2: Loch in der Box gemessen (03.12.2026): 28 mm hinter der Vorderkante, 33 mm hoch (vorher 29 / 30 angenommen).
+#     Haube 44 statt 40 mm hoch, damit ihr Hohlraum über das Loch reicht, 1 statt 1,5 mm hinter der vorderen Leiste.
 
 STL_EXPORT = False               # True: schreibt die Druckteile als STL in EXPORT_ORDNER
 EXPORT_ORDNER = os.path.expanduser('~/Desktop/FusionExport/Leitwaende')
@@ -128,14 +130,14 @@ KABEL_SEITE = 1                  # +1: Box rechts vom Rahmen (wie auf den Fotos)
 KABEL_Y = -18.0                  # Leitung in der Mitte der Rahmentiefe
 BOX_ABSTAND = 325.0              # Rahmenaußenseite bis Seitenwand der Box (aus den Fotos geschätzt, messen!)
 BOX = (130.0, 90.8, 114.0)       # Box der Napfstation (Rev. 13 gedruckt): Breite (x), Tiefe (y), Höhe
-BOX_LOCH = (29.0, 30.0, 8.0)     # Loch in der Seitenwand der Box: hinter der Vorderkante, Höhe, Ø
+BOX_LOCH = (28.0, 33.0, 8.0)     # Loch in der Seitenwand der Box: hinter der Vorderkante, Höhe, Ø (gemessen 03.12.2026)
 BOX_LEISTEN = ((12.0, 52.0), 12.0, 5.0)  # Schwalbenschwanzleisten an der Box: Mitten ab Vorderkante, Breite, Tiefe
 KANAL = (40.0, 12.0, 8.0)        # Grundbreite, obere Breite, Höhe (Rampen ca. 30°)
 KANAL_NUT = (6.0, 4.0)           # Leitungsnut unten: Breite, Höhe
 ZUNGE = (24.0, 8.0, 178.0)       # Zunge durch den Schlitz der Klemme: Breite, Höhe, Anfang (x)
 KLEMME_SCHLITZ = (26.0, 10.0)    # Schlitz unten in der Außenwand der unteren Klemme (darüber 45°)
 SCHWALBE = (14.0, 20.0, 10.0, 0.2)  # Verbindung der Kanalteile: Hals, Kopf, Länge, Spiel
-HAUBE = (45.0, 40.0, 4.0, 25.0)  # Haube an der Box: Länge, Höhe, Wand, Breite (passt zwischen die Leisten)
+HAUBE = (45.0, 44.0, 4.0, 25.0)  # Haube an der Box: Länge, Höhe, Wand, Breite (passt zwischen die Leisten)
 HAUBE_HOHL_B = 10.0              # Hohlraum für die Leitung in der Haube
 ZULEITUNG_AUSTRITT = 45.0        # Annahme: Leitung kommt unter 45° aus der Rundung der Ecke (nur für die Länge)
 
@@ -347,7 +349,7 @@ def masse():
     m['y_box'] = KABEL_Y - BOX_LOCH[0]                # Vorderkante der Box
     leisten = [m['y_box'] + c for c in BOX_LEISTEN[0]]
     m['leisten'] = [(c - BOX_LEISTEN[1] / 2.0, c + BOX_LEISTEN[1] / 2.0) for c in leisten]
-    m['haube_y'] = (m['leisten'][0][1] + 1.5, m['leisten'][0][1] + 1.5 + HAUBE[3])
+    m['haube_y'] = (m['leisten'][0][1] + 1.0, m['leisten'][0][1] + 1.0 + HAUBE[3])   # 1 mm hinter der vorderen Leiste
     m['kanal_start'] = ZUNGE[2]
     m['zunge_ende'] = m['xr'] + 1.6                   # Rampe beginnt hinter dem Flansch der Klemme
     m['kanal_ende'] = m['x_box'] - BOX_LEISTEN[2] - 0.5
@@ -873,7 +875,7 @@ def pruefen(mit_kollision=True):
             continue
         box = teil_box(teil)
         mass = sorted(b[1] - b[0] for b in box)
-        if mass[1] > BAURAUM or mass[0] > BAURAUM:
+        if mass[2] > BAURAUM:
             fehler.append('{} passt nicht auf den A1: {:.1f} x {:.1f} x {:.1f} mm'.format(name, *mass[::-1]))
         g = teil_volumen(teil) * PETG_DICHTE
         gesamt += g

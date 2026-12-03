@@ -3,7 +3,7 @@
     "type": "script",
     "author": "Johnson",
     "description": {
-        "": "Leitwände für die Spulenhalterung (Rev. 1): zwei gedruckte Winkelwände (Seite + halbe Rückwand, je vier Platten für Bambu Lab A1, Sichtschlitze 10 mm, Stege außen, M4 aus Polyamid) führen die Katze durch den Spulenrahmen zum Napf; Rahmenklemmen mit Eckschacht und ein flacher Kabelkanal mit Haube verdecken die Antennenzuleitung bis zur Box der Napfstation; Dach vorbereitet"
+        "": "Leitwände für die Spulenhalterung (Rev. 2): zwei gedruckte Winkelwände (Seite + halbe Rückwand, je vier Platten für Bambu Lab A1, Sichtschlitze 10 mm, Stege außen, M4 aus Polyamid) führen die Katze durch den Spulenrahmen zum Napf; Rahmenklemmen mit Eckschacht und ein flacher Kabelkanal mit Haube verdecken die Antennenzuleitung bis zur Box der Napfstation; Dach vorbereitet"
     },
     "supportedOS": "windows|mac",
     "editEnabled": true

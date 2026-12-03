@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1063" height="1555" viewBox="0 0 1063 1555">
 <rect width="100%" height="100%" fill="white"/>
-<text x="30" y="22" font-size="15" font-family="sans-serif">Leitwaende Rev. 1: Gang 370 x 230 mm, Wände 410 mm hoch, Box 325 mm neben dem Rahmen (Maßstab 1.1 px/mm)</text>
+<text x="30" y="22" font-size="15" font-family="sans-serif">Leitwaende Rev. 2: Gang 370 x 230 mm, Wände 410 mm hoch, Box 325 mm neben dem Rahmen (Maßstab 1.1 px/mm)</text>
 <g>
 <text x="30" y="42" font-size="14" font-family="sans-serif" font-weight="bold">Draufsicht (Katze kommt von oben, Leitung rot)</text>
 <clipPath id="clip0"><rect x="30.0" y="50.0" width="978.3" height="418.0"/></clipPath>
@@ -20,7 +20,7 @@
 <path d="M67.0,168.0 L75.8,168.0 L75.8,171.4 L67.0,171.4 Z " fill="#e05050" fill-opacity="0.9" fill-rule="evenodd" stroke="#802020" stroke-width="0.6"/>
 <path d="M661.4,129.2 L837.3,129.2 L837.3,173.2 L661.4,173.2 Z " fill="#8fd18f" fill-opacity="0.9" fill-rule="evenodd" stroke="#2e7d32" stroke-width="0.6"/>
 <path d="M660.3,143.3 L661.4,143.3 L672.6,140.0 L672.6,162.4 L661.4,159.1 L660.3,159.1 Z " fill="white" fill-rule="evenodd" stroke="#2e7d32" stroke-width="0.4"/>
-<path d="M793.8,140.8 L843.3,140.8 L843.3,168.2 L793.8,168.2 Z " fill="#8fd18f" fill-opacity="0.9" fill-rule="evenodd" stroke="#2e7d32" stroke-width="0.6"/>
+<path d="M793.8,141.3 L843.3,141.3 L843.3,168.8 L793.8,168.8 Z " fill="#8fd18f" fill-opacity="0.9" fill-rule="evenodd" stroke="#2e7d32" stroke-width="0.6"/>
 <path d="M488.0,426.6 L491.5,426.6 L491.5,435.4 L488.0,435.4 Z " fill="#e05050" fill-opacity="0.9" fill-rule="evenodd" stroke="#802020" stroke-width="0.6"/>
 <path d="M74.6,426.6 L78.0,426.6 L78.0,435.4 L74.6,435.4 Z " fill="#e05050" fill-opacity="0.9" fill-rule="evenodd" stroke="#802020" stroke-width="0.6"/>
 <path d="M285.6,428.0 L289.1,428.0 L289.1,436.8 L285.6,436.8 Z " fill="#e05050" fill-opacity="0.9" fill-rule="evenodd" stroke="#802020" stroke-width="0.6"/>
@@ -34,9 +34,9 @@
 <path d="M89.0,128.3 L129.4,128.3 L129.4,131.0 L89.0,131.0 Z " fill="#f2b36b" fill-opacity="0.9" fill-rule="evenodd" stroke="#a35d0f" stroke-width="0.6"/>
 <path d="M89.0,171.4 L129.4,171.4 L129.4,174.1 L89.0,174.1 Z " fill="#f2b36b" fill-opacity="0.9" fill-rule="evenodd" stroke="#a35d0f" stroke-width="0.6"/>
 <path d="M126.8,131.0 L129.4,131.0 L129.4,171.4 L126.8,171.4 Z " fill="#f2b36b" fill-opacity="0.9" fill-rule="evenodd" stroke="#a35d0f" stroke-width="0.6"/>
-<path d="M843.3,119.3 L986.3,119.3 L986.3,219.2 L843.3,219.2 Z " fill="#d0d0d0" fill-opacity="0.9" fill-rule="evenodd" stroke="#808080" stroke-width="0.6"/>
-<path d="M837.8,125.9 L843.3,125.9 L843.3,139.1 L837.8,139.1 Z " fill="#d0d0d0" fill-opacity="0.9" fill-rule="evenodd" stroke="#808080" stroke-width="0.6"/>
-<path d="M837.8,169.9 L843.3,169.9 L843.3,183.1 L837.8,183.1 Z " fill="#d0d0d0" fill-opacity="0.9" fill-rule="evenodd" stroke="#808080" stroke-width="0.6"/>
+<path d="M843.3,120.4 L986.3,120.4 L986.3,220.3 L843.3,220.3 Z " fill="#d0d0d0" fill-opacity="0.9" fill-rule="evenodd" stroke="#808080" stroke-width="0.6"/>
+<path d="M837.8,127.0 L843.3,127.0 L843.3,140.2 L837.8,140.2 Z " fill="#d0d0d0" fill-opacity="0.9" fill-rule="evenodd" stroke="#808080" stroke-width="0.6"/>
+<path d="M837.8,171.0 L843.3,171.0 L843.3,184.2 L837.8,184.2 Z " fill="#d0d0d0" fill-opacity="0.9" fill-rule="evenodd" stroke="#808080" stroke-width="0.6"/>
 <path d="M488.0,426.6 L491.5,426.6 L491.5,435.4 L488.0,435.4 Z " fill="#e05050" fill-opacity="0.9" fill-rule="evenodd" stroke="#802020" stroke-width="0.6"/>
 <path d="M74.6,426.6 L78.0,426.6 L78.0,435.4 L74.6,435.4 Z " fill="#e05050" fill-opacity="0.9" fill-rule="evenodd" stroke="#802020" stroke-width="0.6"/>
 <path d="M285.6,428.0 L289.1,428.0 L289.1,436.8 L285.6,436.8 Z " fill="#e05050" fill-opacity="0.9" fill-rule="evenodd" stroke="#802020" stroke-width="0.6"/>
@@ -143,8 +143,8 @@
 <path d="M478.8,991.0 L503.0,991.0 L503.0,982.2 L478.8,982.2 Z " fill="#8fd18f" fill-opacity="0.9" fill-rule="evenodd" stroke="#2e7d32" stroke-width="0.6"/>
 <path d="M503.0,991.0 L672.4,991.0 L672.4,982.2 L503.0,982.2 Z " fill="#8fd18f" fill-opacity="0.9" fill-rule="evenodd" stroke="#2e7d32" stroke-width="0.6"/>
 <path d="M661.4,991.0 L837.3,991.0 L837.3,982.2 L661.4,982.2 Z " fill="#8fd18f" fill-opacity="0.9" fill-rule="evenodd" stroke="#2e7d32" stroke-width="0.6"/>
-<path d="M793.8,991.0 L843.3,991.0 L843.3,947.0 L829.0,947.0 L793.8,982.2 Z " fill="#8fd18f" fill-opacity="0.9" fill-rule="evenodd" stroke="#2e7d32" stroke-width="0.6"/>
-<path d="M795.7,992.1 L844.4,992.1 L844.4,951.4 L830.9,951.4 L795.7,986.6 Z " fill="white" fill-rule="evenodd" stroke="#2e7d32" stroke-width="0.4"/>
+<path d="M793.8,991.0 L843.3,991.0 L843.3,942.6 L833.4,942.6 L793.8,982.2 Z " fill="#8fd18f" fill-opacity="0.9" fill-rule="evenodd" stroke="#2e7d32" stroke-width="0.6"/>
+<path d="M795.7,992.1 L844.4,992.1 L844.4,947.0 L835.3,947.0 L795.7,986.6 Z " fill="white" fill-rule="evenodd" stroke="#2e7d32" stroke-width="0.4"/>
 <path d="M477.0,991.0 L501.2,991.0 L501.2,870.0 L477.0,870.0 Z " fill="#f2b36b" fill-opacity="0.9" fill-rule="evenodd" stroke="#a35d0f" stroke-width="0.6"/>
 <path d="M436.6,991.0 L477.0,991.0 L477.0,909.6 L476.7,914.5 L475.8,919.4 L474.2,924.1 L472.0,928.5 L469.2,932.6 L466.0,936.4 L462.2,939.6 L458.1,942.4 L453.7,944.6 L449.0,946.2 L444.1,947.1 L439.2,947.4 L439.2,960.2 L436.6,960.2 Z " fill="#f2b36b" fill-opacity="0.9" fill-rule="evenodd" stroke="#a35d0f" stroke-width="0.6"/>
 <path d="M436.6,991.0 L477.0,991.0 L477.0,909.6 L476.7,914.5 L475.8,919.4 L474.2,924.1 L472.0,928.5 L469.2,932.6 L466.0,936.4 L462.2,939.6 L458.1,942.4 L453.7,944.6 L449.0,946.2 L444.1,947.1 L439.2,947.4 L439.2,960.2 L436.6,960.2 Z " fill="#f2b36b" fill-opacity="0.9" fill-rule="evenodd" stroke="#a35d0f" stroke-width="0.6"/>
@@ -168,7 +168,7 @@
 <path d="M377.3,991.0 L394.9,991.0 L394.9,964.6 L377.3,964.6 Z " fill="#d0d0d0" fill-opacity="0.9" fill-rule="evenodd" stroke="#808080" stroke-width="0.6"/>
 <path d="M377.3,964.6 L394.9,964.6 L394.9,956.6 L377.3,956.6 Z " fill="#d0d0d0" fill-opacity="0.9" fill-rule="evenodd" stroke="#808080" stroke-width="0.6"/>
 <path d="M377.3,964.6 L394.9,964.6 L394.9,956.6 L377.3,956.6 Z " fill="#d0d0d0" fill-opacity="0.9" fill-rule="evenodd" stroke="#808080" stroke-width="0.6"/>
-<polyline points="472.2,942.6 472.2,988.8 802.6,988.8 843.3,958.0 856.5,958.0" fill="none" stroke="#d02020" stroke-width="2" stroke-dasharray="6,3"/>
+<polyline points="472.2,942.6 472.2,988.8 802.6,988.8 843.3,954.7 856.5,954.7" fill="none" stroke="#d02020" stroke-width="2" stroke-dasharray="6,3"/>
 </g></g>
 <g>
 <text x="30" y="1038" font-size="14" font-family="sans-serif" font-weight="bold">Ansicht von rechts (ohne Box)</text>
@@ -328,7 +328,7 @@
 <path d="M109.2,1519.5 L153.2,1519.5 L137.8,1510.7 L124.6,1510.7 Z " fill="#8fd18f" fill-opacity="0.9" fill-rule="evenodd" stroke="#2e7d32" stroke-width="0.6"/>
 <path d="M127.9,1520.6 L134.5,1520.6 L134.5,1515.1 L127.9,1515.1 Z " fill="white" fill-rule="evenodd" stroke="#2e7d32" stroke-width="0.4"/>
 <path d="M109.2,1519.5 L153.2,1519.5 L137.8,1510.7 L124.6,1510.7 Z " fill="#8fd18f" fill-opacity="0.9" fill-rule="evenodd" stroke="#2e7d32" stroke-width="0.6"/>
-<path d="M120.8,1519.5 L148.2,1519.5 L148.2,1475.5 L120.8,1475.5 Z " fill="#8fd18f" fill-opacity="0.9" fill-rule="evenodd" stroke="#2e7d32" stroke-width="0.6"/>
+<path d="M121.3,1519.5 L148.8,1519.5 L148.8,1471.1 L121.3,1471.1 Z " fill="#8fd18f" fill-opacity="0.9" fill-rule="evenodd" stroke="#2e7d32" stroke-width="0.6"/>
 <path d="M127.9,1520.6 L134.5,1520.6 L134.5,1515.1 L127.9,1515.1 Z " fill="white" fill-rule="evenodd" stroke="#2e7d32" stroke-width="0.4"/>
 </g></g>
 <g>
@@ -348,7 +348,7 @@
 <path d="M225.5,1207.7 L245.3,1207.7 L245.3,1177.9 L225.5,1177.9 Z " fill="#d0d0d0" fill-opacity="0.9" fill-rule="evenodd" stroke="#808080" stroke-width="0.6"/>
 <path d="M457.9,1207.7 L477.7,1207.7 L477.7,1177.9 L457.9,1177.9 Z " fill="#d0d0d0" fill-opacity="0.9" fill-rule="evenodd" stroke="#808080" stroke-width="0.6"/>
 <path d="M983.3,1207.7 L1144.5,1207.7 L1144.5,1066.3 L983.3,1066.3 Z " fill="#d0d0d0" fill-opacity="0.9" fill-rule="evenodd" stroke="#808080" stroke-width="0.6"/>
-<path d="M975.8,1175.5 L987.0,1175.5 L987.0,1165.5 L975.8,1165.5 Z " fill="white" fill-rule="evenodd" stroke="#808080" stroke-width="0.4"/>
+<path d="M975.8,1171.7 L987.0,1171.7 L987.0,1161.8 L975.8,1161.8 Z " fill="white" fill-rule="evenodd" stroke="#808080" stroke-width="0.4"/>
 <path d="M580.8,1207.7 L583.7,1207.7 L583.7,1071.3 L580.8,1071.3 Z " fill="#f2b36b" fill-opacity="0.9" fill-rule="evenodd" stroke="#a35d0f" stroke-width="0.6"/>
 <path d="M524.7,1207.7 L527.7,1207.7 L527.7,1173.0 L524.7,1173.0 Z " fill="#f2b36b" fill-opacity="0.9" fill-rule="evenodd" stroke="#a35d0f" stroke-width="0.6"/>
 <path d="M580.1,1208.9 L584.3,1208.9 L584.3,1179.2 L580.1,1179.2 Z " fill="white" fill-rule="evenodd" stroke="#a35d0f" stroke-width="0.4"/>
@@ -361,15 +361,15 @@
 <path d="M571.1,1208.9 L791.8,1208.9 L791.8,1202.7 L571.1,1202.7 Z " fill="white" fill-rule="evenodd" stroke="#2e7d32" stroke-width="0.4"/>
 <path d="M778.2,1207.7 L976.4,1207.7 L976.4,1197.8 L778.2,1197.8 Z " fill="#8fd18f" fill-opacity="0.9" fill-rule="evenodd" stroke="#2e7d32" stroke-width="0.6"/>
 <path d="M776.9,1208.9 L790.8,1208.9 L790.8,1196.5 L776.9,1196.5 Z " fill="white" fill-rule="evenodd" stroke="#2e7d32" stroke-width="0.4"/>
-<path d="M927.5,1207.7 L983.3,1207.7 L983.3,1158.1 L967.1,1158.1 L927.5,1197.8 Z " fill="#8fd18f" fill-opacity="0.9" fill-rule="evenodd" stroke="#2e7d32" stroke-width="0.6"/>
-<path d="M929.5,1208.9 L984.5,1208.9 L984.5,1163.1 L969.2,1163.1 L929.5,1202.7 Z " fill="white" fill-rule="evenodd" stroke="#2e7d32" stroke-width="0.4"/>
+<path d="M927.5,1207.7 L983.3,1207.7 L983.3,1153.1 L972.1,1153.1 L927.5,1197.8 Z " fill="#8fd18f" fill-opacity="0.9" fill-rule="evenodd" stroke="#2e7d32" stroke-width="0.6"/>
+<path d="M929.5,1208.9 L984.5,1208.9 L984.5,1158.1 L974.2,1158.1 L929.5,1202.7 Z " fill="white" fill-rule="evenodd" stroke="#2e7d32" stroke-width="0.4"/>
 <path d="M776.9,1208.9 L930.8,1208.9 L930.8,1202.7 L776.9,1202.7 Z " fill="white" fill-rule="evenodd" stroke="#2e7d32" stroke-width="0.4"/>
-<polyline points="564.9,1153.1 564.9,1205.2 937.4,1205.2 983.3,1170.5 998.1,1170.5" fill="none" stroke="#d02020" stroke-width="2" stroke-dasharray="6,3"/>
+<polyline points="564.9,1153.1 564.9,1205.2 937.4,1205.2 983.3,1166.8 998.1,1166.8" fill="none" stroke="#d02020" stroke-width="2" stroke-dasharray="6,3"/>
 </g></g>
 <text x="488" y="1236" font-size="12" font-family="sans-serif">Rahmen grau, Klemmen orange, Kanal grün, Box rechts.</text>
 <text x="488" y="1252" font-size="12" font-family="sans-serif">Die Leitung kommt aus der Rundung der Ecke, fällt im</text>
 <text x="488" y="1268" font-size="12" font-family="sans-serif">Eckschacht auf den Boden, läuft unter der Zunge durch den</text>
 <text x="488" y="1284" font-size="12" font-family="sans-serif">Schlitz der Klemme in die Nut unter dem Kanal und steigt</text>
-<text x="488" y="1300" font-size="12" font-family="sans-serif">in der Haube zum Loch Ø 8 in der Box (30 mm hoch).</text>
-<text x="488" y="1316" font-size="12" font-family="sans-serif">Länge im Kanal ca. 392 mm (Austritt angenommen).</text>
+<text x="488" y="1300" font-size="12" font-family="sans-serif">in der Haube zum Loch Ø 8 in der Box (33 mm hoch).</text>
+<text x="488" y="1316" font-size="12" font-family="sans-serif">Länge im Kanal ca. 394 mm (Austritt angenommen).</text>
 </svg>
