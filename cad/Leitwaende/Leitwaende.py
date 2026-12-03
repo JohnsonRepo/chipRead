@@ -1,4 +1,4 @@
-# Leitwaende.py – Leitwände und Kabelkanal für die Spulenhalterung (Rev. 2, 03.12.2026)
+# Leitwaende.py – Leitwände und Kabelkanal für die Spulenhalterung (Rev. 3, 03.12.2026)
 #
 # Wunsch des Entwicklers (03.12.2026, Fotos vom Aufbau): Die Antennenzuleitung zwischen dem Spulenrahmen
 # und der Box der Napfstation soll verdeckt sein, und zwei Wände sollen die Katzen zwingen, durch den
@@ -60,12 +60,13 @@ except ImportError:            # außerhalb von Fusion: nur Prüfung und Zeichnu
     adsk = None
 
 SKRIPT_NAME = 'Leitwaende'       # = Dateiname des Skripts
-REVISION = 2                     # bei jeder Änderung hochzählen
+REVISION = 3                     # bei jeder Änderung hochzählen
 # r1: Erste Fassung (03.12.2026): zwei Winkelwände (Seite + halbe Rückwand) aus je vier gedruckten Platten,
 #     Rahmenklemmen mit Eckschacht, Kabelkanal in zwei Teilen mit Haube an der Box, Dach vorbereitet (Löcher
 #     in den oberen Stegen).
 # r2: Loch in der Box gemessen (03.12.2026): 28 mm hinter der Vorderkante, 33 mm hoch (vorher 29 / 30 angenommen).
 #     Haube 44 statt 40 mm hoch, damit ihr Hohlraum über das Loch reicht, 1 statt 1,5 mm hinter der vorderen Leiste.
+# r3: Box steht 30 cm neben dem Rahmen (Angabe des Entwicklers 03.12.2026), BOX_ABSTAND 300 statt 325 mm.
 
 STL_EXPORT = False               # True: schreibt die Druckteile als STL in EXPORT_ORDNER
 EXPORT_ORDNER = os.path.expanduser('~/Desktop/FusionExport/Leitwaende')
@@ -128,7 +129,7 @@ SCHRAUBEN_REIHE = (0.25, 0.75)            # Ecke und Mitte: Höhen als Anteil de
 # --- Kabelkanal zur Box der Napfstation ----------------------------------------------------------
 KABEL_SEITE = 1                  # +1: Box rechts vom Rahmen (wie auf den Fotos), -1: links
 KABEL_Y = -18.0                  # Leitung in der Mitte der Rahmentiefe
-BOX_ABSTAND = 325.0              # Rahmenaußenseite bis Seitenwand der Box (aus den Fotos geschätzt, messen!)
+BOX_ABSTAND = 300.0              # Rahmenaußenseite bis Seitenwand der Box (Angabe des Entwicklers 03.12.2026)
 BOX = (130.0, 90.8, 114.0)       # Box der Napfstation (Rev. 13 gedruckt): Breite (x), Tiefe (y), Höhe
 BOX_LOCH = (28.0, 33.0, 8.0)     # Loch in der Seitenwand der Box: hinter der Vorderkante, Höhe, Ø (gemessen 03.12.2026)
 BOX_LEISTEN = ((12.0, 52.0), 12.0, 5.0)  # Schwalbenschwanzleisten an der Box: Mitten ab Vorderkante, Breite, Tiefe
@@ -1489,10 +1490,10 @@ def hinweise(m, t):
         'dabei in der Nut unter dem Kanal. Kabelkanal_2 mit dem Schwalbenschwanz einhängen. Box so hinstellen, dass ihre '
         'Vorderkante {:.0f} mm vor der Kanalmitte liegt (Loch Ø {:.0f} auf der Kanalmitte) und die Haube zwischen den '
         'beiden Leisten an der Seitenwand anliegt; mit doppelseitigem Klebeband fixieren.'.format(BOX_LOCH[0], BOX_LOCH[2]),
-        'Vor dem Druck messen: Abstand Rahmenaußenseite bis Box (BOX_ABSTAND, jetzt {:.0f} mm aus den Fotos geschätzt), '
-        'Länge der freien Zuleitung (der Weg durch Schacht, Kanal und Haube ist ca. {:.0f} mm), Lage des Lochs in der '
-        'Box (BOX_LOCH). Reicht die Leitung nicht: Box näher heran (BOX_ABSTAND kleiner).'.format(
-            BOX_ABSTAND, zuleitung(m)[0]),
+        'Box: {:.0f} mm von der Rahmenaußenseite bis zur Seitenwand der Box (BOX_ABSTAND), Loch in der Box {:.0f} mm '
+        'hinter der Vorderkante und {:.0f} mm hoch (gemessen). Der Weg der Zuleitung durch Schacht, Kanal und Haube ist '
+        'ca. {:.0f} mm. Steht die Box anders, BOX_ABSTAND ändern und nur die Kabelkanäle neu drucken.'.format(
+            BOX_ABSTAND, BOX_LOCH[0], BOX_LOCH[1], zuleitung(m)[0]),
         'Napf: Napfsockel direkt hinter den Rahmen zwischen die Standfüße stellen, dann liegt der Nacken beim Fressen '
         'nah an der Spulenebene. Dach vorbereitet: Löcher in den oberen Stegen für spätere Halter.',
         'Nach dem Aufbau die Reichweite mit dem Testchip im Rahmen nachmessen (docs/06): Die Wände sind aus Kunststoff '
