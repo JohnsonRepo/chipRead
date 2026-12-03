@@ -131,6 +131,7 @@ Gedruckt nach dem CAD-Modell [`cad/Kastenfalle`](../cad/README.md#kastenfalle) a
 | 1 | Moosgummi-Dichtband 3 × 10 mm, selbstklebend | **kaufen**. Deckel, Klappe, Unterkante der Kamerahaube, Strebenenden der Lichtschranken-Abdeckungen |
 | 1 | Heißkleber, schwarz | Fassungen und Kabelnuten der Lichtschranken-Abdeckungen lichtdicht schließen |
 | 1 Kartusche | Silikon, neutralvernetzend (essigsauer greift Kupfer an) | **kaufen**. Abdeckleisten der Eingangsspule, Fuge Stirnbrett–Boden. Nicht in die Nuten der Seitenwände |
+| 4 Stück | Moosgummi (Zellkautschuk), 2 mm, selbstklebend, je 5 × 15 mm | **kaufen** (Rev. 25), ein kleiner Rest genügt. Dämpfer auf dem Anschlag jeder Führung, Ersatz bereithalten ([07](../docs/07-kastenfalle.md#dämpfer-und-haltbarkeit-der-tür-rev-25)) |
 | ca. 9 m | Weiches Dichtband, Zellkautschuk oder Moosgummi, selbstklebend, ca. 1,5 × 6 mm | **kaufen** (Rev. 24). Je Seite auf die Ränder der Seitenwände, füllt das Spiel in der Nut, damit die Wände nachgeben, aber keine Kralle klemmt ([07](../docs/07-kastenfalle.md#seitenwände-mit-spiel-rev-24)) |
 | 2 × ca. 70 cm | Kabelkanal selbstklebend, ca. 15 × 12 mm | **kaufen**, außen an den Oberholmen |
 | 4 | Kammleisten für eine Zylinderspule | **drucken**, nur wenn die Spule gewählt wird |

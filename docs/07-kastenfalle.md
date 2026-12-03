@@ -1,6 +1,6 @@
 # 07 – Eigene Kastenfalle: Gerüst und Auslösemechanik
 
-**Stand 02.12.2026: Planung, Rev. 24 des Modells. Neu: [Eingangsspule](#eingangsspule-im-stirnbrett-rev-23) und breitere Falle (Rev. 23), [Seitenwände mit Spiel](#seitenwände-mit-spiel-rev-24) (Rev. 24).** Der Entwickler hat eine gekaufte Rahmenantenne 35,5 × 36 cm (innen frei, 2 mm dick), der Reader liest damit. Nach seinen Tests ist eine Spule direkt am Eingang, durch die die Katze läuft, viel besser als alle anderen Antennen. Sie steckt jetzt versteckt im Stirnbrett und mit dem unteren Schenkel im Boden, dafür ist die Falle innen 330 statt 250 mm breit. Dach-, Seiten-, Boden- und Rahmenspule mit Hauben, Spulenhaltern und Kufen sind aus dem Modell entfernt ([unten](#frühere-antennen-bis-rev-22)). Bis Rev. 22: zweite Tür hinten statt Rückwand, Riegel per Hand, Lichtschranken-Bohrung Ø 9, jedes Teil eine eigene Komponente, einzeln als STEP exportierbar (Rev. 11), Boden mit Stirn- und Heckbrett verschraubt (Rev. 12), Elektronik auf dem Dach mit Gehäuse und Akkufach, Kamerahaube, Türschranke (Rev. 12); Lichtschranke A startet die Videoaufnahme (Rev. 13); Abdeckungen der Lichtschranken (Rev. 15); Stoß der Führungsschienen nicht mehr an einem Loch (Rev. 17); Kamerahaube für die Arducam B0423 mit IMX462 (Rev. 18); Materialblock (Rev. 21). CAD-Modell: [`cad/Kastenfalle`](../cad/README.md#kastenfalle), Schaltung: [10](10-schaltung.md). Noch nichts gebaut. Das Polycarbonat liegt im Warenkorb, siehe [Bestellung](#bestellung-polycarbonat): **Seit Rev. 23 ist nur das Dach anders (763 × 336 statt 263 mm, 96 statt 68 Lüftungslöcher).** Seitenwände und Türen bleiben gleich.
+**Stand 03.12.2026: Planung, Rev. 25 des Modells. Neu: [Eingangsspule](#eingangsspule-im-stirnbrett-rev-23) und breitere Falle (Rev. 23), [Seitenwände mit Spiel](#seitenwände-mit-spiel-rev-24) (Rev. 24), [Dämpfer auf dem Anschlag](#dämpfer-und-haltbarkeit-der-tür-rev-25) (Rev. 25).** Der Entwickler hat eine gekaufte Rahmenantenne 35,5 × 36 cm (innen frei, 2 mm dick), der Reader liest damit. Nach seinen Tests ist eine Spule direkt am Eingang, durch die die Katze läuft, viel besser als alle anderen Antennen. Sie steckt jetzt versteckt im Stirnbrett und mit dem unteren Schenkel im Boden, dafür ist die Falle innen 330 statt 250 mm breit. Dach-, Seiten-, Boden- und Rahmenspule mit Hauben, Spulenhaltern und Kufen sind aus dem Modell entfernt ([unten](#frühere-antennen-bis-rev-22)). Bis Rev. 22: zweite Tür hinten statt Rückwand, Riegel per Hand, Lichtschranken-Bohrung Ø 9, jedes Teil eine eigene Komponente, einzeln als STEP exportierbar (Rev. 11), Boden mit Stirn- und Heckbrett verschraubt (Rev. 12), Elektronik auf dem Dach mit Gehäuse und Akkufach, Kamerahaube, Türschranke (Rev. 12); Lichtschranke A startet die Videoaufnahme (Rev. 13); Abdeckungen der Lichtschranken (Rev. 15); Stoß der Führungsschienen nicht mehr an einem Loch (Rev. 17); Kamerahaube für die Arducam B0423 mit IMX462 (Rev. 18); Materialblock (Rev. 21). CAD-Modell: [`cad/Kastenfalle`](../cad/README.md#kastenfalle), Schaltung: [10](10-schaltung.md). Noch nichts gebaut. Das Polycarbonat liegt im Warenkorb, siehe [Bestellung](#bestellung-polycarbonat): **Seit Rev. 23 ist nur das Dach anders (763 × 336 statt 263 mm, 96 statt 68 Lüftungslöcher).** Seitenwände und Türen bleiben gleich.
 
 Die Falle des Vereins ([01](01-falle-bestand.md)) bleibt unverändert. Hier wird eine **eigene Kastenfalle** geplant.
 
@@ -33,7 +33,7 @@ Die Falle des Vereins ([01](01-falle-bestand.md)) bleibt unverändert. Hier wird
                ┃▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ Oberholme ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀┃ ║
                      Seitenwände aus Polycarbonat, gelocht          ║
  Öffnung 190 × 220                                   Napf           ║  Öffnung 190 × 220
-         Spalt 25 mm                                 ▄▄▄            ║  Spalt 25 mm
+      Spalt 26,5 mm                                  ▄▄▄            ║  Spalt 26,5 mm
            ━━━━━━━━━━━━━━━━━━━━ Boden (Spanplatte) ━━━━━━━━━━━━━━━━━━━━
 ```
 
@@ -123,12 +123,12 @@ Maße in mm, Lochmitte.
 |---|---|---|---|
 | Führungsschiene, Abschnitt 1 (vorn und hinten je 2 ×, 250 × 71 × 12, unten 25 mm ohne Schlitz = Anschlag) | Ø 4,5 | 20, 125, **240,5** (lange Schraube in den Oberholm) | 15 von der Außenkante (151 von der Mitte) |
 | Führungsschiene, Abschnitt 2 (vorn und hinten je 2 ×, 236 × 71 × 12) | Ø 4,5 | 20, 118, 216 | 15 von der Außenkante |
-| Führungsschiene hinten, zusätzlich für die Steckbolzen | Ø 5,5 | Abschnitt 1: 227,5 (offen halten), Abschnitt 2: 16 (= 266 über dem Boden, verriegelt) | 6 von der Innenkante (101 von der Mitte) |
-| Heckbrett, Sacklöcher für die Steckbolzen | Ø 5,5 × 8 tief, von außen | 227,5 und 266 über dem Boden | je 101 neben der Mitte |
+| Führungsschiene hinten, zusätzlich für die Steckbolzen | Ø 5,5 | Abschnitt 1: 227,5 (offen halten), Abschnitt 2: 17,5 (= 267,5 über dem Boden, verriegelt) | 6 von der Innenkante (101 von der Mitte) |
+| Heckbrett, Sacklöcher für die Steckbolzen | Ø 5,5 × 8 tief, von außen | 227,5 und 267,5 über dem Boden | je 101 neben der Mitte |
 | Magnethalter, Wand am Stirnbrett | Ø 4,5 Schrauben, Ø 5,2 Stiftführung | 11 über der Unterseite | Stift mittig, Schrauben je 16 daneben |
 | Stirn- und Heckbrett, Unterkante | Ø 2,5 × 31 tief in die Kante, mittig in der Dicke. Beim Zusammenbau durch die Löcher im Boden bohren | – | je 191 neben der Mitte |
 
-Die Abschnitte stehen von unten nach oben auf dem Boden: Abschnitt 1 von 0 bis 250 mm, Abschnitt 2 bis 486 mm Höhe. Der Stoß liegt 7,25 mm über dem Loch der langen Schraube und 13,25 mm unter dem oberen Steckloch, und keine Türkante läuft über ihn (bis Rev. 16 lag er bei 243 mm, nur 0,25 mm über dem Schraubenloch). Zwischen ca. 246 und 258 mm Höhe sitzt keine Schraube, dort liegt hinten im Stirnbrett die Nut für das Dach, ebenso nicht zwischen 348 und 359 mm (obere Spulennut). Die Schienen enden seit Rev. 23 15 mm hinter ihren Schrauben (71 mm breit statt bis zur Außenkante), das spart Druckmaterial.
+Die Abschnitte stehen von unten nach oben auf dem Boden: Abschnitt 1 von 0 bis 250 mm, Abschnitt 2 bis 486 mm Höhe. Der Stoß liegt 7,25 mm über dem Loch der langen Schraube und 14,75 mm unter dem oberen Steckloch, und keine Türkante läuft über ihn (bis Rev. 16 lag er bei 243 mm, nur 0,25 mm über dem Schraubenloch). Zwischen ca. 246 und 258 mm Höhe sitzt keine Schraube, dort liegt hinten im Stirnbrett die Nut für das Dach, ebenso nicht zwischen 348 und 359 mm (obere Spulennut). Die Schienen enden seit Rev. 23 15 mm hinter ihren Schrauben (71 mm breit statt bis zur Außenkante), das spart Druckmaterial.
 
 ## Montage
 
@@ -165,12 +165,37 @@ Die Abschnitte stehen von unten nach oben auf dem Boden: Abschnitt 1 von 0 bis 2
 - **Tür:** eine einzelne Polycarbonatplatte, 214 × 236 × 4 mm, Unterkante gerundet und entgratet. Gespannt hängt sie am Riegelstift, geschlossen steht sie auf dem Anschlag in den Führungen.
 - **Führungsschienen:** je Seite eine gedruckte Schiene (PETG) mit Schlitz 5 mm breit und 14 mm tief, vorn 4 mm Wand, hinten 3 mm Wand zum Stirnbrett. Die Tür gleitet auf PETG statt auf Spanplatte. Je Seite 2 Abschnitte (250 und 236 mm), damit sie auf den A1 passen. Flach auf der Rückseite drucken, die vordere Wand überbrückt den Schlitz. Die Abschnitte stumpf stoßen und die Stoßkanten im Schlitz leicht anfasen, damit die Tür nicht hängen bleibt.
 - **Aluminium** geht auch: ein U-Profil mit 5–6 mm lichter Weite je Seite, auf das Stirnbrett geschraubt (über eine Leiste oder einen gedruckten Halter). Dann die Parameter `fuehr_*` an das Profil anpassen. Gedruckt ist der Schlitz genauer, und es gibt kein Metall nahe der Tür.
-- **Anschlag statt Boden:** Der Schlitz endet 25 mm über dem Boden. Die Tür bleibt darauf stehen, unter ihr bleiben 25 mm frei ([Schwanzschutz](#schwanzschutz-nachrechnung)).
+- **Anschlag statt Boden:** Der Schlitz endet 24,5 mm über dem Boden, darauf klebt ein Dämpfer aus Moosgummi (2 mm, Rev. 25). Die Tür steht auf ihm 26,5 mm über dem Boden, beim Aufprall mit ganz zusammengedrücktem Dämpfer bleiben 25 mm frei ([Schwanzschutz](#schwanzschutz-nachrechnung), [Dämpfer](#dämpfer-und-haltbarkeit-der-tür-rev-25)).
 - **Keine Schwelle.** Der Boden geht flach durch die Türebene, eine Schwelle wäre eine Scherstelle. Die Tür hält unten nur in den Führungen. Drückt die Katze dagegen, biegt sich die Unterkante in der Mitte grob 5 mm nach außen. Eine Öffnung, durch die sie passt, entsteht dabei nicht.
 - **Keine Schließkante:** Die Tür setzt auf nichts auf, eine weiche Kante bringt nichts mehr (bis Rev. 8 gab es eine aus TPU). Die Tür ist um den Spalt kürzer, damit der Riegel geschlossen weiter 2,5 mm über ihr liegt.
 - **Vorderste Stelle der Falle** ist der Boden, 37 mm vor der Innenseite des Stirnbretts (18 mm vor seiner Außenseite). Nach vorn ragt kein Magnet mehr.
 
 
+
+### Dämpfer und Haltbarkeit der Tür (Rev. 25)
+
+**03.12.2026, Wunsch des Entwicklers:** Die Tür soll nicht nach einigen Auslösungen kaputtgehen. Polycarbonat hält den Aufprall gut aus: Die Tür (242 g) fällt 204 mm, das sind ca. 0,5 J, so viel wie ein Smartphone aus 25 cm Höhe. Polycarbonat bleibt auch bei −40 °C zäh. Eher nutzt sich der Anschlag in der Führung ab, und kaputt geht eine PC-Tür meist an Reinigern oder Kerben, nicht am Aufprall.
+
+```
+ Schlitz der Führung, unteres Ende (Schnitt quer zur Tür)
+
+        │ Tür │
+        │     │   zu: 26,5 mm über dem Boden
+      ┌─┴─────┴─┐
+      │▓▓▓▓▓▓▓▓▓│  Dämpfer, Moosgummi 2 mm, beim Aufprall bis ca. 0,5 mm
+      ├─────────┤  Schlitzende 24,5 mm
+      │ Führung │
+   ═══╧═════════╧═══ Boden
+```
+
+- **Dämpfer:** je Führung ein Stück Moosgummi (Zellkautschuk, selbstklebend) 5 × 15 × 2 mm auf dem Anschlag, vier Stück (vorn und hinten je zwei, `Daempfer_*` im Modell). Er fängt die Tür auf ca. 1,5 mm Weg ab statt hart: schont Tür und Führung und macht das Zufallen leiser, das erschreckt die Katze weniger.
+- **Schwanzschutz bleibt:** Der Schlitz endet 0,5 mm unter den 25 mm (`daempf_min`), so bleiben unter der Tür auch beim Aufprall mit ganz zusammengedrücktem Dämpfer **25 mm** frei. Zu steht sie auf 26,5 mm, angehoben bis an den Riegel 29 mm. Wie stark der gekaufte Gummi sich zusammendrücken lässt, am Stück messen und `daempf_min` eintragen.
+- **Tür bleibt 236 mm hoch:** Riegelstift und Magnethalter liegen um den Dämpferhub (1,5 mm) höher, die Riegelachse also 267,5 statt 266 mm, das Riegelloch in der Tür 37,5 statt 36 mm über der Unterkante. Beides wird ohnehin erst beim Einbau gebohrt. Das Polycarbonat bleibt wie bestellt.
+- **Nachkleben:** Der Dämpfer setzt sich mit der Zeit. Steht die geschlossene Tür unter 26 mm oder rastet der Riegel nicht mehr sauber über ihr ein, das Stück tauschen (Dauertest in [06](06-testplan.md), Schritt 12).
+- **Reiniger:** Polycarbonat bekommt von Alkohol, Spiritus, Aceton, Verdünner und ammoniakhaltigen Reinigern Spannungsrisse (erst weiße Haarlinien, dann reißt es, oft vom Riegelloch aus). Nur lauwarmes Wasser mit neutraler Seife. Desinfektionsmittel nur, wenn es für Polycarbonat freigegeben ist. Urin abwaschen.
+- **Kerben vermeiden:** Die Türen kommen mit gesägten Kanten. Unterkante entgraten und runden, die beiden unteren Ecken mit der Feile auf ca. 2–3 mm Radius runden (sie setzen auf den Dämpfer auf).
+- **Riegelloch bohren:** scharfer Bohrer, niedrige Drehzahl, wenig Druck, Platte unterlegen, beide Seiten entgraten. Ein stumpfer Bohrer erhitzt den Rand, dort beginnen später Risse.
+- **Kein Acrylglas (Plexiglas, PMMA):** sieht gleich aus, ist aber spröde und springt besonders bei Kälte. UV-geschütztes Polycarbonat nehmen.
 
 ## Hintere Tür und Herausholen der Katze
 
@@ -182,7 +207,7 @@ Statt der Rückwand sitzt hinten ein **Heckbrett** mit derselben Öffnung (190 �
 
 | Loch | Höhe | Wirkung |
 |---|---|---|
-| oben | 266 mm | **verriegelt:** Der Bolzen liegt 2,5 mm über der geschlossenen Tür, sie lässt sich nicht hochschieben (wie vorn der Riegelstift) |
+| oben | 267,5 mm | **verriegelt:** Der Bolzen liegt 2,5 mm über der geschlossenen Tür, sie lässt sich nicht hochschieben (wie vorn der Riegelstift) |
 | unten | 227,5 mm | **offen halten:** Die angehobene Tür steht auf den Bolzen. Beim Umsetzen hat man beide Hände frei |
 
 Die Bolzenköpfe bleiben innerhalb der Bodenkante, hinten ragt nichts über.
@@ -192,7 +217,7 @@ Die Bolzenköpfe bleiben innerhalb der Bodenkante, hinten ragt nichts über.
 1. Transportbox mit offener Tür dicht vor die hintere Öffnung halten oder mit Spanngurten an der Falle festmachen.
 2. Beide Steckbolzen ziehen, Tür hochschieben, Bolzen in die unteren Löcher stecken. Die Tür bleibt offen.
 3. Die Katze läuft meist von selbst in die dunkle Box. Falle vorn abdecken, Box nicht.
-4. Bolzen ziehen, Tür langsam absenken (sie steht auf dem Anschlag, 25 mm Spalt), Bolzen oben einstecken. Box schließen.
+4. Bolzen ziehen, Tür langsam absenken (sie steht auf dem Dämpfer, 26,5 mm Spalt), Bolzen oben einstecken. Box schließen.
 
 Der Napf steht direkt vor der hinteren Öffnung. Einen flachen Napf nehmen, über den die Katze steigen kann.
 
@@ -214,8 +239,8 @@ Der Napf steht direkt vor der hinteren Öffnung. Einen flachen Napf nehmen, übe
    Tür hängt am Stift, Öffnung frei              Tür unten, lässt sich nicht hochschieben
 ```
 
-1. **Gespannt:** Der Hubmagnet liegt auf dem Dach direkt hinter dem Stirnbrett. Sein Stahlstift (Ø 5 mm) läuft waagerecht durch eine Bohrung im Stirnbrett (19 mm lange Führung) und steckt im Loch der Tür, 36 mm über ihrer Unterkante. Die Riegelachse liegt 266 mm hoch, also über dem Dach.
-2. **Auslösen:** Der Hubmagnet zieht den Stift um mindestens 7 mm zurück, bis hinter die Tür. Die Tür fällt 230 mm (frei ca. 0,22 s).
+1. **Gespannt:** Der Hubmagnet liegt auf dem Dach direkt hinter dem Stirnbrett. Sein Stahlstift (Ø 5 mm) läuft waagerecht durch eine Bohrung im Stirnbrett (19 mm lange Führung) und steckt im Loch der Tür, 37,5 mm über ihrer Unterkante. Die Riegelachse liegt 267,5 mm hoch, also über dem Dach (bis Rev. 24 266 mm, dann 1,5 mm höher wegen des Dämpfers).
+2. **Auslösen:** Der Hubmagnet zieht den Stift um mindestens 7 mm zurück, bis hinter die Tür. Die Tür fällt 204 mm (frei ca. 0,20 s) auf den Dämpfer.
 3. **Verriegelt:** Der Magnet wird stromlos, seine Feder schiebt den Stift wieder vor. Weil die Tür so hoch ist, dass ihre Oberkante 2,5 mm unter dem Stift liegt, sitzt der Stift jetzt über der Tür. Die Katze kann die Tür nicht hochschieben. Das ist die Aushebelsicherung, ohne weiteres Teil.
 
 **Strom fließt nur beim Auslösen** (mindestens 0,5 s, damit der Stift erst zurückkommt, wenn die Tür unten ist). Fällt der Akku aus, bleibt die Tür offen.
@@ -239,13 +264,13 @@ Der Napf steht direkt vor der hinteren Öffnung. Einen flachen Napf nehmen, übe
 
 ### Lösung: Die Tür bleibt 25 mm über dem Boden stehen (Rev. 8)
 
-Der Schlitz der Führungsschienen endet unten 25 mm über dem Boden. Darauf setzt die Tür mit ihren Ecken auf. Unter der Tür bleiben **25 mm frei**, auch wenn die Katze die Tür bis an den Riegel anhebt (27,5 mm). Das ist rein mechanisch, ohne Lichtschranke und ohne Elektronik:
+Der Schlitz der Führungsschienen endet unten 24,5 mm über dem Boden, darauf klebt ein Dämpfer aus 2 mm Moosgummi (Rev. 25). Auf ihm setzt die Tür mit ihren Ecken auf und steht 26,5 mm über dem Boden. Unter der Tür bleiben **mindestens 25 mm frei**, auch im Moment des Aufpralls, wenn der Dämpfer ganz zusammengedrückt ist. Angehoben bis an den Riegel sind es 29 mm. Das ist rein mechanisch, ohne Lichtschranke und ohne Elektronik:
 
 - **Schwanz** (ca. 10–25 mm dick mit Fell) und **Pfote** (flach am Boden ca. 15–25 mm hoch) passen unter die Tür. Die Tür erreicht sie nicht.
 - **25 mm** entspricht dem Mindestspalt, den der Maschinenbau gegen das Quetschen eines Fingers fordert (ISO 13854). Wer auf Nummer sicher gehen will, nimmt 30 mm (Parameter `spalt_unten`).
 - **Der Riegel rastet immer ein**, weil die Tür nie auf etwas aufliegt. Vorher (Rev. 7) hätte eine Tür, die auf dem Schwanz liegt, den Riegel blockiert.
 - **Keine Schwelle**, der Boden geht flach durch die Türebene. Unter der Tür gibt es also keine feste Kante, an der etwas abgeschert werden könnte.
-- Die Tür fällt nur noch 205 mm (242 g). Die Führungen passen dadurch in **zwei Abschnitten** auf den A1, und die Falle wird 2,5 cm niedriger.
+- Die Tür fällt nur noch 204 mm (242 g). Die Führungen passen dadurch in **zwei Abschnitten** auf den A1, und die Falle wird 2,5 cm niedriger.
 
 ### Was dazu gerechnet wurde
 
@@ -261,16 +286,16 @@ Der Schlitz der Führungsschienen endet unten 25 mm über dem Boden. Darauf setz
 
 Schon eine mittelgroße Katze erreicht mit ausgestrecktem Schwanz die Tür. Mit 75 cm Innenlänge lässt sich das geometrisch nicht verhindern, dafür bräuchte die Falle ca. 89–92 cm. Deshalb der Spalt unter der Tür.
 
-**3. Wucht.** Die Tür (242 g) fällt 205 mm: 0,49 J, 2 m/s. Am Boden trifft sie nichts mehr. Ragt ein Schwanz **in der Luft** durch die Türebene, wird er getroffen und nach unten in den Spalt gedrückt. Eingeklemmt wird er nicht, er weicht aus, deshalb ist die Kraft klein. Eine weiche Schließkante ist dafür nicht nötig, die Türunterkante wird nur gerundet.
+**3. Wucht.** Die Tür (242 g) fällt 204 mm: 0,48 J, 2 m/s, auf den Dämpfer. Am Boden trifft sie nichts mehr. Ragt ein Schwanz **in der Luft** durch die Türebene, wird er getroffen und nach unten in den Spalt gedrückt. Eingeklemmt wird er nicht, er weicht aus, deshalb ist die Kraft klein. Eine weiche Schließkante ist dafür nicht nötig, die Türunterkante wird nur gerundet.
 
 **4. Sturz der Öffnung.** Zwischen Tür und Stirnbrett bleiben 3,5 mm. Die Tür passiert den Sturz in 220 mm Höhe schon nach 10 mm Fall mit 0,44 m/s, also kaum Wucht. Ein Schwanz liegt dort, 22 cm hoch in der Türebene, praktisch nie. Die Kante trotzdem runden.
 
 ### Worauf man achten muss
 
 - **Nichts Dickes in den Spalt legen.** Eine Unterlage im Kasten darf höchstens 2–3 mm dick sein. Kein Futter und keine Decke an die Tür.
-- **Sehr junge Kätzchen:** Ein Kopf passt nicht durch 25–28 mm. Für Kätzchen unter ca. 8 Wochen trotzdem mit dem kleinsten Tier prüfen, das gefangen werden soll.
+- **Sehr junge Kätzchen:** Ein Kopf passt nicht durch 26,5–29 mm (zu auf dem Dämpfer bis angehoben an den Riegel, Rev. 25; vorher 25–27,5 mm). Für Kätzchen unter ca. 8 Wochen trotzdem mit dem kleinsten Tier prüfen, das gefangen werden soll.
 - **Pfote draußen:** Die Katze kann durch den Spalt nach draußen greifen. Die Falle deshalb wie üblich abdecken und nicht unbeaufsichtigt dort stehen lassen, wo Hunde oder Füchse hinkommen.
-- **Anschlag dämpfen (optional):** Ein Streifen Moosgummi (1–2 mm) auf dem Anschlag im Schlitz macht das Aufsetzen leiser. Die Tür steht dann um diese Dicke höher. Damit der Riegel weiter einrastet, `sperr_spalt` um dieselbe Dicke vergrößern.
+- **Anschlag gedämpft (seit Rev. 25 fest im Modell):** 2 mm Moosgummi auf dem Anschlag, der Schlitz endet dafür tiefer und der Riegel liegt höher, Spalt und Riegel stimmen also weiter ([Dämpfer](#dämpfer-und-haltbarkeit-der-tür-rev-25)).
 - **Auslösen nur, wenn A seit 2 s frei ist** ([08](08-erkennung-und-chippruefung.md#auslösen)), damit die Katze ganz drin ist. Eine Lichtschranke nur für den Schwanz ist nicht mehr nötig.
 
 ## Elektronik auf dem Dach (Rev. 12)
@@ -340,13 +365,14 @@ Die Maße folgen den Parametern im Fusion-Skript. Ändert sich etwas, steht die 
 | Teil | Stück | Maß in mm | Material | Bearbeitung |
 |---|---|---|---|---|
 | Boden | 1 | 824 × 400 | Spanplatte 19 | ragt vorn und hinten je 18 mm über Stirn- bzw. Heckbrett (37 mm vor deren Innenseite), Führungen und Türen stehen darauf, flach durch die Türebenen. Kanten runden. Oben 2 Nuten längs, durchgehend, und die Quernut 6 × 11 für die Eingangsspule unter dem Stirnbrett (gestoppt, 364 lang). 4 Löcher Ø 4,5 für die Schrauben in Stirn- und Heckbrett, unten angesenkt |
-| Stirnbrett | 1 | 486 hoch × 400 | Spanplatte 19 | Ausschnitt 190 × 220 unten mittig, Riegelbohrung Ø 5,5 durch, mittig in 266 mm Höhe. Hinten 2 Nuten senkrecht bis 239 mm Höhe, 1 Nut waagerecht für das Dach (249–255 mm hoch, 339 mm lang, mittig), Spulennut 6 × 8 als U: senkrecht von der Unterkante bis 356,5 mm, 176–182 mm neben der Mitte, oben quer von 350,5 bis 356,5 mm. Unten 2 Vorbohrungen Ø 2,5 in der Kante (beim Zusammenbau) |
+| Stirnbrett | 1 | 486 hoch × 400 | Spanplatte 19 | Ausschnitt 190 × 220 unten mittig, Riegelbohrung Ø 5,5 durch, mittig in 267,5 mm Höhe. Hinten 2 Nuten senkrecht bis 239 mm Höhe, 1 Nut waagerecht für das Dach (249–255 mm hoch, 339 mm lang, mittig), Spulennut 6 × 8 als U: senkrecht von der Unterkante bis 356,5 mm, 176–182 mm neben der Mitte, oben quer von 350,5 bis 356,5 mm. Unten 2 Vorbohrungen Ø 2,5 in der Kante (beim Zusammenbau) |
 | Heckbrett | 1 | 486 hoch × 400 | Spanplatte 19 | wie das Stirnbrett: Ausschnitt 190 × 220 unten mittig, innen 2 Nuten senkrecht bis 239 mm Höhe und 1 Nut für das Dach. Statt der Riegelbohrung 4 Sacklöcher Ø 5,5 × 8 für die Steckbolzen (Bohrplan). Unten 2 Vorbohrungen Ø 2,5 in der Kante (beim Zusammenbau) |
 | Oberholm | 2 | 750 × 62 | Spanplatte 19 | unten 1 Nut längs, durchgehend |
 | Seitenwand | 2 | 763 × 244 | Polycarbonat 4 | je 28 Lüftungslöcher Ø 10 (2 Reihen), Lichtschranken T, A und B je Ø 9, keine Schraublöcher |
 | Dach | 1 | 763 × 336 | Polycarbonat 4 | 96 Lüftungslöcher Ø 10 (7 Reihen, Raster 50 × 40, vorn rechts unter der Kamerahaube 2 ausgelassen), 12 Schraublöcher Ø 7. Lochbild nicht symmetrisch, Einbaulage beachten |
-| Tür vorn | 1 | 214 breit × 236 hoch | Polycarbonat 4 | Loch Ø 6 mittig, 36 mm über der Unterkante (beim Einbau bohren). Unterkante runden |
-| Tür hinten | 1 | 214 breit × 236 hoch | Polycarbonat 4 | ohne Loch. Unterkante runden |
+| Tür vorn | 1 | 214 breit × 236 hoch | Polycarbonat 4 | Loch Ø 6 mittig, 37,5 mm über der Unterkante (beim Einbau bohren). Unterkante und untere Ecken runden |
+| Tür hinten | 1 | 214 breit × 236 hoch | Polycarbonat 4 | ohne Loch. Unterkante und untere Ecken runden |
+| Dämpfer | 4 | 5 × 15 × 2 | Moosgummi, selbstklebend | auf den Anschlag jeder Führung ([Dämpfer](#dämpfer-und-haltbarkeit-der-tür-rev-25)) |
 | Führungsschiene | 4 + 4 | 250 bzw. 236 × 71 × 12 | PETG-Druck | vorn und hinten je Seite 2 Abschnitte, hinten zusätzlich 2 Löcher Ø 5,5 für die Steckbolzen, Schlitz 5 × 14 mm, im unteren Abschnitt endet der Schlitz 25 mm über dem Boden (Anschlag). Schraublöcher Ø 4,5 (Bohrplan) |
 | Magnethalter | 1 | 42 × 44 × 23 | PETG-Druck | Stiftführung Ø 5,2, 2 Schraublöcher Ø 4,5 |
 | Riegelstift | 1 | Ø 5 × ca. 51 | Stahl | Spitze leicht gerundet, Verbindung zum Magnetanker je nach Magnet |
@@ -466,7 +492,7 @@ Der Shop misst von der linken Kante und von der Unterkante der Platte bis zur Lo
 - **Einbau:** am liegenden Stirnbrett, das dann als erstes Brett auf den Boden kommt ([Montage](#montage)). Zum Plattentausch geht man von hinten, die Spule bleibt drin.
 - **Metall in Spulennähe** (verstimmt und dämpft): vordere Bodenschrauben 8 mm neben der Wicklung, Schrauben der vorderen Führungsschienen 24 mm, beide besser in Edelstahl A2. Der Hubmagnet liegt 78 mm unter dem oberen Schenkel, der Riegelstift geht durch die Öffnung, der NP-F-Akku steht im Gehäuse 32 mm hinter dem oberen Schenkel, daneben Pi, HAT und ESP32. Deshalb **erst im fertigen Aufbau abgleichen und lesen** ([06](06-testplan.md), Schritt 23). Liest die Spule eingebaut deutlich schlechter als auf dem Tisch, mit und ohne Akku vergleichen. Hilft das, kann das Gehäuse einige Zentimeter nach hinten rücken (noch nicht im Modell).
 - **Nicht gleichzeitig mit dem Modem senden** ([10](10-schaltung.md)): Die Spule liegt direkt vor dem Gehäuse mit HAT und LTE-Antenne.
-- **Erst messen, dann fräsen:** welche Seite 35,5 und welche 36 cm misst, Breite der Wicklung, Eckradius, Lage und Länge der Zuleitung. Dann `es_b`, `es_h`, `es_band` (und bei Bedarf `es_nut_b`) im Skript eintragen und `pruefen.py` und `zuschnitt.py` laufen lassen. Alle Maße hängen an `es_*`, die Außenbreite folgt der Spule (`aussen_y = es_ny1 + es_rand`).
+- **Erst messen, dann fräsen:** welche Seite 35,5 und welche 36 cm misst, Breite der Wicklung, Eckradius, Lage und Länge der Zuleitung. **Achtung (03.12.2026):** Für die Spulenhalterung (`cad/Spulenhalterung`, Rev. 5) wurde die Spule außen mit ca. 360 × 362 mm angesetzt (erst 360 × 350, in der Höhe 12 mm zu knapp), gemessen 570 µH. Dieses Modell rechnet mit innen 355 × 360, also außen ca. 361 × 366 mm. Stimmt 362 außen, sitzt die Wicklung oben ca. 4 mm tiefer als die obere Spulennut, dann `es_h` auf ca. 356 setzen. Vor dem Fräsen mit der echten Spule klären. Dann `es_b`, `es_h`, `es_band` (und bei Bedarf `es_nut_b`) im Skript eintragen und `pruefen.py` und `zuschnitt.py` laufen lassen. Alle Maße hängen an `es_*`, die Außenbreite folgt der Spule (`aussen_y = es_ny1 + es_rand`).
 
 ### Frühere Antennen (bis Rev. 22)
 

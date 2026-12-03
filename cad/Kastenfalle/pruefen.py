@@ -30,15 +30,17 @@ import sys
 import types
 
 PFAD = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'Kastenfalle.py')
-# Gewollte Überschneidungen (Paare von Teilnamen): keine.
-ERWARTET = set()
+# Gewollte Überschneidungen (Paare von Teilnamen): Der Riegelstift steckt mit
+# seinem Ende im Hubmagneten (Platzhalter), er ist dessen Anker.
+ERWARTET = {frozenset(('REF_Hubmagnet', 'Riegelstift'))}
 # Baufunktionen in der Reihenfolge von run()
 BAUEN = ['geruest_bauen', 'tuer_bauen', 'riegel_bauen', 'riegel_hinten_bauen', 'lueftung_bauen',
          'lichtschranke_bauen', 'verschraubung_bauen', 'chipleser_referenz_bauen',
          'ls_bauteile_bauen', 'eingangsspule_bauen', 'gehaeuse_bauen', 'kamera_bauen', 'lesemodul_bauen',
          'kabelkanal_bauen', 'ls_abdeckungen_bauen']
 NEU_PRAEFIX = ('Fuehrung_', 'Gehaeuse_', 'Deckel_', 'Klappe_', 'Fuss_', 'Kamerahaube', 'Scharnierstift', 'REF_LS_',
-               'Abdeckung_LS_', 'Spulenleiste_', 'REF_Eingangsspule', 'REF_Lesemodul')
+               'Abdeckung_LS_', 'Spulenleiste_', 'REF_Eingangsspule', 'REF_Lesemodul',
+               'Daempfer_', 'Tuer', 'Riegelstift', 'Magnethalter')
 
 
 def laden():

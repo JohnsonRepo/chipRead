@@ -32,7 +32,7 @@ Die Simulation vergleicht nur Varianten. Ob das Konzept trägt, zeigen erst Mess
 9. **Durch das Polycarbonat:** Kamera-Test durch zwei Platten, dann Schritt 8 mit den Platten im Strahl wiederholen. **Kamera im Dunkeln** mit dem 940-nm-Strahler durch das Dach: Ein Stofftier in 20–80 cm Abstand muss gut erkennbar sein. Sonst einen dritten LED-Strang ([10](10-schaltung.md#kamera-und-ir-strahler)). Mit der Arducam B0423 dabei prüfen, dass der IR-Sperrfilter offen bleibt und beim Einschalten nicht klickt, und das Objektiv auf ca. 45 cm scharf stellen. Platine, Filterblock und Objektiv messen und in `cad/Kastenfalle` eintragen (`kam_*`).
 10. **Module:** Zeit vom Einschalten bis zur ersten Lesung messen, sie bestimmt die Wechselzeit (Startwert 300 ms). Hörtest: Ohr an die Antenne, tickt es beim Wechseln?
 11. *Entfällt seit 02.12.2026 (Eingangsspule, Schritt 23), steht als Verlauf hier:* **Antennen außen** (Dach bei 50 cm hinter dem Stirnbrett; dazu die Bodenspule, als Alternative die linke Seitenwand bei 50 cm): Transponder am Stab, waagerecht längs, durch den Kasten führen, 10, 15 und 20 cm hoch, mittig und 5 cm links und rechts. Außerdem in Fressposition (9–16 cm hoch, 15–22 cm vor dem Heckbrett). Jede Antenne einmal mit und einmal ohne die zweite. Ergebnis gegen `python3 vergleich.py --kasten` halten. **Bodenspule** ([08](08-erkennung-und-chippruefung.md#antenne-im-boden-am-napf)), vor dem Fräsen: Antenne bzw. probeweise gewickelte Ringspule Ø 16 cm (39 Windungen) lose unter den Boden legen (Falle auf zwei Holzleisten), Mitte unter der Napfmitte und 4–5 cm davor. Transponder in Fressposition, waagerecht und 30° nach vorn unten geneigt. Einmal auf Holz oder Erde, einmal auf einem Blech. Ergebnis gegen `python3 vergleich.py --boden` halten.
-12. **Auslösen ohne Katze:** Magnet per ESP32 20-mal auslösen, dazu Neustarts und Akku ab- und anstecken: Der Magnet darf dabei nie zucken. Bedingung „A seit 2 s frei“ prüfen. **Schwanzschutz:** Schläuche 10, 20 und 25 mm dick unter die Tür legen und auslösen. Die Tür muss auf dem Anschlag stehen bleiben und darf keinen Schlauch berühren, der Riegel muss einrasten. Spalt unter der geschlossenen Tür messen, auch angehoben bis an den Riegel ([07](07-kastenfalle.md#schwanzschutz-nachrechnung)). **Seitenwände (Rev. 24):** mit der flachen Hand mitten auf jede Wand drücken, Durchbiegung grob messen (Rechnung: ca. 6 mm bei 100 N), sie muss zurückfedern und darf nicht klappern; am Nutrand unten und vorn mit einem 1-mm-Blechstreifen prüfen, dass kein Spalt aufgeht ([07](07-kastenfalle.md#seitenwände-mit-spiel-rev-24)). Erst danach mit Tieren.
+12. **Auslösen ohne Katze:** Magnet per ESP32 20-mal auslösen, dazu Neustarts und Akku ab- und anstecken: Der Magnet darf dabei nie zucken. Bedingung „A seit 2 s frei“ prüfen. **Schwanzschutz:** Schläuche 10, 20 und 25 mm dick unter die Tür legen und auslösen. Die Tür muss auf dem Anschlag stehen bleiben und darf keinen Schlauch berühren, der Riegel muss einrasten. Spalt unter der geschlossenen Tür messen, auch angehoben bis an den Riegel ([07](07-kastenfalle.md#schwanzschutz-nachrechnung)). **Seitenwände (Rev. 24):** mit der flachen Hand mitten auf jede Wand drücken, Durchbiegung grob messen (Rechnung: ca. 6 mm bei 100 N), sie muss zurückfedern und darf nicht klappern; am Nutrand unten und vorn mit einem 1-mm-Blechstreifen prüfen, dass kein Spalt aufgeht ([07](07-kastenfalle.md#seitenwände-mit-spiel-rev-24)). **Dauertest Tür (Rev. 25):** vorher Ecken, Unterkante und Riegelloch beider Türen fotografieren (Gegenlicht). Vordere Tür 200-mal auslösen (Magnet per ESP32, zwischendurch von Hand spannen), hintere Tür 50-mal aus der offenen Stellung fallen lassen. Nach 50, 100 und 200 Mal: Ecken, Unterkante und Rand des Riegellochs auf weiße Haarlinien prüfen (Taschenlampe flach anleuchten), Spalt unter der geschlossenen Tür messen (Soll 26,5 mm, nie unter 25), prüfen, ob der Riegel einrastet, Dämpfer auf Setzen, Ablösen und Risse ansehen, Führung am Anschlag auf Abrieb. Ergebnis unten in [Kastenfalle: Dauertest Tür](#kastenfalle-dauertest-tür) ([07](07-kastenfalle.md#dämpfer-und-haltbarkeit-der-tür-rev-25)). Erst danach mit Tieren.
 13. **Probebetrieb A:** einige Nächte fangen und protokollieren: Lesung schon beim Hereinlaufen? Zeit am Napf (B unterbrochen), Lesungen je Besuch, Fehlauslösungen der Schranken. Daraus die Zeiten für Betriebsart B festlegen.
 
 ### Napfstation ([12](12-napfstation.md))
@@ -215,6 +215,18 @@ Der absolute Wert ist weniger wichtig als der Vergleich:
 | Modul 1, 9-V-Block | | |
 | Modul 1, zweite Antenne weit weg | | |
 | Modul 2, eigene Antenne | | |
+
+## Kastenfalle: Dauertest Tür
+
+Schritt 12, Dämpfer auf dem Anschlag seit Rev. 25 ([07](07-kastenfalle.md#dämpfer-und-haltbarkeit-der-tür-rev-25)). Soll: Spalt unter der geschlossenen Tür 26,5 mm (Dämpfer 2 mm, Schlitzende 24,5 mm), nie unter 25 mm; Riegel rastet jedes Mal ein; keine Haarlinien.
+
+| Datum | Tür | Auslösungen | Spalt unter der Tür (mm) | Riegel eingerastet | Haarlinien (Ecken, Unterkante, Riegelloch) | Dämpfer | Führung am Anschlag | Bemerkung |
+|---|---|---|---|---|---|---|---|---|
+| | vorn | 0 | | | | | | Ausgangszustand, Fotos |
+| | vorn | 50 | | | | | | |
+| | vorn | 100 | | | | | | |
+| | vorn | 200 | | | | | | |
+| | hinten | 50 | | | | | | von Hand fallen lassen |
 
 ## Messprotokoll
 

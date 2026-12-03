@@ -181,7 +181,7 @@ Zwei kleine Dosen für die Test-Transponder 2 × 12 mm und 1,4 × 8 mm (Rev. 1, 
 
 ## Kastenfalle
 
-Modell der **eigenen Kastenfalle** (Rev. 24), innen 750 × 330 × 250 mm (bis Rev. 22 250 mm breit), mit der Elektronik auf dem Dach und der **Eingangsspule im Stirnbrett**. Konzept, Zuschnittliste und offene Punkte stehen in [`docs/07`](../docs/07-kastenfalle.md), die Entscheidung für die Eingangsspule in [`docs/08`](../docs/08-erkennung-und-chippruefung.md#entscheidung-02122026-eingangsspule), die Schaltung in [`docs/10`](../docs/10-schaltung.md).
+Modell der **eigenen Kastenfalle** (Rev. 25), innen 750 × 330 × 250 mm (bis Rev. 22 250 mm breit), mit der Elektronik auf dem Dach und der **Eingangsspule im Stirnbrett**. Konzept, Zuschnittliste und offene Punkte stehen in [`docs/07`](../docs/07-kastenfalle.md), die Entscheidung für die Eingangsspule in [`docs/08`](../docs/08-erkennung-und-chippruefung.md#entscheidung-02122026-eingangsspule), die Schaltung in [`docs/10`](../docs/10-schaltung.md).
 
 ```
   Tür  Stirnbrett  Halter  Magnet (auf dem Dach)
@@ -224,8 +224,8 @@ Modell der **eigenen Kastenfalle** (Rev. 24), innen 750 × 330 × 250 mm (bis Re
 
 **Mechanik bewegen** (*Ändern → Parameter*):
 
-- `tuer_unten` = `spalt_unten` schließt die Tür (sie steht dann auf dem Anschlag), `tuer_offen_unten` spannt sie wieder.
-- Hintere Tür öffnen: `tuer_hinten_unten` = `tuer_offen_unten` und `steck_z` = `steck_offen_z` (Bolzen halten die Tür offen). Zu: `spalt_unten` und `stift_z`.
+- `tuer_unten` = `anschlag_z` schließt die Tür (sie steht dann auf dem Dämpfer im Anschlag, ab Rev. 25), `tuer_offen_unten` spannt sie wieder.
+- Hintere Tür öffnen: `tuer_hinten_unten` = `tuer_offen_unten` und `steck_z` = `steck_offen_z` (Bolzen halten die Tür offen). Zu: `anschlag_z` und `stift_z`.
 - `riegel_zug` = `riegel_hub` zieht den Stift zurück (Magnet bestromt).
 
 Alle Maße sind Parameter und bauen das Modell live um. Die Türhöhe wird so berechnet, dass die geschlossene Tür `sperr_spalt` unter dem Stift endet. Ausnahmen: Lüftungs- und Schraublöcher, die geneigte Kamera mit ihren Halteplatten, die Schrauben unter den Füßen und die Stöße der Führungsschienen werden beim Skriptlauf gesetzt, nach Änderungen das Skript neu ausführen.
@@ -247,7 +247,7 @@ Alle Maße sind Parameter und bauen das Modell live um. Die Türhöhe wird so be
 - `mod_l`, `mod_b`, `mod_h`: Lesemodul im Elektronikfach, Typ des Readers noch offen.
 - `ls_a_x` = 175 mm (A), `ls_abst` = 100 mm vor dem Heckbrett (B): Bohrungen Ø 9 für M8-Fassungen (`ls_loch`). Lässt das Polycarbonat 940 nm gut durch (Kamera-Test), können die Bohrungen entfallen.
 - `fuehr_wand_h` = 3 mm, `fuehr_wand_v` = 4 mm, `fuehr_ueberlapp` = 12 mm: Führungsschiene. Für ein Alu-U-Profil die Wandstärken und den Schlitz an das Profil anpassen. `fuehr_stoss_rand` = 5 mm: So viel Material bleibt mindestens zwischen dem Stoß zweier Abschnitte und dem nächsten Loch (ab Rev. 17, mit den Standardmaßen 7,25 mm).
-- `spalt_unten` = 25 mm: So viel bleibt unter der geschlossenen Tür frei, dort endet der Schlitz der Führung (`anschlag_z`). Die Tür wird um diesen Wert kürzer, damit der Riegel geschlossen weiter `sperr_spalt` über ihr liegt. Nicht kleiner machen, sonst wird der Schwanz eingeklemmt (`sim/schwanz.py`).
+- `spalt_unten` = 25 mm: So viel bleibt unter der geschlossenen Tür mindestens frei, auch wenn der Dämpfer beim Aufprall ganz zusammengedrückt ist. Nicht kleiner machen, sonst wird der Schwanz eingeklemmt (`sim/schwanz.py`). Ab Rev. 25 liegt im Schlitz ein Dämpfer `daempf_d` = 2 mm (`Daempfer_*`, Moosgummi), der Schlitz endet bei `schlitz_unten` = `spalt_unten` − `daempf_min`, die Tür steht zu auf `anschlag_z` = 26,5 mm. Riegelstift und Magnethalter liegen um `daempf_hub` höher, die Tür bleibt gleich hoch.
 - `steck_d` = 5 mm, `steck_tief` = 8 mm: Steckbolzen der hinteren Tür, `steck_y` und `steck_offen_z` folgen daraus. Der Bericht prüft den Abstand zur Türecke und zu den Schrauben.
 - `spax_l` = 25 mm, `spax_l_dach` = 20 mm, `pg_loch` = 7 mm: Spax 4 mm für Dach und Führungsschienen. Das Dach in die Oberholme nur mit 20 mm Länge, der Holm ist nur 19 mm dick. Die Dachschrauben liegen zwischen Holminnenkante und Nut. Der Bericht rechnet Einschraubtiefe und Rest bis zur Innenseite nach. `schraub_abst` = 150 mm ist der größte Abstand, `schraub_rand` = 30 mm der Abstand vom Ende.
 - **Elektronik (Rev. 12), alles Platzhalter:** `platte_*` (Akkuplatte 58 × 75 × 18), `akku_*` (NP-F, Platz bis NP-F970), `hat_*`, `pi_*`, `esp_*` (NULA DeepSleep, Maße geschätzt), `wandler_*`, `funk_*`, `lte_*`, `taster_*`, `kipp_*`, `mod_*` und `mod_bolzen` (Lesemodul im Elektronikfach, ab Rev. 23), `fuss_unter`, `fuss_arm` (Arm der L-förmigen Füße). Erst die Teile kaufen und messen, dann drucken.

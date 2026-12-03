@@ -71,7 +71,7 @@
 # (Bodenoberseite = 0).
 #
 # Mechanik bewegen, unter Ändern -> Parameter:
-#   tuer_unten  Türunterkante über Boden: 0 mm = zu, tuer_offen_unten = gespannt
+#   tuer_unten  Türunterkante über Boden: anschlag_z = zu, tuer_offen_unten = gespannt
 #   riegel_zug  0 mm = Stift ausgefahren, riegel_hub = vom Magneten gezogen
 #   tuer_hinten_unten, steck_z  hintere Tür und Steckbolzen (zu / offen halten)
 # Alle Maße sind User-Parameter und bauen das Modell live um. Ausnahmen: Die
@@ -84,7 +84,7 @@
 import adsk.core, adsk.fusion, traceback, math, os
 
 SKRIPT_NAME = 'Kastenfalle'   # = Dateiname des Skripts
-REVISION = 24                 # bei jeder Änderung hochzählen
+REVISION = 25                 # bei jeder Änderung hochzählen
 # r2: Dach aus Polycarbonat statt Spanplatte, getragen von zwei Dachleisten
 #     (Spanplatte) oben innen. Lüftungslöcher nur noch in Polycarbonat
 #     (Seitenwände und Dach), Ø 10 statt 8, höchstens 30 mm. Rückwand ohne Löcher.
@@ -224,6 +224,12 @@ REVISION = 24                 # bei jeder Änderung hochzählen
 #     Seite am Plattenrand füllt die Luft, damit kein offener Spalt für Krallen bleibt;
 #     kein Silikon, kein Kleber in diesen Nuten. Abdeckungen der Lichtschranken 1,5 statt
 #     0,5 mm vor der Wand (sh_spalt), damit die Wand frei bleibt. Polycarbonat unverändert.
+# r25: Dämpfer auf dem Anschlag (03.12.2026, Wunsch des Entwicklers): je Führung ein Stück
+#     Moosgummi daempf_d am Schlitzende (Daempfer_*). Der Schlitz endet um daempf_min unter
+#     spalt_unten, so bleibt unter der Tür auch beim Aufprall mit ganz zusammengedrücktem
+#     Dämpfer spalt_unten frei; geschlossen steht sie auf anschlag_z = spalt_unten +
+#     daempf_hub. Riegelstift und Magnethalter liegen um daempf_hub höher, die Tür bleibt
+#     gleich hoch (kein neuer Zuschnitt). Schont Tür und Führung, macht das Zufallen leiser.
 
 BAURAUM_MM = 256.0            # Bambu Lab A1
 EPS = 1e-6                    # cm
@@ -247,7 +253,7 @@ GRUPPEN = [
     ('Polycarbonat',       ['Dach', 'Seitenwand_', 'Tuer', 'Tuer_hinten']),
     ('Druckteile',         ['Fuehrung_', 'Magnethalter', 'Gehaeuse_', 'Deckel_', 'Klappe_',
                             'Fuss_', 'Kamerahaube', 'Spulenleiste_', 'Abdeckung_LS_', 'Bohrlehre_']),
-    ('Kaufteile',          ['Riegelstift', 'Steckbolzen_', 'Scharnierstift']),
+    ('Kaufteile',          ['Riegelstift', 'Steckbolzen_', 'Scharnierstift', 'Daempfer_']),
     ('Elektronik',         ELEKTRONIK_REF),
     ('Referenz',           ['REF_']),
 ]
@@ -288,7 +294,9 @@ PARAMETER = [
     ('fuehr_schraub_rand', '20 mm', 'mm', 'erste Schraube vom Ende eines Abschnitts'),
     ('fuehr_stoss_rand', '5 mm',  'mm', 'Stoß zweier Abschnitte mindestens so weit vom Rand eines Lochs'),
     ('boden_vor',       '6 mm',   'mm', 'Boden ragt so weit vor die Führung. Keine Schwelle: Scherstelle für den Schwanz'),
-    ('spalt_unten', '25 mm',  'mm', 'Tür zu: so viel bleibt unter ihr frei (Anschlag in der Führung). Nichts wird eingeklemmt, ISO 13854 Finger: 25 mm'),
+    ('spalt_unten', '25 mm',  'mm', 'Tür zu: so viel bleibt mindestens unter ihr frei, auch wenn der Dämpfer beim Aufprall ganz zusammengedrückt ist. Nichts wird eingeklemmt, ISO 13854 Finger: 25 mm'),
+    ('daempf_d',    '2 mm',   'mm', 'Dämpfer auf dem Anschlag in jeder Führung: Moosgummi (Zellkautschuk), unbelastet dick (Rev. 25)'),
+    ('daempf_min',  '0.5 mm', 'mm', 'Dämpfer ganz zusammengedrückt beim Aufprall (Platzhalter, am gekauften Gummi messen)'),
     ('portal_reserve',  '20 mm',  'mm', 'Führung reicht so weit über die gespannte Tür'),
     # Riegel und Hubmagnet
     ('stift_d',          '5 mm',   'mm', 'Riegelstift Ø (Stahl)'),
@@ -509,10 +517,12 @@ ABGELEITET = [
     ('tuer_b',           'oeffnung_b + 2 * tuer_ueberlapp', 'Türbreite'),
     ('tuer_offen_unten', 'oeffnung_h + tuer_freiraum',      'gespannt: Türunterkante (z)'),
     ('dach_oben',        'innen_h + dach_d',                'Oberseite Dach (z)'),
-    ('halter_z0',        'dach_oben + halter_luft',         'Unterseite Magnethalter (z)'),
+    ('daempf_hub',       'daempf_d - daempf_min',           'so weit federt der Dämpfer ein; um so viel stehen Tür (zu), Riegel und Magnethalter höher'),
+    ('schlitz_unten',    'spalt_unten - daempf_min',        'Ende des Schlitzes in der Führung (z), darauf klebt der Dämpfer'),
+    ('halter_z0',        'dach_oben + halter_luft + daempf_hub', 'Unterseite Magnethalter (z), um den Dämpferhub höher: die Tür bleibt gleich hoch'),
     ('stift_z',          'halter_z0 + halter_boden + mag_h / 2', 'Riegelachse (z), über dem Dach'),
     ('loch_h',           'stift_z - tuer_offen_unten',      'Riegelloch über der Türunterkante'),
-    ('anschlag_z',       'spalt_unten',                     'Anschlag im Schlitz = Türunterkante bei geschlossener Tür (z)'),
+    ('anschlag_z',       'schlitz_unten + daempf_d',        'Türunterkante bei geschlossener Tür, auf dem unbelasteten Dämpfer (z)'),
     ('tuer_h',           'stift_z - stift_d / 2 - sperr_spalt - anschlag_z',
                          'Türhöhe: zu (auf dem Anschlag) liegt die Oberkante sperr_spalt unter dem Stift'),
     ('portal_h',         'tuer_offen_unten + tuer_h + portal_reserve', 'Oberkante Stirnbrett und Führung (z)'),
@@ -577,12 +587,12 @@ ABGELEITET = [
 
 # Stellungen, die von abgeleiteten Größen abhängen (werden zuletzt angelegt).
 STELLUNG = [
-    ('tuer_hinten_unten', 'spalt_unten',
-     'STELLUNG hintere Tür: Unterkante über Boden. spalt_unten = zu, tuer_offen_unten = offen'),
+    ('tuer_hinten_unten', 'anschlag_z',
+     'STELLUNG hintere Tür: Unterkante über Boden. anschlag_z = zu (auf dem Dämpfer), tuer_offen_unten = offen'),
     ('steck_z', 'stift_z',
      'STELLUNG Steckbolzen: stift_z = hintere Tür verriegelt, steck_offen_z = hält die offene Tür'),
     ('tuer_unten', 'tuer_offen_unten',
-     'STELLUNG Tür: Unterkante über Boden. spalt_unten = zu (auf dem Anschlag), tuer_offen_unten = gespannt'),
+     'STELLUNG Tür: Unterkante über Boden. anschlag_z = zu (auf dem Dämpfer), tuer_offen_unten = gespannt'),
 ]
 
 # Lichtschranken (Name, x, z): T Türschranke direkt hinter der Tür (docs/10),
@@ -637,7 +647,8 @@ DURCHSICHT = {
 # Platzhalter der Elektronik nur, damit sie überhaupt eins haben)
 MATERIAL_PRAEFIX = [('Fuehrung_', 'PETG'), ('Gehaeuse_', 'PETG'), ('Deckel_', 'PETG'),
                     ('Klappe_', 'PETG'), ('Fuss_', 'PETG'), ('Kamerahaube', 'PETG'),
-                    ('Spulenleiste_', 'PETG'), ('Abdeckung_LS_', 'PETG'), ('REF_', 'ABS Plastic')]
+                    ('Spulenleiste_', 'PETG'), ('Abdeckung_LS_', 'PETG'), ('REF_', 'ABS Plastic'),
+                    ('Daempfer_', 'ABS Plastic')]     # Moosgummi, nur als Platzhalter-Material
 # Holzoptik für die Spanplatte: erste Bibliotheks-Appearance, deren Name
 # einen dieser Begriffe enthält. Nichts gefunden = Optik bleibt, kein Fehler.
 HOLZ_OPTIK = ['Particle', 'Chipboard', 'OSB', 'Pine', 'Oak', 'Wood',
@@ -1391,7 +1402,8 @@ def tuer_bauen(b):
     der Stellung `tuer_unten`, hinten eine gleiche Tür in der Stellung
     `tuer_hinten_unten`. Vor den Türen liegt keine Schwelle, der Boden geht
     flach durch die Türebene. Geschlossen steht jede Tür auf einem Anschlag in
-    den Führungen, darunter bleibt spalt_unten frei: Ein Schwanz oder eine
+    den Führungen (auf einem Dämpfer aus Moosgummi, Rev. 25), darunter bleibt
+    auch beim Aufprall spalt_unten frei: Ein Schwanz oder eine
     Pfote am Boden wird nicht eingeklemmt."""
     n, grenzen = fuehrung_abschnitte(b)
     for ende, tuer, unten in (('vorn', 'Tuer', 'tuer_unten'),
@@ -1404,10 +1416,13 @@ def tuer_bauen(b):
             for k, name in enumerate(namen[seite]):
                 b.quader(name, fx0, fx1, y0, y1, grenzen[k], grenzen[k + 1], NEU, name)
         for seite, y0, y1 in seiten('fuehr_y0 - 1 mm', 'schlitz_y'):
-            # Der Schlitz endet unten bei anschlag_z: Darauf setzt die Tür auf
-            # und bleibt spalt_unten über dem Boden stehen.
+            # Der Schlitz endet unten bei schlitz_unten, darauf klebt der Dämpfer.
+            # Die Tür setzt auf ihn auf und bleibt auch ganz zusammengedrückt
+            # spalt_unten über dem Boden stehen.
             b.quader('Schlitz_{}_{}'.format(ende, seite), sx0, sx1, y0, y1,
-                     'anschlag_z', 'portal_h + 1 mm', WEG, namen[seite])
+                     'schlitz_unten', 'portal_h + 1 mm', WEG, namen[seite])
+            daempfer = 'Daempfer_{}_{}'.format(ende, seite)
+            b.quader(daempfer, sx0, sx1, y0, y1, 'schlitz_unten', 'anschlag_z', NEU, daempfer)
         b.quader(tuer, tx0, tx1, '-tuer_b / 2', 'tuer_b / 2',
                  unten, '{} + tuer_h'.format(unten), NEU, tuer)
     b.zylinder_achse('Tuer_Riegelloch', 'x', {'y': '0 mm', 'z': 'tuer_unten + loch_h'},
@@ -2463,7 +2478,7 @@ def hinweise_sammeln(b, anzahl_loecher):
              'seitlich je {:.0f} und oben {:.0f} mm'.format(
                  mm('oeffnung_b'), mm('oeffnung_h'), mm('tuer_b'), mm('tuer_h'),
                  mm('tuer_d'), mm('tuer_ueberlapp'), mm('anschlag_z + tuer_h - oeffnung_h')))
-    fall = mm('tuer_offen_unten - spalt_unten')
+    fall = mm('tuer_offen_unten - anschlag_z')
     h.append('Fallhöhe der Tür {:.0f} mm, freier Fall ca. {:.2f} s: Magnet mind. 0,5 s '
              'bestromen, damit der Stift erst nach der Tür zurückkommt'.format(
                  fall, math.sqrt(2 * fall / 1000.0 / G)))
@@ -2475,10 +2490,18 @@ def hinweise_sammeln(b, anzahl_loecher):
     # Schwanzschutz (Rechnung ausführlich in sim/schwanz.py und docs/07)
     masse = mm('tuer_b') * mm('tuer_h') * mm('tuer_d') * 1.2e-6           # kg, Polycarbonat
     energie = masse * G * fall / 1000.0
-    h.append('{}Schwanzschutz: Tür steht zu {:.0f} mm über dem Boden (Anschlag in der Führung bei '
-             '{:.0f} mm), angehoben bis zum Riegel {:.1f} mm. Ein Schwanz bis {:.0f} mm Dicke wird nicht '
-             'eingeklemmt'.format(ok(mm('spalt_unten') >= 25), mm('spalt_unten'), mm('anschlag_z'),
-                                  mm('spalt_unten + sperr_spalt'), mm('spalt_unten')))
+    beim_aufprall = mm('anschlag_z - daempf_hub')
+    h.append('{}Schwanzschutz: Tür steht zu {:.1f} mm über dem Boden (auf dem Dämpfer, Schlitzende bei {:.1f} mm), '
+             'beim Aufprall mit ganz zusammengedrücktem Dämpfer {:.1f} mm, angehoben bis zum Riegel {:.1f} mm. '
+             'Ein Schwanz bis {:.0f} mm Dicke wird nicht eingeklemmt'.format(
+                 ok(mm('spalt_unten') >= 25 and beim_aufprall >= mm('spalt_unten') - 0.01),
+                 mm('anschlag_z'), mm('schlitz_unten'), beim_aufprall, mm('anschlag_z + sperr_spalt'),
+                 mm('spalt_unten')))
+    h.append('{}Dämpfer (Rev. 25): je Führung ein Stück Moosgummi {:.0f} × {:.0f} × {:.0f} mm, selbstklebend, auf dem '
+             'Anschlag (4 Stück), federt bis {:.1f} mm ein. Schont Tür und Führung und macht das Zufallen leiser. '
+             'Riegelstift und Magnethalter liegen dafür {:.1f} mm höher, die Tür bleibt {:.0f} mm hoch'.format(
+                 ok(mm('daempf_min') < mm('daempf_d')), mm('spalt_d'), mm('schlitz_y - fuehr_y0 + 1 mm'),
+                 mm('daempf_d'), mm('daempf_min'), mm('daempf_hub'), mm('tuer_h')))
     h.append('Keine Schwelle, Boden flach durch die Türebene. Spalt Tür zum Sturz der Öffnung {:.1f} mm. '
              'Fallenergie {:.2f} J ({:.0f} g aus {:.0f} mm), trifft nur einen Schwanz in der Luft. '
              'Türunterkante runden'.format(mm('-span_d - tuer_x1'), energie, masse * 1000, fall))
@@ -2546,7 +2569,7 @@ def hinweise_sammeln(b, anzahl_loecher):
     frei = min(x * 10 for x in xs) - mm('lueft_d / 2') - mm('halter_x1')
     h.append('{}Magnethalter endet {:.1f} mm vor der ersten Lochspalte im Dach'.format(ok(frei >= 0), frei))
 
-    h.append('Mechanik bewegen (Ändern -> Parameter): tuer_unten = spalt_unten schließt die Tür, '
+    h.append('Mechanik bewegen (Ändern -> Parameter): tuer_unten = anschlag_z schließt die Tür, '
              'riegel_zug = riegel_hub zieht den Stift.')
     h.append('Hubmagnet ist nur ein Platzhalter {:.0f} x {:.0f} x {:.0f} mm: Kaufteil wählen, '
              'dann mag_* und riegel_hub anpassen.'.format(mm('mag_l'), mm('mag_b'), mm('mag_h')))
