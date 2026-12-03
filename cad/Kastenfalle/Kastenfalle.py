@@ -3,14 +3,15 @@
 # Erzeugt ein neues Dokument. Jedes Teil ist eine eigene Komponente mit genau
 # einem Körper und lässt sich einzeln als STEP exportieren (STEP_EXPORT unten
 # oder in Fusion). Die Teile liegen in Gruppen (Komponenten im Browser):
-#   - Geruest_Spanplatte: Boden, Stirnbrett, Heckbrett und zwei Oberholme
-#     an den oberen Längskanten. Stirn- und Heckbrett haben unten je eine
-#     Türöffnung und reichen nach oben weiter. Dort führen sie die angehobene
-#     Tür.
+#   - Geruest_Spanplatte: Boden, Stirnbrett, Heckbrett, zwei Oberholme an
+#     den oberen Längskanten und darauf die Dachleisten (Rev. 26). Stirn- und
+#     Heckbrett haben unten je eine Türöffnung und reichen nach oben weiter.
+#     Dort führen sie die angehobene Tür.
 #   - Polycarbonat, ins Gerüst eingenutet: Die Seitenwände stecken ringsum in
 #     Nuten (Boden, Stirnbrett, Heckbrett, Oberholm) und brauchen keine
-#     Schrauben. Das Dach liegt eingerückt auf den Oberholmen, steckt vorn und
-#     hinten in einer Nut und ist in die Oberholme geschraubt. Das
+#     Schrauben. Das Dach steckt ebenso ringsum in Nuten (Rev. 26): vorn und
+#     hinten im Stirn- und Heckbrett, an den Seiten zwischen Oberholm und
+#     Dachleiste, ohne Schrauben, mit Spiel und Dichtband. Das
 #     Holz steht überall über das Polycarbonat, Stöße beim Tragen treffen
 #     zuerst das Holz. Dach und Seitenwände haben kleine Lüftungslöcher. Dazu
 #     zwei Türen, je eine einzelne Polycarbonatplatte: vorn die Falltür, hinten
@@ -47,10 +48,10 @@
 #   Dach direkt hinter dem Stirnbrett und ist von vorn nicht zu sehen. Links
 #   das Akkufach mit Klappe (NP-F-Akku), rechts das Elektronikfach mit
 #   verschraubtem Deckel, darauf Taster mit Leuchtring und Kippschalter
-#   AUTO/FUNK. Es steht auf zwei Füßen über den Oberholmen, geh_luft über dem
-#   Dach, kein Teil deckt ein Lüftungsloch zu. Die Füße sind durch vorhandene
-#   Dachlöcher in die Oberholme geschraubt, das Gehäuse zusätzlich ins
-#   Stirnbrett. Darunter sitzen der Magnethalter und die Kamerahaube direkt
+#   AUTO/FUNK. Es steht auf zwei Füßen auf den Dachleisten, geh_luft über dem
+#   Dach, kein Teil deckt ein Lüftungsloch zu. Die Füße sind durch die
+#   Dachleisten in die Oberholme geschraubt (Rev. 26), das Gehäuse zusätzlich
+#   ins Stirnbrett. Darunter sitzen der Magnethalter und die Kamerahaube direkt
 #   hinter dem Stirnbrett: Die Kamera (Arducam B0423, Rev. 18) blickt schräg
 #   nach hinten durch das Dach in die Falle, die Dachlöcher unter der Haube
 #   entfallen. Das Lesemodul sitzt im Elektronikfach (Rev. 23), die
@@ -84,7 +85,7 @@
 import adsk.core, adsk.fusion, traceback, math, os
 
 SKRIPT_NAME = 'Kastenfalle'   # = Dateiname des Skripts
-REVISION = 25                 # bei jeder Änderung hochzählen
+REVISION = 26                 # bei jeder Änderung hochzählen
 # r2: Dach aus Polycarbonat statt Spanplatte, getragen von zwei Dachleisten
 #     (Spanplatte) oben innen. Lüftungslöcher nur noch in Polycarbonat
 #     (Seitenwände und Dach), Ø 10 statt 8, höchstens 30 mm. Rückwand ohne Löcher.
@@ -230,11 +231,23 @@ REVISION = 25                 # bei jeder Änderung hochzählen
 #     Dämpfer spalt_unten frei; geschlossen steht sie auf anschlag_z = spalt_unten +
 #     daempf_hub. Riegelstift und Magnethalter liegen um daempf_hub höher, die Tür bleibt
 #     gleich hoch (kein neuer Zuschnitt). Schont Tür und Führung, macht das Zufallen leiser.
+# r26: Dach in einer Nut mit Spiel (Vorgabe 03.12.2026: wie die Seitenwände). Keine
+#     Schrauben mehr durchs Dach. An den Längsseiten bilden Oberholm (unten) und eine
+#     aufgeschraubte Dachleiste aus Spanplatte (oben, Falz in der Unterseite) die Nut, vorn
+#     und hinten die Nut im Stirn- und Heckbrett. Das Dach schwebt mittig, je Seite
+#     nut_spiel / 2 Luft, oben und unten Dichtband (sw_band), dadurch liegt es 1 mm höher
+#     (dach_z0). Die Dachleisten sind je Seite zweigeteilt, vorn, in der Mitte und hinten
+#     bleibt eine Lücke dl_luecke für Regenwasser (sonst stünde das Dach als Wanne
+#     zwischen Leisten, Stirn- und Heckbrett). Gehäusefüße stehen auf den Dachleisten
+#     (fuss_x0 hinter der vorderen Lücke, Spax 4 x 45 durch Fuß und Leiste in den
+#     Oberholm). Magnethalter und Riegel bleiben, wo sie waren: Die Tür bleibt 236 mm hoch,
+#     das Dach behält seine Größe, verliert nur die Schraublöcher.
 
 BAURAUM_MM = 256.0            # Bambu Lab A1
 EPS = 1e-6                    # cm
 G = 9.81                      # m/s²
 ALPHA_PC = 65e-6              # Wärmedehnung Polycarbonat, 1/K
+DACHLEISTE_TEILE = 2          # Dachleisten je Seite (Rev. 26), dazwischen und an den Enden Ablauflücken
 
 # STEP-Export: True schreibt je Teil eine Datei (Dateiname = Teilname) und die
 # ganze Falle nach EXPORT_ORDNER. Die REF_-Platzhalter bekommen keine eigene Datei.
@@ -249,7 +262,7 @@ ELEKTRONIK_REF = ['REF_Akku_NPF', 'REF_Akkuplatte', 'REF_HAT_SIM7600', 'REF_Pi_Z
                   'REF_IR_LED_links', 'REF_IR_LED_rechts', 'REF_Lesemodul',
                   'REF_Kabelkanal_']
 GRUPPEN = [
-    ('Geruest_Spanplatte', ['Boden', 'Stirnbrett', 'Heckbrett', 'Oberholm_']),
+    ('Geruest_Spanplatte', ['Boden', 'Stirnbrett', 'Heckbrett', 'Oberholm_', 'Dachleiste_']),
     ('Polycarbonat',       ['Dach', 'Seitenwand_', 'Tuer', 'Tuer_hinten']),
     ('Druckteile',         ['Fuehrung_', 'Magnethalter', 'Gehaeuse_', 'Deckel_', 'Klappe_',
                             'Fuss_', 'Kamerahaube', 'Spulenleiste_', 'Abdeckung_LS_', 'Bohrlehre_']),
@@ -278,6 +291,10 @@ PARAMETER = [
     ('holm_b',      '62 mm',  'mm', 'Oberholm quer (Spanplattenstreifen, außen bündig), reicht 27 mm über die Seitenwandnut nach innen'),
     ('holm_h',      'span_d', 'mm', 'Oberholm hoch'),
     ('dach_einzug', '32 mm',  'mm', 'Dach endet so weit vor den Außenkanten; seine Nut im Stirnbrett bleibt vor der Spulennut'),
+    # Dachleisten (Rev. 26): bilden mit dem Oberholm die Nut für die Längsseiten des Daches
+    ('dl_ueber',    '15 mm',  'mm', 'Dachleiste: Lippe greift so weit über die Dachkante'),
+    ('dl_h',        'span_d', 'mm', 'Dachleiste hoch (Spanplatte)'),
+    ('dl_luecke',   '15 mm',  'mm', 'Lücke vor, zwischen und hinter den Dachleisten: dort läuft Regenwasser vom Dach ab'),
     # Öffnung, Tür und Führung
     ('oeffnung_b',      '190 mm', 'mm', 'Türöffnung breit'),
     ('oeffnung_h',      '220 mm', 'mm', 'Türöffnung hoch'),
@@ -307,7 +324,7 @@ PARAMETER = [
     # Magnethalter (PETG) auf dem Dach, an die Rückseite des Stirnbretts geschraubt
     ('halter_d',         '6 mm',   'mm', 'Magnethalter: Wand am Stirnbrett'),
     ('halter_boden',     '3 mm',   'mm', 'Magnethalter: Boden unter dem Magneten'),
-    ('halter_luft',      '1 mm',   'mm', 'Magnethalter schwebt so weit über dem Dach'),
+    ('halter_luft',      '0.5 mm', 'mm', 'Magnethalter schwebt so weit über dem ganz angehobenen Dach (Oberkante der Dachnut, Rev. 26)'),
     ('halter_rand',      '12 mm',  'mm', 'Magnethalter seitlich neben dem Magneten (dort die Schrauben)'),
     ('halter_oben',      '4 mm',   'mm', 'Wand am Stirnbrett reicht so weit über den Magneten'),
     ('halter_hinten',    '4 mm',   'mm', 'Boden reicht so weit hinter den Magneten'),
@@ -321,11 +338,9 @@ PARAMETER = [
     # Verschraubung (Spax; Seitenwände stecken in Nuten)
     ('spax_d',       '4 mm',   'mm', 'Spax Ø (Halbrund- oder Linsenkopf mit Unterlegscheibe)'),
     ('spax_l',       '25 mm',  'mm', 'Spax-Länge Führungsschienen'),
-    ('spax_l_dach',  '20 mm',  'mm', 'Spax-Länge Dach in die Oberholme (nur holm_h dick)'),
+    ('spax_l_leiste', '35 mm', 'mm', 'Spax-Länge Dachleisten in die Oberholme (Senkkopf, Rev. 26)'),
     ('spax_l_boden', '50 mm',  'mm', 'Spax-Länge Boden von unten in Stirn- und Heckbrett (Senkkopf)'),
     ('vorbohr_kante', '2.5 mm', 'mm', 'Vorbohrung in der Spanplattenkante'),
-    ('pg_loch',      '7 mm',   'mm', 'Schraubloch im Polycarbonat, Luft für die Wärmedehnung (Stufenbohrer)'),
-    ('scheibe_d',    '15 mm',  'mm', 'Karosseriescheibe 4,3 x 15 unter dem Kopf'),
     ('schraub_abst', '150 mm', 'mm', 'größter Schraubenabstand'),
     ('schraub_rand', '30 mm',  'mm', 'erste Schraube vom Ende des Trägers'),
     ('mag_l',            '30 mm',  'mm', 'Hubmagnet Länge in Stiftrichtung (Platzhalter)'),
@@ -384,12 +399,12 @@ PARAMETER = [
     ('m4_tief',         '10 mm',   'mm', 'Sackloch für Gewindeeinsatz M4'),
     ('m4_loch',         '4.5 mm',  'mm', 'Durchgang M4'),
     ('verschr_loch',    '12.5 mm', 'mm', 'Kabelverschraubung M12 (Kabel 3–6,5 mm) und Druckausgleich M12'),
-    ('fuss_x0',         '5 mm',    'mm', 'Füße vorn (x)'),
-    ('fuss_steg',       '10 mm',   'mm', 'Fuß: Boden unter dem Schraubenkopf (Spax durch Fuß und Dach in den Oberholm)'),
+    ('fuss_x0',         '20 mm',   'mm', 'Füße vorn (x), hinter der vorderen Lücke der Dachleisten (Rev. 26)'),
+    ('fuss_steg',       '10 mm',   'mm', 'Fuß: Boden unter dem Schraubenkopf (Spax durch Fuß und Dachleiste in den Oberholm)'),
     ('fuss_senk',       '10 mm',   'mm', 'Fuß: Senkung für Schraubenkopf und Bit'),
     ('fuss_unter',      '25 mm',   'mm', 'Fuß: Arm reicht so weit unter das Gehäuse (Rev. 23: die Oberholme liegen neben dem Gehäuse)'),
     ('fuss_arm',        '15 mm',   'mm', 'Fuß: Arm unter dem Gehäuse hoch, schwebt über den Dachlöchern'),
-    ('spax_l_fuss',     '30 mm',   'mm', 'Spax-Länge Fuß in den Oberholm (ersetzt dort die Dachschraube 4 x 20)'),
+    ('spax_l_fuss',     '45 mm',   'mm', 'Spax-Länge Fuß durch die Dachleiste in den Oberholm (ersetzt dort deren Schraube)'),
     ('stirn_schraube_z', '25 mm',  'mm', 'Schrauben Gehäuse ins Stirnbrett: so weit unter der Gehäuseoberkante'),
     ('spax_l_stirn',    '16 mm',   'mm', 'Spax-Länge Gehäuse ins Stirnbrett: Die Spitze bleibt vor der Vorderseite, dort läuft die Tür'),
     # Klappe des Akkufachs: Scharnier vorn, geöffnet lehnt sie am Stirnbrett. Griff hinten
@@ -516,10 +531,12 @@ ABGELEITET = [
     ('x_hinten',         'innen_l - x_vorn',                'Hinterkante Boden = hinterste Stelle (x), gespiegelt'),
     ('tuer_b',           'oeffnung_b + 2 * tuer_ueberlapp', 'Türbreite'),
     ('tuer_offen_unten', 'oeffnung_h + tuer_freiraum',      'gespannt: Türunterkante (z)'),
-    ('dach_oben',        'innen_h + dach_d',                'Oberseite Dach (z)'),
+    ('dach_z0',          'innen_h + nut_spiel / 2',         'Unterseite Dach (z): schwebt mittig in der Nut, unten und oben Dichtband (Rev. 26)'),
+    ('dach_oben',        'dach_z0 + dach_d',                'Oberseite Dach (z)'),
+    ('dach_nut_z1',      'dach_oben + nut_spiel / 2',       'Oberkante der Dachnut (z): so hoch kommt das Dach, wenn es ganz angehoben wird'),
     ('daempf_hub',       'daempf_d - daempf_min',           'so weit federt der Dämpfer ein; um so viel stehen Tür (zu), Riegel und Magnethalter höher'),
     ('schlitz_unten',    'spalt_unten - daempf_min',        'Ende des Schlitzes in der Führung (z), darauf klebt der Dämpfer'),
-    ('halter_z0',        'dach_oben + halter_luft + daempf_hub', 'Unterseite Magnethalter (z), um den Dämpferhub höher: die Tür bleibt gleich hoch'),
+    ('halter_z0',        'dach_nut_z1 + halter_luft',       'Unterseite Magnethalter (z), über dem ganz angehobenen Dach; gleiche Lage wie Rev. 25, die Tür bleibt gleich hoch'),
     ('stift_z',          'halter_z0 + halter_boden + mag_h / 2', 'Riegelachse (z), über dem Dach'),
     ('loch_h',           'stift_z - tuer_offen_unten',      'Riegelloch über der Türunterkante'),
     ('anschlag_z',       'schlitz_unten + daempf_d',        'Türunterkante bei geschlossener Tür, auf dem unbelasteten Dämpfer (z)'),
@@ -536,6 +553,12 @@ ABGELEITET = [
     ('sw_z1',            'holm_z0 + sw_rand',               'Oberkante Seitenwand (z), in der Nut des Oberholms'),
     ('dach_y',           'aussen_y - dach_einzug',          'halbe Dachbreite (y)'),
     ('dach_x1',          'innen_l + sw_rand',               'Hinterkante Dach (x), in der Nut des Heckbretts'),
+    ('dl_y0',            'dach_y - dl_ueber',               'Dachleiste innen (|y|), ihre Lippe liegt über dem Dach'),
+    ('dl_z1',            'innen_h + dl_h',                  'Oberseite Dachleisten (z)'),
+    ('dl_falz_y',        'dach_y + nut_luft',               'Falz in der Dachleiste bis hier (|y|): Luft am Grund wie in den Nuten'),
+    ('dl_schraube_y',    '(dl_falz_y + aussen_y) / 2',      'Schrauben der Dachleisten (|y|): mitten im Holz neben dem Falz'),
+    ('dl_l',             '(innen_l - {} * dl_luecke) / {}'.format(DACHLEISTE_TEILE + 1, DACHLEISTE_TEILE),
+                         'Länge einer Dachleiste (x)'),
     ('schlitz_y',        'tuer_b / 2 + tuer_seitenluft',    'Schlitzgrund in der Führungsschiene (y)'),
     ('fuehr_y0',         'tuer_b / 2 - fuehr_ueberlapp',    'Innenkante Führungsschiene (y)'),
     ('schraube_y',       '(holm_y0 + nut_y0) / 2',          'Schrauben der Führungsschienen (y), auf Holmmitte innen: die lange trifft den Oberholm'),
@@ -564,8 +587,8 @@ ABGELEITET = [
     ('elek_y1',     'trenn_y - trenn_d / 2',        'Elektronikfach innen links (y), an der Trennwand'),
     ('akku_y0',     'trenn_y + trenn_d / 2',        'Akkufach innen rechts (y), an der Trennwand'),
     ('fuss_x1',     'geh_x1 - fuss_x0',             'Füße hinten (x)'),
-    ('fuss_y0',     'holm_y0 + 1 mm',               'Fuß innen (|y|): steht über dem Oberholm auf dem Dach'),
-    ('fuss_y1',     'dach_y - 1 mm',                'Fuß außen (|y|), vor der Dachkante'),
+    ('fuss_y0',     'dl_y0 + 1 mm',                 'Fuß innen (|y|): steht auf der Dachleiste (Rev. 26)'),
+    ('fuss_y1',     'aussen_y - 1 mm',              'Fuß außen (|y|), vor der Außenkante'),
     ('fuss_ya',     'geh_y - fuss_unter',           'Arm des Fußes innen (|y|), unter dem Gehäuse'),
     ('fuss_ey',     'geh_y - fuss_unter / 2',       'Gewindeeinsätze M4 in den Armen der Füße (|y|), unter dem Gehäuseboden'),
     ('sch_x',       'sch_d / 2',                    'Scharnierachse der Klappe (x), über der Vorderwand'),
@@ -599,6 +622,18 @@ STELLUNG = [
 # A Eingang (startet die Videoaufnahme), B Napf (löst aus)
 LICHTSCHRANKEN = [('T', 'ls_t_x', 'ls_t_z'), ('A', 'ls_a_x', 'ls_z'), ('B', 'ls_x', 'ls_z')]
 
+def dachleisten():
+    """(Name mit {} für die Seite, x0, x1) der Dachleisten einer Seite, mit
+    Lücken dl_luecke vorn, dazwischen und hinten."""
+    namen = ['vorn', 'hinten'] if DACHLEISTE_TEILE == 2 else [str(k + 1) for k in range(DACHLEISTE_TEILE)]
+    return [('Dachleiste_{}_' + n, 'dl_luecke + {} * (dl_l + dl_luecke)'.format(k),
+             'dl_luecke + {} * (dl_l + dl_luecke) + dl_l'.format(k)) for k, n in enumerate(namen)]
+
+
+def alle_dachleisten():
+    return [n.format(seite) for seite in ('links', 'rechts') for n, _, _ in dachleisten()]
+
+
 # Elektronikgehäuse: feste Lagen als Ausdrücke, eine Quelle für Modell und Bericht.
 # Schraubdome des Deckels (Mitten), je 0,5 mm in die Wände eingebunden
 DOM_X = ('geh_wand + dom_a / 2 - 0.5 mm', 'geh_x1 - geh_wand - dom_a / 2 + 0.5 mm')
@@ -629,7 +664,7 @@ WEG = adsk.fusion.FeatureOperations.CutFeatureOperation
 # Spanplatte und Polycarbonat entstehen wie PLA/PETG als Kopie von ABS mit eigener Dichte.
 MATERIAL_GRUPPEN = [
     ('Spanplatte',   ['Boden', 'Stirnbrett', 'Heckbrett',
-                      'Oberholm_links', 'Oberholm_rechts']),
+                      'Oberholm_links', 'Oberholm_rechts'] + alle_dachleisten()),
     ('Polycarbonat', ['Dach', 'Seitenwand_links', 'Seitenwand_rechts', 'Tuer', 'Tuer_hinten']),
     ('PETG',         ['Magnethalter', 'REF_LS_A_links', 'REF_LS_A_rechts',
                       'REF_LS_B_links', 'REF_LS_B_rechts', 'REF_LS_T_links', 'REF_LS_T_rechts']),
@@ -1285,8 +1320,11 @@ def geruest_bauen(b):
     der Nut der Eingangsspule es_rand Holz bleibt (Rev. 23, vorher nut_wand
     neben der Seitenwandnut). Die Seitenwände stecken ringsum in Nuten:
     unten im Boden, vorn im Stirnbrett, hinten im Heckbrett, oben im Oberholm.
-    Das Dach liegt um dach_einzug eingerückt auf den Oberholmen und steckt
-    vorn und hinten in einer Nut. Stirn- und Heckbrett sind gleich: Öffnung
+    Das Dach (um dach_einzug eingerückt) steckt ebenso ringsum in Nuten: vorn
+    und hinten im Stirn- und Heckbrett, an den Längsseiten zwischen Oberholm
+    und Dachleiste (Falz in ihrer Unterseite, Rev. 26). Es schwebt mittig,
+    oben und unten mit Dichtband, ohne Schrauben. Die Dachleisten sind je
+    Seite geteilt, an den Lücken läuft Regenwasser ab. Stirn- und Heckbrett sind gleich: Öffnung
     unten, oben führen sie die angehobene Tür. Alle Nuten liegen in
     Plattenflächen, keine in einer Spanplattenkante."""
     b.quader('Boden', 'x_vorn', 'x_hinten', '-aussen_y', 'aussen_y',
@@ -1301,8 +1339,8 @@ def geruest_bauen(b):
         for seite, y0, y1 in seiten('nut_y0', 'nut_y1'):
             b.quader('Nut_{}_{}'.format(name, seite), nut0, nut1, y0, y1,
                      '-1 mm', 'sw_z1 + nut_luft', WEG, name)
-        b.quader('Nut_{}_Dach'.format(name), nut0, nut1, '-(dach_y + nut_luft)', 'dach_y + nut_luft',
-                 'innen_h - nut_spiel / 2', 'innen_h + dach_d + nut_spiel / 2', WEG, name)
+        b.quader('Nut_{}_Dach'.format(name), nut0, nut1, '-dl_falz_y', 'dl_falz_y',
+                 'dach_z0 - nut_spiel / 2', 'dach_nut_z1', WEG, name)
     for seite, y0, y1 in seiten('holm_y0', 'aussen_y'):
         b.quader('Oberholm_' + seite, '0 mm', 'innen_l', y0, y1,
                  'holm_z0', 'innen_h', NEU, 'Oberholm_' + seite)
@@ -1320,7 +1358,18 @@ def geruest_bauen(b):
         b.quader('Seitenwand_' + seite, '-sw_rand', 'innen_l + sw_rand', y0, y1,
                  '-sw_rand', 'sw_z1', NEU, 'Seitenwand_' + seite)
     b.quader('Dach', '-sw_rand', 'dach_x1', '-dach_y', 'dach_y',
-             'innen_h', 'innen_h + dach_d', NEU, 'Dach')
+             'dach_z0', 'dach_oben', NEU, 'Dach')
+
+    # Dachleisten (Rev. 26) auf den Oberholmen: Der Falz in ihrer Unterseite
+    # bildet mit dem Oberholm die Nut für die Längsseite des Daches
+    for seite, y0, y1 in seiten('dl_y0', 'aussen_y'):
+        f0, f1 = seiten('dl_y0 - 1 mm', 'dl_falz_y')[0 if seite == 'links' else 1][1:]
+        for name, x0, x1 in dachleisten():
+            name = name.format(seite)
+            b.quader(name, x0, x1, y0, y1, 'innen_h', 'dl_z1', NEU, name)
+            b.quader('Falz_' + name, '({}) - 1 mm'.format(x0), '({}) + 1 mm'.format(x1), f0, f1,
+                     'innen_h - 1 mm', 'dach_nut_z1', WEG, name)
+
 
 
 def fuehrung_abschnitte(b):
@@ -1528,17 +1577,19 @@ def schraubbild(b):
     w = b.wert
     abst, rand = w('schraub_abst'), w('schraub_rand')
     s = {}
-    # Dach (x, y): in die Oberholme, zwischen Holminnenkante und Seitenwandnut.
-    yd = w('(holm_y0 + nut_y0) / 2')
-    s['dach_holm'] = [(x, y) for y in (yd, -yd) for x in verteilt(rand, w('innen_l') - rand, abst)]
+    # Dachleisten (x, y), Rev. 26: durch die Leiste in den Oberholm, außen neben
+    # dem Falz. Das Dach selbst hat keine Schrauben mehr.
+    yd = w('dl_schraube_y')
+    s['dachleiste'] = [(x, y) for y in (yd, -yd) for _, x0, x1 in dachleisten()
+                       for x in verteilt(w(x0) + rand, w(x1) - rand, abst)]
     # Führungsschienen bei y = ±schraube_y ins Stirnbrett, je Abschnitt verteilt.
     # Eine lange Schraube je Seite geht durch Schiene und Stirnbrett bis in den
     # Oberholm und hält ihn vorn. Die übrigen meiden die Dachnut im Stirnbrett.
     n, grenzen = fuehrung_abschnitte(b)
     r = w('fuehr_schraub_rand')
     holm = w('holm_z0 + holm_h / 2')
-    nut0 = w('innen_h - nut_spiel / 2 - spax_d / 2') - 0.1
-    nut1 = w('dach_oben + nut_spiel / 2 + spax_d / 2') + 0.1
+    nut0 = w('dach_z0 - nut_spiel / 2 - spax_d / 2') - 0.1
+    nut1 = w('dach_nut_z1 + spax_d / 2') + 0.1
     # Rev. 23: Die Spitzen erreichen fast die Rückseite, also auch nicht in
     # die obere Spulennut der Eingangsspule
     es0 = w('es_nz0 - spax_d / 2') - 0.2
@@ -1555,11 +1606,11 @@ def schraubbild(b):
 
 
 def verschraubung_bauen(b):
-    """Schraublöcher Ø pg_loch im Dach, Ø schraube_loch in den Führungsschienen.
-    Lage beim Skriptlauf fest."""
+    """Schraublöcher Ø schraube_loch in den Dachleisten und den
+    Führungsschienen. Lage beim Skriptlauf fest."""
     s = schraubbild(b)
-    dach = [{'x': x, 'y': y} for x, y in s['dach_holm']]
-    b.loecher('Schrauben_Dach', 'z', dach, 'pg_loch', ['Dach'])
+    leisten = [{'x': x, 'y': y} for x, y in s['dachleiste']]
+    b.loecher('Schrauben_Dachleiste', 'z', leisten, 'schraube_loch', alle_dachleisten())
     y = b.wert('schraube_y')
     fuehrung = [{'y': v, 'z': z} for v in (y, -y) for z in s['fuehrung_z']]
     b.loecher('Schrauben_Fuehrung', 'x', fuehrung, 'schraube_loch', alle_fuehrungen(b))
@@ -1665,8 +1716,9 @@ def eingangsspule_bauen(b):
 
 def bohrlehre_magnethalter(app, design, b):
     """Lochbild des Magnethalters an der Rückseite des Stirnbretts (2 Schrauben
-    + Mitte Riegelstift) als dünne Platte mit dem Umriss der Halterwand. Die
-    Unterkante liegt auf dem Dach (halter_luft darüber). Ausgeblendet."""
+    + Mitte Riegelstift) als dünne Platte mit dem Umriss der Halterwand, unten
+    bis aufs Dach verlängert: Die Lehre steht auf dem Dach (die Halterwand
+    endet höher, über dem ganz angehobenen Dach). Ausgeblendet."""
     komp = b.teil('Bohrlehre_Magnethalter')
     ebenen = komp.constructionPlanes
     e_in = ebenen.createInput()
@@ -1690,7 +1742,7 @@ def bohrlehre_magnethalter(app, design, b):
     kreise.addByCenterRadius(s(0, z), 0.15)    # Ø 3 mm: Mitte Riegelstift anzeichnen
     hy = b.wert('halter_y')
     sk.sketchCurves.sketchLines.addTwoPointRectangle(
-        s(-hy, b.wert('halter_z0')), s(hy, b.wert('stift_z + mag_h / 2 + halter_oben')))
+        s(-hy, b.wert('dach_oben')), s(hy, b.wert('stift_z + mag_h / 2 + halter_oben')))
     prof = max((sk.profiles.item(i) for i in range(sk.profiles.count)),
                key=lambda p: p.areaProperties().area)
     ext = komp.features.extrudeFeatures.addSimple(prof, VI('3 mm'), NEU)
@@ -1709,20 +1761,21 @@ def mm_text(cm):
 
 
 def fuss_schrauben(b):
-    """Dachschrauben unter den Gehäusefüßen in cm, je Seite. Sie werden durch
-    längere ersetzt, die auch den Fuß halten."""
+    """Schrauben der Dachleisten unter den Gehäusefüßen in cm, je Seite. Sie
+    werden durch längere ersetzt, die auch den Fuß halten."""
     x0, x1 = b.wert('fuss_x0'), b.wert('fuss_x1')
-    return {seite: [(x, y) for x, y in schraubbild(b)['dach_holm'] if x0 < x < x1 and y * vz > 0]
+    return {seite: [(x, y) for x, y in schraubbild(b)['dachleiste'] if x0 < x < x1 and y * vz > 0]
             for seite, vz in (('links', 1), ('rechts', -1))}
 
 
 def auflage_flaechen(b):
-    """Grundflächen der neuen Teile, die direkt auf dem Dach stehen:
-    (Name, x0, x1, y0, y1) in cm. Sie dürfen kein Lüftungsloch zudecken."""
+    """Grundflächen der Teile, die direkt auf dem Dach liegen: (Name, x0, x1,
+    y0, y1) in cm. Sie dürfen kein Lüftungsloch zudecken. Die Gehäusefüße
+    stehen seit Rev. 26 auf den Dachleisten, deren Lippe liegt auf dem Dach."""
     w = b.wert
-    return [('Fuss_Gehaeuse_links', w('fuss_x0'), w('fuss_x1'), w('fuss_y0'), w('fuss_y1')),
-            ('Fuss_Gehaeuse_rechts', w('fuss_x0'), w('fuss_x1'), -w('fuss_y1'), -w('fuss_y0')),
-            ('Kamerahaube', w('kam_x0'), w('kam_x1'), w('kam_y0'), w('kam_y1'))]
+    lippen = [(n.format(seite), w(x0), w(x1), *sorted((vz * w('dl_y0'), vz * w('dach_y'))))
+              for seite, vz in (('links', 1), ('rechts', -1)) for n, x0, x1 in dachleisten()]
+    return lippen + [('Kamerahaube', w('kam_x0'), w('kam_x1'), w('kam_y0'), w('kam_y1'))]
 
 
 def kamera_lage(b):
@@ -1849,21 +1902,21 @@ def gehaeuse_bauen(b):
     b.zylinder_achse('Scharnierstift', 'y', achse, 'sch_stift', 'akku_y0 + 0.5 mm', 'geh_y - 0.5 mm',
                      NEU, 'Scharnierstift')
 
-    # Füße über den Oberholmen, mit einem Arm unter dem Gehäuseboden. Die
-    # Dachschraube darunter wird durch eine längere ersetzt, die durch den Fuß
-    # geht. Das Gehäuse ist mit M4 auf die Arme geschraubt.
+    # Füße auf den Dachleisten, mit einem Arm unter dem Gehäuseboden. Die
+    # Schraube der Dachleiste darunter wird durch eine längere ersetzt, die
+    # durch den Fuß geht. Das Gehäuse ist mit M4 auf die Arme geschraubt.
     fs = fuss_schrauben(b)
     arme = dict((seite, (y0, y1)) for seite, y0, y1 in seiten('fuss_ya', 'fuss_y0 + 1 mm'))
     for seite, y0, y1 in seiten('fuss_y0', 'fuss_y1'):
         fuss = 'Fuss_Gehaeuse_' + seite
-        b.quader(fuss, 'fuss_x0', 'fuss_x1', y0, y1, 'dach_oben', 'geh_z0', NEU, fuss)
+        b.quader(fuss, 'fuss_x0', 'fuss_x1', y0, y1, 'dl_z1', 'geh_z0', NEU, fuss)
         b.quader(fuss + '_Arm', 'fuss_x0', 'fuss_x1', arme[seite][0], arme[seite][1],
                  'geh_z0 - fuss_arm', 'geh_z0', DAZU, fuss)
         for x, y in fs[seite]:
             b.zylinder(fuss + '_Senkung', mm_text(x), mm_text(y), 'fuss_senk',
-                       'dach_oben + fuss_steg', 'geh_z0 + 1 mm', WEG, fuss)
+                       'dl_z1 + fuss_steg', 'geh_z0 + 1 mm', WEG, fuss)
             b.zylinder(fuss + '_Schraube', mm_text(x), mm_text(y), 'schraube_loch',
-                       'dach_oben - 1 mm', 'dach_oben + fuss_steg + 1 mm', WEG, fuss)
+                       'dl_z1 - 1 mm', 'dl_z1 + fuss_steg + 1 mm', WEG, fuss)
         y = 'fuss_ey' if seite == 'links' else '-fuss_ey'
         for k, x in enumerate(FUSS_EINSATZ_X):
             b.zylinder('{}_Einsatz_{}'.format(fuss, k + 1), x, y, 'm4_einsatz',
@@ -2139,8 +2192,43 @@ def druckteile_elektronik(b):
             ('Deckel_Elektronik', mm('geh_l'), mm('geh_y + trenn_y'), mm('deckel_d')),
             ('Klappe_Akkufach', mm('geh_l + klappe_griff'), mm('geh_y + geh_wand - trenn_y'),
              mm('klappe_schuerze + sch_d / 2 + deckel_d / 2')),
-            ('Fuss_Gehaeuse', mm('fuss_x1 - fuss_x0'), mm('fuss_y1 - fuss_ya'), mm('geh_luft')),
+            ('Fuss_Gehaeuse', mm('fuss_x1 - fuss_x0'), mm('fuss_y1 - fuss_ya'), mm('geh_z0 - dl_z1')),
             ('Kamerahaube', mm('kam_x1 - kam_x0'), mm('kam_y1 - kam_y0'), mm('geh_z0 - kam_z0'))]
+
+
+def hinweise_dach(b):
+    """Bericht zum Dach in der Nut (Rev. 26)."""
+    mm = b.mm
+    ok = lambda bedingung: '' if bedingung else '! '
+    h = []
+    je_seite = mm('nut_spiel / 2')
+    druck = (mm('sw_band') - je_seite) / mm('sw_band') * 100
+    lippe = mm('dl_z1 - dach_nut_z1')
+    laengs = ALPHA_PC * mm('dach_x1 + sw_rand') * 40 / 2
+    quer = ALPHA_PC * mm('2 * dach_y') * 40 / 2
+    h.append('{}Dach mit Spiel (Rev. 26): steckt ringsum in Nuten {:.0f} mm hoch, vorn und hinten {:.1f} mm tief im '
+             'Stirn- und Heckbrett, an den Seiten {:.0f} mm unter der Lippe der Dachleiste (Falz {:.0f} x {:.1f} mm '
+             'in ihrer Unterseite, darunter der Oberholm). Keine Schrauben, je Seite {:.1f} mm Luft oben und '
+             'unten: Das Dach schwebt {:.1f} mm über dem Oberholm und gibt bei einem Stoß nach. Dichtband '
+             '{:.1f} mm wie bei den Seitenwänden ({:.0f} % zusammengedrückt): unten auf dem Oberholm an seiner '
+             'Innenkante, oben unter der Lippe an ihrer Innenkante, vorn und hinten beidseitig am Plattenrand. '
+             'Lippe {:.0f} mm dick'.format(
+                 ok(je_seite >= 0.75 and 15 <= druck <= 50 and mm('dl_ueber') >= mm('sw_rand') and lippe >= 10),
+                 mm('dach_d + nut_spiel'), mm('sw_rand'), mm('dl_ueber'),
+                 mm('dach_nut_z1 - innen_h'), mm('dl_falz_y - dl_y0'), je_seite, mm('dach_z0 - innen_h'),
+                 mm('sw_band'), druck, lippe))
+    h.append('{}Luft am Nutgrund {:.1f} mm, Wärmedehnung des Daches bei 40 K je Ende längs ca. {:.1f} mm, quer '
+             'ca. {:.1f} mm'.format(ok(mm('nut_luft') >= max(laengs, quer)), mm('nut_luft'), laengs, quer))
+    h.append('{}Dachleisten (Spanplatte {:.0f} mm): je Seite {} Stück {:.1f} x {:.0f} mm, Lücken {:.0f} mm vorn, '
+             'dazwischen und hinten. Dort läuft Regenwasser über die Dachkante auf den Oberholm und nach außen ab, '
+             'sonst stünde das Dach als Wanne zwischen Leisten, Stirn- und Heckbrett'.format(
+                 ok(mm('dl_luecke') >= 10 and mm('dl_l') <= 2440), mm('dl_h'), DACHLEISTE_TEILE, mm('dl_l'),
+                 mm('aussen_y - dl_y0'), mm('dl_luecke')))
+    halter, haube = mm('halter_z0 - dach_nut_z1'), mm('kam_z0 - dach_nut_z1')
+    h.append('{}Über dem ganz angehobenen Dach: Magnethalter {:.1f} mm Luft, Kamerahaube {:.1f} mm (Moosgummi '
+             'dazwischen). Magnethalter und Riegel liegen wie in Rev. 25, die Tür bleibt {:.0f} mm hoch'.format(
+                 ok(halter >= 0.5 and haube > 0), halter, haube, mm('tuer_h')))
+    return h
 
 
 def hinweise_elektronik(b):
@@ -2192,15 +2280,16 @@ def hinweise_elektronik(b):
                  mm('taster_loch'), mm('kipp_loch'), mm('sch_stift'), mm('geh_y - akku_y0 - 1 mm')))
     # Befestigung
     fs = fuss_schrauben(b)
-    tief = mm('spax_l_fuss - fuss_steg - dach_d')
+    tief = mm('spax_l_fuss - fuss_steg - dl_h')
     xe = sorted({round(x * 10) for x, _ in fs['links'] + fs['rechts']})
     senk = mm('fuss_senk / 2')
     fuss_rand = min(min(abs(y) * 10 - senk - mm('fuss_y0'), mm('fuss_y1') - abs(y) * 10 - senk)
                     for _, y in fs['links'] + fs['rechts']) if fs['links'] and fs['rechts'] else -1
     unter = mm('geh_z0 - fuss_arm - dach_oben')
-    h.append('{}Füße L-förmig: Sie stehen über den Oberholmen auf dem Dach ({:.0f} bis {:.0f} mm neben der '
+    h.append('{}Füße L-förmig: Sie stehen auf den Dachleisten ({:.0f} bis {:.0f} mm neben der '
              'Mitte) und greifen mit einem Arm {:.0f} x {:.0f} mm unter den Gehäuseboden, {:.0f} mm über dem '
-             'Dach. Die Dachschrauben bei x = {} mm werden durch Spax 4 x {:.0f} ersetzt (durch Fuß und Dach), '
+             'Dach. Die Schrauben der Dachleisten bei x = {} mm werden durch Spax 4 x {:.0f} ersetzt (durch Fuß '
+             'und Leiste), '
              '{:.0f} mm im Oberholm, Spitze {:.0f} mm vor der Unterseite, Senkung {:.1f} mm vom Fußrand. '
              'Gehäuse mit 4 x M4 in Gewindeeinsätze auf die Arme'.format(
                  ok(fs['links'] and fs['rechts'] and 12 <= tief <= mm('holm_h') - 2 and fuss_rand >= 2
@@ -2389,7 +2478,7 @@ def hinweise_eingangsspule(b):
     h.append('Einbau: Spule ins liegende Stirnbrett legen (unterer Schenkel steht {:.0f} mm über), Zuleitung '
              'zur Lücke oben führen, am Modul probelesen, dann die Leisten im Stirnbrett setzen. Das Stirnbrett '
              'kommt als erstes Brett senkrecht auf den Boden, der Schenkel taucht in die Quernut. Seitenwände und '
-             'Dach von hinten, das Heckbrett zuletzt. Danach die Bodenleiste in der Türöffnung'.format(
+             'Dach von hinten, das Heckbrett, dann die Dachleisten. Danach die Bodenleiste in der Türöffnung'.format(
                  mm('-es_z0')))
     # Metall in Spulennähe: dämpft und verstimmt, deshalb eingebaut abgleichen
     s = schraubbild(b)
@@ -2499,9 +2588,9 @@ def hinweise_sammeln(b, anzahl_loecher):
                  mm('spalt_unten')))
     h.append('{}Dämpfer (Rev. 25): je Führung ein Stück Moosgummi {:.0f} × {:.0f} × {:.0f} mm, selbstklebend, auf dem '
              'Anschlag (4 Stück), federt bis {:.1f} mm ein. Schont Tür und Führung und macht das Zufallen leiser. '
-             'Riegelstift und Magnethalter liegen dafür {:.1f} mm höher, die Tür bleibt {:.0f} mm hoch'.format(
+             'Geschlossen steht die Tür {:.1f} mm über dem Boden, sie ist {:.0f} mm hoch'.format(
                  ok(mm('daempf_min') < mm('daempf_d')), mm('spalt_d'), mm('schlitz_y - fuehr_y0 + 1 mm'),
-                 mm('daempf_d'), mm('daempf_min'), mm('daempf_hub'), mm('tuer_h')))
+                 mm('daempf_d'), mm('daempf_min'), mm('anschlag_z'), mm('tuer_h')))
     h.append('Keine Schwelle, Boden flach durch die Türebene. Spalt Tür zum Sturz der Öffnung {:.1f} mm. '
              'Fallenergie {:.2f} J ({:.0f} g aus {:.0f} mm), trifft nur einen Schwanz in der Luft. '
              'Türunterkante runden'.format(mm('-span_d - tuer_x1'), energie, masse * 1000, fall))
@@ -2555,8 +2644,9 @@ def hinweise_sammeln(b, anzahl_loecher):
                  ok(mm('nut_luft') >= dehnung_sw), mm('pg_d + nut_spiel'), mm('nut_t'),
                  mm('sw_rand'), mm('nut_luft'), dehnung_sw))
     h.append('Holz steht {:.1f} mm über die Seitenwände (dazwischen liegt im Stirnbrett die Eingangsspule), '
-             'Dach {:.0f} mm von den Außenkanten eingerückt. Seitenwände ohne Schrauben, ringsum in Nuten'.format(
-                 mm('aussen_y - pg_aussen'), mm('dach_einzug')))
+             'Dach {:.0f} mm von den Außenkanten eingerückt. Seitenwände und Dach ohne Schrauben, ringsum in '
+             'Nuten'.format(mm('aussen_y - pg_aussen'), mm('dach_einzug')))
+    h += hinweise_dach(b)
 
     # Chip-Leser: Eingangsspule (Rev. 23)
     h += hinweise_eingangsspule(b)
@@ -2582,10 +2672,10 @@ def hinweise_sammeln(b, anzahl_loecher):
 
     # Verschraubung (Spax)
     s = schraubbild(b)
-    h.append('Schraublöcher: Dach {} x Ø {:.0f} (in die Oberholme), je Führungsschiene {} x Ø {:.1f} '
+    h.append('Schraublöcher: Dachleisten {} x Ø {:.1f} (oben ansenken), je Führungsschiene {} x Ø {:.1f} '
              '(je Abschnitt {}), Magnethalter 2 x Ø {:.1f}, Boden 4 x Ø {:.1f} (unten ansenken). '
-             'Seitenwände keine. Bohrplan in docs/07'.format(
-                 len(s['dach_holm']), mm('pg_loch'), len(s['fuehrung_z']), mm('schraube_loch'),
+             'Dach und Seitenwände keine. Bohrplan in docs/07'.format(
+                 len(s['dachleiste']), mm('schraube_loch'), len(s['fuehrung_z']), mm('schraube_loch'),
                  '/'.join(str(len(zs)) for zs in s['fuehrung_abschnitte']),
                  mm('schraube_loch'), mm('schraube_loch')))
     # Bodenschrauben (Rev. 23): außen neben der Spulennut, Abstand zu ihr, zur
@@ -2603,23 +2693,22 @@ def hinweise_sammeln(b, anzahl_loecher):
                  zur_es, zur_kante, zur_nut))
     tief_f = mm('spax_l + span_d + x_fuehr')
     rest_f = mm('span_d') - tief_f
-    tief_d = mm('spax_l_dach - dach_d')
+    tief_d = mm('spax_l_leiste - dl_h')
     rest_d = mm('holm_h') - tief_d
-    yd = mm('(holm_y0 + nut_y0) / 2')
+    yd = mm('dl_schraube_y')
     h.append('{}Spax {:.0f} x {:.0f} Führungsschienen: {:.0f} mm ins Stirnbrett, Spitze {:.0f} mm vor '
              'der Rückseite; je Seite eine 4 x 50 bei {:.0f} mm Höhe bis in den Oberholm'.format(
                  ok(rest_f >= 2 and tief_f >= 12 and min(len(zs) for zs in s['fuehrung_abschnitte']) >= 2),
                  mm('spax_d'), mm('spax_l'), tief_f, rest_f, s['fuehrung_holm_z'] * 10))
-    dachrand = mm('dach_y') - yd - mm('scheibe_d / 2')
-    h.append('{}Spax {:.0f} x {:.0f} im Dach bei y = ±{:.0f} mm: {:.0f} mm in die Oberholme, Spitze '
-             '{:.0f} mm vor der Unterseite, je {:.1f} mm neben Holminnenkante und Nut, Scheibe {:.1f} mm '
-             'vor der Dachkante'.format(
-                 ok(rest_d >= 2 and tief_d >= 12 and yd - mm('holm_y0') >= mm('pg_loch') and dachrand >= 3),
-                 mm('spax_d'), mm('spax_l_dach'), yd, tief_d, rest_d, yd - mm('holm_y0'), dachrand))
-    spiel = mm('(pg_loch - spax_d) / 2')
-    dehnung = mm('dach_x1 + sw_rand') * ALPHA_PC * 40 / 2
-    h.append('{}Luft im Loch je Seite {:.1f} mm, Wärmedehnung des Daches bei 40 K je Ende '
-             'ca. {:.1f} mm'.format(ok(spiel >= dehnung), spiel, dehnung))
+    zum_falz, zur_kante_d, zur_swnut = yd - mm('dl_falz_y'), mm('aussen_y') - yd, yd - mm('nut_y1')
+    je_leiste = len(s['dachleiste']) // (2 * DACHLEISTE_TEILE)
+    h.append('{}Dachleisten: je {} Spax {:.0f} x {:.0f} (Senkkopf, Edelstahl A2) bei y = ±{:.1f} mm, {:.0f} mm in die '
+             'Oberholme, Spitze {:.0f} mm vor der Unterseite. Achse {:.1f} mm vom Falz, {:.1f} mm von der '
+             'Außenkante, {:.1f} mm neben der Seitenwandnut unten im Oberholm'.format(
+                 ok(rest_d >= 2 and tief_d >= 12 and min(zum_falz, zur_kante_d) >= 2 * mm('spax_d')
+                    and zur_swnut >= mm('schraube_loch')),
+                 je_leiste, mm('spax_d'), mm('spax_l_leiste'), yd, tief_d, rest_d, zum_falz, zur_kante_d,
+                 zur_swnut))
     h.append('Führungsschrauben in {} mm Höhe, keine im Bereich der Dachnut des Stirnbretts'.format(
         ', '.join('{:.0f}'.format(z * 10) for z in s['fuehrung_z'])))
     h += hinweise_elektronik(b)

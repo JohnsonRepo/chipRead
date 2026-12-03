@@ -124,7 +124,7 @@ Gedruckt nach dem CAD-Modell [`cad/Kastenfalle`](../cad/README.md#kastenfalle) a
 | 4 | Abstandsbolzen M3 × 18 (Kunststoff) | **kaufen**. Lesemodul im Elektronikfach, Lochbild am Modul messen |
 | 4 | Zylinderschrauben M4 × 10, Edelstahl | **kaufen** |
 | 4 + 4 | Schrauben M2 × 8 und Abstandshülsen 3 mm (Kunststoff) | **kaufen**. Kamera an die Halteplatte der Kamerahaube, Lochbild an der Kamera messen |
-| 2 / 2 | Spax 4 × 30 / 4 × 16 | **kaufen**. Füße statt zwei Dachschrauben, Gehäuse ins Stirnbrett. Die übrigen Spax stehen in [07](../docs/07-kastenfalle.md#verschraubung), vorn an der Spule in Edelstahl A2 |
+| 2 / 2 | Spax 4 × 45 (Edelstahl A2) / 4 × 16 | **kaufen**. Füße durch die vorderen Dachleisten in die Oberholme (statt zwei Leistenschrauben, Rev. 26), Gehäuse ins Stirnbrett. Die übrigen Spax stehen in [07](../docs/07-kastenfalle.md#verschraubung), vorn an der Spule in Edelstahl A2 |
 | 3 | Kabelverschraubungen M12 (Kabel 3–6,5 mm) | **kaufen**. Hubmagnet, Kabel links, Kabel rechts |
 | 1 | Druckausgleichselement M12 | **kaufen**, gegen Kondenswasser |
 | 1 | Gummitülle für Ø 8 | **kaufen**, Zuleitung der Eingangsspule durch die Vorderwand des Elektronikgehäuses |
@@ -132,7 +132,7 @@ Gedruckt nach dem CAD-Modell [`cad/Kastenfalle`](../cad/README.md#kastenfalle) a
 | 1 | Heißkleber, schwarz | Fassungen und Kabelnuten der Lichtschranken-Abdeckungen lichtdicht schließen |
 | 1 Kartusche | Silikon, neutralvernetzend (essigsauer greift Kupfer an) | **kaufen**. Abdeckleisten der Eingangsspule, Fuge Stirnbrett–Boden. Nicht in die Nuten der Seitenwände |
 | 4 Stück | Moosgummi (Zellkautschuk), 2 mm, selbstklebend, je 5 × 15 mm | **kaufen** (Rev. 25), ein kleiner Rest genügt. Dämpfer auf dem Anschlag jeder Führung, Ersatz bereithalten ([07](../docs/07-kastenfalle.md#dämpfer-und-haltbarkeit-der-tür-rev-25)) |
-| ca. 9 m | Weiches Dichtband, Zellkautschuk oder Moosgummi, selbstklebend, ca. 1,5 × 6 mm | **kaufen** (Rev. 24). Je Seite auf die Ränder der Seitenwände, füllt das Spiel in der Nut, damit die Wände nachgeben, aber keine Kralle klemmt ([07](../docs/07-kastenfalle.md#seitenwände-mit-spiel-rev-24)) |
+| ca. 14 m | Weiches Dichtband, Zellkautschuk oder Moosgummi, selbstklebend, ca. 1,5 × 6 mm | **kaufen** (Rev. 24, Rev. 26). Je Seite auf die Ränder der Seitenwände (ca. 9 m) und für das Dach (ca. 4,5 m: oben auf die Oberholme, unter die Lippe der Dachleisten, vorn und hinten an den Dachrand), füllt das Spiel in der Nut, damit Wände und Dach nachgeben, aber keine Kralle klemmt ([07](../docs/07-kastenfalle.md#seitenwände-mit-spiel-rev-24), [Dach](../docs/07-kastenfalle.md#dach-in-der-nut-rev-26)) |
 | 2 × ca. 70 cm | Kabelkanal selbstklebend, ca. 15 × 12 mm | **kaufen**, außen an den Oberholmen |
 | 4 | Kammleisten für eine Zylinderspule | **drucken**, nur wenn die Spule gewählt wird |
 | nach Bedarf | Halter für den Reedkontakt | **drucken**, Lage noch offen |
@@ -147,6 +147,8 @@ Die Falle selbst ist die Kastenfalle aus [`docs/07`](../docs/07-kastenfalle.md):
 | 1 | Napf aus Kunststoff oder Keramik | kein Edelstahl |
 | 1 | Eingangsspule: die vorhandene Rahmenantenne 35,5 × 36 cm | im Stirnbrett unter Abdeckleisten (Druckteile oben). Maße messen und im CAD eintragen (`es_*`). Dach-, Seiten-, Boden- und Rahmenspule entfallen (02.12.2026) |
 | 14 | Spax in Edelstahl A2: 10 × 4 × 25, 2 × 4 × 50, 2 × 4 × 50 Senkkopf | vordere Führungsschienen und vordere Bodenschrauben, nah an der Spule (nicht magnetisch) |
+| 10 | Spax 4 × 35 Senkkopf, Edelstahl A2 | Dachleisten in die Oberholme (Rev. 26, statt 10 × 4 × 20 mit Karosseriescheiben durchs Dach) |
+| 4 | Dachleisten Spanplatte 19 mm, 352,5 × 47 mm mit Falz 16,5 × 6 | aus dem Spanplatten-Zuschnitt ([Zeichnung](../cad/Kastenfalle/zuschnitt/Zuschnitt_Spanplatte.pdf)), halten das Dach in der Nut |
 
 ## Testen und Messen
 

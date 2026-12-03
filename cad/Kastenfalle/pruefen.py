@@ -15,7 +15,7 @@ Skript) und prüft:
     angegeben ist (sonst bricht Fusion bei der Bemaßung ab)
   - die Klappe des Akkufachs beim Öffnen bis 90°
   - die neuen Druckteile gegen den Bauraum des A1
-  - die Berichte des Skripts zu Führungsschienen, Elektronik, Eingangsspule
+  - die Berichte des Skripts zu Dach, Führungsschienen, Elektronik, Eingangsspule
     und Lichtschranken (Zeilen mit "!" sind Fehler)
 
 Aufruf:  python3 pruefen.py        (nur Python 3, keine Pakete, ca. 20 s)
@@ -40,7 +40,7 @@ BAUEN = ['geruest_bauen', 'tuer_bauen', 'riegel_bauen', 'riegel_hinten_bauen', '
          'kabelkanal_bauen', 'ls_abdeckungen_bauen']
 NEU_PRAEFIX = ('Fuehrung_', 'Gehaeuse_', 'Deckel_', 'Klappe_', 'Fuss_', 'Kamerahaube', 'Scharnierstift', 'REF_LS_',
                'Abdeckung_LS_', 'Spulenleiste_', 'REF_Eingangsspule', 'REF_Lesemodul',
-               'Daempfer_', 'Tuer', 'Riegelstift', 'Magnethalter')
+               'Daempfer_', 'Tuer', 'Riegelstift', 'Magnethalter', 'Dach')
 
 
 def laden():
@@ -324,7 +324,7 @@ def modell_pruefen(kf, ev, werte):
 
     print('\nDruckteile (AABB in mm):')
     for n in sorted(neu):
-        if n.startswith('REF_') or n == 'Scharnierstift':
+        if n.startswith(('REF_', 'Dach')) or n == 'Scharnierstift':     # Dach und Dachleisten: Platten
             continue
         lo, hi = aabb(b.teile[n])
         d = [hi[m] - lo[m] for m in 'xyz']
@@ -332,9 +332,9 @@ def modell_pruefen(kf, ev, werte):
             fehler += 1
         print('  {:30s} {:6.1f} x {:6.1f} x {:6.1f}{}'.format(n, *d, '  ZU GROSS' if max(d) > 250 else ''))
 
-    print('\nBericht Führungsschienen, Eingangsspule, Elektronik und Lichtschranken:')
-    zeilen = (kf.hinweise_fuehrung(b) + kf.hinweise_eingangsspule(b) + kf.hinweise_elektronik(b)
-              + kf.hinweise_lichtschranken(b))
+    print('\nBericht Dach, Führungsschienen, Eingangsspule, Elektronik und Lichtschranken:')
+    zeilen = (kf.hinweise_dach(b) + kf.hinweise_fuehrung(b) + kf.hinweise_eingangsspule(b)
+              + kf.hinweise_elektronik(b) + kf.hinweise_lichtschranken(b))
     for zeile in zeilen:
         fehler += zeile.startswith('!')
         print('  -', zeile)
