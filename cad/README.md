@@ -194,6 +194,41 @@ Druckzeit-optimierter, zu 100 % metallfreier und rundum katzensicher geschlossen
 - **Standsicherheit (Schätzung):** Mit Box und Akku liegt der Schwerpunkt ca. 34 cm hoch, die Halterung kippt quer schon ab ca. 11° (ohne Box 18°). Wenn sie zu leicht umfällt: `FUSS_SPANNWEITE` vergrößern (für 20° ca. 247 mm, braucht neue Standfüße) oder die Füße beschweren.
 - Ohne Fusion mit einer nachgebauten API geprüft (02.12.2026: keine Überschneidung mit Rahmen, Deckeln, Keilen, Riegeln und Akku-Platzhaltern), noch nicht in Fusion gelaufen, noch nicht gedruckt.
 
+## Leitwaende
+
+Zwei gedruckte Wände hinter der [Spulenhalterung](#spulenhalterung), die die Katze zwingen, durch den Spulenrahmen zum Napf zu gehen, und ein flacher Kabelkanal, der die Antennenzuleitung vom Rahmen bis zur Box der Napfstation verdeckt (Wunsch des Entwicklers 03.12.2026, nach Fotos vom Aufbau). Entschieden: Wände komplett gedruckt, sie knicken hinter dem Napf ab und treffen sich in der Mitte (geschlossener Gang), ein Dach ist vorbereitet, aber noch nicht gebaut. `python3 cad/Leitwaende/Leitwaende.py` prüft ohne Fusion die Rahmenmaße gegen `Spulenhalterung.py`, den A1-Bauraum, ob jeder Schnitt Material trifft und Überschneidungen aller Teile mit Rahmen, Standfüßen, Box, Napfsockel und den Schrauben (Kopf, Schaft, Mutter, Raster ca. 1 mm); `--zeichnung` schreibt `Leitwaende/ansichten.svg` (Draufsicht, von vorn, von rechts, Schnitt mit dem Weg der Leitung). `python3 cad/Leitwaende/trockenlauf.py` lässt `run()` gegen eine nachgebaute Fusion-API laufen und vergleicht jede Extrusion mit dem Modell.
+
+```
+  Draufsicht (Katze kommt von oben)                       Querschnitt Kabelkanal
+
+  Klemme ##====== Spulenrahmen ======## Klemme ═══ Kanal ═══[Haube]|Box|       ______
+         |  Fuß []              [] Fuß  |                                     /  12  \     8 hoch
+         |        ( Napfsockel )        |  Seitenwand: Haut 1,6 mm innen,    /        \
+         |        (    Napf    )        |  Stege 12 mm außen, Schlitze 10 mm /___┌─┐___\
+         |______________________________|                                      Nut 6 × 4
+               Rückwand, in der Mitte verschraubt                            ←── 40 ──→
+```
+
+| Teil | Druck (PETG) | Hinweis |
+|---|---|---|
+| `Wand_rechts_seite_unten/_oben`, `Wand_links_seite_unten/_oben` (je 240,8 × 205 × 13,6 mm, ca. 76 g) | flach, glatte Innenseite aufs Bett, ohne Stützen | Seitenwand vom Rahmen bis hinter die Rückwand, zwei Reihen à 205 mm |
+| `Wand_rechts_hinten_unten/_oben`, `Wand_links_hinten_unten/_oben` (je 205 × 184,8 × 13,6 mm, ca. 62 g) | wie oben | halbe Rückwand, in der Mitte mit der anderen Hälfte verschraubt |
+| `Rahmenklemme_rechts_unten`, `_links_unten` (110 × 58,8 × 41,6 mm, ca. 36 g) | aufrecht, ohne Stützen | umfasst den senkrechten Schenkel vorn, außen und hinten (0,4 mm Spiel, Backen 8 mm über den Rahmenflächen) und deckt die untere Ecke ab (Eckschacht). Rechts mit Schlitz 26 × 10 mm (darüber 45°) für die Zunge des Kanals |
+| `Rahmenklemme_rechts_oben`, `_links_oben` (40 × 41,6 × 22 mm, ca. 8 g) | aufrecht | z = 315–355 mm, zwischen Verbindermuffe und oberer Ecke. Zuerst drucken: Passprobe für das Spiel |
+| `Kabelkanal_1` (163 × 40 × 8 mm, ca. 33 g) | flach, Unterseite aufs Bett | Zunge durch den Schlitz in den Eckschacht, Rampen ca. 30°, Leitungsnut 6 × 4 mm unten, Schwalbenschwanz zum zweiten Teil |
+| `Kabelkanal_2` (153 × 44 × 40 mm, ca. 60 g) | flach, Unterseite aufs Bett | Rampe bis vor die Box, Haube (25 mm breit, 44 hoch) zwischen den Schwalbenschwanzleisten der Box, innen ein Hohlraum 10 mm breit bis zum Loch Ø 8 in der Seitenwand der Box |
+| `REF_Rahmen`, `REF_Standfuss_*`, `REF_Box`, `REF_Napfsockel` | nicht drucken | Platzhalter (Spulenhalterung Rev. 5, Box der Napfstation Rev. 13, Sockel_rund) |
+
+- **Gang:** innen 369,6 mm breit (der lichte Durchgang des Rahmens ist 346 mm), 230 mm tief hinter dem Rahmen, Wände 410 mm hoch (Rahmen 402,4 mm). Der Napfsockel 162 × 176 mm passt zwischen die Standfüße direkt hinter den Rahmen, dann liegt der Nacken beim Fressen nah an der Spulenebene (nicht gemessen). Hinter dem Sockel bleiben 48 mm.
+- **Sichtschlitze** 10 mm breit, höchstens 40 mm lang (keine Pfote passt durch, wie die Lüftungslöcher der Kastenfalle), die Katze sieht hinaus. `SICHTSCHLITZE = False` macht die Haut geschlossen.
+- **Schrauben:** 30 × M4 × 10 aus Polyamid mit Mutter, kein Metall in Spulennähe. 8 Klemme–Wand, 10 im Stoß der Reihen (senkrecht durch die Stege), 8 an den Ecken (durch die Seitenhaut und den Endsteg der Rückwand), 4 hinten in der Mitte. Löcher Ø 4,5.
+- **Dach vorbereitet:** In den oberen Stegen sind dieselben Löcher wie im Stoß der Reihen (3 je Seite, 2 je Rückwandhälfte), für spätere Halter.
+- **Zuleitung:** Sie kommt aus der Rundung der unteren Ecke (auf den Fotos rechts, `KABEL_SEITE`), fällt im Eckschacht auf den Boden und läuft unter der Zunge durch den Schlitz in die Nut des Kanals. Weg im Kanal ca. 369 mm (Austritt bei 45° angenommen), gespannt ohne Kanal 313 mm. Box und Kanal liegen in der Mitte der Rahmentiefe (y = −18 mm), die Vorderkante der Box 28 mm davor, damit ihr Loch Ø 8 (gemessen 03.12.2026: 28 mm hinter der Vorderkante, 33 mm hoch) auf der Kanalmitte liegt. Die Haube (Rev. 2: 44 mm hoch) sitzt 1 mm hinter der vorderen Leiste.
+- **Abstand der Box** (`BOX_ABSTAND`, Rahmenaußenseite bis Seitenwand der Box, seit Rev. 3 300 mm: so steht die Box seit 03.12.2026; die Zuleitung ist lang genug, der Abstand frei wählbar). Steht die Box anders, nur `BOX_ABSTAND` ändern und die beiden Kabelkanäle neu drucken. `python3 sim/boxabstand.py` schätzt zwei Wirkungen: Der Inhalt der Box (Akkuzellen, Akkuplatte, Platinen) verstimmt die große Spule schon ab ca. 10 cm kaum noch (als leitende Kugel r = 3 cm: unter 0,01 %), weil er klein gegen die Spule ist. Störungen der Elektronik koppeln so stark ein, wie das Feld der Spule am Ort der Box ist: neben dem Rahmen bei 10 cm ca. 25 %, 20 cm 8 %, 30 cm 4 %, 40 cm 2 % der Spulenmitte; vor oder hinter der Spule ist es drei- bis viermal so viel. Deshalb: neben den Rahmen, mindestens 20 cm, 30 cm sind gut, mehr bringt wenig. Die Zuleitung selbst verstimmt mehr als die Box (ihre Kapazität liegt parallel zum Schwingkreis): verdrillt lassen, Überlänge in der Box hin und her legen, am endgültigen Platz nachstimmen. Mit zwei Kanalteilen geht das Skript von 15 bis 47 cm. Gemessen wird nach `docs/06`.
+- **Aufbau:** Je Seite die beiden Platten am Reihenstoß verschrauben, die Rückwandhälfte an die Seitenwand, dann die Klemmen an den vorderen Steg. Die Leitung flach auf den Boden legen, die Wand von der Seite an den Rahmen schieben, bis die Klemmen den Schenkel umfassen (der Schlitz geht über die Leitung). Hinten in der Mitte verschrauben. Kanal_1 mit der Zunge voran durch den Schlitz schieben, Kanal_2 einhängen, Box an die Haube stellen.
+- **Offen:** Die Wände sind oben offen, 41 cm überspringt eine Katze. Unter dem Rahmen bleiben wie bisher 31,6 mm frei. Reichweite nach dem Aufbau mit dem Testchip nachmessen (`docs/06`).
+- Ohne Fusion geprüft (03.12.2026: keine Überschneidung, alle Schnitte treffen Material, Trockenlauf in allen vier Achslagen), noch nicht in Fusion gelaufen, nicht gedruckt.
+
 ## ChipLeser_Fraestest
 
 **Nicht mehr aktuell** (Entscheidung 29.11.2026), nie gebaut, bleibt im Repo. Zwei Teststationen ohne Falle (Rev. 1, geplant 13.11.2026): Spanplatten 450 × 250 × 19 mm mit von unten eingefräster Antenne, auf denen eine Katze frisst. Aufgabe, Erwartung des Modells und Messablauf stehen in [`docs/13`](../docs/13-fraestest.md).
