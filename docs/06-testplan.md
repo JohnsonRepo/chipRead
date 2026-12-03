@@ -64,10 +64,10 @@ Zwei Testplatten mit von unten eingefräster Antenne: Platte R mit der gekauften
 
 ### Gangstation ([14](14-gangstation.md))
 
-Seit Rev. 3 (01.12.2026): Gang innen 35 × 35 cm, Spule 35 × 35 cm im Tor, Dach mit Fensterstreifen aus den zwei Polycarbonatplatten, Napfablage. Die Katze läuft durch die Spule zum Napf und wieder hinaus. Werte in [Gangstation (gemessen)](#gangstation-gemessen).
+Seit Rev. 3 (01.12.2026): Gang innen 35 × 35 cm, Spule 35 × 35 cm im Tor (seit Rev. 4 direkt in die Nut gewickelt), Dach mit Fensterstreifen aus den zwei Polycarbonatplatten, Napfablage. Die Katze läuft durch die Spule zum Napf und wieder hinaus. Werte in [Gangstation (gemessen)](#gangstation-gemessen).
 
-26. **Spule und Passprobe:** Spule 35 × 35 mit der Wickelschablone (`SPULE = 'vereinsfalle'`) wickeln, 24 Windungen, auf die 97er abgleichen (eher 22 als 21, Tabelle LCR-Meter). Außenmaß des Bündels messen und in `SPULE_AUSSEN` eintragen, Skript neu laufen lassen. Dann zuerst `Tor_oben_rechts` drucken und Bündel und Deckel darin probieren, eine Wandplatte in H-Leiste und Randleiste stecken.
-27. **Eingebaut:** L und Rs der Spule im Tor bei 1 kHz und 100 kHz (Bezug: dieselbe Spule frei). Lesestrecke mit dem Testchip am Stab, längs, durch die Öffnung: mittig und 10 cm links und rechts, 10, 18 und 26 cm über dem Gangboden, von 25 cm vor dem Tor bis 30 cm dahinter. Dieselbe Messung mit der 97er am selben Modul und mit derselben Versorgung (9-V-Block oder Akku direkt). Erwartung (Modell, 97er bei 15 cm): auf der Achse ca. 20 cm vor der Spulenebene, in der ganzen Öffnung Reserve ≥ 3.
+26. **Passprobe und Spule:** Zuerst `Tor_oben_rechts` drucken, darin ein paar Windungen Draht und den Deckel probieren, eine Wandplatte in H-Leiste und Randleiste stecken. Dann das ganze Tor drucken, zusammendübeln und die Spule 35 × 35 **direkt in die Nut wickeln** (Rev. 4, 03.12.2026, Ablauf in [14](14-gangstation.md#spule)): 24 Windungen, im Tor auf die 97er abgleichen (eher 22 als 21, Tabelle LCR-Meter).
+27. **Eingebaut:** L und Rs der Spule im Tor bei 1 kHz und 100 kHz, einmal im Tor allein und einmal in der fertigen Station. Lesestrecke mit dem Testchip am Stab, längs, durch die Öffnung: mittig und 10 cm links und rechts, 10, 18 und 26 cm über dem Gangboden, von 25 cm vor dem Tor bis 30 cm dahinter. Dieselbe Messung mit der 97er am selben Modul und mit derselben Versorgung (9-V-Block oder Akku direkt). Erwartung (Modell, 97er bei 15 cm): auf der Achse ca. 20 cm vor der Spulenebene, in der ganzen Öffnung Reserve ≥ 3.
 28. **Katzen:** je Katze Durchgänge und Lesungen zählen (hinein und hinaus), mit Chiplage aus [Katzen: Chiplage und Lesung](#katzen-chiplage-und-lesung). Besonders die Katzen, die an der Napfstation schlecht gelesen wurden. Beobachten, ob sie bis zum Napf gehen und wie sie wieder herauskommen (umdrehen oder rückwärts).
 
 ## Moduldaten (gemessen)
@@ -106,7 +106,7 @@ Ziel für jede selbst gewickelte Spule: dieselbe Induktivität wie die Originala
 | Spule 35 × 35 Vereinsfalle, frei | | 2 × 40 cm | | | | | 100 kHz, auf dem Holztisch. Windungen: … |
 | Spule 35 × 35 Vereinsfalle, im Brett in der Türführung | | 2 × 40 cm | | | | | 100 kHz, Tür heraus. Ziel: L wie die 97er bei 100 kHz. Windungen: … |
 | Türspule 222 × 244, im Tor der Gangstation (Rev. 2) | | 2 × 40 cm | | | | | entfällt mit Rev. 3 |
-| Spule 35 × 35 Gangstation, frei | | 2 × 40 cm | | | | | 1 kHz und 100 kHz. Windungen: … (Startwert 22, 24 gewickelt) |
+| Spule 35 × 35 Gangstation, im Tor gewickelt (Tor allein) | | 2 × 40 cm | | | | | 1 kHz und 100 kHz. Windungen: … (Startwert 22, 24 gewickelt) |
 | Spule 35 × 35 Gangstation, im Tor | | 2 × 40 cm | | | | | 1 kHz und 100 kHz, Deckel drin |
 
 ## Strom der Schaltung (gemessen)
@@ -340,8 +340,8 @@ Schritte 26–28, Plan in [14](14-gangstation.md).
 | Datum | Messung | Ergebnis | Bemerkung |
 |---|---|---|---|
 | 01.12.2026 | Außenmaß der Türspule (mm), Windungen (Rev. 2) | **225 × 245** (Angabe 22,5 × 24,5 cm), **28 Windungen** | Nach der Schablone wären es 223,4 × 245,4: quer 1,6 mm breiter, die Spule ist nach dem Abnehmen etwas aufgegangen. Rev. 2 nimmt das Maß, Nut 5 mm breit (zulässig 221,4–228,6 × 241,4–248,6) |
-| | Außenmaß Spule 35 × 35 (mm), Windungen | | Skript erwartet 347,8–355 (Startwert 351,4) |
-| | Passprobe `Tor_oben_rechts`: Bündel in der Nut, Deckel (Klemmrippen); Wandplatte in H-Leiste und Randleiste | | zu stramm: `DECKEL_PRESS` 0,1 bzw. `STECK_SPIEL` 0,25 |
+| | Windungen Spule 35 × 35 (direkt in die Nut gewickelt, Rev. 4) | | Außenmaß nicht mehr messen, die Nut gibt es vor |
+| | Passprobe `Tor_oben_rechts`: Draht in der Nut (liegt in der gerundeten Ecke an?), Deckel (Klemmrippen); Wandplatte in H-Leiste und Randleiste | | zu stramm: `DECKEL_PRESS` 0,1 bzw. `STECK_SPIEL` 0,25 |
 | | Lesestrecke Spule 35 × 35 im Tor, längs (mittig / 10 cm links / 10 cm rechts; 10 / 18 / 26 cm hoch) | | |
 | | Dieselbe Messung mit der 97er am selben Modul | | Vergleich |
 | | Katzen: Durchgänge / davon gelesen (hinein, hinaus) | | |

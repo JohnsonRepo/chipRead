@@ -67,17 +67,22 @@ except ImportError:            # außerhalb von Fusion: nur Maßprüfung
     adsk = None
 
 SKRIPT_NAME = 'Gangstation'    # = Dateiname des Skripts
-REVISION = 3                   # bei jeder Änderung hochzählen
+REVISION = 4                   # bei jeder Änderung hochzählen
 # r1: Erste Fassung (30.11.2026): Tor mit Nut für die Türspule 222 x 244, Gang 428 x 235 x 250
 #     mm innen, Dach aus zwei Polycarbonatplatten in Nuten der Wände, Rückwand, Napfablage.
 # r2: Türspule gemessen (01.12.2026): außen 225 x 245 mm, Nut 5 mm breit.
 # r3: Gang innen 35 x 35 cm für die spätere Vereinsfalle (01.12.2026): Spule 350 x 350, Tor in
 #     vier Teilen, Wände und Rückwand aus 4-mm-Platten mit H-Verbindern, Boden in vier Teilen,
 #     Dachleisten mit Nut für den Fensterstreifen aus den zwei Polycarbonatplatten.
+# r4: Spule direkt in die Nut des Tors wickeln (Entscheidung 03.12.2026, frei gewickelte Spulen
+#     behalten ihre Form nicht): innere Ecken der Nut mit R 2,5 (NUT_ECKE_R) gerundet, damit der
+#     straff gezogene Draht nicht über eine scharfe Kante läuft. SPULE_AUSSEN wird nicht mehr
+#     gemessen, die Nut gibt die Form vor.
 
-# --- Spule (gewickelt mit cad/Wickelschablone, SPULE = 'vereinsfalle') ------------------
-SPULE_AUSSEN = (351.4, 351.4)  # Außenmaß des Bündels quer (y) x hoch (z); noch nicht gemessen:
-#                                Schablone 350 x 350 Drahtmitte + Bündel. Nach dem Wickeln messen!
+# --- Spule (seit Rev. 4 direkt in die Nut des Tors gewickelt) ----------------------------
+SPULE_AUSSEN = (351.4, 351.4)  # Lage der Nut: Drahtmitte 350 x 350 + Bündel (quer y x hoch z).
+#                                Nicht mehr nachmessen: Der straffe Draht liegt an der Innenwand
+#                                der Nut, Drahtmitte dann ca. 346-347 mm (L ca. 1 % kleiner).
 BUENDEL = (1.4, 3.0)           # Bündel: quer in der Torebene, längs (x), ca.
 SPULE_B = SPULE_AUSSEN[0] - BUENDEL[0]   # Drahtmitte quer
 SPULE_H = SPULE_AUSSEN[1] - BUENDEL[0]   # Drahtmitte hoch
@@ -85,6 +90,7 @@ SPULE_RAND = 16.0              # Öffnung so weit innerhalb der Drahtmitte (seit
 SPULE_UNTER = 8.0              # unterer Schenkel so weit unter der Öffnung (Schwelle)
 NUT_B = 5.0                    # Nut für das Bündel, Breite in der Torebene
 NUT_T = 4.5                    # Nuttiefe hinter dem Deckel
+NUT_ECKE_R = 2.5               # Rundung der inneren Nutecken (Draht liegt dort an, wie die Schablone)
 DECKEL_B = 10.0                # Vertiefung für die Deckel über der Nut
 DECKEL_D = 1.5                 # Deckel = Tiefe der Vertiefung (bündig)
 DECKEL_SPIEL = 0.15            # je Seite (wie ANT_DECKEL_* der Napfstation, dort mit PETG bestätigt)
@@ -221,6 +227,22 @@ def _ring(m, w, x0, x1, y_ber=(-1e4, 1e4), z_ber=(-1e4, 1e4)):
     return [k for k in (_klipp(q, y_ber[0], y_ber[1], z_ber[0], z_ber[1]) for q in roh) if k]
 
 
+def _nutecke(m, hoehe, n=8):
+    """Innere Ecke der Nut (linke Hälfte, unten oder oben) als Vieleck zum Abziehen: das Eck-
+    quadrat NUT_ECKE_R ohne den Viertelkreis, 0,5 mm in die Nut hinein verlängert."""
+    r, ue = NUT_ECKE_R, 0.5
+    yc = m['ys'] - NUT_B / 2
+    if hoehe == 'unten':
+        zc, dz = m['zs0'] + NUT_B / 2, 1.0
+    else:
+        zc, dz = m['zs1'] - NUT_B / 2, -1.0
+    dy = -1.0
+    my, mz = yc + dy * r, zc + dz * r                     # Mitte des Viertelkreises
+    bogen = [(my - dy * r * math.sin(t), mz - dz * r * math.cos(t))
+             for t in (i * math.pi / 2 / n for i in range(n + 1))]
+    return tuple([(yc - dy * ue, zc - dz * ue), (yc + dy * r, zc - dz * ue)] + bogen + [(yc - dy * ue, zc + dz * r)])
+
+
 def _rippen_alle(m):
     """Mitten aller Klemmrippen der Deckel (y, z), Mitte k innerhalb der Kante."""
     w = DECKEL_B / 2 - DECKEL_SPIEL
@@ -297,6 +319,7 @@ def teile(m):
                  ('-', ('q', xv - 1, 1, -1, m['oe'], m['zo'], m['zo1']))]
             f += [('-', q) for q in _ring(m, DECKEL_B / 2, vert_x[0], vert_x[1], (-1, Y + 1), (z0 - 1, z1 + 1))]
             f += [('-', q) for q in _ring(m, NUT_B / 2, nut_x[0], nut_x[1], (-1, Y + 1), (z0 - 1, z1 + 1))]
+            f.append(('-', ('pyz', _nutecke(m, hoehe), nut_x[0], nut_x[1])))
             f.append(('-', ('q', -SCHLITZ_T - STECK_SPIEL, 1, m['s0'], m['s1'],
                             max(z0, m['zu'] - 2) if hoehe == 'unten' else z0 - 1, z1 + 1)))
             dx, dy = DUEBEL_PFOSTEN
@@ -452,9 +475,11 @@ def pruefen():
                   'unten {:.0f} mm von der Öffnung; Nut {:.1f} x {:.1f}, Deckel {:.0f} x {:.1f}'.format(
                       SPULE_AUSSEN[0], SPULE_AUSSEN[1], SPULE_B, SPULE_H, SPULE_RAND, SPULE_UNTER,
                       NUT_B, NUT_T, DECKEL_B, DECKEL_D))
-    t = NUT_B - BUENDEL[0]
-    zeilen.append('  Das Bündel darf {:.1f} mm je Seite abweichen: außen {:.1f}-{:.1f} x {:.1f}-{:.1f} mm'.format(
-        t / 2, SPULE_AUSSEN[0] - t, SPULE_AUSSEN[0] + t, SPULE_AUSSEN[1] - t, SPULE_AUSSEN[1] + t))
+    zeilen.append('  Spule direkt in die Nut wickeln: Draht liegt straff an der Innenwand, Drahtmitte ca. {:.0f} x {:.0f} mm; '
+                  'innere Nutecken R {:.1f}'.format(SPULE_B - NUT_B + BUENDEL[0], SPULE_H - NUT_B + BUENDEL[0], NUT_ECKE_R))
+    if not 0 < NUT_ECKE_R <= (DECKEL_B - NUT_B) / 2:
+        fehler.append('NUT_ECKE_R {:.1f} muss zwischen 0 und {:.1f} liegen (unter dem Deckelrand)'.format(
+            NUT_ECKE_R, (DECKEL_B - NUT_B) / 2))
     zeilen.append('Dach: Fensterstreifen {:.0f} mm breit (Polycarbonat {:.0f} x {:.0f} x {:.0f}, je Seite {:.1f} mm in der '
                   'Nut), Dachleisten {:.0f} mm breit, lichte Höhe unter den Leisten {:.0f} mm'.format(
                       2 * m['y_leiste'], PLATTE_L, PLATTE_B, PLATTE_D, PLATTE_B / 2 - m['y_leiste'],
@@ -1095,9 +1120,11 @@ class Bauer:
 
 def hinweise(m):
     return [
-        'Spule: mit der Wickelschablone (SPULE = \'vereinsfalle\', Drahtmitte 350 x 350) 24 Windungen wickeln, '
-        'auf ca. 22 abgleichen (590 µH, docs/05). Danach das Außenmaß messen und in SPULE_AUSSEN eintragen, '
-        'neu laufen lassen. Zuerst Tor_oben_rechts drucken und Bündel und Deckel darin probieren.',
+        'Spule direkt im Tor wickeln (Rev. 4): Tor zusammendübeln, auf die Rückseite legen, Fugen in der Nut '
+        'entgraten. Anfang ca. 40 cm durch den Kanal oben rechts (von vorn), dann 24 Windungen 0,3 mm straff in '
+        'die Nut legen (ca. 34 m), mit Klebeband halten, Ende wieder durch den Kanal. Im Tor auf die 97er '
+        'abgleichen (ca. 22 Windungen, 590 µH, docs/05), Windungen von oben abnehmen. Zuerst Tor_oben_rechts '
+        'drucken und Draht und Deckel darin probieren.',
         'Druck: PETG, Schicht 0,2 mm, ohne Stützen, Lage je Teil in der Liste oben. Schlitze auf der Rückseite '
         'der Torteile liegen auf dem Bett (Brücke 4,4 mm), die Dübellöcher quer zur Mittelfuge liegen waagerecht. '
         'Dachleisten mit dem Schlitz nach unten drucken, die Decke der Dachnut steigt 45°. H-Leisten stehend. '
@@ -1110,8 +1137,8 @@ def hinweise(m):
         'dann die oberen Seitenwände. Untere Rückwandplatten von oben über die Wandenden (Eckrippe) in die '
         'Randleiste, H-Leisten der Rückwand, obere Rückwandplatten. Dachleisten von oben auf die Wände, Napfablage '
         'hinein, Dachplatten von hinten in die Dachnuten schieben.',
-        'Spule: Bündel von vorn in die Nut drücken, Ecken zuerst, Zuleitung verdrillt im Kanal oben rechts '
-        '(von vorn). Deckel eindrücken. Zu stramm: DECKEL_PRESS 0,1, zu lose: 0,2.',
+        'Spule: nach dem Abgleich Zuleitung verdrillen, Deckel eindrücken. Zu stramm: DECKEL_PRESS 0,1, zu lose: '
+        '0,2. Das Tor lässt sich danach nicht mehr zerlegen, ohne die Spule abzuwickeln.',
         'Napf füllen: hintere Dachplatte nach hinten herausziehen, sie gleitet über die Rückwand.',
         'Lesemodul (ZC-134) und Akku sind nicht im Modell: an die Zuleitung oben am Tor, nicht neben Metall, '
         'die Katze darf die Leitung nicht erreichen.',

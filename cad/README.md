@@ -137,11 +137,11 @@ Zwei kleine Dosen für die Test-Transponder 2 × 12 mm und 1,4 × 8 mm (Rev. 1, 
 
 ## Gangstation
 
-Teststand für die eigenen Katzen ([`docs/14`](../docs/14-gangstation.md), Rev. 3, 01.12.2026): Tor mit einer Spule 35 × 35 cm (Drahtmitte, gewickelt mit der Wickelschablone `'vereinsfalle'`; Außenmaß nach dem Wickeln in `SPULE_AUSSEN`), Öffnung 318 × 326, dahinter ein Gang innen 350 × 350 mm und 428 mm lang, am Ende die Napfablage. Dach: die zwei Polycarbonatplatten 214 × 236 × 4 als Fensterstreifen in der Mitte, links und rechts Dachleisten mit Dachnut (Decke 45°, druckt ohne Stützen). Rev. 1/2 (25 cm, Türspule 222 × 244) in der Git-Geschichte, Commit `c5a4149`. `python3 cad/Gangstation/Gangstation.py` prüft Maße, Druckbett und mit numpy alle Teile auf Überschneidungen (ca. 1 min, `--schnell` ohne). `python3 cad/Gangstation/schnitte.py` zeichnet [`schnitte.png`](Gangstation/schnitte.png) (numpy, Pillow).
+Teststand für die eigenen Katzen ([`docs/14`](../docs/14-gangstation.md), Rev. 4, 03.12.2026): Tor mit einer Spule 35 × 35 cm, **direkt in die Nut des Tors gewickelt** (Rev. 4: innere Nutecken R 2,5 `NUT_ECKE_R`, Außenmaß nicht mehr messen), Öffnung 318 × 326, dahinter ein Gang innen 350 × 350 mm und 428 mm lang, am Ende die Napfablage. Dach: die zwei Polycarbonatplatten 214 × 236 × 4 als Fensterstreifen in der Mitte, links und rechts Dachleisten mit Dachnut (Decke 45°, druckt ohne Stützen). Rev. 1/2 (25 cm, Türspule 222 × 244) in der Git-Geschichte, Commit `c5a4149`. `python3 cad/Gangstation/Gangstation.py` prüft Maße, Druckbett und mit numpy alle Teile auf Überschneidungen (ca. 1 min, `--schnell` ohne). `python3 cad/Gangstation/schnitte.py` zeichnet [`schnitte.png`](Gangstation/schnitte.png) (numpy, Pillow).
 
 | Körper | Druck (PETG) | Hinweis |
 |---|---|---|
-| `Tor_unten_*`, `Tor_oben_*` (je 2, bis 190 × 183 × 30) | auf der Rückseite, Nut oben | acht Holzdübel 6 × 30: senkrecht in den Pfosten, quer in Schwelle und Balken. Vorn Nut 5 × 4,5 und Vertiefung 10 × 1,5, Zuleitung oben rechts (von vorn), hinten Schlitze für die Wände. Kein Metall |
+| `Tor_unten_*`, `Tor_oben_*` (je 2, bis 190 × 183 × 30) | auf der Rückseite, Nut oben | acht Holzdübel 6 × 30: senkrecht in den Pfosten, quer in Schwelle und Balken. Vorn Nut 5 × 4,5 (innere Ecken R 2,5, die Spule wird darin gewickelt) und Vertiefung 10 × 1,5, Zuleitung oben rechts (von vorn), hinten Schlitze für die Wände. Kein Metall |
 | `Deckel_*` (4) | flach | Klemmrippen wie beim Antennendeckel der Napfstation |
 | `Boden_vorn_*`, `Boden_hinten_*` (4) | Platte unten | Randleisten mit Schlitz, hinten auch für die Rückwand |
 | `Wand_*` (8, 4 mm) | flach | glatte Platten in Schlitzen. Alternativ je Seite eine zugeschnittene 4-mm-Platte 436 × 351, dann ohne die Seiten-H-Leisten |
@@ -152,12 +152,12 @@ Teststand für die eigenen Katzen ([`docs/14`](../docs/14-gangstation.md), Rev. 
 | `REF_*` | nicht drucken | |
 | `Bohrlehre_Tor_*` (3, ausgeblendet) | nur bei Bedarf | Lage der Dübellöcher |
 
-- Spiele: Schlitze 0,2 mm je Seite (`STECK_SPIEL`), Deckel wie die Napfstation. Zuerst `Tor_oben_rechts` als Passprobe, dazu eine Wandplatte in H-Leiste und Randleiste.
+- Spiele: Schlitze 0,2 mm je Seite (`STECK_SPIEL`), Deckel wie die Napfstation. Zuerst `Tor_oben_rechts` als Passprobe (ein paar Windungen Draht und Deckel), dazu eine Wandplatte in H-Leiste und Randleiste.
 - Teile werden in `teile()` als Listen von Quadern, Zylindern und yz-Profilen beschrieben. Daraus baut Fusion die Körper, und dieselbe Liste nutzt die Prüfung ohne Fusion.
 
 ## Wickelschablone
 
-Schablone zum Wickeln selbst gemachter Rechteckspulen (Rev. 2). **`SPULE`** oben im Skript wählt die Spule: `'kastenfalle'` = Spule an der Türöffnung der Kastenfalle (Rev. 1, Wunsch 30.11.2026, [`docs/08`](../docs/08-erkennung-und-chippruefung.md#antenne-an-der-türöffnung)), Drahtmitte 222 × 244 mm, 30 Windungen Kupferlackdraht 0,3 mm, so gedruckt; `'vereinsfalle'` (Standard seit Rev. 2, 30.11.2026) = Spule 350 × 350 mm für ein Brett in der Türführung der Vereinsfalle ([`docs/05`](../docs/05-antenne.md#brett-mit-spule-in-der-türführung-test-ab-30112026)), 24 Windungen, Startwert 21. Nabe und Arme gehören zur Spulengröße (die Schlitze der Nabe zeigen zu den Ecken: 48,0° bzw. 45,0°), **die Kappen passen zu beiden**. Für eine andere Spule einen Eintrag in `SPULEN` anlegen. `python3 cad/Wickelschablone/Wickelschablone.py` prüft die Maße ohne Fusion. Taugt auch für die Probespule ([`docs/06`](../docs/06-testplan.md), Schritt 11).
+Schablone zum Wickeln selbst gemachter Rechteckspulen (Rev. 2). **`SPULE`** oben im Skript wählt die Spule: `'kastenfalle'` = Spule an der Türöffnung der Kastenfalle (Rev. 1, Wunsch 30.11.2026, [`docs/08`](../docs/08-erkennung-und-chippruefung.md#antenne-an-der-türöffnung)), Drahtmitte 222 × 244 mm, 30 Windungen Kupferlackdraht 0,3 mm, so gedruckt; `'vereinsfalle'` (Standard seit Rev. 2, 30.11.2026) = Spule 350 × 350 mm für ein Brett in der Türführung der Vereinsfalle ([`docs/05`](../docs/05-antenne.md#brett-mit-spule-in-der-türführung-test-ab-30112026)), 24 Windungen, Startwert 21 (für die Gangstation nicht mehr nötig, dort wird seit 03.12.2026 direkt in die Nut des Tors gewickelt). Nabe und Arme gehören zur Spulengröße (die Schlitze der Nabe zeigen zu den Ecken: 48,0° bzw. 45,0°), **die Kappen passen zu beiden**. Für eine andere Spule einen Eintrag in `SPULEN` anlegen. `python3 cad/Wickelschablone/Wickelschablone.py` prüft die Maße ohne Fusion. Taugt auch für die Probespule ([`docs/06`](../docs/06-testplan.md), Schritt 11).
 
 ```
   Draufsicht                              Schnitt an einer Ecke

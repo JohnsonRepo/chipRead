@@ -87,8 +87,10 @@ e1 = rahmen(schnitt('x', 100, (105, Y + 4), (m['z_lb'] - 6, zt + 3), s2), 'Dachl
 e2 = rahmen(schnitt('x', 100, (165, Y + 4), (m['zh'] - 22, m['zh2'] + 22), s2), 'H-Leiste')
 e3 = rahmen(schnitt('z', 250, (L - 20, m['x_ende'] + 4), (160, Y + 4), s2), 'Ecke hinten (Draufsicht)')
 e4 = rahmen(schnitt('y', m['ys'], (m['xv'] - 3, 6), (m['zs1'] - 20, zt + 3), s2), 'Spule im Tor')
+e5 = rahmen(schnitt('x', (m['xn0'] + m['xn1']) / 2, (m['ys'] - 14, m['ys'] + 8), (m['zs0'] - 8, m['zs0'] + 14), s2, True),
+            'Nutecke von vorn', 'innere Ecke R {:.1f} (Spule nur als Platzhalter)'.format(gs.NUT_ECKE_R).replace('.', ','))
 
-teile_ = [a, zeile([b, c]), d, zeile([e1, e2, e3, e4])]
+teile_ = [a, zeile([b, c]), d, zeile([e1, e2, e3, e4, e5])]
 breite = max(i.size[0] for i in teile_)
 hoehe = sum(i.size[1] for i in teile_) + 10 * len(teile_) + 40
 gesamt = Image.new('RGB', (breite, hoehe), 'white')

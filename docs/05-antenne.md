@@ -134,7 +134,7 @@ Vorgehen: ein paar Windungen mehr wickeln, mit dem **LCR-Meter** messen, Windung
 | 33 × 33 cm | 22 | 30 m | 7,4 Ω | +9 % |
 | **35 × 35 cm** | **21** | **30 m** (gewickelt werden 24: 34 m) | **7,5 Ω** | **+10 %** |
 
-Hat die Türspule 27 Windungen, liegt das Modell dort 2 % neben der Messung (577 statt 578,9 µH). Wickeln mit der [Wickelschablone](../cad/README.md#wickelschablone), `SPULE = 'vereinsfalle'` (Rev. 2): 24 Windungen, dann abnehmen.
+Hat die Türspule 27 Windungen, liegt das Modell dort 2 % neben der Messung (577 statt 578,9 µH). Wickeln mit der [Wickelschablone](../cad/README.md#wickelschablone), `SPULE = 'vereinsfalle'` (Rev. 2): 24 Windungen, dann abnehmen. **Formstabilität (03.12.2026):** Frei gewickelte Spulen behalten ihre Form schlecht (die Türspule ist trotz Klebeband locker und lässt sich leicht stauchen). Die Spule für die Gangstation wird deshalb direkt in die Nut des Tors gewickelt ([14](14-gangstation.md#spule)). Freie Spulen auf der Schablone ganz umwickeln (Kapton- oder Isolierband) oder mit Spulenlack bzw. dünnem Epoxid tränken, die Pfosten vorher abkleben; danach L neu messen.
 
 **Ohne Metall gerechnet** (gleicher Strom wie die 97er, Chip längs):
 

@@ -6,15 +6,16 @@ Ein Teststand für die eigenen Katzen: ein **Eingang mit einem Tor, in dem die A
 
 - **30.11.2026:** Statt eines Bretts mit Spule in der Türführung der Vereinsfalle ([05](05-antenne.md#brett-mit-spule-in-der-türführung-test-ab-30112026)) diese Station. Rev. 1/2: Gang innen 25 cm hoch, die vorhandene Türspule 222 × 244 mm (28 Windungen, 578,9 µH, außen 225 × 245 mm), Dach aus zwei Polycarbonatplatten in Nuten der Wände. Steht in der Git-Geschichte (Commit `c5a4149`).
 - **01.12.2026 (Rev. 3, gilt jetzt):** Die Falle für den Verein soll **innen 35 × 35 cm** groß werden. Die Station deshalb gleich in dieser Größe, damit die **spätere Antennengröße** getestet wird: Spule 35 × 35 cm. Das Dach bleibt ein Fensterstreifen aus den zwei Polycarbonatplatten, links und rechts gedruckte Dachleisten.
+- **03.12.2026 (Rev. 4):** Frei gewickelte Spulen behalten ihre Form schlecht (die Türspule ist trotz Klebeband locker und lässt sich leicht stauchen). Deshalb wird die Spule 35 × 35 **direkt in die Nut des Tors gewickelt** (Entscheidung des Entwicklers), die Nut gibt die Form vor. Die inneren Ecken der Nut sind dafür mit R 2,5 gerundet. Die Wickelschablone wird für diese Spule nicht gebraucht.
 
-**Stand 01.12.2026:** Fusion-Skript `cad/Gangstation/Gangstation.py` (Rev. 3). Ohne Fusion geprüft (Maße, Druckbett, Überschneidungen aller Teile, Öffnung und Gang frei) und gegen eine Nachbildung der Fusion-API durchgespielt. **Noch nicht in Fusion gelaufen, noch nicht gedruckt, Spule noch nicht gewickelt.** Schnittbilder: [`cad/Gangstation/schnitte.png`](../cad/Gangstation/schnitte.png).
+**Stand 03.12.2026:** Fusion-Skript `cad/Gangstation/Gangstation.py` (Rev. 4). Ohne Fusion geprüft (Maße, Druckbett, Überschneidungen aller Teile, Öffnung und Gang frei) und gegen eine Nachbildung der Fusion-API durchgespielt. **Noch nicht in Fusion gelaufen, noch nicht gedruckt, Spule noch nicht gewickelt.** Schnittbilder: [`cad/Gangstation/schnitte.png`](../cad/Gangstation/schnitte.png).
 
 ## Vorgaben
 
 | Punkt | Vorgabe |
 |---|---|
 | Größe | **Gang innen 35 × 35 cm** (Breite × Höhe, 01.12.2026), wie die geplante Falle für den Verein |
-| Antenne | **Spule Drahtmitte 35 × 35 cm** um die Öffnung im Tor, gewickelt mit der [Wickelschablone](../cad/README.md#wickelschablone) (`SPULE = 'vereinsfalle'`) |
+| Antenne | **Spule 35 × 35 cm** um die Öffnung im Tor, **direkt in die Nut des Tors gewickelt** (03.12.2026) |
 | Dach | die zwei vorhandenen **Polycarbonatplatten 214 × 236 × 4 mm** hintereinander als **Fensterstreifen in der Mitte**, Sicht auf Gang und Napf genügt; der Rest gedruckt |
 | Wände, Boden | gedruckt |
 | Ende | Ablage für den Napf (Napf des Entwicklers: unten Ø 75, oben Ø 105, 45 mm hoch) |
@@ -57,8 +58,16 @@ Ein Teststand für die eigenen Katzen: ein **Eingang mit einem Tor, in dem die A
 
 ## Spule
 
-- **Wickeln:** Wickelschablone Rev. 2, `SPULE = 'vereinsfalle'` (neue Nabe mit Schlitzen unter 45° und vier 10 mm dicke Arme, die Kappen der ersten Schablone passen). 24 Windungen 0,3 mm wickeln (ca. 34 m Draht), mit dem LCR-Meter auf die 97er abgleichen. Startwert laut Modell 21 Windungen für 590 µH; die Türspule brauchte eine Windung mehr als das Modell, also eher **22** ([05](05-antenne.md#windungszahlen-für-580-µh-wl-134)). Eine Windung macht ca. 10 %.
-- **Messen:** Danach das Außenmaß des Bündels messen und in `SPULE_AUSSEN` eintragen (Startwert 351,4 × 351,4 = Schablone + Bündel), Skript neu laufen lassen, erst dann das Tor drucken. Die Türspule ging nach dem Abnehmen 1,6 mm auf.
+Die Spule wird **direkt in die Nut des Tors gewickelt** (Rev. 4). Eine frei gewickelte Spule behält ihre Form schlecht, hier hält die Nut sie, und der Deckel schließt sie ein. Die Nut liegt vorn im Tor, die Drahtrolle bleibt beim Wickeln außen und muss nie durch die Öffnung.
+
+1. **Tor vorbereiten:** Die vier Torteile mit den Dübeln verbinden. Die Fugen in der Nut entgraten (Cuttermesser, Schleifpapier), damit kein Grat den Lack ankratzt. Das Tor auf die Rückseite legen, Nut nach oben, kein Metall in der Nähe.
+2. **Anfang:** ca. 40 cm Draht (0,3 mm) als Zuleitung durch den **Kanal oben rechts** (von vorn gesehen) nach oben führen und dort festkleben.
+3. **Wickeln:** **24 Windungen** (ca. 34 m Draht) straff in die Nut legen. Der Draht liegt dann an der Innenwand der Nut. Die inneren Ecken der Nut sind mit R 2,5 gerundet, damit er an keiner Kante scheuert. Alle 10–15 cm einen Streifen Klebeband quer über die Nut, damit nichts herausspringt. Windungen mitzählen.
+4. **Ende:** wieder durch den Kanal nach oben, beide Enden verdrillen.
+5. **Abgleichen:** Mit dem LCR-Meter im Tor auf die 97er (590 µH bei 1 kHz, dazu 100 kHz) abgleichen, Zuleitung so lang wie später. Windungen von oben abnehmen, eine Windung macht ca. 10 %. Startwert laut Modell 21 Windungen, nach der Erfahrung mit der Türspule eher **22** ([05](05-antenne.md#windungszahlen-für-580-µh-wl-134)). Weil der Draht an der Innenwand liegt (Drahtmitte ca. 346 statt 350 mm), wird L ca. 1 % kleiner, das gleicht der Abgleich aus.
+6. **Schließen:** Klebeband abziehen, Deckel eindrücken. Wer will, setzt vorher alle paar Zentimeter einen Tropfen Heißkleber oder Lack in die Nut. Danach lässt sich das Tor nicht mehr zerlegen, ohne die Spule abzuwickeln.
+
+Das Außenmaß muss nicht mehr gemessen werden, die Nut gibt es vor (`SPULE_AUSSEN` bleibt der Startwert 351,4).
 
 ## Was das Modell sagt
 
@@ -82,7 +91,7 @@ PETG, Schicht 0,2 mm, ohne Stützen. 35 Druckteile, alle höchstens 248 mm. Grob
 | `Dachleiste_*_vorn/hinten` | 4 | 240 bzw. 178 × 70 × 18 | Schlitz nach unten |
 | `Napfablage` | 1 | 150 × 140 × 30 | aufrecht |
 
-Zuerst `Tor_oben_rechts` drucken und Bündel und Deckel darin probieren, außerdem eine Wandplatte in einer H-Leiste und einer Randleiste (Passung der Schlitze).
+Zuerst `Tor_oben_rechts` drucken und darin ein paar Windungen Draht und den Deckel probieren (liegt der Draht in der Ecke an, hält der Deckel), außerdem eine Wandplatte in einer H-Leiste und einer Randleiste (Passung der Schlitze).
 
 ## Zusammenbau
 
@@ -91,14 +100,14 @@ Zuerst `Tor_oben_rechts` drucken und Bündel und Deckel darin probieren, außerd
 3. Untere Seitenwände in die Randleisten und vorn in die Torschlitze, H-Leisten darauf, dann die oberen Seitenwände.
 4. Untere Rückwandplatten von oben über die Wandenden (Eckrippe) in die hintere Randleiste, H-Leisten der Rückwand, obere Rückwandplatten.
 5. Dachleisten von oben auf die Seitenwände, Napfablage hinein, Dachplatten von hinten in die Dachnuten schieben.
-6. **Spule** von vorn in die Nut drücken, Ecken zuerst, Zuleitung verdrillt im Kanal nach oben, Deckel eindrücken.
+6. **Spule** direkt in die Nut des Tors wickeln und abgleichen (siehe [Spule](#spule)), am besten gleich nach Schritt 1, solange das Tor allein auf dem Tisch liegt. Deckel eindrücken.
 7. Lesemodul (ZC-134) an die Zuleitung, nicht neben Metall. Die Katze darf die Leitung nicht erreichen.
 
 ## Testen
 
 Schritte 26–28 in [06](06-testplan.md#gangstation-14):
 
-1. **Spule:** wickeln, abgleichen, Außenmaß messen, eingebaut nachmessen (L und Rs bei 1 kHz und 100 kHz).
+1. **Spule:** im Tor wickeln und abgleichen (L und Rs bei 1 kHz und 100 kHz), nach dem Aufbau der ganzen Station noch einmal messen.
 2. **Lesestrecke** mit dem Testchip am Stab, längs, durch die Öffnung: mittig und 10 cm links und rechts, 10, 18 und 26 cm über dem Gangboden, von 25 cm vor dem Tor bis 30 cm dahinter. Zum Vergleich die 97er am selben Modul.
 3. **Katzen:** je Katze Durchgänge und Lesungen zählen (hinein und hinaus), Chiplage aus [Katzen: Chiplage und Lesung](06-testplan.md#katzen-chiplage-und-lesung) dazu.
 
