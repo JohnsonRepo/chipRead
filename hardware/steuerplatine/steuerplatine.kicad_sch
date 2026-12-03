@@ -25276,7 +25276,7 @@
 				)
 			)
 		)
-		(property "Value" "EM4095HMSO16A"
+		(property "Value" "EM4095HMSO16B"
 			(at 433.07 120.65 0)
 			(effects
 				(font
@@ -25311,7 +25311,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "EM4095HMSO16A"
+		(property "MPN" "EM4095HMSO16B"
 			(at 421.64 134.62 0)
 			(effects
 				(font
@@ -26593,7 +26593,7 @@
 				)
 			)
 		)
-		(property "Value" "33pF"
+		(property "Value" "27pF"
 			(at 361.315 182.88 0)
 			(effects
 				(font
@@ -26619,7 +26619,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "CDV1 33 pF C0G 500 V (ca. 170 Vss -> 3,6 Vss)"
+		(property "Description" "CDV1 27 pF C0G 500 V (bis ca. 210 Vss -> 3,7 Vss)"
 			(at 360.68 180.34 0)
 			(effects
 				(font
@@ -26628,7 +26628,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "C1206C330JCGACTU"
+		(property "MPN" "CC1206JRNPOBBN270"
 			(at 360.68 180.34 0)
 			(effects
 				(font
@@ -26637,7 +26637,7 @@
 				(hide yes)
 			)
 		)
-		(property "Hersteller" "KEMET"
+		(property "Hersteller" "Yageo"
 			(at 360.68 180.34 0)
 			(effects
 				(font
@@ -34615,7 +34615,7 @@
 				)
 			)
 		)
-		(property "Value" "47"
+		(property "Value" "330"
 			(at 81.28 431.8 90)
 			(effects
 				(font
@@ -34641,7 +34641,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Vorwiderstand Leuchtring (6-V-Ausführung)"
+		(property "Description" "Vorwiderstand Leuchtring (für LED mit und ohne eigenen Vorwiderstand)"
 			(at 81.28 431.8 0)
 			(effects
 				(font
@@ -34650,7 +34650,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "RC1206FR-0747RL"
+		(property "MPN" "RC1206FR-07330RL"
 			(at 81.28 431.8 0)
 			(effects
 				(font

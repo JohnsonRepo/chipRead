@@ -41,7 +41,7 @@ HDR = "Connector_PinHeader_2.54mm:PinHeader_1x{n:02d}_P2.54mm_Vertical"
 # Standardteile (Yageo / Samsung / Murata), Teilenummer aus dem Wert
 _R_MPN = {"0": "0R", "4.7": "4R7", "33": "33R", "47": "47R", "68": "68R", "100": "100R",
           "1k": "1K", "4.7k": "4K7", "5.1k": "5K1", "8.2k": "8K2", "10k": "10K",
-          "100k": "100K", "330k": "330K", "1M": "1M"}
+          "330": "330R", "100k": "100K", "330k": "330K", "1M": "1M"}
 
 
 def R(ref, wert, a, b, block, fp=R0603, dnp=False, beschreibung=""):
@@ -144,11 +144,12 @@ C("C18", "4.7uF", "+5VD", "GND", B, fp=C0805)
 R("R6", "4.7", "5V_LESER", "+5VA", B, beschreibung="Filter VDD des EM4095")
 C("C19", "100nF", "+5VA", "GND", B)
 C("C20", "4.7uF", "+5VA", "GND", B, fp=C0805)
-teil("U4", "Steuerplatine:EM4095", "EM4095HMSO16A", "Package_SO:SOIC-16_3.9x9.9mm_P1.27mm",
+# Bestellnummer ...16B = Gurt (lieferbar), ...16A = Stange (schlecht lieferbar), gleicher Chip.
+teil("U4", "Steuerplatine:EM4095", "EM4095HMSO16B", "Package_SO:SOIC-16_3.9x9.9mm_P1.27mm",
      {"1": "GND", "2": "EM_CLK", "3": "EM_ANT1", "4": "+5VD", "5": "GND", "6": "ANT_RET",
       "7": "+5VA", "8": "EM_DEMIN", "9": "EM_CDO", "10": "EM_CDI", "11": "EM_AGND", "12": "GND",
       "13": "EM_DEMOUT", "14": "EM_SHD", "15": "EM_FCAP", "16": "EM_DC2"}, B,
-     "EM4095HMSO16A", "EM Microelectronic", "RFID-Leser 100-150 kHz, MOD fest an VSS (AN404)")
+     "EM4095HMSO16B", "EM Microelectronic", "RFID-Leser 100-150 kHz, MOD fest an VSS (AN404)")
 C("C21", "100nF", "EM_CDO", "EM_CDI", B, beschreibung="CDEC")
 C("C22", "1uF", "EM_AGND", "GND", B, beschreibung="CAGND (AN404: 220 nF bis 1 µF)")
 C("C23", "10nF", "EM_DC2", "GND", B, beschreibung="CDC2")
@@ -162,9 +163,9 @@ teil("J2", "Connector_Generic:Conn_01x02", "SPULE",
      "Connector_Wire:SolderWire-0.5sqmm_1x02_P4.6mm_D0.9mm_OD2.1mm_Relief", {"1": "ANT_A", "2": "ANT_HV"}, B,
      "", "", "Lötanschluss Eingangsspule (570 µH) mit Zugentlastung, Pin 2 bis ca. 170 Vss")
 # Schwingkreis: CRES zwischen heißem Ende und ANT2. Eingangsspule 570 µH (gemessen 02.12.2026):
-# C = 1/((2π·134,2 kHz)²·570 µH) = 2467 pF. Davon 32 pF aus dem Teiler CDV1/CDV2 und ca. 15 pF
-# Streukapazität (Leitungen, Klemme, Spule, geschätzt) -> CRES ca. 2420 pF = 2,2 nF + 220 pF.
-# Ohne Streukapazität ergibt das 134,6 kHz. Feinabgleich mit C27-C31, eingebaut nachmessen.
+# C = 1/((2π·134,2 kHz)²·570 µH) = 2467 pF. Davon 27 pF aus dem Teiler CDV1/CDV2 und ca. 15 pF
+# Streukapazität (Leitungen, Klemme, Spule, geschätzt) -> CRES ca. 2425 pF = 2,2 nF + 220 pF.
+# Ohne Streukapazität ergibt das 134,8 kHz. Feinabgleich mit C27-C31, eingebaut nachmessen.
 C("C25", "2.2nF", "ANT_HV", "ANT_RET", B, fp=C1206, mpn="C1206C222JCGACTU", hersteller="KEMET",
   beschreibung="CRES 2,2 nF C0G 500 V")
 C("C26", "220pF", "ANT_HV", "ANT_RET", B, fp=C1206, mpn="C1206C221JCGACTU", hersteller="KEMET",
@@ -176,8 +177,11 @@ for ref in ("C30", "C31"):
     teil(ref, "Device:C", "DNP", "Capacitor_THT:C_Rect_L7.2mm_W3.0mm_P5.00mm_FKS2_FKP2_MKS2_MKP2",
          {"1": "ANT_HV", "2": "ANT_RET"}, B, "FKP2 630 V nach Abgleich", "WIMA",
          "Abgleich, frei (Folie, von Hand lötbar)", dnp=True)
-C("C32", "33pF", "ANT_HV", "EM_DEMIN", B, fp=C1206, mpn="C1206C330JCGACTU", hersteller="KEMET",
-  beschreibung="CDV1 33 pF C0G 500 V (ca. 170 Vss -> 3,6 Vss)")
+# CDV1: DEMOD_IN darf höchstens ca. 4 Vss haben (VSS+0,5 bis VDD-0,5 V, AN403/AN404). Der
+# Vorwiderstand begrenzt die Spannung an der Spule auf höchstens ca. 210 Vss (auch bei sehr kleinem
+# Spulenwiderstand), mit 27 pF / 1,5 nF (Teiler 1:57) kommen dann 3,7 Vss an, bei 170 Vss 3,0 Vss.
+C("C32", "27pF", "ANT_HV", "EM_DEMIN", B, fp=C1206, mpn="CC1206JRNPOBBN270", hersteller="Yageo",
+  beschreibung="CDV1 27 pF C0G 500 V (bis ca. 210 Vss -> 3,7 Vss)")
 C("C33", "1.5nF", "EM_DEMIN", "GND", B, mpn="GRM1885C1H152JA01D", hersteller="Murata",
   beschreibung="CDV2 1,5 nF C0G 50 V")
 # SHD: Inverter, damit das Feld bei Reset und im Tiefschlaf aus ist
@@ -359,7 +363,9 @@ teil("J9", "Connector_Generic:Conn_01x04", "TASTER", XH.format(n=4),
 R("R49", "1k", "TASTER_IN", "TASTER", B)
 R("R50", "100k", "TASTER", "GND", B)
 C("C51", "100nF", "TASTER", "GND", B)
-R("R51", "47", "VBAT", "RING_A", B, fp=R1206, beschreibung="Vorwiderstand Leuchtring (6-V-Ausführung)")
+# 330 Ω: Ring ohne eigenen Vorwiderstand höchstens ca. 20 mA (8,4 V), Ring für 3-6 V ca. 9 mA.
+R("R51", "330", "VBAT", "RING_A", B, fp=R1206,
+  beschreibung="Vorwiderstand Leuchtring (für LED mit und ohne eigenen Vorwiderstand)")
 teil("Q6", "Transistor_FET:2N7002", "2N7002", SOT23, {"1": "RING_EIN", "2": "GND", "3": "RING_K"}, B,
      "2N7002LT1G", "onsemi", "Schalter Leuchtring")
 R("R52", "100k", "RING_EIN", "GND", B)

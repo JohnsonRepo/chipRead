@@ -43,6 +43,7 @@ $KPY erzeugen_pcb.py && $KPY routen.py --ses steuerplatine.ses && python3 fertig
 
 - 179 Teile, 117 Netze, davon 156 Teile bestückt, 7 Teile frei (Abgleich C27–C31, J10, J14). J2 (Spule) sind nur Lötaugen.
 - Schwingkreis für die Eingangsspule mit 570 µH (gemessen 02.12.2026): C25 2,2 nF + C26 220 pF.
+- Prüfung vor der Bestellung (03.12.2026, `docs/15`): U4 EM4095HMSO16B (Gurt, lieferbar) statt …16A, CDV1 (C32) 27 pF statt 33 pF, R51 (Leuchtring) 330 Ω statt 47 Ω. Lage und Leiterbahnen unverändert.
 - Spule an J2 gelötet (Lötaugen mit Zugentlastung, keine Schraubklemme), am besten über eine Litze 0,25–0,5 mm² (`docs/15`).
 - Kamera: OV7725-Modul mit M12-Objektiv an J15 (2 × 9, 3,3 V geschaltet), FPC J7 als Reserve. Immer nur eine Kamera stecken.
 - ERC 0, DRC 0 Fehler, 0 offene Verbindungen, Schaltplan und Platine stimmen überein. Übrig: 6 Hinweise, dass der Bestückungsdruck von USB-C und ESP32 an der Kante abgeschnitten wird (Teile stehen bündig).
@@ -65,7 +66,7 @@ $KPY erzeugen_pcb.py && $KPY routen.py --ses steuerplatine.ses && python3 fertig
 
 ## Bestellung bei PCBWay (Testserie: 5 Platinen, 2 bestückt)
 
-Hochladen: `fertigung/steuerplatine_gerber.zip` (Platine), `fertigung/steuerplatine_stueckliste.csv` (BOM), `fertigung/steuerplatine_bestueckung.csv` (Centroid), unter „Other files“ `fertigung/steuerplatine_bestueckungszeichnung.pdf` und `fertigung/steuerplatine_schaltplan.pdf`. Function test und Firmware loading: No.
+Hochladen: `fertigung/steuerplatine_gerber.zip` (Platine), `fertigung/steuerplatine_stueckliste.csv` (BOM), `fertigung/steuerplatine_bestueckung.csv` (Centroid), unter „Other files“ `fertigung/steuerplatine_bestueckungszeichnung.pdf` (nur eine Datei möglich). Function test und Firmware loading: No.
 
 **Platine**
 

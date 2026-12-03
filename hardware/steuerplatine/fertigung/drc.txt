@@ -1,20 +1,8 @@
 ** Drc report for steuerplatine.kicad_pcb **
-** Created on 2026-12-02T10:37:57 **
+** Created on 2026-12-03T12:08:27 **
 ** Report includes: Errors, Warnings **
 
 ** Found 6 DRC violations **
-[silk_edge_clearance]: Silkscreen clipped by board edge
-    Rule: board setup constraints silk; warning
-    @(0.0000 mm, 98.0000 mm): Segment on Edge.Cuts
-    @(1.0000 mm, 16.3000 mm): Segment of J4 on F.Silkscreen
-[silk_edge_clearance]: Silkscreen clipped by board edge
-    Rule: board setup constraints silk; warning
-    @(0.0000 mm, 98.0000 mm): Segment on Edge.Cuts
-    @(1.0000 mm, 25.7000 mm): Segment of J4 on F.Silkscreen
-[silk_edge_clearance]: Silkscreen clipped by board edge
-    Rule: board setup constraints silk; warning
-    @(2.0000 mm, 0.0000 mm): Segment on Edge.Cuts
-    @(4.0000 mm, -0.1500 mm): Reference field of H1
 [silk_edge_clearance]: Silkscreen clipped by board edge
     Rule: board setup constraints silk; warning
     @(2.0000 mm, 0.0000 mm): Segment on Edge.Cuts
@@ -27,6 +15,18 @@
     Rule: board setup constraints silk; warning
     @(2.0000 mm, 0.0000 mm): Segment on Edge.Cuts
     @(57.2000 mm, -0.1500 mm): Segment of U5 on F.Silkscreen
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; warning
+    @(0.0000 mm, 98.0000 mm): Segment on Edge.Cuts
+    @(1.0000 mm, 16.3000 mm): Segment of J4 on F.Silkscreen
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; warning
+    @(0.0000 mm, 98.0000 mm): Segment on Edge.Cuts
+    @(1.0000 mm, 25.7000 mm): Segment of J4 on F.Silkscreen
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; warning
+    @(2.0000 mm, 0.0000 mm): Segment on Edge.Cuts
+    @(4.0000 mm, -0.1500 mm): Reference field of H1
 
 ** Found 0 unconnected pads **
 

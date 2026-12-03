@@ -9,7 +9,7 @@ Item,Designator,Quantity,Manufacturer Name,Manufacturer Part Number,Description,
 8,C25,1,KEMET,C1206C222JCGACTU,"2.2nF – CRES 2,2 nF C0G 500 V",C_1206_3216Metric,SMD
 9,C26,1,KEMET,C1206C221JCGACTU,220pF – CRES 220 pF C0G 500 V,C_1206_3216Metric,SMD
 10,"C3, C8",2,Samsung,CL31A106KAHNNNE,10uF – 10 µF 25 V X5R,C_1206_3216Metric,SMD
-11,C32,1,KEMET,C1206C330JCGACTU,"33pF – CDV1 33 pF C0G 500 V (ca. 170 Vss -> 3,6 Vss)",C_1206_3216Metric,SMD
+11,C32,1,Yageo,CC1206JRNPOBBN270,"27pF – CDV1 27 pF C0G 500 V (bis ca. 210 Vss -> 3,7 Vss)",C_1206_3216Metric,SMD
 12,C33,1,Murata,GRM1885C1H152JA01D,"1.5nF – CDV2 1,5 nF C0G 50 V",C_0603_1608Metric,SMD
 13,C53,1,Panasonic,EEE-FK1C471P,470uF 16V – Elko 470 µF 16 V am Hubmagneten,CP_Elec_8x10.5,SMD
 14,"C6, C7, C11, C12, C34",5,Samsung,CL21A226MAQNNNE,22uF – 22 µF 25 V X5R,C_0805_2012Metric,SMD
@@ -48,7 +48,7 @@ Item,Designator,Quantity,Manufacturer Name,Manufacturer Part Number,Description,
 47,"R31, R32, R33, R35, R37, R45, R46, R47, R49, R55, R57, R59",12,Yageo,RC0603FR-071KL,1k – Widerstand 1k 1 %,R_0603_1608Metric,SMD
 48,"R38, R39, R40",3,Yageo,RC1206FR-0768RL,68 – Widerstand 68 1 %,R_1206_3216Metric,SMD
 49,"R4, R10, R21, R30, R34, R36, R48, R50, R52, R53, R56, R58, R64, R65",14,Yageo,RC0603FR-07100KL,Widerstand 100k,R_0603_1608Metric,SMD
-50,R51,1,Yageo,RC1206FR-0747RL,47 – Vorwiderstand Leuchtring (6-V-Ausführung),R_1206_3216Metric,SMD
+50,R51,1,Yageo,RC1206FR-07330RL,330 – Vorwiderstand Leuchtring (für LED mit und ohne eigenen Vorwiderstand),R_1206_3216Metric,SMD
 51,R6,1,Yageo,RC0603FR-074R7L,4.7 – Filter VDD des EM4095,R_0603_1608Metric,SMD
 52,"R7, R8",2,Yageo,RC2512FR-0747RL,"47 – Vorwiderstand Antenne (2 x 47 = 23,5 Ω)",R_2512_6332Metric,SMD
 53,SW1,1,Omron,B3U-1000P,RESET – Taster Reset,SW_SPST_B3U-1000P,SMD
@@ -56,7 +56,7 @@ Item,Designator,Quantity,Manufacturer Name,Manufacturer Part Number,Description,
 55,U1,1,Diodes Inc.,AP63203WU-7,"AP63203WU-7 – Step-down 3,3 V 2 A, 22 µA Ruhestrom",TSOT-23-6,SMD
 56,U2,1,Diodes Inc.,AP63205WU-7,"AP63205WU-7 – Step-down 5 V 2 A, EN vom ESP32",TSOT-23-6,SMD
 57,U3,1,Microchip,MCP1703A-5002E/DB,"MCP1703A-5002E/DB – LDO 5 V 250 mA, 2 µA Ruhestrom, bis 16 V",SOT-223-3_TabPin2,SMD
-58,U4,1,EM Microelectronic,EM4095HMSO16A,"EM4095HMSO16A – RFID-Leser 100-150 kHz, MOD fest an VSS (AN404)",SOIC-16_3.9x9.9mm_P1.27mm,SMD
+58,U4,1,EM Microelectronic,EM4095HMSO16B,"EM4095HMSO16B – RFID-Leser 100-150 kHz, MOD fest an VSS (AN404)",SOIC-16_3.9x9.9mm_P1.27mm,SMD
 59,U5,1,Espressif,ESP32-S3-WROOM-1-N8R2,"ESP32-S3-WROOM-1-N8R2 – WLAN/BLE-Modul, 8 MB Flash, 2 MB Quad-PSRAM (GPIO 35-37 frei)",ESP32-S3-WROOM-1,SMD
 60,U6,1,STMicroelectronics,USBLC6-2SC6,USBLC6-2SC6 – ESD-Schutz USB,SOT-23-6,SMD
 61,U7,1,Texas Instruments,TLV75528PDBVR,"TLV75528PDBVR – LDO 2,8 V für AVDD und DOVDD der Kamera",SOT-23-5,SMD

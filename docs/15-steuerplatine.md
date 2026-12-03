@@ -67,17 +67,17 @@ Für 10 h mit 5 Aufnahmen also ca. 1,75 Ah. Der **NP-F750** (ca. 3,5 Ah nutzbar)
 ## Leser: EM4095 mit Eingangsspule
 
 - **EM4095** von EM Microelectronic, 100–150 kHz, Brücke an 5 V. Seine PLL folgt der Resonanz der Antenne. RDY/CLK geht an einen Zähler (PCNT), so zeigt die Firmware die Resonanzfrequenz zum Abgleichen an.
-- **Spitzenstrom der Antenne höchstens 250 mA** (Application Note von EM). Vorwiderstand 2 × 47 Ω parallel (umbestückbar). Mit der Eingangsspule (angenommen 585 µH, ca. 7,5 Ω) ergibt das ca. 0,17 A Spitze, Güte ca. 13 und ca. 190 Vss an der Spule.
+- **Spitzenstrom der Antenne höchstens 250 mA** (Application Note von EM). Vorwiderstand 2 × 47 Ω parallel (umbestückbar). Mit der Eingangsspule (angenommen 585 µH, ca. 7,5 Ω) ergibt das ca. 0,17 A Spitze, Güte ca. 13 und ca. 190 Vss an der Spule. Selbst mit einer Spule ohne Widerstand bleibt es bei ca. 0,22 A Spitze und 210 Vss (Treiberwiderstand 3 Ω laut AN404).
 - **Schwingkreis auf der Platine direkt an J2.** Die Zuleitung der Spule aus dem Stirnbrett ins Elektronikfach ist kurz.
   - **Anschluss gelötet statt geklemmt** (Hinweis des Entwicklers 02.12.2026): Der Kupferlackdraht (ca. 0,3 mm, 0,07 mm²) liegt unter dem Mindestquerschnitt einer Schraubklemme (0,14 mm²), die Schraube kann ihn abquetschen, und ein einzelner dünner Draht lockert sich mit Erschütterung und Temperatur. J2 sind deshalb zwei Lötaugen mit je einem Zugentlastungsloch 12,6 mm dahinter: Kabel von unten durch das Loch, dann ins Lötauge.
   - **Empfehlung:** Den Kupferlackdraht nicht bis zur Platine führen. Am Ausgang der Spulennut im Stirnbrett an eine verdrillte Litze (Silikonlitze 0,25–0,5 mm²) löten, Lötstelle mit Schrumpfschlauch isolieren und im Silikon der Nut festlegen. Die Litze geht durch die Vorderwand ins Elektronikfach und wird in J2 gelötet. Lackdraht bricht leicht an Knickstellen, und an der Durchführung kann der Lack durchscheuern (Pin 2 führt bis ca. 170 Vss). Danach eingebaut abgleichen, die Litze zählt mit zur Induktivität.
-  - **Eingangsspule gemessen: 570 µH** (Entwickler, 02.12.2026, Messfrequenz nicht notiert). Für 134,2 kHz braucht es 2467 pF. Davon liefert der Teiler CDV1/CDV2 32 pF, Leitungen, Klemme und Spule geschätzt ca. 15 pF. Bleiben ca. 2420 pF.
-  - Bestückt: 2,2 nF (C25) und 220 pF (C26), C0G, 1206, 500 V. Ohne Streukapazität ergibt das 134,6 kHz, mit 15 pF ca. 134,2 kHz.
+  - **Eingangsspule gemessen: 570 µH** (Entwickler, 02.12.2026, Messfrequenz nicht notiert). Für 134,2 kHz braucht es 2467 pF. Davon liefert der Teiler CDV1/CDV2 27 pF, Leitungen, Klemme und Spule geschätzt ca. 15 pF. Bleiben ca. 2425 pF.
+  - Bestückt: 2,2 nF (C25) und 220 pF (C26), C0G, 1206, 500 V. Ohne Streukapazität ergibt das 134,8 kHz, mit 15 pF ca. 134,4 kHz.
   - Toleranz der Kondensatoren ± 5 %, also ± 2,5 % Frequenz. Die PLL des EM4095 folgt der Resonanz, für die beste Reichweite trotzdem eingebaut abgleichen (Frequenz an RDY/CLK, Firmware zeigt sie an).
   - Frei zum Abgleichen: drei weitere 1206-Plätze und zwei Plätze für Folienkondensatoren (THT, von Hand lötbar).
   - Damit gehen ca. 300–1000 µH. Vor der Bestückung die Spule mit dem LCR-Meter messen und die Werte festlegen, danach eingebaut abgleichen.
-  - Kein Trimmer: Kleine Keramiktrimmer sind meist nur bis 100 V spezifiziert, an der Spule liegen bis ca. 95 V Spitze.
-- **DEMOD_IN** über einen kapazitiven Teiler vom heißen Ende der Spule (AN404: CDV2 1–2 nF nach VSS, Signal ca. 4 Vss): CDV1 33 pF (C0G 500 V), CDV2 1,5 nF. Bei ca. 170 Vss an der Spule kommen 3,6 Vss an.
+  - Kein Trimmer: Kleine Keramiktrimmer sind meist nur bis 100 V spezifiziert, an der Spule liegen bis ca. 105 V Spitze.
+- **DEMOD_IN** über einen kapazitiven Teiler vom heißen Ende der Spule (AN404: CDV2 1–2 nF nach VSS, Signal höchstens ca. 4 Vss, AN403: zwischen VSS + 0,5 V und VDD − 0,5 V): CDV1 27 pF (C0G 500 V), CDV2 1,5 nF, Teiler 1 : 57. Bei ca. 170 Vss an der Spule kommen 3,0 Vss an, bei den höchstens möglichen 210 Vss 3,7 Vss. Bis 03.12.2026 waren 33 pF geplant: Das hätte mit einer sehr niederohmigen Spule und den Toleranzen von Kondensatoren und 5-V-Regler über 4 Vss ergeben.
 - Weitere Werte nach AN404: CDEC 100 nF, CDC2 10 nF, CFCAP 10 nF, CAGND 1 µF, 100 nF direkt zwischen DVDD und DVSS. MOD fest an VSS (AN404: Lesen ohne Schreiben).
 - **SHD über einen Inverter** (2N7002, 10 kΩ nach 5 V): GPIO 11 High = Feld an. Bei Reset, beim Flashen und im Tiefschlaf zieht 100 kΩ den GPIO auf Low, SHD ist dann High und das Feld aus.
 - DEMOD_OUT und RDY/CLK über Teiler 4,7 k / 8,2 k auf 3,3 V. Die Dekodierung übernimmt die RMT-Einheit, nicht eine Interruptroutine.
@@ -117,7 +117,7 @@ Für 10 h mit 5 Aufnahmen also ca. 1,75 Ah. Der **NP-F750** (ca. 3,5 Ah nutzbar)
 - **Das Gate von Q4 ist über 100 nF gekoppelt:** Auch wenn GPIO 5 hängt, leuchten die LEDs höchstens ca. 1 ms (sonst je 0,7 W in den Widerständen).
 - Stecker nach Seiten getrennt, weil Sender und Empfänger in gegenüberliegenden Kabelkanälen liegen: J6 Sender (Anoden T, A, hinten, gemeinsame Kathode), J13 Empfänger (V_SENS, T, A, hinten, GND).
 - **Hubmagnet** an VBAT, Low-Side mit zwei AO3400A, Freilaufdiode, 100-kΩ-Pulldown am Gate (aus beim Start, Schlafen und Neustart). Die Firmware löst nur aus, wenn die Türschranke frei ist.
-- **Taster mit Leuchtring** (J9: 3,3 V, Taster, Ring + über 47 Ω an VBAT, Ring − über 2N7002), **Kippschalter AUTO/FUNK** und **Türkontakt** (J11), **433-MHz-Empfänger** (J12) wie in `docs/10`: Der Kippschalter legt in FUNK 3,3 V an den Empfänger und an den Eingang des Expanders. Der Taster (aktiv High) weckt den ESP32 aus dem Tiefschlaf.
+- **Taster mit Leuchtring** (J9: 3,3 V, Taster, Ring + über 330 Ω an VBAT, Ring − über 2N7002; 330 Ω statt 47 Ω seit 03.12.2026, damit auch ein Ring ohne eigenen Vorwiderstand höchstens ca. 20 mA bekommt, ein Ring für 3–6 V ca. 9 mA), **Kippschalter AUTO/FUNK** und **Türkontakt** (J11), **433-MHz-Empfänger** (J12) wie in `docs/10`: Der Kippschalter legt in FUNK 3,3 V an den Empfänger und an den Eingang des Expanders. Der Taster (aktiv High) weckt den ESP32 aus dem Tiefschlaf.
 - Status-LED D3 auf der Platine (über den Expander) für die Fehlersuche im Gehäuse.
 - Kein Summer, kein Display: Die Elektronik ist verschlossen und verborgen.
 
@@ -185,6 +185,26 @@ Unterschiedliche Bauformen für Spule, Magnet und Akku, damit nichts vertauscht 
 - ESP32-Antenne am oberen Rand. Der Footprint sperrt darunter und davor x 24–72 mm, y 0–6 mm auf allen Lagen (Funk bleibt aus, aber BLE soll später gehen können).
 - Getrennte Zonen: Leser (EM4095, Schwingkreis an J2) weg vom Step-down des Modems und vom Magneten. Hochstrompfade (Akku, Magnet, Modem) kurz und breit.
 - Schutzlack nach dem Test (Feuchte im Freien).
+
+## Prüfung vor der Bestellung (03.12.2026)
+
+**Geändert** (nur Werte und Teilenummern, Lage und Leiterbahnen gleich, Geometrie Stück für Stück verglichen):
+
+- **U4 EM4095HMSO16B** statt …16A: gleicher Chip, B kommt auf Gurt und ist lieferbar, A (Stange) kaum.
+- **CDV1 (C32) 27 pF** statt 33 pF, siehe „Leser“.
+- **R51 330 Ω** statt 47 Ω: Mit 47 Ω hätte ein Leuchtring ohne eigenen Vorwiderstand (laut Stückliste erlaubt) über 100 mA bekommen, LED und Widerstand wären durchgebrannt.
+
+**Geprüft ohne Befund:** Pinbelegung aller ICs und Transistoren gegen die Datenblätter (EM4095, MCP1703A im SOT-223, AP63203/AP63205, TLV755P, TCA9535, USBLC6, MOSFETs, Dioden, Elkos), Werte nach AN404, Strapping-Pins des ESP32 (GPIO 45 offen, 46 mit Pulldown, 0 mit Taster), Spulen und Kondensatoren der Wandler, Ströme und Wärme (Antenne höchstens ca. 0,22 A Spitze, MCP1703A höchstens ca. 0,5 W, EM4095 höchstens ca. +20 °C), Antennenbereich des ESP32 auf allen vier Lagen frei, Leiterbahnbreiten der Netzklassen, Abstand 0,5 mm um den Schwingkreis, Flächenfüllung aktuell, DRC und ERC, Stückliste und Bestückungsplan (156 Teile, gleiche Referenzen), Gerber vollständig (4 Lagen, Masken, Paste, Druck, Umriss, Bohrdaten mit und ohne Durchkontaktierung).
+
+**Für Inbetriebnahme und Firmware:**
+
+1. Erste Inbetriebnahme ohne Spule und Modem, Spannungen an TP1–TP5 messen (VBAT, 3,3 V, GND, 5 V Leser, 5 V Modem aus).
+2. Zum Flashen den Akku einstecken. Nur über USB speist D2 die Akkuschiene mit ca. 4,6 V und lädt dabei ca. 600 µF Elkos: Manche USB-Anschlüsse schalten dann kurz ab.
+3. J1 nur an den Akku (höchstens 8,4 V), nie an einen 12-V-Ausgang: Die TVS-Diode D1 leitet ab ca. 11 V, dann brennt F1 durch.
+4. Resonanz eingebaut abgleichen: Frequenz an TP6 (RDY/CLK, 5-V-Rechteck) mit dem Multimeter (Hz) oder per Firmware (PCNT) messen, Ziel 134,2 kHz. Zu hoch: C27–C29 bestücken. Zu niedrig: C26 kleiner.
+5. **GPIO 43 ist zugleich U0TXD:** Der ROM-Bootloader treibt ihn beim Start High und gibt Text aus, während die Kamera noch aus ist (CAM_SIOD). Firmware: GPIO 43 und 44 gleich zu Beginn umstellen. Wer die ROM-Ausgabe ganz abschalten will: eFuse `UART_PRINT_CONTROL` (nicht umkehrbar).
+6. Der TCA9535 hat keine Pull-ups: Unbenutzte Pins (P06, P07, P12–P17) als Ausgang Low setzen. Sein INT ist nicht am ESP32, die Eingänge (AUTO/FUNK, Türkontakt) fragt die Firmware ab.
+7. GPIO 46 (FUNK_D0) ist kein RTC-Pin: Er weckt nur aus dem Light Sleep, nicht aus dem Tiefschlaf. In FUNK wach bleiben oder Light Sleep.
 
 ## Ablauf
 
