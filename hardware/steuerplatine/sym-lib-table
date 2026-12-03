@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "Steuerplatine")(type "KiCad")(uri "${KIPRJMOD}/steuerplatine.kicad_sym")(options "")(descr "EM4095 (aus der Vorlage Rev 2.0)"))
+)

@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "Project_Footprints")(type "KiCad")(uri "${KIPRJMOD}/fp/Project_Footprints.pretty")(options "")(descr "PCBWay 0.3mm Drill Optimized Footprints"))
+)
