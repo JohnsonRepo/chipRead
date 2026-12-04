@@ -60,14 +60,19 @@ except ImportError:            # außerhalb von Fusion: nur Prüfung und Zeichnu
     adsk = None
 
 SKRIPT_NAME = 'Leitwaende'       # = Dateiname des Skripts
-REVISION = 3                     # bei jeder Änderung hochzählen
+REVISION = 4                     # bei jeder Änderung hochzählen
 # r1: Erste Fassung (03.12.2026): zwei Winkelwände (Seite + halbe Rückwand) aus je vier gedruckten Platten,
 #     Rahmenklemmen mit Eckschacht, Kabelkanal in zwei Teilen mit Haube an der Box, Dach vorbereitet (Löcher
 #     in den oberen Stegen).
 # r2: Loch in der Box gemessen (03.12.2026): 28 mm hinter der Vorderkante, 33 mm hoch (vorher 29 / 30 angenommen).
 #     Haube 44 statt 40 mm hoch, damit ihr Hohlraum über das Loch reicht, 1 statt 1,5 mm hinter der vorderen Leiste.
 # r3: Box steht 30 cm neben dem Rahmen (Angabe des Entwicklers 03.12.2026), BOX_ABSTAND 300 statt 325 mm.
+# r4: Eckadapter (Wunsch des Entwicklers 04.12.2026, Foto: Kabelkanal gedruckt, zwischen seinem Ende und der Ecke des
+#     Rahmens liegt die Leitung offen). Schalter WAENDE: False baut statt Wänden und Klemmen nur den Eckadapter, die
+#     untere Klemme mit Eckschacht und Schlitz für die Zunge, ohne Flansch und Löcher, gehalten von einem Kabelbinder
+#     um den senkrechten Schenkel (Führung an der Außenwand).
 
+WAENDE = False                   # True: Leitwände mit Rahmenklemmen. False: nur Eckadapter und Kabelkanal
 STL_EXPORT = False               # True: schreibt die Druckteile als STL in EXPORT_ORDNER
 EXPORT_ORDNER = os.path.expanduser('~/Desktop/FusionExport/Leitwaende')
 
@@ -112,6 +117,8 @@ KLEMME_GRIFF = 8.0               # so weit greifen die Backen über die Rahmenfl
 KLEMME_UNTEN_H = 110.0           # untere Klemme vom Boden bis hier
 KLEMME_OBEN = (315.0, 355.0)     # obere Klemme (gerader Schenkel bis 360, Muffe 186,6 bis 235,4)
 SCHACHT_INNEN_H = 28.0           # Innenwand des Eckschachts unter der Rahmenunterkante (31,6)
+KABELBINDER = (5.2, 95.0)        # Eckadapter: Lücke der Führung (Kabelbinder bis 4,8 mm breit), Höhe ihrer Mitte
+FUEHRUNG = (1.5, 1.2)            # Leisten der Führung an der Außenwand: Höhe, wie weit sie abstehen
 
 # --- Schrauben (Polyamid, metallfrei) -------------------------------------------------------------
 SCHRAUBE = 'M4 x 10 aus Polyamid (Nylon)'
@@ -151,6 +158,7 @@ PETG_DICHTE = 1.27               # g/cm³
 MATERIAL_PRAEFIX = [
     ('Wand_', 'PETG'),
     ('Rahmenklemme_', 'PETG'),
+    ('Eckadapter_', 'PETG'),
     ('Kabelkanal_', 'PETG'),
     ('REF_', 'ABS Plastic'),
 ]
@@ -292,6 +300,20 @@ def im_teil(teil, p, tol=0.05):
     return drin
 
 
+def op_verschoben(op, dx):
+    """Kopie eines Ops, um dx in x verschoben."""
+    neu = dict(op)
+    iu, iv, inn = ACHSEN[op['ebene']]
+    if inn == 0:
+        neu['lage'] = op['lage'] + dx
+    else:
+        neu['polygone'] = [[(u + dx, v) for u, v in p] for p in op['polygone']]
+        neu['innen'] = [[(u + dx, v) for u, v in p] for p in op['innen']]
+        neu['kreise'] = [(u + dx, v, d) for u, v, d in op['kreise']]
+    neu['box'] = op_box(neu)
+    return neu
+
+
 def teil_box(teil):
     boxen = [op_box(op) for op in teil['ops'] if op['op'] != 'weg']
     return tuple((min(b[i][0] for b in boxen), max(b[i][1] for b in boxen)) for i in range(3))
@@ -361,6 +383,8 @@ def masse():
 def schrauben(m):
     """Alle Schrauben: Name, Achse (0/1/2), Auflage des Kopfes (x, y, z), Richtung zur Mutter, Klemmlänge."""
     s = []
+    if not WAENDE:
+        return s
     for sx in (1, -1):
         seite = 'rechts' if sx > 0 else 'links'
         for z in SCHRAUBEN_KLEMME_UNTEN + SCHRAUBEN_KLEMME_OBEN:
@@ -479,20 +503,24 @@ def schlitze(ua, ub, felder):
     return polys
 
 
-def klemme_profil(m, sx):
-    """Querschnitt (x, y) der Klemme: vordere Backe, Außenwand, Rückplatte mit Flansch bis zur Stegkante."""
+def klemme_profil(m, sx, flansch=True):
+    """Querschnitt (x, y) der Klemme: vordere Backe, Außenwand, hintere Backe, mit Flansch bis zur Stegkante der Wand."""
     xg, xi, xw, xr = m['xg'], m['xi'], m['xw'], m['xr']
     yv, yk, y0 = m['yv'], m['yk'], m['y0']
-    pts = [(xg, yv - KLEMME_D), (xw, yv - KLEMME_D), (xw, yk), (xr, yk), (xr, y0), (xg, y0), (xg, yk), (xi, yk),
-           (xi, yv), (xg, yv)]
+    if flansch:
+        pts = [(xg, yv - KLEMME_D), (xw, yv - KLEMME_D), (xw, yk), (xr, yk), (xr, y0), (xg, y0), (xg, yk), (xi, yk),
+               (xi, yv), (xg, yv)]
+    else:
+        pts = [(xg, yv - KLEMME_D), (xw, yv - KLEMME_D), (xw, y0), (xg, y0), (xg, yk), (xi, yk), (xi, yv), (xg, yv)]
     return [(sx * x, y) for x, y in pts]
 
 
-def klemme_unten(m, sx, mit_schlitz):
+def klemme_unten(m, sx, mit_schlitz, adapter=False):
+    """Untere Klemme mit Eckschacht. adapter=True: Eckadapter ohne Wand, ohne Flansch und Löcher, mit Kabelbinderführung."""
     cx, cz = m['ecke_unten']
     r = m['r_schacht']
     xs = m['x_schacht']
-    ops = [op_prisma('xy', 0.0, 1, KLEMME_UNTEN_H, [klemme_profil(m, sx)], 'neu', 'Profil')]
+    ops = [op_prisma('xy', 0.0, 1, KLEMME_UNTEN_H, [klemme_profil(m, sx, not adapter)], 'neu', 'Profil')]
     # Eckschacht: vordere und hintere Platte unter der Rundung bis zur Innenwand, unten bis zum Boden
     platte = [(xs, 0.0), (m['xg'], 0.0)] + bogen(cx, cz, r, 0.0, -90.0, 12) + [(ECKE_X, SCHACHT_INNEN_H),
                                                                               (xs, SCHACHT_INNEN_H)]
@@ -505,8 +533,17 @@ def klemme_unten(m, sx, mit_schlitz):
         poly = [(KABEL_Y - b / 2, -1.0), (KABEL_Y + b / 2, -1.0), (KABEL_Y + b / 2, h), (KABEL_Y, h + b / 2),
                 (KABEL_Y - b / 2, h)]
         ops.append(op_prisma('yz', sx * (m['xi'] - 0.5), sx, KLEMME_D + 1.0, [poly], 'weg', 'Kabelschlitz'))
-    ops.append(op_kreise('xz', m['yk'] - 0.5, 1, KLEMME_D + 1.0,
-                         [(sx * m['xs'], z, LOCH_D) for z in SCHRAUBEN_KLEMME_UNTEN], 'weg', 'Loecher'))
+    if adapter:
+        # Führung für den Kabelbinder: zwei Leisten außen an der Außenwand, unten 45° (druckt aufrecht ohne Stützen)
+        luecke, zm = KABELBINDER
+        h, a = FUEHRUNG
+        y_a, y_b = m['yv'] - KLEMME_D, m['y0']
+        for z0 in (zm - luecke / 2.0 - h, zm + luecke / 2.0):
+            prof = [(m['xw'], z0 - a), (m['xw'] + a, z0), (m['xw'] + a, z0 + h), (m['xw'], z0 + h)]
+            ops.append(op_prisma('xz', y_a, 1, y_b - y_a, [[(sx * x, z) for x, z in prof]], 'dazu', 'Fuehrung'))
+    else:
+        ops.append(op_kreise('xz', m['yk'] - 0.5, 1, KLEMME_D + 1.0,
+                             [(sx * m['xs'], z, LOCH_D) for z in SCHRAUBEN_KLEMME_UNTEN], 'weg', 'Loecher'))
     return ops
 
 
@@ -662,7 +699,7 @@ def teile(m=None):
     neu('REF_Standfuss_rechts', ref_standfuss(m, 1), 'ref')
     neu('REF_Box', ref_box(m, KABEL_SEITE), 'ref')
     neu('REF_Napfsockel', ref_sockel(m), 'ref')
-    for sx in (1, -1):
+    for sx in ((1, -1) if WAENDE else ()):
         seite = 'rechts' if sx > 0 else 'links'
         ys = m['seite_y']
         for reihe, rn in ((0, 'unten'), (1, 'oben')):
@@ -673,6 +710,9 @@ def teile(m=None):
             neu('Wand_{}_hinten_{}'.format(seite, rn), rueckwand(m, sx, reihe), druck='flach, Innenseite aufs Bett')
         neu('Rahmenklemme_{}_unten'.format(seite), klemme_unten(m, sx, sx == KABEL_SEITE), druck='aufrecht')
         neu('Rahmenklemme_{}_oben'.format(seite), klemme_oben(m, sx), druck='aufrecht')
+    if not WAENDE:
+        neu('Eckadapter_{}'.format('rechts' if KABEL_SEITE > 0 else 'links'), klemme_unten(m, KABEL_SEITE, True, True),
+            druck='aufrecht')
     neu('Kabelkanal_1', kanal_1(m, KABEL_SEITE), druck='flach, Unterseite aufs Bett')
     neu('Kabelkanal_2', kanal_2(m, KABEL_SEITE), druck='flach, Unterseite aufs Bett')
     return t
@@ -806,21 +846,24 @@ def pruefen(mit_kollision=True):
                       .format(RAHMEN_X, RAHMEN_T, RAHMEN_UNTEN, RAHMEN_OBEN))
 
     # Gang und Wände
-    zeilen.append('Gang innen {:.1f} mm breit (lichter Durchgang des Rahmens {:.0f}), {:.0f} mm tief hinter dem Rahmen, '
-                  'Wände {:.0f} mm hoch (Rahmen {:.1f})'.format(2 * m['xi'], 2 * RAHMEN_X_INNEN, GANG_TIEFE, WAND_H,
-                                                               RAHMEN_OBEN))
     b, tiefe, _, ab = SOCKEL
     fx = LASCHE[0] - FUSS[0] / 2.0
     if b / 2.0 + 1.0 > fx:
         fehler.append('Napfsockel ({:.0f} breit) passt nicht zwischen die Standfüße ({:.1f})'.format(b, 2 * fx))
-    if ab + tiefe > GANG_TIEFE - 5.0:
-        fehler.append('Napfsockel reicht bis {:.0f} mm, Rückwand bei {:.0f}'.format(ab + tiefe, GANG_TIEFE))
-    zeilen.append('  Napfsockel {:.0f} x {:.0f} mm passt zwischen die Standfüße (je {:.1f} mm Luft), hinten {:.0f} mm frei'
-                  .format(b, tiefe, fx - b / 2.0, GANG_TIEFE - ab - tiefe))
-    if m['yc_spiel'] < 0:
-        fehler.append('Eckschraube: Kopf und Mutter passen nicht (STEG_H erhöhen)')
-    if WAND_H > RAHMEN_OBEN + 20 or WAND_H < RAHMEN_OBEN:
-        fehler.append('WAND_H {:.0f} passt nicht zur Rahmenoberkante {:.1f}'.format(WAND_H, RAHMEN_OBEN))
+    if WAENDE:
+        zeilen.append('Gang innen {:.1f} mm breit (lichter Durchgang des Rahmens {:.0f}), {:.0f} mm tief hinter dem '
+                      'Rahmen, Wände {:.0f} mm hoch (Rahmen {:.1f})'.format(2 * m['xi'], 2 * RAHMEN_X_INNEN, GANG_TIEFE,
+                                                                           WAND_H, RAHMEN_OBEN))
+        if ab + tiefe > GANG_TIEFE - 5.0:
+            fehler.append('Napfsockel reicht bis {:.0f} mm, Rückwand bei {:.0f}'.format(ab + tiefe, GANG_TIEFE))
+        zeilen.append('  Napfsockel {:.0f} x {:.0f} mm passt zwischen die Standfüße (je {:.1f} mm Luft), hinten {:.0f} mm '
+                      'frei'.format(b, tiefe, fx - b / 2.0, GANG_TIEFE - ab - tiefe))
+        if m['yc_spiel'] < 0:
+            fehler.append('Eckschraube: Kopf und Mutter passen nicht (STEG_H erhöhen)')
+        if WAND_H > RAHMEN_OBEN + 20 or WAND_H < RAHMEN_OBEN:
+            fehler.append('WAND_H {:.0f} passt nicht zur Rahmenoberkante {:.1f}'.format(WAND_H, RAHMEN_OBEN))
+    else:
+        zeilen.append('Ohne Wände (WAENDE = False): Eckadapter und Kabelkanal')
 
     # Klemmen (Spiele unter 1 mm sieht die Rasterprüfung unten nicht sicher, deshalb hier direkt)
     for name, wert in (('KLEMME_SPIEL', KLEMME_SPIEL), ('WAND_LUFT', WAND_LUFT)):
@@ -839,10 +882,29 @@ def pruefen(mit_kollision=True):
         fehler.append('Innenwand des Eckschachts reicht an die Rahmenunterkante')
     if m['x_schacht'] < LASCHE[0] + LASCHE[2] + LASCHE[1] + 2.0:
         fehler.append('Eckschacht reicht an die Lasche des Standfußes')
-    zeilen.append('Klemmen: Backen {:.1f} mm über den Rahmenflächen (Profil {:.1f}), Spiel {:.1f} mm; unten 0–{:.0f} mm '
-                  'mit Eckschacht bis x = ±{:.1f}, oben {:.0f}–{:.0f} mm (Muffe {:.0f}–{:.0f} bleibt frei)'.format(
-                      KLEMME_GRIFF, RAHMEN_X - RAHMEN_X_INNEN, KLEMME_SPIEL, KLEMME_UNTEN_H, m['x_schacht'],
-                      KLEMME_OBEN[0], KLEMME_OBEN[1], muffe[0], muffe[1]))
+    if WAENDE:
+        zeilen.append('Klemmen: Backen {:.1f} mm über den Rahmenflächen (Profil {:.1f}), Spiel {:.1f} mm; unten 0–{:.0f} '
+                      'mm mit Eckschacht bis x = ±{:.1f}, oben {:.0f}–{:.0f} mm (Muffe {:.0f}–{:.0f} bleibt frei)'.format(
+                          KLEMME_GRIFF, RAHMEN_X - RAHMEN_X_INNEN, KLEMME_SPIEL, KLEMME_UNTEN_H, m['x_schacht'],
+                          KLEMME_OBEN[0], KLEMME_OBEN[1], muffe[0], muffe[1]))
+    else:
+        luecke, zm = KABELBINDER
+        h_f, a_f = FUEHRUNG
+        if zm - luecke / 2.0 < za + 3.0 or zm + luecke / 2.0 + h_f > KLEMME_UNTEN_H - 1.0:
+            fehler.append('Kabelbinder bei {:.0f} mm liegt nicht am geraden Schenkel ({:.0f}–{:.0f})'.format(
+                zm, za, KLEMME_UNTEN_H))
+        # Schlinge: Außenwand, beide Backen außen, um die Kanten an die Innenseite des Schenkels
+        schlinge = (2 * (m['xw'] + a_f - m['xg']) + 2 * math.hypot(m['xg'] - RAHMEN_X_INNEN, KLEMME_D + KLEMME_SPIEL)
+                    + RAHMEN_T + (m['y0'] - m['yv'] + KLEMME_D))
+        anschlag = m['zunge_ende'] - m['xw']
+        zeilen.append('Eckadapter: umfasst den Schenkel vorn, außen und hinten (Backen {:.1f} mm über den Flächen, Spiel '
+                      '{:.1f} mm), unten 0–{:.0f} mm mit Eckschacht bis x = {:.1f}, Schlitz {:.0f} x {:.0f} mm für die '
+                      'Zunge'.format(KLEMME_GRIFF, KLEMME_SPIEL, KLEMME_UNTEN_H, KABEL_SEITE * m['x_schacht'],
+                                     KLEMME_SCHLITZ[0], KLEMME_SCHLITZ[1]))
+        zeilen.append('  Kabelbinder (bis {:.1f} mm breit) bei {:.0f} mm um Adapter und Schenkel, Schlinge ca. {:.0f} mm: '
+                      'Kabelbinder ab 150 mm Länge'.format(luecke - 0.4, zm, schlinge))
+        zeilen.append('  Kanal bis zum Anschlag (Rampe an der Außenwand) eingeschoben: Zunge {:.0f} mm tiefer als im '
+                      'Modell, Box dann {:.0f} mm neben dem Rahmen'.format(anschlag, BOX_ABSTAND - anschlag))
 
     # Kanal
     b, h = KLEMME_SCHLITZ
@@ -884,10 +946,11 @@ def pruefen(mit_kollision=True):
                                                                                teil['druck']))
     zeilen.append('  zusammen ca. {:.0f} g PETG'.format(gesamt))
     s = schrauben(m)
-    zeilen.append('Schrauben: {} x {} mit Mutter (Klemme–Wand {}, Reihenstoß {}, Ecke {}, Mitte hinten {})'.format(
-        len(s), SCHRAUBE, sum(1 for x in s if x[0].startswith('Klemme')),
-        sum(1 for x in s if 'Reihenstoß' in x[0]), sum(1 for x in s if x[0].startswith('Ecke')),
-        sum(1 for x in s if x[0].startswith('Mitte'))))
+    if s:
+        zeilen.append('Schrauben: {} x {} mit Mutter (Klemme–Wand {}, Reihenstoß {}, Ecke {}, Mitte hinten {})'.format(
+            len(s), SCHRAUBE, sum(1 for x in s if x[0].startswith('Klemme')),
+            sum(1 for x in s if 'Reihenstoß' in x[0]), sum(1 for x in s if x[0].startswith('Ecke')),
+            sum(1 for x in s if x[0].startswith('Mitte'))))
 
     # Volumen nicht zusammenhängend? 'dazu'-Ops müssen das Vorhandene berühren
     for name, teil in t.items():
@@ -921,6 +984,17 @@ def pruefen(mit_kollision=True):
                 if anzahl:
                     fehler.append('Überschneidung {} / {}: {} Punkte, z. B. bei ({:.1f}, {:.1f}, {:.1f})'.format(
                         a['name'], b['name'], anzahl, *p))
+        if not WAENDE:
+            # Kanal bis zum Anschlag eingeschoben (0,3 mm vor der Außenwand): darf den Adapter nicht schneiden
+            adapter = [te for n, te in t.items() if n.startswith('Eckadapter_')][0]
+            dx = -KABEL_SEITE * (m['zunge_ende'] - m['xw'] - 0.3)
+            k1 = {'name': 'Kabelkanal_1 am Anschlag', 'ops': [op_verschoben(op, dx) for op in t['Kabelkanal_1']['ops']]}
+            for b in (adapter, t['REF_Rahmen'], t['REF_Standfuss_rechts' if KABEL_SEITE > 0 else 'REF_Standfuss_links']):
+                anzahl, p = ueberschneidungen(k1, b)
+                geprueft += 1
+                if anzahl:
+                    fehler.append('Überschneidung {} / {}: {} Punkte, z. B. bei ({:.1f}, {:.1f}, {:.1f})'.format(
+                        k1['name'], b['name'], anzahl, *p))
         zeilen.append('Überschneidungen geprüft: {} Paare (Druckteile, Rahmen, Standfüße, Box, Sockel, Köpfe, Schäfte und '
                       'Muttern aller Schrauben), Raster ca. 1 mm'.format(geprueft))
     return zeilen, fehler
@@ -931,6 +1005,7 @@ def pruefen(mit_kollision=True):
 # =============================================================================
 
 FARBEN = {'ref': ('#d0d0d0', '#808080'), 'Wand': ('#9cc3e6', '#1f5f99'), 'Rahmenklemme': ('#f2b36b', '#a35d0f'),
+          'Eckadapter': ('#f2b36b', '#a35d0f'),
           'Kabelkanal': ('#8fd18f', '#2e7d32'), 'schraube': ('#e05050', '#802020')}
 
 
@@ -1085,7 +1160,7 @@ def zeichnung(pfad):
                         ((xs0, xs0 + m['x_box'] - 70), (-5, 130)), k4 * 0.62, x4, oy3,
                         nur=lambda te: te['art'] != 'schraube', schnitt=(1, KABEL_Y), linien=[(leitung_xz, rot)])
     svg += g
-    zeilen = ['Rahmen grau, Klemmen orange, Kanal grün, Box rechts.',
+    zeilen = ['Rahmen grau, {} orange, Kanal grün, Box rechts.'.format('Klemmen' if WAENDE else 'Eckadapter'),
               'Die Leitung kommt aus der Rundung der Ecke, fällt im',
               'Eckschacht auf den Boden, läuft unter der Zunge durch den',
               'Schlitz der Klemme in die Nut unter dem Kanal und steigt',
@@ -1097,9 +1172,11 @@ def zeichnung(pfad):
     hoehe = oy3 + max(h3, h4 + 22 + 16 * len(zeilen)) + rand
     kopf = ['<svg xmlns="http://www.w3.org/2000/svg" width="{:.0f}" height="{:.0f}" viewBox="0 0 {:.0f} {:.0f}">'.format(
         breite, hoehe, breite, hoehe), '<rect width="100%" height="100%" fill="white"/>',
-        '<text x="{}" y="22" font-size="15" font-family="sans-serif">{} Rev. {}: Gang {:.0f} x {:.0f} mm, Wände {:.0f} mm '
-        'hoch, Box {:.0f} mm neben dem Rahmen (Maßstab {} px/mm)</text>'.format(
-            rand, SKRIPT_NAME, REVISION, 2 * m['xi'], GANG_TIEFE, WAND_H, BOX_ABSTAND, k1)]
+        '<text x="{}" y="22" font-size="15" font-family="sans-serif">{} Rev. {}: {}, Box {:.0f} mm neben dem Rahmen '
+        '(Maßstab {} px/mm)</text>'.format(
+            rand, SKRIPT_NAME, REVISION,
+            'Gang {:.0f} x {:.0f} mm, Wände {:.0f} mm hoch'.format(2 * m['xi'], GANG_TIEFE, WAND_H) if WAENDE
+            else 'Eckadapter und Kabelkanal, ohne Wände', BOX_ABSTAND, k1)]
     with open(pfad, 'w', encoding='utf-8') as f:
         f.write('\n'.join(kopf + svg + ['</svg>', '']))
 
@@ -1470,6 +1547,26 @@ def op_bauen(comp, op, nummer, ebenen, koerper_name):
 
 
 def hinweise(m, t):
+    if not WAENDE:
+        luecke, zm = KABELBINDER
+        anschlag = m['zunge_ende'] - m['xw']
+        return [
+            'Drucken (PETG, 0,2 mm, ohne Stützen): Eckadapter aufrecht (Grundfläche unten), Kabelkanal_1 und _2 flach mit '
+            'der Unterseite aufs Bett. REF_-Teile nicht drucken. Für die Leitwände WAENDE = True setzen.',
+            'Anbringen: Die Zuleitung, die aus der Ecke kommt, flach auf den Boden legen. Den Eckadapter von außen über '
+            'die untere Ecke schieben, bis er den senkrechten Schenkel vorn, außen und hinten umfasst und die Ecke im '
+            'Schacht steckt; der Schlitz unten in der Außenwand geht über die Leitung.',
+            'Festmachen: einen Kabelbinder aus Nylon (ohne Metallzunge, ab 150 mm lang, bis {:.1f} mm breit) bei {:.0f} mm '
+            'Höhe zwischen den beiden Leisten an der Außenwand um Adapter und Schenkel legen, Verschluss außen an der '
+            'Außenwand, festziehen, Ende bündig abschneiden. Innen liegt er flach an der Innenseite des Schenkels.'.format(
+                luecke - 0.4, zm),
+            'Kabelkanal: Leitung in die Nut unter Kabelkanal_1 legen, den Kanal mit der Zunge voran durch den Schlitz '
+            'schieben, bis die Rampe an der Außenwand anliegt (Anschlag, {:.0f} mm tiefer als im Modell). Kabelkanal_2 mit '
+            'dem Schwalbenschwanz einhängen, die Box an die Haube schieben (dann ca. {:.0f} mm neben dem Rahmen), Loch '
+            'der Box auf der Kanalmitte.'.format(anschlag, BOX_ABSTAND - anschlag),
+            'Der Adapter ist aus Kunststoff und ohne Metall, er verstimmt die Spule nicht. Nach dem Anbringen mit dem '
+            'Testchip prüfen, ob noch gelesen wird (docs/06).',
+        ]
     s = schrauben(m)
     seiten = [n for n in t if n.startswith('Wand_')]
     return [
