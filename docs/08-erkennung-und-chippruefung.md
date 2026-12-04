@@ -7,7 +7,7 @@
 - **Entscheidung des Entwicklers nach eigenen Tests:** Eine gekaufte Rahmenantenne, innen frei 35,5 × 36 cm, 2 mm dick, sitzt direkt am Eingang im Stirnbrett. Der Reader liest damit (Typ, Messwerte und Messart noch in [06](06-testplan.md) nachtragen). Die anderen Varianten waren in seinen Tests viel schlechter.
 - **Die Katze läuft durch die Spule hindurch.** Deshalb ist die Reichweite zweitrangig: Ob der Chip 10 oder 15 cm vor der Falle gelesen wird, ist egal. Im ganzen Querschnitt der Spule läuft das Feld längs zur Falle, also längs zum Chip im Nacken. Das passt zu den Rechnungen oben: Eine Spule, durch die die Katze läuft, war schon als Rahmenspule (Stufe 2) im Modell die beste Variante.
 - **Einbau** ([07](07-kastenfalle.md#eingangsspule-im-stirnbrett-rev-23)): U-Nut in der Innenseite des Stirnbretts, unterer Schenkel in einer Quernut im Boden unter dem Stirnbrett, Abdeckleisten in Silikon. Die Falle ist dafür innen 330 statt 250 mm breit. Das Lesemodul sitzt im Elektronikgehäuse, die Zuleitung geht direkt aus der Nut hinein.
-- **Metall in der Nähe:** Hubmagnet und Riegelstift liegen innerhalb der Spule, der Akku 32 mm hinter dem oberen Schenkel, Schrauben bis 8 mm daneben. Darum im fertigen Aufbau abgleichen und lesen ([06](06-testplan.md), Schritt 23), Schrauben dort aus Edelstahl A2.
+- **Metall in der Nähe:** Seit CAD Rev. 27 (04.12.2026) sitzen Hubmagnet, Gehäuse und Akku hinten, 67–72 cm hinter der Spule (Feld dort höchstens 2,3 % der Spulenmitte), die Riegelstange ist aus GFK ([07](07-kastenfalle.md#am-heck-weit-weg-von-der-spule-rev-27)). Bis Rev. 26 lagen Hubmagnet und Stahlstift innerhalb der Spule und der Akku 32 mm hinter dem oberen Schenkel. Vorn bleiben Schrauben bis 8 mm neben der Wicklung (Edelstahl A2) und die ca. 85 cm lange Zuleitung: im fertigen Aufbau abgleichen und lesen ([06](06-testplan.md), Schritt 23).
 - **Wann gelesen wird:** Bisher liest der Leser erst nach dem Auslösen ([10](10-schaltung.md#ablauf), Schritt 7). Am Napf liest die Eingangsspule nicht mehr, wohl aber, wenn die gefangene Katze an der Tür steht (Nacken bis ca. 10–15 cm hinter der Spule). Am sichersten liest sie beim **Hereinlaufen**: Die Türschranke T (25 mm hinter dem Stirnbrett) könnte den Leser einschalten. Das passt gut zu „Lesen vor dem Auslösen“ (Betriebsart B, Entscheidung des Vereins). Offen ist, wie sich das mit dem Start der Videoaufnahme an A verträgt, weil der Leser nie gleichzeitig mit Pi, Modem und 5-V-Schiene laufen soll. Noch nicht entschieden, noch keine Firmware.
 - **Nicht mehr im Modell:** Dachantenne, Seitenantenne, Bodenspule, Rahmenspule mit Spulenhaltern und Kufen, der Ring um den Napf und das Lesemodul-Gehäuse am Oberholm (bis Rev. 22, im Git-Verlauf).
 
@@ -198,7 +198,7 @@ Ein Chip, der schon beim Hereinlaufen gelesen wurde, zählt auch am Napf. Alle Z
 Bei der Kastenfalle schaltet der ESP32 den Hubmagneten direkt ([07](07-kastenfalle.md), offener Punkt 3). Ein Optokoppler oder Funk ist nicht nötig.
 
 - **Logic-Level-N-MOSFET** in der Masseleitung des Magneten, **Freilaufdiode** über dem Magneten. Das Gate bekommt **10 kΩ nach GND**, damit der Magnet beim Einschalten und beim Neustart des ESP32 nicht zuckt.
-- Puls **mindestens 0,5 s**, damit der Riegelstift erst zurückkommt, wenn die Tür unten ist.
+- Puls **mindestens 0,5 s**, damit die Riegelstange erst zurückkommt, wenn die Tür unten ist.
 - Lesemodule während des Pulses aus, großer Elko an der Versorgung. Der Magnet zieht kurz viel Strom, der ESP32 darf dabei nicht neu starten.
 - Fällt der Akku aus, bleibt die Tür offen.
 

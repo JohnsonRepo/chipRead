@@ -18,12 +18,13 @@
 #     eine gleiche Tür zum Herausholen der Katze, per Hand mit zwei
 #     Steckbolzen verriegelt.
 #   - Druckteile (PETG): je Tür zwei Führungsschienen mit Schlitz, je Seite in
-#     Abschnitte geteilt, die auf den A1 passen, der Magnethalter auf dem
-#     Dach, das Elektronikgehäuse mit Deckel und Klappe auf zwei Füßen, die
-#     Kamerahaube darunter, die Abdeckleisten über der Eingangsspule
-#     (Spulenleiste_), die Abdeckungen der Lichtschranken und die Bohrlehren
-#     (PLA, ausgeblendet).
-#   - Kaufteile: Riegelstift (Stahl), zwei Steckbolzen (Stahl), Scharnierstift.
+#     Abschnitte geteilt, die auf den A1 passen, vorn die Riegelführung und
+#     hinten der Magnethalter auf dem Dach, das Elektronikgehäuse mit Deckel
+#     und Klappe auf zwei Füßen, die Kamerahaube darunter, die Abdeckleisten
+#     über der Eingangsspule (Spulenleiste_), die Abdeckungen der
+#     Lichtschranken und die Bohrlehren (PLA, ausgeblendet).
+#   - Kaufteile: Riegelstange (GFK) mit zwei Schutzrohren (GFK), zwei
+#     Steckbolzen (Stahl), Scharnierstift.
 #   - Elektronik: REF_-Platzhalter der Schaltung aus docs/10 (Akku, Akkuplatte,
 #     HAT, Pi, Lochrasterplatine mit ESP32, Wandler, Funkempfänger,
 #     LTE-Antenne, Taster, Kippschalter, Kamera, IR-Strahler, Lesemodul,
@@ -36,26 +37,32 @@
 # Bewegt wird über Parameter, nicht durch Ziehen.
 #
 # Mechanik: Fallschieber mit Riegel am Hubmagneten.
-#   Der Hubmagnet liegt auf dem Dach direkt hinter dem Stirnbrett, nach vorn
-#   ragt nichts über die Falle. Sein Stift läuft waagerecht durch eine Bohrung
-#   im Stirnbrett. Gespannt steckt er im Loch der Tür und trägt sie. Der Magnet
-#   (Zugmagnet, stromlos von seiner Feder ausgefahren) zieht den Stift kurz
-#   zurück, die Tür fällt. Danach fährt der Stift wieder aus und liegt knapp
-#   über der Oberkante der geschlossenen Tür. Das ist die Aushebelsicherung,
-#   ohne weiteres Teil. Strom fließt nur beim Auslösen.
+#   Der Hubmagnet liegt seit Rev. 27 am Heck auf dem Dach, weit weg von der
+#   Eingangsspule. Eine Riegelstange aus GFK (kein Metall) läuft in einem Rohr
+#   über das Dach nach vorn, durch die Riegelführung und eine Bohrung im
+#   Stirnbrett. Gespannt steckt ihre Spitze im Loch der Tür und trägt sie. Der
+#   Magnet (Zugmagnet, stromlos von seiner Feder ausgefahren) zieht die Stange
+#   kurz nach hinten, die Tür fällt. Danach schiebt die Feder sie wieder vor,
+#   die Spitze liegt knapp über der Oberkante der geschlossenen Tür. Das ist
+#   die Aushebelsicherung, ohne weiteres Teil. Strom fließt nur beim Auslösen.
+#   Nach vorn ragt nichts über die Falle.
 #
-# Elektronik (Rev. 12, Schaltung in docs/10): Das Gehäuse steht vorn auf dem
-#   Dach direkt hinter dem Stirnbrett und ist von vorn nicht zu sehen. Links
-#   das Akkufach mit Klappe (NP-F-Akku), rechts das Elektronikfach mit
-#   verschraubtem Deckel, darauf Taster mit Leuchtring und Kippschalter
-#   AUTO/FUNK. Es steht auf zwei Füßen auf den Dachleisten, geh_luft über dem
-#   Dach, kein Teil deckt ein Lüftungsloch zu. Die Füße sind durch die
-#   Dachleisten in die Oberholme geschraubt (Rev. 26), das Gehäuse zusätzlich
-#   ins Stirnbrett. Darunter sitzen der Magnethalter und die Kamerahaube direkt
-#   hinter dem Stirnbrett: Die Kamera (Arducam B0423, Rev. 18) blickt schräg
-#   nach hinten durch das Dach in die Falle, die Dachlöcher unter der Haube
-#   entfallen. Das Lesemodul sitzt im Elektronikfach (Rev. 23), die
-#   Zuleitung der Eingangsspule geht direkt aus der Spulennut hinein.
+# Elektronik (Rev. 12, Schaltung in docs/10; seit Rev. 27 am Heck): Das
+#   Gehäuse steht hinten auf dem Dach direkt vor dem Heckbrett und ist von
+#   hinten nicht zu sehen, so weit wie möglich von der Eingangsspule (Rev. 27,
+#   Vorgabe: genug Abstand zwischen Spule und elektrischen oder magnetischen
+#   Bauteilen). Gebaut wird es wie vorn, um die Mitte der Falle gedreht
+#   (Gedreht): Von der Tür aus gesehen rechts das Akkufach mit Klappe
+#   (NP-F-Akku), links das Elektronikfach mit verschraubtem Deckel, darauf
+#   Taster mit Leuchtring und Kippschalter AUTO/FUNK. Es steht auf zwei Füßen
+#   auf den Dachleisten, geh_luft über dem Dach, kein Teil deckt ein
+#   Lüftungsloch zu. Die Füße sind durch die Dachleisten in die Oberholme
+#   geschraubt (Rev. 26), das Gehäuse zusätzlich ins Heckbrett. Darunter sitzen
+#   der Magnethalter und die Kamerahaube direkt vor dem Heckbrett: Die Kamera
+#   (Arducam B0423, Rev. 18) blickt schräg nach vorn durch das Dach in die
+#   Falle, die Dachlöcher unter Haube und Magnethalter entfallen. Das
+#   Lesemodul sitzt im Elektronikfach (Rev. 23), die Zuleitung der
+#   Eingangsspule läuft im zweiten Rohr über das Dach dorthin (Rev. 27).
 #
 # Antenne (Rev. 23, Entscheidung des Entwicklers 02.12.2026): nur die
 #   gekaufte Rahmenantenne 35,5 x 36 cm (innen frei, 2 mm dick) als
@@ -69,23 +76,25 @@
 #
 # Koordinaten: x = Länge (Innenseite Stirnbrett bei 0, Heckbrett bei +x),
 # y = Breite (Mitte 0, +y = links, von der Tür aus gesehen), z = Höhe
-# (Bodenoberseite = 0).
+# (Bodenoberseite = 0). Gehäuse, Kamerahaube und Magnethalter sind in
+# gedrehten Koordinaten geschrieben (x ab dem Heckbrett nach vorn, +y =
+# rechts), siehe Gedreht.
 #
 # Mechanik bewegen, unter Ändern -> Parameter:
 #   tuer_unten  Türunterkante über Boden: anschlag_z = zu, tuer_offen_unten = gespannt
-#   riegel_zug  0 mm = Stift ausgefahren, riegel_hub = vom Magneten gezogen
+#   riegel_zug  0 mm = Riegelstange vorgeschoben, riegel_hub = vom Magneten gezogen
 #   tuer_hinten_unten, steck_z  hintere Tür und Steckbolzen (zu / offen halten)
 # Alle Maße sind User-Parameter und bauen das Modell live um. Ausnahmen: Die
 # Lüftungslöcher, die geneigte Kamera und die Schrauben unter den Füßen und in
 # den Führungsschienen werden beim Skriptlauf gesetzt, nach Änderungen neu
-# ausführen.
+# ausführen. Die Lage am Heck folgt innen_l live.
 #
 # Daneben gehört die gleichnamige .manifest-Datei.
 
 import adsk.core, adsk.fusion, traceback, math, os
 
 SKRIPT_NAME = 'Kastenfalle'   # = Dateiname des Skripts
-REVISION = 26                 # bei jeder Änderung hochzählen
+REVISION = 27                 # bei jeder Änderung hochzählen
 # r2: Dach aus Polycarbonat statt Spanplatte, getragen von zwei Dachleisten
 #     (Spanplatte) oben innen. Lüftungslöcher nur noch in Polycarbonat
 #     (Seitenwände und Dach), Ø 10 statt 8, höchstens 30 mm. Rückwand ohne Löcher.
@@ -242,6 +251,19 @@ REVISION = 26                 # bei jeder Änderung hochzählen
 #     (fuss_x0 hinter der vorderen Lücke, Spax 4 x 45 durch Fuß und Leiste in den
 #     Oberholm). Magnethalter und Riegel bleiben, wo sie waren: Die Tür bleibt 236 mm hoch,
 #     das Dach behält seine Größe, verliert nur die Schraublöcher.
+# r27: Abstand zur Eingangsspule (Vorgabe 04.12.2026: genug Abstand zwischen der Spule und
+#     elektrischen oder magnetischen Bauteilen). Elektronikgehäuse mit Füßen, Klappe,
+#     Kamerahaube und Lesemodul ans Heck, um die Mitte der Falle gedreht (Gedreht): ab 660 mm
+#     hinter der Spule statt 20 mm. Hubmagnet ebenfalls ans Heck (Magnethalter am Heckbrett,
+#     Entscheidung des Entwicklers: Schubstange aus GFK). Die Riegelstange aus GFK Ø 5 ersetzt
+#     den Riegelstift aus Stahl und läuft in einem GFK-Rohr 8 x 6 über das Dach nach vorn.
+#     Vorn hält die Riegelführung (PETG) die Stange und nimmt die Zuleitung der Eingangsspule
+#     auf, die im zweiten Rohr nach hinten ins Gehäuse läuft (Kabelverschraubung im Boden statt
+#     Loch in der Vorderwand). Vorn bleibt kein Metall. Dachlöcher unter Kamerahaube und
+#     Magnethalter entfallen (3, alle hinten). Gehäuse ins Heckbrett geschraubt, Kabelkanäle
+#     von der Türschranke T bis zu den Füßen hinten. Feld der Spule am Gehäuse im Bericht.
+#     Magnethalter: seitlich offene Aussparungen im Stutzen, damit Kopf und Bit der
+#     Schrauben ins Heckbrett von vorn durchgehen.
 
 BAURAUM_MM = 256.0            # Bambu Lab A1
 EPS = 1e-6                    # cm
@@ -264,9 +286,9 @@ ELEKTRONIK_REF = ['REF_Akku_NPF', 'REF_Akkuplatte', 'REF_HAT_SIM7600', 'REF_Pi_Z
 GRUPPEN = [
     ('Geruest_Spanplatte', ['Boden', 'Stirnbrett', 'Heckbrett', 'Oberholm_', 'Dachleiste_']),
     ('Polycarbonat',       ['Dach', 'Seitenwand_', 'Tuer', 'Tuer_hinten']),
-    ('Druckteile',         ['Fuehrung_', 'Magnethalter', 'Gehaeuse_', 'Deckel_', 'Klappe_',
+    ('Druckteile',         ['Fuehrung_', 'Riegelfuehrung', 'Magnethalter', 'Gehaeuse_', 'Deckel_', 'Klappe_',
                             'Fuss_', 'Kamerahaube', 'Spulenleiste_', 'Abdeckung_LS_', 'Bohrlehre_']),
-    ('Kaufteile',          ['Riegelstift', 'Steckbolzen_', 'Scharnierstift', 'Daempfer_']),
+    ('Kaufteile',          ['Riegelstange', 'Rohr_', 'Steckbolzen_', 'Scharnierstift', 'Daempfer_']),
     ('Elektronik',         ELEKTRONIK_REF),
     ('Referenz',           ['REF_']),
 ]
@@ -274,7 +296,7 @@ GRUPPEN = [
 # (Name, Ausdruck, Einheit, Kommentar). Kaufteilmaße sind Annahmen, bis das
 # Teil gewählt und gemessen ist.
 PARAMETER = [
-    ('spiel_gleit', '0.2 mm', 'mm', 'Gleitpassung, diametral (Riegelstift im Magnethalter)'),
+    ('spiel_gleit', '0.2 mm', 'mm', 'Gleitpassung, diametral (Riegelstange in der Riegelführung)'),
     # Innenraum (Vorgabe)
     ('innen_l', '750 mm', 'mm', 'Innenlänge, Stirnbrett bis Heckbrett'),
     ('innen_b', '330 mm', 'mm', 'Innenbreite zwischen den Seitenwänden (Rev. 23: Platz für die Eingangsspule daneben)'),
@@ -315,20 +337,37 @@ PARAMETER = [
     ('daempf_d',    '2 mm',   'mm', 'Dämpfer auf dem Anschlag in jeder Führung: Moosgummi (Zellkautschuk), unbelastet dick (Rev. 25)'),
     ('daempf_min',  '0.5 mm', 'mm', 'Dämpfer ganz zusammengedrückt beim Aufprall (Platzhalter, am gekauften Gummi messen)'),
     ('portal_reserve',  '20 mm',  'mm', 'Führung reicht so weit über die gespannte Tür'),
-    # Riegel und Hubmagnet
-    ('stift_d',          '5 mm',   'mm', 'Riegelstift Ø (Stahl)'),
-    ('sperr_spalt',      '2.5 mm', 'mm', 'Tür zu: Luft Türoberkante bis Riegelstift (Aushebelsicherung)'),
-    ('stift_vor',        '2 mm',   'mm', 'Stiftspitze steht gespannt so weit vor der Tür'),
+    # Riegel und Hubmagnet (Rev. 27: Riegelstange aus GFK, Hubmagnet am Heck)
+    ('stift_d',          '5 mm',   'mm', 'Riegelstange Ø (GFK-Vollstab, Rev. 27; bis Rev. 26 Riegelstift aus Stahl)'),
+    ('sperr_spalt',      '2.5 mm', 'mm', 'Tür zu: Luft Türoberkante bis Riegelstange (Aushebelsicherung)'),
+    ('stift_vor',        '2 mm',   'mm', 'Spitze der Riegelstange steht gespannt so weit vor der Tür'),
     ('riegel_hub',       '10 mm',  'mm', 'Hub des Magneten (Annahme, Kaufteil noch offen)'),
     ('riegel_zug',       '0 mm',   'mm', 'STELLUNG Riegel: 0 = ausgefahren (stromlos), riegel_hub = gezogen'),
-    # Magnethalter (PETG) auf dem Dach, an die Rückseite des Stirnbretts geschraubt
-    ('halter_d',         '6 mm',   'mm', 'Magnethalter: Wand am Stirnbrett'),
+    # Magnethalter (PETG) auf dem Dach, an die Innenseite des Heckbretts geschraubt (Rev. 27),
+    # in gedrehten Koordinaten (x ab dem Heckbrett nach vorn, siehe Gedreht)
+    ('halter_d',         '6 mm',   'mm', 'Magnethalter: Wand am Heckbrett, Riegelführung: Wand am Stirnbrett'),
     ('halter_boden',     '3 mm',   'mm', 'Magnethalter: Boden unter dem Magneten'),
-    ('halter_luft',      '0.5 mm', 'mm', 'Magnethalter schwebt so weit über dem ganz angehobenen Dach (Oberkante der Dachnut, Rev. 26)'),
+    ('halter_luft',      '0.5 mm', 'mm', 'Magnethalter und Riegelführung schweben so weit über dem ganz angehobenen Dach (Oberkante der Dachnut, Rev. 26)'),
     ('halter_rand',      '12 mm',  'mm', 'Magnethalter seitlich neben dem Magneten (dort die Schrauben)'),
-    ('halter_oben',      '4 mm',   'mm', 'Wand am Stirnbrett reicht so weit über den Magneten'),
-    ('halter_hinten',    '4 mm',   'mm', 'Boden reicht so weit hinter den Magneten'),
+    ('halter_oben',      '4 mm',   'mm', 'Wand am Heckbrett reicht so weit über den Magneten'),
+    ('halter_hinten',    '4 mm',   'mm', 'Boden reicht so weit vor den Magneten (zur Tür hin)'),
     ('mag_luft',         '2 mm',   'mm', 'Luft Magnet bis Halterwand'),
+    ('kupplung_l',       '20 mm',  'mm', 'Magnethalter: Raum vor dem Magneten für Ankerende, Kupplung (Gewindehülse, stellt die Länge ein) und Hub (Rev. 27)'),
+    ('halter_stutzen',   '25 mm',  'mm', 'Magnethalter: Stutzen mit den Rohrsockeln, lang (x)'),
+    ('spax_l_halter',    '20 mm',  'mm', 'Spax-Länge Riegelführung und Magnethalter in Stirn- bzw. Heckbrett: Die Spitze bleibt vor der Außenseite, dort läuft die Tür'),
+    # Riegelführung vorn (PETG, Rev. 27): hält die Riegelstange und führt die Zuleitung der Eingangsspule ins Rohr
+    ('rf_y',             '26 mm',  'mm', 'Riegelführung: halbe Breite (y)'),
+    ('rf_rand',          '6 mm',   'mm', 'Riegelführung: Wand reicht so weit über die Spulennut oben (deckt den Austritt der Zuleitung)'),
+    ('rf_kanal',         '4 mm',   'mm', 'Riegelführung: Kanal für die Zuleitung auf der Seite zum Stirnbrett, tief (x)'),
+    ('rf_senk',          '10 mm',  'mm', 'Riegelführung: Senkung für Kopf und Bit der unteren Schrauben, von hinten durch den Block'),
+    ('rf_schraube_dz',   '40 mm',  'mm', 'Riegelführung: obere Schrauben so weit unter der Spulennut oben (Edelstahl A2, Abstand zur Wicklung)'),
+    # Schutzrohre über das Dach (Kaufteil, Rev. 27): eins für die Riegelstange, eins für die Zuleitung der Eingangsspule
+    ('rohr_d',           '8 mm',   'mm', 'Schutzrohr GFK 8 x 6 (Drachenbau), außen'),
+    ('rohr_wand',        '1 mm',   'mm', 'Schutzrohr Wandstärke'),
+    ('rohr_abst',        '10 mm',  'mm', 'Rohr der Zuleitung über dem Rohr der Riegelstange (Mitte, senkrecht)'),
+    ('rohr_sockel',      '12 mm',  'mm', 'Rohre stecken so tief in Riegelführung und Magnethalter'),
+    ('rohr_luft',        '1 mm',   'mm', 'Rohr endet so weit vor dem Grund jedes Sockels: Es klemmt nicht, wenn sich Rohr und Holz verschieden dehnen'),
+    ('rohr_spiel',       '0.4 mm', 'mm', 'Sockel weiter als das Rohr (diametral)'),
     # Hintere Tür: gleiche Tür und Führung wie vorn, Riegel per Hand
     ('steck_d',      '5 mm',  'mm', 'Steckbolzen Ø (Riegel der hinteren Tür, Stahl)'),
     ('steck_tief',   '8 mm',  'mm', 'Steckbolzen greift so tief ins Heckbrett (Sackloch)'),
@@ -362,8 +401,8 @@ PARAMETER = [
     ('es_leiste_luft', '0.5 mm', 'mm', 'Abdeckleiste: Luft über der Wicklung'),
     ('es_leiste_spiel', '0.3 mm', 'mm', 'Abdeckleiste schmaler als die Nut, je Seite (in Silikon gesetzt)'),
     ('es_leiste_stoss', '1 mm', 'mm', 'Fuge zwischen zwei Abdeckleisten'),
-    ('es_zul_y',      '4 mm',   'mm', 'Zuleitung: verlässt die Nut oben bei diesem y und geht ins Elektronikfach'),
-    ('es_zul_d',      '8 mm',   'mm', 'Zuleitung: Loch in der Vorderwand des Elektronikgehäuses'),
+    ('es_zul_y',      '4 mm',   'mm', 'Zuleitung: verlässt die Nut oben bei diesem y, Kanal in der Riegelführung, Rohr über das Dach (Rev. 27)'),
+    ('es_zul_d',      '8 mm',   'mm', 'Zuleitung: Kanal in der Riegelführung breit'),
     ('es_zul_luecke', '12 mm',  'mm', 'Zuleitung: Lücke zwischen den oberen Abdeckleisten'),
     # Lichtschranken A (Eingang) und B (Napf), Sender und Empfänger außen
     ('ls_abst',   '100 mm', 'mm', 'Lichtschranke B vor dem Heckbrett'),
@@ -382,10 +421,10 @@ PARAMETER = [
     ('lueft_z1',          '30 mm', 'mm', 'untere Lochreihe in den Seitenwänden über Boden'),
     # Elektronik auf dem Dach (Rev. 12, Schaltung docs/10). Kaufteilmaße sind
     # Platzhalter, bis die Teile da sind und gemessen wurden.
-    ('geh_l',           '90 mm',   'mm', 'Elektronikgehäuse längs (x): liegt am Stirnbrett an, endet vor der zweiten Lochspalte im Dach'),
+    ('geh_l',           '90 mm',   'mm', 'Elektronikgehäuse längs (x): liegt am Heckbrett an (Rev. 27), endet vor der zweiten Lochspalte im Dach'),
     ('geh_b',           '250 mm',  'mm', 'Elektronikgehäuse quer (y), passt auf den A1'),
     ('geh_h',           '130 mm',  'mm', 'Elektronikgehäuse hoch, ohne Deckel'),
-    ('geh_luft',        '55 mm',   'mm', 'Gehäuseboden über dem Dach: Luft über den Lüftungslöchern, darunter Magnethalter und Kamerahaube'),
+    ('geh_luft',        '55 mm',   'mm', 'Gehäuseboden über dem Dach: Luft über den Lüftungslöchern, darunter Magnethalter, Rohre und Kamerahaube'),
     ('geh_wand',        '3 mm',    'mm', 'Wand- und Bodenstärke Elektronikgehäuse'),
     ('trenn_y',         '40 mm',   'mm', 'Mitte der Trennwand (y): links das Akkufach, rechts das Elektronikfach'),
     ('trenn_d',         '6 mm',    'mm', 'Trennwand, trägt Deckel und Klappe je zur Hälfte'),
@@ -399,15 +438,15 @@ PARAMETER = [
     ('m4_tief',         '10 mm',   'mm', 'Sackloch für Gewindeeinsatz M4'),
     ('m4_loch',         '4.5 mm',  'mm', 'Durchgang M4'),
     ('verschr_loch',    '12.5 mm', 'mm', 'Kabelverschraubung M12 (Kabel 3–6,5 mm) und Druckausgleich M12'),
-    ('fuss_x0',         '20 mm',   'mm', 'Füße vorn (x), hinter der vorderen Lücke der Dachleisten (Rev. 26)'),
+    ('fuss_x0',         '20 mm',   'mm', 'Füße (x ab dem Heckbrett), vor der hinteren Lücke der Dachleisten (Rev. 26)'),
     ('fuss_steg',       '10 mm',   'mm', 'Fuß: Boden unter dem Schraubenkopf (Spax durch Fuß und Dachleiste in den Oberholm)'),
     ('fuss_senk',       '10 mm',   'mm', 'Fuß: Senkung für Schraubenkopf und Bit'),
     ('fuss_unter',      '25 mm',   'mm', 'Fuß: Arm reicht so weit unter das Gehäuse (Rev. 23: die Oberholme liegen neben dem Gehäuse)'),
     ('fuss_arm',        '15 mm',   'mm', 'Fuß: Arm unter dem Gehäuse hoch, schwebt über den Dachlöchern'),
     ('spax_l_fuss',     '45 mm',   'mm', 'Spax-Länge Fuß durch die Dachleiste in den Oberholm (ersetzt dort deren Schraube)'),
-    ('stirn_schraube_z', '25 mm',  'mm', 'Schrauben Gehäuse ins Stirnbrett: so weit unter der Gehäuseoberkante'),
-    ('spax_l_stirn',    '16 mm',   'mm', 'Spax-Länge Gehäuse ins Stirnbrett: Die Spitze bleibt vor der Vorderseite, dort läuft die Tür'),
-    # Klappe des Akkufachs: Scharnier vorn, geöffnet lehnt sie am Stirnbrett. Griff hinten
+    ('stirn_schraube_z', '25 mm',  'mm', 'Schrauben Gehäuse ins Heckbrett (Rev. 27): so weit unter der Gehäuseoberkante'),
+    ('spax_l_stirn',    '16 mm',   'mm', 'Spax-Länge Gehäuse ins Heckbrett: Die Spitze bleibt vor der Außenseite, dort läuft die hintere Tür'),
+    # Klappe des Akkufachs: Scharnier am Heckbrett, geöffnet lehnt sie daran. Griff zur Tür hin
     ('sch_d',           '8 mm',    'mm', 'Scharnier: Außen-Ø der Gelenkaugen'),
     ('sch_stift',       '3 mm',    'mm', 'Scharnierstift Ø (Edelstahl oder Messing)'),
     ('sch_spiel',       '1 mm',    'mm', 'Luft zwischen den Gelenkaugen und zur Gehäusewand'),
@@ -454,16 +493,16 @@ PARAMETER = [
     ('kipp_loch',       '6.5 mm',  'mm', 'Kippschalter mit Schutzkappe, Gewinde M6 (Platzhalter)'),
     # Kamerahaube unter dem Gehäuse (Rev. 18: Arducam B0423 mit IMX462, hochkant;
     # IR-LEDs 940 nm). Kameramaße sind Platzhalter, bis die Kamera da ist.
-    ('kam_x0',          '1 mm',    'mm', 'Kamerahaube vorn (x), hinter dem Stirnbrett'),
-    ('kam_x1',          '72 mm',   'mm', 'Kamerahaube hinten (x); die Dachlöcher unter ihr entfallen'),
+    ('kam_x0',          '1 mm',    'mm', 'Kamerahaube am Heckbrett (x ab dem Heckbrett)'),
+    ('kam_x1',          '72 mm',   'mm', 'Kamerahaube zur Tür hin (x ab dem Heckbrett); die Dachlöcher unter ihr entfallen'),
     ('kam_y1',          '-26 mm',  'mm', 'Kamerahaube zur Mitte hin (y), neben dem Magnethalter'),
     ('kam_fach',        '42 mm',   'mm', 'Kamerafach quer: Platine und Spalt für das Flachbandkabel'),
     ('ir_fach',         '10 mm',   'mm', 'IR-Fach quer, je eins links und rechts der Kamera'),
     ('kam_wand',        '2 mm',    'mm', 'Wände der Kamerahaube, bis aufs Dach: keine Spiegelung der IR-LEDs'),
     ('kam_deckel',      '8 mm',    'mm', 'Kopfplatte der Kamerahaube (Gewindeeinsätze M3)'),
     ('kam_dicht',       '2 mm',    'mm', 'Spalt Kamerahaube–Dach für Moosgummi gegen Streulicht'),
-    ('kam_neigung',     '45 deg',  'deg', 'Kamera und IR-Strahler nach hinten geneigt (0 = senkrecht nach unten); Lage beim Skriptlauf fest'),
-    ('kam_ox',          '41 mm',   'mm', 'Mitte der Objektivfront (x): weiter vorn sieht die Kamera weiter nach hinten'),
+    ('kam_neigung',     '45 deg',  'deg', 'Kamera und IR-Strahler zur Tür hin geneigt (0 = senkrecht nach unten); Lage beim Skriptlauf fest'),
+    ('kam_ox',          '41 mm',   'mm', 'Mitte der Objektivfront (x ab dem Heckbrett): näher am Heckbrett sieht die Kamera weiter nach vorn'),
     ('kam_luft',        '1 mm',    'mm', 'tiefste Stelle von Kamera und IR-Strahlern über dem Dach'),
     ('kam_pl',          '38 mm',   'mm', 'Kamera: Platine in der Neigungsebene (B0423: 38 x 38)'),
     ('kam_pb',          '38 mm',   'mm', 'Kamera: Platine quer'),
@@ -486,7 +525,7 @@ PARAMETER = [
     # Türschranke T und Kabelkanäle
     ('ls_t_x',          '25 mm',   'mm', 'Türschranke T hinter dem Stirnbrett (docs/10: 3–5 cm hinter der geschlossenen Tür)'),
     ('ls_t_z',          '80 mm',   'mm', 'Türschranke T über Boden (docs/10: 5–10 cm)'),
-    ('kanal_b',         '15 mm',   'mm', 'Kabelkanal hoch (selbstklebend, außen an den Oberholmen)'),
+    ('kanal_b',         '15 mm',   'mm', 'Kabelkanal hoch (selbstklebend, außen an den Oberholmen, von der Türschranke T bis zum Gehäuse hinten)'),
     ('kanal_t',         '12 mm',   'mm', 'Kabelkanal tief'),
     # Abdeckungen der Lichtschranken: Luft zur Seitenwand und Klemmung mit Moosgummi
     ('sh_spalt',        '1.5 mm',  'mm', 'Abdeckung Lichtschranke: Luft zur Seitenwand, mehr als ihr Spiel in der Nut (Rev. 24)'),
@@ -536,12 +575,12 @@ ABGELEITET = [
     ('dach_nut_z1',      'dach_oben + nut_spiel / 2',       'Oberkante der Dachnut (z): so hoch kommt das Dach, wenn es ganz angehoben wird'),
     ('daempf_hub',       'daempf_d - daempf_min',           'so weit federt der Dämpfer ein; um so viel stehen Tür (zu), Riegel und Magnethalter höher'),
     ('schlitz_unten',    'spalt_unten - daempf_min',        'Ende des Schlitzes in der Führung (z), darauf klebt der Dämpfer'),
-    ('halter_z0',        'dach_nut_z1 + halter_luft',       'Unterseite Magnethalter (z), über dem ganz angehobenen Dach; gleiche Lage wie Rev. 25, die Tür bleibt gleich hoch'),
+    ('halter_z0',        'dach_nut_z1 + halter_luft',       'Unterseite Magnethalter und Riegelführung (z), über dem ganz angehobenen Dach; gleiche Lage wie Rev. 25, die Tür bleibt gleich hoch'),
     ('stift_z',          'halter_z0 + halter_boden + mag_h / 2', 'Riegelachse (z), über dem Dach'),
     ('loch_h',           'stift_z - tuer_offen_unten',      'Riegelloch über der Türunterkante'),
     ('anschlag_z',       'schlitz_unten + daempf_d',        'Türunterkante bei geschlossener Tür, auf dem unbelasteten Dämpfer (z)'),
     ('tuer_h',           'stift_z - stift_d / 2 - sperr_spalt - anschlag_z',
-                         'Türhöhe: zu (auf dem Anschlag) liegt die Oberkante sperr_spalt unter dem Stift'),
+                         'Türhöhe: zu (auf dem Anschlag) liegt die Oberkante sperr_spalt unter der Riegelstange'),
     ('portal_h',         'tuer_offen_unten + tuer_h + portal_reserve', 'Oberkante Stirnbrett und Führung (z)'),
     ('pg_aussen',        'innen_b / 2 + pg_d',              'Außenseite Seitenwand (y)'),
     ('nut_y0',           'innen_b / 2 - nut_spiel / 2',     'Nut für die Seitenwand, innen (y)'),
@@ -563,12 +602,20 @@ ABGELEITET = [
     ('fuehr_y0',         'tuer_b / 2 - fuehr_ueberlapp',    'Innenkante Führungsschiene (y)'),
     ('schraube_y',       '(holm_y0 + nut_y0) / 2',          'Schrauben der Führungsschienen (y), auf Holmmitte innen: die lange trifft den Oberholm'),
     ('fuehr_y1',         'schraube_y + fuehr_rand',         'Außenkante Führungsschiene (y)'),
-    ('mag_x0',           'halter_d + mag_luft',             'Magnet vorn (x), hinter dem Stirnbrett'),
-    ('halter_x1',        'mag_x0 + mag_l + halter_hinten',  'Hinterkante Magnethalter (x)'),
+    ('mag_x0',           'halter_d + mag_luft',             'Magnet am Heckbrett (x ab dem Heckbrett, Rev. 27)'),
+    ('halter_x1',        'mag_x0 + mag_l + halter_hinten',  'Magnethalter: Ende des Bodens unter dem Magneten (x ab dem Heckbrett); Riegelführung vorn gleich lang'),
+    ('halter_x2',        'halter_x1 + kupplung_l + halter_stutzen', 'Magnethalter mit Stutzen, Länge (x ab dem Heckbrett)'),
     ('halter_y',         'mag_b / 2 + halter_rand',         'halbe Breite Magnethalter (y)'),
-    ('halter_schraube_y', 'mag_b / 2 + halter_rand / 2',    'Schrauben Magnethalter ins Stirnbrett (y)'),
-    ('stift_spitze',     'tuer_x0 - stift_vor + riegel_zug', 'Stiftspitze (x), folgt riegel_zug'),
-    ('stift_hinten',     'mag_x0 + mag_l / 2 + riegel_zug', 'Stiftende im Magneten (x), folgt riegel_zug'),
+    ('halter_schraube_y', 'mag_b / 2 + halter_rand / 2',    'Schrauben Magnethalter und Riegelführung in Heck- bzw. Stirnbrett (y)'),
+    ('rf_x1',            'halter_x1',                       'Riegelführung hinten (x): endet vor der ersten Lochspalte im Dach'),
+    ('rf_z1',            'es_nz1 + rf_rand',                'Oberkante der Wand der Riegelführung (z), über der Spulennut oben'),
+    ('rf_schraube_z',    'es_nz0 - rf_schraube_dz',         'obere Schrauben der Riegelführung (z)'),
+    ('kabel_z',          'stift_z + rohr_abst',             'Rohr der Zuleitung (z), über dem Rohr der Riegelstange'),
+    ('rohr_z1',          'kabel_z + rohr_d / 2 + 3 mm',     'Oberkante Block der Riegelführung und Stutzen des Magnethalters (z)'),
+    ('rohr_x0',          'rf_x1 - rohr_sockel + rohr_luft', 'Rohre vorn (x), in der Riegelführung'),
+    ('rohr_x1',          'innen_l - halter_x2 + rohr_sockel - rohr_luft', 'Rohre hinten (x), im Stutzen des Magnethalters'),
+    ('stift_spitze',     'tuer_x0 - stift_vor + riegel_zug', 'Spitze der Riegelstange (x), folgt riegel_zug'),
+    ('stift_hinten',     'innen_l - mag_x0 - mag_l / 2 + riegel_zug', 'Ende der Riegelstange im Hubmagneten am Heck (x), folgt riegel_zug'),
     ('riegel_hub_min',   'stift_vor + tuer_d + 1 mm',       'nötiger Magnethub: Spitze hinter die Tür (1 mm Reserve)'),
     ('steck_y',          '(fuehr_y0 + tuer_b / 2) / 2',     'Steckbolzen (y), mitten über der Türecke im Schlitz'),
     ('steck_offen_z',    'tuer_offen_unten - steck_d / 2',  'Steckbolzen unter der angehobenen hinteren Tür (z)'),
@@ -579,19 +626,19 @@ ABGELEITET = [
     ('lueft_y',          'holm_y0 - lueft_rand - lueft_d / 2',
                          'Dachlöcher höchstens bis ±lueft_y (zwischen den Oberholmen)'),
     # Elektronik (Rev. 12)
-    ('geh_x1',      'geh_l',                        'Rückseite Elektronikgehäuse (x), vorn liegt es am Stirnbrett'),
+    ('geh_x1',      'geh_l',                        'Elektronikgehäuse zur Tür hin (x ab dem Heckbrett), es liegt am Heckbrett an'),
     ('geh_y',       'geh_b / 2',                    'halbe Breite Elektronikgehäuse (y)'),
     ('geh_z0',      'dach_oben + geh_luft',         'Unterseite Elektronikgehäuse (z)'),
     ('geh_z1',      'geh_z0 + geh_h',               'Oberkante Elektronikgehäuse ohne Deckel (z)'),
     ('geh_boden_z', 'geh_z0 + geh_wand',            'Boden innen im Elektronikgehäuse (z)'),
     ('elek_y1',     'trenn_y - trenn_d / 2',        'Elektronikfach innen links (y), an der Trennwand'),
     ('akku_y0',     'trenn_y + trenn_d / 2',        'Akkufach innen rechts (y), an der Trennwand'),
-    ('fuss_x1',     'geh_x1 - fuss_x0',             'Füße hinten (x)'),
+    ('fuss_x1',     'geh_x1 - fuss_x0',             'Füße zur Tür hin (x ab dem Heckbrett)'),
     ('fuss_y0',     'dl_y0 + 1 mm',                 'Fuß innen (|y|): steht auf der Dachleiste (Rev. 26)'),
     ('fuss_y1',     'aussen_y - 1 mm',              'Fuß außen (|y|), vor der Außenkante'),
     ('fuss_ya',     'geh_y - fuss_unter',           'Arm des Fußes innen (|y|), unter dem Gehäuse'),
     ('fuss_ey',     'geh_y - fuss_unter / 2',       'Gewindeeinsätze M4 in den Armen der Füße (|y|), unter dem Gehäuseboden'),
-    ('sch_x',       'sch_d / 2',                    'Scharnierachse der Klappe (x), über der Vorderwand'),
+    ('sch_x',       'sch_d / 2',                    'Scharnierachse der Klappe (x ab dem Heckbrett), über der Wand am Heckbrett'),
     ('sch_z',       'geh_z1 + deckel_d / 2',        'Scharnierachse der Klappe (z)'),
     ('magnet_y',    '(akku_y0 + geh_y) / 2',        'Magnet der Klappe (y)'),
     ('kam_y0',      'kam_y1 - 4 * kam_wand - 2 * ir_fach - kam_fach', 'Kamerahaube außen (y)'),
@@ -635,16 +682,25 @@ def alle_dachleisten():
 
 
 # Elektronikgehäuse: feste Lagen als Ausdrücke, eine Quelle für Modell und Bericht.
+# Seit Rev. 27 in gedrehten Koordinaten (x ab dem Heckbrett, +y = rechts von der
+# Tür aus gesehen), siehe Gedreht.
 # Schraubdome des Deckels (Mitten), je 0,5 mm in die Wände eingebunden
 DOM_X = ('geh_wand + dom_a / 2 - 0.5 mm', 'geh_x1 - geh_wand - dom_a / 2 + 0.5 mm')
 DOM_Y = ('-geh_y + geh_wand + dom_a / 2 - 0.5 mm', 'elek_y1 - dom_a / 2 + 0.5 mm')
-# Kabelverschraubungen M12 im Boden des Elektronikfachs (Name, x, y)
+# Kabelverschraubungen M12 im Boden des Elektronikfachs (Name, x, y). Die
+# Zuleitung der Eingangsspule kommt aus dem Stutzen des Magnethalters (Rev. 27),
+# ihre Verschraubung liegt direkt darüber; der Druckausgleich ist dafür zur
+# Trennwand gerückt. Kanal_rechts: Kabelkanal am rechten Oberholm (von der Tür
+# aus gesehen)
+# Austritt der Zuleitung oben aus dem Stutzen des Magnethalters (x ab dem Heckbrett)
+SPULE_AUSTRITT_X = 'halter_x2 - halter_stutzen + 3 mm + (rohr_d - 1 mm) / 2'
 GEH_BODEN_LOECHER = [('Verschraubung_Magnet', '25 mm', '0 mm'),
-                     ('Verschraubung_links', '60 mm', 'elek_y1 - 9 mm'),
-                     ('Druckausgleich', '75 mm', '10 mm')]
-# Kabelverschraubung M12 in der rechten Stirnseite (x, z)
+                     ('Verschraubung_Spule', SPULE_AUSTRITT_X, '-es_zul_y'),
+                     ('Verschraubung_Kanal_rechts', '60 mm', 'elek_y1 - 9 mm'),
+                     ('Druckausgleich', '40 mm', 'elek_y1 - 12 mm')]
+# Kabelverschraubung M12 in der Stirnseite zum linken Kabelkanal (x, z)
 GEH_SEITE_LOCH = ('55 mm', 'geh_boden_z + 16 mm')
-# Schrauben von innen ins Stirnbrett (y), Höhe geh_z1 - stirn_schraube_z
+# Schrauben von innen ins Heckbrett (y), Höhe geh_z1 - stirn_schraube_z
 STIRN_SCHRAUBEN_Y = ('-100 mm', '20 mm')
 # Gewindeeinsätze M4 in den Füßen (x), quer bei ±fuss_ey
 FUSS_EINSATZ_X = ('fuss_x0 + 10 mm', 'fuss_x1 - 13 mm')
@@ -666,9 +722,10 @@ MATERIAL_GRUPPEN = [
     ('Spanplatte',   ['Boden', 'Stirnbrett', 'Heckbrett',
                       'Oberholm_links', 'Oberholm_rechts'] + alle_dachleisten()),
     ('Polycarbonat', ['Dach', 'Seitenwand_links', 'Seitenwand_rechts', 'Tuer', 'Tuer_hinten']),
-    ('PETG',         ['Magnethalter', 'REF_LS_A_links', 'REF_LS_A_rechts',
+    ('PETG',         ['Riegelfuehrung', 'Magnethalter', 'REF_LS_A_links', 'REF_LS_A_rechts',
                       'REF_LS_B_links', 'REF_LS_B_rechts', 'REF_LS_T_links', 'REF_LS_T_rechts']),
-    ('Steel',        ['Riegelstift', 'REF_Hubmagnet', 'Steckbolzen_links', 'Steckbolzen_rechts',
+    ('GFK',          ['Riegelstange', 'Rohr_Riegelstange', 'Rohr_Spulenleitung']),
+    ('Steel',        ['REF_Hubmagnet', 'Steckbolzen_links', 'Steckbolzen_rechts',
                       'Scharnierstift']),
     ('ABS Plastic',  ['REF_Napf']),
     ('Copper',       ['REF_Eingangsspule']),
@@ -745,6 +802,7 @@ MATERIALIEN = {
     'PETG':          (1.27, []),
     'Polycarbonat':  (1.20, []),
     'Spanplatte':    (0.65, []),
+    'GFK':           (1.90, []),
     'ABS Plastic':   (1.06, ['ABS Plastic', 'ABS-Kunststoff', 'Kunststoff ABS', 'Plastic ABS', 'ABS']),
     'Copper':        (8.96, ['Copper', 'Kupfer']),
     'Ceramic':       (2.40, ['Ceramic', 'Keramik', 'Porcelain', 'Porzellan']),
@@ -1312,6 +1370,78 @@ class Bauer:
             d.parameter.expression = ausdruck if w > 0 else '-({})'.format(ausdruck)
 
 
+class Gedreht:
+    """Baut am Heck, was vorn geschrieben ist (Rev. 27): Alle Lagen werden um die
+    senkrechte Achse durch die Mitte der Falle gedreht (x -> innen_l - x,
+    y -> -y, z bleibt). Die Ausdrücke von Elektronikgehäuse, Kamerahaube und
+    Magnethalter bleiben so, wie sie vorn am Stirnbrett galten: x ist der
+    Abstand von der Innenseite des Heckbretts, +y liegt rechts von der Tür aus
+    gesehen. Die gedrehten Ausdrücke gehen an den Bauer (in Fusion bleiben sie
+    an die Parameter gebunden) oder an den Aufzeichner der Prüfskripte. Alles
+    andere (wert, mm, teil, ...) reicht es unverändert durch."""
+
+    def __init__(self, b):
+        self.b = b
+
+    def __getattr__(self, name):
+        return getattr(self.b, name)
+
+    @staticmethod
+    def _x(a):
+        return 'innen_l - ({})'.format(a)
+
+    @staticmethod
+    def _y(a):
+        return '-({})'.format(a)
+
+    def _ausdruck(self, achse, a):
+        return self._x(a) if achse == 'x' else self._y(a) if achse == 'y' else a
+
+    def _bereich(self, achse, a0, a1):
+        """Ausdehnung entlang `achse` gedreht, wieder klein vor groß."""
+        if achse in ('x', 'y'):
+            return self._ausdruck(achse, a1), self._ausdruck(achse, a0)
+        return a0, a1
+
+    def _punkt(self, p):
+        """Punkt in cm (Modellachse -> Wert) gedreht."""
+        lang = self.b.wert('innen_l')
+        return {m: lang - v if m == 'x' else -v if m == 'y' else v for m, v in p.items()}
+
+    def quader(self, name, x0, x1, y0, y1, z0, z1, op, koerper):
+        x0, x1 = self._bereich('x', x0, x1)
+        y0, y1 = self._bereich('y', y0, y1)
+        self.b.quader(name, x0, x1, y0, y1, z0, z1, op, koerper)
+
+    def zylinder(self, name, cx, cy, d, z0, z1, op, koerper):
+        self.b.zylinder(name, self._x(cx), self._y(cy), d, z0, z1, op, koerper)
+
+    def zylinder_achse(self, name, achse, mitte, d, a0, a1, op, koerper, d_innen=None, durch=False):
+        mitte = {m: self._ausdruck(m, a) for m, a in mitte.items()}
+        if not durch:
+            a0, a1 = self._bereich(achse, a0, a1)
+        self.b.zylinder_achse(name, achse, mitte, d, a0, a1, op, koerper, d_innen=d_innen, durch=durch)
+
+    def loecher(self, name, achse, punkte, d, koerper):
+        self.b.loecher(name, achse, [self._punkt(p) for p in punkte], d, koerper)
+
+    def prisma(self, name, achse, punkte, a0, a1, op, koerper):
+        a0, a1 = self._bereich(achse, a0, a1)
+        self.b.prisma(name, achse, [self._punkt(p) for p in punkte], a0, a1, op, koerper)
+
+
+def am_heck(b):
+    """Bauer für die Teile am Heck (Rev. 27), siehe Gedreht."""
+    return b if isinstance(b, Gedreht) else Gedreht(b)
+
+
+def heck_rechteck(b, x0, x1, y0, y1):
+    """Rechteck in gedrehten Koordinaten (Ausdrücke) -> (x0, x1, y0, y1) in cm in
+    Fallenkoordinaten."""
+    w, lang = b.wert, b.wert('innen_l')
+    return lang - w(x1), lang - w(x0), -w(y1), -w(y0)
+
+
 # --- Teile des Modells (je Teil eine Komponente, siehe GRUPPEN) ---------------
 
 def geruest_bauen(b):
@@ -1481,8 +1611,8 @@ def tuer_bauen(b):
 def riegel_hinten_bauen(b):
     """Riegel der hinteren Tür per Hand: je Seite ein Steckbolzen von außen
     durch die Führung ins Heckbrett. Zwei Löcher je Seite: bei stift_z liegt
-    der Bolzen über der geschlossenen Tür (verriegelt, wie vorn der
-    Riegelstift), bei steck_offen_z unter der angehobenen Tür (hält sie offen,
+    der Bolzen über der geschlossenen Tür (verriegelt, wie vorn
+    die Riegelstange), bei steck_offen_z unter der angehobenen Tür (hält sie offen,
     beide Hände frei zum Umsetzen). Bolzen in der Stellung `steck_z`."""
     namen = fuehrung_namen(b, 'hinten')
     rand_aussen = 'innen_l - (x_fuehr)'          # Außenseite der hinteren Führung
@@ -1502,26 +1632,86 @@ def riegel_hinten_bauen(b):
                          rand_aussen, rand_aussen + ' + steck_kopf_l', DAZU, koerper)
 
 
+# Rohre über das Dach (Name, y, z) in Fallenkoordinaten; am Heck ist y gespiegelt
+ROHRE = [('Riegelstange', '0 mm', 'stift_z'), ('Spulenleitung', 'es_zul_y', 'kabel_z')]
+
+
 def riegel_bauen(b):
-    """Magnethalter auf dem Dach hinter dem Stirnbrett, Bohrung durch das
-    Stirnbrett, Hubmagnet (Platzhalter) und Riegelstift in der Stellung
-    `riegel_zug`. Nach vorn ragt nur die Stiftspitze vor die Tür."""
+    """Riegel (Rev. 27): Der Hubmagnet sitzt am Heck auf dem Dach, so weit wie
+    möglich von der Eingangsspule. Eine Riegelstange aus GFK (kein Metall) läuft
+    in einem GFK-Rohr über das Dach nach vorn, durch die Riegelführung und die
+    Bohrung im Stirnbrett. Die Riegelführung (PETG) ist an die Innenseite des
+    Stirnbretts geschraubt: unten die Führung der Stange und die Sockel der
+    beiden Rohre, darüber eine Wand bis über die Spulennut. Sie deckt dort die
+    Lücke der Abdeckleisten zu, aus der die Zuleitung der Eingangsspule kommt:
+    In einem Kanal an der Seite zum Stirnbrett läuft sie nach unten ins zweite
+    Rohr und darin nach hinten ins Gehäuse. Der Magnethalter am Heckbrett ist
+    der alte Halter, um die Mitte der Falle gedreht (Gedreht), mit einem Stutzen
+    für die Rohre; dazwischen Raum für Ankerende, Kupplung und Hub. Stange und
+    Hubmagnet (Platzhalter) in der Stellung `riegel_zug`."""
     b.zylinder_achse('Stirnbrett_Riegelbohrung', 'x', {'y': '0 mm', 'z': 'stift_z'},
                      'stift_d + 0.5 mm', '-span_d - 1 mm', '1 mm', WEG, 'Stirnbrett')
-    b.quader('Magnethalter', '0 mm', 'halter_d', '-halter_y', 'halter_y',
-             'halter_z0', 'stift_z + mag_h / 2 + halter_oben', NEU, 'Magnethalter')
-    b.quader('Magnethalter_Boden', 'halter_d', 'halter_x1', '-halter_y', 'halter_y',
-             'halter_z0', 'halter_z0 + halter_boden', DAZU, 'Magnethalter')
-    b.zylinder_achse('Magnethalter_Stiftfuehrung', 'x', {'y': '0 mm', 'z': 'stift_z'},
-                     'stift_d + spiel_gleit', '-1 mm', 'halter_d + 1 mm', WEG, 'Magnethalter')
-    # Schrauben von hinten durch die Halterwand ins Stirnbrett, neben dem Magneten
-    for seite, y in (('links', 'halter_schraube_y'), ('rechts', '-halter_schraube_y')):
-        b.zylinder_achse('Schraube_Magnethalter_' + seite, 'x', {'y': y, 'z': 'stift_z'},
-                         'schraube_loch', '-1 mm', 'halter_d + 1 mm', WEG, 'Magnethalter')
-    b.quader('REF_Hubmagnet', 'mag_x0', 'mag_x0 + mag_l', '-mag_b / 2', 'mag_b / 2',
+    # Riegelführung vorn: Wand am Stirnbrett, dahinter der Block mit Führung und Rohrsockeln
+    rf = 'Riegelfuehrung'
+    b.quader(rf, '0 mm', 'halter_d', '-rf_y', 'rf_y', 'halter_z0', 'rf_z1', NEU, rf)
+    b.quader(rf + '_Block', 'halter_d', 'rf_x1', '-rf_y', 'rf_y', 'halter_z0', 'rohr_z1', DAZU, rf)
+    b.zylinder_achse(rf + '_Stangenfuehrung', 'x', {'y': '0 mm', 'z': 'stift_z'}, 'stift_d + spiel_gleit',
+                     '-1 mm', 'rf_x1 + 1 mm', WEG, rf)
+    for name, y, z in ROHRE:
+        b.zylinder_achse('{}_Sockel_{}'.format(rf, name), 'x', {'y': y, 'z': z}, 'rohr_d + rohr_spiel',
+                         'rf_x1 - rohr_sockel', 'rf_x1 + 1 mm', WEG, rf)
+    # Zuleitung: aus der Lücke der Abdeckleisten im Kanal nach unten, dann ins Rohr
+    innen = 'rohr_d - 2 * rohr_wand'
+    b.quader(rf + '_Kanal', '-1 mm', 'rf_kanal', 'es_zul_y - es_zul_d / 2', 'es_zul_y + es_zul_d / 2',
+             'kabel_z - ({}) / 2'.format(innen), 'es_nz1', WEG, rf)
+    b.zylinder_achse(rf + '_Leitung', 'x', {'y': 'es_zul_y', 'z': 'kabel_z'}, innen,
+                     '-1 mm', 'rf_x1 - rohr_sockel + 1 mm', WEG, rf)
+    # Schrauben ins Stirnbrett: unten zwei durch den Block (Senkung von hinten),
+    # oben zwei durch die Wand, gleiches Lochbild wie der Magnethalter am Heckbrett
+    for k, y in enumerate(('halter_schraube_y', '-halter_schraube_y')):
+        for z in ('stift_z', 'rf_schraube_z'):
+            b.zylinder_achse('Schraube_{}_{}_{}'.format(rf, k + 1, 'unten' if z == 'stift_z' else 'oben'), 'x',
+                             {'y': y, 'z': z}, 'schraube_loch', '-1 mm', 'halter_d + 1 mm', WEG, rf)
+        b.zylinder_achse('Senkung_{}_{}'.format(rf, k + 1), 'x', {'y': y, 'z': 'stift_z'}, 'rf_senk',
+                         'halter_d', 'rf_x1 + 1 mm', WEG, rf)
+
+    # Magnethalter am Heckbrett (gedreht): Wand, Boden unter dem Magneten, Stutzen
+    h, mh = am_heck(b), 'Magnethalter'
+    h.quader(mh, '0 mm', 'halter_d', '-halter_y', 'halter_y',
+             'halter_z0', 'stift_z + mag_h / 2 + halter_oben', NEU, mh)
+    h.quader(mh + '_Boden', 'halter_d', 'halter_x2', '-halter_y', 'halter_y',
+             'halter_z0', 'halter_z0 + halter_boden', DAZU, mh)
+    stutzen = 'halter_x2 - halter_stutzen'
+    h.quader(mh + '_Stutzen', stutzen, 'halter_x2', '-halter_y', 'halter_y', 'halter_z0', 'rohr_z1', DAZU, mh)
+    h.zylinder_achse(mh + '_Stangenfuehrung', 'x', {'y': '0 mm', 'z': 'stift_z'}, 'stift_d + 1 mm',
+                     stutzen + ' - 1 mm', 'halter_x2 - rohr_sockel + 1 mm', WEG, mh)
+    for name, y, z in ROHRE:
+        h.zylinder_achse('{}_Sockel_{}'.format(mh, name), 'x', {'y': '-({})'.format(y), 'z': z},
+                         'rohr_d + rohr_spiel', 'halter_x2 - rohr_sockel', 'halter_x2 + 1 mm', WEG, mh)
+    # Zuleitung: aus dem Rohr waagerecht in den Stutzen, dort nach oben zur
+    # Kabelverschraubung im Gehäuseboden
+    h.zylinder(mh + '_Austritt', SPULE_AUSTRITT_X, '-es_zul_y', 'rohr_d - 1 mm',
+               'kabel_z - ({}) / 2'.format(innen), 'rohr_z1 + 1 mm', WEG, mh)
+    h.zylinder_achse(mh + '_Leitung', 'x', {'y': '-es_zul_y', 'z': 'kabel_z'}, innen,
+                     SPULE_AUSTRITT_X, 'halter_x2 - rohr_sockel + 1 mm', WEG, mh)
+    # Schrauben durch die Wand ins Heckbrett, neben dem Magneten. Der Stutzen
+    # steht davor: je Seite eine nach außen offene Aussparung (rf_senk hoch),
+    # damit Kopf und Bit von vorn durchgehen
+    for k, (y, y0, y1) in enumerate((('halter_schraube_y', 'halter_schraube_y - rf_senk / 2', 'halter_y + 1 mm'),
+                                     ('-halter_schraube_y', '-halter_y - 1 mm', '-halter_schraube_y + rf_senk / 2'))):
+        h.zylinder_achse('Schraube_{}_{}'.format(mh, k + 1), 'x', {'y': y, 'z': 'stift_z'},
+                         'schraube_loch', '-1 mm', 'halter_d + 1 mm', WEG, mh)
+        h.quader('Zugang_{}_{}'.format(mh, k + 1), stutzen + ' - 1 mm', 'halter_x2 + 1 mm', y0, y1,
+                 'stift_z - rf_senk / 2', 'stift_z + rf_senk / 2', WEG, mh)
+    h.quader('REF_Hubmagnet', 'mag_x0', 'mag_x0 + mag_l', '-mag_b / 2', 'mag_b / 2',
              'stift_z - mag_h / 2', 'stift_z + mag_h / 2', NEU, 'REF_Hubmagnet')
-    b.zylinder_achse('Riegelstift', 'x', {'y': '0 mm', 'z': 'stift_z'}, 'stift_d',
-                     'stift_spitze', 'stift_hinten', NEU, 'Riegelstift')
+
+    # Riegelstange und Rohre (Kaufteile, GFK)
+    b.zylinder_achse('Riegelstange', 'x', {'y': '0 mm', 'z': 'stift_z'}, 'stift_d',
+                     'stift_spitze', 'stift_hinten', NEU, 'Riegelstange')
+    for name, y, z in ROHRE:
+        b.zylinder_achse('Rohr_' + name, 'x', {'y': y, 'z': z}, 'rohr_d', 'rohr_x0', 'rohr_x1',
+                         NEU, 'Rohr_' + name, d_innen=innen)
 
 
 def lueft_raster(b):
@@ -1533,32 +1723,43 @@ def lueft_raster(b):
     return xs, ys
 
 
-def unter_kamerahaube(b, x, y):
-    """Liegt das Dachloch bei (x, y) in cm unter der Kamerahaube oder näher als
-    1 mm an ihr?"""
+def ueber_dach(b):
+    """Teile am Heck, die knapp über dem Dach sitzen (Name, x0, x1, y0, y1 in cm,
+    Fallenkoordinaten): Kamerahaube (auf Moosgummi) und Magnethalter (schwebt
+    halter_luft über dem ganz angehobenen Dach). Unter ihnen entfallen die
+    Dachlöcher, statt zugedeckt zu werden (Rev. 18, Rev. 27)."""
+    return [('Kamerahaube',) + heck_rechteck(b, 'kam_x0', 'kam_x1', 'kam_y0', 'kam_y1'),
+            ('Magnethalter',) + heck_rechteck(b, '0 mm', 'halter_x2', '-halter_y', 'halter_y')]
+
+
+def unter_teil(b, x, y):
+    """Name des Teils, unter dem das Dachloch bei (x, y) in cm liegt oder dem es
+    näher als 1 mm kommt, sonst None."""
     r = b.wert('lueft_d / 2 + 1 mm')
-    return (x + r > b.wert('kam_x0') and x - r < b.wert('kam_x1') and
-            y + r > b.wert('kam_y0') and y - r < b.wert('kam_y1'))
+    for name, x0, x1, y0, y1 in ueber_dach(b):
+        if x + r > x0 and x - r < x1 and y + r > y0 and y - r < y1:
+            return name
+    return None
 
 
 def dach_ausnahmen(b):
-    """Dachlöcher des Rasters, die entfallen (x, y in cm): die unter der
-    Kamerahaube. Dort wären sie zugedeckt (Rev. 18)."""
+    """Dachlöcher des Rasters, die entfallen (x, y in cm): die unter Kamerahaube
+    und Magnethalter. Dort wären sie zugedeckt."""
     xs, ys = lueft_raster(b)
-    return [(x, y) for y in ys for x in xs if unter_kamerahaube(b, x, y)]
+    return [(x, y) for y in ys for x in xs if unter_teil(b, x, y)]
 
 
 def dachloecher(b):
-    """Lüftungslöcher im Dach (x, y in cm): das Raster ohne die Löcher unter der
-    Kamerahaube. Eine Quelle für Modell, Bericht und Zuschnitt."""
+    """Lüftungslöcher im Dach (x, y in cm): das Raster ohne die Löcher unter
+    Kamerahaube und Magnethalter. Eine Quelle für Modell, Bericht und Zuschnitt."""
     xs, ys = lueft_raster(b)
-    return [(x, y) for y in ys for x in xs if not unter_kamerahaube(b, x, y)]
+    return [(x, y) for y in ys for x in xs if not unter_teil(b, x, y)]
 
 
 def lueftung_bauen(b):
     """Lüftungslöcher nur im Polycarbonat: zwei Reihen in jeder Seitenwand
     (unten und knapp unter den Oberholmen) und ein Feld im Dach zwischen den
-    Oberholmen, ohne die Löcher unter der Kamerahaube. Gibt (Löcher
+    Oberholmen, ohne die Löcher unter Kamerahaube und Magnethalter. Gibt (Löcher
     Seitenwände gesamt, Löcher Dach) zurück."""
     xs, _ = lueft_raster(b)
     seite = [{'x': x, 'z': z} for z in (b.wert('lueft_z1'), b.wert('lueft_z2')) for x in xs]
@@ -1715,10 +1916,11 @@ def eingangsspule_bauen(b):
 
 
 def bohrlehre_magnethalter(app, design, b):
-    """Lochbild des Magnethalters an der Rückseite des Stirnbretts (2 Schrauben
-    + Mitte Riegelstift) als dünne Platte mit dem Umriss der Halterwand, unten
-    bis aufs Dach verlängert: Die Lehre steht auf dem Dach (die Halterwand
-    endet höher, über dem ganz angehobenen Dach). Ausgeblendet."""
+    """Lochbild der Riegelführung an der Innenseite des Stirnbretts (4 Schrauben
+    + Mitte Riegelbohrung) als dünne Platte mit dem Umriss ihrer Wand, unten
+    bis aufs Dach verlängert: Die Lehre steht auf dem Dach (die Wand endet
+    höher, über dem ganz angehobenen Dach). Am Heckbrett gilt sie auch für den
+    Magnethalter (Rev. 27): dort nur die unteren zwei Löcher. Ausgeblendet."""
     komp = b.teil('Bohrlehre_Magnethalter')
     ebenen = komp.constructionPlanes
     e_in = ebenen.createInput()
@@ -1738,11 +1940,12 @@ def bohrlehre_magnethalter(app, design, b):
     ys = b.wert('halter_schraube_y')
     kreise = sk.sketchCurves.sketchCircles
     for y in (-ys, ys):
-        kreise.addByCenterRadius(s(y, z), b.wert('schraube_loch') / 2)
-    kreise.addByCenterRadius(s(0, z), 0.15)    # Ø 3 mm: Mitte Riegelstift anzeichnen
-    hy = b.wert('halter_y')
+        for zs in (z, b.wert('rf_schraube_z')):
+            kreise.addByCenterRadius(s(y, zs), b.wert('schraube_loch') / 2)
+    kreise.addByCenterRadius(s(0, z), 0.15)    # Ø 3 mm: Mitte Riegelbohrung anzeichnen
+    hy = b.wert('rf_y')
     sk.sketchCurves.sketchLines.addTwoPointRectangle(
-        s(-hy, b.wert('dach_oben')), s(hy, b.wert('stift_z + mag_h / 2 + halter_oben')))
+        s(-hy, b.wert('dach_oben')), s(hy, b.wert('rf_z1')))
     prof = max((sk.profiles.item(i) for i in range(sk.profiles.count)),
                key=lambda p: p.areaProperties().area)
     ext = komp.features.extrudeFeatures.addSimple(prof, VI('3 mm'), NEU)
@@ -1761,32 +1964,37 @@ def mm_text(cm):
 
 
 def fuss_schrauben(b):
-    """Schrauben der Dachleisten unter den Gehäusefüßen in cm, je Seite. Sie
-    werden durch längere ersetzt, die auch den Fuß halten."""
-    x0, x1 = b.wert('fuss_x0'), b.wert('fuss_x1')
-    return {seite: [(x, y) for x, y in schraubbild(b)['dachleiste'] if x0 < x < x1 and y * vz > 0]
+    """Schrauben der Dachleisten unter den Gehäusefüßen in cm, je Seite, in
+    gedrehten Koordinaten wie das Gehäuse (Rev. 27, siehe Gedreht): x ab dem
+    Heckbrett, Seite 'links' = +y gedreht = rechts von der Tür aus gesehen.
+    Sie werden durch längere ersetzt, die auch den Fuß halten."""
+    x0, x1, lang = b.wert('fuss_x0'), b.wert('fuss_x1'), b.wert('innen_l')
+    gedreht = [(lang - x, -y) for x, y in schraubbild(b)['dachleiste']]
+    return {seite: [(x, y) for x, y in gedreht if x0 < x < x1 and y * vz > 0]
             for seite, vz in (('links', 1), ('rechts', -1))}
 
 
 def auflage_flaechen(b):
-    """Grundflächen der Teile, die direkt auf dem Dach liegen: (Name, x0, x1,
-    y0, y1) in cm. Sie dürfen kein Lüftungsloch zudecken. Die Gehäusefüße
-    stehen seit Rev. 26 auf den Dachleisten, deren Lippe liegt auf dem Dach."""
+    """Grundflächen der Teile, die auf oder knapp über dem Dach liegen: (Name,
+    x0, x1, y0, y1) in cm, Fallenkoordinaten. Sie dürfen kein Lüftungsloch
+    zudecken. Die Gehäusefüße stehen seit Rev. 26 auf den Dachleisten, deren
+    Lippe liegt auf dem Dach. Dazu Riegelführung, Magnethalter und Kamerahaube."""
     w = b.wert
     lippen = [(n.format(seite), w(x0), w(x1), *sorted((vz * w('dl_y0'), vz * w('dach_y'))))
               for seite, vz in (('links', 1), ('rechts', -1)) for n, x0, x1 in dachleisten()]
-    return lippen + [('Kamerahaube', w('kam_x0'), w('kam_x1'), w('kam_y0'), w('kam_y1'))]
+    return lippen + [('Riegelfuehrung', 0.0, w('rf_x1'), -w('rf_y'), w('rf_y'))] + ueber_dach(b)
 
 
 def kamera_lage(b):
-    """Geneigte Kamera, Halteplatten und IR-Strahler in der Ebene x-z (cm).
-    Kamera und Strahler sind um kam_neigung nach hinten geneigt. Ihre tiefste
+    """Geneigte Kamera, Halteplatten und IR-Strahler in der Ebene x-z (cm), in
+    gedrehten Koordinaten (x ab dem Heckbrett, Rev. 27). Kamera und Strahler
+    sind um kam_neigung zur Tür hin geneigt. Ihre tiefste
     Stelle liegt kam_luft über dem Dach, die Objektiv- bzw. LED-Front bei
     kam_ox. Eine Quelle für Modell und Bericht."""
     w = b.wert
     th = b.winkel('kam_neigung')
-    a = (math.sin(th), -math.cos(th))       # Blickrichtung: schräg nach hinten unten
-    e = (math.cos(th), math.sin(th))        # entlang der Platine, nach hinten oben
+    a = (math.sin(th), -math.cos(th))       # Blickrichtung: schräg zur Tür hin nach unten
+    e = (math.cos(th), math.sin(th))        # entlang der Platine, zur Tür hin nach oben
 
     def ecken(s0, s1, t0, t1, ox, oz):
         return [{'x': ox + s * e[0] + t * a[0], 'z': oz + s * e[1] + t * a[1]}
@@ -1823,16 +2031,18 @@ def kamera_lage(b):
 
 
 def gehaeuse_bauen(b):
-    """Elektronikgehäuse vorn auf dem Dach, direkt hinter dem Stirnbrett (docs/07,
-    Elektronik auf dem Dach). Links das Akkufach mit Klappe: Scharnier vorn,
-    geöffnet lehnt die Klappe am Stirnbrett, ein Magnet hält sie zu. Rechts das
-    Elektronikfach mit verschraubtem Deckel, darauf Taster und Kippschalter.
-    Das Gehäuse steht auf zwei Füßen, geh_luft über dem Dach: Die
-    Lüftungslöcher bleiben frei, darunter sitzen Magnethalter und Kamerahaube.
-    Die Füße stehen über den Oberholmen neben dem Gehäuse (die Falle ist ab
-    Rev. 23 breiter als das Gehäuse) und greifen mit einem Arm unter seinen
-    Boden. Sie sind durch vorhandene Dachlöcher in die Oberholme geschraubt,
-    das Gehäuse zusätzlich ins Stirnbrett."""
+    """Elektronikgehäuse hinten auf dem Dach, direkt vor dem Heckbrett (Rev. 27,
+    vorher hinter dem Stirnbrett; docs/07, Elektronik auf dem Dach). Gebaut in
+    gedrehten Koordinaten (Gedreht): x ab dem Heckbrett, 'links' (+y) liegt von
+    der Tür aus gesehen rechts. Dort das Akkufach mit Klappe: Scharnier am
+    Heckbrett, geöffnet lehnt die Klappe daran, ein Magnet hält sie zu.
+    Daneben das Elektronikfach mit verschraubtem Deckel, darauf Taster und
+    Kippschalter. Das Gehäuse steht auf zwei Füßen, geh_luft über dem Dach: Die
+    Lüftungslöcher bleiben frei, darunter sitzen Magnethalter, Rohre und
+    Kamerahaube. Die Füße stehen auf den Dachleisten neben dem Gehäuse und
+    greifen mit einem Arm unter seinen Boden. Sie sind durch die Dachleisten in
+    die Oberholme geschraubt, das Gehäuse zusätzlich ins Heckbrett."""
+    b = am_heck(b)
     geh, deckel, klappe = 'Gehaeuse_Elektronik', 'Deckel_Elektronik', 'Klappe_Akkufach'
     b.quader(geh, '0 mm', 'geh_x1', '-geh_y', 'geh_y', 'geh_z0', 'geh_z1', NEU, geh)
     b.quader(geh + '_Innenraum', 'geh_wand', 'geh_x1 - geh_wand', '-geh_y + geh_wand',
@@ -1850,20 +2060,20 @@ def gehaeuse_bauen(b):
              'magnet_y - 6 mm', 'magnet_y + 6 mm', 'geh_boden_z - 0.5 mm', 'geh_z1', DAZU, geh)
     b.zylinder('Magnettasche_Gehaeuse', 'geh_x1 - geh_wand - 5 mm', 'magnet_y', 'magnet_d',
                'geh_z1 - magnet_t', 'geh_z1 + 1 mm', WEG, geh)
-    # Kabel: Verschraubungen im Boden und in der rechten Stirnseite, Akkuleitung
-    # durch die Trennwand, Ablauf im Akkufach
+    # Kabel: Verschraubungen im Boden und in der Stirnseite, Akkuleitung durch
+    # die Trennwand, Ablauf im Akkufach
     unten = ('geh_z0 - 1 mm', 'geh_boden_z + 1 mm')
     for name, x, y in GEH_BODEN_LOECHER:
         b.zylinder(name, x, y, 'verschr_loch', unten[0], unten[1], WEG, geh)
-    b.zylinder_achse('Verschraubung_rechts', 'y', {'x': GEH_SEITE_LOCH[0], 'z': GEH_SEITE_LOCH[1]},
+    b.zylinder_achse('Verschraubung_Kanal_links', 'y', {'x': GEH_SEITE_LOCH[0], 'z': GEH_SEITE_LOCH[1]},
                      'verschr_loch', '-geh_y - 1 mm', '-geh_y + geh_wand + 1 mm', WEG, geh)
     b.zylinder_achse('Durchfuehrung_Akkuleitung', 'y', {'x': 'geh_x1 / 2', 'z': 'geh_boden_z + 6 mm'},
                      '8 mm', 'elek_y1 - 1 mm', 'akku_y0 + 1 mm', WEG, geh)
     b.zylinder('Ablauf_Akkufach', 'geh_x1 / 2 - 5 mm', '(akku_y0 + fuss_ya) / 2', '5 mm',
                unten[0], unten[1], WEG, geh)
-    # Zwei Schrauben von innen ins Stirnbrett (Bohrlehre_Gehaeuse)
+    # Zwei Schrauben von innen ins Heckbrett (Bohrlehre_Gehaeuse)
     for k, y in enumerate(STIRN_SCHRAUBEN_Y):
-        b.zylinder_achse('Schraube_Stirnbrett_{}'.format(k + 1), 'x',
+        b.zylinder_achse('Schraube_Heckbrett_{}'.format(k + 1), 'x',
                          {'y': y, 'z': 'geh_z1 - stirn_schraube_z'}, 'schraube_loch',
                          '-1 mm', 'geh_wand + 1 mm', WEG, geh)
 
@@ -1876,7 +2086,7 @@ def gehaeuse_bauen(b):
     b.zylinder('Deckel_Taster', 'bedien_x', 'taster_y', 'taster_loch', oben[0], oben[1], WEG, deckel)
     b.zylinder('Deckel_Kippschalter', 'bedien_x', 'kipp_y', 'kipp_loch', oben[0], oben[1], WEG, deckel)
 
-    # Klappe des Akkufachs mit Scharnier vorn und Regenschürze links
+    # Klappe des Akkufachs mit Scharnier am Heckbrett und Regenschürze an der Stirnseite
     b.quader(klappe, '0 mm', 'geh_x1 + klappe_griff', 'trenn_y + deckel_spalt / 2', 'geh_y + geh_wand',
              'geh_z1', 'geh_z1 + deckel_d', NEU, klappe)
     b.quader('Klappe_Schuerze', 'sch_d + sch_spiel', 'geh_x1 + klappe_griff', 'geh_y + 0.5 mm',
@@ -1961,13 +2171,15 @@ def gehaeuse_bauen(b):
 
 
 def kamera_bauen(b):
-    """Kamerahaube unter dem Gehäuse, hinter dem Stirnbrett neben dem
-    Magnethalter: in der Mitte das Kamerafach, links und rechts je ein IR-Fach.
-    Die Dachlöcher unter der Haube entfallen (dachloecher). Die Wände gehen bis
-    aufs Dach (Moosgummi), damit sich die IR-LEDs nicht im Dach spiegeln.
-    Kamera (Arducam B0423, hochkant) und IR-Strahler sind um kam_neigung nach
-    hinten geneigt und blicken schräg durch das Dach in die Falle. Die Haube
-    ist von innen an den Gehäuseboden geschraubt."""
+    """Kamerahaube unter dem Gehäuse, vor dem Heckbrett neben dem Magnethalter
+    (Rev. 27, gedreht wie das Gehäuse): in der Mitte das Kamerafach, an den
+    Seiten je ein IR-Fach. Die Dachlöcher unter der Haube entfallen
+    (dachloecher). Die Wände gehen bis aufs Dach (Moosgummi), damit sich die
+    IR-LEDs nicht im Dach spiegeln. Kamera (Arducam B0423, hochkant) und
+    IR-Strahler sind um kam_neigung zur Tür hin geneigt und blicken schräg
+    durch das Dach in die Falle. Die Haube ist von innen an den Gehäuseboden
+    geschraubt."""
+    b = am_heck(b)
     haube, geh = 'Kamerahaube', 'Gehaeuse_Elektronik'
     b.quader(haube, 'kam_x0', 'kam_x1', 'kam_y0', 'kam_y1', 'kam_z0', 'geh_z0', NEU, haube)
     faecher = (('IR_rechts', 'kam_y0 + kam_wand', 'kam_y0 + kam_wand + ir_fach', 'ir_halter'),
@@ -2012,25 +2224,27 @@ def kamera_bauen(b):
 
 def lesemodul_bauen(b):
     """Lesemodul (Platzhalter, Typ und Maße offen) im Elektronikfach auf
-    Abstandsbolzen, vorn neben der Trennwand (Rev. 23). Die Zuleitung der
-    Eingangsspule verlässt die Spulennut oben bei es_zul_y (Lücke zwischen den
-    oberen Abdeckleisten) und geht durch ein Loch in der Vorderwand, die am
-    Stirnbrett anliegt, direkt ins Gehäuse: Kein Kabel liegt frei."""
-    geh = 'Gehaeuse_Elektronik'
-    b.zylinder_achse('Durchfuehrung_Eingangsspule', 'x', {'y': 'es_zul_y', 'z': '(es_nz0 + es_nz1) / 2'},
-                     'es_zul_d', '-1 mm', 'geh_wand + 1 mm', WEG, geh)
+    Abstandsbolzen (Rev. 23), seit Rev. 27 mit dem Gehäuse am Heck. Die
+    Zuleitung der Eingangsspule verlässt die Spulennut oben bei es_zul_y,
+    läuft im Kanal der Riegelführung nach unten, im Rohr über das Dach nach
+    hinten, aus dem Stutzen des Magnethalters nach oben und durch die
+    Kabelverschraubung im Gehäuseboden (GEH_BODEN_LOECHER) zum Modul darüber.
+    Kein Kabel liegt in der Falle."""
+    b = am_heck(b)
     z0 = 'geh_boden_z + mod_bolzen'
-    b.quader('REF_Lesemodul', 'geh_wand + 9 mm', 'geh_wand + 9 mm + mod_l',
-             'es_zul_y - mod_b / 2', 'es_zul_y + mod_b / 2', z0, z0 + ' + mod_h', NEU, 'REF_Lesemodul')
+    x1 = 'geh_x1 - geh_wand - 4 mm'
+    b.quader('REF_Lesemodul', x1 + ' - mod_l', x1, '-es_zul_y - mod_b / 2', '-es_zul_y + mod_b / 2',
+             z0, z0 + ' + mod_h', NEU, 'REF_Lesemodul')
 
 
 def kabelkanal_bauen(b):
-    """Kabelkanäle (Kaufteil, selbstklebend) außen an den Oberholmen, vom
-    Elektronikgehäuse bis hinter die Lichtschranke B. Links und rechts sind nur
-    über das Gehäuse verbunden: keine Leiterschleife um den Kasten (docs/10)."""
+    """Kabelkanäle (Kaufteil, selbstklebend) außen an den Oberholmen, von der
+    Türschranke T bis zu den Füßen des Elektronikgehäuses am Heck (Rev. 27).
+    Links und rechts sind nur über das Gehäuse verbunden: keine
+    Leiterschleife um den Kasten (docs/10)."""
     for seite, y0, y1 in seiten('aussen_y', 'aussen_y + kanal_t'):
         name = 'REF_Kabelkanal_' + seite
-        b.quader(name, 'fuss_x0', 'ls_x + 20 mm', y0, y1, 'holm_z0 + (holm_h - kanal_b) / 2',
+        b.quader(name, 'ls_t_x - 10 mm', 'innen_l - fuss_x0', y0, y1, 'holm_z0 + (holm_h - kanal_b) / 2',
                  'holm_z0 + (holm_h + kanal_b) / 2', NEU, name)
 
 
@@ -2150,13 +2364,13 @@ def hinweise_lichtschranken(b):
 
 def bohrlehre_gehaeuse(app, design, b):
     """Lochbild der zwei Schrauben, mit denen das Elektronikgehäuse ins
-    Stirnbrett geschraubt wird, zum Anzeichnen an der Rückseite des Stirnbretts.
-    Oberkante bündig mit der Oberkante des Stirnbretts, rechte Kante bündig mit
-    seiner rechten Seite. Ausgeblendet."""
+    Heckbrett geschraubt wird (Rev. 27), zum Anzeichnen an der Innenseite des
+    Heckbretts. Oberkante bündig mit der Oberkante des Heckbretts, eine Kante
+    bündig mit seiner linken Seite (von der Tür aus gesehen). Ausgeblendet."""
     komp = b.teil('Bohrlehre_Gehaeuse')
     ebenen = komp.constructionPlanes
     e_in = ebenen.createInput()
-    e_in.setByOffset(komp.yZConstructionPlane, VI('-160 mm'))
+    e_in.setByOffset(komp.yZConstructionPlane, VI('innen_l + 160 mm'))
     ebene = ebenen.add(e_in)
     ebene.name = 'Ebene_Bohrlehre_Gehaeuse'
     ebene.isLightBulbOn = False
@@ -2169,12 +2383,12 @@ def bohrlehre_gehaeuse(app, design, b):
         return P(q.x, q.y)
 
     z = b.wert('geh_z1 - stirn_schraube_z')
-    ys = [b.wert(y) for y in STIRN_SCHRAUBEN_Y]
+    ys = [-b.wert(y) for y in STIRN_SCHRAUBEN_Y]      # gedreht: Lage am Heckbrett
     kreise = sk.sketchCurves.sketchCircles
     for y in ys:
         kreise.addByCenterRadius(s(y, z), b.wert('schraube_loch') / 2)
     sk.sketchCurves.sketchLines.addTwoPointRectangle(
-        s(-b.wert('aussen_y'), z - 1.5), s(max(ys) + 1.5, b.wert('portal_h')))
+        s(min(ys) - 1.5, z - 1.5), s(b.wert('aussen_y'), b.wert('portal_h')))
     prof = max((sk.profiles.item(i) for i in range(sk.profiles.count)),
                key=lambda p: p.areaProperties().area)
     ext = komp.features.extrudeFeatures.addSimple(prof, VI('3 mm'), NEU)
@@ -2193,7 +2407,69 @@ def druckteile_elektronik(b):
             ('Klappe_Akkufach', mm('geh_l + klappe_griff'), mm('geh_y + geh_wand - trenn_y'),
              mm('klappe_schuerze + sch_d / 2 + deckel_d / 2')),
             ('Fuss_Gehaeuse', mm('fuss_x1 - fuss_x0'), mm('fuss_y1 - fuss_ya'), mm('geh_z0 - dl_z1')),
-            ('Kamerahaube', mm('kam_x1 - kam_x0'), mm('kam_y1 - kam_y0'), mm('geh_z0 - kam_z0'))]
+            ('Kamerahaube', mm('kam_x1 - kam_x0'), mm('kam_y1 - kam_y0'), mm('geh_z0 - kam_z0')),
+            ('Riegelfuehrung', mm('rf_x1'), mm('2 * rf_y'), mm('rf_z1 - halter_z0')),
+            ('Magnethalter', mm('halter_x2'), mm('2 * halter_y'), mm('rohr_z1 - halter_z0'))]
+
+
+def spulenfeld(b, x, y, z):
+    """Betrag des Felds der Eingangsspule am Punkt (x, y, z in mm) im Verhältnis
+    zum Feld in ihrer Mitte (Rev. 27). Biot-Savart für ein Rechteck in der
+    Mitte der Wicklung, ohne Metall in der Nähe, gleiche Annahmen wie
+    sim/feldmodell.py. Für den Bericht: wie stark Bauteile an dieser Stelle
+    das Feld spüren und die Spule verstimmen können (die Verstimmung durch
+    Metall fällt etwa mit dem Quadrat dieses Anteils)."""
+    xm = b.mm('es_xm')
+    ya = b.mm('es_yi + es_band / 2')
+    z0, z1 = b.mm('es_z0 + es_band / 2'), b.mm('es_z1 - es_band / 2')
+    ecken = [(xm, -ya, z0), (xm, ya, z0), (xm, ya, z1), (xm, -ya, z1)]
+
+    def feld(p):
+        summe = [0.0, 0.0, 0.0]
+        for i in range(4):
+            a = [ecken[i][k] - p[k] for k in range(3)]
+            c = [ecken[(i + 1) % 4][k] - p[k] for k in range(3)]
+            la, lc = math.sqrt(sum(v * v for v in a)), math.sqrt(sum(v * v for v in c))
+            nenner = la * lc * (la * lc + sum(a[k] * c[k] for k in range(3)))
+            if nenner < 1e-12:
+                continue
+            f = (la + lc) / nenner
+            kreuz = (a[1] * c[2] - a[2] * c[1], a[2] * c[0] - a[0] * c[2], a[0] * c[1] - a[1] * c[0])
+            for k in range(3):
+                summe[k] += f * kreuz[k]
+        return math.sqrt(sum(v * v for v in summe))
+
+    return feld((x, y, z)) / feld((xm, 0.0, (z0 + z1) / 2))
+
+
+def feld_am_heck(b):
+    """Abstand hinter der Spulenebene (mm) und Feldanteil (%) für Gehäuse,
+    Hubmagnet und Akku am Heck (Rev. 27). Gehäuse: größter Wert an seiner
+    Seite zur Tür (Ecken und Mitte)."""
+    mm, lang = b.mm, b.mm('innen_l')
+    ebene = mm('es_xm')
+    xg = lang - mm('geh_x1')
+    oben = mm('geh_z1 + deckel_d')
+    geh = max(spulenfeld(b, xg, y, z) for y in (-mm('geh_y'), 0.0, mm('geh_y'))
+              for z in (mm('geh_z0'), (mm('geh_z0') + oben) / 2, oben))
+    xm = lang - mm('mag_x0 + mag_l / 2')
+    mag = spulenfeld(b, xm, 0.0, mm('stift_z'))
+    xa = lang - mm('geh_x1 / 2')
+    akku = spulenfeld(b, xa, -mm('akku_y0 + platte_d + akku_h / 2'), mm('geh_boden_z + platte_z + 2 mm + akku_l / 2'))
+    return {'gehaeuse': (xg - ebene, 100 * geh), 'magnet': (lang - mm('mag_x0 + mag_l') - ebene, 100 * mag),
+            'akku': (xa - mm('akku_b / 2') - ebene, 100 * akku)}
+
+
+def zuleitung_laenge(b):
+    """Länge der Zuleitung der Eingangsspule von der Spulennut bis zum
+    Lesemodul im Gehäuse in mm, grob (Rev. 27): Kanal der Riegelführung,
+    Rohr, Stutzen, unter dem Gehäuse hoch und im Fach zum Modul, ohne
+    Reserve."""
+    mm = b.mm
+    runter = mm('(es_nz0 + es_nz1) / 2 - kabel_z')
+    laengs = mm('innen_l') - mm(SPULE_AUSTRITT_X)
+    hoch = mm('geh_boden_z + mod_bolzen - kabel_z')
+    return runter + laengs + hoch + 40.0
 
 
 def hinweise_dach(b):
@@ -2225,68 +2501,84 @@ def hinweise_dach(b):
                  ok(mm('dl_luecke') >= 10 and mm('dl_l') <= 2440), mm('dl_h'), DACHLEISTE_TEILE, mm('dl_l'),
                  mm('aussen_y - dl_y0'), mm('dl_luecke')))
     halter, haube = mm('halter_z0 - dach_nut_z1'), mm('kam_z0 - dach_nut_z1')
-    h.append('{}Über dem ganz angehobenen Dach: Magnethalter {:.1f} mm Luft, Kamerahaube {:.1f} mm (Moosgummi '
-             'dazwischen). Magnethalter und Riegel liegen wie in Rev. 25, die Tür bleibt {:.0f} mm hoch'.format(
-                 ok(halter >= 0.5 and haube > 0), halter, haube, mm('tuer_h')))
+    rohr = mm('stift_z - rohr_d / 2 - dach_nut_z1')
+    h.append('{}Über dem ganz angehobenen Dach: Riegelführung und Magnethalter {:.1f} mm Luft, Rohre {:.1f} mm, '
+             'Kamerahaube {:.1f} mm (Moosgummi dazwischen). Der Riegel liegt so hoch wie in Rev. 25, die Tür '
+             'bleibt {:.0f} mm hoch'.format(ok(halter >= 0.5 and haube > 0 and rohr >= 3), halter, rohr, haube,
+                                            mm('tuer_h')))
     return h
 
 
 def hinweise_elektronik(b):
-    """Bericht zur Elektronik (Rev. 12). Nutzt nur Parameter und Lagen, läuft
-    also auch ohne Fusion."""
+    """Bericht zur Elektronik (Rev. 12, seit Rev. 27 am Heck). Nutzt nur
+    Parameter und Lagen, läuft also auch ohne Fusion. Lagen des Gehäuses sind in
+    gedrehten Koordinaten geschrieben (Gedreht), die Ausgaben in
+    Fallenkoordinaten (x ab dem Stirnbrett)."""
     mm, w = b.mm, b.wert
     ok = lambda bedingung: '' if bedingung else '! '
     h = []
+    lang = mm('innen_l')
     oben = mm('geh_z1 + deckel_d')
-    h.append('{}Elektronikgehäuse {:.0f} x {:.0f} x {:.0f} mm vorn auf dem Dach, auf zwei Füßen {:.0f} mm über '
-             'dem Dach. Oberkante mit Deckel {:.0f} mm über dem Boden, {:.0f} mm unter der Oberkante des '
-             'Stirnbretts: von vorn nicht zu sehen'.format(
-                 ok(oben + 2 <= mm('portal_h')), mm('geh_l'), mm('geh_b'), mm('geh_h'), mm('geh_luft'),
-                 oben, mm('portal_h') - oben))
+    h.append('{}Elektronikgehäuse {:.0f} x {:.0f} x {:.0f} mm hinten auf dem Dach (Rev. 27), direkt vor dem Heckbrett '
+             '(x = {:.0f} bis {:.0f} mm), auf zwei Füßen {:.0f} mm über dem Dach. Oberkante mit Deckel {:.0f} mm '
+             'über dem Boden, {:.0f} mm unter der Oberkante des Heckbretts: von hinten nicht zu sehen'.format(
+                 ok(oben + 2 <= mm('portal_h')), mm('geh_l'), mm('geh_b'), mm('geh_h'), lang - mm('geh_x1'), lang,
+                 mm('geh_luft'), oben, mm('portal_h') - oben))
+    f = feld_am_heck(b)
+    h.append('{}Abstand zur Eingangsspule (Vorgabe Rev. 27): Gehäuse {:.0f} mm hinter der Spulenebene, dort '
+             'höchstens {:.1f} % des Felds der Spulenmitte; Hubmagnet {:.0f} mm ({:.1f} %), NP-F-Akku {:.0f} mm '
+             '({:.1f} %). Bis Rev. 26 stand das Gehäuse 20 mm hinter der Spule bei über 100 %. Rechnung ohne Metall '
+             '(Biot-Savart wie sim/), die Verstimmung durch Metall fällt etwa mit dem Quadrat des Anteils. '
+             'Grenze hier 5 % (neben der Spulenhalterung galten 30 cm mit ca. 4 % als gut)'.format(
+                 ok(max(v for _, v in f.values()) <= 5.0), f['gehaeuse'][0], f['gehaeuse'][1], f['magnet'][0],
+                 f['magnet'][1], f['akku'][0], f['akku'][1]))
     xs, _ = lueft_raster(b)
     dach, weg = dachloecher(b), dach_ausnahmen(b)
     r = w('lueft_d') / 2
-    halter_oben = mm('stift_z + mag_h / 2 + halter_oben')
-    kam_rand = [mm(n) for n in ('kam_x0', 'kam_x1', 'kam_y0', 'kam_y1')]
-    loch_frei = min(abstand_rechteck(x * 10, y * 10, *kam_rand) for x, y in dach) - r * 10
-    h.append('{}Unter dem Gehäuse: Magnethalter {:.0f} mm unter dem Gehäuseboden, Kamerahaube {:.0f} mm neben '
-             'dem Magnethalter. Unter der Haube entfallen {} Dachlöcher ({}), {:.0f} mm Luft zum nächsten'.format(
-                 ok(mm('geh_z0') - halter_oben >= 10 and mm('-kam_y1 - halter_y') >= 3 and loch_frei >= 1),
-                 mm('geh_z0') - halter_oben, mm('-kam_y1 - halter_y'), len(weg),
+    halter_oben = mm('rohr_z1')
+    loch_frei = min(abstand_rechteck(x, y, *rechteck) for x, y in dach
+                    for _, *rechteck in ueber_dach(b)) * 10 - r * 10
+    _, kx0, kx1, ky0, ky1 = ueber_dach(b)[0]
+    h.append('{}Unter dem Gehäuse: Magnethalter mit Stutzen {:.0f} mm unter dem Gehäuseboden, Kamerahaube {:.0f} mm '
+             'neben dem Magnethalter. Unter Haube und Magnethalter entfallen {} Dachlöcher ({}), {:.0f} mm Luft '
+             'zum nächsten'.format(
+                 ok(mm('geh_z0') - halter_oben >= 10 and ky0 * 10 - mm('halter_y') >= 3 and loch_frei >= 1),
+                 mm('geh_z0') - halter_oben, ky0 * 10 - mm('halter_y'), len(weg),
                  ', '.join('x {:.0f} / y {:.0f}'.format(x * 10, y * 10) for x, y in weg) or 'keins',
                  loch_frei))
     zu = sorted({name for name, x0, x1, y0, y1 in auflage_flaechen(b) for x, y in dach
                  if x + r > x0 and x - r < x1 and y + r > y0 and y - r < y1})
-    unter = sum(1 for x, y in dach if x - r < w('geh_x1') and abs(y) - r < w('geh_y'))
+    unter = sum(1 for x, y in dach if x + r > (lang - mm('geh_x1')) / 10 and abs(y) - r < w('geh_y'))
     h.append('{}Dachlöcher: {}; {} liegen unter dem Gehäuse mit {:.0f} mm Luft darüber'.format(
         ok(not zu), 'keins zugedeckt' if not zu else 'ZUGEDECKT von ' + ', '.join(zu), unter, mm('geh_luft')))
     # Akkufach und Elektronikfach
     ax, ay, az = mm('geh_x1 - 2 * geh_wand'), mm('geh_y - geh_wand - akku_y0'), mm('geh_z1 - geh_boden_z')
     quer = mm('platte_d + akku_h')
     ueber = az - mm('platte_z + 2 mm + akku_l')
-    h.append('{}Akkufach innen {:.0f} x {:.0f} x {:.0f} mm: Akkuplatte {:.0f} x {:.0f} x {:.0f} an der Trennwand, '
-             'NP-F-Akku bis {:.1f} mm dick senkrecht eingeschoben, darüber {:.0f} mm und daneben je {:.0f} mm '
-             'zum Greifen. Ablauf Ø 5 im Boden'.format(
+    h.append('{}Akkufach (von der Tür aus gesehen rechts) innen {:.0f} x {:.0f} x {:.0f} mm: Akkuplatte {:.0f} x '
+             '{:.0f} x {:.0f} an der Trennwand, NP-F-Akku bis {:.1f} mm dick senkrecht eingeschoben, darüber '
+             '{:.0f} mm und daneben je {:.0f} mm zum Greifen. Ablauf Ø 5 im Boden'.format(
                  ok(quer + 3 <= ay and ueber >= mm('akku_griff') and mm('platte_b') + 10 <= ax),
                  ax, ay, az, mm('platte_b'), mm('platte_l'), mm('platte_d'), mm('akku_h'), ueber,
                  (ax - mm('akku_b')) / 2))
     h.append('Elektronikfach innen {:.0f} x {:.0f} x {:.0f} mm: HAT und Pi nebeneinander auf {:.0f} mm Bolzen, '
              'darüber in {:.0f} mm die Lochrasterplatine mit ESP32-Board, Wandler und Funkempfänger, '
-             'LTE-Antenne innen an der Rückwand. Deckel mit 4 x M3 in Gewindeeinsätze'.format(
+             'LTE-Antenne innen an der Wand zur Tür. Deckel mit 4 x M3 in Gewindeeinsätze (Platzhalter, mit der '
+             'Steuerplatine aus docs/15 anzupassen)'.format(
                  ax, mm('elek_y1 + geh_y - geh_wand'), az, mm('bolzen_h'), mm('raster_z')))
     h.append('Bedienung auf dem Deckel: Taster mit Leuchtring Ø {:.0f} und Kippschalter AUTO/FUNK Ø {:.1f}. '
-             'Daneben die Klappe des Akkufachs: Scharnier vorn, offen lehnt sie am Stirnbrett, ein Magnet 6 x 3 '
-             'hält sie zu. Scharnierstift Ø {:.0f} x {:.0f}'.format(
+             'Daneben die Klappe des Akkufachs: Scharnier am Heckbrett, offen lehnt sie daran, ein Magnet 6 x 3 '
+             'hält sie zu. Scharnierstift Ø {:.0f} x {:.0f}. Bedient wird von hinten'.format(
                  mm('taster_loch'), mm('kipp_loch'), mm('sch_stift'), mm('geh_y - akku_y0 - 1 mm')))
     # Befestigung
     fs = fuss_schrauben(b)
     tief = mm('spax_l_fuss - fuss_steg - dl_h')
-    xe = sorted({round(x * 10) for x, _ in fs['links'] + fs['rechts']})
+    xe = sorted({round(lang - x * 10) for x, _ in fs['links'] + fs['rechts']})
     senk = mm('fuss_senk / 2')
     fuss_rand = min(min(abs(y) * 10 - senk - mm('fuss_y0'), mm('fuss_y1') - abs(y) * 10 - senk)
                     for _, y in fs['links'] + fs['rechts']) if fs['links'] and fs['rechts'] else -1
     unter = mm('geh_z0 - fuss_arm - dach_oben')
-    h.append('{}Füße L-förmig: Sie stehen auf den Dachleisten ({:.0f} bis {:.0f} mm neben der '
+    h.append('{}Füße L-förmig: Sie stehen auf den hinteren Dachleisten ({:.0f} bis {:.0f} mm neben der '
              'Mitte) und greifen mit einem Arm {:.0f} x {:.0f} mm unter den Gehäuseboden, {:.0f} mm über dem '
              'Dach. Die Schrauben der Dachleisten bei x = {} mm werden durch Spax 4 x {:.0f} ersetzt (durch Fuß '
              'und Leiste), '
@@ -2298,17 +2590,18 @@ def hinweise_elektronik(b):
                  ', '.join(str(x) for x in xe) or 'KEINE', mm('spax_l_fuss'), tief, mm('holm_h') - tief,
                  fuss_rand))
     tief_s = mm('spax_l_stirn - geh_wand')
-    h.append('{}Gehäuse zusätzlich mit 2 Spax 4 x {:.0f} von innen ins Stirnbrett: {:.0f} mm tief, Spitze {:.0f} mm '
-             'vor der Vorderseite, an der die Tür läuft (Bohrlehre_Gehaeuse)'.format(
+    h.append('{}Gehäuse zusätzlich mit 2 Spax 4 x {:.0f} von innen ins Heckbrett: {:.0f} mm tief, Spitze {:.0f} mm '
+             'vor der Außenseite, an der die hintere Tür läuft (Bohrlehre_Gehaeuse)'.format(
                  ok(mm('span_d') - tief_s >= 3), mm('spax_l_stirn'), tief_s, mm('span_d') - tief_s))
-    # Kamera
+    # Kamera (Lage gedreht: x ab dem Heckbrett, Blick zur Tür hin)
     lage = kamera_lage(b)
     lx, lz = lage['linse'][0] * 10, lage['linse'][1] * 10
     hoehe = lz - mm('dach_oben')
     grenze = math.degrees(math.atan2(mm('kam_x1 - kam_wand') - lx, hoehe))
     th = math.degrees(lage['neigung'])
     ab, bis = max(0.0, th - KAMERA_BILDFELD / 2.0), min(grenze, th + KAMERA_BILDFELD / 2.0)
-    kopf = math.degrees(math.atan2(mm('napf_x') - lx, lz - 100))
+    napf = lang - mm('napf_x')
+    kopf = math.degrees(math.atan2(napf - lx, lz - 100))
     teile = (lage['platine'] + lage.get('filter', []) + lage['objektiv'] + lage['halter'] + lage['ir'] +
              lage['ir_halter'])
     drin = all(w('kam_x0') <= p['x'] <= w('kam_x1 - kam_wand') and
@@ -2317,50 +2610,58 @@ def hinweise_elektronik(b):
     quer_ok = (seitlich >= mm('kam_kabel') and mm('kam_fb') <= mm('kam_fach') and
                mm('kam_ob') <= mm('kam_fach') and mm('ir_b') <= mm('ir_fach'))
     h.append('{}Kamera Arducam B0423 (IMX462) hochkant: Platine {:.0f} x {:.0f} mm im Fach {:.0f} mm breit, {:.0f} mm '
-             'Spalt an der linken Fachwand für das Flachbandkabel (Stecker zum Spalt), Schlitz 24 x 3 mm durch '
+             'Spalt an einer Fachwand für das Flachbandkabel (Stecker zum Spalt), Schlitz 24 x 3 mm durch '
              'Kopfplatte und Gehäuseboden. IR-Strahler {:.0f} mm breit in Fächern von {:.0f} mm. Kamerahaube '
-             '{:.0f} x {:.0f} x {:.0f} mm'.format(
+             '{:.0f} x {:.0f} x {:.0f} mm, von der Tür aus gesehen links'.format(
                  ok(quer_ok), mm('kam_pl'), mm('kam_pb'), mm('kam_fach'), mm('kam_kabel'), mm('ir_b'),
                  mm('ir_fach'), mm('kam_x1 - kam_x0'), mm('kam_y1 - kam_y0'), mm('geh_z0 - kam_z0')))
-    h.append('{}Kamera {:.0f}° nach hinten geneigt, Objektiv {:.1f} mm über dem Dach bei x = {:.0f} mm. Sicht '
+    boden_von = lx + lz * math.tan(math.radians(ab))
+    boden_bis = min(lx + lz * math.tan(math.radians(bis)), mm('innen_l'))
+    h.append('{}Kamera {:.0f}° zur Tür hin geneigt, Objektiv {:.1f} mm über dem Dach bei x = {:.0f} mm. Sicht '
              'durch das Dach von {:.0f}° bis {:.0f}° gegen die Senkrechte (Bildfeld {}°, Haubenwand {:.0f}°): '
-             'Boden von ca. {:.0f} bis {:.0f} mm, Kopf der Katze am Napf bei {:.0f}°{}'.format(
-                 ok(drin), th, hoehe, lx, ab, bis, KAMERA_BILDFELD, grenze,
-                 lx + lz * math.tan(math.radians(ab)), min(lx + lz * math.tan(math.radians(bis)), mm('innen_l')),
-                 kopf, '' if kopf <= bis else ' – außerhalb'))
-    a_winkel = math.degrees(math.atan2(mm('ls_a_x') - lx, lz - mm('ls_z')))
+             'Boden von ca. x = {:.0f} mm bis {}, Kopf der Katze am Napf bei {:.0f}°{}'.format(
+                 ok(drin), th, hoehe, lang - lx, ab, bis, KAMERA_BILDFELD, grenze, lang - boden_von,
+                 'zum Stirnbrett' if lang - boden_bis < 1 else '{:.0f} mm'.format(lang - boden_bis),
+                 kopf, '' if ab <= kopf <= bis else ' – außerhalb'))
+    a_x = lang - mm('ls_a_x')
+    a_winkel = math.degrees(math.atan2(a_x - lx, lz - mm('ls_z')))
 
     def quer(x, z):
-        """Breite des Bildfelds quer zur Falle an der Stelle (x, z) in mm."""
+        """Breite des Bildfelds quer zur Falle an der Stelle (x, z) in mm, x gedreht."""
         tiefe = (x - lx) * math.sin(lage['neigung']) - (z - lz) * math.cos(lage['neigung'])
         return 2 * tiefe * math.tan(math.radians(KAMERA_QUER / 2.0))
 
     h.append('{}Lichtschranke A startet die Videoaufnahme: ihre Stelle liegt bei {:.0f}° im Bildfeld der '
              'Kamera. Quer ({}°) sieht sie dort ca. {:.0f} von {:.0f} mm Breite, am Boden {:.0f} mm'.format(
-                 ok(ab <= a_winkel <= bis), a_winkel, KAMERA_QUER, min(quer(mm('ls_a_x'), mm('ls_z')), mm('innen_b')),
-                 mm('innen_b'), min(quer(mm('ls_a_x'), 0.0), mm('innen_b'))))
-    # Lesemodul im Elektronikfach (Rev. 23)
-    zl = mm('(es_nz0 + es_nz1) / 2')
+                 ok(ab <= a_winkel <= bis), a_winkel, KAMERA_QUER, min(quer(a_x, mm('ls_z')), mm('innen_b')),
+                 mm('innen_b'), min(quer(a_x, 0.0), mm('innen_b'))))
+    # Lesemodul im Elektronikfach, Zuleitung im Rohr (Rev. 27)
     mod_oben = mm('geh_boden_z + mod_bolzen + mod_h')
-    im_fach = (mm('es_zul_y + mod_b / 2') <= mm('elek_y1') - mm('dom_a') - 0.5
-               and mm('geh_boden_z') + 3 <= zl - mm('es_zul_d / 2') and zl + mm('es_zul_d / 2') <= mm('geh_z1') - 3)
+    mod_x1 = mm('geh_x1 - geh_wand - 4 mm')
+    im_fach = (mm('-es_zul_y - mod_b / 2') >= mm('-geh_y + geh_wand') and mm('-es_zul_y + mod_b / 2') <=
+               mm('elek_y1 - dom_a') and mod_x1 - mm('mod_l') >= mm('geh_wand') and mod_oben <= mm('geh_z1') - 10)
     h.append('{}Lesemodul (Platzhalter {:.0f} x {:.0f} x {:.0f} mm, Typ offen) im Elektronikfach auf {:.0f} mm '
-             'Bolzen, vorn neben der Trennwand. Die Zuleitung der Eingangsspule kommt bei y = {:.0f} mm, {:.0f} mm '
-             'über dem Boden aus der Spulennut und durch ein Loch Ø {:.0f} in der Vorderwand ({:.0f} mm über dem '
-             'Modul) direkt ins Gehäuse. Wenn das Gehäuse abgenommen wird, die Zuleitung am Modul abziehen'.format(
-                 ok(im_fach and zl - mm('es_zul_d / 2') >= mod_oben + 2), mm('mod_l'), mm('mod_b'), mm('mod_h'),
-                 mm('mod_bolzen'), mm('es_zul_y'), zl, mm('es_zul_d'), zl - mm('es_zul_d / 2') - mod_oben))
+             'Bolzen. Die Zuleitung der Eingangsspule (Rev. 27) kommt bei y = {:.0f} mm oben aus der Spulennut, '
+             'läuft im Kanal der Riegelführung {:.0f} mm nach unten, im Rohr {:.0f} x {:.0f} über das Dach nach '
+             'hinten, aus dem Stutzen des Magnethalters nach oben und durch eine Kabelverschraubung M12 im '
+             'Gehäuseboden: ca. {:.0f} mm bis zum Modul, verdrillt. Kein Kabel liegt in der Falle. Die längere '
+             'Leitung bringt Kapazität in den Schwingkreis: eingebaut abgleichen'.format(
+                 ok(im_fach), mm('mod_l'), mm('mod_b'), mm('mod_h'), mm('mod_bolzen'), mm('es_zul_y'),
+                 mm('(es_nz0 + es_nz1) / 2 - kabel_z'), mm('rohr_d'), mm('rohr_d - 2 * rohr_wand'),
+                 zuleitung_laenge(b)))
     # Türschranke
     d_tuer = mm('ls_t_x - tuer_x1')
     loch = min(math.hypot(mm('ls_t_x') - x * 10, mm('ls_t_z') - z)
                for x in xs for z in (mm('lueft_z1'), mm('lueft_z2')))
     h.append('{}Türschranke T {:.0f} mm hinter dem Stirnbrett, {:.0f} mm hinter der geschlossenen Tür, {:.0f} mm '
-             'hoch (docs/10: 30–50 und 50–100 mm), {:.0f} mm zum nächsten Lüftungsloch'.format(
+             'hoch (docs/10: 30–50 und 50–100 mm), {:.0f} mm zum nächsten Lüftungsloch. Sie bleibt nah an der '
+             'Spule: nur kleine Bauteile, Leitungen verdrillt, gepulst nur, während der Leser nicht sendet'.format(
                  ok(30 <= d_tuer <= 50 and 50 <= mm('ls_t_z') <= 100 and loch >= mm('(lueft_d + ls_loch) / 2 + 5 mm')),
                  mm('ls_t_x'), d_tuer, mm('ls_t_z'), loch))
-    h.append('Kabel: Verschraubungen M12 im Gehäuseboden (Hubmagnet, links) und in der rechten Stirnseite, '
-             'Druckausgleich M12, Kabelkanäle außen an den Oberholmen bis {:.0f} mm{}. Links und rechts nur über '
-             'das Gehäuse verbinden, keine Schleife um den Kasten'.format(mm('ls_x + 20 mm'), ''))
+    h.append('Kabel: Verschraubungen M12 im Gehäuseboden (Hubmagnet, Eingangsspule, rechter Kabelkanal), in der '
+             'linken Stirnseite (linker Kabelkanal) und Druckausgleich M12. Kabelkanäle außen an den Oberholmen '
+             'von x = {:.0f} mm (Türschranke T) bis {:.0f} mm. Links und rechts nur über das Gehäuse verbinden, '
+             'keine Schleife um den Kasten'.format(mm('ls_t_x - 10 mm'), mm('innen_l - fuss_x0')))
     druck = druckteile_elektronik(b)
     gross = max(max(l, br, ho) for _, l, br, ho in druck)
     h.append('{}Druckteile Elektronik (PETG, besser ASA in der Sonne): {}. Größtes Maß {:.0f} mm'.format(
@@ -2470,7 +2771,7 @@ def hinweise_eingangsspule(b):
     gross = max(l for _, l, _, _ in masse)
     h.append('{}Abdeckleisten ({} Stück, PETG oder ASA, dunkel): im Stirnbrett je Seite 2 und oben 2, im Boden '
              'eine in der Türöffnung. {:.1f} mm schmaler als die Nut, in Silikon gesetzt, bündig. Oben bleibt bei '
-             'y = {:.0f} mm eine Lücke von {:.0f} mm für die Zuleitung, das Elektronikgehäuse deckt sie zu. Unter '
+             'y = {:.0f} mm eine Lücke von {:.0f} mm für die Zuleitung, die Wand der Riegelführung deckt sie zu. Unter '
              'dem Stirnbrett bleibt die Quernut ein geschlossener Kanal, die Fuge Stirnbrett–Boden außen mit '
              'Silikon abdichten. Größte Leiste {:.0f} mm{}'.format(
                  ok(gross <= BAURAUM_MM - 6), len(masse), 2 * mm('es_leiste_spiel'), mm('es_zul_y'),
@@ -2478,7 +2779,9 @@ def hinweise_eingangsspule(b):
     h.append('Einbau: Spule ins liegende Stirnbrett legen (unterer Schenkel steht {:.0f} mm über), Zuleitung '
              'zur Lücke oben führen, am Modul probelesen, dann die Leisten im Stirnbrett setzen. Das Stirnbrett '
              'kommt als erstes Brett senkrecht auf den Boden, der Schenkel taucht in die Quernut. Seitenwände und '
-             'Dach von hinten, das Heckbrett, dann die Dachleisten. Danach die Bodenleiste in der Türöffnung'.format(
+             'Dach von hinten, das Heckbrett, dann die Dachleisten. Danach die Bodenleiste in der Türöffnung. '
+             'Zuletzt die Riegelführung: Zuleitung in ihren Kanal legen und durch das obere Rohr nach hinten '
+             'ziehen (Rev. 27)'.format(
                  mm('-es_z0')))
     # Metall in Spulennähe: dämpft und verstimmt, deshalb eingebaut abgleichen
     s = schraubbild(b)
@@ -2486,15 +2789,16 @@ def hinweise_eingangsspule(b):
     fuehrung = mm('es_yi - schraube_y - spax_d / 2')
     fz = [z * 10 for z in s['fuehrung_z']]
     oben_frei = min(abs(z - mm('(es_zi1 + es_z1) / 2')) for z in fz) - mm('spax_d / 2 + es_band / 2')
-    akku = mm('geh_x1 / 2 - akku_b / 2 - es_x1')
-    magnet = mm('es_zi1 - stift_z - mag_h / 2')
+    f = feld_am_heck(b)
     h.append('{}Metall bei der Spule: Bodenschrauben {:.0f} mm neben der Wicklung, Führungsschrauben {:.0f} mm '
-             '(keine an der oberen Spulennut, nächste {:.0f} mm neben der Wicklung), Hubmagnet {:.0f} mm unter dem oberen '
-             'Schenkel, Riegelstift Ø {:.0f} durch die Öffnung, NP-F-Akku im Gehäuse {:.0f} mm hinter dem oberen '
-             'Schenkel. Schrauben bis 30 mm neben der Wicklung besser aus Edelstahl A2. Spule erst fertig '
-             'eingebaut, mit Akku im Fach, abgleichen und die Reichweite prüfen (docs/06)'.format(
+             '(keine an der oberen Spulennut, nächste {:.0f} mm neben der Wicklung). Vorn kein Metall mehr '
+             '(Rev. 27): Riegelstange Ø {:.0f} und Rohre aus GFK, Riegelführung aus PETG. Hubmagnet, Gehäuse und '
+             'Akku am Heck, {:.0f} bis {:.0f} mm hinter der Spule (höchstens {:.1f} % des Felds der Spulenmitte). '
+             'Schrauben bis 30 mm neben der Wicklung besser aus Edelstahl A2. Spule erst fertig eingebaut, mit '
+             'Akku im Fach und verlegter Zuleitung, abgleichen und die Reichweite prüfen (docs/06)'.format(
                  ok(schraube_boden >= 5 and fuehrung >= 10 and oben_frei >= 5), schraube_boden, fuehrung,
-                 oben_frei, magnet, mm('stift_d'), akku))
+                 oben_frei, mm('stift_d'), min(a for a, _ in f.values()), max(a for a, _ in f.values()),
+                 max(v for _, v in f.values())))
     luft_rueck = mm('innen_l - napf_x - napf_d / 2')
     h.append('{}Lichtschranke A {:.0f} und B {:.0f} mm hinter dem Stirnbrett, {:.0f} mm hoch; Napf bis Heckbrett '
              '{:.0f} mm'.format(ok(luft_rueck > 0 and mm('ls_z') > mm('napf_h')),
@@ -2569,12 +2873,12 @@ def hinweise_sammeln(b, anzahl_loecher):
                  mm('tuer_d'), mm('tuer_ueberlapp'), mm('anschlag_z + tuer_h - oeffnung_h')))
     fall = mm('tuer_offen_unten - anschlag_z')
     h.append('Fallhöhe der Tür {:.0f} mm, freier Fall ca. {:.2f} s: Magnet mind. 0,5 s '
-             'bestromen, damit der Stift erst nach der Tür zurückkommt'.format(
+             'bestromen, damit die Riegelstange erst nach der Tür zurückkommt'.format(
                  fall, math.sqrt(2 * fall / 1000.0 / G)))
 
     # Riegel
     sperr = mm('stift_z - stift_d / 2 - anschlag_z - tuer_h')
-    h.append('{}Aushebelsicherung: Tür zu, Luft Türoberkante bis Riegelstift {:.1f} mm'.format(
+    h.append('{}Aushebelsicherung: Tür zu, Luft Türoberkante bis Riegelstange {:.1f} mm'.format(
         ok(0.5 <= sperr <= 5.0), sperr))
     # Schwanzschutz (Rechnung ausführlich in sim/schwanz.py und docs/07)
     masse = mm('tuer_b') * mm('tuer_h') * mm('tuer_d') * 1.2e-6           # kg, Polycarbonat
@@ -2614,11 +2918,25 @@ def hinweise_sammeln(b, anzahl_loecher):
                     and mm('stift_z - stift_d / 2 - dach_oben - nut_spiel / 2') >= 3),
                  mm('loch_h'), mm('stift_z'),
                  mm('stift_z - stift_d / 2 - dach_oben - nut_spiel / 2')))
-    h.append('{}Hubmagnet liegt auf dem Dach hinter dem Stirnbrett (Halter {:.0f} bis {:.0f} mm), '
-             'vorn ragt nur die Stiftspitze {:.0f} mm vor die Tür. Vorderste Stelle der Falle: '
-             'Boden bei {:.0f} mm'.format(
-                 ok(mm('stift_spitze') >= mm('x_vorn')), 0, mm('halter_x1'), mm('stift_vor'),
-                 mm('x_vorn')))
+    lang_st = mm('stift_hinten - stift_spitze')
+    h.append('{}Riegel (Rev. 27): Der Hubmagnet sitzt am Heck auf dem Dach (Magnethalter am Heckbrett, x = {:.0f} '
+             'bis {:.0f} mm). Eine Riegelstange aus GFK Ø {:.0f} x {:.0f} mm läuft im Rohr {:.0f} x {:.0f} über das '
+             'Dach nach vorn, durch die Riegelführung (PETG, x = 0 bis {:.0f} mm) und das Stirnbrett. Vorn ragt nur '
+             'ihre Spitze {:.0f} mm vor die Tür. Vorderste Stelle der Falle: Boden bei {:.0f} mm'.format(
+                 ok(mm('stift_spitze') >= mm('x_vorn')), mm('innen_l - halter_x2'), mm('innen_l'), mm('stift_d'),
+                 lang_st, mm('rohr_d'), mm('rohr_d - 2 * rohr_wand'), mm('rf_x1'), mm('stift_vor'), mm('x_vorn')))
+    rohr_l = mm('rohr_x1 - rohr_x0')
+    dehnung = 7e-6 * lang_st * 40          # GFK, 40 K
+    frei_kn = mm('kupplung_l + halter_stutzen - rohr_sockel')
+    h.append('{}Riegelstange: Beim Auslösen zieht der Magnet (Zug), danach schiebt seine Feder sie mit wenigen N '
+             'zurück. Im Rohr (innen {:.0f} mm, {:.0f} mm lang, Sockel {:.0f} mm tief, je Ende {:.0f} mm Luft) kann '
+             'sie nicht ausknicken, frei ist sie nur vor dem Magneten auf ca. {:.0f} mm. Wärmedehnung bei 40 K ca. '
+             '{:.2f} mm. Kupplung (Gewindehülse) vor dem Magneten: Länge so einstellen, dass die Spitze gespannt '
+             '{:.0f} mm vor der Tür steht. Die Rohre stecken nur in den Sockeln, zum Tauschen einen Halter abschrauben'.format(
+                 ok(mm('rohr_d - 2 * rohr_wand') > mm('stift_d') and mm('rohr_sockel') >= 3 * mm('rohr_luft') + 5
+                    and dehnung < mm('stift_vor') / 2 and frei_kn <= 40),
+                 mm('rohr_d - 2 * rohr_wand'), rohr_l, mm('rohr_sockel'), mm('rohr_luft'), frei_kn, dehnung,
+                 mm('stift_vor')))
     rand_nut = mm('nut_y0 - schraube_y')
     rand_schlitz = mm('schraube_y - schlitz_y')
     h.append('{}Schrauben der Führungsschienen bei y = ±{:.1f} mm: {:.1f} mm zur Seitenwandnut, '
@@ -2653,14 +2971,28 @@ def hinweise_sammeln(b, anzahl_loecher):
 
     # Druckteile
     h += hinweise_fuehrung(b)
-    h.append('Magnethalter {:.0f} x {:.0f} x {:.0f} mm (PETG)'.format(
-        mm('halter_x1'), mm('2 * halter_y'), mm('stift_z + mag_h / 2 + halter_oben - halter_z0')))
+    h.append('Riegelführung {:.0f} x {:.0f} x {:.0f} mm, Magnethalter {:.0f} x {:.0f} x {:.0f} mm (PETG)'.format(
+        mm('rf_x1'), mm('2 * rf_y'), mm('rf_z1 - halter_z0'), mm('halter_x2'), mm('2 * halter_y'),
+        mm('rohr_z1 - halter_z0')))
     xs, _ = lueft_raster(b)
-    frei = min(x * 10 for x in xs) - mm('lueft_d / 2') - mm('halter_x1')
-    h.append('{}Magnethalter endet {:.1f} mm vor der ersten Lochspalte im Dach'.format(ok(frei >= 0), frei))
+    frei = min(x * 10 for x in xs) - mm('lueft_d / 2') - mm('rf_x1')
+    h.append('{}Riegelführung endet {:.1f} mm vor der ersten Lochspalte im Dach'.format(ok(frei >= 0), frei))
+    tief_h = mm('spax_l_halter - halter_d')
+    # Aussparung im Stutzen des Magnethalters: Abstand zu den Rohrsockeln und zum Magneten
+    zug_innen = mm('halter_schraube_y - rf_senk / 2')
+    sockel_aussen = max(abs(mm(y)) for _, y, _ in ROHRE) + mm('(rohr_d + rohr_spiel) / 2')
+    h.append('{}Riegelführung (4 Schrauben) und Magnethalter (2) mit Spax 4 x {:.0f} in Stirn- bzw. Heckbrett: '
+             '{:.0f} mm tief, Spitze {:.0f} mm vor der Außenseite, an der die Tür läuft. Unten durch Senkungen Ø '
+             '{:.0f} im Block der Riegelführung, am Magnethalter durch je eine seitlich offene Aussparung im Stutzen '
+             '({:.1f} mm neben dem nächsten Rohrsockel). Vorn Edelstahl A2, die oberen {:.0f} mm unter der Wicklung. '
+             'Eine Bohrlehre für beide (am Heckbrett nur die unteren Löcher)'.format(
+                 ok(mm('span_d') - tief_h >= 3 and tief_h >= 10 and mm('es_zi1 - rf_schraube_z - spax_d / 2') >= 30
+                    and zug_innen - sockel_aussen >= 2 and zug_innen > mm('mag_b / 2')),
+                 mm('spax_l_halter'), tief_h, mm('span_d') - tief_h, mm('rf_senk'), zug_innen - sockel_aussen,
+                 mm('es_zi1 - rf_schraube_z - spax_d / 2')))
 
     h.append('Mechanik bewegen (Ändern -> Parameter): tuer_unten = anschlag_z schließt die Tür, '
-             'riegel_zug = riegel_hub zieht den Stift.')
+             'riegel_zug = riegel_hub zieht die Riegelstange.')
     h.append('Hubmagnet ist nur ein Platzhalter {:.0f} x {:.0f} x {:.0f} mm: Kaufteil wählen, '
              'dann mag_* und riegel_hub anpassen.'.format(mm('mag_l'), mm('mag_b'), mm('mag_h')))
     n_seite, n_dach = anzahl_loecher
@@ -2673,7 +3005,7 @@ def hinweise_sammeln(b, anzahl_loecher):
     # Verschraubung (Spax)
     s = schraubbild(b)
     h.append('Schraublöcher: Dachleisten {} x Ø {:.1f} (oben ansenken), je Führungsschiene {} x Ø {:.1f} '
-             '(je Abschnitt {}), Magnethalter 2 x Ø {:.1f}, Boden 4 x Ø {:.1f} (unten ansenken). '
+             '(je Abschnitt {}), Riegelführung 4 und Magnethalter 2 x Ø {:.1f}, Boden 4 x Ø {:.1f} (unten ansenken). '
              'Dach und Seitenwände keine. Bohrplan in docs/07'.format(
                  len(s['dachleiste']), mm('schraube_loch'), len(s['fuehrung_z']), mm('schraube_loch'),
                  '/'.join(str(len(zs)) for zs in s['fuehrung_abschnitte']),

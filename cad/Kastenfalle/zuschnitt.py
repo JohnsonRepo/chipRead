@@ -38,12 +38,12 @@ def beim_einbau(name):
 # Bedeutung nach dem Namen des Schnitts im Fusion-Skript (regulärer Ausdruck)
 ZWECK = [
     (r'^Lueftung_',       'Lüftung'),
-    (r'^Schrauben_Dachleiste', 'Durchgang für die Spax 4 × 35 in den Oberholm, oben ansenken (Senkkopf). Vorn unter den '
+    (r'^Schrauben_Dachleiste', 'Durchgang für die Spax 4 × 35 in den Oberholm, oben ansenken (Senkkopf). Hinten unter den '
                                'Gehäusefüßen geht stattdessen eine 4 × 45 durch Fuß und Leiste'),
     (r'^Falz_Dachleiste',  'Falz für die Längsseite des Daches, mit dem Oberholm darunter seine Nut'),
     (r'^Lichtschranke_',  'Lichtschranke (M8-Fassung), links und rechts fluchtend'),
-    (r'^Tuer_Riegelloch', 'Riegelloch, nur Tür vorn. Beim Einbau durch die Stiftführung bohren, NICHT bestellen'),
-    (r'^Stirnbrett_Riegelbohrung', 'Riegelbohrung. Beim Einbau durch die Stiftführung des Magnethalters bohren, nicht vorher'),
+    (r'^Tuer_Riegelloch', 'Riegelloch, nur Tür vorn. Beim Einbau durch die Riegelbohrung bohren, NICHT bestellen'),
+    (r'^Stirnbrett_Riegelbohrung', 'Riegelbohrung. Beim Einbau durch die Stangenführung der Riegelführung bohren, nicht vorher'),
     (r'^Heckbrett_Steckloch_', 'Sackloch für die Steckbolzen: oben verriegelt, unten hält es die offene Tür. '
                                'Am besten nach dem Anschrauben der hinteren Führung durch deren Löcher bohren'),
     (r'^Schraube_Boden_', 'Durchgang für die Spax in Stirn- bzw. Heckbrett, von unten ansenken (Senkkopf)'),
@@ -77,8 +77,8 @@ BLAETTER_PC = [
     dict(teil='Dach', stueck=1, X='+x', Y='+y', massstab=MASSSTAB_LANG,
          blick='von oben (Außenseite)',
          kanten={'links': 'Vorderkante (Tür vorn)', 'rechts': 'Hinterkante (Tür hinten)'},
-         hinweise=['Lochbild nicht symmetrisch: Vorn rechts (in der Ansicht unten links) fehlen Löcher, '
-                   'dort sitzt die Kamerahaube. Vorderkante zur Tür vorn, Außenseite nach oben.',
+         hinweise=['Lochbild nicht symmetrisch: Hinten (in der Ansicht rechts) fehlen drei Löcher, dort sitzen '
+                   'Kamerahaube und Magnethalter. Vorderkante zur Tür vorn, Außenseite nach oben.',
                    'Steckt ringsum in Nuten, ohne Schrauben: vorn und hinten 6,5 mm tief im Stirn- und Heckbrett, '
                    'an den Seiten 15 mm unter den Dachleisten.']),
     dict(teil='Seitenwand_links', stueck=1, X='-x', Y='+z', massstab=MASSSTAB_LANG,
@@ -139,13 +139,18 @@ BLAETTER_SP = [
                    'Außen werden die vorderen Führungsschienen angeschraubt. Die Schraublöcher '
                    'durch die Schienen bohren (Bohrplan docs/07).',
                    'Bohrungen E1 und E2 erst beim Zusammenbau bohren: die Riegelbohrung durch die '
-                   'Stiftführung (Montage, Schritt 9), die Vorbohrungen durch die Löcher im Boden.']),
+                   'Stangenführung der Riegelführung (Montage, Schritt 9), die Vorbohrungen durch die Löcher '
+                   'im Boden.',
+                   'Innen wird nur die Riegelführung angeschraubt (4 Spax 4 × 20 Edelstahl A2, '
+                   'Bohrlehre_Magnethalter). Das Elektronikgehäuse sitzt seit Rev. 27 am Heckbrett.']),
     dict(teil='Heckbrett', stueck=1, X='-y', Y='+z', massstab=MASSSTAB_LANG,
          blick='von innen (Fallenraum)', seiten={'vorn': 'innen', 'hinten': 'außen'},
          kanten={'unten': 'Unterkante, steht auf dem Boden'},
          hinweise=['Symmetrisch. Nuten auf der Innenseite, Sacklöcher von außen.',
                    'Außen werden die hinteren Führungsschienen angeschraubt. Die Schraublöcher '
-                   'durch die Schienen bohren (Bohrplan docs/07).']),
+                   'durch die Schienen bohren (Bohrplan docs/07).',
+                   'Innen sitzen seit Rev. 27 der Magnethalter (2 Spax 4 × 20, Bohrlehre_Magnethalter, nur die '
+                   'unteren Löcher) und das Elektronikgehäuse (2 Spax 4 × 16, Bohrlehre_Gehaeuse).']),
     dict(teil='Oberholm_links', gleich=[('Oberholm_rechts', '-x', '+y')], stueck=2,
          X='+x', Y='-y', massstab=MASSSTAB_LANG, titel='Oberholm (links und rechts)',
          blick='von unten', seiten={'vorn': 'unten', 'hinten': 'oben'},

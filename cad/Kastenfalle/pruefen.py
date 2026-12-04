@@ -30,9 +30,9 @@ import sys
 import types
 
 PFAD = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'Kastenfalle.py')
-# Gewollte Überschneidungen (Paare von Teilnamen): Der Riegelstift steckt mit
-# seinem Ende im Hubmagneten (Platzhalter), er ist dessen Anker.
-ERWARTET = {frozenset(('REF_Hubmagnet', 'Riegelstift'))}
+# Gewollte Überschneidungen (Paare von Teilnamen): Die Riegelstange endet im
+# Hubmagneten (Platzhalter), dort ist sie mit dessen Anker verbunden (Rev. 27).
+ERWARTET = {frozenset(('REF_Hubmagnet', 'Riegelstange'))}
 # Baufunktionen in der Reihenfolge von run()
 BAUEN = ['geruest_bauen', 'tuer_bauen', 'riegel_bauen', 'riegel_hinten_bauen', 'lueftung_bauen',
          'lichtschranke_bauen', 'verschraubung_bauen', 'chipleser_referenz_bauen',
@@ -40,7 +40,7 @@ BAUEN = ['geruest_bauen', 'tuer_bauen', 'riegel_bauen', 'riegel_hinten_bauen', '
          'kabelkanal_bauen', 'ls_abdeckungen_bauen']
 NEU_PRAEFIX = ('Fuehrung_', 'Gehaeuse_', 'Deckel_', 'Klappe_', 'Fuss_', 'Kamerahaube', 'Scharnierstift', 'REF_LS_',
                'Abdeckung_LS_', 'Spulenleiste_', 'REF_Eingangsspule', 'REF_Lesemodul',
-               'Daempfer_', 'Tuer', 'Riegelstift', 'Magnethalter', 'Dach')
+               'Daempfer_', 'Tuer', 'Riegelstange', 'Riegelfuehrung', 'Rohr_', 'Magnethalter', 'Dach')
 
 
 def laden():
@@ -260,28 +260,30 @@ def ueberschneidungen(b, neu):
 
 
 def klappe_pruefen(b, werte):
-    """Klappe öffnen: Punkte der Klappe um die Scharnierachse drehen."""
+    """Klappe öffnen: Punkte der Klappe um die Scharnierachse drehen. Seit Rev. 27
+    sitzt das Gehäuse am Heck (gedreht): Die Achse liegt bei innen_l - sch_x, die
+    Klappe liegt davor (zur Tür hin) und schwenkt zum Heckbrett."""
     fehler = 0
     klappe = b.teile['Klappe_Akkufach']
-    ax, az = werte['sch_x'], werte['sch_z']
+    ax, az = werte['innen_l'] - werte['sch_x'], werte['sch_z']
     lo, hi = aabb(klappe)
     punkte = [p for p in raster(lo, hi, 1.5) if im_teil(klappe, p)]
-    hindernisse = [b.teile[n] for n in ('Gehaeuse_Elektronik', 'Stirnbrett', 'Deckel_Elektronik', 'Scharnierstift')]
+    hindernisse = [b.teile[n] for n in ('Gehaeuse_Elektronik', 'Heckbrett', 'Deckel_Elektronik', 'Scharnierstift')]
     print('\nKlappe öffnen ({} Punkte):'.format(len(punkte)))
     for grad in (5, 15, 30, 45, 60, 75, 90, 95):
         w = math.radians(grad)
         kollision = 0
         for p in punkte:
             dx, dz = p['x'] - ax, p['z'] - az
-            q = {'x': ax + dx * math.cos(w) - dz * math.sin(w), 'y': p['y'],
-                 'z': az + dx * math.sin(w) + dz * math.cos(w)}
+            q = {'x': ax + dx * math.cos(w) + dz * math.sin(w), 'y': p['y'],
+                 'z': az - dx * math.sin(w) + dz * math.cos(w)}
             if any(im_teil(t, q) for t in hindernisse):
                 kollision += 1
         if grad <= 90 and kollision:
             fehler += 1
         print('  {:3d}°: {} Punkte stoßen an{}'.format(
             grad, kollision, '  FEHLER' if grad <= 90 and kollision else
-            '  (lehnt am Stirnbrett)' if kollision else ''))
+            '  (lehnt am Heckbrett)' if kollision else ''))
     return fehler
 
 
@@ -324,7 +326,7 @@ def modell_pruefen(kf, ev, werte):
 
     print('\nDruckteile (AABB in mm):')
     for n in sorted(neu):
-        if n.startswith(('REF_', 'Dach')) or n == 'Scharnierstift':     # Dach und Dachleisten: Platten
+        if n.startswith(('REF_', 'Dach', 'Rohr_')) or n in ('Scharnierstift', 'Riegelstange'):   # Platten, Kaufteile
             continue
         lo, hi = aabb(b.teile[n])
         d = [hi[m] - lo[m] for m in 'xyz']

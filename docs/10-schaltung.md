@@ -2,7 +2,7 @@
 
 > **Seit 02.12.2026 abgelöst durch die Steuerplatine ([15](15-steuerplatine.md)):** kein Pi, keine Arducam B0423, kein gekauftes Lesemodul (EM4095 auf der Platine), Akku 10 h statt 30 h. Lichtschranken, Hubmagnet, Bedienung, Modem-Anschluss und Sicherheitsregeln aus diesem Dokument gelten weiter.
 
-Stand 05.11.2026, Lage des Lesemoduls und Antenne aktualisiert am 02.12.2026 (Eingangsspule im Stirnbrett, CAD Rev. 23). Gilt für die Eigenbau-Falle, also die Kastenfalle aus [07](07-kastenfalle.md) (Spanplatte, Polycarbonat, Lichtschranken, Eingangsspule). Wo die Teile sitzen, zeigt das CAD-Modell ab Rev. 12 ([07, Elektronik auf dem Dach](07-kastenfalle.md#elektronik-auf-dem-dach-rev-12)). Für die Vereinsfalle bleibt es bei der Anbindung per Optokoppler aus [04](04-hardware-konzept.md).
+Stand 05.11.2026, Lage des Lesemoduls und Antenne aktualisiert am 02.12.2026 (Eingangsspule im Stirnbrett, CAD Rev. 23), Elektronik und Hubmagnet am Heck seit 04.12.2026 (CAD Rev. 27). Gilt für die Eigenbau-Falle, also die Kastenfalle aus [07](07-kastenfalle.md) (Spanplatte, Polycarbonat, Lichtschranken, Eingangsspule). Wo die Teile sitzen, zeigt das CAD-Modell ab Rev. 12 ([07, Elektronik auf dem Dach](07-kastenfalle.md#elektronik-auf-dem-dach-rev-12)). Für die Vereinsfalle bleibt es bei der Anbindung per Optokoppler aus [04](04-hardware-konzept.md).
 
 ## Ergebnis vorweg
 
@@ -173,7 +173,7 @@ Der ULP-Coprozessor des ESP32 taktet alle drei IR-LEDs gemeinsam und misst die d
 - **AUTO:** Die Falle löst nur aus, wenn hinten unterbrochen und die Tür frei ist. Ist die Tür belegt, wartet sie, bis sie frei ist und hinten noch etwas ist.
 - **FUNK:** Ist die Tür beim Druck auf den Handsender belegt, wartet die Falle bis zu 3 s. Bleibt sie belegt, löst sie nicht aus, und der Ring blinkt schnell.
 - Beim Scharfschalten muss die Türschranke frei sein.
-- Sie liegt 32 mm hinter der Eingangsspule (Rev. 23). Ihre Kabel bleiben wie alle Leitungen hinter dem Stirnbrett und führen nicht durch die Öffnung der Spule.
+- Sie liegt seit Rev. 27 ca. 69 cm hinter der Eingangsspule (Rev. 23 bis 26: 32 mm). Ihre Kabel bleiben wie alle Leitungen hinter dem Stirnbrett und führen nicht durch die Öffnung der Spule.
 
 R5, R5b und R5c so wählen (im Versuch 2,2–10 kΩ), dass der Wert ohne LED auch in voller Sonne und nachts bei eingeschaltetem IR-Strahler der Kamera unter ca. 2/3 des Messbereichs bleibt. Das ist wichtig, weil der Strahler während der Aufnahme an A leuchtet, während hinten und an der Tür gemessen wird. Das Röhrchen hilft dabei. Kamera und Lichtschranken leuchten beide mit 940 nm. Die Empfänger (SFH 300 FA, empfindlich etwa von 730 bis 1120 nm, am stärksten bei 880 nm) sehen den Strahler ohnehin, mit 850 nm wäre es kaum anders.
 
@@ -195,7 +195,7 @@ R5, R5b und R5c so wählen (im Versuch 2,2–10 kΩ), dass der Wert ohne LED auc
  GND ─────────────────────┴──────────
 ```
 
-- **Puls mindestens 0,5 s**, dann aus: Der Riegelstift darf erst zurückkommen, wenn die Tür unten ist (freier Fall ca. 0,22 s, [07](07-kastenfalle.md#auslösemechanik-riegel-am-hubmagneten)). Der 6-V-Magnet zieht über die ganze Entladung (6,0–8,4 V) sicher an.
+- **Puls mindestens 0,5 s**, dann aus: Die Riegelstange darf erst zurückkommen, wenn die Tür unten ist (freier Fall ca. 0,22 s, [07](07-kastenfalle.md#auslösemechanik-riegel-am-hubmagneten)). Der 6-V-Magnet zieht über die ganze Entladung (6,0–8,4 V) sicher an.
 - Der **100-kΩ-Pulldown** hält den Magneten aus, solange der ESP32 startet, schläft oder neu startet. Zusätzlich den Pin im Tiefschlaf auf Low halten (RTC-Pin).
 - Nach dem Puls den Türkontakt prüfen. Ist die Tür nicht zu, einmal wiederholen, dann melden.
 - **Nur der ESP32 kann den Hubmagneten schalten.** Der Pi hat keine Leitung dorthin.
@@ -250,8 +250,8 @@ Wie Modus 1 der Vereinsfalle: Eine Person beobachtet die Falle und löst selbst 
 ```
 
 - **TX-Pegel vorher messen** ([09](09-testbox.md), Inbetriebnahme Schritt 4): 5 V → Teiler wie gezeichnet. 3,3 V → nur 1 kΩ in Reihe, ohne 1,8 kΩ.
-- **Ab 02.12.2026 (CAD Rev. 23):** ein Modul für die Eingangsspule im Stirnbrett ([07](07-kastenfalle.md#eingangsspule-im-stirnbrett-rev-23)). Es sitzt im Elektronikfach vorn neben der Trennwand, die Zuleitung der Spule kommt aus der Spulennut direkt durch die Vorderwand des Gehäuses. Typ des Readers und Länge der Zuleitung noch eintragen. Das Lesemodul-Gehäuse am Oberholm und das zweite Modul entfallen.
-- Keine Leitung durch die Öffnung der Spule führen: Alle Kabel bleiben hinter dem Stirnbrett. Nur der Riegelstift geht hindurch.
+- **Ab 02.12.2026 (CAD Rev. 23):** ein Modul für die Eingangsspule im Stirnbrett ([07](07-kastenfalle.md#eingangsspule-im-stirnbrett-rev-23)). Es sitzt im Elektronikfach. Seit Rev. 27 steht das Gehäuse hinten, die Zuleitung der Spule läuft aus der Spulennut im Kanal der Riegelführung und im GFK-Rohr über das Dach, ca. 85 cm, verdrillt (bis Rev. 26 direkt durch die Vorderwand). Die längere Leitung bringt Kapazität in den Schwingkreis: eingebaut abgleichen. Typ des Readers noch eintragen. Das Lesemodul-Gehäuse am Oberholm und das zweite Modul entfallen.
+- Keine Leitung durch die Öffnung der Spule führen: Alle Kabel bleiben hinter dem Stirnbrett. Nur die Riegelstange aus GFK geht hindurch (seit Rev. 27, vorher ein Stahlstift).
 - Während das Modul liest, sind Lichtschranke, Modem und 5-V-Schiene aus.
 
 ## Kamera- und Funkeinheit
@@ -560,11 +560,11 @@ Bei der Vorgabe von 30 h reicht **jeder NP-F-Akku** mit großer Reserve, auch be
 
 Die Lage aller Teile steht im CAD-Modell der Kastenfalle (`cad/Kastenfalle`, ab Rev. 12) und in [07, Elektronik auf dem Dach](07-kastenfalle.md#elektronik-auf-dem-dach-rev-12).
 
-- **Elektronikgehäuse** (gedruckt, ASA oder PETG, hell, verschraubt) vorn auf dem Dach direkt hinter dem Stirnbrett, auf zwei Füßen 55 mm über dem Dach, in die Oberholme und ins Stirnbrett geschraubt. Kein Lüftungsloch wird zugedeckt, unter der Kamerahaube entfallen zwei. Links das **Akkufach** mit Klappe (NP-F-Akku auf der Akkuplatte), rechts das **Elektronikfach**: HAT und Pi nebeneinander, darüber die Lochrasterplatine mit ESP32-Board, Wandler und Funkempfänger. Auf dem Deckel Taster mit Leuchtring und Kippschalter AUTO/FUNK. Direkt davor läuft im Stirnbrett der obere Schenkel der Eingangsspule, der Akku steht 32 mm dahinter (im fertigen Aufbau abgleichen). Kabel durch Verschraubungen M12, ein Druckausgleichselement gegen Kondenswasser.
-- **Lesemodul** im Elektronikfach (ab Rev. 23), die Zuleitung der Eingangsspule kommt aus der Spulennut im Stirnbrett direkt durch die Vorderwand. Bis Rev. 22 saßen die Module in einem eigenen Gehäuse am linken Oberholm neben Dach- und Seitenantenne.
+- **Elektronikgehäuse** (gedruckt, ASA oder PETG, hell, verschraubt) seit Rev. 27 hinten auf dem Dach direkt vor dem Heckbrett, auf zwei Füßen 55 mm über dem Dach, in die Oberholme und ins Heckbrett geschraubt. Kein Lüftungsloch wird zugedeckt, unter Kamerahaube und Magnethalter entfallen drei. Von der Tür aus rechts das **Akkufach** mit Klappe (NP-F-Akku auf der Akkuplatte), links das **Elektronikfach**: HAT und Pi nebeneinander, darüber die Lochrasterplatine mit ESP32-Board, Wandler und Funkempfänger. Auf dem Deckel Taster mit Leuchtring und Kippschalter AUTO/FUNK. Bis Rev. 26 stand es direkt hinter dem oberen Schenkel der Eingangsspule; seit Rev. 27 liegt es 667 mm hinter ihr, das Feld der Spule hat dort höchstens 2,3 % des Werts in der Mitte (Vorgabe: genug Abstand zu elektrischen und magnetischen Bauteilen). Bedienung und Akku von hinten. Kabel durch Verschraubungen M12, ein Druckausgleichselement gegen Kondenswasser.
+- **Lesemodul** im Elektronikfach (ab Rev. 23), die Zuleitung der Eingangsspule kommt seit Rev. 27 im GFK-Rohr über das Dach und durch eine Verschraubung im Gehäuseboden. Bis Rev. 22 saßen die Module in einem eigenen Gehäuse am linken Oberholm neben Dach- und Seitenantenne.
 - **Lichtschranken:** Türschranke T 25 mm hinter dem Stirnbrett, B 100 mm vor dem Heckbrett. Sender und Empfänger außen an den Seitenwänden in gedruckten Abdeckungen, die zugleich die Röhrchen sind, je ein verdrilltes Kabelpaar zum Gehäuse. Die Kabel laufen in Kabelkanälen außen an den Oberholmen, links und rechts getrennt.
 - **Keine Leiterschleife um den Fallenkörper.** Ein Kabel, das einmal um die Falle läuft, wirkt wie eine Windung der Spule. Das gilt etwa für eine Hinleitung über die linke und eine Rückleitung über die rechte Seite, oder eine Masseleitung zwischen Sender und Empfänger. Darin wird die 134-kHz-Spannung des Lesers induziert, und als geschlossene Schleife entzieht sie dem Leser Energie. Sender und Empfänger nur über das Elektronikgehäuse verbinden. Dasselbe gilt für Metallbänder und Winkel rund um die Falle.
-- **Kamera** (Arducam B0423, hochkant) vorn oben in der Kamerahaube unter dem Elektronikgehäuse, 45° nach hinten geneigt, Blick durch das Dach in die Falle. Sie sieht von 5° bis 78° gegen die Senkrechte, also den Boden ab ca. 6 cm hinter dem Stirnbrett bis hinten und den Kopf einer Katze am Napf. Quer sieht sie an Lichtschranke A ca. 17 von 25 cm Breite. Das Objektiv sitzt ca. 6 mm über dem Dach, die zwei IR-Strahler daneben in eigenen Fächern, deren Wände bis aufs Dach reichen (Moosgummi), sonst spiegeln sie sich in der Scheibe. Das Kamerakabel bleibt kurz. **Nur ins Falleninnere filmen** (Datenschutz, keine Passanten).
+- **Kamera** (Arducam B0423, hochkant) in der Kamerahaube unter dem Elektronikgehäuse, seit Rev. 27 hinten und 45° zur Tür hin geneigt, Blick durch das Dach in die Falle. Sie sieht von 5° bis 78° gegen die Senkrechte, also den Boden von ca. 6 cm vor dem Heckbrett bis zum Stirnbrett, den Kopf einer Katze am Napf fast senkrecht von oben und Lichtschranke A bei 73° über die ganze Breite. Das Objektiv sitzt ca. 6 mm über dem Dach, die zwei IR-Strahler daneben in eigenen Fächern, deren Wände bis aufs Dach reichen (Moosgummi), sonst spiegeln sie sich in der Scheibe. Das Kamerakabel bleibt kurz. **Nur ins Falleninnere filmen** (Datenschutz, keine Passanten).
 - **LTE-Antenne** innen an der Rückwand des Elektronikfachs (Kunststoff), mit etwas Abstand zu Akku und Platinen. Ist der Empfang zu schwach, außen und außer Reichweite der Katze. Die GNSS-Antenne des HATs wird nicht gebraucht.
 - **Masse sternförmig** am Akku-Minus hinter der Schutzplatine: Hubmagnet, Wandler und ESP32 mit Leser bekommen je eine eigene Leitung. Das Kabel zum Hubmagneten verdrillen.
 

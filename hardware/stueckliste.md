@@ -1,6 +1,6 @@
 # Stückliste Eigenbau-Falle (Kastenfalle)
 
-Stand 05.11.2026, Eingangsspule und Gehäuseteile aktualisiert am 02.12.2026 (CAD Rev. 23). Alle Teile für eine Falle, passend zum Schaltplan [`schaltplan.svg`](schaltplan.svg), zu [`docs/10`](../docs/10-schaltung.md) und zum CAD-Modell [`cad/Kastenfalle`](../cad/README.md#kastenfalle) (Rev. 12). Bezeichnungen wie Q4 oder R5 stehen so im Schaltplan. Holz, Polycarbonat und die Druckteile der Mechanik stehen in der Zuschnittliste von [`docs/07`](../docs/07-kastenfalle.md#zuschnittliste-standardparameter).
+Stand 05.11.2026, Eingangsspule und Gehäuseteile aktualisiert am 02.12.2026 (CAD Rev. 23), Riegel aus GFK und Elektronik am Heck am 04.12.2026 (CAD Rev. 27). Alle Teile für eine Falle, passend zum Schaltplan [`schaltplan.svg`](schaltplan.svg), zu [`docs/10`](../docs/10-schaltung.md) und zum CAD-Modell [`cad/Kastenfalle`](../cad/README.md#kastenfalle) (Rev. 12). Bezeichnungen wie Q4 oder R5 stehen so im Schaltplan. Holz, Polycarbonat und die Druckteile der Mechanik stehen in der Zuschnittliste von [`docs/07`](../docs/07-kastenfalle.md#zuschnittliste-standardparameter).
 
 Status: **vorhanden**, **bestellt**, **kaufen**, **drucken** (Bambu A1, PETG oder ASA), **optional**. Kleinteile wie Transistoren, Widerstände und LEDs lieber in 5er- oder 10er-Packungen kaufen, als Reserve.
 
@@ -114,7 +114,9 @@ Gedruckt nach dem CAD-Modell [`cad/Kastenfalle`](../cad/README.md#kastenfalle) a
 | 2 | Füße des Elektronikgehäuses, L-förmig (Rev. 23) | **drucken** |
 | 1 | Kamerahaube mit Kamerafach und 2 IR-Fächern, 71 × 70 × 53 mm | **drucken**, schwarz, erst wenn die Kamera da ist und gemessen wurde |
 | 7 | Abdeckleisten der Eingangsspule: 6 für die Spulennut im Stirnbrett, 1 für die Quernut in der Türöffnung | **drucken**, PETG oder ASA, dunkel (CAD ab Rev. 23). Lesemodul-Gehäuse, Antennenhauben, Spulenhalter und Kufen entfallen |
-| 1 | Bohrlehre für die Schrauben ins Stirnbrett | **drucken**, PLA, ca. 10 min |
+| 2 | Bohrlehren: Riegelführung/Magnethalter (Stirn- und Heckbrett) und Gehäuse (Heckbrett) | **drucken**, PLA, je ca. 10 min |
+| 1 | Riegelführung, 42 × 52 × 106 mm (Rev. 27) | **drucken**, PETG. Vorn an der Innenseite des Stirnbretts: Stangenführung, 2 Rohrsockel, Kanal für die Zuleitung der Eingangsspule |
+| 1 | Magnethalter mit Stutzen, 87 × 44 × 28 mm (Rev. 27) | **drucken**, PETG, erst wenn der Hubmagnet da ist. Hinten am Heckbrett unter dem Gehäuse |
 | 6 | Abdeckungen für Sender und Empfänger der Lichtschranken T, A und B, zugleich die Röhrchen | **drucken**, schwarzes PETG (CAD ab Rev. 15) |
 | 1 | Scharnierstift Edelstahl Ø 3 × 81 mm | **kaufen**, Stab ablängen und entgraten |
 | 2 | Neodym-Magnet 6 × 3 mm | **kaufen**, hält die Klappe zu |
@@ -124,10 +126,9 @@ Gedruckt nach dem CAD-Modell [`cad/Kastenfalle`](../cad/README.md#kastenfalle) a
 | 4 | Abstandsbolzen M3 × 18 (Kunststoff) | **kaufen**. Lesemodul im Elektronikfach, Lochbild am Modul messen |
 | 4 | Zylinderschrauben M4 × 10, Edelstahl | **kaufen** |
 | 4 + 4 | Schrauben M2 × 8 und Abstandshülsen 3 mm (Kunststoff) | **kaufen**. Kamera an die Halteplatte der Kamerahaube, Lochbild an der Kamera messen |
-| 2 / 2 | Spax 4 × 45 (Edelstahl A2) / 4 × 16 | **kaufen**. Füße durch die vorderen Dachleisten in die Oberholme (statt zwei Leistenschrauben, Rev. 26), Gehäuse ins Stirnbrett. Die übrigen Spax stehen in [07](../docs/07-kastenfalle.md#verschraubung), vorn an der Spule in Edelstahl A2 |
-| 3 | Kabelverschraubungen M12 (Kabel 3–6,5 mm) | **kaufen**. Hubmagnet, Kabel links, Kabel rechts |
+| 2 / 2 | Spax 4 × 45 (Edelstahl A2) / 4 × 16 | **kaufen**. Füße durch die hinteren Dachleisten in die Oberholme (statt zwei Leistenschrauben, Rev. 26/27), Gehäuse ins Heckbrett (Rev. 27). Die übrigen Spax stehen in [07](../docs/07-kastenfalle.md#verschraubung), vorn an der Spule in Edelstahl A2 |
+| 4 | Kabelverschraubungen M12 (Kabel 3–6,5 mm) | **kaufen**. Im Gehäuseboden: Hubmagnet, Zuleitung der Eingangsspule (Rev. 27), Kabelkanal rechts; in der Stirnseite: Kabelkanal links |
 | 1 | Druckausgleichselement M12 | **kaufen**, gegen Kondenswasser |
-| 1 | Gummitülle für Ø 8 | **kaufen**, Zuleitung der Eingangsspule durch die Vorderwand des Elektronikgehäuses |
 | 1 | Moosgummi-Dichtband 3 × 10 mm, selbstklebend | **kaufen**. Deckel, Klappe, Unterkante der Kamerahaube, Strebenenden der Lichtschranken-Abdeckungen |
 | 1 | Heißkleber, schwarz | Fassungen und Kabelnuten der Lichtschranken-Abdeckungen lichtdicht schließen |
 | 1 Kartusche | Silikon, neutralvernetzend (essigsauer greift Kupfer an) | **kaufen**. Abdeckleisten der Eingangsspule, Fuge Stirnbrett–Boden. Nicht in die Nuten der Seitenwände |
@@ -140,7 +141,7 @@ Gedruckt nach dem CAD-Modell [`cad/Kastenfalle`](../cad/README.md#kastenfalle) a
 
 ## Falle und Antennen
 
-Die Falle selbst ist die Kastenfalle aus [`docs/07`](../docs/07-kastenfalle.md): Spanplatte, Polycarbonat (5 Platten, 0,73 m², ab Rev. 23 Dach 763 × 336, Zeichnungen in [`cad/Kastenfalle/zuschnitt`](../cad/Kastenfalle/zuschnitt/Zuschnitt_Polycarbonat.pdf)), gedruckte Führungen, Magnethalter, Riegelstift, Steckbolzen und Spax. Die Liste dort gilt.
+Die Falle selbst ist die Kastenfalle aus [`docs/07`](../docs/07-kastenfalle.md): Spanplatte, Polycarbonat (5 Platten, 0,73 m², ab Rev. 23 Dach 763 × 336, Zeichnungen in [`cad/Kastenfalle/zuschnitt`](../cad/Kastenfalle/zuschnitt/Zuschnitt_Polycarbonat.pdf)), gedruckte Führungen, Riegelführung und Magnethalter, Riegelstange und Rohre aus GFK (ab Rev. 27 statt Riegelstift aus Stahl), Steckbolzen und Spax. Die Liste dort gilt.
 
 | Menge | Teil | Hinweis |
 |---|---|---|
@@ -148,6 +149,11 @@ Die Falle selbst ist die Kastenfalle aus [`docs/07`](../docs/07-kastenfalle.md):
 | 1 | Eingangsspule: die vorhandene Rahmenantenne 35,5 × 36 cm | im Stirnbrett unter Abdeckleisten (Druckteile oben). Maße messen und im CAD eintragen (`es_*`). Dach-, Seiten-, Boden- und Rahmenspule entfallen (02.12.2026) |
 | 14 | Spax in Edelstahl A2: 10 × 4 × 25, 2 × 4 × 50, 2 × 4 × 50 Senkkopf | vordere Führungsschienen und vordere Bodenschrauben, nah an der Spule (nicht magnetisch) |
 | 10 | Spax 4 × 35 Senkkopf, Edelstahl A2 | Dachleisten in die Oberholme (Rev. 26, statt 10 × 4 × 20 mit Karosseriescheiben durchs Dach) |
+| 6 | Spax 4 × 20, Edelstahl A2 | Rev. 27: 4 Riegelführung ins Stirnbrett (nah an der Spule), 2 Magnethalter ins Heckbrett |
+| 1 | GFK-Vollstab Ø 5 mm, 1 m | **kaufen** (Drachen- oder Modellbau). Riegelstange, ca. 756 mm, Spitze leicht runden (Rev. 27, [07](../docs/07-kastenfalle.md#auslösemechanik-riegel-am-hubmagneten)) |
+| 2 | GFK-Rohr 8 × 6 mm, 1 m | **kaufen**. Je 643 mm: eins führt die Riegelstange, eins die Zuleitung der Eingangsspule über das Dach. Vorher Passung in einem gedruckten Probesockel prüfen (`rohr_spiel` 0,4 mm) |
+| 1 | Kupplung zwischen Anker und GFK-Stab | **kaufen**, nach dem Hubmagneten wählen: z. B. Gewindehülse auf dem Anker, Stab eingeklebt oder geklemmt. Stellt die Länge ein (Spitze gespannt 2 mm vor der Tür) |
+| ca. 1 m | Litze 0,25–0,5 mm², zwei Adern, verdrillt | Zuleitung der Eingangsspule ab dem Ausgang der Spulennut bis ins Gehäuse (ca. 85 cm, Rev. 27), an den Lackdraht löten |
 | 4 | Dachleisten Spanplatte 19 mm, 352,5 × 47 mm mit Falz 16,5 × 6 | aus dem Spanplatten-Zuschnitt ([Zeichnung](../cad/Kastenfalle/zuschnitt/Zuschnitt_Spanplatte.pdf)), halten das Dach in der Nut |
 
 ## Testen und Messen
