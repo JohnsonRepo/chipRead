@@ -1,13 +1,56 @@
 # 08 – Konzept: Katze erkennen und Chip prüfen, bevor die Falle auslöst
 
-**Stand 02.12.2026: Die Antenne ist entschieden: nur eine Spule direkt am Eingang** ([unten](#entscheidung-02122026-eingangsspule)). Alles ab „Aufgabe“ ist der Stand bis 12.11.2026 mit den damals geplanten Antennen außen (Dach, Seite, Boden, Rahmenspule). Es bleibt als Verlauf stehen, ebenso die Lichtschranken, die Auslösung und die Betriebsarten, die weiter gelten. Zahlen aus der Simulation sind Vergleichswerte (siehe [05](05-antenne.md)), Händlerangaben sind ungeprüft.
+**Stand 04.12.2026: Die Antenne sitzt am Futternapf** ([Lesen am Napf](#lesen-am-napf-rev-28), CAD Rev. 28). Der Test des Entwicklers zeigt, dass ein kurzer Durchgang durch die Spule am Eingang nicht immer reicht; am Napf frisst die Katze einige Sekunden. Vom 02.12. bis 04.12.2026 war nur eine Spule direkt am Eingang geplant ([unten](#entscheidung-02122026-eingangsspule)). Alles ab „Aufgabe“ ist der Stand bis 12.11.2026 mit den damals geplanten Antennen außen (Dach, Seite, Boden, Rahmenspule). Es bleibt als Verlauf stehen, ebenso die Lichtschranken, die Auslösung und die Betriebsarten, die weiter gelten. Zahlen aus der Simulation sind Vergleichswerte (siehe [05](05-antenne.md)), Händlerangaben sind ungeprüft.
+
+## Lesen am Napf (Rev. 28)
+
+- **Test des Entwicklers (04.12.2026):** Läuft die Katze nur kurz durch die Antenne, wird der Chip nicht immer gelesen ([06](06-testplan.md#messprotokoll)). **Vorgabe:** die Antenne an den Futternapf, die Katze einige Sekunden fressen lassen, die Elektronikbox wieder an die Tür. Die Lichtschranken erkennen die Katze beim Hereinlaufen.
+- **Antenne:** selbst gewickelte Rahmenspule (Napfspule, 21 Windungen für ca. 570 µH) in einem gedruckten Ring außen um den Kasten, 575 mm hinter dem Stirnbrett, 105 mm vor der Napfmitte ([07](07-kastenfalle.md#napfspule-am-futternapf-rev-28)). Auf Rückfrage gewählt (04.12.2026): neue Spule außen um die Falle. Laut `sim/napfspule.py` liest sie beim Fressen alle Nackenlagen, solange die gekaufte Rahmenantenne mindestens ca. 7 cm Reichweite auf ihrer Achse hat; bei 15 cm mit 1,7-facher Reserve am schwächsten Punkt.
+- **Warum Durchlaufen knapp ist** (Modell): Beim Durchlaufen bleibt der Chip je nach Reichweite, Tempo (0,5–1 m/s) und Kopfhaltung 0 bis 19 FDX-B-Telegramme lang im Lesebereich (30,5 ms je Telegramm), beim kleinen Chip oder gesenktem Kopf oft keines. Am Napf sind es in 3 s ca. 98.
+
+### Vorschlag: Ablauf mit der Napfspule
+
+Alle Zeiten sind Startwerte und **einstellbar** (Konfiguration in der Firmware, später per SMS oder App). Gemessen werden sie mit den eigenen Katzen ([06](06-testplan.md), Schritt 25). Die allgemeinen Bedingungen aus [Auslösen](#auslösen) gelten immer: T frei, A seit 2 s frei, höchstens ein Puls, im Zweifel nicht auslösen.
+
+```
+                 A oder T unterbrochen
+  BEREIT ──────────────────────────────► KATZE KOMMT
+  Lichtschranken an                      Leser an (falls nicht schon an),
+  Leser aus (oder dauernd an,            Kamera an (Video, wie bisher an A)
+  Steuerplatine, docs/15)                   │
+     ▲                                      │ B unterbrochen
+     │                                      ▼
+     │                                  AM NAPF: Leser liest, Zeit t läuft
+     │                                      │
+     │        ┌─────────────────────────────┼──────────────────────────────┐
+     │        │ Chip gelesen und            │ t ≥ t_lesen (5 s)            │ B wieder frei, bevor
+     │        │ t ≥ t_min (1 s)             │ ohne Lesung                  │ etwas gelesen wurde
+     │        ▼                             ▼                              ▼
+     │   Betriebsart A: auslösen,      Betriebsart A und B:          A: auslösen, wenn T frei
+     │   Nummer melden                 auslösen, „kein Chip            und A seit 2 s frei
+     │   Betriebsart B: nicht auslösen gelesen“ melden               (Katze ist drin, Option)
+     │   (außer Fangliste), protokollieren                           B: nicht auslösen, protokollieren
+     │                                      │
+     │   A, B und T 60 s frei,              ▼
+     └── oder nach 5 min ◄──────────── GEFANGEN: weiter lesen (Katze an der Tür,
+                                       im Ring liest es nicht mehr), melden
+```
+
+- **Leser einschalten:** Mit der [Steuerplatine](15-steuerplatine.md) darf der Leser im Einsatz dauernd laufen (Vorgabe 10 h Akku). Sonst schalten A oder T ihn ein; bis die Katze am Napf ist (ca. 1–3 s), ist er längst bereit.
+- **t_min** (Start 1 s): Die Katze steht wirklich am Napf und nicht nur mit dem Kopf in B. **t_lesen** (Start 5 s, Betriebsart B eher 10 s): So lange darf der Leser es versuchen. Mehr Zeit liest sicherer, aber manche Katze frisst nur kurz.
+- **B frei vor einer Lesung** (Option, Start an in Betriebsart A): Die Katze dreht sich weg. Solange T frei ist und A seit 2 s frei, ist sie noch ganz im Kasten, dann auslösen, sonst kommt sie vielleicht nicht wieder. In Betriebsart B nicht auslösen.
+- **Nach dem Auslösen** liest die Napfspule nur, solange die Katze am Napf bleibt. Meist läuft sie zur Tür, die Nummer muss deshalb möglichst schon vorher gelesen sein. Die Meldung enthält „Chip gelesen: Nummer“ oder „kein Chip gelesen“, das Video zeigt das Tier.
+- **Nie gleichzeitig mit dem Modem senden** ([10](10-schaltung.md)): Die SMS geht erst nach dem Lesen bzw. nach dem Auslösen hinaus, der Leser pausiert dafür.
+- **Offen:** ob Betriebsart B kommt (Verein, offene Entscheidung 3), die Zeiten, und ob B nach der Wahl des Lesemoduls weiter mit der Napfspule zusammen funktioniert (B liegt im Feld, [06](06-testplan.md), Schritt 23). Noch keine Firmware.
 
 ## Entscheidung 02.12.2026: Eingangsspule
+
+**Abgelöst am 04.12.2026** durch die [Napfspule](#lesen-am-napf-rev-28). Steht als Verlauf hier.
 
 - **Entscheidung des Entwicklers nach eigenen Tests:** Eine gekaufte Rahmenantenne, innen frei 35,5 × 36 cm, 2 mm dick, sitzt direkt am Eingang im Stirnbrett. Der Reader liest damit (Typ, Messwerte und Messart noch in [06](06-testplan.md) nachtragen). Die anderen Varianten waren in seinen Tests viel schlechter.
 - **Die Katze läuft durch die Spule hindurch.** Deshalb ist die Reichweite zweitrangig: Ob der Chip 10 oder 15 cm vor der Falle gelesen wird, ist egal. Im ganzen Querschnitt der Spule läuft das Feld längs zur Falle, also längs zum Chip im Nacken. Das passt zu den Rechnungen oben: Eine Spule, durch die die Katze läuft, war schon als Rahmenspule (Stufe 2) im Modell die beste Variante.
 - **Einbau** ([07](07-kastenfalle.md#eingangsspule-im-stirnbrett-rev-23)): U-Nut in der Innenseite des Stirnbretts, unterer Schenkel in einer Quernut im Boden unter dem Stirnbrett, Abdeckleisten in Silikon. Die Falle ist dafür innen 330 statt 250 mm breit. Das Lesemodul sitzt im Elektronikgehäuse, die Zuleitung geht direkt aus der Nut hinein.
-- **Metall in der Nähe:** Seit CAD Rev. 27 (04.12.2026) sitzen Hubmagnet, Gehäuse und Akku hinten, 67–72 cm hinter der Spule (Feld dort höchstens 2,3 % der Spulenmitte), die Riegelstange ist aus GFK ([07](07-kastenfalle.md#am-heck-weit-weg-von-der-spule-rev-27)). Bis Rev. 26 lagen Hubmagnet und Stahlstift innerhalb der Spule und der Akku 32 mm hinter dem oberen Schenkel. Vorn bleiben Schrauben bis 8 mm neben der Wicklung (Edelstahl A2) und die ca. 85 cm lange Zuleitung: im fertigen Aufbau abgleichen und lesen ([06](06-testplan.md), Schritt 23).
+- **Metall in der Nähe:** Hubmagnet und Riegelstift liegen innerhalb der Spule, der Akku 32 mm hinter dem oberen Schenkel, Schrauben bis 8 mm daneben. Darum im fertigen Aufbau abgleichen und lesen ([06](06-testplan.md), Schritt 23), Schrauben dort aus Edelstahl A2.
 - **Wann gelesen wird:** Bisher liest der Leser erst nach dem Auslösen ([10](10-schaltung.md#ablauf), Schritt 7). Am Napf liest die Eingangsspule nicht mehr, wohl aber, wenn die gefangene Katze an der Tür steht (Nacken bis ca. 10–15 cm hinter der Spule). Am sichersten liest sie beim **Hereinlaufen**: Die Türschranke T (25 mm hinter dem Stirnbrett) könnte den Leser einschalten. Das passt gut zu „Lesen vor dem Auslösen“ (Betriebsart B, Entscheidung des Vereins). Offen ist, wie sich das mit dem Start der Videoaufnahme an A verträgt, weil der Leser nie gleichzeitig mit Pi, Modem und 5-V-Schiene laufen soll. Noch nicht entschieden, noch keine Firmware.
 - **Nicht mehr im Modell:** Dachantenne, Seitenantenne, Bodenspule, Rahmenspule mit Spulenhaltern und Kufen, der Ring um den Napf und das Lesemodul-Gehäuse am Oberholm (bis Rev. 22, im Git-Verlauf).
 
@@ -156,6 +199,8 @@ Auf einem Blechtisch, einer Ladefläche aus Metall oder einem Gitterrost liest d
 
 ## Ablauf
 
+Stand 12.11.2026 mit Dach- und Bodenantenne. Mit der Napfspule gilt der [Vorschlag oben](#vorschlag-ablauf-mit-der-napfspule).
+
 ```
                 A unterbrochen
   BEREIT ─────────────────────────► KATZE KOMMT
@@ -198,7 +243,7 @@ Ein Chip, der schon beim Hereinlaufen gelesen wurde, zählt auch am Napf. Alle Z
 Bei der Kastenfalle schaltet der ESP32 den Hubmagneten direkt ([07](07-kastenfalle.md), offener Punkt 3). Ein Optokoppler oder Funk ist nicht nötig.
 
 - **Logic-Level-N-MOSFET** in der Masseleitung des Magneten, **Freilaufdiode** über dem Magneten. Das Gate bekommt **10 kΩ nach GND**, damit der Magnet beim Einschalten und beim Neustart des ESP32 nicht zuckt.
-- Puls **mindestens 0,5 s**, damit die Riegelstange erst zurückkommt, wenn die Tür unten ist.
+- Puls **mindestens 0,5 s**, damit der Riegelstift erst zurückkommt, wenn die Tür unten ist.
 - Lesemodule während des Pulses aus, großer Elko an der Versorgung. Der Magnet zieht kurz viel Strom, der ESP32 darf dabei nicht neu starten.
 - Fällt der Akku aus, bleibt die Tür offen.
 
@@ -308,4 +353,5 @@ In [06](06-testplan.md) als Schritte 8–13 eingetragen: Lichtschranken auf dem 
 - Nackenhöhe einer laufenden Katze im 25 cm hohen Kasten (Annahme 15–21 cm)
 - Durchlässigkeit des gekauften Polycarbonats bei 940 nm
 - **Verein:** Betriebsart B ja oder nein, Inhalt der Fangliste
+- **Napfspule:** Zeiten am Napf (t_min, t_lesen, B frei vor der Lesung) mit den eigenen Katzen messen ([06](06-testplan.md), Schritt 25), Lichtschranke B bei laufendem Leser prüfen
 - Ausgabe der Nummer (offene Entscheidung 2). Für den Probebetrieb reichen OLED und Protokoll im Flash des ESP32.

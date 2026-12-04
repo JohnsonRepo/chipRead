@@ -38,19 +38,17 @@ def beim_einbau(name):
 # Bedeutung nach dem Namen des Schnitts im Fusion-Skript (regulärer Ausdruck)
 ZWECK = [
     (r'^Lueftung_',       'Lüftung'),
-    (r'^Schrauben_Dachleiste', 'Durchgang für die Spax 4 × 35 in den Oberholm, oben ansenken (Senkkopf). Hinten unter den '
+    (r'^Schrauben_Dachleiste', 'Durchgang für die Spax 4 × 35 in den Oberholm, oben ansenken (Senkkopf). Vorn unter den '
                                'Gehäusefüßen geht stattdessen eine 4 × 45 durch Fuß und Leiste'),
     (r'^Falz_Dachleiste',  'Falz für die Längsseite des Daches, mit dem Oberholm darunter seine Nut'),
     (r'^Lichtschranke_',  'Lichtschranke (M8-Fassung), links und rechts fluchtend'),
-    (r'^Tuer_Riegelloch', 'Riegelloch, nur Tür vorn. Beim Einbau durch die Riegelbohrung bohren, NICHT bestellen'),
-    (r'^Stirnbrett_Riegelbohrung', 'Riegelbohrung. Beim Einbau durch die Stangenführung der Riegelführung bohren, nicht vorher'),
+    (r'^Tuer_Riegelloch', 'Riegelloch, nur Tür vorn. Beim Einbau durch die Stiftführung bohren, NICHT bestellen'),
+    (r'^Stirnbrett_Riegelbohrung', 'Riegelbohrung. Beim Einbau durch die Stiftführung des Magnethalters bohren, nicht vorher'),
     (r'^Heckbrett_Steckloch_', 'Sackloch für die Steckbolzen: oben verriegelt, unten hält es die offene Tür. '
                                'Am besten nach dem Anschrauben der hinteren Führung durch deren Löcher bohren'),
     (r'^Schraube_Boden_', 'Durchgang für die Spax in Stirn- bzw. Heckbrett, von unten ansenken (Senkkopf)'),
     (r'^Vorbohrung_Boden_', 'Vorbohrung für die Spax vom Boden. Beim Zusammenbau durch die Bohrung im Boden bohren'),
     (r'_Oeffnung$',       'Türöffnung'),
-    (r'^Spulennut_Stirnbrett', 'für die Eingangsspule (Chip-Leser)'),
-    (r'^Spulennut_Boden',  'für den unteren Schenkel der Eingangsspule, unter dem Stirnbrett'),
     (r'^Nut_.*_Dach$',    'für das Dach'),
     (r'^Nut_',            'für die Seitenwand'),
 ]
@@ -77,8 +75,8 @@ BLAETTER_PC = [
     dict(teil='Dach', stueck=1, X='+x', Y='+y', massstab=MASSSTAB_LANG,
          blick='von oben (Außenseite)',
          kanten={'links': 'Vorderkante (Tür vorn)', 'rechts': 'Hinterkante (Tür hinten)'},
-         hinweise=['Lochbild nicht symmetrisch: Hinten (in der Ansicht rechts) fehlen drei Löcher, dort sitzen '
-                   'Kamerahaube und Magnethalter. Vorderkante zur Tür vorn, Außenseite nach oben.',
+         hinweise=['Lochbild nicht symmetrisch: Vorn rechts (in der Ansicht unten links) fehlen Löcher, '
+                   'dort sitzt die Kamerahaube. Vorderkante zur Tür vorn, Außenseite nach oben.',
                    'Steckt ringsum in Nuten, ohne Schrauben: vorn und hinten 6,5 mm tief im Stirn- und Heckbrett, '
                    'an den Seiten 15 mm unter den Dachleisten.']),
     dict(teil='Seitenwand_links', stueck=1, X='-x', Y='+z', massstab=MASSSTAB_LANG,
@@ -113,14 +111,16 @@ def _lage_bretter(b, ev):
 
 
 def _boden_schrauben(b, ev):
-    return ('Von unten je Seite eine Spax {} × {} (Senkkopf, vorn Edelstahl A2) in Stirn- und Heckbrett. '
+    return ('Von unten je Seite eine Spax {} × {} (Senkkopf) in Stirn- und Heckbrett. '
             'Löcher A unten ansenken, die Vorbohrung beim Zusammenbau durch sie bohren.'.format(
                 z(ev('spax_d')), z(ev('spax_l_boden'))))
 
 
-def _spulennut_stirnbrett(b, ev):
-    return ('Spulennut: erst die Spule nachmessen (innen {} × {}, docs/07).'.format(
-        z(ev('es_b')), z(ev('es_h'))))
+def _kufen(b, ev):
+    x0 = b.grund['Boden'][1][0][0]
+    xm = ev('kufe_x0 + kufe_b / 2')
+    return ('Unten zwei gedruckte Kufen (quer) bei X {} und {}, je 3 Spax 4 × 16 A2, '
+            'ihre Löcher als Schablone.'.format(z(xm - x0), z(ev('innen_l') - xm - x0)))
 
 
 BLAETTER_SP = [
@@ -129,28 +129,23 @@ BLAETTER_SP = [
          kanten={'links': 'Vorderkante (Tür vorn)', 'rechts': 'Hinterkante (Tür hinten)'},
          hinweise=[_lage_bretter,
                    _boden_schrauben,
+                   _kufen,
                    'Seitenwandnuten durchgehend (Tischkreissäge). Kanten runden, Schnittkanten und Nuten '
                    'versiegeln.']),
     dict(teil='Stirnbrett', stueck=1, X='+y', Y='+z', massstab=MASSSTAB_LANG,
          blick='von innen (Fallenraum)', seiten={'vorn': 'innen', 'hinten': 'außen'},
          kanten={'unten': 'Unterkante, steht auf dem Boden'},
          hinweise=['Symmetrisch. Nuten auf der Innenseite.',
-                   _spulennut_stirnbrett,
                    'Außen werden die vorderen Führungsschienen angeschraubt. Die Schraublöcher '
                    'durch die Schienen bohren (Bohrplan docs/07).',
                    'Bohrungen E1 und E2 erst beim Zusammenbau bohren: die Riegelbohrung durch die '
-                   'Stangenführung der Riegelführung (Montage, Schritt 9), die Vorbohrungen durch die Löcher '
-                   'im Boden.',
-                   'Innen wird nur die Riegelführung angeschraubt (4 Spax 4 × 20 Edelstahl A2, '
-                   'Bohrlehre_Magnethalter). Das Elektronikgehäuse sitzt seit Rev. 27 am Heckbrett.']),
+                   'Stiftführung (Montage, Schritt 9), die Vorbohrungen durch die Löcher im Boden.']),
     dict(teil='Heckbrett', stueck=1, X='-y', Y='+z', massstab=MASSSTAB_LANG,
          blick='von innen (Fallenraum)', seiten={'vorn': 'innen', 'hinten': 'außen'},
          kanten={'unten': 'Unterkante, steht auf dem Boden'},
          hinweise=['Symmetrisch. Nuten auf der Innenseite, Sacklöcher von außen.',
                    'Außen werden die hinteren Führungsschienen angeschraubt. Die Schraublöcher '
-                   'durch die Schienen bohren (Bohrplan docs/07).',
-                   'Innen sitzen seit Rev. 27 der Magnethalter (2 Spax 4 × 20, Bohrlehre_Magnethalter, nur die '
-                   'unteren Löcher) und das Elektronikgehäuse (2 Spax 4 × 16, Bohrlehre_Gehaeuse).']),
+                   'durch die Schienen bohren (Bohrplan docs/07).']),
     dict(teil='Oberholm_links', gleich=[('Oberholm_rechts', '-x', '+y')], stueck=2,
          X='+x', Y='-y', massstab=MASSSTAB_LANG, titel='Oberholm (links und rechts)',
          blick='von unten', seiten={'vorn': 'unten', 'hinten': 'oben'},
@@ -186,10 +181,8 @@ def _allgemein_sp(b, ev):
         'Dachleisten: Falz {} × {} durchgehend in der Unterseite an der Innenkante (Tischkreissäge mit zwei '
         'Schnitten oder Oberfräse mit Falzfräser). Er bildet mit dem Oberholm die Nut für das Dach.'.format(
             z(ev('dl_falz_y - dl_y0')), z(ev('dach_nut_z1 - innen_h'))),
-        'Eingangsspule (Rahmenantenne des Chip-Lesers): Spulennut {} × {} in der Innenseite des Stirnbretts '
-        'und Quernut {} × {} im Boden unter dem Stirnbrett, Fräser {} mm. Die Spule erst nachmessen, dann '
-        'fräsen.'.format(z(ev('es_nut_b')), z(ev('es_nut_t')), z(ev('es_nut_b')), z(ev('es_boden_t')),
-                         z(ev('es_nut_b'))),
+        'Seit Rev. 28 keine Spulennut mehr im Stirnbrett und keine Quernut im Boden: Die Antenne (Napfspule) '
+        'liegt außen um den Kasten in gedruckten Spulenhaltern.',
         'Zuschnitt ±0,5, Nutlage ±0,3. Die Seitenwände stecken ringsum in den Nuten, die Nuten '
         'aneinanderstoßender Teile müssen fluchten.',
         'Die Zeichnung ist nicht zum Abmessen gedacht, es gelten die Maßzahlen.',
@@ -328,7 +321,6 @@ def modell_aufzeichnen(kf):
     kf.lichtschranke_bauen(b)
     kf.verschraubung_bauen(b)
     kf.chipleser_referenz_bauen(b)
-    kf.eingangsspule_bauen(b)
     return b, ev
 
 

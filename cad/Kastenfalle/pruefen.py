@@ -6,16 +6,16 @@ Aufzeichner nach (Quader, Zylinder und Prismen in mm, Reihenfolge wie im
 Skript) und prüft:
 
   - Überschneidungen zwischen den Führungsschienen, den Teilen der
-    Elektronik, der Eingangsspule mit ihren Abdeckleisten (ab Rev. 23), den
+    Elektronik, den Spulenhaltern und Kufen der Napfspule (ab Rev. 28), den
     Abdeckungen der Lichtschranken und allen anderen Teilen, auf einem Raster
     von 0,5–2 mm
-  - dass die Eingangsspule ringsum in ihren Nuten liegt: Jeder Punkt der
-    Wicklung ist frei von Stirnbrett, Boden, Seitenwänden und Leisten
+  - dass die Napfspule frei im Wickelraum der Spulenhalter liegt: Jeder Punkt
+    der Wicklung ist frei von Spulenhaltern, Deckeln, Holz und Polycarbonat
   - dass jeder Quader, Zylinder und jedes Prisma von klein nach groß
     angegeben ist (sonst bricht Fusion bei der Bemaßung ab)
   - die Klappe des Akkufachs beim Öffnen bis 90°
   - die neuen Druckteile gegen den Bauraum des A1
-  - die Berichte des Skripts zu Dach, Führungsschienen, Elektronik, Eingangsspule
+  - die Berichte des Skripts zu Dach, Führungsschienen, Napfspule, Elektronik
     und Lichtschranken (Zeilen mit "!" sind Fehler)
 
 Aufruf:  python3 pruefen.py        (nur Python 3, keine Pakete, ca. 20 s)
@@ -30,17 +30,18 @@ import sys
 import types
 
 PFAD = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'Kastenfalle.py')
-# Gewollte Überschneidungen (Paare von Teilnamen): Die Riegelstange endet im
-# Hubmagneten (Platzhalter), dort ist sie mit dessen Anker verbunden (Rev. 27).
-ERWARTET = {frozenset(('REF_Hubmagnet', 'Riegelstange'))}
+# Gewollte Überschneidungen (Paare von Teilnamen): Der Riegelstift steckt mit
+# seinem Ende im Hubmagneten (Platzhalter), er ist dessen Anker.
+ERWARTET = {frozenset(('REF_Hubmagnet', 'Riegelstift'))}
 # Baufunktionen in der Reihenfolge von run()
 BAUEN = ['geruest_bauen', 'tuer_bauen', 'riegel_bauen', 'riegel_hinten_bauen', 'lueftung_bauen',
          'lichtschranke_bauen', 'verschraubung_bauen', 'chipleser_referenz_bauen',
-         'ls_bauteile_bauen', 'eingangsspule_bauen', 'gehaeuse_bauen', 'kamera_bauen', 'lesemodul_bauen',
+         'ls_bauteile_bauen', 'spulenhalter_bauen', 'kufen_bauen', 'gehaeuse_bauen', 'kamera_bauen',
+         'lesemodul_bauen',
          'kabelkanal_bauen', 'ls_abdeckungen_bauen']
 NEU_PRAEFIX = ('Fuehrung_', 'Gehaeuse_', 'Deckel_', 'Klappe_', 'Fuss_', 'Kamerahaube', 'Scharnierstift', 'REF_LS_',
-               'Abdeckung_LS_', 'Spulenleiste_', 'REF_Eingangsspule', 'REF_Lesemodul',
-               'Daempfer_', 'Tuer', 'Riegelstange', 'Riegelfuehrung', 'Rohr_', 'Magnethalter', 'Dach')
+               'Abdeckung_LS_', 'Spulenhalter_', 'Kufe_', 'REF_Napfspule', 'REF_Lesemodul',
+               'Daempfer_', 'Tuer', 'Riegelstift', 'Magnethalter', 'Dach')
 
 
 def laden():
@@ -260,47 +261,45 @@ def ueberschneidungen(b, neu):
 
 
 def klappe_pruefen(b, werte):
-    """Klappe öffnen: Punkte der Klappe um die Scharnierachse drehen. Seit Rev. 27
-    sitzt das Gehäuse am Heck (gedreht): Die Achse liegt bei innen_l - sch_x, die
-    Klappe liegt davor (zur Tür hin) und schwenkt zum Heckbrett."""
+    """Klappe öffnen: Punkte der Klappe um die Scharnierachse drehen."""
     fehler = 0
     klappe = b.teile['Klappe_Akkufach']
-    ax, az = werte['innen_l'] - werte['sch_x'], werte['sch_z']
+    ax, az = werte['sch_x'], werte['sch_z']
     lo, hi = aabb(klappe)
     punkte = [p for p in raster(lo, hi, 1.5) if im_teil(klappe, p)]
-    hindernisse = [b.teile[n] for n in ('Gehaeuse_Elektronik', 'Heckbrett', 'Deckel_Elektronik', 'Scharnierstift')]
+    hindernisse = [b.teile[n] for n in ('Gehaeuse_Elektronik', 'Stirnbrett', 'Deckel_Elektronik', 'Scharnierstift')]
     print('\nKlappe öffnen ({} Punkte):'.format(len(punkte)))
     for grad in (5, 15, 30, 45, 60, 75, 90, 95):
         w = math.radians(grad)
         kollision = 0
         for p in punkte:
             dx, dz = p['x'] - ax, p['z'] - az
-            q = {'x': ax + dx * math.cos(w) + dz * math.sin(w), 'y': p['y'],
-                 'z': az - dx * math.sin(w) + dz * math.cos(w)}
+            q = {'x': ax + dx * math.cos(w) - dz * math.sin(w), 'y': p['y'],
+                 'z': az + dx * math.sin(w) + dz * math.cos(w)}
             if any(im_teil(t, q) for t in hindernisse):
                 kollision += 1
         if grad <= 90 and kollision:
             fehler += 1
         print('  {:3d}°: {} Punkte stoßen an{}'.format(
             grad, kollision, '  FEHLER' if grad <= 90 and kollision else
-            '  (lehnt am Heckbrett)' if kollision else ''))
+            '  (lehnt am Stirnbrett)' if kollision else ''))
     return fehler
 
 
 def spule_in_nut(b):
-    """Jeder Punkt der Wicklung (Raster 0,5 mm in der Spulenebene) liegt frei von
-    allen Teilen außer ihr selbst: Die Nuten sind groß genug. Gibt die Zahl der
-    Fehler zurück."""
-    spule = b.teile['REF_Eingangsspule']
+    """Jeder Punkt der Wicklung (Raster 0,5 mm) liegt frei von allen Teilen
+    außer ihr selbst: Der Wickelraum der Spulenhalter ist groß genug. Gibt die
+    Zahl der Fehler zurück."""
+    spule = b.teile['REF_Napfspule']
     lo, hi = aabb(spule)
     punkte = [p for p in raster(lo, hi, 0.5) if im_teil(spule, p)]
-    andere = [t for n, t in b.teile.items() if n != 'REF_Eingangsspule']
+    andere = [t for n, t in b.teile.items() if n != 'REF_Napfspule']
     treffer = {}
     for p in punkte:
         for t in andere:
             if im_teil(t, p):
                 treffer[t.name] = treffer.get(t.name, 0) + 1
-    print('\nEingangsspule in der Nut ({} Punkte): {}'.format(
+    print('\nNapfspule im Wickelraum ({} Punkte): {}'.format(
         len(punkte), 'frei' if not treffer else ', '.join('{} {} Punkte FEHLER'.format(n, k)
                                                           for n, k in sorted(treffer.items()))))
     return len(treffer)
@@ -326,7 +325,7 @@ def modell_pruefen(kf, ev, werte):
 
     print('\nDruckteile (AABB in mm):')
     for n in sorted(neu):
-        if n.startswith(('REF_', 'Dach', 'Rohr_')) or n in ('Scharnierstift', 'Riegelstange'):   # Platten, Kaufteile
+        if n.startswith(('REF_', 'Dach')) or n == 'Scharnierstift':     # Dach und Dachleisten: Platten
             continue
         lo, hi = aabb(b.teile[n])
         d = [hi[m] - lo[m] for m in 'xyz']
@@ -334,8 +333,8 @@ def modell_pruefen(kf, ev, werte):
             fehler += 1
         print('  {:30s} {:6.1f} x {:6.1f} x {:6.1f}{}'.format(n, *d, '  ZU GROSS' if max(d) > 250 else ''))
 
-    print('\nBericht Dach, Führungsschienen, Eingangsspule, Elektronik und Lichtschranken:')
-    zeilen = (kf.hinweise_dach(b) + kf.hinweise_fuehrung(b) + kf.hinweise_eingangsspule(b)
+    print('\nBericht Dach, Führungsschienen, Napfspule, Elektronik und Lichtschranken:')
+    zeilen = (kf.hinweise_dach(b) + kf.hinweise_fuehrung(b) + kf.hinweise_napfspule(b)
               + kf.hinweise_elektronik(b) + kf.hinweise_lichtschranken(b))
     for zeile in zeilen:
         fehler += zeile.startswith('!')
