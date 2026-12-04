@@ -58,6 +58,14 @@ Zwei Testplatten mit von unten eingefräster Antenne: Platte R mit der gekauften
 
 23. **Eingangsspule (gekaufte Rahmenantenne 35,5 × 36 cm):** Vor dem Fräsen nachmessen und unten eintragen: welche Seite 35,5 und welche 36 cm misst (innen frei), Breite und Dicke der Wicklung, Eckradius, wo die Zuleitung abgeht und wie lang sie ist, Typ des Readers (Versorgung, Strom, UART-Format), Induktivität und Gleichstromwiderstand der Spule. Freifeld-Reichweite einmal auf dem Tisch: Testchip 2 × 12 mm längs zur Spulenachse, in der Mitte und 5 cm vom Rand, Abstand vor der Spulenebene, Messart notieren, fern von PC und Netzteil. Dann am liegenden Stirnbrett probelesen (Spule in der Nut, kurze Zuleitung). **Seit Rev. 27** ist die Zuleitung ca. 85 cm lang (verdrillt, im GFK-Rohr über das Dach), Gehäuse, Akku und Hubmagnet sitzen hinten, 67–72 cm hinter der Spule: Induktivität und Resonanz mit der langen Zuleitung messen und den Schwingkreis neu abgleichen. **Im fertigen Aufbau** (Akku im Fach, Gehäuse, Hubmagnet, Schrauben, Zuleitung verlegt): abgleichen, soweit das Modul es zulässt, und den Testchip am Stab durch die Türöffnung führen, 5, 10 und 15 cm hoch, mittig und 5 cm links und rechts, längs und 30° geneigt. Einmal mit und einmal ohne Akku im Fach, einmal mit eingeschalteter Kamera bzw. Modem (stört die 5-V-Schiene?). Vergleich mit dem Tisch: Wie viel Reichweite kosten die lange Zuleitung und der fertige Aufbau? Wie weit vor und hinter der Spulenebene liest es? Ergebnis unten im Messprotokoll.
 
+24. **Ausgeschalteter Hubmagnet an der Spule (Spulenhalterung, Wunsch des Entwicklers 04.12.2026):** Klären, ob der stromlose Hubmagnet in der Lage bis Rev. 26 (direkt hinter dem Stirnbrett) die Eingangsspule stört. Davon hängt ab, ob der Riegel wieder nach vorn darf oder die GFK-Stange von Rev. 27 nötig ist ([07](07-kastenfalle.md#am-heck-weit-weg-von-der-spule-rev-27)). Bis dahin nichts in `main` übernehmen.
+    - **Aufbau:** Spule in der Spulenhalterung mit dem eigenen Reader, Versorgung aus dem Akku wie im Einsatz (kein Labornetzteil). Im Umkreis von 50 cm kein Metall außer dem Magneten, kein Metalltisch. Zuleitung und Box mit Klebeband festlegen, zwischen den Messungen nur den Magneten bewegen. Magnet auf einem Klotz aus Holz, Pappe oder Styropor, seine Anschlussleitungen kurz und verdrillt.
+    - **Magnet:** der vorgesehene Zughubmagnet oder ein ähnlich großer, Typ und Maße notieren. **Lage P1** wie bis Rev. 26: mittig, Magnetmitte ca. 86 mm unter der Mitte des oberen Schenkels, 3 cm hinter der Spulenebene, Achse quer zur Spulenebene (zeigt durch die Öffnung).
+    - **Je Lage messen:** (1) Reichweite: Testchip 2 × 12 mm längs zur Spulenachse in der Spulenmitte langsam von vorn annähern, d_ein dreimal; einmal auch 10 cm über dem unteren Schenkel (Höhe der Katze). (2) Strom des Readers mit dem Multimeter in der Versorgung. (3) LCR-Meter an der Spule (vom Reader abgeklemmt, 100 kHz): L und Q bzw. ESR.
+    - **Reihenfolge:** ohne Magnet (Bezug) – P1, Anschlüsse offen – P1 mit Freilaufdiode direkt über den Anschlüssen (wie auf der Steuerplatine, SS34; bei ausgeschaltetem MOSFET bildet sie mit der Magnetspule eine Schleife) – P1 mit Diode und Stahlstift Ø 5 durch die Öffnung (wie bis Rev. 26) – in der Spulenebene (ungünstigster Fall) – 10, 20 und 30 cm hinter der Spulenebene auf gleicher Höhe – zum Schluss noch einmal ohne Magnet (zeigt, ob sich sonst etwas verschoben hat). In der Bezugslage und in P1 mit Diode zusätzlich d_max (9 von 10).
+    - **Erwartung laut Modell** (`sim/boxabstand.py`, Spule wie in der Halterung): In P1 ist das Feld so stark wie in der Spulenmitte (ca. 116 %), 10 cm dahinter 73 %, 20 cm 33 %, 30 cm 16 %, an der Lage von Rev. 27 (ca. 70 cm) ca. 2 %. Die Verstimmung durch einen Körper dieser Größe schätzt das Modell winzig (unter 0,02 %, ca. 10 Hz). Nicht gerechnet sind die Verluste durch Wirbelströme und Ummagnetisieren im Stahl und die Diode als Schleife. Sie zeigen sich als kleineres Q, geänderter Strom und kürzere Reichweite, genau das misst der Test.
+    - **Bewertung (Vorschlag, entscheidet der Entwickler):** Liest es in P1 mit Diode höchstens ca. 1 cm bzw. 10 % kürzer als ohne Magnet und ändern sich L und Q um höchstens wenige Prozent, ist der ausgeschaltete Magnet vorn unkritisch. Ergebnis unten in [Spulenhalterung: ausgeschalteter Hubmagnet](#spulenhalterung-ausgeschalteter-hubmagnet).
+
 ## Moduldaten (gemessen)
 
 Aus der Inbetriebnahme, siehe [09](09-testbox.md).
@@ -301,6 +309,22 @@ Gedruckte Teile aus `cad/Spulenhalterung/Spulenhalterung.py` mit der fertig gewi
 |---|---|---|---|
 | 02.12.2026 | Rahmen und Deckel (Rev. 3) mit der eingelegten Spule | Breite passt, in der Höhe wird die Spule im Rahmen **zusammengedrückt**. Die Nut muss ca. 1,2 cm höher sein (Angabe des Entwicklers, Spule nicht nachgemessen) | Rev. 5: `OBEN_LAENGER` 12 mm. Nur die oberen Teile werden länger: Rahmen_A_oben, Rahmen_B_oben, Deckel_A_oben, Deckel_B_oben neu drucken. Die unteren Rahmen_A, Rahmen_B, Deckel_A, Deckel_B, Standfüße, Keile und Riegel bleiben. Nut außen 364 × 366 statt 364 × 354 mm |
 | offen | Spule außen nachmessen (Breite und Höhe), vor dem Druck der oberen Teile | – | Nut außen 366 mm hoch: mit 2 mm Spiel je Seite für ca. 362 mm Spule. Ist die Spule höher, `OBEN_LAENGER` entsprechend vergrößern |
+
+## Spulenhalterung: ausgeschalteter Hubmagnet
+
+Schritt 24. Reader, Akku, Testchip und Magnet (Typ, Maße) in die erste Zeile. Abstand = Magnetmitte bis Spulenebene, Höhe = Magnetmitte unter der Mitte des oberen Schenkels. d_ein als Mittel aus drei Annäherungen.
+
+| Datum | Lage | Abstand / Höhe | Anschlüsse | Stahlstift | d_ein Mitte (cm) | d_ein 10 cm über unten (cm) | d_max (cm) | Strom Reader (mA) | L (µH) | Q bzw. ESR | Bemerkung |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| offen | ohne Magnet (Bezug) | – | – | – | | | | | | | |
+| offen | P1 | 3 cm / 86 mm | offen | nein | | | – | | | | |
+| offen | P1 | 3 cm / 86 mm | Diode SS34 | nein | | | | | | | |
+| offen | P1 | 3 cm / 86 mm | Diode SS34 | ja | | | – | | | | |
+| offen | Spulenebene | 0 / 86 mm | Diode SS34 | nein | | | – | | | | |
+| offen | hinten | 10 cm / 86 mm | Diode SS34 | nein | | | – | | | | |
+| offen | hinten | 20 cm / 86 mm | Diode SS34 | nein | | | – | | | | |
+| offen | hinten | 30 cm / 86 mm | Diode SS34 | nein | | | – | | | | |
+| offen | ohne Magnet (Kontrolle) | – | – | – | | | | | | | |
 
 ## Leitwände: Passprobe
 

@@ -581,3 +581,4 @@ Bis Rev. 22 wählten `STUFE` und `BODENSPULE` im Skript zwischen Dachantenne 100
 9. **Polycarbonat:** im Warenkorb nur das Dach auf 763 × 336 mm mit dem Lochbild von Rev. 27 ändern (95 Löcher, drei fehlen hinten), ohne Schraublöcher ([Bestellung](#bestellung-polycarbonat)).
 10. **Spannen ohne Griff am Magneten (Rev. 27):** Die Kupplung sitzt hinten unter dem Gehäuse. Taster gedrückt halten zieht den Riegel (Firmware), oder ein Griff an der Kupplung ([Auslösemechanik](#auslösemechanik-riegel-am-hubmagneten)). Noch nicht entschieden.
 11. **GFK-Teile:** Stange Ø 5 und Rohre 8 × 6 kaufen, Passung im Rohr und in den gedruckten Sockeln mit einer Probe prüfen, bevor die Halter gedruckt werden.
+12. **Stört der ausgeschaltete Magnet vorn?** Der Entwickler misst das an der Spulenhalterung ([06](06-testplan.md), Schritt 24). Stört er nicht, könnte der Riegel wieder nach vorn (Elektronik bleibt hinten). Bis dahin bleibt Rev. 27 auf dem Zweig, nichts in `main`.
