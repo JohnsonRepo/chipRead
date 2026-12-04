@@ -21,7 +21,8 @@
 #     Abschnitte geteilt, die auf den A1 passen, der Magnethalter auf dem
 #     Dach, das Elektronikgehäuse mit Deckel und Klappe auf zwei Füßen, die
 #     Kamerahaube darunter, der Wickelrahmen der Napfspule aus vier Ecken
-#     (Wickelrahmen_, oben mit einem Steg unter dem Dach), die Abdeckungen der
+#     (Wickelrahmen_, oben mit einem Steg unter dem Dach) mit vier Flachdübeln
+#     an den Stößen (Wickelrahmen_Duebel_), die Abdeckungen der
 #     Lichtschranken und die Bohrlehren (PLA, ausgeblendet).
 #   - Kaufteile: Riegelstift (Stahl), zwei Steckbolzen (Stahl), Scharnierstift.
 #   - Elektronik: REF_-Platzhalter der Schaltung aus docs/10 (Akku, Akkuplatte,
@@ -89,7 +90,7 @@
 import adsk.core, adsk.fusion, traceback, math, os
 
 SKRIPT_NAME = 'Kastenfalle'   # = Dateiname des Skripts
-REVISION = 30                 # bei jeder Änderung hochzählen
+REVISION = 31                 # bei jeder Änderung hochzählen
 # r2: Dach aus Polycarbonat statt Spanplatte, getragen von zwei Dachleisten
 #     (Spanplatte) oben innen. Lüftungslöcher nur noch in Polycarbonat
 #     (Seitenwände und Dach), Ø 10 statt 8, höchstens 30 mm. Rückwand ohne Löcher.
@@ -286,6 +287,18 @@ REVISION = 30                 # bei jeder Änderung hochzählen
 #     Zusammenbau: Boden und Stirnbrett, Rahmen in die Bodennut, Seitenwände von hinten
 #     durch den Rahmen, Oberholme von oben, Dach von hinten über den Steg, dann Heckbrett
 #     und Dachleisten. Ausbauen lässt sich die Spule nur durch Zerlegen.
+# r31: Flachdübel an den Stößen des Wickelrahmens (04.12.2026, auf Nachfrage des
+#     Entwicklers, wie die Ecken zum Wickeln verbunden werden; angeboten waren Zapfen an
+#     der einen Ecke). Bis Rev. 30 waren sie nur stumpf gestoßen und verklebt; das
+#     Wickelbrett ist je Seite 0,5 mm kleiner als die Öffnung, die Ecken konnten also bis
+#     0,5 mm versetzt liegen (Stufe am Kanalgrund, scheuert am Lack). Ein angeformter
+#     Zapfen säße an der Rückseite, beim Druck also oben, und hinge 8 mm frei über (vorn
+#     liegt an den Seiten der Kanal). Deshalb hat jeder Stoß eine Tasche, die in beide
+#     Ecken reicht und nach hinten offen ist (ohne Stützen), und einen losen Flachdübel
+#     16 x 1,8 x 3,5 mm (Wickelrahmen_Duebel_*, flach gedruckt). Rahmen mit der
+#     Vorderseite auf den Tisch um das Wickelbrett, Dübel mit 2K-Epoxid von oben in die
+#     Taschen, Reihenfolge egal. Die Dübel richten den Kanalgrund quer zum Schenkel aus.
+#     Die Ecken bleiben so groß wie in Rev. 30, am Holz ändert sich nichts.
 
 BAURAUM_MM = 256.0            # Bambu Lab A1
 EPS = 1e-6                    # cm
@@ -415,6 +428,10 @@ PARAMETER = [
     ('sr_steg_r',       '2 mm',    'mm', 'Steg unter dem Dach: hintere Unterkante gerundet'),
     ('sr_steg_fase',    '1 mm',    'mm', 'Steg unter dem Dach: vordere Unterkante gefast (liegt beim Druck auf dem Bett)'),
     ('sr_ende_ab',      '6 mm',    'mm', 'Spulenenden verlassen den Kanal am rechten Schenkel so weit unter dem Oberholm'),
+    ('sr_duebel_l',     '16 mm',   'mm', 'Wickelrahmen: Flachdübel an jedem Stoß, lang (je Hälfte in einer Ecke)'),
+    ('sr_duebel_b',     '1.8 mm',  'mm', 'Wickelrahmen: Flachdübel breit, quer zum Schenkel in der Rahmenebene (richtet den Kanalgrund aus)'),
+    ('sr_duebel_h',     '3.5 mm',  'mm', 'Wickelrahmen: Flachdübel hoch, von der Rückseite nach vorn (die Taschen sind nach hinten offen)'),
+    ('sr_duebel_spiel', '0.15 mm', 'mm', 'Wickelrahmen: Spiel der Taschen je Seite (Passprobe der Napfstation: 2,2 im 2,5-Schlitz ging leicht)'),
     # Lichtschranken A (Eingang) und B (Napf), Sender und Empfänger außen
     ('ls_abst',   '100 mm', 'mm', 'Lichtschranke B vor dem Heckbrett'),
     ('ls_a_x',    '175 mm', 'mm', 'Lichtschranke A hinter dem Stirnbrett, startet die Videoaufnahme (docs/10)'),
@@ -673,6 +690,9 @@ ABGELEITET = [
     ('nw_ui',       'sr_ui - sr_grund',             'Wicklung unten, Oberseite (z)'),
     ('nw_ua',       'nw_ui - ns_w',                 'Wicklung unten, Unterseite (z)'),
     ('sr_ende_z',   'holm_z0 - sr_ende_ab',         'Spulenenden (z): verlassen den Kanal am rechten Schenkel, unter dem Oberholm'),
+    ('sr_duebel_ys', '(sr_iy + sr_y) / 2',          'Flachdübel an den Stößen der Seiten: Mitte quer (|y|)'),
+    ('sr_duebel_zo', '(sr_oi + sr_steg_r + sr_z2) / 2', 'Flachdübel im Steg (Stoß oben): Mitte quer (z), über der Rundung'),
+    ('sr_duebel_zu', '(nw_ui + sr_fz0) / 2',        'Flachdübel im Füllstück (Stoß unten): Mitte quer (z)'),
 ]
 
 # Stellungen, die von abgeleiteten Größen abhängen (werden zuletzt angelegt).
@@ -1740,6 +1760,16 @@ def ls_bauteile_bauen(b):
 # rechts, oben/unten). Stöße oben und unten in der Mitte, an den Seiten bei sr_zm.
 SR_ECKEN = [('oben_links', 1, 'oben'), ('oben_rechts', -1, 'oben'),
             ('unten_links', 1, 'unten'), ('unten_rechts', -1, 'unten')]
+# Stöße der Ecken (Rev. 31): An jedem Stoß eine Tasche, die in beide Ecken reicht und
+# nach hinten offen ist, darin ein loser Flachdübel (Wickelrahmen_Duebel_<Stoß>).
+# Verklebt wird mit der Vorderseite auf dem Tisch, die Dübel kommen von oben. Sie
+# richten den Kanalgrund quer zum Schenkel aus, längs schließt der Stoß. Angeformte
+# Zapfen hingen beim Druck (Rückseite oben) 8 mm frei über.
+# (Stoß, Ecken, Achse längs, Lage des Stoßes, Mitte quer, Rückseite x an dieser Stelle)
+SR_STOESSE = [('oben', ('oben_links', 'oben_rechts'), 'y', '0 mm', 'sr_duebel_zo', 'sr_x2'),
+              ('unten', ('unten_links', 'unten_rechts'), 'y', '0 mm', 'sr_duebel_zu', 'sr_x1'),
+              ('links', ('oben_links', 'unten_links'), 'z', 'sr_zm', 'sr_duebel_ys', 'sr_x2'),
+              ('rechts', ('oben_rechts', 'unten_rechts'), 'z', 'sr_zm', '-sr_duebel_ys', 'sr_x2')]
 # Spulenenden: Sie verlassen den Kanal am Schenkel dieser Seite (-1 = rechts, dort
 # liegt das Elektronikfach) bei sr_ende_z nach außen, unter dem Oberholm durch
 NS_ENDEN_SEITE = -1
@@ -1765,6 +1795,35 @@ def sr_quer(vz, innen, aussen):
     return '-({})'.format(aussen), '-({})'.format(innen)
 
 
+def sr_duebel_quader(stoss, tasche):
+    """Flachdübel (tasche=False) bzw. Tasche (tasche=True) an einem Stoß als
+    (x0, x1, y0, y1, z0, z1), Ausdrücke, klein vor groß. Die Tasche reicht je
+    sr_duebel_l / 2 + Spiel in beide Ecken und ist nach hinten (xr) offen; der
+    Dübel sitzt darin mit sr_duebel_spiel ringsum, hinten bündig."""
+    _, _, laengs, s, c, xr = stoss
+    sp = ' + sr_duebel_spiel' if tasche else ''
+    sm = ' - sr_duebel_spiel' if tasche else ''
+    x = ('{} - sr_duebel_h{}'.format(xr, sm), '{} + 1 mm'.format(xr) if tasche else xr)
+    lg = ('{} - sr_duebel_l / 2{}'.format(s, sm), '{} + sr_duebel_l / 2{}'.format(s, sp))
+    q = ('({}) - sr_duebel_b / 2{}'.format(c, sm), '({}) + sr_duebel_b / 2{}'.format(c, sp))
+    y, z = (lg, q) if laengs == 'y' else (q, lg)
+    return x + y + z
+
+
+def sr_duebel_waende(b):
+    """Dünnste Wand neben der Tasche je Stoß in mm: (quer innen, quer außen,
+    Boden nach vorn bzw. zum Kanal)."""
+    mm = b.mm
+    t = mm('sr_duebel_b / 2 + sr_duebel_spiel')
+    boden = mm('sr_x2 - sr_duebel_h - sr_duebel_spiel - sr_kx1')        # bis zum Kanal
+    ys, zo, zu = mm('sr_duebel_ys'), mm('sr_duebel_zo'), mm('sr_duebel_zu')
+    seite = (ys - t - mm('sr_iy'), mm('sr_y') - ys - t, boden)
+    return {'oben': (zo - t - mm('sr_oi + sr_steg_r'), mm('sr_z2') - zo - t, boden),
+            'unten': (zu - t - mm('nw_ui'), mm('sr_fz0') - zu - t,
+                      mm('sr_x1 - sr_duebel_h - sr_duebel_spiel - sr_x0')),
+            'links': seite, 'rechts': seite}
+
+
 def sr_ecken():
     """Mitten der Rundungen am Kanalgrund (y, z) als Ausdrücke, je Rahmenecke."""
     return {name: ('nw_yi - sr_radius' if vz > 0 else '-(nw_yi - sr_radius)',
@@ -1779,7 +1838,8 @@ def wickelrahmen_bauen(b):
     gedruckten Rahmen gewickelt, mit Silikon vergossen und als fertige Spule
     eingebaut. Sie verformt sich nicht.
 
-    Vier Ecken (PETG oder ASA), stumpf gestoßen und verklebt. Der Kanal
+    Vier Ecken (PETG oder ASA), stumpf gestoßen, mit Flachdübeln (Rev. 31)
+    und verklebt. Der Kanal
     (ns_t breit) ist nach außen offen, sein Grund ist an den Ecken gerundet
     (sr_radius). Gewickelt wird auf dem Wickelbrett, das die Schenkel von
     innen stützt; die Wicklung liegt am Kanalgrund, darüber sr_sil Silikon
@@ -1790,7 +1850,9 @@ def wickelrahmen_bauen(b):
     Füllstücke schließen die Bodennut zwischen den Seitenwänden bis knapp
     unter die Oberfläche und den Schlitz unter den Oberholmen bis knapp über
     ihre Unterseite: Die Katze sieht nur glatte Flächen. Alle Teile liegen
-    mit der Vorderseite flach auf dem Druckbett.
+    mit der Vorderseite flach auf dem Druckbett. Ab Rev. 31 hat jeder Stoß
+    eine Tasche in beiden Ecken, nach hinten (beim Druck oben) offen, ohne
+    Stützen, und einen losen Flachdübel (SR_STOESSE).
 
     Zusammenbau: Rahmen in die Bodennut stellen, Seitenwände von hinten durch
     den Rahmen in ihre Nuten schieben, Oberholme von oben aufsetzen (ihre
@@ -1852,6 +1914,15 @@ def wickelrahmen_bauen(b):
             # Füllstück: schließt die Bodennut zwischen den Seitenwänden bis knapp unter die Oberfläche
             yf = sr_quer(vz, '0 mm', 'sr_fy')
             b.quader(t + '_Fuellung', 'sr_x0', 'sr_x1', yf[0], yf[1], 'sr_ui - sr_grund / 2', 'sr_fz0', DAZU, t)
+
+    # Flachdübel an den Stößen (Rev. 31): Tasche in beiden Ecken, nach hinten offen
+    for stoss in SR_STOESSE:
+        name, paar = stoss[:2]
+        q = sr_duebel_quader(stoss, True)
+        for ecke in paar:
+            b.quader('Wickelrahmen_{}_Tasche_{}'.format(ecke, name), *q, WEG, 'Wickelrahmen_' + ecke)
+        d = 'Wickelrahmen_Duebel_' + name
+        b.quader(d, *sr_duebel_quader(stoss, False), NEU, d)
 
     # Wicklung als Platzhalter (Kupfer), am Grund des Kanals
     b.quader('REF_Napfspule', 'sr_kx0', 'sr_kx1', '-nw_ya', 'nw_ya', 'nw_ua', 'nw_oa', NEU, 'REF_Napfspule')
@@ -2682,8 +2753,8 @@ def abstand_wicklung(b, x, y, z0, z1):
 
 
 def hinweise_napfspule(b):
-    """Bericht zur Napfspule (Rev. 30): Lage, Wickelrahmen, Wicklung,
-    Spulennuten, Füllstücke, Zusammenbau, Kabel, Metall und Elektronik in
+    """Bericht zur Napfspule (Rev. 30/31): Lage, Wickelrahmen, Wicklung,
+    Stöße mit Flachdübeln, Spulennuten, Füllstücke, Zusammenbau, Kabel, Metall und Elektronik in
     Spulennähe. Nur Parameter und Lagen, läuft also auch ohne Fusion."""
     mm, w = b.mm, b.wert
     ok = lambda bedingung: '' if bedingung else '! '
@@ -2727,13 +2798,26 @@ def hinweise_napfspule(b):
     wb = wickelbrett(b)
     h.append('{}Wickeln: Ecken um das Wickelbrett legen (Spanplattenrest {:.0f} x {:.0f} mm, oben an beiden Ecken '
              '{:.0f} x {:.0f} mm ausgeklinkt für die Füllstücke unter den Oberholmen, je Seite 0,5 mm kleiner als die '
-             'Öffnung), flach auf den Tisch, Stöße verkleben (2K-Epoxid), am besten auf einem Drehteller wickeln. '
+             'Öffnung), Vorderseite auf den Tisch, Flachdübel in die Stöße und verkleben (2K-Epoxid), am besten auf '
+             'einem Drehteller wickeln. '
              'Das Brett stützt die Schenkel gegen den Zug des Drahts. Induktivität messen, Windungen anpassen, '
              'dann Silikon (neutral vernetzend, nicht essigsauer) in den Kanal, am Steg bis zur Oberkante, glatt '
              'abziehen, 2 bis 3 Tage aushärten lassen, Brett nach vorn herausziehen. Wände: Grund {:.1f} mm, vorn '
              '{:.1f}, hinten in den Nuten {:.1f}, sonst {:.1f} mm'.format(
                  ok(mm('sr_grund') >= 1.2 and mm('sr_wand') >= 1.2), wb[0], wb[1], wb[2], wb[3], mm('sr_grund'),
                  mm('sr_wand'), mm('sr_x1 - sr_kx1'), mm('sr_x2 - sr_kx1')))
+    waende = sr_duebel_waende(b)
+    duenn = min(min(v) for v in waende.values())
+    h.append('{}Stöße (Rev. 31): stumpf, an jedem eine Tasche, die je {:.0f} mm in beide Ecken reicht und nach hinten '
+             'offen ist, darin ein loser Flachdübel {:.0f} x {:.1f} x {:.1f} mm ({:.2f} mm Spiel je Seite, flach '
+             'drucken; notfalls ein Stück Filament 1,75). Zum Verkleben liegt der Rahmen mit der Vorderseite auf dem '
+             'Tisch um das Wickelbrett, die Dübel kommen von oben, Reihenfolge egal. Sie richten den Kanalgrund quer '
+             'zum Schenkel aus, keine Stufe für den Draht. Stoßflächen und Dübel anschleifen, 2K-Epoxid, nichts in '
+             'den Kanal; am Steg (Rückseite zum Napf) die Tasche bündig verfüllen. Dünnste Wand neben einer Tasche '
+             '{:.1f} mm (oben {:.1f}, unten {:.1f}, Seiten {:.1f})'.format(
+                 ok(duenn >= 1.2 - 0.01), mm('sr_duebel_l / 2'), mm('sr_duebel_l'), mm('sr_duebel_b'),
+                 mm('sr_duebel_h'), mm('sr_duebel_spiel'), duenn, min(waende['oben']), min(waende['unten']),
+                 min(waende['links'])))
     # Spulennuten
     rest_b, rest_h = mm('span_d - bn_t'), mm('holm_h - bn_t')
     spiel = mm('(bn_b - (sr_x1 - sr_x0)) / 2')
@@ -2803,9 +2887,11 @@ def hinweise_napfspule(b):
     masse = napfspule_masse(b)
     gross = max(l for _, l, _, _ in masse)
     h.append('{}Druckteile Napfspule (PETG oder ASA): 4 Rahmenecken bis {:.0f} x {:.0f} x {:.0f} mm, größtes Maß '
-             '{:.0f} mm. Mit der Vorderseite auf das Druckbett (die Fase am Steg liegt unten), ohne '
-             'Stützen'.format(ok(gross <= BAURAUM_MM - 6), max(m[1] for m in masse), max(m[2] for m in masse),
-                              max(m[3] for m in masse), gross))
+             '{:.0f} mm, mit der Vorderseite auf das Druckbett (die Fase am Steg liegt unten, die Taschen der Dübel '
+             'oben offen), ohne Stützen; 4 Flachdübel {:.0f} x {:.1f} x {:.1f} mm, flach ({:.1f} mm hoch)'.format(
+                 ok(gross <= BAURAUM_MM - 6), max(m[1] for m in masse), max(m[2] for m in masse),
+                 max(m[3] for m in masse), gross, mm('sr_duebel_l'), mm('sr_duebel_h'), mm('sr_duebel_b'),
+                 mm('sr_duebel_b')))
     return h
 
 
