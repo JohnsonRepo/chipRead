@@ -4,7 +4,8 @@ Anlass: Der Test des Entwicklers (04.12.2026) zeigt, dass ein kurzer Durchgang
 durch die Eingangsspule nicht immer für eine Lesung reicht. Am Napf frisst die
 Katze einige Sekunden, der Leser hat dann viele Versuche. Dieses Skript
 vergleicht, wo eine Antenne am Napf sitzen kann, und legt die Napfspule von
-CAD Rev. 28 fest (Ring außen um den Kasten, cad/Kastenfalle).
+CAD Rev. 28 fest (außen um den Kasten, cad/Kastenfalle; seit Rev. 29 im
+Wickelrahmen, unten in einer Nut im Boden).
 
 Koordinaten wie im CAD-Modell der Kastenfalle, in mm:
   x = Länge, 0 = Innenseite Stirnbrett (Tür vorn), 750 = Innenseite Heckbrett
@@ -52,9 +53,10 @@ NAPF_X = INNEN_L - NAPF_ABST
 # Gekaufte Rahmenantenne (Drahtmitte), wie bis Rev. 27 im Stirnbrett
 G_B, G_H, G_Z0 = 358, 363, -9.5
 
-# Napfspule Rev. 28: Ring außen um den Kasten, Drahtmitte (CAD: sp_yi/sp_oi/sp_ui + ns_w/2)
+# Napfspule Rev. 29: Wickelrahmen außen um den Kasten, unten in der Bodennut,
+# Drahtmitte (CAD: nw_yi/nw_oi/nw_ui + ns_w/2; Rev. 28 im Ring: 407 x 295, Mitte 125)
 NS_X = 575                   # Ebene zwischen den Lüftungsspalten bei 550 und 600 mm
-NS_B, NS_H, NS_ZM = 407, 295, 125
+NS_B, NS_H, NS_ZM = 406, 294, 131
 
 TELEGRAMM_MS = 128 / (134.2e3 / 32) * 1e3
 
@@ -103,7 +105,7 @@ def varianten():
          nacken_fressen(INNEN_L + 19 + 70)),
         ('C  Innenrahmen 300 x 230 vor dem Napf (neu gewickelt)', rahmen(570, 300, 230, 123), nacken_fressen()),
         ('M  Mittelbrett mit gekaufter Spule, 150 mm vor dem Heckbrett', gekauft(600), nacken_fressen()),
-        ('D  Napfspule Rev. 28: Ring außen um den Kasten bei x = {}'.format(NS_X), napfspule(), nacken_fressen()),
+        ('D  Napfspule Rev. 29: Wickelrahmen um den Kasten bei x = {}'.format(NS_X), napfspule(), nacken_fressen()),
     ]
 
 
@@ -142,7 +144,7 @@ def main():
     print('Feld auf der Achse relativ zur Mitte: ' + ', '.join(
         '{:.0f} cm {:.0f} %'.format(d, 100 * abs(g.feld(np.array([[d * 10 * MM, 0, zm]]))[0][0]) / b0)
         for d in (10, 15, 20)))
-    print('Napfspule Rev. 28: {} x {} mm Drahtmitte, Mitte {} mm hoch, N = {:.1f} für 570 µH '
+    print('Napfspule Rev. 29: {} x {} mm Drahtmitte, Mitte {} mm hoch, N = {:.1f} für 570 µH '
           '(mit dem LCR-Meter abgleichen)'.format(NS_B, NS_H, NS_ZM, napfspule().N))
     print()
 

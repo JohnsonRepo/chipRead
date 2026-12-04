@@ -49,6 +49,7 @@ ZWECK = [
     (r'^Schraube_Boden_', 'Durchgang für die Spax in Stirn- bzw. Heckbrett, von unten ansenken (Senkkopf)'),
     (r'^Vorbohrung_Boden_', 'Vorbohrung für die Spax vom Boden. Beim Zusammenbau durch die Bohrung im Boden bohren'),
     (r'_Oeffnung$',       'Türöffnung'),
+    (r'^Spulennut_Boden', 'für die Napfspule'),
     (r'^Nut_.*_Dach$',    'für das Dach'),
     (r'^Nut_',            'für die Seitenwand'),
 ]
@@ -116,22 +117,14 @@ def _boden_schrauben(b, ev):
                 z(ev('spax_d')), z(ev('spax_l_boden'))))
 
 
-def _kufen(b, ev):
-    x0 = b.grund['Boden'][1][0][0]
-    xm = ev('kufe_x0 + kufe_b / 2')
-    return ('Unten zwei gedruckte Kufen (quer) bei X {} und {}, je 3 Spax 4 × 16 A2, '
-            'ihre Löcher als Schablone.'.format(z(xm - x0), z(ev('innen_l') - xm - x0)))
-
-
 BLAETTER_SP = [
     dict(teil='Boden', stueck=1, X='+x', Y='+y', massstab=5,       # ab Rev. 23 breiter: 1:5
          blick='von oben', seiten={'vorn': 'oben', 'hinten': 'unten'},
          kanten={'links': 'Vorderkante (Tür vorn)', 'rechts': 'Hinterkante (Tür hinten)'},
          hinweise=[_lage_bretter,
                    _boden_schrauben,
-                   _kufen,
-                   'Seitenwandnuten durchgehend (Tischkreissäge). Kanten runden, Schnittkanten und Nuten '
-                   'versiegeln.']),
+                   'Nuten durchgehend, Spulennut mit Fräser 6 mm am Anschlag. Kanten runden, Schnittkanten '
+                   'und Nuten versiegeln.']),
     dict(teil='Stirnbrett', stueck=1, X='+y', Y='+z', massstab=MASSSTAB_LANG,
          blick='von innen (Fallenraum)', seiten={'vorn': 'innen', 'hinten': 'außen'},
          kanten={'unten': 'Unterkante, steht auf dem Boden'},
@@ -181,8 +174,8 @@ def _allgemein_sp(b, ev):
         'Dachleisten: Falz {} × {} durchgehend in der Unterseite an der Innenkante (Tischkreissäge mit zwei '
         'Schnitten oder Oberfräse mit Falzfräser). Er bildet mit dem Oberholm die Nut für das Dach.'.format(
             z(ev('dl_falz_y - dl_y0')), z(ev('dach_nut_z1 - innen_h'))),
-        'Seit Rev. 28 keine Spulennut mehr im Stirnbrett und keine Quernut im Boden: Die Antenne (Napfspule) '
-        'liegt außen um den Kasten in gedruckten Spulenhaltern.',
+        'Seit Rev. 28 keine Spulennut mehr im Stirnbrett. Seit Rev. 29 eine Spulennut quer in der Unterseite '
+        'des Bodens: Darin liegt der untere Schenkel des Wickelrahmens der Napfspule (außen um den Kasten).',
         'Zuschnitt ±0,5, Nutlage ±0,3. Die Seitenwände stecken ringsum in den Nuten, die Nuten '
         'aneinanderstoßender Teile müssen fluchten.',
         'Die Zeichnung ist nicht zum Abmessen gedacht, es gelten die Maßzahlen.',

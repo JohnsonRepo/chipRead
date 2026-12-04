@@ -1,11 +1,11 @@
 # 08 – Konzept: Katze erkennen und Chip prüfen, bevor die Falle auslöst
 
-**Stand 04.12.2026: Die Antenne sitzt am Futternapf** ([Lesen am Napf](#lesen-am-napf-rev-28), CAD Rev. 28). Der Test des Entwicklers zeigt, dass ein kurzer Durchgang durch die Spule am Eingang nicht immer reicht; am Napf frisst die Katze einige Sekunden. Vom 02.12. bis 04.12.2026 war nur eine Spule direkt am Eingang geplant ([unten](#entscheidung-02122026-eingangsspule)). Alles ab „Aufgabe“ ist der Stand bis 12.11.2026 mit den damals geplanten Antennen außen (Dach, Seite, Boden, Rahmenspule). Es bleibt als Verlauf stehen, ebenso die Lichtschranken, die Auslösung und die Betriebsarten, die weiter gelten. Zahlen aus der Simulation sind Vergleichswerte (siehe [05](05-antenne.md)), Händlerangaben sind ungeprüft.
+**Stand 04.12.2026: Die Antenne sitzt am Futternapf** ([Lesen am Napf](#lesen-am-napf-rev-28), CAD Rev. 28, seit Rev. 29 im Wickelrahmen mit Nut im Boden). Der Test des Entwicklers zeigt, dass ein kurzer Durchgang durch die Spule am Eingang nicht immer reicht; am Napf frisst die Katze einige Sekunden. Vom 02.12. bis 04.12.2026 war nur eine Spule direkt am Eingang geplant ([unten](#entscheidung-02122026-eingangsspule)). Alles ab „Aufgabe“ ist der Stand bis 12.11.2026 mit den damals geplanten Antennen außen (Dach, Seite, Boden, Rahmenspule). Es bleibt als Verlauf stehen, ebenso die Lichtschranken, die Auslösung und die Betriebsarten, die weiter gelten. Zahlen aus der Simulation sind Vergleichswerte (siehe [05](05-antenne.md)), Händlerangaben sind ungeprüft.
 
 ## Lesen am Napf (Rev. 28)
 
 - **Test des Entwicklers (04.12.2026):** Läuft die Katze nur kurz durch die Antenne, wird der Chip nicht immer gelesen ([06](06-testplan.md#messprotokoll)). **Vorgabe:** die Antenne an den Futternapf, die Katze einige Sekunden fressen lassen, die Elektronikbox wieder an die Tür. Die Lichtschranken erkennen die Katze beim Hereinlaufen.
-- **Antenne:** selbst gewickelte Rahmenspule (Napfspule, 21 Windungen für ca. 570 µH) in einem gedruckten Ring außen um den Kasten, 575 mm hinter dem Stirnbrett, 105 mm vor der Napfmitte ([07](07-kastenfalle.md#napfspule-am-futternapf-rev-28)). Auf Rückfrage gewählt (04.12.2026): neue Spule außen um die Falle. Laut `sim/napfspule.py` liest sie beim Fressen alle Nackenlagen, solange die gekaufte Rahmenantenne mindestens ca. 7 cm Reichweite auf ihrer Achse hat; bei 15 cm mit 1,7-facher Reserve am schwächsten Punkt.
+- **Antenne:** selbst gewickelte Rahmenspule (Napfspule, 21 Windungen für ca. 570 µH) außen um den Kasten, 575 mm hinter dem Stirnbrett, 105 mm vor der Napfmitte ([07](07-kastenfalle.md#napfspule-am-futternapf-rev-28)). Auf Rückfrage gewählt (04.12.2026): neue Spule außen um die Falle. Seit Rev. 29 wird sie in einem gedruckten Wickelrahmen gewickelt, mit Silikon vergossen und eingebaut, unten liegt sie in einer Nut im Boden ([07](07-kastenfalle.md#wickelrahmen-und-nut-im-boden-rev-29)). Laut `sim/napfspule.py` liest sie beim Fressen alle Nackenlagen, solange die gekaufte Rahmenantenne mindestens ca. 7 cm Reichweite auf ihrer Achse hat; bei 15 cm mit 1,7-facher Reserve am schwächsten Punkt.
 - **Warum Durchlaufen knapp ist** (Modell): Beim Durchlaufen bleibt der Chip je nach Reichweite, Tempo (0,5–1 m/s) und Kopfhaltung 0 bis 19 FDX-B-Telegramme lang im Lesebereich (30,5 ms je Telegramm), beim kleinen Chip oder gesenktem Kopf oft keines. Am Napf sind es in 3 s ca. 98.
 
 ### Vorschlag: Ablauf mit der Napfspule
@@ -33,7 +33,7 @@ Alle Zeiten sind Startwerte und **einstellbar** (Konfiguration in der Firmware, 
      │                                      │
      │   A, B und T 60 s frei,              ▼
      └── oder nach 5 min ◄──────────── GEFANGEN: weiter lesen (Katze an der Tür,
-                                       im Ring liest es nicht mehr), melden
+                                       an der Napfspule liest es nicht mehr), melden
 ```
 
 - **Leser einschalten:** Mit der [Steuerplatine](15-steuerplatine.md) darf der Leser im Einsatz dauernd laufen (Vorgabe 10 h Akku). Sonst schalten A oder T ihn ein; bis die Katze am Napf ist (ca. 1–3 s), ist er längst bereit.
