@@ -21,7 +21,7 @@
 #     Abschnitte geteilt, die auf den A1 passen, der Magnethalter auf dem
 #     Dach, das Elektronikgehäuse mit Deckel und Klappe auf zwei Füßen, die
 #     Kamerahaube darunter, der Wickelrahmen der Napfspule aus vier Ecken
-#     (Wickelrahmen_) mit zwei Auflagen (Spulenauflage_), die Abdeckungen der
+#     (Wickelrahmen_, oben mit einem Steg unter dem Dach), die Abdeckungen der
 #     Lichtschranken und die Bohrlehren (PLA, ausgeblendet).
 #   - Kaufteile: Riegelstift (Stahl), zwei Steckbolzen (Stahl), Scharnierstift.
 #   - Elektronik: REF_-Platzhalter der Schaltung aus docs/10 (Akku, Akkuplatte,
@@ -29,7 +29,7 @@
 #     LTE-Antenne, Taster, Kippschalter, Kamera, IR-Strahler, Lesemodul,
 #     Kabelkanäle).
 #   - Referenz: Hubmagnet als Platzhalter und die REF_-Teile für den
-#     Chip-Leser: Futternapf, die Napfspule im Ring um den Kasten (Rev. 28),
+#     Chip-Leser: Futternapf, die Napfspule im Wickelrahmen (Rev. 30),
 #     Sender und Empfänger der Lichtschranken T (Tür), A (Eingang) und B
 #     (Napf) in ihren Abdeckungen außen an beiden Seitenwänden.
 # Alle Komponenten liegen unverschoben im Ursprung der Falle und sind fixiert.
@@ -61,9 +61,12 @@
 #   eine selbst gewickelte Rahmenspule außen um den Kasten, auf Höhe des
 #   Nackens der Katze, die am Napf frisst. Seit Rev. 29 (Konzept des
 #   Entwicklers) wird sie vorher in einen engen gedruckten Wickelrahmen
-#   gewickelt, mit Silikon vergossen und von hinten aufgeschoben (Heckbrett
-#   ab). Unten liegt sie in einer Spulennut im Boden, die Falle steht wieder
-#   flach auf dem Boden, oben auf zwei Auflagen. Bis Rev. 27
+#   gewickelt und mit Silikon vergossen. Seit Rev. 30 (Vorgabe des
+#   Entwicklers) liegt sie unten in einer Spulennut oben im Boden, oben in
+#   Spulennuten in der Unterseite der Oberholme, an den Seiten außen in der
+#   Vertiefung neben den Seitenwänden; zwischen den Oberholmen läuft der
+#   Rahmen als Steg unter dem Dach. Sie kommt beim Zusammenbau vor den
+#   Seitenwänden und Oberholmen hinein. Die Falle steht flach. Bis Rev. 27
 #   war es die gekaufte Rahmenantenne als Eingangsspule im Stirnbrett (die
 #   Katze lief beim Hereinkommen hindurch), bis Rev. 22 Dach-, Seiten-, Boden-
 #   und Rahmenspule (Vergleich docs/08, sim/napfspule.py).
@@ -86,7 +89,7 @@
 import adsk.core, adsk.fusion, traceback, math, os
 
 SKRIPT_NAME = 'Kastenfalle'   # = Dateiname des Skripts
-REVISION = 29                 # bei jeder Änderung hochzählen
+REVISION = 30                 # bei jeder Änderung hochzählen
 # r2: Dach aus Polycarbonat statt Spanplatte, getragen von zwei Dachleisten
 #     (Spanplatte) oben innen. Lüftungslöcher nur noch in Polycarbonat
 #     (Seitenwände und Dach), Ø 10 statt 8, höchstens 30 mm. Rückwand ohne Löcher.
@@ -270,6 +273,19 @@ REVISION = 29                 # bei jeder Änderung hochzählen
 #     Dachleisten, unten frei, und wird bei ns_x um sr_hub in die Nut gehoben, zwei
 #     Auflagen füllen dann den Spalt über den Dachleisten. Kufen, Spulenhalter mit Zunge
 #     und Deckel entfallen, die Falle steht wieder auf dem Boden.
+# r30: Spulennuten oben im Boden und in den Oberholmen (04.12.2026, Vorgabe des Entwicklers:
+#     die Nut für die Unterseite der Spule auf der Oberseite der Bodenplatte, die
+#     Oberseite in einer Nut in den Oberholmen). Auf Rückfrage gewählt: Seitenschenkel außen
+#     in der Vertiefung (zwischen Seitenwand und Holzkante), oben in der Mitte ein
+#     gedruckter Steg unter dem Dach. Die Nuten (bn_b x bn_t, Fräser 6 mm, außen gestoppt)
+#     gehen unter bzw. über den Seitenwandnuten durch, Boden und Oberholm behalten dort
+#     5,5 mm. Füllstücke am Rahmen schließen die Bodennut zwischen den Seitenwänden und den
+#     Schlitz unter den Oberholmen. Die Spule ist kleiner (Drahtmitte ca. 346 x 254 mm),
+#     Startwert 23 Windungen. Auflagen, Hub und Kerbe entfallen, die Kabelkanäle laufen
+#     wieder durch, die Spulenenden gehen unter dem rechten Oberholm in den Kanal.
+#     Zusammenbau: Boden und Stirnbrett, Rahmen in die Bodennut, Seitenwände von hinten
+#     durch den Rahmen, Oberholme von oben, Dach von hinten über den Steg, dann Heckbrett
+#     und Dachleisten. Ausbauen lässt sich die Spule nur durch Zerlegen.
 
 BAURAUM_MM = 256.0            # Bambu Lab A1
 EPS = 1e-6                    # cm
@@ -293,7 +309,7 @@ GRUPPEN = [
     ('Geruest_Spanplatte', ['Boden', 'Stirnbrett', 'Heckbrett', 'Oberholm_', 'Dachleiste_']),
     ('Polycarbonat',       ['Dach', 'Seitenwand_', 'Tuer', 'Tuer_hinten']),
     ('Druckteile',         ['Fuehrung_', 'Magnethalter', 'Gehaeuse_', 'Deckel_', 'Klappe_',
-                            'Fuss_', 'Kamerahaube', 'Wickelrahmen_', 'Spulenauflage_', 'Abdeckung_LS_',
+                            'Fuss_', 'Kamerahaube', 'Wickelrahmen_', 'Abdeckung_LS_',
                             'Bohrlehre_']),
     ('Kaufteile',          ['Riegelstift', 'Steckbolzen_', 'Scharnierstift', 'Daempfer_']),
     ('Elektronik',         ELEKTRONIK_REF),
@@ -380,29 +396,25 @@ PARAMETER = [
     ('napf_h',        '45 mm',  'mm', 'Futternapf Höhe'),
     ('napf_abst',     '70 mm',  'mm', 'Napfmitte vor dem Heckbrett (Annahme der Simulation)'),
     # Napfspule (Rev. 28): selbst gewickelte Rahmenspule außen um den Kasten, auf Höhe
-    # des Nackens der fressenden Katze (sim/napfspule.py). Seit Rev. 29 im Wickelrahmen:
-    # vier gedruckte Ecken, auf dem Wickelbrett gewickelt, mit Silikon vergossen, von
-    # hinten aufgeschoben, unten in der Spulennut im Boden, oben auf zwei Auflagen
+    # des Nackens der fressenden Katze (sim/napfspule.py). Seit Rev. 29 im Wickelrahmen
+    # (vier gedruckte Ecken, auf dem Wickelbrett gewickelt, mit Silikon vergossen), seit
+    # Rev. 30 unten in einer Spulennut oben im Boden, oben in Spulennuten in den
+    # Oberholmen, an den Seiten in der Vertiefung, dazwischen als Steg unter dem Dach
     ('ns_x',          '575 mm', 'mm', 'Napfspule: Mitte des Wickelkanals (x), Nacken der fressenden Katze, zwischen zwei Lochspalten'),
     ('ns_t',          '3 mm',   'mm', 'Napfspule: Wickelkanal breit (x)'),
-    ('ns_w',          '2 mm',   'mm', 'Napfspule: Platz für die Wicklung am Kanalgrund, quer zur Kastenwand (21 Windungen CuL 0,4 mm: ca. 3,2 mm² Draht)'),
+    ('ns_w',          '2 mm',   'mm', 'Napfspule: Platz für die Wicklung am Kanalgrund, quer zur Kastenwand (23 Windungen CuL 0,4 mm: ca. 3,5 mm² Draht)'),
     ('holz_ueber',    '31 mm',  'mm', 'Holz steht so weit über die Seitenwände (Rev. 23, bleibt): Platz für die Abdeckungen der Lichtschranken und die Kabel'),
     ('boden_schraube_rand', '9 mm', 'mm', 'Bodenschrauben so weit von der Außenkante (Lage wie Rev. 23–26)'),
-    ('bn_b',            '6 mm',    'mm', 'Spulennut im Boden (von unten, quer) breit: Fräser 6 mm'),
-    ('bn_t',            '6 mm',    'mm', 'Spulennut im Boden tief (von unten)'),
+    ('bn_b',            '6 mm',    'mm', 'Spulennuten quer im Boden (von oben) und in den Oberholmen (von unten) breit: Fräser 6 mm'),
     ('sr_grund',        '1.5 mm',  'mm', 'Wickelrahmen: Grund des Kanals zwischen Kasten und Wicklung'),
     ('sr_sil',          '1 mm',    'mm', 'Wickelrahmen: Silikon über der Wicklung bis zur Kanalkante'),
-    ('sr_wand',         '1.2 mm',  'mm', 'Wickelrahmen: Kanalwand vorn, und hinten am unteren Schenkel (in der Bodennut)'),
-    ('sr_breit',        '12 mm',   'mm', 'Wickelrahmen an den Seiten und oben längs (x): steifer zum Wickeln, die hintere Kanalwand wird dicker'),
-    ('sr_luft',         '0.5 mm',  'mm', 'Wickelrahmen: Luft zum Holz an den Seiten und zum Grund der Bodennut'),
-    ('sr_schieben',     '1 mm',    'mm', 'Wickelrahmen: beim Aufschieben so weit unter dem Boden frei, oben liegt er auf den Dachleisten'),
+    ('sr_wand',         '1.2 mm',  'mm', 'Wickelrahmen: Kanalwand vorn, und hinten in den Spulennuten'),
+    ('sr_breit',        '12 mm',   'mm', 'Wickelrahmen in der Vertiefung und als Steg längs (x): steifer zum Wickeln, die hintere Kanalwand wird dicker'),
+    ('sr_luft',         '0.5 mm',  'mm', 'Wickelrahmen: Luft zu Holz und Polycarbonat und zum Grund der Spulennuten in den Oberholmen'),
     ('sr_radius',       '3 mm',    'mm', 'Wickelrahmen: Biegeradius der Wicklung an den Ecken (Kanalgrund gerundet)'),
-    ('sr_kerbe',        '2 mm',    'mm', 'Wickelrahmen: Kerbe in der vorderen Kanalwand für die Spulenenden, breit'),
-    ('sr_kanal_luft',   '15 mm',   'mm', 'Kabelkanal endet so weit vor und hinter dem Wickelrahmen'),
-    ('au_l',            '30 mm',   'mm', 'Auflage unter dem Wickelrahmen auf der Dachleiste: lang (y)'),
-    ('au_rand',         '3 mm',    'mm', 'Auflage: Rand vor und hinter dem Rahmen (x)'),
-    ('au_lippe',        '2 mm',    'mm', 'Auflage: Lippen greifen so hoch vorn und hinten am Rahmen hoch'),
-    ('au_spiel',        '0.2 mm',  'mm', 'Auflage: Rahmen in der Rinne der Auflage, je Seite'),
+    ('sr_steg_r',       '2 mm',    'mm', 'Steg unter dem Dach: hintere Unterkante gerundet'),
+    ('sr_steg_fase',    '1 mm',    'mm', 'Steg unter dem Dach: vordere Unterkante gefast (liegt beim Druck auf dem Bett)'),
+    ('sr_ende_ab',      '6 mm',    'mm', 'Spulenenden verlassen den Kanal am rechten Schenkel so weit unter dem Oberholm'),
     # Lichtschranken A (Eingang) und B (Napf), Sender und Empfänger außen
     ('ls_abst',   '100 mm', 'mm', 'Lichtschranke B vor dem Heckbrett'),
     ('ls_a_x',    '175 mm', 'mm', 'Lichtschranke A hinter dem Stirnbrett, startet die Videoaufnahme (docs/10)'),
@@ -626,25 +638,33 @@ ABGELEITET = [
     ('lsh_y_b',     'pg_aussen + ls_rohr_l - ls_bauteil_l', 'Abdeckung Lichtschranke: Anfang der Fassung (|y|)'),
     ('lsh_y_e',     'pg_aussen + ls_rohr_l',        'Abdeckung Lichtschranke: Ende des Bauteils (|y|)'),
     ('lsh_y1',      'lsh_y_e + lsh_hinten + lsh_wand', 'Abdeckung Lichtschranke: Außenseite (|y|)'),
-    # Napfspule im Wickelrahmen (Rev. 29). Eingebaut sitzt der untere Schenkel in der
-    # Spulennut, sr_luft unter ihrem Grund; zum Aufschieben liegt der Rahmen oben auf den
-    # Dachleisten und unten ist er sr_schieben unter dem Boden frei. Diese Höhe
-    # hebt man ihn danach an, die Auflagen füllen den Spalt über den Dachleisten.
+    # Napfspule im Wickelrahmen (Rev. 30). Der Kanal ist nach außen offen: an den Seiten
+    # nach außen, unten nach unten, oben nach oben. Unten liegt der Rahmen auf dem Grund
+    # der Spulennut oben im Boden, oben steckt er in den Spulennuten in der Unterseite der
+    # Oberholme. Beide Nuten gehen unter bzw. über den Seitenwandnuten durch, so tief,
+    # dass der Rahmen 2 * sr_luft (unten) bzw. sr_luft (oben) vom Grund der
+    # Seitenwandnut wegbleibt: Die Seitenwände lassen sich durch ihn hindurchschieben.
     ('sr_d',        'sr_grund + ns_w + sr_sil',     'Wickelrahmen: Stärke quer zur Kastenwand'),
     ('sr_x0',       'ns_x - ns_t / 2 - sr_wand',    'Wickelrahmen vorn (x), alle Schenkel'),
-    ('sr_x1',       'ns_x + ns_t / 2 + sr_wand',    'Wickelrahmen hinten (x), unterer Schenkel (in der Bodennut)'),
-    ('sr_x2',       'sr_x0 + sr_breit',             'Wickelrahmen hinten (x), Seiten und oben'),
+    ('sr_x1',       'ns_x + ns_t / 2 + sr_wand',    'Wickelrahmen hinten (x), schmal in den Spulennuten'),
+    ('sr_x2',       'sr_x0 + sr_breit',             'Wickelrahmen hinten (x), breit in der Vertiefung und am Steg'),
     ('sr_kx0',      'ns_x - ns_t / 2',              'Wickelkanal vorn (x)'),
     ('sr_kx1',      'ns_x + ns_t / 2',              'Wickelkanal hinten (x)'),
-    ('bn_x0',       'ns_x - bn_b / 2',              'Spulennut im Boden vorn (x)'),
-    ('bn_x1',       'ns_x + bn_b / 2',              'Spulennut im Boden hinten (x)'),
-    ('sr_iy',       'aussen_y + sr_luft',           'Wickelrahmen innen (|y|)'),
+    ('bn_x0',       'ns_x - bn_b / 2',              'Spulennuten vorn (x)'),
+    ('bn_x1',       'ns_x + bn_b / 2',              'Spulennuten hinten (x)'),
+    ('bn_t',        'nut_t + sr_d + 2 * sr_luft',   'Spulennuten tief (Boden von oben, Oberholme von unten): unter bzw. über der Seitenwandnut Platz für den Rahmen'),
+    ('sr_iy',       'nut_y1 + sr_luft',             'Wickelrahmen innen an den Seiten (|y|): in der Vertiefung, neben der Seitenwandnut'),
     ('sr_y',        'sr_iy + sr_d',                 'Wickelrahmen außen (|y|)'),
-    ('sr_ui',       '-span_d + bn_t - sr_luft',     'Wickelrahmen unten, Innenseite (z): sr_luft unter dem Grund der Bodennut'),
-    ('sr_z0',       'sr_ui - sr_d',                 'Unterkante Wickelrahmen (z), über der Unterseite des Bodens'),
-    ('sr_hub',      'bn_t - sr_luft + sr_schieben', 'Wickelrahmen: so weit nach dem Aufschieben anheben'),
-    ('sr_oi',       'dl_z1 + sr_hub',               'Wickelrahmen oben, Innenseite (z): auf den Auflagen'),
-    ('sr_z1',       'sr_oi + sr_d',                 'Oberkante Wickelrahmen (z)'),
+    ('bn_y',        'sr_y + sr_luft',               'Spulennuten in voller Breite bis hier (|y|), dahinter das runde Ende (Fräser)'),
+    ('sr_fy',       'nut_y0 - sr_luft',             'Füllstücke in der Bodennut und unter den Oberholmen bis hier (|y|), vor der Seitenwandnut'),
+    ('sr_hy',       'holm_y0 - sr_luft',            'Steg unter dem Dach bis hier (|y|), vor den Oberholmen'),
+    ('sr_z0',       '-bn_t',                        'Unterkante Wickelrahmen (z): liegt auf dem Grund der Spulennut im Boden'),
+    ('sr_ui',       'sr_z0 + sr_d',                 'Wickelrahmen unten, Innenseite (z): unter dem Grund der Seitenwandnut'),
+    ('sr_oi',       'holm_z0 + nut_t + sr_luft',    'Wickelrahmen oben, Innenseite (z): über dem Grund der Seitenwandnut im Oberholm'),
+    ('sr_z1',       'sr_oi + sr_d',                 'Oberkante Wickelrahmen in den Oberholmen (z), sr_luft unter dem Nutgrund'),
+    ('sr_z2',       'innen_h',                      'Oberkante Steg (z): so hoch wie die Oberholme, darauf Dichtband unter dem Dach'),
+    ('sr_fz0',      '-sr_luft',                     'Füllstück in der Bodennut oben (z), knapp unter der Bodenoberseite'),
+    ('sr_fz1',      'holm_z0 + sr_luft',            'Füllstück unter dem Oberholm unten (z), knapp über seiner Unterseite'),
     ('sr_zm',       '(sr_z0 + sr_z1) / 2',          'Stoß der Rahmenecken an den Seiten (z)'),
     ('nw_yi',       'sr_iy + sr_grund',             'Wicklung innen (|y|)'),
     ('nw_ya',       'nw_yi + ns_w',                 'Wicklung außen (|y|)'),
@@ -652,8 +672,7 @@ ABGELEITET = [
     ('nw_oa',       'nw_oi + ns_w',                 'Wicklung oben, Oberseite (z)'),
     ('nw_ui',       'sr_ui - sr_grund',             'Wicklung unten, Oberseite (z)'),
     ('nw_ua',       'nw_ui - ns_w',                 'Wicklung unten, Unterseite (z)'),
-    ('sr_kerbe_z',  'holm_z0 + holm_h / 2',         'Kerbe für die Spulenenden (z): auf Höhe des Kabelkanals'),
-    ('au_y',        '(dl_y0 + aussen_y) / 2',       'Auflage Mitte (|y|), auf der Dachleiste'),
+    ('sr_ende_z',   'holm_z0 - sr_ende_ab',         'Spulenenden (z): verlassen den Kanal am rechten Schenkel, unter dem Oberholm'),
 ]
 
 # Stellungen, die von abgeleiteten Größen abhängen (werden zuletzt angelegt).
@@ -732,7 +751,7 @@ DURCHSICHT = {
 # Platzhalter der Elektronik nur, damit sie überhaupt eins haben)
 MATERIAL_PRAEFIX = [('Fuehrung_', 'PETG'), ('Gehaeuse_', 'PETG'), ('Deckel_', 'PETG'),
                     ('Klappe_', 'PETG'), ('Fuss_', 'PETG'), ('Kamerahaube', 'PETG'),
-                    ('Wickelrahmen_', 'PETG'), ('Spulenauflage_', 'PETG'), ('Abdeckung_LS_', 'PETG'),
+                    ('Wickelrahmen_', 'PETG'), ('Abdeckung_LS_', 'PETG'),
                     ('REF_', 'ABS Plastic'),
                     ('Daempfer_', 'ABS Plastic')]     # Moosgummi, nur als Platzhalter-Material
 # Holzoptik für die Spanplatte: erste Bibliotheks-Appearance, deren Name
@@ -1405,10 +1424,18 @@ def geruest_bauen(b):
         # Oberholm: Nut in der Unterseite, über die ganze Länge
         b.quader('Nut_Oberholm_' + seite, '-1 mm', 'innen_l + 1 mm', y0, y1,
                  'holm_z0 - 1 mm', 'holm_z0 + nut_t', WEG, 'Oberholm_' + seite)
-    # Spulennut (Rev. 29): von unten quer durch den Boden, darin der untere Schenkel des
-    # Wickelrahmens der Napfspule. Läuft an beiden Seiten aus (Fräser bn_b, Anschlag)
-    b.quader('Spulennut_Boden', 'bn_x0', 'bn_x1', '-aussen_y - 1 mm', 'aussen_y + 1 mm',
-             '-span_d - 1 mm', '-span_d + bn_t', WEG, 'Boden')
+    # Spulennuten (Rev. 30): oben quer im Boden und von unten quer in den Oberholmen, darin
+    # der Wickelrahmen der Napfspule. Sie gehen unter bzw. über den Seitenwandnuten durch
+    # und enden außen rund (Fräser bn_b am Anschlag, gestoppt). In den Oberholmen sind
+    # sie zur Innenkante offen.
+    b.quader('Spulennut_Boden', 'bn_x0', 'bn_x1', '-bn_y', 'bn_y', '-bn_t', '1 mm', WEG, 'Boden')
+    for seite, y in (('links', 'bn_y'), ('rechts', '-bn_y')):
+        b.zylinder('Spulennut_Boden_Ende_' + seite, 'ns_x', y, 'bn_b', '-bn_t', '1 mm', WEG, 'Boden')
+    for seite, y0, y1 in seiten('holm_y0 - 1 mm', 'bn_y'):
+        holm = 'Oberholm_' + seite
+        b.quader('Spulennut_' + holm, 'bn_x0', 'bn_x1', y0, y1, 'holm_z0 - 1 mm', 'holm_z0 + bn_t', WEG, holm)
+        b.zylinder('Spulennut_{}_Ende'.format(holm), 'ns_x', 'bn_y' if seite == 'links' else '-bn_y', 'bn_b',
+                   'holm_z0 - 1 mm', 'holm_z0 + bn_t', WEG, holm)
 
     for seite, y0, y1 in seiten('innen_b / 2', 'pg_aussen'):
         b.quader('Seitenwand_' + seite, '-sw_rand', 'innen_l + sw_rand', y0, y1,
@@ -1709,24 +1736,33 @@ def ls_bauteile_bauen(b):
                              a0, a1, NEU, koerper)
 
 
-# Napfspule (Rev. 29): Wickelrahmen aus vier Ecken (Name, Seite +1 links / -1
+# Napfspule (Rev. 29/30): Wickelrahmen aus vier Ecken (Name, Seite +1 links / -1
 # rechts, oben/unten). Stöße oben und unten in der Mitte, an den Seiten bei sr_zm.
 SR_ECKEN = [('oben_links', 1, 'oben'), ('oben_rechts', -1, 'oben'),
             ('unten_links', 1, 'unten'), ('unten_rechts', -1, 'unten')]
-# Spulenenden: Sie verlassen den Kanal an dieser Seite (-1 = rechts, dort liegt
-# das Elektronikfach) durch eine Kerbe in der vorderen Kanalwand
+# Spulenenden: Sie verlassen den Kanal am Schenkel dieser Seite (-1 = rechts, dort
+# liegt das Elektronikfach) bei sr_ende_z nach außen, unter dem Oberholm durch
 NS_ENDEN_SEITE = -1
 # Wicklung (Startwerte aus sim/napfspule.py, mit dem LCR-Meter auf ca. 570 µH abgleichen)
-NS_WINDUNGEN = 21
+NS_WINDUNGEN = 23
 NS_DRAHT_MM = 0.4             # Kupferlackdraht, blank
 NS_DRAHT_LACK_MM = 0.44       # mit Lack (Grad 1)
 
 
 def sr_bereich(vz, lage):
-    """y- und z-Bereich einer Rahmenecke als Ausdrücke, klein vor groß."""
+    """y- und z-Bereich einer Rahmenecke als Ausdrücke, klein vor groß. Die
+    oberen Ecken reichen am Steg bis sr_z2."""
     y = ('0 mm', 'sr_y') if vz > 0 else ('-sr_y', '0 mm')
-    z = ('sr_zm', 'sr_z1') if lage == 'oben' else ('sr_z0', 'sr_zm')
+    z = ('sr_zm', 'sr_z2') if lage == 'oben' else ('sr_z0', 'sr_zm')
     return y, z
+
+
+def sr_quer(vz, innen, aussen):
+    """|y| von `innen` bis `aussen` auf der Seite vz (+1 links, -1 rechts) als
+    (y0, y1), klein vor groß."""
+    if vz > 0:
+        return innen, aussen
+    return '-({})'.format(aussen), '-({})'.format(innen)
 
 
 def sr_ecken():
@@ -1737,26 +1773,29 @@ def sr_ecken():
 
 
 def wickelrahmen_bauen(b):
-    """Napfspule im Wickelrahmen (Rev. 29, Konzept des Entwicklers 04.12.2026):
-    Die Spule wird nicht mehr am Kasten in einen Ring gewickelt, sondern vorher
-    in einen engen gedruckten Rahmen, dann mit Silikon vergossen und als
-    fertige Spule eingebaut. Sie verformt sich nicht mehr.
+    """Napfspule im Wickelrahmen (Konzept des Entwicklers 04.12.2026, Rev. 29;
+    Lage seit Rev. 30, Vorgabe des Entwicklers: unten in einer Nut oben im
+    Boden, oben in Nuten in den Oberholmen). Die Spule wird in den engen
+    gedruckten Rahmen gewickelt, mit Silikon vergossen und als fertige Spule
+    eingebaut. Sie verformt sich nicht.
 
     Vier Ecken (PETG oder ASA), stumpf gestoßen und verklebt. Der Kanal
     (ns_t breit) ist nach außen offen, sein Grund ist an den Ecken gerundet
-    (sr_radius). Gewickelt wird auf dem Wickelbrett (Spanplatte, so groß wie
-    die Öffnung des Rahmens), das die Schenkel von innen stützt, die Wicklung
-    liegt am Kanalgrund, darüber sr_sil Silikon (neutral vernetzend). Der
-    untere Schenkel ist schmal (in der Spulennut im Boden), Seiten und oberer
-    Schenkel sind sr_breit lang und steifer, alle Teile liegen mit der
-    Vorderseite flach auf dem Druckbett.
+    (sr_radius). Gewickelt wird auf dem Wickelbrett, das die Schenkel von
+    innen stützt; die Wicklung liegt am Kanalgrund, darüber sr_sil Silikon
+    (neutral vernetzend). In den Spulennuten ist der Rahmen schmal, in der
+    Vertiefung neben den Seitenwänden und als Steg zwischen den Oberholmen
+    sr_breit lang. Am Steg geht der Kanal bis zu seiner Oberkante (Silikon
+    bis oben), seine Unterkanten sind vorn gefast und hinten gerundet.
+    Füllstücke schließen die Bodennut zwischen den Seitenwänden bis knapp
+    unter die Oberfläche und den Schlitz unter den Oberholmen bis knapp über
+    ihre Unterseite: Die Katze sieht nur glatte Flächen. Alle Teile liegen
+    mit der Vorderseite flach auf dem Druckbett.
 
-    Einbau: Heckbrett ab, Rahmen von hinten über den Kasten schieben (oben
-    liegt er auf den Dachleisten, unten ist er sr_schieben unter dem Boden
-    frei), bei ns_x um sr_hub anheben, der untere Schenkel geht in die
-    Spulennut. Die zwei Auflagen von der Mitte her unter den oberen Schenkel
-    auf die hinteren Dachleisten schieben, Heckbrett wieder an. Kein Metall,
-    keine Schraube, kein Lüftungsloch zugedeckt."""
+    Zusammenbau: Rahmen in die Bodennut stellen, Seitenwände von hinten durch
+    den Rahmen in ihre Nuten schieben, Oberholme von oben aufsetzen (ihre
+    Spulennuten nehmen den oberen Schenkel auf), Dach von hinten über den Steg
+    schieben. Kein Metall, keine Schraube, kein Lüftungsloch zugedeckt."""
     w = b.wert
 
     def trifft(y, z, by, bz):
@@ -1773,33 +1812,46 @@ def wickelrahmen_bauen(b):
     for name, vz, lage in SR_ECKEN:
         t = 'Wickelrahmen_' + name
         by, bz = sr_bereich(vz, lage)
+        oben = lage == 'oben'
         b.quader(t, 'sr_x0', 'sr_x2', by[0], by[1], bz[0], bz[1], NEU, t)
-        # Kanal: alles außerhalb des Kanalgrunds (Wicklung innen) weg, an der Ecke gerundet
-        weg(t + '_Kanal_links', kanal, ('nw_yi', 'sr_y + 1 mm'), ('sr_z0 - 1 mm', 'sr_z1 + 1 mm'), t, by, bz)
-        weg(t + '_Kanal_rechts', kanal, ('-sr_y - 1 mm', '-nw_yi'), ('sr_z0 - 1 mm', 'sr_z1 + 1 mm'), t, by, bz)
-        weg(t + '_Kanal_oben', kanal, ('-sr_y - 1 mm', 'sr_y + 1 mm'), ('nw_oi', 'sr_z1 + 1 mm'), t, by, bz)
+        # Kanal: alles außerhalb des Kanalgrunds (Wicklung innen) weg, an der Ecke gerundet.
+        # Am Steg geht er bis zu dessen Oberkante
+        weg(t + '_Kanal_links', kanal, ('nw_yi', 'sr_y + 1 mm'), ('sr_z0 - 1 mm', 'sr_z2 + 1 mm'), t, by, bz)
+        weg(t + '_Kanal_rechts', kanal, ('-sr_y - 1 mm', '-nw_yi'), ('sr_z0 - 1 mm', 'sr_z2 + 1 mm'), t, by, bz)
+        weg(t + '_Kanal_oben', kanal, ('-sr_y - 1 mm', 'sr_y + 1 mm'), ('nw_oi', 'sr_z2 + 1 mm'), t, by, bz)
         weg(t + '_Kanal_unten', kanal, ('-sr_y - 1 mm', 'sr_y + 1 mm'), ('sr_z0 - 1 mm', 'nw_ui'), t, by, bz)
         cy, cz = ecken[name]
         y = (cy, 'nw_yi') if vz > 0 else ('-nw_yi', cy)
-        z = (cz, 'nw_oi') if lage == 'oben' else ('nw_ui', cz)
+        z = (cz, 'nw_oi') if oben else ('nw_ui', cz)
         b.quader(t + '_Kanal_Ecke', kanal[0], kanal[1], y[0], y[1], z[0], z[1], WEG, t)
         b.zylinder_achse(t + '_Rundung', 'x', {'y': cy, 'z': cz}, '2 * sr_radius', kanal[0], kanal[1], DAZU, t)
-        # Öffnung für den Kasten, unten nur der schmale Schenkel (Bodennut)
+        # Öffnung für den Kasten
         b.quader(t + '_Oeffnung', 'sr_x0 - 1 mm', 'sr_x2 + 1 mm', '-sr_iy', 'sr_iy', 'sr_ui', 'sr_oi', WEG, t)
-        weg(t + '_schmal', ('sr_x1', 'sr_x2 + 1 mm'), ('-sr_iy', 'sr_iy'), ('sr_z0 - 1 mm', 'sr_ui + 1 mm'),
-            t, by, bz)
-        if vz == NS_ENDEN_SEITE and lage == 'oben':
-            # Kerbe für die Spulenenden in der vorderen Kanalwand, auf Höhe des Kabelkanals
-            ky = ('nw_yi', 'sr_y + 1 mm') if vz > 0 else ('-sr_y - 1 mm', '-nw_yi')
-            b.quader(t + '_Kerbe', 'sr_x0 - 1 mm', 'sr_kx0 + 0.5 mm', ky[0], ky[1],
-                     'sr_kerbe_z - sr_kerbe / 2', 'sr_kerbe_z + sr_kerbe / 2', WEG, t)
-
-    # Auflagen auf den hinteren Dachleisten: tragen den oberen Schenkel, der liegt in ihrer Rinne
-    for seite, y0, y1 in seiten('au_y - au_l / 2', 'au_y + au_l / 2'):
-        a = 'Spulenauflage_' + seite
-        b.quader(a, 'sr_x0 - au_rand', 'sr_x2 + au_rand', y0, y1, 'dl_z1', 'sr_oi + au_lippe', NEU, a)
-        b.quader(a + '_Rinne', 'sr_x0 - au_spiel', 'sr_x2 + au_spiel', '({}) - 1 mm'.format(y0),
-                 '({}) + 1 mm'.format(y1), 'sr_oi', 'sr_oi + au_lippe + 1 mm', WEG, a)
+        if oben:
+            # Neben dem Steg: über den Oberholmen nichts, in ihren Spulennuten schmal
+            ya = sr_quer(vz, 'sr_hy', 'sr_y + 1 mm')
+            b.quader(t + '_ueber_Holm', 'sr_x0 - 1 mm', 'sr_x2 + 1 mm', ya[0], ya[1], 'sr_z1', 'sr_z2 + 1 mm', WEG, t)
+            b.quader(t + '_schmal', 'sr_x1', 'sr_x2 + 1 mm', ya[0], ya[1], 'holm_z0 - sr_luft', 'sr_z1 + 1 mm',
+                     WEG, t)
+            # Füllstück: schließt den Schlitz unter dem Oberholm bis knapp über seine Unterseite
+            yf = sr_quer(vz, 'sr_hy', 'sr_fy')
+            b.quader(t + '_Fuellung', 'sr_x0', 'sr_x1', yf[0], yf[1], 'sr_fz1', 'sr_oi + sr_grund / 2', DAZU, t)
+            # Unterkanten des Stegs: vorn gefast (liegt beim Druck auf dem Bett), hinten gerundet
+            ys = sr_quer(vz, '0 mm', 'sr_hy')
+            x0, z0, f, e = w('sr_x0'), w('sr_oi'), w('sr_steg_fase'), 0.1
+            b.prisma(t + '_Fase', 'y', [{'x': x0 - e, 'z': z0 - e}, {'x': x0 + f + e, 'z': z0 - e},
+                                        {'x': x0 - e, 'z': z0 + f + e}], ys[0], ys[1], WEG, t)
+            b.quader(t + '_Kante', 'sr_x2 - sr_steg_r', 'sr_x2 + 1 mm', ys[0], ys[1], 'sr_oi - 1 mm',
+                     'sr_oi + sr_steg_r', WEG, t)
+            b.zylinder_achse(t + '_Kante_rund', 'y', {'x': 'sr_x2 - sr_steg_r', 'z': 'sr_oi + sr_steg_r'},
+                             '2 * sr_steg_r', ys[0], ys[1], DAZU, t)
+        else:
+            # In der Spulennut im Boden schmal, darüber breit in der Vertiefung
+            yb = sr_quer(vz, '0 mm', 'sr_y + 1 mm')
+            b.quader(t + '_schmal', 'sr_x1', 'sr_x2 + 1 mm', yb[0], yb[1], 'sr_z0 - 1 mm', 'sr_luft', WEG, t)
+            # Füllstück: schließt die Bodennut zwischen den Seitenwänden bis knapp unter die Oberfläche
+            yf = sr_quer(vz, '0 mm', 'sr_fy')
+            b.quader(t + '_Fuellung', 'sr_x0', 'sr_x1', yf[0], yf[1], 'sr_ui - sr_grund / 2', 'sr_fz0', DAZU, t)
 
     # Wicklung als Platzhalter (Kupfer), am Grund des Kanals
     b.quader('REF_Napfspule', 'sr_kx0', 'sr_kx1', '-nw_ya', 'nw_ya', 'nw_ua', 'nw_oa', NEU, 'REF_Napfspule')
@@ -2107,8 +2159,8 @@ def lesemodul_bauen(b):
     """Lesemodul (Platzhalter, Typ und Maße offen; mit der Steuerplatine sitzt der
     Leser auf der Platine) im Elektronikfach auf Abstandsbolzen, vorn neben der
     Trennwand (Rev. 23). Die Zuleitung der Napfspule (Rev. 28) kommt im rechten
-    Kabelkanal vom Ring nach vorn und durch eine eigene Kabelverschraubung M12
-    in der rechten Stirnseite ins Gehäuse."""
+    Kabelkanal vom Wickelrahmen nach vorn und durch eine eigene
+    Kabelverschraubung M12 in der rechten Stirnseite ins Gehäuse."""
     geh = 'Gehaeuse_Elektronik'
     b.zylinder_achse('Verschraubung_Spule', 'y', {'x': GEH_SPULE_LOCH[0], 'z': GEH_SPULE_LOCH[1]},
                      'verschr_loch', '-geh_y - 1 mm', '-geh_y + geh_wand + 1 mm', WEG, geh)
@@ -2121,17 +2173,17 @@ def kabelkanal_bauen(b):
     """Kabelkanäle (Kaufteil, selbstklebend) außen an den Oberholmen, vom
     Elektronikgehäuse bis hinter die Lichtschranke B. Links und rechts sind nur
     über das Gehäuse verbunden: keine Leiterschleife um den Kasten (docs/10).
-    Am Wickelrahmen der Napfspule (Rev. 29) ist jeder Kanal unterbrochen, die
-    Kabel von B laufen dort in der Vertiefung hinter dem Rahmen durch; rechts
-    kommen vorn am Rahmen die Spulenenden heraus. Das hintere Stück erst nach
-    dem Aufschieben der Spule aufkleben."""
-    stuecke = [('', 'fuss_x0', 'sr_x0 - sr_kanal_luft'),
-               ('_hinten', 'sr_x2 + sr_kanal_luft', 'ls_x + 20 mm')]
+    Seit Rev. 30 wieder durchgehend: Der Wickelrahmen der Napfspule liegt
+    innen in der Vertiefung. Auf der Seite der Spulenenden (NS_ENDEN_SEITE)
+    kommen sie unter dem Oberholm aus der Vertiefung und von unten durch eine
+    Kerbe in den Kanal."""
+    unten = 'holm_z0 + (holm_h - kanal_b) / 2'
     for seite, y0, y1 in seiten('aussen_y', 'aussen_y + kanal_t'):
-        for zusatz, x0, x1 in stuecke:
-            name = 'REF_Kabelkanal_' + seite + zusatz
-            b.quader(name, x0, x1, y0, y1, 'holm_z0 + (holm_h - kanal_b) / 2',
-                     'holm_z0 + (holm_h + kanal_b) / 2', NEU, name)
+        name = 'REF_Kabelkanal_' + seite
+        b.quader(name, 'fuss_x0', 'ls_x + 20 mm', y0, y1, unten, 'holm_z0 + (holm_h + kanal_b) / 2', NEU, name)
+        if (seite == 'links') == (NS_ENDEN_SEITE > 0):
+            b.quader(name + '_Kerbe', 'ns_x - 5 mm', 'ns_x + 5 mm', y0, y1, unten + ' - 1 mm',
+                     unten + ' + 1.5 mm', WEG, name)
 
 
 def ls_strebe_x(b, x_ls):
@@ -2462,9 +2514,8 @@ def hinweise_elektronik(b):
                  mm('ls_t_x'), d_tuer, mm('ls_t_z'), loch))
     h.append('Kabel: Verschraubungen M12 im Gehäuseboden (Hubmagnet, links) und in der rechten Stirnseite '
              '(rechte Kabel, Napfspule), Druckausgleich M12, Kabelkanäle außen an den Oberholmen bis {:.0f} mm, '
-             'am Wickelrahmen der Napfspule von {:.0f} bis {:.0f} mm unterbrochen. Links und rechts nur über das '
-             'Gehäuse verbinden, keine Schleife um den Kasten'.format(mm('ls_x + 20 mm'), mm('sr_x0 - sr_kanal_luft'),
-                                                                     mm('sr_x2 + sr_kanal_luft')))
+             'durchgehend (Rev. 30). Links und rechts nur über das Gehäuse verbinden, keine Schleife um den '
+             'Kasten'.format(mm('ls_x + 20 mm')))
     druck = druckteile_elektronik(b)
     gross = max(max(l, br, ho) for _, l, br, ho in druck)
     h.append('{}Druckteile Elektronik (PETG, besser ASA in der Sonne): {}. Größtes Maß {:.0f} mm'.format(
@@ -2582,13 +2633,14 @@ def nacken_feld(b):
 
 
 def zuleitung_laenge(b):
-    """Zuleitung der Napfspule in mm (Rev. 29): aus der Kerbe vorn am rechten
-    Schenkel nach vorn in den rechten Kabelkanal, darin bis zum Gehäuse, hoch
-    zur Kabelverschraubung und 150 mm im Gehäuse bis zum Leser."""
+    """Zuleitung der Napfspule in mm (Rev. 30): aus dem Kanal des rechten
+    Schenkels bei sr_ende_z nach außen unter dem Oberholm durch, außen hoch in
+    den rechten Kabelkanal, darin nach vorn bis zum Gehäuse, hoch zur
+    Kabelverschraubung und 150 mm im Gehäuse bis zum Leser."""
     mm = b.mm
     kanal_z = mm('holm_z0 + holm_h / 2')
-    return (mm('ns_x - fuss_x0') + abs(kanal_z - mm('sr_kerbe_z')) + abs(mm(GEH_SPULE_LOCH[1]) - kanal_z)
-            + mm('aussen_y + kanal_t / 2 - geh_y') + 150)
+    return (mm('aussen_y + kanal_t / 2 - sr_y') + abs(kanal_z - mm('sr_ende_z')) + mm('ns_x - fuss_x0')
+            + abs(mm(GEH_SPULE_LOCH[1]) - kanal_z) + mm('aussen_y + kanal_t / 2 - geh_y') + 150)
 
 
 def napfspule_masse(b):
@@ -2600,44 +2652,63 @@ def napfspule_masse(b):
         by, bz = sr_bereich(vz, lage)
         d = (mm('sr_x2 - sr_x0'), mm(by[1]) - mm(by[0]), mm(bz[1]) - mm(bz[0]))
         out.append(('Wickelrahmen_' + name,) + tuple(sorted(d, reverse=True)))
-    for seite in ('links', 'rechts'):
-        d = (mm('sr_x2 - sr_x0 + 2 * au_rand'), mm('au_l'), mm('sr_oi + au_lippe - dl_z1'))
-        out.append(('Spulenauflage_' + seite,) + tuple(sorted(d, reverse=True)))
     return out
 
 
 def wickelbrett(b):
-    """Wickelbrett (L quer, H hoch in mm): Spanplatte, 1 mm kleiner als die
-    Öffnung des Wickelrahmens, stützt die Schenkel beim Wickeln von innen."""
-    return b.mm('2 * sr_iy - 1 mm'), b.mm('sr_oi - sr_ui - 1 mm')
+    """Wickelbrett in mm: (Breite, Höhe, Ausklinkung oben an beiden Ecken
+    breit, tief). Spanplatte, je Seite 0,5 mm kleiner als die Öffnung des
+    Wickelrahmens mit seinen Füllstücken, stützt die Schenkel beim Wickeln
+    von innen."""
+    mm = b.mm
+    return (mm('2 * sr_iy - 1 mm'), mm('sr_oi - sr_fz0 - 1 mm'), mm('sr_iy - sr_hy'), mm('sr_oi - sr_fz1'))
+
+
+def abstand_wicklung(b, x, y, z0, z1):
+    """Kürzester Abstand in mm einer senkrechten Schraube (Achse bei x, y; von
+    z0 bis z1, alles in mm) von der Wicklung, ohne Schraubenradius."""
+    mm = b.mm
+    ym = mm('(nw_yi + nw_ya) / 2')
+    zu, zo = mm('(nw_ui + nw_ua) / 2'), mm('(nw_oi + nw_oa) / 2')
+    dx = abs(x - mm('ns_x'))
+    best = None
+    for k in range(101):
+        z = z0 + (z1 - z0) * k / 100.0
+        dy, dz = max(abs(y) - ym, 0.0), max(zu - z, z - zo, 0.0)
+        d2 = math.hypot(dy, dz) if dy > 0 or dz > 0 else min(ym - abs(y), z - zu, zo - z)
+        d = math.hypot(dx, d2)
+        best = d if best is None else min(best, d)
+    return best - mm('ns_w / 2')
 
 
 def hinweise_napfspule(b):
-    """Bericht zur Napfspule (Rev. 29): Lage, Wickelrahmen, Wicklung, Bodennut,
-    Einbau, Kabel, Metall und Elektronik in Spulennähe. Nur Parameter und
-    Lagen, läuft also auch ohne Fusion."""
+    """Bericht zur Napfspule (Rev. 30): Lage, Wickelrahmen, Wicklung,
+    Spulennuten, Füllstücke, Zusammenbau, Kabel, Metall und Elektronik in
+    Spulennähe. Nur Parameter und Lagen, läuft also auch ohne Fusion."""
     mm, w = b.mm, b.wert
     ok = lambda bedingung: '' if bedingung else '! '
     h = []
     # Lage: Nacken der fressenden Katze, zwischen zwei Lochspalten
     lo, hi = nacken_feld(b)
     vor_napf = mm('napf_x - ns_x')
-    h.append('{}Antenne (Rev. 28/29): Napfspule, selbst gewickelte Rahmenspule außen um den Kasten, Ebene bei x = '
+    h.append('{}Antenne (Rev. 28–30): Napfspule, selbst gewickelte Rahmenspule um den Kasten, Ebene bei x = '
              '{:.0f} mm, {:.0f} mm vor der Napfmitte. Dort liegt der Nacken der fressenden Katze: Feld längs des '
              'Chips {:.0f} bis {:.0f} % der Spulenmitte (Grenze 60 %, so viel hat die gekaufte Rahmenantenne ca. '
              '12 cm vor ihrer Ebene; sim/napfspule.py). Die Katze frisst einige Sekunden, der Leser hat '
              'Zeit'.format(ok(lo >= 0.6), mm('ns_x'), vor_napf, 100 * lo, 100 * hi))
     xs, _ = lueft_raster(b)
     r = w('lueft_d') / 2
-    x0, x2 = w('sr_x0 - au_rand'), w('sr_x2 + au_rand')
+    x0, x2 = w('sr_x0'), w('sr_x2')
     loch_frei = min(max(x0 - (x + r), (x - r) - x2) for x in xs) * 10
-    h.append('{}Wickelrahmen (Rev. 29) von {:.1f} bis {:.1f} mm hinter dem Stirnbrett, vier Ecken, {:.1f} mm stark, '
-             'Kanal {:.0f} mm breit nach außen offen. Unten schmal ({:.1f} mm) in der Spulennut im Boden, Seiten und '
-             'oben {:.0f} mm lang (steifer). {:.1f} mm Luft zum Holz an den Seiten, über dem Dach {:.1f} mm (dort '
-             'läuft Wasser ab). Mit den Auflagen {:.1f} mm Luft zum nächsten Lüftungsloch, kein Loch '
-             'zugedeckt'.format(ok(loch_frei >= 3), mm('sr_x0'), mm('sr_x2'), mm('sr_d'), mm('ns_t'),
-                                mm('sr_x1 - sr_x0'), mm('sr_breit'), mm('sr_luft'), mm('sr_oi - dach_oben'),
-                                loch_frei))
+    h.append('{}Wickelrahmen (Rev. 30) von {:.1f} bis {:.1f} mm hinter dem Stirnbrett, vier Ecken, {:.1f} mm stark, '
+             'Kanal {:.0f} mm breit nach außen offen. In den Spulennuten schmal ({:.1f} mm), in der Vertiefung '
+             '{:.1f} mm neben der Seitenwand und als Steg zwischen den Oberholmen {:.0f} mm lang (steifer). Der '
+             'Steg hängt {:.1f} mm unter dem Dach ({:.0f} mm Luft, Dichtband), Unterkante vorn {:.0f} mm gefast, '
+             'hinten R {:.0f}. {:.1f} mm Luft zum nächsten Lüftungsloch in Seitenwand und Dach, kein Loch '
+             'zugedeckt'.format(ok(loch_frei >= 3 and mm('dach_z0 - sr_z2') >= 0.5), mm('sr_x0'), mm('sr_x2'),
+                                mm('sr_d'), mm('ns_t'), mm('sr_x1 - sr_x0'), mm('sr_iy - pg_aussen'),
+                                mm('sr_breit'), mm('sr_z2 - sr_oi'), mm('dach_z0 - sr_z2'), mm('sr_steg_fase'),
+                                mm('sr_steg_r'), loch_frei))
     # Wicklung
     breite, hoehe = mm('nw_yi + nw_ya'), mm('(nw_oi + nw_oa) / 2 - (nw_ui + nw_ua) / 2')
     umfang = 2 * (breite + hoehe) / 1000.0
@@ -2647,62 +2718,74 @@ def hinweise_napfspule(b):
     widerstand = laenge * 0.0175 / (math.pi / 4 * NS_DRAHT_MM ** 2)
     h.append('{}Wicklung: Startwert {} Windungen Kupferlackdraht {:.1f} mm (für ca. 570 µH, auf dem Wickelbrett mit '
              'dem LCR-Meter abgleichen) am Kanalgrund, Platz {:.0f} x {:.0f} mm ({:.0f} mm², Draht {:.1f} mm², '
-             '{:.0f} %), darüber {:.0f} mm Silikon bis zur Kanalkante. An der Drahtmitte {:.0f} x {:.0f} mm, Umfang '
-             '{:.2f} m: ca. {:.0f} m Draht mit Enden, ca. {:.1f} Ohm. Kanalgrund an den Ecken mit Radius {:.0f} '
-             'mm'.format(ok(draht <= 0.6 * platz and mm('sr_sil') >= 0.8), NS_WINDUNGEN, NS_DRAHT_MM, mm('ns_t'),
-                         mm('ns_w'), platz, draht, 100 * draht / platz, mm('sr_sil'), breite, hoehe, umfang, laenge,
-                         widerstand, mm('sr_radius')))
+             '{:.0f} %), darüber {:.0f} mm Silikon bis zur Kanalkante (Reserve, falls die Lagen nicht sauber '
+             'liegen). An der Drahtmitte {:.0f} x {:.0f} mm, Umfang {:.2f} m: ca. {:.0f} m Draht mit Enden, ca. '
+             '{:.1f} Ohm. Kanalgrund an den Ecken mit Radius {:.0f} mm'.format(
+                 ok(draht <= 0.6 * platz and mm('sr_sil') >= 0.8), NS_WINDUNGEN, NS_DRAHT_MM, mm('ns_t'),
+                 mm('ns_w'), platz, draht, 100 * draht / platz, mm('sr_sil'), breite, hoehe, umfang, laenge,
+                 widerstand, mm('sr_radius')))
     wb = wickelbrett(b)
-    h.append('{}Wickeln: Ecken auf dem Wickelbrett (Spanplattenrest {:.0f} x {:.0f} mm, 1 mm kleiner als die '
-             'Öffnung) flach auf den Tisch legen, Stöße verkleben (2K-Epoxid), am besten auf einem Drehteller '
-             'wickeln. Das Brett stützt die Schenkel gegen den Zug des Drahts. Induktivität messen, Windungen '
-             'anpassen, dann Silikon (neutral vernetzend, nicht essigsauer) in den Kanal, glatt abziehen, 2 bis 3 '
-             'Tage aushärten lassen. Wände: Grund {:.1f} mm, vorn {:.1f}, hinten unten {:.1f}, sonst {:.1f} mm'.format(
-                 ok(mm('sr_grund') >= 1.2 and mm('sr_wand') >= 1.2), wb[0], wb[1], mm('sr_grund'), mm('sr_wand'),
-                 mm('sr_wand'), mm('sr_x2 - sr_kx1')))
-    # Bodennut
-    rest = mm('span_d - bn_t')
-    kreuz = mm('span_d - bn_t - nut_t')
+    h.append('{}Wickeln: Ecken um das Wickelbrett legen (Spanplattenrest {:.0f} x {:.0f} mm, oben an beiden Ecken '
+             '{:.0f} x {:.0f} mm ausgeklinkt für die Füllstücke unter den Oberholmen, je Seite 0,5 mm kleiner als die '
+             'Öffnung), flach auf den Tisch, Stöße verkleben (2K-Epoxid), am besten auf einem Drehteller wickeln. '
+             'Das Brett stützt die Schenkel gegen den Zug des Drahts. Induktivität messen, Windungen anpassen, '
+             'dann Silikon (neutral vernetzend, nicht essigsauer) in den Kanal, am Steg bis zur Oberkante, glatt '
+             'abziehen, 2 bis 3 Tage aushärten lassen, Brett nach vorn herausziehen. Wände: Grund {:.1f} mm, vorn '
+             '{:.1f}, hinten in den Nuten {:.1f}, sonst {:.1f} mm'.format(
+                 ok(mm('sr_grund') >= 1.2 and mm('sr_wand') >= 1.2), wb[0], wb[1], wb[2], wb[3], mm('sr_grund'),
+                 mm('sr_wand'), mm('sr_x1 - sr_kx1'), mm('sr_x2 - sr_kx1')))
+    # Spulennuten
+    rest_b, rest_h = mm('span_d - bn_t'), mm('holm_h - bn_t')
     spiel = mm('(bn_b - (sr_x1 - sr_x0)) / 2')
-    h.append('{}Spulennut im Boden: {:.0f} x {:.0f} mm von unten, quer bei x = {:.0f} mm, läuft an beiden Seiten aus '
-             '(Fräser {:.0f} mm am Anschlag). Der Schenkel hat {:.1f} mm Spiel je Seite und liegt {:.1f} mm unter dem '
-             'Nutgrund, unten {:.1f} mm über dem Untergrund. Boden dort noch {:.0f} mm, unter den Seitenwandnuten '
-             '{:.0f} mm. Nut vor dem Einlegen versiegeln, den Schenkel in Silikon setzen'.format(
-                 ok(kreuz >= 4 and rest >= 12 and spiel >= 0.2 and mm('sr_z0 + span_d') >= 0.5),
-                 mm('bn_b'), mm('bn_t'), mm('ns_x'), mm('bn_b'), spiel, mm('sr_luft'), mm('sr_z0 + span_d'),
-                 rest, kreuz))
-    # Einbau
-    au = mm('sr_oi - dl_z1')
-    h.append('{}Einbau: Falle auf zwei Böcke, Heckbrett ab (je Seite die lange Spax durch Führung und Heckbrett, '
-             'die zwei Bodenschrauben hinten), Abdeckungen von B ab, hinteres Stück des Kabelkanals noch nicht '
-             'aufkleben. Rahmen von hinten aufschieben: oben liegt er auf den Dachleisten, unten ist er {:.0f} mm '
-             'unter dem Boden frei. Bei x = {:.0f} um {:.1f} mm anheben, der untere Schenkel geht in die Nut. Die '
-             'zwei Auflagen ({:.1f} mm unter dem Rahmen) von der Mitte her unter den oberen Schenkel auf die '
-             'hinteren Dachleisten schieben, mit Silikon festsetzen, Heckbrett wieder an. Der Rahmen bleibt '
-             'gefangen, zum Ausbau umgekehrt'.format(
-                 ok(abs(au - mm('sr_hub')) < 0.01 and mm('sr_schieben') >= 0.5), mm('sr_schieben'), mm('ns_x'),
-                 mm('sr_hub'), au))
-    # Kabel von B und Spulenenden
+    unten = mm('-nut_t - sr_ui')
+    oben = mm('sr_oi - holm_z0 - nut_t')
+    nutgrund = mm('holm_z0 + bn_t - sr_z1')
+    h.append('{}Spulennuten {:.0f} x {:.1f} mm bei x = {:.0f}: im Boden von oben quer, in beiden Oberholmen von '
+             'unten quer (zur Innenkante offen), außen gestoppt {:.1f} mm von der Mitte (Fräser {:.0f} mm am '
+             'Anschlag, Ende rund). Sie gehen unter bzw. über den Seitenwandnuten durch: Der Rahmen bleibt {:.1f} '
+             'mm unter und {:.1f} mm über deren Grund, Boden und Oberholme behalten dort {:.1f} / {:.1f} mm Holz. '
+             'Unten liegt der Rahmen auf dem Nutgrund, oben {:.1f} mm darunter, je Seite {:.1f} mm Spiel. Nuten '
+             'vor dem Einbau versiegeln, den Rahmen unten in Silikon setzen. Nuten nur in Plattenflächen'.format(
+                 ok(min(rest_b, rest_h) >= 5 and spiel >= 0.2 and unten >= 0.5 and oben >= 0.5 and nutgrund >= 0.3),
+                 mm('bn_b'), mm('bn_t'), mm('ns_x'), mm('bn_y + bn_b / 2'), mm('bn_b'), unten, oben, rest_b,
+                 rest_h, nutgrund, spiel))
+    # Füllstücke: keine offene Nut im Fallenraum
+    h.append('{}Füllstücke: Zwischen den Seitenwänden ist die Bodennut bis {:.1f} mm unter der Oberfläche '
+             'geschlossen, unter den Oberholmen der Schlitz bis {:.1f} mm über ihrer Unterseite ({:.1f} mm vor '
+             'der Seitenwandnut, {:.1f} mm vor der Innenkante der Oberholme, dort beginnt der Steg). Fugen mit '
+             'Silikon abziehen: kein offener Spalt, keine Kante, kein Kabel im Fallenraum'.format(
+                 ok(mm('sr_luft') <= 1 and mm('sr_fy') < mm('nut_y0') and mm('sr_hy') < mm('holm_y0')),
+                 mm('-sr_fz0'), mm('sr_fz1 - holm_z0'), mm('nut_y0 - sr_fy'), mm('holm_y0 - sr_hy')))
+    # Zusammenbau
+    durch = min(mm('sr_iy - nut_y1'), mm('nut_y0 - sr_fy'), unten, oben)
+    h.append('{}Zusammenbau (Spule vor Seitenwänden und Oberholmen): 1. Boden und Stirnbrett verschrauben, Nuten '
+             'versiegeln. 2. Rahmen mit der vergossenen Spule in die Bodennut stellen (Silikon), abstützen. '
+             '3. Seitenwände von hinten durch den Rahmen in ihre Nuten schieben ({:.1f} mm Luft). 4. Oberholme '
+             'von oben aufsetzen, ihre Spulennuten nehmen den oberen Schenkel auf, verschrauben. 5. Dach von '
+             'hinten über den Steg schieben ({:.0f} mm Luft, Dichtband). 6. Heckbrett, Führungen, Dachleisten. '
+             'Platten tauschen weiter von hinten durch den Rahmen. Die Spule ausbauen nur durch Zerlegen '
+             '(Dachleisten, Dach, Oberholme, Heckbrett ab, Seitenwände nach hinten heraus)'.format(
+                 ok(durch >= 0.5 and mm('dach_z0 - sr_z2') >= 0.5), durch, mm('dach_z0 - sr_z2')))
+    # Spulenenden
     zul = zuleitung_laenge(b)
-    h.append('{}Kabelkanäle am Rahmen unterbrochen ({:.0f} bis {:.0f} mm). Die Kabel von B laufen dort in der '
-             'Vertiefung hinter dem Rahmen. Anfang und Ende der Wicklung kommen {} durch eine Kerbe ({:.0f} mm) vorn '
-             'im Rahmen {:.0f} mm hoch heraus (vor dem Vergießen verdrillen, die Kerbe mit vergießen) und laufen '
-             'in den Kabelkanal: dort auf verdrillte Litze löten (Schrumpfschlauch), Zuleitung bis zum Leser ca. '
-             '{:.0f} mm, eingebaut abgleichen'.format(
-                 ok(mm('sr_kanal_luft') >= 10), mm('sr_x0 - sr_kanal_luft'), mm('sr_x2 + sr_kanal_luft'),
-                 'rechts' if NS_ENDEN_SEITE < 0 else 'links', mm('sr_kerbe'), mm('sr_kerbe_z'), zul))
+    h.append('{}Kabel: Kabelkanäle durchgehend, die Kabel von B wieder im Kanal. Anfang und Ende der Wicklung '
+             'verlassen den Kanal {} am Schenkel {:.0f} mm hoch (vor dem Vergießen verdrillen), laufen in der '
+             'Vertiefung unter dem Oberholm nach außen und von unten durch eine Kerbe in den Kabelkanal: dort auf '
+             'verdrillte Litze löten (Schrumpfschlauch), Zuleitung bis zum Leser ca. {:.0f} mm, eingebaut '
+             'abgleichen'.format(ok(mm('sr_ende_ab') >= 4 and mm('sr_ende_z') > mm('sr_zm')),
+                                 'rechts' if NS_ENDEN_SEITE < 0 else 'links', mm('sr_ende_z'), zul))
     # Metall und Elektronik bei der Spule
-    nx = w('ns_x')
-    sd = schraubbild(b)['dachleiste']
-    dach = min(math.hypot((x - nx) * 10, abs(abs(y) * 10 - mm('nw_yi'))) for x, y in sd) - mm('spax_d / 2')
+    z_tief = mm('dl_z1 - spax_l_leiste')
+    dach = min(abstand_wicklung(b, x * 10, y * 10, z_tief, mm('dl_z1'))
+               for x, y in schraubbild(b)['dachleiste']) - mm('spax_d / 2')
     steck = mm('innen_l + span_d - ns_x')
     h.append('{}Metall bei der Spule: nächste Schraube einer Dachleiste {:.0f} mm von der Wicklung, Steckbolzen der '
              'hinteren Tür {:.0f} mm. Schrauben in Spulennähe aus Edelstahl A2. Kein Stahl im Napf (Kunststoff oder '
              'Keramik)'.format(ok(dach >= 10), dach, steck))
     ebene = mm('ns_x')
-    oben = mm('geh_z1 + deckel_d')
+    oben_g = mm('geh_z1 + deckel_d')
     geh = max(spulenfeld(b, mm('geh_x1'), y, z) for y in (-mm('geh_y'), 0.0, mm('geh_y'))
-              for z in (mm('geh_z0'), (mm('geh_z0') + oben) / 2, oben))
+              for z in (mm('geh_z0'), (mm('geh_z0') + oben_g) / 2, oben_g))
     mag = spulenfeld(b, mm('mag_x0 + mag_l'), 0.0, mm('stift_z'))
     akku = spulenfeld(b, mm('geh_x1 / 2 + akku_b / 2'), mm('akku_y0 + platte_d + akku_h / 2'),
                       mm('geh_boden_z + platte_z + 2 mm + akku_l / 2'))
@@ -2719,12 +2802,10 @@ def hinweise_napfspule(b):
                                                       mm('innen_l - napf_x - napf_d / 2'), mm('ls_a_x')))
     masse = napfspule_masse(b)
     gross = max(l for _, l, _, _ in masse)
-    ecke = [m for m in masse if m[0].startswith('Wickelrahmen_')]
-    h.append('{}Druckteile Napfspule (PETG oder ASA): 4 Rahmenecken bis {:.0f} x {:.0f} x {:.0f} mm, 2 Auflagen '
-             '{:.0f} x {:.0f} x {:.1f} mm. Größtes Maß {:.0f} mm. Ecken mit der Vorderseite auf das Druckbett, '
-             'Auflagen mit der Rinne nach oben'.format(
-                 ok(gross <= BAURAUM_MM - 6), max(m[1] for m in ecke), max(m[2] for m in ecke),
-                 max(m[3] for m in ecke), *[m for m in masse if m[0] == 'Spulenauflage_links'][0][1:], gross))
+    h.append('{}Druckteile Napfspule (PETG oder ASA): 4 Rahmenecken bis {:.0f} x {:.0f} x {:.0f} mm, größtes Maß '
+             '{:.0f} mm. Mit der Vorderseite auf das Druckbett (die Fase am Steg liegt unten), ohne '
+             'Stützen'.format(ok(gross <= BAURAUM_MM - 6), max(m[1] for m in masse), max(m[2] for m in masse),
+                              max(m[3] for m in masse), gross))
     return h
 
 

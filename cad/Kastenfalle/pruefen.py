@@ -6,15 +6,15 @@ Aufzeichner nach (Quader, Zylinder und Prismen in mm, Reihenfolge wie im
 Skript) und prüft:
 
   - Überschneidungen zwischen den Führungsschienen, den Teilen der
-    Elektronik, dem Wickelrahmen der Napfspule und seinen Auflagen (ab
-    Rev. 29), den Abdeckungen der Lichtschranken und allen anderen Teilen,
-    auf einem Raster von 0,5–2 mm
+    Elektronik, dem Wickelrahmen der Napfspule (ab Rev. 29), den
+    Abdeckungen der Lichtschranken und allen anderen Teilen, auf einem
+    Raster von 0,5–2 mm
   - dass die Napfspule frei im Kanal des Wickelrahmens liegt: Jeder Punkt
     der Wicklung ist frei von Rahmen, Holz und Polycarbonat
-  - dass sich der Wickelrahmen von hinten aufschieben lässt (Rev. 29):
-    Heckbrett, hintere Führungen, Tür und Steckbolzen, Abdeckungen von B,
-    hinterer Kabelkanal und Auflagen sind dann ab, der Rahmen liegt sr_hub
-    tiefer und gleitet bis hinter die Falle, ohne etwas zu berühren
+  - den Zusammenbau um die Napfspule (Rev. 30): Der Rahmen steht in der
+    Bodennut, dann gleiten die Seitenwände und das Dach von hinten durch
+    ihn hindurch, und die Oberholme lassen sich von oben aufsetzen, ohne ihn
+    zu berühren
   - dass jeder Quader, Zylinder und jedes Prisma von klein nach groß
     angegeben ist (sonst bricht Fusion bei der Bemaßung ab)
   - die Klappe des Akkufachs beim Öffnen bis 90°
@@ -44,7 +44,7 @@ BAUEN = ['geruest_bauen', 'tuer_bauen', 'riegel_bauen', 'riegel_hinten_bauen', '
          'lesemodul_bauen',
          'kabelkanal_bauen', 'ls_abdeckungen_bauen']
 NEU_PRAEFIX = ('Fuehrung_', 'Gehaeuse_', 'Deckel_', 'Klappe_', 'Fuss_', 'Kamerahaube', 'Scharnierstift', 'REF_LS_',
-               'Abdeckung_LS_', 'Wickelrahmen_', 'Spulenauflage_', 'REF_Napfspule', 'REF_Lesemodul',
+               'Abdeckung_LS_', 'Wickelrahmen_', 'REF_Napfspule', 'REF_Lesemodul',
                'Daempfer_', 'Tuer', 'Riegelstift', 'Magnethalter', 'Dach')
 
 
@@ -309,47 +309,57 @@ def spule_in_nut(b):
     return len(treffer)
 
 
-# Beim Aufschieben des Wickelrahmens ab (Teilnamen oder Anfänge)
-AUFSCHIEBEN_AB = ('Heckbrett', 'Fuehrung_hinten', 'Tuer_hinten', 'Steckbolzen_', 'Daempfer_hinten',
-                  'Abdeckung_LS_B_', 'REF_LS_B_', 'Spulenauflage_', 'REF_Napfspule', 'Wickelrahmen_')
-
-
-def aufschieben(b, werte):
-    """Der Rahmen gleitet sr_hub tiefer von hinten bis an seinen Platz: Er
-    überstreicht in x alles ab seiner Vorderkante bis hinter die Falle. Jedes
-    Teil (außer den abgenommenen) muss in diesem Bereich in der Öffnung oder
-    außerhalb des Rahmens liegen. Geprüft auf den vier Schenkeln (yz) im Raster
-    1 mm. Gibt die Zahl der Fehler zurück."""
+def einsetzen(b, werte):
+    """Zusammenbau um die Napfspule (Rev. 30). Der Wickelrahmen steht schon in
+    der Bodennut, danach werden eingesetzt:
+      - die Seitenwände von hinten: Sie gleiten in x durch den Rahmen. Geprüft
+        wird der ganze Querschnitt ihrer Nuten (y nut_y0 bis nut_y1, z vom
+        Grund der Bodennut bis zum Grund der Nut im Oberholm), ab der
+        Vorderkante der Platte nach hinten
+      - die Oberholme von oben: Unter keinem Rahmenpunkt in ihrem Grundriss
+        darf Holz des Oberholms liegen (der Punkt steckt dann in der Nut)
+      - das Dach von hinten: Querschnitt der Dachnut, y ±dach_y, z innen_h
+        bis dach_nut_z1
+    Raster 0,5 mm. Gibt die Zahl der Fehler zurück."""
     w = werte
-    hub = w['sr_hub']
-    x0 = w['sr_x0']
-    y_i, y_a = w['sr_iy'], w['sr_y']
-    z_ui, z_oi = w['sr_ui'] - hub, w['sr_oi'] - hub
-    z_0, z_1 = w['sr_z0'] - hub, w['sr_z1'] - hub
-    schenkel = [((y_i, y_a), (z_0, z_1)), ((-y_a, -y_i), (z_0, z_1)),
-                ((-y_a, y_a), (z_oi, z_1)), ((-y_a, y_a), (z_0, z_ui))]
-    weg = [n for n in b.teile if n.startswith(AUFSCHIEBEN_AB) or
-           (n.startswith('REF_Kabelkanal_') and n.endswith('_hinten'))]
-    stoesst = {}
-    for n, teil in b.teile.items():
-        if n in weg:
-            continue
-        lo, hi = aabb(teil)
-        lo, hi = dict(lo), dict(hi)
-        lo['x'] = max(lo['x'], x0)
-        if hi['x'] <= lo['x']:
-            continue
-        for (ya, yb), (za, zb) in schenkel:
-            s = schnitt((lo, hi), ({'x': lo['x'], 'y': ya, 'z': za}, {'x': hi['x'], 'y': yb, 'z': zb}))
+    rahmen = {n: t for n, t in b.teile.items() if n.startswith('Wickelrahmen_')}
+
+    def im_querschnitt(x0, y0, y1, z0, z1):
+        k = 0
+        for t in rahmen.values():
+            s = schnitt(aabb(t), ({'x': x0, 'y': y0, 'z': z0}, {'x': 1e6, 'y': y1, 'z': z1}))
+            if s:
+                k += sum(1 for p in raster(s[0], s[1], 0.5) if im_teil(t, p))
+        return k
+
+    ergebnis = []
+    z_sw = (-w['nut_t'], w['holm_z0'] + w['nut_t'])
+    for seite, y0, y1 in (('links', w['nut_y0'], w['nut_y1']), ('rechts', -w['nut_y1'], -w['nut_y0'])):
+        ergebnis.append(('Seitenwand_{} von hinten'.format(seite), im_querschnitt(-w['sw_rand'], y0, y1, *z_sw)))
+    ergebnis.append(('Dach von hinten', im_querschnitt(-w['sw_rand'], -w['dach_y'], w['dach_y'],
+                                                       w['innen_h'], w['dach_nut_z1'])))
+    for seite in ('links', 'rechts'):
+        holm = b.teile['Oberholm_' + seite]
+        hlo, hhi = aabb(holm)
+        k = 0
+        for t in rahmen.values():
+            s = schnitt(aabb(t), (hlo, {'x': hhi['x'], 'y': hhi['y'], 'z': 1e6}))
             if not s:
                 continue
-            k = sum(1 for p in raster(s[0], s[1], 1.0) if im_teil(teil, p))
-            if k:
-                stoesst[n] = stoesst.get(n, 0) + k
-    print('\nWickelrahmen von hinten aufschieben ({:.1f} mm tiefer, ab: {}): {}'.format(
-        hub, ', '.join(sorted(weg)), 'frei' if not stoesst else ', '.join(
-            '{} {} Punkte FEHLER'.format(n, k) for n, k in sorted(stoesst.items()))))
-    return len(stoesst)
+            for p in raster(s[0], s[1], 0.5):
+                if not im_teil(t, p):
+                    continue
+                z = hlo['z'] + 0.25
+                while z <= p['z']:
+                    if im_teil(holm, {'x': p['x'], 'y': p['y'], 'z': z}):
+                        k += 1
+                        break
+                    z += 0.5
+        ergebnis.append(('Oberholm_{} von oben'.format(seite), k))
+    print('\nZusammenbau um die Napfspule (Rahmen steht in der Bodennut):')
+    for titel, k in ergebnis:
+        print('  {:28s} {}'.format(titel, 'frei' if not k else '{} Punkte stoßen an  FEHLER'.format(k)))
+    return sum(1 for _, k in ergebnis if k)
 
 
 def modell_pruefen(kf, ev, werte):
@@ -368,7 +378,7 @@ def modell_pruefen(kf, ev, werte):
         print('Teile ohne Grundkörper:', mehrfach)
     fehler += ueberschneidungen(b, neu)
     fehler += spule_in_nut(b)
-    fehler += aufschieben(b, werte)
+    fehler += einsetzen(b, werte)
     fehler += klappe_pruefen(b, werte)
 
     print('\nDruckteile (AABB in mm):')
