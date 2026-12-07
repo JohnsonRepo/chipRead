@@ -20,10 +20,10 @@
 #   - Druckteile (PETG): je Tür zwei Führungsschienen mit Schlitz, je Seite in
 #     Abschnitte geteilt, die auf den A1 passen, der Magnethalter auf dem
 #     Dach, das Elektronikgehäuse mit Deckel und Klappe auf zwei Füßen, die
-#     Kamerahaube darunter, der Wickelrahmen der Napfspule aus vier Ecken
-#     (Wickelrahmen_, oben mit einem Steg unter dem Dach) mit vier Flachdübeln
-#     an den Stößen (Wickelrahmen_Duebel_), die Abdeckungen der
-#     Lichtschranken und die Bohrlehren (PLA, ausgeblendet).
+#     Kamerahaube darunter, der Wickelrahmen der Napfspule aus zwei Lagen
+#     mit je vier Ecken und versetzten Stößen (Wickelrahmen_vorn_,
+#     Wickelrahmen_hinten_, hinten oben ein Steg unter dem Dach), die
+#     Abdeckungen der Lichtschranken und die Bohrlehren (PLA, ausgeblendet).
 #   - Kaufteile: Riegelstift (Stahl), zwei Steckbolzen (Stahl), Scharnierstift.
 #   - Elektronik: REF_-Platzhalter der Schaltung aus docs/10 (Akku, Akkuplatte,
 #     HAT, Pi, Lochrasterplatine mit ESP32, Wandler, Funkempfänger,
@@ -67,7 +67,8 @@
 #   Spulennuten in der Unterseite der Oberholme, an den Seiten außen in der
 #   Vertiefung neben den Seitenwänden; zwischen den Oberholmen läuft der
 #   Rahmen als Steg unter dem Dach. Sie kommt beim Zusammenbau vor den
-#   Seitenwänden und Oberholmen hinein. Die Falle steht flach. Bis Rev. 27
+#   Seitenwänden und Oberholmen hinein. Die Falle steht flach. Der Rahmen
+#   besteht seit Rev. 32 aus zwei Lagen, die ohne Stützen drucken. Bis Rev. 27
 #   war es die gekaufte Rahmenantenne als Eingangsspule im Stirnbrett (die
 #   Katze lief beim Hereinkommen hindurch), bis Rev. 22 Dach-, Seiten-, Boden-
 #   und Rahmenspule (Vergleich docs/08, sim/napfspule.py).
@@ -90,7 +91,7 @@
 import adsk.core, adsk.fusion, traceback, math, os
 
 SKRIPT_NAME = 'Kastenfalle'   # = Dateiname des Skripts
-REVISION = 31                 # bei jeder Änderung hochzählen
+REVISION = 32                 # bei jeder Änderung hochzählen
 # r2: Dach aus Polycarbonat statt Spanplatte, getragen von zwei Dachleisten
 #     (Spanplatte) oben innen. Lüftungslöcher nur noch in Polycarbonat
 #     (Seitenwände und Dach), Ø 10 statt 8, höchstens 30 mm. Rückwand ohne Löcher.
@@ -299,6 +300,22 @@ REVISION = 31                 # bei jeder Änderung hochzählen
 #     Vorderseite auf den Tisch um das Wickelbrett, Dübel mit 2K-Epoxid von oben in die
 #     Taschen, Reihenfolge egal. Die Dübel richten den Kanalgrund quer zum Schenkel aus.
 #     Die Ecken bleiben so groß wie in Rev. 30, am Holz ändert sich nichts.
+# r32: Wickelrahmen in zwei Lagen, ohne Stützen druckbar (07.12.2026, Rückmeldung des
+#     Entwicklers: beim Druck auf dem A1 Fäden und Stützen in der Rille). Bis Rev. 31 lag
+#     jede Ecke mit der Vorderseite auf dem Bett. Die hintere Kanalwand hing dann 3 mm
+#     frei über dem nach außen offenen Kanal (am Steg 9 mm), und in den oberen Ecken
+#     standen ab 5,4 mm Höhe zwei getrennte Inseln (Seitenschenkel und Steg), dazwischen
+#     zog die Düse Fäden. Jetzt ist jede Ecke an der Rückseite des Kanals (sr_kx1)
+#     geteilt: vorn Kanalgrund, vordere Kanalwand und Füllstücke (Wickelrahmen_vorn_*,
+#     oben eine Feder 0,6 x 0,4 mm auf dem Kanalgrund, um die Ecke herum), hinten die
+#     hintere Kanalwand als flache Platte mit dem Steg (Wickelrahmen_hinten_*, unten die
+#     Nut für die Feder). Beide Lagen liegen mit der Vorderseite auf dem Bett, nichts
+#     hängt über. Die Stöße der hinteren Lage liegen sr_versatz neben denen der vorderen
+#     (Windrad), jede hintere Ecke überbrückt einen Stoß der vorderen, die Feder läuft
+#     unter den Stößen der hinteren durch und richtet den Kanalgrund aus. Die
+#     Seitenschenkel sind jetzt überall 5,4 mm lang (bis Rev. 31 in der Vertiefung 12 mm),
+#     breit bleibt nur der Steg. Flachdübel und Taschen aus Rev. 31 entfallen. Am Holz
+#     ändert sich nichts.
 
 BAURAUM_MM = 256.0            # Bambu Lab A1
 EPS = 1e-6                    # cm
@@ -421,17 +438,17 @@ PARAMETER = [
     ('bn_b',            '6 mm',    'mm', 'Spulennuten quer im Boden (von oben) und in den Oberholmen (von unten) breit: Fräser 6 mm'),
     ('sr_grund',        '1.5 mm',  'mm', 'Wickelrahmen: Grund des Kanals zwischen Kasten und Wicklung'),
     ('sr_sil',          '1 mm',    'mm', 'Wickelrahmen: Silikon über der Wicklung bis zur Kanalkante'),
-    ('sr_wand',         '1.2 mm',  'mm', 'Wickelrahmen: Kanalwand vorn, und hinten in den Spulennuten'),
-    ('sr_breit',        '12 mm',   'mm', 'Wickelrahmen in der Vertiefung und als Steg längs (x): steifer zum Wickeln, die hintere Kanalwand wird dicker'),
+    ('sr_wand',         '1.2 mm',  'mm', 'Wickelrahmen: Kanalwand vorn (vordere Lage) und hinten (hintere Lage, außer am Steg)'),
+    ('sr_breit',        '12 mm',   'mm', 'Wickelrahmen als Steg unter dem Dach längs (x), steifer; die Seitenschenkel sind seit Rev. 32 schmal'),
     ('sr_luft',         '0.5 mm',  'mm', 'Wickelrahmen: Luft zu Holz und Polycarbonat und zum Grund der Spulennuten in den Oberholmen'),
     ('sr_radius',       '3 mm',    'mm', 'Wickelrahmen: Biegeradius der Wicklung an den Ecken (Kanalgrund gerundet)'),
     ('sr_steg_r',       '2 mm',    'mm', 'Steg unter dem Dach: hintere Unterkante gerundet'),
     ('sr_steg_fase',    '1 mm',    'mm', 'Steg unter dem Dach: vordere Unterkante gefast (liegt beim Druck auf dem Bett)'),
     ('sr_ende_ab',      '6 mm',    'mm', 'Spulenenden verlassen den Kanal am rechten Schenkel so weit unter dem Oberholm'),
-    ('sr_duebel_l',     '16 mm',   'mm', 'Wickelrahmen: Flachdübel an jedem Stoß, lang (je Hälfte in einer Ecke)'),
-    ('sr_duebel_b',     '1.8 mm',  'mm', 'Wickelrahmen: Flachdübel breit, quer zum Schenkel in der Rahmenebene (richtet den Kanalgrund aus)'),
-    ('sr_duebel_h',     '3.5 mm',  'mm', 'Wickelrahmen: Flachdübel hoch, von der Rückseite nach vorn (die Taschen sind nach hinten offen)'),
-    ('sr_duebel_spiel', '0.15 mm', 'mm', 'Wickelrahmen: Spiel der Taschen je Seite (Passprobe der Napfstation: 2,2 im 2,5-Schlitz ging leicht)'),
+    ('sr_feder_b',      '0.6 mm',  'mm', 'Wickelrahmen: Feder oben auf dem Kanalgrund der vorderen Lage, breit (quer zum Schenkel, eine Druckbahn)'),
+    ('sr_feder_h',      '0.4 mm',  'mm', 'Wickelrahmen: Feder hoch (zwei Schichten), greift in die Nut der hinteren Lage'),
+    ('sr_feder_spiel',  '0.15 mm', 'mm', 'Wickelrahmen: Spiel der Feder in der Nut je Seite (wie die Flachdübel aus Rev. 31)'),
+    ('sr_versatz',      '30 mm',   'mm', 'Wickelrahmen: Stöße der hinteren Lage so weit neben denen der vorderen'),
     # Lichtschranken A (Eingang) und B (Napf), Sender und Empfänger außen
     ('ls_abst',   '100 mm', 'mm', 'Lichtschranke B vor dem Heckbrett'),
     ('ls_a_x',    '175 mm', 'mm', 'Lichtschranke A hinter dem Stirnbrett, startet die Videoaufnahme (docs/10)'),
@@ -663,10 +680,10 @@ ABGELEITET = [
     # Seitenwandnut wegbleibt: Die Seitenwände lassen sich durch ihn hindurchschieben.
     ('sr_d',        'sr_grund + ns_w + sr_sil',     'Wickelrahmen: Stärke quer zur Kastenwand'),
     ('sr_x0',       'ns_x - ns_t / 2 - sr_wand',    'Wickelrahmen vorn (x), alle Schenkel'),
-    ('sr_x1',       'ns_x + ns_t / 2 + sr_wand',    'Wickelrahmen hinten (x), schmal in den Spulennuten'),
-    ('sr_x2',       'sr_x0 + sr_breit',             'Wickelrahmen hinten (x), breit in der Vertiefung und am Steg'),
+    ('sr_x1',       'ns_x + ns_t / 2 + sr_wand',    'Wickelrahmen hinten (x): Rückseite der hinteren Lage, außer am Steg'),
+    ('sr_x2',       'sr_x0 + sr_breit',             'Steg unter dem Dach hinten (x)'),
     ('sr_kx0',      'ns_x - ns_t / 2',              'Wickelkanal vorn (x)'),
-    ('sr_kx1',      'ns_x + ns_t / 2',              'Wickelkanal hinten (x)'),
+    ('sr_kx1',      'ns_x + ns_t / 2',              'Wickelkanal hinten (x), zugleich Trennfläche der beiden Lagen des Rahmens'),
     ('bn_x0',       'ns_x - bn_b / 2',              'Spulennuten vorn (x)'),
     ('bn_x1',       'ns_x + bn_b / 2',              'Spulennuten hinten (x)'),
     ('bn_t',        'nut_t + sr_d + 2 * sr_luft',   'Spulennuten tief (Boden von oben, Oberholme von unten): unter bzw. über der Seitenwandnut Platz für den Rahmen'),
@@ -690,9 +707,8 @@ ABGELEITET = [
     ('nw_ui',       'sr_ui - sr_grund',             'Wicklung unten, Oberseite (z)'),
     ('nw_ua',       'nw_ui - ns_w',                 'Wicklung unten, Unterseite (z)'),
     ('sr_ende_z',   'holm_z0 - sr_ende_ab',         'Spulenenden (z): verlassen den Kanal am rechten Schenkel, unter dem Oberholm'),
-    ('sr_duebel_ys', '(sr_iy + sr_y) / 2',          'Flachdübel an den Stößen der Seiten: Mitte quer (|y|)'),
-    ('sr_duebel_zo', '(sr_oi + sr_steg_r + sr_z2) / 2', 'Flachdübel im Steg (Stoß oben): Mitte quer (z), über der Rundung'),
-    ('sr_duebel_zu', '(nw_ui + sr_fz0) / 2',        'Flachdübel im Füllstück (Stoß unten): Mitte quer (z)'),
+    ('sr_nut_b',    'sr_feder_b + 2 * sr_feder_spiel', 'Nut in der Vorderseite der hinteren Lage breit, endet bündig am Kanalgrund'),
+    ('sr_nut_t',    'sr_feder_h + 0.2 mm',          'Nut in der hinteren Lage tief: 0,2 mm Luft über der Feder für Epoxid'),
 ]
 
 # Stellungen, die von abgeleiteten Größen abhängen (werden zuletzt angelegt).
@@ -1760,16 +1776,15 @@ def ls_bauteile_bauen(b):
 # rechts, oben/unten). Stöße oben und unten in der Mitte, an den Seiten bei sr_zm.
 SR_ECKEN = [('oben_links', 1, 'oben'), ('oben_rechts', -1, 'oben'),
             ('unten_links', 1, 'unten'), ('unten_rechts', -1, 'unten')]
-# Stöße der Ecken (Rev. 31): An jedem Stoß eine Tasche, die in beide Ecken reicht und
-# nach hinten offen ist, darin ein loser Flachdübel (Wickelrahmen_Duebel_<Stoß>).
-# Verklebt wird mit der Vorderseite auf dem Tisch, die Dübel kommen von oben. Sie
-# richten den Kanalgrund quer zum Schenkel aus, längs schließt der Stoß. Angeformte
-# Zapfen hingen beim Druck (Rückseite oben) 8 mm frei über.
-# (Stoß, Ecken, Achse längs, Lage des Stoßes, Mitte quer, Rückseite x an dieser Stelle)
-SR_STOESSE = [('oben', ('oben_links', 'oben_rechts'), 'y', '0 mm', 'sr_duebel_zo', 'sr_x2'),
-              ('unten', ('unten_links', 'unten_rechts'), 'y', '0 mm', 'sr_duebel_zu', 'sr_x1'),
-              ('links', ('oben_links', 'unten_links'), 'z', 'sr_zm', 'sr_duebel_ys', 'sr_x2'),
-              ('rechts', ('oben_rechts', 'unten_rechts'), 'z', 'sr_zm', '-sr_duebel_ys', 'sr_x2')]
+# Zwei Lagen (Rev. 32), geteilt an der Rückseite des Kanals (sr_kx1): vorn Kanalgrund,
+# vordere Kanalwand und Füllstücke mit einer Feder auf dem Kanalgrund, hinten die
+# hintere Kanalwand mit dem Steg und der Nut für die Feder. Beide liegen beim Druck
+# mit der Vorderseite auf dem Bett, nichts hängt über. Die Stöße der hinteren Lage
+# liegen sr_versatz daneben (Windrad): oben nach rechts, unten nach links, links
+# höher, rechts tiefer. Jede hintere Ecke überbrückt einen Stoß der vorderen, die
+# Feder läuft unter den Stößen der hinteren durch.
+SR_LAGEN = ('vorn', 'hinten')
+SR_BOGEN = 8                  # Feder und Nut um die Ecke: Bogen aus so vielen Strecken
 # Spulenenden: Sie verlassen den Kanal am Schenkel dieser Seite (-1 = rechts, dort
 # liegt das Elektronikfach) bei sr_ende_z nach außen, unter dem Oberholm durch
 NS_ENDEN_SEITE = -1
@@ -1779,12 +1794,28 @@ NS_DRAHT_MM = 0.4             # Kupferlackdraht, blank
 NS_DRAHT_LACK_MM = 0.44       # mit Lack (Grad 1)
 
 
-def sr_bereich(vz, lage):
-    """y- und z-Bereich einer Rahmenecke als Ausdrücke, klein vor groß. Die
-    oberen Ecken reichen am Steg bis sr_z2."""
-    y = ('0 mm', 'sr_y') if vz > 0 else ('-sr_y', '0 mm')
-    z = ('sr_zm', 'sr_z2') if lage == 'oben' else ('sr_z0', 'sr_zm')
-    return y, z
+def sr_stoss(vz, lage, hinten):
+    """Stöße einer Rahmenecke als Ausdrücke: (y des Stoßes oben bzw. unten, z
+    des Stoßes an der Seite). Vordere Lage in der Mitte bzw. bei sr_zm,
+    hintere um sr_versatz daneben (Rev. 32)."""
+    if not hinten:
+        return '0 mm', 'sr_zm'
+    return ('-sr_versatz' if lage == 'oben' else 'sr_versatz',
+            'sr_zm + sr_versatz' if vz > 0 else 'sr_zm - sr_versatz')
+
+
+def sr_bis(vz, stoss, grenze):
+    """y vom Stoß bis |y| = grenze auf der Seite vz (+1 links, -1 rechts) als
+    (y0, y1), klein vor groß."""
+    return (stoss, grenze) if vz > 0 else ('-({})'.format(grenze), stoss)
+
+
+def sr_bereich(vz, lage, hinten=False):
+    """y- und z-Bereich einer Rahmenecke der vorderen bzw. hinteren Lage als
+    Ausdrücke, klein vor groß. Die oberen Ecken reichen am Steg bis sr_z2."""
+    jy, jz = sr_stoss(vz, lage, hinten)
+    z = (jz, 'sr_z2') if lage == 'oben' else ('sr_z0', jz)
+    return sr_bis(vz, jy, 'sr_y'), z
 
 
 def sr_quer(vz, innen, aussen):
@@ -1795,33 +1826,29 @@ def sr_quer(vz, innen, aussen):
     return '-({})'.format(aussen), '-({})'.format(innen)
 
 
-def sr_duebel_quader(stoss, tasche):
-    """Flachdübel (tasche=False) bzw. Tasche (tasche=True) an einem Stoß als
-    (x0, x1, y0, y1, z0, z1), Ausdrücke, klein vor groß. Die Tasche reicht je
-    sr_duebel_l / 2 + Spiel in beide Ecken und ist nach hinten (xr) offen; der
-    Dübel sitzt darin mit sr_duebel_spiel ringsum, hinten bündig."""
-    _, _, laengs, s, c, xr = stoss
-    sp = ' + sr_duebel_spiel' if tasche else ''
-    sm = ' - sr_duebel_spiel' if tasche else ''
-    x = ('{} - sr_duebel_h{}'.format(xr, sm), '{} + 1 mm'.format(xr) if tasche else xr)
-    lg = ('{} - sr_duebel_l / 2{}'.format(s, sm), '{} + sr_duebel_l / 2{}'.format(s, sp))
-    q = ('({}) - sr_duebel_b / 2{}'.format(c, sm), '({}) + sr_duebel_b / 2{}'.format(c, sp))
-    y, z = (lg, q) if laengs == 'y' else (q, lg)
-    return x + y + z
-
-
-def sr_duebel_waende(b):
-    """Dünnste Wand neben der Tasche je Stoß in mm: (quer innen, quer außen,
-    Boden nach vorn bzw. zum Kanal)."""
-    mm = b.mm
-    t = mm('sr_duebel_b / 2 + sr_duebel_spiel')
-    boden = mm('sr_x2 - sr_duebel_h - sr_duebel_spiel - sr_kx1')        # bis zum Kanal
-    ys, zo, zu = mm('sr_duebel_ys'), mm('sr_duebel_zo'), mm('sr_duebel_zu')
-    seite = (ys - t - mm('sr_iy'), mm('sr_y') - ys - t, boden)
-    return {'oben': (zo - t - mm('sr_oi + sr_steg_r'), mm('sr_z2') - zo - t, boden),
-            'unten': (zu - t - mm('nw_ui'), mm('sr_fz0') - zu - t,
-                      mm('sr_x1 - sr_duebel_h - sr_duebel_spiel - sr_x0')),
-            'links': seite, 'rechts': seite}
+def sr_feder(b, vz, lage, hinten):
+    """Feder auf der vorderen Lage (hinten=False) bzw. Nut in der hinteren
+    (hinten=True) einer Rahmenecke (Rev. 32): zwei gerade Stücke vom Stoß der
+    Lage bis zum Beginn der Rundung, als (y0, y1, z0, z1) in Ausdrücken, und
+    das Stück um die Ecke als Vieleck (Punkte y, z in cm). Die Nut endet bündig
+    am Kanalgrund, die Feder sitzt mit sr_feder_spiel mittig darin."""
+    w = b.wert
+    # Abstand vom Kanalgrund nach innen: außen, innen
+    a, i = ('0 mm', 'sr_nut_b') if hinten else ('sr_feder_spiel', 'sr_feder_spiel + sr_feder_b')
+    jy, jz = sr_stoss(vz, lage, hinten)
+    oben = lage == 'oben'
+    seite = sr_quer(vz, 'nw_yi - ({})'.format(i), 'nw_yi - ({})'.format(a))
+    seite += (jz, 'nw_oi - sr_radius') if oben else ('nw_ui + sr_radius', jz)
+    quer = sr_bis(vz, jy, 'nw_yi - sr_radius')
+    quer += (('nw_oi - ({})'.format(i), 'nw_oi - ({})'.format(a)) if oben else
+             ('nw_ui + ({})'.format(a), 'nw_ui + ({})'.format(i)))
+    sz = 1 if oben else -1
+    cy, cz = vz * w('nw_yi - sr_radius'), w('nw_oi - sr_radius' if oben else 'nw_ui + sr_radius')
+    ra, ri = w('sr_radius - ({})'.format(a)), w('sr_radius - ({})'.format(i))
+    winkel = [math.pi / 2 * k / SR_BOGEN for k in range(SR_BOGEN + 1)]
+    bogen = ([{'y': cy + vz * ra * math.cos(t), 'z': cz + sz * ra * math.sin(t)} for t in winkel] +
+             [{'y': cy + vz * ri * math.cos(t), 'z': cz + sz * ri * math.sin(t)} for t in reversed(winkel)])
+    return [seite, quer], bogen
 
 
 def sr_ecken():
@@ -1838,21 +1865,24 @@ def wickelrahmen_bauen(b):
     gedruckten Rahmen gewickelt, mit Silikon vergossen und als fertige Spule
     eingebaut. Sie verformt sich nicht.
 
-    Vier Ecken (PETG oder ASA), stumpf gestoßen, mit Flachdübeln (Rev. 31)
-    und verklebt. Der Kanal
-    (ns_t breit) ist nach außen offen, sein Grund ist an den Ecken gerundet
-    (sr_radius). Gewickelt wird auf dem Wickelbrett, das die Schenkel von
-    innen stützt; die Wicklung liegt am Kanalgrund, darüber sr_sil Silikon
-    (neutral vernetzend). In den Spulennuten ist der Rahmen schmal, in der
-    Vertiefung neben den Seitenwänden und als Steg zwischen den Oberholmen
-    sr_breit lang. Am Steg geht der Kanal bis zu seiner Oberkante (Silikon
-    bis oben), seine Unterkanten sind vorn gefast und hinten gerundet.
-    Füllstücke schließen die Bodennut zwischen den Seitenwänden bis knapp
-    unter die Oberfläche und den Schlitz unter den Oberholmen bis knapp über
-    ihre Unterseite: Die Katze sieht nur glatte Flächen. Alle Teile liegen
-    mit der Vorderseite flach auf dem Druckbett. Ab Rev. 31 hat jeder Stoß
-    eine Tasche in beiden Ecken, nach hinten (beim Druck oben) offen, ohne
-    Stützen, und einen losen Flachdübel (SR_STOESSE).
+    Der Kanal (ns_t breit) ist nach außen offen, sein Grund ist an den Ecken
+    gerundet (sr_radius). Gewickelt wird auf dem Wickelbrett, das die
+    Schenkel von innen stützt; die Wicklung liegt am Kanalgrund, darüber
+    sr_sil Silikon (neutral vernetzend). Die Schenkel sind sr_x1 - sr_x0
+    lang (x), als Steg zwischen den Oberholmen sr_breit. Am Steg geht der
+    Kanal bis zu seiner Oberkante (Silikon bis oben), seine Unterkanten sind
+    vorn gefast und hinten gerundet. Füllstücke schließen die Bodennut
+    zwischen den Seitenwänden bis knapp unter die Oberfläche und den Schlitz
+    unter den Oberholmen bis knapp über ihre Unterseite: Die Katze sieht nur
+    glatte Flächen.
+
+    Ab Rev. 32 zwei Lagen mit je vier Ecken (PETG oder ASA), geteilt an der
+    Rückseite des Kanals: vorn Kanalgrund, vordere Kanalwand und Füllstücke
+    (Wickelrahmen_vorn_*, oben eine Feder auf dem Kanalgrund), hinten die
+    hintere Kanalwand mit dem Steg (Wickelrahmen_hinten_*, unten die Nut für
+    die Feder). Beide Lagen liegen beim Druck mit der Vorderseite auf dem
+    Bett, ohne Überhang und ohne Stützen. Die Stöße der hinteren Lage liegen
+    sr_versatz neben denen der vorderen; verklebt wird auf dem Wickelbrett.
 
     Zusammenbau: Rahmen in die Bodennut stellen, Seitenwände von hinten durch
     den Rahmen in ihre Nuten schieben, Oberholme von oben aufsetzen (ihre
@@ -1871,58 +1901,64 @@ def wickelrahmen_bauen(b):
 
     kanal = ('sr_kx0', 'sr_kx1')
     ecken = sr_ecken()
-    for name, vz, lage in SR_ECKEN:
-        t = 'Wickelrahmen_' + name
-        by, bz = sr_bereich(vz, lage)
-        oben = lage == 'oben'
-        b.quader(t, 'sr_x0', 'sr_x2', by[0], by[1], bz[0], bz[1], NEU, t)
-        # Kanal: alles außerhalb des Kanalgrunds (Wicklung innen) weg, an der Ecke gerundet.
-        # Am Steg geht er bis zu dessen Oberkante
-        weg(t + '_Kanal_links', kanal, ('nw_yi', 'sr_y + 1 mm'), ('sr_z0 - 1 mm', 'sr_z2 + 1 mm'), t, by, bz)
-        weg(t + '_Kanal_rechts', kanal, ('-sr_y - 1 mm', '-nw_yi'), ('sr_z0 - 1 mm', 'sr_z2 + 1 mm'), t, by, bz)
-        weg(t + '_Kanal_oben', kanal, ('-sr_y - 1 mm', 'sr_y + 1 mm'), ('nw_oi', 'sr_z2 + 1 mm'), t, by, bz)
-        weg(t + '_Kanal_unten', kanal, ('-sr_y - 1 mm', 'sr_y + 1 mm'), ('sr_z0 - 1 mm', 'nw_ui'), t, by, bz)
-        cy, cz = ecken[name]
-        y = (cy, 'nw_yi') if vz > 0 else ('-nw_yi', cy)
-        z = (cz, 'nw_oi') if oben else ('nw_ui', cz)
-        b.quader(t + '_Kanal_Ecke', kanal[0], kanal[1], y[0], y[1], z[0], z[1], WEG, t)
-        b.zylinder_achse(t + '_Rundung', 'x', {'y': cy, 'z': cz}, '2 * sr_radius', kanal[0], kanal[1], DAZU, t)
-        # Öffnung für den Kasten
-        b.quader(t + '_Oeffnung', 'sr_x0 - 1 mm', 'sr_x2 + 1 mm', '-sr_iy', 'sr_iy', 'sr_ui', 'sr_oi', WEG, t)
-        if oben:
-            # Neben dem Steg: über den Oberholmen nichts, in ihren Spulennuten schmal
-            ya = sr_quer(vz, 'sr_hy', 'sr_y + 1 mm')
-            b.quader(t + '_ueber_Holm', 'sr_x0 - 1 mm', 'sr_x2 + 1 mm', ya[0], ya[1], 'sr_z1', 'sr_z2 + 1 mm', WEG, t)
-            b.quader(t + '_schmal', 'sr_x1', 'sr_x2 + 1 mm', ya[0], ya[1], 'holm_z0 - sr_luft', 'sr_z1 + 1 mm',
-                     WEG, t)
-            # Füllstück: schließt den Schlitz unter dem Oberholm bis knapp über seine Unterseite
-            yf = sr_quer(vz, 'sr_hy', 'sr_fy')
-            b.quader(t + '_Fuellung', 'sr_x0', 'sr_x1', yf[0], yf[1], 'sr_fz1', 'sr_oi + sr_grund / 2', DAZU, t)
-            # Unterkanten des Stegs: vorn gefast (liegt beim Druck auf dem Bett), hinten gerundet
-            ys = sr_quer(vz, '0 mm', 'sr_hy')
-            x0, z0, f, e = w('sr_x0'), w('sr_oi'), w('sr_steg_fase'), 0.1
-            b.prisma(t + '_Fase', 'y', [{'x': x0 - e, 'z': z0 - e}, {'x': x0 + f + e, 'z': z0 - e},
-                                        {'x': x0 - e, 'z': z0 + f + e}], ys[0], ys[1], WEG, t)
-            b.quader(t + '_Kante', 'sr_x2 - sr_steg_r', 'sr_x2 + 1 mm', ys[0], ys[1], 'sr_oi - 1 mm',
-                     'sr_oi + sr_steg_r', WEG, t)
-            b.zylinder_achse(t + '_Kante_rund', 'y', {'x': 'sr_x2 - sr_steg_r', 'z': 'sr_oi + sr_steg_r'},
-                             '2 * sr_steg_r', ys[0], ys[1], DAZU, t)
-        else:
-            # In der Spulennut im Boden schmal, darüber breit in der Vertiefung
-            yb = sr_quer(vz, '0 mm', 'sr_y + 1 mm')
-            b.quader(t + '_schmal', 'sr_x1', 'sr_x2 + 1 mm', yb[0], yb[1], 'sr_z0 - 1 mm', 'sr_luft', WEG, t)
-            # Füllstück: schließt die Bodennut zwischen den Seitenwänden bis knapp unter die Oberfläche
-            yf = sr_quer(vz, '0 mm', 'sr_fy')
-            b.quader(t + '_Fuellung', 'sr_x0', 'sr_x1', yf[0], yf[1], 'sr_ui - sr_grund / 2', 'sr_fz0', DAZU, t)
-
-    # Flachdübel an den Stößen (Rev. 31): Tasche in beiden Ecken, nach hinten offen
-    for stoss in SR_STOESSE:
-        name, paar = stoss[:2]
-        q = sr_duebel_quader(stoss, True)
-        for ecke in paar:
-            b.quader('Wickelrahmen_{}_Tasche_{}'.format(ecke, name), *q, WEG, 'Wickelrahmen_' + ecke)
-        d = 'Wickelrahmen_Duebel_' + name
-        b.quader(d, *sr_duebel_quader(stoss, False), NEU, d)
+    for lage_x in SR_LAGEN:
+        hinten = lage_x == 'hinten'
+        xa, xb = ('sr_kx1', 'sr_x1') if hinten else ('sr_x0', 'sr_kx1')
+        for name, vz, lage in SR_ECKEN:
+            t = 'Wickelrahmen_{}_{}'.format(lage_x, name)
+            by, bz = sr_bereich(vz, lage, hinten)
+            jy, _ = sr_stoss(vz, lage, hinten)
+            oben = lage == 'oben'
+            b.quader(t, xa, xb, by[0], by[1], bz[0], bz[1], NEU, t)
+            if not hinten:
+                # Kanal: alles außerhalb des Kanalgrunds (Wicklung innen) weg, an der Ecke
+                # gerundet. Am Steg geht er bis zu dessen Oberkante
+                weg(t + '_Kanal_links', kanal, ('nw_yi', 'sr_y + 1 mm'), ('sr_z0 - 1 mm', 'sr_z2 + 1 mm'), t, by, bz)
+                weg(t + '_Kanal_rechts', kanal, ('-sr_y - 1 mm', '-nw_yi'), ('sr_z0 - 1 mm', 'sr_z2 + 1 mm'), t, by, bz)
+                weg(t + '_Kanal_oben', kanal, ('-sr_y - 1 mm', 'sr_y + 1 mm'), ('nw_oi', 'sr_z2 + 1 mm'), t, by, bz)
+                weg(t + '_Kanal_unten', kanal, ('-sr_y - 1 mm', 'sr_y + 1 mm'), ('sr_z0 - 1 mm', 'nw_ui'), t, by, bz)
+                cy, cz = ecken[name]
+                y = (cy, 'nw_yi') if vz > 0 else ('-nw_yi', cy)
+                z = (cz, 'nw_oi') if oben else ('nw_ui', cz)
+                b.quader(t + '_Kanal_Ecke', kanal[0], kanal[1], y[0], y[1], z[0], z[1], WEG, t)
+                b.zylinder_achse(t + '_Rundung', 'x', {'y': cy, 'z': cz}, '2 * sr_radius', kanal[0], kanal[1],
+                                 DAZU, t)
+            # Öffnung für den Kasten
+            b.quader(t + '_Oeffnung', 'sr_x0 - 1 mm', 'sr_x2 + 1 mm', '-sr_iy', 'sr_iy', 'sr_ui', 'sr_oi', WEG, t)
+            if oben:
+                # Neben dem Steg: über den Oberholmen nichts
+                ya = sr_quer(vz, 'sr_hy', 'sr_y + 1 mm')
+                b.quader(t + '_ueber_Holm', 'sr_x0 - 1 mm', 'sr_x2 + 1 mm', ya[0], ya[1], 'sr_z1', 'sr_z2 + 1 mm',
+                         WEG, t)
+                # Füllstück: schließt den Schlitz unter dem Oberholm bis knapp über seine Unterseite
+                yf = sr_quer(vz, 'sr_hy', 'sr_fy')
+                b.quader(t + '_Fuellung', xa, xb, yf[0], yf[1], 'sr_fz1', 'sr_oi + sr_grund / 2', DAZU, t)
+                ys = sr_bis(vz, jy, 'sr_hy')
+                if hinten:
+                    # Steg bis sr_x2, hintere Unterkante gerundet (beim Druck oben)
+                    b.quader(t + '_Steg', 'sr_x1', 'sr_x2', ys[0], ys[1], 'sr_oi', 'sr_z2', DAZU, t)
+                    b.quader(t + '_Kante', 'sr_x2 - sr_steg_r', 'sr_x2 + 1 mm', ys[0], ys[1], 'sr_oi - 1 mm',
+                             'sr_oi + sr_steg_r', WEG, t)
+                    b.zylinder_achse(t + '_Kante_rund', 'y', {'x': 'sr_x2 - sr_steg_r', 'z': 'sr_oi + sr_steg_r'},
+                                     '2 * sr_steg_r', ys[0], ys[1], DAZU, t)
+                else:
+                    # Vordere Unterkante des Stegs gefast (liegt beim Druck auf dem Bett)
+                    x0, z0, f, e = w('sr_x0'), w('sr_oi'), w('sr_steg_fase'), 0.1
+                    b.prisma(t + '_Fase', 'y', [{'x': x0 - e, 'z': z0 - e}, {'x': x0 + f + e, 'z': z0 - e},
+                                                {'x': x0 - e, 'z': z0 + f + e}], ys[0], ys[1], WEG, t)
+            else:
+                # Füllstück: schließt die Bodennut zwischen den Seitenwänden bis knapp unter die Oberfläche
+                yf = sr_bis(vz, jy, 'sr_fy')
+                b.quader(t + '_Fuellung', xa, xb, yf[0], yf[1], 'sr_ui - sr_grund / 2', 'sr_fz0', DAZU, t)
+            # Feder (vorn, oben auf dem Kanalgrund) bzw. Nut (hinten, in der Vorderseite), um die Ecke herum
+            gerade, bogen = sr_feder(b, vz, lage, hinten)
+            if hinten:
+                fx, op, teil = ('sr_kx1 - 1 mm', 'sr_kx1 + sr_nut_t'), WEG, '_Nut'
+            else:
+                fx, op, teil = ('sr_kx1', 'sr_kx1 + sr_feder_h'), DAZU, '_Feder'
+            for k, (y0, y1, z0, z1) in enumerate(gerade):
+                b.quader('{}{}_{}'.format(t, teil, k + 1), fx[0], fx[1], y0, y1, z0, z1, op, t)
+            b.prisma(t + teil + '_Ecke', 'x', bogen, fx[0], fx[1], op, t)
 
     # Wicklung als Platzhalter (Kupfer), am Grund des Kanals
     b.quader('REF_Napfspule', 'sr_kx0', 'sr_kx1', '-nw_ya', 'nw_ya', 'nw_ua', 'nw_oa', NEU, 'REF_Napfspule')
@@ -2719,10 +2755,14 @@ def napfspule_masse(b):
     L = größtes Maß."""
     mm = b.mm
     out = []
-    for name, vz, lage in SR_ECKEN:
-        by, bz = sr_bereich(vz, lage)
-        d = (mm('sr_x2 - sr_x0'), mm(by[1]) - mm(by[0]), mm(bz[1]) - mm(bz[0]))
-        out.append(('Wickelrahmen_' + name,) + tuple(sorted(d, reverse=True)))
+    for lage_x in SR_LAGEN:
+        hinten = lage_x == 'hinten'
+        for name, vz, lage in SR_ECKEN:
+            by, bz = sr_bereich(vz, lage, hinten)
+            dx = (('sr_x2 - sr_kx1' if lage == 'oben' else 'sr_x1 - sr_kx1') if hinten else
+                  'sr_kx1 + sr_feder_h - sr_x0')
+            d = (mm(dx), mm(by[1]) - mm(by[0]), mm(bz[1]) - mm(bz[0]))
+            out.append(('Wickelrahmen_{}_{}'.format(lage_x, name),) + tuple(sorted(d, reverse=True)))
     return out
 
 
@@ -2753,9 +2793,10 @@ def abstand_wicklung(b, x, y, z0, z1):
 
 
 def hinweise_napfspule(b):
-    """Bericht zur Napfspule (Rev. 30/31): Lage, Wickelrahmen, Wicklung,
-    Stöße mit Flachdübeln, Spulennuten, Füllstücke, Zusammenbau, Kabel, Metall und Elektronik in
-    Spulennähe. Nur Parameter und Lagen, läuft also auch ohne Fusion."""
+    """Bericht zur Napfspule (Rev. 30/32): Lage, Wickelrahmen, Wicklung,
+    zwei Lagen mit Feder und Nut, Spulennuten, Füllstücke, Zusammenbau, Kabel,
+    Metall und Elektronik in Spulennähe, Druckteile. Nur Parameter und Lagen,
+    läuft also auch ohne Fusion."""
     mm, w = b.mm, b.wert
     ok = lambda bedingung: '' if bedingung else '! '
     h = []
@@ -2771,9 +2812,9 @@ def hinweise_napfspule(b):
     r = w('lueft_d') / 2
     x0, x2 = w('sr_x0'), w('sr_x2')
     loch_frei = min(max(x0 - (x + r), (x - r) - x2) for x in xs) * 10
-    h.append('{}Wickelrahmen (Rev. 30) von {:.1f} bis {:.1f} mm hinter dem Stirnbrett, vier Ecken, {:.1f} mm stark, '
-             'Kanal {:.0f} mm breit nach außen offen. In den Spulennuten schmal ({:.1f} mm), in der Vertiefung '
-             '{:.1f} mm neben der Seitenwand und als Steg zwischen den Oberholmen {:.0f} mm lang (steifer). Der '
+    h.append('{}Wickelrahmen (Rev. 30/32) von {:.1f} bis {:.1f} mm hinter dem Stirnbrett, zwei Lagen mit je vier '
+             'Ecken, {:.1f} mm stark, Kanal {:.0f} mm breit nach außen offen. Schenkel {:.1f} mm lang (x), in der '
+             'Vertiefung {:.1f} mm neben der Seitenwand, als Steg zwischen den Oberholmen {:.0f} mm (steifer). Der '
              'Steg hängt {:.1f} mm unter dem Dach ({:.0f} mm Luft, Dichtband), Unterkante vorn {:.0f} mm gefast, '
              'hinten R {:.0f}. {:.1f} mm Luft zum nächsten Lüftungsloch in Seitenwand und Dach, kein Loch '
              'zugedeckt'.format(ok(loch_frei >= 3 and mm('dach_z0 - sr_z2') >= 0.5), mm('sr_x0'), mm('sr_x2'),
@@ -2796,28 +2837,31 @@ def hinweise_napfspule(b):
                  mm('ns_w'), platz, draht, 100 * draht / platz, mm('sr_sil'), breite, hoehe, umfang, laenge,
                  widerstand, mm('sr_radius')))
     wb = wickelbrett(b)
-    h.append('{}Wickeln: Ecken um das Wickelbrett legen (Spanplattenrest {:.0f} x {:.0f} mm, oben an beiden Ecken '
-             '{:.0f} x {:.0f} mm ausgeklinkt für die Füllstücke unter den Oberholmen, je Seite 0,5 mm kleiner als die '
-             'Öffnung), Vorderseite auf den Tisch, Flachdübel in die Stöße und verkleben (2K-Epoxid), am besten auf '
-             'einem Drehteller wickeln. '
+    h.append('{}Wickeln: Rahmen auf dem Wickelbrett verkleben (Spanplattenrest {:.0f} x {:.0f} mm, oben an beiden '
+             'Ecken {:.0f} x {:.0f} mm ausgeklinkt für die Füllstücke unter den Oberholmen, je Seite 0,5 mm kleiner '
+             'als die Öffnung; siehe Lagen), am besten auf einem Drehteller wickeln. '
              'Das Brett stützt die Schenkel gegen den Zug des Drahts. Induktivität messen, Windungen anpassen, '
              'dann Silikon (neutral vernetzend, nicht essigsauer) in den Kanal, am Steg bis zur Oberkante, glatt '
              'abziehen, 2 bis 3 Tage aushärten lassen, Brett nach vorn herausziehen. Wände: Grund {:.1f} mm, vorn '
-             '{:.1f}, hinten in den Nuten {:.1f}, sonst {:.1f} mm'.format(
+             '{:.1f}, hinten {:.1f}, am Steg {:.1f} mm'.format(
                  ok(mm('sr_grund') >= 1.2 and mm('sr_wand') >= 1.2), wb[0], wb[1], wb[2], wb[3], mm('sr_grund'),
                  mm('sr_wand'), mm('sr_x1 - sr_kx1'), mm('sr_x2 - sr_kx1')))
-    waende = sr_duebel_waende(b)
-    duenn = min(min(v) for v in waende.values())
-    h.append('{}Stöße (Rev. 31): stumpf, an jedem eine Tasche, die je {:.0f} mm in beide Ecken reicht und nach hinten '
-             'offen ist, darin ein loser Flachdübel {:.0f} x {:.1f} x {:.1f} mm ({:.2f} mm Spiel je Seite, flach '
-             'drucken; notfalls ein Stück Filament 1,75). Zum Verkleben liegt der Rahmen mit der Vorderseite auf dem '
-             'Tisch um das Wickelbrett, die Dübel kommen von oben, Reihenfolge egal. Sie richten den Kanalgrund quer '
-             'zum Schenkel aus, keine Stufe für den Draht. Stoßflächen und Dübel anschleifen, 2K-Epoxid, nichts in '
-             'den Kanal; am Steg (Rückseite zum Napf) die Tasche bündig verfüllen. Dünnste Wand neben einer Tasche '
-             '{:.1f} mm (oben {:.1f}, unten {:.1f}, Seiten {:.1f})'.format(
-                 ok(duenn >= 1.2 - 0.01), mm('sr_duebel_l / 2'), mm('sr_duebel_l'), mm('sr_duebel_b'),
-                 mm('sr_duebel_h'), mm('sr_duebel_spiel'), duenn, min(waende['oben']), min(waende['unten']),
-                 min(waende['links'])))
+    innen, ueber = mm('nw_yi - sr_nut_b - sr_iy'), mm('sr_x1 - sr_kx1 - sr_nut_t')
+    h.append('{}Zwei Lagen (Rev. 32), geteilt an der Rückseite des Kanals: vorn Kanalgrund, vordere Kanalwand und '
+             'Füllstücke ({:.1f} mm), oben auf dem Kanalgrund eine Feder {:.1f} x {:.1f} mm, die um die Ecken '
+             'läuft; hinten die hintere Kanalwand ({:.1f} mm, am Steg {:.1f} mm) mit der Nut {:.1f} x {:.1f} mm in '
+             'der Vorderseite ({:.2f} mm Spiel je Seite). Die Stöße der hinteren Lage liegen {:.0f} mm neben denen '
+             'der vorderen (oben nach rechts, unten nach links, links höher, rechts tiefer): Jede hintere Ecke '
+             'überbrückt einen Stoß der vorderen, die Feder läuft unter den Stößen der hinteren durch, der '
+             'Kanalgrund fluchtet. Verkleben: Kanten des Wickelbretts mit Paketband abkleben, die vier vorderen '
+             'Ecken mit der Vorderseite auf den Tisch um das Brett legen, Stöße mit 2K-Epoxid, Epoxid sparsam '
+             'innen neben die Feder (nicht an die Kanalseite), hintere Ecken auflegen und beschweren, '
+             'herausgedrücktes Epoxid sofort mit einem Zahnstocher aus dem Kanal holen. Dünnste Wand der hinteren '
+             'Lage neben der Nut {:.1f} mm, über der Nut {:.1f} mm'.format(
+                 ok(min(innen, ueber) >= 0.6 - 0.01 and mm('sr_versatz') >= 20 and mm('sr_feder_spiel') > 0),
+                 mm('sr_kx1 - sr_x0'), mm('sr_feder_b'), mm('sr_feder_h'), mm('sr_x1 - sr_kx1'),
+                 mm('sr_x2 - sr_kx1'), mm('sr_nut_b'), mm('sr_nut_t'), mm('sr_feder_spiel'), mm('sr_versatz'),
+                 innen, ueber))
     # Spulennuten
     rest_b, rest_h = mm('span_d - bn_t'), mm('holm_h - bn_t')
     spiel = mm('(bn_b - (sr_x1 - sr_x0)) / 2')
@@ -2886,12 +2930,19 @@ def hinweise_napfspule(b):
                                                       mm('innen_l - napf_x - napf_d / 2'), mm('ls_a_x')))
     masse = napfspule_masse(b)
     gross = max(l for _, l, _, _ in masse)
-    h.append('{}Druckteile Napfspule (PETG oder ASA): 4 Rahmenecken bis {:.0f} x {:.0f} x {:.0f} mm, größtes Maß '
-             '{:.0f} mm, mit der Vorderseite auf das Druckbett (die Fase am Steg liegt unten, die Taschen der Dübel '
-             'oben offen), ohne Stützen; 4 Flachdübel {:.0f} x {:.1f} x {:.1f} mm, flach ({:.1f} mm hoch)'.format(
-                 ok(gross <= BAURAUM_MM - 6), max(m[1] for m in masse), max(m[2] for m in masse),
-                 max(m[3] for m in masse), gross, mm('sr_duebel_l'), mm('sr_duebel_h'), mm('sr_duebel_b'),
-                 mm('sr_duebel_b')))
+
+    def bis(lage_x):
+        m = [d for d in masse if '_{}_'.format(lage_x) in d[0]]
+        return max(d[1] for d in m), max(d[2] for d in m), max(d[3] for d in m)
+
+    h.append('{}Druckteile Napfspule (PETG oder ASA): 8 Rahmenecken, vorn bis {:.0f} x {:.0f} x {:.1f} mm, hinten '
+             'bis {:.0f} x {:.0f} x {:.1f} mm, größtes Maß {:.0f} mm. Beide Lagen mit der Vorderseite auf das '
+             'Druckbett, ohne Stützen und ohne Überhang (vorn liegt die Fase am Steg unten, die Feder ist oben; '
+             'hinten liegt die Nut unten, {:.1f} mm breit überbrückt). Ab der ersten Schicht bleibt je Schicht '
+             'eine Insel (bis Rev. 31 sprang die Düse zwischen Seitenschenkel und Steg), nur in den ersten {:.1f} '
+             'mm der hinteren Lage trennt die Nut einen {:.1f} mm schmalen Streifen ab. pruefen.py prüft den '
+             'Überhang'.format(ok(gross <= BAURAUM_MM - 6), *(bis('vorn') + bis('hinten')), gross,
+                               mm('sr_nut_b'), mm('sr_nut_t'), mm('nw_yi - sr_nut_b - sr_iy')))
     return h
 
 

@@ -15,6 +15,10 @@ Skript) und prüft:
     Bodennut, dann gleiten die Seitenwände und das Dach von hinten durch
     ihn hindurch, und die Oberholme lassen sich von oben aufsetzen, ohne ihn
     zu berühren
+  - den Druck des Wickelrahmens (Rev. 32): beide Lagen mit der Vorderseite
+    auf dem Bett, in Querschnitten durch die Schenkel kein Überhang über
+    45° (Brücken bis 2 mm erlaubt), und die Feder der vorderen Lage liegt
+    frei in der Nut der hinteren
   - dass jeder Quader, Zylinder und jedes Prisma von klein nach groß
     angegeben ist (sonst bricht Fusion bei der Bemaßung ab)
   - die Klappe des Akkufachs beim Öffnen bis 90°
@@ -22,7 +26,7 @@ Skript) und prüft:
   - die Berichte des Skripts zu Dach, Führungsschienen, Napfspule, Elektronik
     und Lichtschranken (Zeilen mit "!" sind Fehler)
 
-Aufruf:  python3 pruefen.py        (nur Python 3, keine Pakete, ca. 20 s)
+Aufruf:  python3 pruefen.py        (nur Python 3, keine Pakete, ca. 1 min)
 Rückgabe 1, wenn etwas nicht passt. Nach Änderungen am Skript laufen lassen.
 """
 import importlib.util
@@ -362,6 +366,102 @@ def einsetzen(b, werte):
     return sum(1 for _, k in ergebnis if k)
 
 
+def wickelrahmen_druck(b, werte):
+    """Druck des Wickelrahmens (Rev. 32). Jede Ecke liegt mit der Vorderseite
+    (kleinstes x) auf dem Bett, gedruckt wird in +x mit Schichten von 0,2 mm.
+      - Überhang: In Querschnitten quer zu den Schenkeln (Raster 0,1 mm) muss
+        jeder Punkt über der ersten Schicht in der Schicht darunter gestützt
+        sein, höchstens 45° seitlich versetzt, oder eine Brücke bis 2 mm
+        überspannen (die Nut der hinteren Lage).
+      - Feder und Nut: Kein Punkt der Feder steckt in einer hinteren Ecke, und
+        über jedem liegt eine (die Feder steckt in ihrer Nut).
+    Gibt die Zahl der Fehler zurück."""
+    S, H, BRUECKE = 0.1, 0.2, 2.0
+    seitlich = int(round(H / S))            # 45°
+    w = werte
+    rahmen = {n: t for n, t in sorted(b.teile.items()) if n.startswith('Wickelrahmen_')}
+    hinten = {n: t for n, t in rahmen.items() if n.startswith('Wickelrahmen_hinten_')}
+    baender = {'y': [(w['sr_fy'] - 1, w['sr_y'] + 1), (-w['sr_y'] - 1, -w['sr_fy'] + 1)],
+               'z': [(w['sr_z0'] - 1, w['sr_fz0'] + 1), (w['sr_fz1'] - 1, w['sr_z2'] + 1)]}
+
+    def ueberhang(teil):
+        lo, hi = aabb(teil)
+        schichten = [lo['x'] + H / 2 + k * H for k in range(int(round((hi['x'] - lo['x']) / H)))]
+        fehler = []
+        # quer: Achse im Schnitt (u), fest: Lage des Schnitts längs des Schenkels
+        for quer, fest in (('y', 'z'), ('z', 'y')):
+            for k in range(1, 10):
+                f = lo[fest] + (hi[fest] - lo[fest]) * k / 10.0
+                for u0, u1 in baender[quer]:
+                    u0, u1 = max(u0, lo[quer]), min(u1, hi[quer])
+                    if u1 - u0 < S:
+                        continue
+                    us = [u0 + (i + 0.5) * S for i in range(int((u1 - u0) / S))]
+                    feld = [[im_teil(teil, {'x': x, quer: u, fest: f}) for u in us] for x in schichten]
+                    for j in range(1, len(schichten)):
+                        unten, reihe = feld[j - 1], feld[j]
+                        n = len(us)
+                        for i in range(n):
+                            if not reihe[i] or any(unten[m] for m in range(max(0, i - seitlich),
+                                                                         min(n, i + seitlich + 1))):
+                                continue
+                            stuetze = []
+                            for schritt in (-1, 1):
+                                m = i
+                                while 0 <= m < n and reihe[m] and abs(m - i) * S <= BRUECKE:
+                                    if unten[m]:
+                                        stuetze.append(m)
+                                        break
+                                    m += schritt
+                            if len(stuetze) < 2:
+                                fehler.append((schichten[j] - lo['x'], quer, us[i], fest, f))
+        return fehler
+
+    print('\nDruck des Wickelrahmens (Vorderseite auf dem Bett, Schnitte quer zu den Schenkeln):')
+    anzahl = 0
+    for name, teil in rahmen.items():
+        f = ueberhang(teil)
+        if f:
+            anzahl += 1
+            h, q, u, fe, fw = f[0]
+            print('  {:34s} {} Punkte hängen über, z. B. {:.1f} mm über dem Bett bei {} {:.1f}, {} {:.1f}  '
+                  'FEHLER'.format(name, len(f), h, q, u, fe, fw))
+        else:
+            print('  {:34s} kein Überhang'.format(name))
+
+    # Feder der vorderen Lage in der Nut der hinteren
+    stecken, frei, punkte = 0, 0, 0
+    boxen = {n: aabb(t) for n, t in hinten.items()}
+    for name, teil in rahmen.items():
+        if name in hinten:
+            continue
+        for op, form, opname in teil.ops:
+            if op != 'DAZU' or '_Feder' not in opname:
+                continue
+            h = huelle(form)
+            schritt = {m: 0.1 if h[m][1] - h[m][0] < 5 else 0.5 for m in 'xyz'}
+            achsen = [[h[m][0] + (k + 0.5) * schritt[m] for k in range(int(round((h[m][1] - h[m][0]) / schritt[m])))]
+                      for m in 'xyz']
+            for x, y, z in itertools.product(*achsen):
+                p = {'x': x, 'y': y, 'z': z}
+                if not im_teil(teil, p):
+                    continue
+                punkte += 1
+                darueber = dict(p, x=w['sr_x1'] - 0.05)
+                ziele = [n for n, (lo, hi) in boxen.items()
+                         if lo['y'] <= y <= hi['y'] and lo['z'] <= z <= hi['z']]
+                if any(im_teil(hinten[n], p) for n in ziele):
+                    stecken += 1
+                # Ein Punkt genau auf einem Stoß der hinteren Lage liegt in keiner Ecke:
+                # dann zählt die Nachbarschaft (±0,01 mm)
+                nah = [darueber] + [dict(darueber, **{m: p[m] + d}) for m in 'yz' for d in (-0.01, 0.01)]
+                if not any(im_teil(hinten[n], q) for n in ziele for q in nah):
+                    frei += 1
+    print('  Feder ({} Punkte): {} stecken in der hinteren Lage, {} ohne hintere Ecke darüber{}'.format(
+        punkte, stecken, frei, '' if not (stecken or frei) and punkte else '  FEHLER'))
+    return anzahl + (1 if stecken or frei or not punkte else 0)
+
+
 def modell_pruefen(kf, ev, werte):
     b = modell(kf, ev)
     neu = {n for n in b.teile if kf.gruppe_von(n) == 'Elektronik' or n.startswith(NEU_PRAEFIX)}
@@ -379,6 +479,7 @@ def modell_pruefen(kf, ev, werte):
     fehler += ueberschneidungen(b, neu)
     fehler += spule_in_nut(b)
     fehler += einsetzen(b, werte)
+    fehler += wickelrahmen_druck(b, werte)
     fehler += klappe_pruefen(b, werte)
 
     print('\nDruckteile (AABB in mm):')
