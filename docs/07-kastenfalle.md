@@ -613,12 +613,49 @@ Vorher (02.12.2026): nur eine gekaufte Rahmenantenne direkt am Eingang, im Stirn
 - **Drucken:** Beide Lagen liegen mit der Vorderseite auf dem Bett. Die vordere Lage ist ein flaches Profil, das nach oben nur schmaler wird, nichts hängt über. Die hintere Lage ist eine Platte. Über der Nut wird nur 0,9 mm überbrückt, darüber steht allein der Steg. In jeder Schicht bleibt ein zusammenhängender Umriss, die Düse springt nicht mehr zwischen weit entfernten Inseln. Nur in den ersten 0,6 mm der hinteren Lage trennt die Nut einen 0,6 mm schmalen Streifen ab, die Wege dorthin sind kürzer als 1 mm. `pruefen.py` prüft den Überhang in Schnitten quer zu den Schenkeln (höchstens 45°, Brücken bis 2 mm). Am Rahmen aus Rev. 31 meldet die Prüfung genau die überhängende Kanalwand.
 - **Versetzte Stöße:** Die Stöße der hinteren Lage liegen 30 mm neben denen der vorderen (Windrad): oben nach rechts, unten nach links, links höher, rechts tiefer. Jede hintere Ecke überbrückt einen Stoß der vorderen, und die Feder läuft unter den Stößen der hinteren durch. So richten Feder und Nut den Kanalgrund aller Ecken quer zum Schenkel aus, ohne Stufe für den Draht. Die Flachdübel aus Rev. 31 fallen weg. Größtes Teil 206 × 146 mm (Rev. 33), alle passen auf den A1.
 - **Seitenschenkel schmal:** In der Vertiefung war der Rahmen bis Rev. 31 12 mm lang. Jetzt ist er überall 5,4 mm lang, nur der Steg bleibt breit. Sonst stünden in der hinteren Lage wieder zwei Inseln (Steg und Seitenschenkel). Steif wird der Rahmen durch die verklebten Lagen mit versetzten Stößen, beim Wickeln stützt ihn das Wickelbrett. Am Holz und an der Lage der Spule ändert sich nichts.
-- **Verkleben auf dem Wickelbrett:**
-  1. Die Kanten des Bretts mit Paketband abkleben, daran haftet Epoxid nicht.
-  2. Die vier vorderen Ecken mit der Vorderseite nach unten um das Brett legen und an das Brett schieben, die Stoßflächen dünn mit 2K-Epoxid.
-  3. Epoxid sparsam auf die Oberseite der vorderen Lage, innen neben die Feder (zur Öffnung hin), nicht an die Kanalseite.
-  4. Die vier hinteren Ecken auflegen, die Nut über die Feder, und beschweren (z. B. ein zweites Brett mit Gewichten).
-  5. Herausgedrücktes Epoxid sofort mit einem Zahnstocher aus dem Kanal holen, der Kanal muss frei und glatt bleiben. Mindestens einen Tag aushärten lassen, dann wickeln.
+- **Verkleben auf dem Wickelbrett:** Die Ecken heißen nach ihrer Lage von der Tür aus gesehen (`Wickelrahmen_vorn_oben_links` usw.). Auf dem Brett liegt die Vorderseite unten, von oben gesehen ist alles **spiegelverkehrt**: Der rechte Schenkel der Falle (Spulenenden) liegt links. Die Teile beim Abnehmen vom Druckbett mit ihrem Namen beschriften.
+
+  ```
+   Von oben aufs Wickelbrett gesehen, Vorderseite unten, Steg oben (spiegelverkehrt)
+   × = Stoß der vorderen Lage   o = Stoß der hinteren Lage   S = Spulenenden
+   Höhen ab der Unterkante des Rahmens
+
+       ┌────────────────o───×────────────────────┐  oben, am Steg 264,5
+       S 239,5                                   │
+       │                                         │
+       │                                         │
+       │                                         │
+       │                                         o 159,75
+       │                                         │
+       × 129,75                           129,75 ×
+       │                                         │
+       o 99,75                                   │
+       │                                         │
+       │                                         │
+       └────────────────────×───o────────────────┘  0
+       rechter Schenkel                linker Schenkel
+       der Falle                       der Falle
+
+   oben: o 30 mm neben der Mitte zum rechten Schenkel hin, unten zum linken hin
+  ```
+
+  | Teil | Größe (mm) | reicht |
+  |---|---|---|
+  | `vorn_oben_links`, `vorn_oben_rechts` | 176 × 134,75 × 4,6 | von der Mitte bis außen, seitlich ab 129,75 nach oben |
+  | `vorn_unten_links`, `vorn_unten_rechts` | 176 × 129,75 × 4,6 | von der Mitte bis außen, seitlich bis 129,75 |
+  | `hinten_oben_links` (mit Steg) | 206 × 104,75 × 7,8 | oben 30 mm über die Mitte zum rechten Schenkel, links ab 159,75 |
+  | `hinten_oben_rechts` | 146 × 164,75 × 7,8 | oben bis 30 mm vor der Mitte, rechts ab 99,75 |
+  | `hinten_unten_links` | 146 × 159,75 × 1,2 | unten bis 30 mm vor der Mitte, links bis 159,75 |
+  | `hinten_unten_rechts` | 206 × 99,75 × 1,2 | unten 30 mm über die Mitte zum linken Schenkel, rechts bis 99,75 |
+
+  1. Erst trocken legen, ohne Kleber: alle acht Teile wie in der Skizze, die Nut der hinteren Lage auf der Feder. Mit der Feder nach oben bzw. der Nut nach unten passt jedes Teil nur an seinen Platz.
+  2. Backpapier auf den Tisch, die Kanten des Bretts mit Paketband abkleben (daran haftet Epoxid nicht), das Brett auflegen. 2K-Epoxid mit langer Verarbeitungszeit nehmen (30 min oder mehr), acht Teile brauchen Zeit.
+  3. Die vier vorderen Ecken mit der Vorderseite nach unten (Feder oben) um das Brett legen, die Stoßflächen dünn mit Epoxid. **Nicht fest an das Brett drücken:** Das Brett ist je Seite 0,5 mm kleiner als die Öffnung. Liegen alle Teile am Brett an, wird der Rahmen innen 1 mm zu klein, und die 0,5 mm Luft zur Seitenwandnut fehlen. Außenmaß quer 352 mm, rundum etwa gleich viel Luft zum Brett. An jedem Stoß ein Stahllineal außen an den Schenkel legen und beide Teile daran anschieben, dann fluchten Kanal und Feder.
+  4. Epoxid sparsam auf die Oberseite der vorderen Lage: vor allem auf die breiten Flächen unten und oben (Füllstücke, 8–9 mm), an den Seitenschenkeln nur eine dünne Raupe innen neben der Feder (dort bleiben 0,6 mm). Nicht zwischen Feder und Kanal, nichts in den Kanal.
+  5. Die vier hinteren Ecken auflegen, die Nut über die Feder, Stöße wie in der Skizze 30 mm versetzt.
+  6. **Beschweren direkt auf dem Rahmen:** Das Wickelbrett ist 19 mm dick, der Rahmen nur 5,4 mm (am Steg 12 mm), ein zweites Brett obendrauf läge auf dem Wickelbrett auf und drückt nicht. Stattdessen Leisten außen auf die Schenkel legen (sie dürfen nach außen überstehen) und Gewichte darauf.
+  7. Herausgedrücktes Epoxid sofort mit einem Zahnstocher aus dem Kanal holen, der Kanal muss frei und glatt bleiben. Außenmaß noch einmal prüfen.
+  8. Mindestens einen Tag aushärten lassen. Dann einen Bohrer 3 mm mit dem glatten Schaft rundherum durch den Kanal führen: Er soll überall gleiten, an den Stößen ohne Stufe. Eine Kante vorsichtig mit feinem Schleifpapier brechen, der Lackdraht darf nicht scheuern. Der Rahmen bleibt zum Wickeln auf dem Brett.
 - **Passprobe vor dem großen Druck:** In Bambu Studio mit dem Schneidewerkzeug von einer vorderen und einer hinteren Ecke je ein Stück von ca. 30 mm am Stoß abschneiden und drucken. Die Feder soll ohne Kraft in die Nut gehen und nicht wackeln, die Kanalbreite 3 mm nachmessen. Klemmt die Feder, `sr_feder_spiel` erhöhen, wackelt sie stark, verringern. Ergebnis in [06](06-testplan.md) eintragen.
 - **Tipps gegen Fäden (PETG):** Filament vorher trocknen (feuchtes PETG zieht viele Fäden), Düsentemperatur eher am unteren Ende der Herstellerangabe, Rückzug wie im Bambu-Profil, keine Stützen. Allgemeine Erfahrungswerte, nicht am Rahmen gemessen.
 - **Rev. 31 (04.12.2026)** hatte lose Flachdübel 16 × 1,8 × 3,5 mm in nach hinten offenen Taschen an den Stößen. Das löste das Ausrichten, nicht aber den Überhang der Kanalwand. Nur noch im Git-Verlauf.
