@@ -1,6 +1,6 @@
 # Stückliste Eigenbau-Falle (Kastenfalle)
 
-Stand 05.11.2026, Eingangsspule und Gehäuseteile aktualisiert am 02.12.2026 (CAD Rev. 23). Alle Teile für eine Falle, passend zum Schaltplan [`schaltplan.svg`](schaltplan.svg), zu [`docs/10`](../docs/10-schaltung.md) und zum CAD-Modell [`cad/Kastenfalle`](../cad/README.md#kastenfalle) (Rev. 12). Bezeichnungen wie Q4 oder R5 stehen so im Schaltplan. Holz, Polycarbonat und die Druckteile der Mechanik stehen in der Zuschnittliste von [`docs/07`](../docs/07-kastenfalle.md#zuschnittliste-standardparameter).
+Stand 05.11.2026, Eingangsspule und Gehäuseteile aktualisiert am 02.12.2026 (CAD Rev. 23), Napfspule am Futternapf am 04.12.2026 (CAD Rev. 28, Wickelrahmen Rev. 29, Spulennuten in Boden und Oberholmen Rev. 30, Wickelrahmen in zwei Lagen Rev. 32, Wickelkanal tiefer Rev. 33, Abdeckstreifen Rev. 34). Alle Teile für eine Falle, passend zum Schaltplan [`schaltplan.svg`](schaltplan.svg), zu [`docs/10`](../docs/10-schaltung.md) und zum CAD-Modell [`cad/Kastenfalle`](../cad/README.md#kastenfalle) (Rev. 12). Bezeichnungen wie Q4 oder R5 stehen so im Schaltplan. Holz, Polycarbonat und die Druckteile der Mechanik stehen in der Zuschnittliste von [`docs/07`](../docs/07-kastenfalle.md#zuschnittliste-standardparameter).
 
 Status: **vorhanden**, **bestellt**, **kaufen**, **drucken** (Bambu A1, PETG oder ASA), **optional**. Kleinteile wie Transistoren, Widerstände und LEDs lieber in 5er- oder 10er-Packungen kaufen, als Reserve.
 
@@ -11,7 +11,7 @@ Status: **vorhanden**, **bestellt**, **kaufen**, **drucken** (Bambu A1, PETG ode
 | 1 | ESP32-S3-Board (U3) | Soldered NULA DeepSleep ESP32-S3 | **kaufen**. Alternative: Espressif ESP32-S3-DevKitM-1 |
 | 1 | Lesemodul 134,2 kHz FDX-B (U4) | WL-134 mit 97 × 97-mm-Antenne | **kaufen**, Empfehlung. Endgültig nach der Messung in der Testbox ([04](../docs/04-hardware-konzept.md)) |
 | 1 | Testmodul | DONGKER 26 × 26 mm mit Antenne | **bestellt**, nur für Tischtest und Testbox |
-| 1 | Reader mit Rahmenantenne (Eingangsspule) | Rahmenantenne innen frei 35,5 × 36 cm, 2 mm dick; Reader-Typ noch eintragen | **vorhanden** (02.12.2026), Reader liest damit. Kommt ins Stirnbrett der Kastenfalle ([07](../docs/07-kastenfalle.md#eingangsspule-im-stirnbrett-rev-23)), das Lesemodul ins Elektronikfach. Maße, Versorgung und Strom messen ([06](../docs/06-testplan.md), Schritt 23) |
+| 1 | Reader mit Rahmenantenne (Eingangsspule) | Rahmenantenne innen frei 35,5 × 36 cm, 2 mm dick; Reader-Typ noch eintragen | **vorhanden** (02.12.2026), Reader liest damit. Sollte ins Stirnbrett der Kastenfalle (Rev. 23 bis 27). Seit Rev. 28 sitzt dort keine Spule mehr, die Antenne ist die selbst gewickelte Napfspule (unten). Die Rahmenantenne bleibt Vergleich und Teststand (Spulenhalterung); ihre Freifeld-Reichweite braucht `sim/napfspule.py` als Lesegrenze ([06](../docs/06-testplan.md), Schritt 23) |
 | 2 | Lesemodule mit Antenne 100 × 100 mm | Typ, Spannung und Induktivität unbekannt | **vorhanden** (31.10.2026), ZC-134 (Bauart WL-134). Waren für Dach- und Seitenantenne der Kastenfalle gedacht, die entfallen seit 02.12.2026 ([08](../docs/08-erkennung-und-chippruefung.md#entscheidung-02122026-eingangsspule)); im Einsatz an der Napfstation |
 | 1 | Raspberry Pi Zero 2 W (U6) | | **vorhanden** |
 | 1 | LTE-Modem (U5) | Waveshare SIM7600G-H-4G-HAT mit LTE-Antenne | **vorhanden**. Power-LED ablöten |
@@ -113,7 +113,7 @@ Gedruckt nach dem CAD-Modell [`cad/Kastenfalle`](../cad/README.md#kastenfalle) a
 | 1 | Klappe Akkufach mit Scharnier und Regenschürze | **drucken** |
 | 2 | Füße des Elektronikgehäuses, L-förmig (Rev. 23) | **drucken** |
 | 1 | Kamerahaube mit Kamerafach und 2 IR-Fächern, 71 × 70 × 53 mm | **drucken**, schwarz, erst wenn die Kamera da ist und gemessen wurde |
-| 7 | Abdeckleisten der Eingangsspule: 6 für die Spulennut im Stirnbrett, 1 für die Quernut in der Türöffnung | **drucken**, PETG oder ASA, dunkel (CAD ab Rev. 23). Lesemodul-Gehäuse, Antennenhauben, Spulenhalter und Kufen entfallen |
+| 8 | Wickelrahmen der Napfspule, 2 Lagen mit je 4 Ecken (je ein L, vorn bis 176 × 135 × 4,6 mm, hinten bis 206 × 146 × 7,8 mm), dazu 2 Abdeckstreifen für die Seitenschenkel (bis 228 × 5,4 × 1,7 mm, Rev. 34) | **drucken**, PETG oder ASA, ohne Stützen (CAD Rev. 30, zwei Lagen mit Feder und Nut Rev. 32, Wickelkanal 3 × 4 mm Rev. 33, vorher Passprobe). Form und Halter in einem: auf dem Wickelbrett die vorderen Ecken auslegen, die hinteren versetzt darauf und verkleben (2K-Epoxid), darin wickeln, mit Silikon vergießen, dann beim Zusammenbau vor Seitenwänden und Oberholmen in die Spulennuten von Boden und Oberholmen ([07](../docs/07-kastenfalle.md#wickelrahmen-und-spulennuten-rev-30)). Erst drucken, wenn Boden und Oberholme gefräst und nachgemessen sind. Ersetzt Spulenhalter, Deckel und Kufen der Rev. 28 und die Auflagen der Rev. 29 |
 | 1 | Bohrlehre für die Schrauben ins Stirnbrett | **drucken**, PLA, ca. 10 min |
 | 6 | Abdeckungen für Sender und Empfänger der Lichtschranken T, A und B, zugleich die Röhrchen | **drucken**, schwarzes PETG (CAD ab Rev. 15) |
 | 1 | Scharnierstift Edelstahl Ø 3 × 81 mm | **kaufen**, Stab ablängen und entgraten |
@@ -124,15 +124,14 @@ Gedruckt nach dem CAD-Modell [`cad/Kastenfalle`](../cad/README.md#kastenfalle) a
 | 4 | Abstandsbolzen M3 × 18 (Kunststoff) | **kaufen**. Lesemodul im Elektronikfach, Lochbild am Modul messen |
 | 4 | Zylinderschrauben M4 × 10, Edelstahl | **kaufen** |
 | 4 + 4 | Schrauben M2 × 8 und Abstandshülsen 3 mm (Kunststoff) | **kaufen**. Kamera an die Halteplatte der Kamerahaube, Lochbild an der Kamera messen |
-| 2 / 2 | Spax 4 × 30 / 4 × 16 | **kaufen**. Füße statt zwei Dachschrauben, Gehäuse ins Stirnbrett. Die übrigen Spax stehen in [07](../docs/07-kastenfalle.md#verschraubung), vorn an der Spule in Edelstahl A2 |
-| 3 | Kabelverschraubungen M12 (Kabel 3–6,5 mm) | **kaufen**. Hubmagnet, Kabel links, Kabel rechts |
+| 2 / 2 | Spax 4 × 45 (Edelstahl A2) / 4 × 16 | **kaufen**. Füße durch die vorderen Dachleisten in die Oberholme (statt zwei Leistenschrauben, Rev. 26), Gehäuse ins Stirnbrett. Die übrigen Spax stehen in [07](../docs/07-kastenfalle.md#verschraubung), nah an der Napfspule in Edelstahl A2 |
+| 4 | Kabelverschraubungen M12 (Kabel 3–6,5 mm) | **kaufen**. Hubmagnet, Kabel links, Kabel rechts, Zuleitung der Napfspule (Rev. 28, rechte Stirnseite) |
 | 1 | Druckausgleichselement M12 | **kaufen**, gegen Kondenswasser |
-| 1 | Gummitülle für Ø 8 | **kaufen**, Zuleitung der Eingangsspule durch die Vorderwand des Elektronikgehäuses |
 | 1 | Moosgummi-Dichtband 3 × 10 mm, selbstklebend | **kaufen**. Deckel, Klappe, Unterkante der Kamerahaube, Strebenenden der Lichtschranken-Abdeckungen |
 | 1 | Heißkleber, schwarz | Fassungen und Kabelnuten der Lichtschranken-Abdeckungen lichtdicht schließen |
-| 1 Kartusche | Silikon, neutralvernetzend (essigsauer greift Kupfer an) | **kaufen**. Abdeckleisten der Eingangsspule, Fuge Stirnbrett–Boden. Nicht in die Nuten der Seitenwände |
+| 1 Kartusche | Silikon, neutralvernetzend (essigsauer greift Kupfer an) | **kaufen** (Rev. 30): vergießt die Wicklung im Wickelrahmen, setzt den Rahmen in den Spulennuten fest, schließt die Fugen an den Füllstücken und die offenen Enden der Bodennut. Nicht in die Nuten der Seitenwände und nicht unter das Dach |
 | 4 Stück | Moosgummi (Zellkautschuk), 2 mm, selbstklebend, je 5 × 15 mm | **kaufen** (Rev. 25), ein kleiner Rest genügt. Dämpfer auf dem Anschlag jeder Führung, Ersatz bereithalten ([07](../docs/07-kastenfalle.md#dämpfer-und-haltbarkeit-der-tür-rev-25)) |
-| ca. 9 m | Weiches Dichtband, Zellkautschuk oder Moosgummi, selbstklebend, ca. 1,5 × 6 mm | **kaufen** (Rev. 24). Je Seite auf die Ränder der Seitenwände, füllt das Spiel in der Nut, damit die Wände nachgeben, aber keine Kralle klemmt ([07](../docs/07-kastenfalle.md#seitenwände-mit-spiel-rev-24)) |
+| ca. 14 m | Weiches Dichtband, Zellkautschuk oder Moosgummi, selbstklebend, ca. 1,5 × 6 mm | **kaufen** (Rev. 24, Rev. 26). Je Seite auf die Ränder der Seitenwände (ca. 9 m) und für das Dach (ca. 4,5 m: oben auf die Oberholme, unter die Lippe der Dachleisten, vorn und hinten an den Dachrand), füllt das Spiel in der Nut, damit Wände und Dach nachgeben, aber keine Kralle klemmt ([07](../docs/07-kastenfalle.md#seitenwände-mit-spiel-rev-24), [Dach](../docs/07-kastenfalle.md#dach-in-der-nut-rev-26)) |
 | 2 × ca. 70 cm | Kabelkanal selbstklebend, ca. 15 × 12 mm | **kaufen**, außen an den Oberholmen |
 | 4 | Kammleisten für eine Zylinderspule | **drucken**, nur wenn die Spule gewählt wird |
 | nach Bedarf | Halter für den Reedkontakt | **drucken**, Lage noch offen |
@@ -145,8 +144,14 @@ Die Falle selbst ist die Kastenfalle aus [`docs/07`](../docs/07-kastenfalle.md):
 | Menge | Teil | Hinweis |
 |---|---|---|
 | 1 | Napf aus Kunststoff oder Keramik | kein Edelstahl |
-| 1 | Eingangsspule: die vorhandene Rahmenantenne 35,5 × 36 cm | im Stirnbrett unter Abdeckleisten (Druckteile oben). Maße messen und im CAD eintragen (`es_*`). Dach-, Seiten-, Boden- und Rahmenspule entfallen (02.12.2026) |
-| 14 | Spax in Edelstahl A2: 10 × 4 × 25, 2 × 4 × 50, 2 × 4 × 50 Senkkopf | vordere Führungsschienen und vordere Bodenschrauben, nah an der Spule (nicht magnetisch) |
+| ca. 35 m | Kupferlackdraht Ø 0,4 mm (Rolle 50 m) | **kaufen**, Napfspule (Rev. 28–30): 23 Windungen im Wickelrahmen für ca. 570 µH, ca. 29 m mit Enden. Mit dem LCR-Meter abgleichen. Bis Rev. 27 war die Antenne die vorhandene Rahmenantenne im Stirnbrett |
+| ca. 1 m | Litze 0,25–0,5 mm², zwei Adern, verdrillt (Silikonlitze) | **kaufen**, Zuleitung der Napfspule vom Wickelrahmen bis zum Leser (ca. 0,9 m), an den Lackdraht löten, Schrumpfschlauch |
+| 1 | Wickelbrett, Spanplattenrest 340 × 239 × 19 mm, oben an beiden Ecken 33 × 8 mm ausgeklinkt | Rest vom Zuschnitt, je Seite 0,5 mm kleiner als die Öffnung des Wickelrahmens. Hält ihn beim Verkleben, Wickeln und Aushärten rechtwinklig ([07](../docs/07-kastenfalle.md#wickelrahmen-und-spulennuten-rev-30)) |
+| 1 | 2K-Epoxidkleber (z. B. 5-Minuten-Epoxid) | **kaufen**, Stöße der vier Rahmenecken verkleben |
+| optional | Drehteller (ca. 30 cm) | erleichtert das Wickeln |
+| 14 | Spax 4 × 25 und 4 × 50 | vordere Führungsschienen und vordere Bodenschrauben. Bis Rev. 27 in Edelstahl A2 (nah an der Eingangsspule), seit Rev. 28 nicht mehr nötig |
+| 10 | Spax 4 × 35 Senkkopf, Edelstahl A2 | Dachleisten in die Oberholme (Rev. 26, statt 10 × 4 × 20 mit Karosseriescheiben durchs Dach). A2 auch wegen der Napfspule: die nächste Schraube liegt 22 mm von der Wicklung |
+| 4 | Dachleisten Spanplatte 19 mm, 352,5 × 47 mm mit Falz 16,5 × 6 | aus dem Spanplatten-Zuschnitt ([Zeichnung](../cad/Kastenfalle/zuschnitt/Zuschnitt_Spanplatte.pdf)), halten das Dach in der Nut |
 
 ## Testen und Messen
 

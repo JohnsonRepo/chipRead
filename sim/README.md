@@ -23,6 +23,8 @@ python3 teststation.py --reichweite 12   # mit gemessener Freifeld-Reichweite in
 python3 fraestest.py          # Frästest (nicht mehr aktuell): Testplatten mit eingefräster Antenne, Lesekarte und Napfposition (docs/13)
 python3 fraestest.py --hoehe 12   # mit dem Messwert von Platte R (Chip senkrecht über der Mitte, cm)
 python3 boxabstand.py         # Spulenhalterung: wie weit die Elektronikbox von der Spule weg muss (Verstimmung, Einkopplung)
+python3 napfspule.py          # Kastenfalle Rev. 28: Antenne am Napf statt am Eingang, Varianten, Lage des Rings, Durchlaufen vs. Fressen (docs/07)
+python3 napfspule.py --reichweite 10   # mit gemessener Reichweite der gekauften Rahmenantenne in cm
 ```
 
 ## Begriffe

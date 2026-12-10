@@ -1,21 +1,22 @@
 # 07 – Eigene Kastenfalle: Gerüst und Auslösemechanik
 
-**Stand 03.12.2026: Planung, Rev. 25 des Modells. Neu: [Eingangsspule](#eingangsspule-im-stirnbrett-rev-23) und breitere Falle (Rev. 23), [Seitenwände mit Spiel](#seitenwände-mit-spiel-rev-24) (Rev. 24), [Dämpfer auf dem Anschlag](#dämpfer-und-haltbarkeit-der-tür-rev-25) (Rev. 25).** Der Entwickler hat eine gekaufte Rahmenantenne 35,5 × 36 cm (innen frei, 2 mm dick), der Reader liest damit. Nach seinen Tests ist eine Spule direkt am Eingang, durch die die Katze läuft, viel besser als alle anderen Antennen. Sie steckt jetzt versteckt im Stirnbrett und mit dem unteren Schenkel im Boden, dafür ist die Falle innen 330 statt 250 mm breit. Dach-, Seiten-, Boden- und Rahmenspule mit Hauben, Spulenhaltern und Kufen sind aus dem Modell entfernt ([unten](#frühere-antennen-bis-rev-22)). Bis Rev. 22: zweite Tür hinten statt Rückwand, Riegel per Hand, Lichtschranken-Bohrung Ø 9, jedes Teil eine eigene Komponente, einzeln als STEP exportierbar (Rev. 11), Boden mit Stirn- und Heckbrett verschraubt (Rev. 12), Elektronik auf dem Dach mit Gehäuse und Akkufach, Kamerahaube, Türschranke (Rev. 12); Lichtschranke A startet die Videoaufnahme (Rev. 13); Abdeckungen der Lichtschranken (Rev. 15); Stoß der Führungsschienen nicht mehr an einem Loch (Rev. 17); Kamerahaube für die Arducam B0423 mit IMX462 (Rev. 18); Materialblock (Rev. 21). CAD-Modell: [`cad/Kastenfalle`](../cad/README.md#kastenfalle), Schaltung: [10](10-schaltung.md). Noch nichts gebaut. Das Polycarbonat liegt im Warenkorb, siehe [Bestellung](#bestellung-polycarbonat): **Seit Rev. 23 ist nur das Dach anders (763 × 336 statt 263 mm, 96 statt 68 Lüftungslöcher).** Seitenwände und Türen bleiben gleich.
+**Stand 10.12.2026: Planung, Rev. 34 des Modells. Neu in Rev. 34: zwei gedruckte Abdeckstreifen über dem Kanal der Seitenschenkel ([Abdeckstreifen](#abdeckstreifen-rev-34)). Rev. 33: Der Wickelkanal ist 1 mm tiefer, die Wicklung hat Spiel (Platz 3 × 3 statt 3 × 2 mm). Die Spulennuten in Boden und Oberholmen werden dafür 14,5 statt 13,5 mm tief ([Wickelkanal mit Spiel](#wickelkanal-mit-spiel-rev-33)). Rev. 32: Der Wickelrahmen besteht aus **zwei flachen Lagen** mit versetzten Stößen, Feder und Nut. Beide drucken ohne Stützen auf dem A1 ([Zwei Lagen](#zwei-lagen-versetzte-stöße-rev-32)), am Holz ändert sich nichts. Rev. 31: Flachdübel an den Stößen, mit Rev. 32 entfallen. Rev. 30: Die [Napfspule](#napfspule-am-futternapf-rev-28) steckt unten in einer Nut 6 × 13,5 mm (seit Rev. 33 14,5 mm tief) oben im Boden und oben in gleichen Nuten in der Unterseite beider Oberholme. Die Seitenschenkel stehen außen neben den Seitenwänden in der Vertiefung, zwischen den Oberholmen hängt ein gedruckter Steg unter dem Dach ([Wickelrahmen und Spulennuten](#wickelrahmen-und-spulennuten-rev-30), Rev. 30). Gewickelt und vergossen wird weiter im Wickelrahmen, eingebaut aber beim Zusammenbau, vor Seitenwänden und Oberholmen; Auflagen und Kerbe entfallen, der Rahmen bleibt ganz innerhalb des Holzes. Rev. 29: Wickelrahmen, unten in einer Nut unter dem Boden, von hinten aufgeschoben. Rev. 28: Napfspule am Futternapf statt der Eingangsspule, Elektronik und Hubmagnet wieder vorn.** Der Test des Entwicklers (04.12.2026) zeigt: Läuft die Katze nur kurz durch die Spule am Eingang, reicht das nicht immer für eine Lesung. Am Napf frisst sie einige Sekunden, der Leser hat dann viele Versuche. Die Antenne ist jetzt eine selbst gewickelte Rahmenspule um den Fallenraum, 105 mm vor der Napfmitte, auf Höhe des Nackens der fressenden Katze. Die Lichtschranken erkennen die Katze beim Hereinlaufen. Spulennut, Quernut und Abdeckleisten entfallen, Gehäuse, Akku und Hubmagnet stehen wieder vorn wie bis Rev. 26, 49–54 cm vor der Spule. Rev. 27 (04.12.2026) hatte sie ans Heck gesetzt, weit weg von der Eingangsspule, mit einer Riegelstange aus GFK; das ist nur noch im Git-Verlauf. Die Falle bleibt innen 330 mm breit (Rev. 23). Davor: [Seitenwände mit Spiel](#seitenwände-mit-spiel-rev-24) (Rev. 24), [Dämpfer auf dem Anschlag](#dämpfer-und-haltbarkeit-der-tür-rev-25) (Rev. 25), [Dach in der Nut mit Spiel](#dach-in-der-nut-rev-26) und Dachleisten (Rev. 26). Bis Rev. 22: zweite Tür hinten statt Rückwand, Riegel per Hand, Lichtschranken-Bohrung Ø 9, jedes Teil eine eigene Komponente, einzeln als STEP exportierbar (Rev. 11), Boden mit Stirn- und Heckbrett verschraubt (Rev. 12), Elektronik auf dem Dach mit Gehäuse und Akkufach, Kamerahaube, Türschranke (Rev. 12); Lichtschranke A startet die Videoaufnahme (Rev. 13); Abdeckungen der Lichtschranken (Rev. 15); Stoß der Führungsschienen nicht mehr an einem Loch (Rev. 17); Kamerahaube für die Arducam B0423 mit IMX462 (Rev. 18); Materialblock (Rev. 21). CAD-Modell: [`cad/Kastenfalle`](../cad/README.md#kastenfalle), Schaltung: [10](10-schaltung.md), Rechnung: `sim/napfspule.py`. Noch nichts gebaut. Das Polycarbonat liegt im Warenkorb, siehe [Bestellung](#bestellung-polycarbonat): **Seit Rev. 23 ist nur das Dach anders (763 × 336 statt 263 mm, 96 statt 68 Lüftungslöcher), seit Rev. 26 ohne Schraublöcher.** Seitenwände und Türen bleiben gleich, Rev. 28 bis 34 ändern am Polycarbonat nichts. Am Holz kommen mit Rev. 30 die Spulennuten oben im Boden und unten in beiden Oberholmen dazu, seit Rev. 33 1 mm tiefer (Rev. 29: eine Nut unten im Boden).
 
 Die Falle des Vereins ([01](01-falle-bestand.md)) bleibt unverändert. Hier wird eine **eigene Kastenfalle** geplant.
 
 ## Vorgaben
 
-- Innenraum **750 × 330 × 250 mm** (L × B × H). Ursprünglich 250 mm breit. Seit Rev. 23 ist die Falle breiter, damit die Eingangsspule (innen frei 355 mm) neben den Seitenwänden im Stirnbrett Platz hat. Die Länge bleibt (Vorgabe 02.12.2026)
+- Innenraum **750 × 330 × 250 mm** (L × B × H). Ursprünglich 250 mm breit. Seit Rev. 23 ist die Falle breiter, damit die Eingangsspule (innen frei 355 mm) neben den Seitenwänden im Stirnbrett Platz hatte. Die Länge bleibt (Vorgabe 02.12.2026). Mit der Napfspule (Rev. 28) bleibt die Breite, so ändert sich am Zuschnitt nichts
 - Gerüst aus **Spanplatte**, selbst gesägt
-- **Dach und Seitenwände aus Polycarbonat** (Zuschnitt bestellen), **ins Holz eingenutet** statt außen aufgeschraubt, damit Stöße beim Tragen das Holz treffen und nicht das Polycarbonat
+- **Dach und Seitenwände aus Polycarbonat** (Zuschnitt bestellen), **ins Holz eingenutet** statt außen aufgeschraubt, damit Stöße beim Tragen das Holz treffen und nicht das Polycarbonat. **Seitenwände und Dach mit Spiel**, nicht ganz fest, damit sich eine Katze nicht verletzt (Vorgaben 02.12. und 03.12.2026)
 - **Kleine Lüftungslöcher in den Polycarbonatteilen**, höchstens Ø 30 mm
 - Auslösung mit einem **Elektromagneten**, der **oben auf der Falle** sitzt und nicht nach vorn übersteht
 - **Tür: eine einzelne Polycarbonatplatte** in einer Führung aus 3D-Druck- oder Aluminiumteilen
 - **Hinten eine zweite Tür statt der Rückwand**, um die Katze von beiden Seiten herauszuholen. Ohne automatischen Mechanismus, ein Riegel per Hand reicht
 - **Beim Schließen darf der Schwanz auf keinen Fall eingeklemmt werden** (siehe [Schwanzschutz](#schwanzschutz-nachrechnung))
-- **Chip-Leser: nur eine Spule direkt am Eingang**, durch die die Katze läuft, **im Gerüst versteckt** und vor Wasser und anderen äußeren Einflüssen geschützt (Vorgabe 02.12.2026, siehe [Eingangsspule](#eingangsspule-im-stirnbrett-rev-23))
-- **Akku und Elektronik in einem eigenen Gehäuse auf dem Dach**, in die Oberholme geschraubt, ohne die Lüftungslöcher zuzudecken. Der Akku lässt sich von außen wechseln, die Elektronik bleibt verschlossen (siehe [Elektronik auf dem Dach](#elektronik-auf-dem-dach-rev-12))
+- **Chip-Leser: Antenne am Futternapf** (Vorgabe 04.12.2026), dort frisst die Katze einige Sekunden. Die Lichtschranken erkennen sie beim Hereinlaufen. Die Spule ist geschützt verlegt, kein Kabel und keine Kante erreichbar (siehe [Napfspule](#napfspule-am-futternapf-rev-28)). Vorher (02.12.2026): nur eine Spule direkt am Eingang, im Gerüst versteckt
+- **Napfspule formstabil gewickelt, in Nuten im Holz** (Vorgaben 04.12.2026): in einer engen gedruckten Form wickeln, mit Silikon verschließen und dann in die gefräste Nut einlegen. Die Nut für die Unterseite der Spule liegt **oben in der Bodenplatte**, die Oberseite der Spule in einer **Nut in den Oberholmen** (siehe [Wickelrahmen und Spulennuten](#wickelrahmen-und-spulennuten-rev-30))
+- **Akku und Elektronik in einem eigenen Gehäuse auf dem Dach**, auf den Dachleisten in die Oberholme geschraubt, ohne die Lüftungslöcher zuzudecken. Der Akku lässt sich von außen wechseln, die Elektronik bleibt verschlossen (siehe [Elektronik auf dem Dach](#elektronik-auf-dem-dach-rev-12))
 
 ## Aufbau
 
@@ -29,26 +30,30 @@ Die Falle des Vereins ([01](01-falle-bestand.md)) bleibt unverändert. Hier wird
              ║ ┃                                                  ┃
            ──╫─╂─┬┬──────┐       ← Riegelstift                    ┃ ● ← Steckbolzen (zu)
              ║ ┃ └┴──────┘                                        ┃ ║
-             ║ ┣━━━━━━━━━━ Dach (Polycarbonat, gelocht) ━━━━━━━━━━┫ ║
-               ┃▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ Oberholme ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀┃ ║
-                     Seitenwände aus Polycarbonat, gelocht          ║
- Öffnung 190 × 220                                   Napf           ║  Öffnung 190 × 220
-      Spalt 26,5 mm                                  ▄▄▄            ║  Spalt 26,5 mm
-           ━━━━━━━━━━━━━━━━━━━━ Boden (Spanplatte) ━━━━━━━━━━━━━━━━━━━━
+             ║ ┃ ▄▄▄▄▄▄ Dachleisten ▄▄▄▄▄▄   ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ ┃ ║
+             ║ ┣━━━━━━━━ Dach (Polycarbonat, gelocht) ━━━━━━━━━━━━┫ ║
+               ┃▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ Oberholme ▀▀▀▀▀▀▀▀█▀▀▀▀▀▀▀▀▀▀▀┃ ║
+                Seitenwände aus Polycarbonat, gelocht █ Napfspule   ║
+ Öffnung 190 × 220                                    █      Napf   ║  Öffnung 190 × 220
+      Spalt 26,5 mm                                   █     ▄▄▄     ║  Spalt 26,5 mm
+           ━━━━━━━━━━━━━━━━━━━━ Boden (Spanplatte) ━━━█━━━━━━━━━━━━━━━━
+          Spulennuten im Boden und in den Oberholmen ▲
 ```
 
-**Gerüst aus Spanplatte:** Boden, Stirnbrett, **Heckbrett** und zwei **Oberholme** (750 × 62 × 19 mm) an den oberen Längskanten. Stirn- und Heckbrett sind gleich: unten die Türöffnung, oben führen sie die angehobene Tür. Alle Holzteile sind 400 mm breit bzw. außen bündig, also 62 mm breiter als der Kasten aus Polycarbonat. In diesem Rand liegt im Stirnbrett die Eingangsspule.
+**Gerüst aus Spanplatte:** Boden, Stirnbrett, **Heckbrett**, zwei **Oberholme** (750 × 62 × 19 mm) an den oberen Längskanten und darauf je Seite zwei **Dachleisten** (352,5 × 47 × 19 mm, Rev. 26), die das Dach halten. Stirn- und Heckbrett sind gleich: unten die Türöffnung, oben führen sie die angehobene Tür. Alle Holzteile sind 400 mm breit bzw. außen bündig, also 62 mm breiter als der Kasten aus Polycarbonat. Bis Rev. 27 lag in diesem Rand im Stirnbrett die Eingangsspule.
+
+**Napfspule (Rev. 28 bis 30):** um den Fallenraum, 575 mm hinter dem Stirnbrett, in Silikon vergossen in einem gedruckten **Wickelrahmen**. Unten steckt er in einer **Nut 6 × 14,5 mm oben im Boden** (Rev. 33), oben in gleichen Nuten **unten in beiden Oberholmen**. An den Seiten steht er in der Vertiefung außen neben den Seitenwänden, zwischen den Oberholmen hängt ein gedruckter **Steg** 1 mm unter dem Dach. Der Rahmen bleibt ganz innerhalb des Holzes, die Falle steht flach ([Napfspule](#napfspule-am-futternapf-rev-28), [Wickelrahmen und Spulennuten](#wickelrahmen-und-spulennuten-rev-30)).
 
 ## Polycarbonat in Nuten
 
 ```
  Querschnitt, linke Längsseite oben und unten
 
-             Dach: liegt auf, 32 mm eingerückt
-   ══════════════════════════════════╗
-             ┌───────────────────────┴──┐
-             │      Oberholm    ┌─┐     │
-             └──────────────────┤ ├─────┘  ← Nut 6 × 8 mm unten im Oberholm
+                         ┌─ Dachleiste ─┐   Dach: in der Nut aus Oberholm
+   ══════════════════════╗──┘            │   und Dachleiste, 32 mm eingerückt
+             ┌───────────┴───────────────┤   (Schnitt vergrößert: unten)
+             │      Oberholm    ┌─┐      │
+             └──────────────────┤ ├──────┘  ← Nut 6 × 8 mm unten im Oberholm
      Innenraum                  │ │
                                 │ │  ← Seitenwand 4 mm, steckt oben und unten 6,5 mm tief
                                 │ │
@@ -58,10 +63,10 @@ Die Falle des Vereins ([01](01-falle-bestand.md)) bleibt unverändert. Hier wird
                                    ◄─30─►  Holz außen neben der Nut, steht 31 mm über
 ```
 
-- **Seitenwände** stecken ringsum in Nuten: unten im Boden, oben im Oberholm, vorn im Stirnbrett, hinten im Heckbrett. Außen bleiben 30 mm Holz stehen, das Holz steht also 31 mm über die Platte (bis Rev. 22: 12,5 mm). Die Wände sitzen bewusst nicht fest, sie haben Spiel ([unten](#seitenwände-mit-spiel-rev-24)). In diesem Rand liegt im Stirnbrett die Spulennut der Eingangsspule. Eine Wand oder ein Türrahmen trifft zuerst das Holz. Die Lichtschranken sitzen in dieser Vertiefung auf dem Polycarbonat.
-- **Dach** liegt auf den Oberholmen und ist seitlich 32 mm von den Außenkanten eingerückt (bis Rev. 22: 10 mm). So endet seine Nut im Stirnbrett 6,5 mm vor der Spulennut. Vorn und hinten steckt es in einer Nut in Stirn- und Heckbrett. Es liegt bewusst nicht in einer Nut zwischen den Holmen, sonst entstünde oben eine Wanne, in der Regen steht und durch die Lüftungslöcher in die Falle läuft.
+- **Seitenwände** stecken ringsum in Nuten: unten im Boden, oben im Oberholm, vorn im Stirnbrett, hinten im Heckbrett. Außen bleiben 30 mm Holz stehen, das Holz steht also 31 mm über die Platte (bis Rev. 22: 12,5 mm). Die Wände sitzen bewusst nicht fest, sie haben Spiel ([unten](#seitenwände-mit-spiel-rev-24)). In diesem Rand stehen bei 575 mm die Seitenschenkel der Napfspule (Rev. 30), bis Rev. 27 lag dort im Stirnbrett die Spulennut der Eingangsspule. Eine Wand oder ein Türrahmen trifft zuerst das Holz. Die Lichtschranken sitzen in dieser Vertiefung auf dem Polycarbonat.
+- **Dach** steckt seit Rev. 26 ebenfalls ringsum in Nuten, mit Spiel und ohne Schrauben: vorn und hinten in Stirn- und Heckbrett, an den Längsseiten zwischen Oberholm und aufgeschraubter Dachleiste ([unten](#dach-in-der-nut-rev-26)). Es ist seitlich 32 mm von den Außenkanten eingerückt (bis Rev. 22: 10 mm), so endete seine Nut im Stirnbrett bis Rev. 27 6,5 mm vor der Spulennut der Eingangsspule. Bis Rev. 25 lag es auf den Oberholmen und war verschraubt.
 - **Nuten:** 6 mm breit (Plattendicke + 2 mm, je Seite 1 mm Spiel, bis Rev. 23 5 mm), 8 mm tief, 30 mm von der Außenkante. Sie liegen alle in Plattenflächen, keine in einer Spanplattenkante, dort würde die Spanplatte ausbrechen. Am Nutgrund bleiben je Seite 1,5 mm Luft. Polycarbonat dehnt sich bei 40 K Temperaturunterschied auf dieser Länge um ca. 1 mm je Seite.
-- **Werkzeug:** Oberfräse mit 6-mm-Nutfräser (derselbe wie für die Spulennut) oder Tischkreissäge (zwei Schnitte nebeneinander). Durchgehende Nuten (Boden, Oberholme) gehen auch mit der Säge. An Stirn- und Heckbrett enden die Nuten über der Seitenwand (bei 239 mm Höhe) bzw. neben dem Dach. Das geht am einfachsten mit der Oberfräse. Mit der Säge durchgehend nuten und den sichtbaren Rest oben mit einer Leiste füllen.
+- **Werkzeug:** Oberfräse mit 6-mm-Nutfräser oder Tischkreissäge (zwei Schnitte nebeneinander). Durchgehende Nuten (Boden, Oberholme) und der Falz der Dachleisten gehen auch mit der Säge. An Stirn- und Heckbrett enden die Nuten über der Seitenwand (bei 239 mm Höhe) bzw. neben dem Dach. Das geht am einfachsten mit der Oberfräse. Mit der Säge durchgehend nuten und den sichtbaren Rest oben mit einer Leiste füllen. Die Spulennuten (Rev. 30) in Boden und Oberholmen laufen quer und sind außen gestoppt: Oberfräse am Anschlag.
 
 ### Seitenwände mit Spiel (Rev. 24)
 
@@ -84,29 +89,59 @@ Die Falle des Vereins ([01](01-falle-bestand.md)) bleibt unverändert. Hier wird
 - **Kein offener Spalt:** Ein Spalt von 1–2 mm, der beim Anstoßen auf- und zugeht, wäre eine Klemmstelle für eine Kralle, gerade unten am Boden und vorn am Stirnbrett. Deshalb klebt je Seite ein **weiches Dichtband** (Zellkautschuk oder Moosgummi, selbstklebend, ca. 1,5 × 6 mm) am Plattenrand, auf allen vier Kanten, wo die Platte in der Nut steckt (6,5 mm Rand). Es wird auf ca. 1 mm zusammengedrückt, hält die Wand mittig, lässt sie nachgeben und schließt den Spalt. Die Wand klappert auch nicht.
 - **Kein Silikon, kein Kleber, keine Schrauben** in den Nuten der Seitenwände: Das würde sie wieder fest machen. (Bis Rev. 23 stand hier noch „ein paar Tupfer Silikon gegen Klappern“, das gilt nicht mehr.)
 - **Einschieben:** Die Unterkante gleitet beim Einbau 75 cm durch die Bodennut. Dichtband dort mit etwas Seifenwasser benetzen.
-- **Was sich nicht ändert:** Zuschnitt und Bohrungen des Polycarbonats bleiben gleich, die Platte steckt weiter 6,5 mm tief. Das Dach liegt auf und ist verschraubt wie bisher, seine Nut vorn und hinten ist nur ebenfalls 6 mm hoch. Die Abdeckungen der Lichtschranken stehen jetzt 1,5 mm vor der Wand (bisher 0,5), damit die Wand frei bleibt.
+- **Was sich nicht ändert:** Zuschnitt und Bohrungen des Polycarbonats bleiben gleich, die Platte steckt weiter 6,5 mm tief. Das Dach lag in Rev. 24 noch auf und war verschraubt, seit Rev. 26 steckt es genauso mit Spiel in einer Nut ([Dach in der Nut](#dach-in-der-nut-rev-26)). Die Abdeckungen der Lichtschranken stehen jetzt 1,5 mm vor der Wand (bisher 0,5), damit die Wand frei bleibt.
+
+### Dach in der Nut (Rev. 26)
+
+**Vorgabe 03.12.2026:** Die Dachplatte soll wie die Seitenwände in einer Nut sitzen und braucht ebenfalls etwas Spiel.
+
+```
+ Schnitt durch die linke Längsseite oben (vergrößert, nicht maßstäblich)
+
+          innen                                                 außen
+                         ┌──────────────────────────────────────┐
+                         │ Dachleiste 47 × 19 (Spanplatte)       │
+                         │ Lippe 13 mm               Spax 4 × 35 │
+                         ├───────────────────┐         ▼         │
+                          ▒▒ Dichtband oben  │ Falz 16,5 × 6     │
+   ═══════ Dach 4 mm ══════════════════════  │ 1,5 mm Luft       │
+     ▒▒ Dichtband unten                      │ am Grund          │
+   ┌─────────────────────────────────────────┴───────────────────┤
+   │ Oberholm 62 × 19                     ┌─┐                    │
+   └──────────────────────────────────────┤ ├────────────────────┘
+                                          │ │ Seitenwand
+```
+
+- **Nut an den Längsseiten:** Dort gibt es keine Plattenfläche, in die eine Nut für ein waagerechtes Dach passt. Der Oberholm liegt flach, seine Innenseite ist eine Spanplattenkante, und dort fräsen wir keine Nut. Deshalb entsteht die Nut aus zwei Teilen, wie bei einer Glasleiste am Fenster: unten der Oberholm, oben eine **aufgeschraubte Dachleiste** mit einem **Falz 16,5 × 6 mm** in ihrer Unterseite. Das Dach steckt 15 mm unter ihrer Lippe, am Falzgrund bleiben 1,5 mm Luft für die Wärmedehnung. Vorn und hinten steckt es wie bisher 6,5 mm tief in der Nut im Stirn- und Heckbrett, die jetzt 250 bis 256 mm hoch liegt (1 mm höher als bisher).
+- **Spiel:** Die Nut ist ringsum 6 mm hoch, das 4-mm-Dach hat oben und unten je 1 mm Luft. Es liegt nicht mehr auf dem Holz, sondern schwebt mittig auf Dichtband, deshalb sitzt es 1 mm höher (Unterseite 251, Oberseite 255 mm). **Keine Schrauben mehr durchs Dach**, kein Silikon, kein Kleber. Springt eine Katze gegen das Dach, gibt es nach und federt zurück wie die Seitenwände.
+- **Dichtband:** dasselbe wie bei den Seitenwänden (1,5 mm, auf ca. 1 mm zusammengedrückt). **Unten** auf den Oberholm an seine Innenkante, denn dort ist die Fuge von innen zu sehen und keine Kralle soll hineingeraten. **Oben** unter die Lippe der Dachleiste an ihre Innenkante. **Vorn und hinten** wie bei den Seitenwänden beidseitig an den Plattenrand.
+- **Regen:** Bis Rev. 25 lag das Dach bewusst nicht zwischen Leisten. Sonst entsteht oben eine Wanne aus Leisten, Stirn- und Heckbrett, in der Regen steht und durch die Lüftungslöcher in die Falle läuft. Deshalb ist die Dachleiste geteilt: je Seite **zwei Leisten 352,5 mm**, mit **15 mm Lücke vorn, in der Mitte und hinten**. An den Lücken läuft das Wasser über die Dachkante auf den Oberholm und nach außen ab. Dicht ist ein gelochtes Dach ohnehin nicht: Bei Regen die Falle abdecken, wie wegen der Sonne.
+- **Gehäusefüße:** Sie stehen jetzt auf den vorderen Dachleisten, 20 bis 70 mm hinter dem Stirnbrett, und sind mit Spax 4 × 45 durch Fuß und Leiste in den Oberholm geschraubt. Durchs Dach geht keine Schraube mehr.
+- **Was gleich bleibt:** Dachgröße 763 × 336 mm und die 96 Lüftungslöcher. Magnethalter, Riegel und Türen liegen wie in Rev. 25, die Tür bleibt 236 mm hoch. Über dem ganz angehobenen Dach hat der Magnethalter noch 0,5 mm Luft, die Kamerahaube 1 mm (dazwischen Moosgummi).
+- **Was sich ändert:** Im Polycarbonat entfallen die 12 Schraublöcher Ø 7. Dazu kommen 4 Dachleisten aus Spanplatte (Zeichnung im [Zuschnitt](../cad/Kastenfalle/zuschnitt/Zuschnitt_Spanplatte.pdf)). Statt 10 × Spax 4 × 20 mit Karosseriescheiben und 2 × 4 × 30 braucht es 10 × 4 × 35 Senkkopf und 2 × 4 × 45, alle aus Edelstahl A2. Das Dichtband wird ca. 4,5 m länger.
+- **Einbau:** Dach von hinten einschieben, nach dem Heckbrett die Dachleisten aufschrauben ([Montage](#montage)).
 
 ## Verschraubung
 
 - **Die Seitenwände brauchen keine Schrauben.** Sie sind auf allen vier Seiten gefangen und können nicht herausfallen. Löcher wären nur im 6,5 mm schmalen Rand in der Nut möglich, dort würde das Polycarbonat ausreißen. Sie sollen auch nicht fest sitzen: je Seite 1 mm Spiel mit weichem Dichtband, ohne Silikon ([Seitenwände mit Spiel](#seitenwände-mit-spiel-rev-24)).
-- **Dach mit Spax:** Löcher **Ø 7 mm** (1,5 mm Luft je Seite gegen ca. 1 mm Wärmedehnung), Halbrund- oder Linsenkopf mit **Karosseriescheibe 4,3 × 15**. Kein Senkkopf direkt auf das Polycarbonat und die Löcher nicht ansenken, der Kegel drückt die Platte auseinander. Nur handfest anziehen.
-- **Druckteile** (Führungsschienen, Magnethalter): Löcher Ø 4,5, Spax mit Linsen- oder Senkkopf.
-- **Das Holz wird untereinander verschraubt** und hält damit alles zusammen: Boden von unten in Stirn- und Heckbrett, je Seite eine Spax 4 × 50 mit Senkkopf, **191 mm neben der Mitte**, also außen neben der Spulennut (Rev. 23). Weiter innen geht es vorn nicht mehr: Unter dem Stirnbrett liegt im Boden die Quernut der Eingangsspule über die ganze Spulenbreite. Hinten sitzen die Schrauben an derselben Stelle. Vorn und hinten hält je Seite eine lange Schraube (4 × 50) durch Führungsschiene und Brett den Oberholm, in 240 mm Höhe und 151 mm neben der Mitte. Alle Schrauben von außen vorbohren (Ø 2,5 mm), keine Spitze darf in den Innenraum oder in die Spulennut ragen.
-- **Metall bei der Spule:** Die vorderen Bodenschrauben liegen 8 mm neben der Wicklung, die Schrauben der vorderen Führungsschienen 24 mm. Für diese besser **Edelstahl A2** nehmen (nicht magnetisch), Stahl verstimmt die Spule etwas. Die Schrauben der Führungsschienen sitzen nicht in Höhe der oberen Spulennut (die Spitze reicht bis 6 mm vor die Rückseite, die Nut ist 8 mm tief).
+- **Auch das Dach braucht seit Rev. 26 keine Schrauben.** Es steckt mit Spiel in der Nut aus Oberholm und Dachleiste ([Dach in der Nut](#dach-in-der-nut-rev-26)). Verschraubt werden nur die **Dachleisten**: je Leiste 3 Spax 4 × 35 mit Senkkopf durch die Leiste in den Oberholm, 184,75 mm neben der Mitte. Die Löcher Ø 4,5 oben ansenken.
+- **Druckteile** (Führungsschienen, Magnethalter): Löcher Ø 4,5, Spax mit Linsen- oder Senkkopf. Der Wickelrahmen der Napfspule braucht keine Schraube, er steckt in den Spulennuten von Boden und Oberholmen und ist mit Silikon festgesetzt.
+- **Das Holz wird untereinander verschraubt** und hält damit alles zusammen: Boden von unten in Stirn- und Heckbrett, je Seite eine Spax 4 × 50 mit Senkkopf, **191 mm neben der Mitte** (seit Rev. 23, damals außen neben der Spulennut; die Lage bleibt). Vorn und hinten hält je Seite eine lange Schraube (4 × 50) durch Führungsschiene und Brett den Oberholm, in 240 mm Höhe und 151 mm neben der Mitte. Alle Schrauben von außen vorbohren (Ø 2,5 mm), keine Spitze darf in den Innenraum ragen.
+- **Metall bei der Spule (Rev. 28 bis 30):** Die nächste Schraube ist eine der Dachleisten, 17 mm von der Wicklung (Rev. 30, die Wicklung liegt jetzt im Oberholm; Rev. 29: 22 mm); die Steckbolzen der hinteren Tür liegen 194 mm weg. Die Dachleistenschrauben in **Edelstahl A2** (nicht magnetisch), Stahl verstimmt die Spule etwas. Die Kufen mit ihren Schrauben entfallen seit Rev. 29. Vorn an Tür und Gehäuse ist jetzt kein Edelstahl mehr nötig, die Schrauben sind dort aber auch im Regen.
 
 | Wo | Stück | Spax | Einschraubtiefe | Spitze bleibt vor der Innenseite |
 |---|---|---|---|---|
-| Dach in die Oberholme, 17 mm vom Dachrand | 10 | **4 × 20** | 16 mm | 3 mm (Holm nur 19 mm dick) |
-| Füße des Elektronikgehäuses durch die Dachlöcher bei 30 mm in die Oberholme (statt 2 Dachschrauben) | 2 | **4 × 30** | 16 mm | 3 mm |
+| Dachleisten in die Oberholme, 184,75 mm neben der Mitte (A2) | 10 | **4 × 35** Senkkopf | 16 mm | 3 mm (Holm nur 19 mm dick) |
+| Füße des Elektronikgehäuses durch die vorderen Dachleisten in die Oberholme, bei 45 mm (statt 2 Leistenschrauben, A2) | 2 | **4 × 45** | 16 mm | 3 mm |
 | Elektronikgehäuse von innen ins Stirnbrett | 2 | **4 × 16** | 13 mm | 6 mm vor der Vorderseite, an der die Tür läuft |
-| Führungsschienen in Stirn- und Heckbrett (vorn A2) | 20 | 4 × 25 | 13 mm | 6 mm |
-| Führungsschienen durch Stirn- bzw. Heckbrett in die Oberholme (vorn A2) | 4 | 4 × 50 | ca. 19 mm in den Holm | – |
+| Führungsschienen in Stirn- und Heckbrett | 20 | 4 × 25 | 13 mm | 6 mm |
+| Führungsschienen durch Stirn- bzw. Heckbrett in die Oberholme | 4 | 4 × 50 | ca. 19 mm in den Holm | – |
 | Magnethalter von hinten ins Stirnbrett | 2 | **4 × 20** | 14 mm | 5 mm |
-| Boden von unten in Stirn- und Heckbrett, je Seite eine, 191 mm neben der Mitte (vorn A2) | 4 | 4 × 50 Senkkopf | 31 mm in die Kante | – |
+| Boden von unten in Stirn- und Heckbrett, je Seite eine, 191 mm neben der Mitte | 4 | 4 × 50 Senkkopf | 31 mm in die Kante | – |
 
-Einkauf: **20 × Spax 4 × 25, 12 × Spax 4 × 20, 8 × Spax 4 × 50 (4 davon mit Senkkopf für den Boden), 2 × Spax 4 × 30, 2 × Spax 4 × 16, 10 Karosseriescheiben 4,3 × 15, 2 Steckbolzen Ø 5** (siehe [Hintere Tür](#hintere-tür-und-herausholen-der-katze)), jeweils ein paar mehr. Davon vorn in Edelstahl A2: 10 × 4 × 25, 2 × 4 × 50 und 2 × 4 × 50 Senkkopf.
+Einkauf: **20 × Spax 4 × 25, 2 × Spax 4 × 20, 8 × Spax 4 × 50 (4 davon mit Senkkopf für den Boden), 10 × Spax 4 × 35 Senkkopf, 2 × Spax 4 × 45, 2 × Spax 4 × 16, 2 Steckbolzen Ø 5** (siehe [Hintere Tür](#hintere-tür-und-herausholen-der-katze)), jeweils ein paar mehr. In Edelstahl A2: alle 4 × 35 und 4 × 45 (oben auf der Falle im Regen, die Dachleisten nah an der Napfspule). Karosseriescheiben braucht es seit Rev. 26 nicht mehr.
 
-Hubmagnet und Riegelstift sitzen innerhalb der Spule (der Stift geht durch ihre Öffnung, der Magnet liegt 78 mm unter dem oberen Schenkel), der NP-F-Akku im Elektronikgehäuse 32 mm hinter dem oberen Schenkel. Die Spule deshalb erst fertig eingebaut abgleichen und prüfen ([Eingangsspule](#eingangsspule-im-stirnbrett-rev-23)).
+Hubmagnet, Riegelstift, Akku und Elektronik sitzen seit Rev. 28 vorn, 49–54 cm vor der Napfspule (Feld dort höchstens 2,6 % der Spulenmitte). Die Spule trotzdem erst fertig eingebaut abgleichen und prüfen ([Napfspule](#napfspule-am-futternapf-rev-28)).
 
 ### Bohrplan
 
@@ -114,10 +149,8 @@ Maße in mm, Lochmitte.
 
 | Teil | Löcher | ab Vorderkante (Tür) | quer |
 |---|---|---|---|
-| Dach (763 × 336) | 2 Reihen à 6, Ø 7 | 36,5, 174,5, 312,5, 450,5, 588,5, 726,5 | je 17 vom Rand (151 von der Mitte) |
+| Dachleiste (4 ×, 352,5 × 47), seit Rev. 26 statt der Löcher im Dach | 3 × Ø 4,5, oben ansenken | 30, 176,25, 322,5 ab ihrem Ende. Die Leisten liegen 15 bis 367,5 und 382,5 bis 735 hinter dem Stirnbrett | 15,25 von der Außenkante (184,75 von der Mitte) |
 | Boden (824 × 400), Schrauben in Stirn- und Heckbrett | 4 × Ø 4,5, von unten ansenken | 27,5 und 796,5 (Mitte von Stirn- bzw. Heckbrett) | 9 vom Rand (191 von der Mitte) |
-| Boden, **Quernut** der [Eingangsspule](#eingangsspule-im-stirnbrett-rev-23) | 6 breit, 11 tief, von oben | 27 bis 33 (Fräsermitte 30), liegt unter dem Stirnbrett | 18 bis 382, also 182 nach jeder Seite |
-| Stirnbrett, **Spulennut** (Innenseite) | 6 breit, 8 tief | senkrecht von der Unterkante bis 356,5 hoch, quer von 350,5 bis 356,5 hoch | senkrecht 18 bis 24 vom Rand (176 bis 182 von der Mitte), quer über 364 |
 
 | Teil | Löcher | ab Unterkante des Teils | quer |
 |---|---|---|---|
@@ -128,27 +161,30 @@ Maße in mm, Lochmitte.
 | Magnethalter, Wand am Stirnbrett | Ø 4,5 Schrauben, Ø 5,2 Stiftführung | 11 über der Unterseite | Stift mittig, Schrauben je 16 daneben |
 | Stirn- und Heckbrett, Unterkante | Ø 2,5 × 31 tief in die Kante, mittig in der Dicke. Beim Zusammenbau durch die Löcher im Boden bohren | – | je 191 neben der Mitte |
 
-Die Abschnitte stehen von unten nach oben auf dem Boden: Abschnitt 1 von 0 bis 250 mm, Abschnitt 2 bis 486 mm Höhe. Der Stoß liegt 7,25 mm über dem Loch der langen Schraube und 14,75 mm unter dem oberen Steckloch, und keine Türkante läuft über ihn (bis Rev. 16 lag er bei 243 mm, nur 0,25 mm über dem Schraubenloch). Zwischen ca. 246 und 258 mm Höhe sitzt keine Schraube, dort liegt hinten im Stirnbrett die Nut für das Dach, ebenso nicht zwischen 348 und 359 mm (obere Spulennut). Die Schienen enden seit Rev. 23 15 mm hinter ihren Schrauben (71 mm breit statt bis zur Außenkante), das spart Druckmaterial.
+Die Abschnitte stehen von unten nach oben auf dem Boden: Abschnitt 1 von 0 bis 250 mm, Abschnitt 2 bis 486 mm Höhe. Der Stoß liegt 7,25 mm über dem Loch der langen Schraube und 14,75 mm unter dem oberen Steckloch, und keine Türkante läuft über ihn (bis Rev. 16 lag er bei 243 mm, nur 0,25 mm über dem Schraubenloch). Zwischen ca. 247 und 259 mm Höhe sitzt keine Schraube, dort liegt hinten im Stirnbrett die Nut für das Dach (bis Rev. 27 auch nicht zwischen 348 und 359 mm, obere Spulennut). Die Schienen enden seit Rev. 23 15 mm hinter ihren Schrauben (71 mm breit statt bis zur Außenkante), das spart Druckmaterial.
 
 ## Montage
 
-**Vorher, am liegenden Stirnbrett:** Eingangsspule nachmessen (innen frei quer und hoch, Wicklung breit und dick, wo die Zuleitung abgeht, wie lang sie ist) und die Maße im Skript eintragen (`es_*`), dann die Spulennut ins Stirnbrett und die Quernut in den Boden fräsen ([Eingangsspule](#eingangsspule-im-stirnbrett-rev-23)). Nuten lackieren, die Spanplatte ist dort offen. Stirnbrett mit der Innenseite nach oben auf zwei Leisten legen, Spule an den Nutgrund drücken (ihr unterer Schenkel steht 11 mm über die Unterkante), Zuleitung in der oberen Nut zur Lücke 4 mm links der Mitte führen. **Am Modul probelesen**, Spule dabei frei von Metall. Erst dann Silikon in die Nut und die sechs Abdeckleisten bündig eindrücken, um die Zuleitung nur Silikon. Das Brett ab jetzt nicht auf den überstehenden Schenkel stellen.
+**Seit Rev. 30** haben der Boden oben und beide Oberholme unten je eine **Spulennut 6 × 14,5 mm quer** (bis Rev. 32 13,5 tief) für die Napfspule (575 mm hinter der Innenseite des Stirnbretts, [Zuschnitt](#zuschnittliste-standardparameter)), sie werden vor dem Zusammenbau gefräst. Die Napfspule wird getrennt im [Wickelrahmen](#wickelrahmen-und-spulennuten-rev-30) gewickelt, gemessen und vergossen (Silikon braucht 2 bis 3 Tage) und kommt beim Zusammenbau **vor den Seitenwänden und Oberholmen** in den Kasten (Schritt 3). Den Rahmen erst drucken, wenn Boden und Oberholme gefräst und nachgemessen sind.
 
-1. Seitenwände und Dach kommen gebohrt vom Zuschnitt ([Bestellung](#bestellung-polycarbonat)). Alle Löcher und Kanten beidseitig entgraten, die Türunterkanten runden.
-2. **Stirnbrett zuerst** (Rev. 23, wegen der Spule): senkrecht von oben auf den Boden setzen (Innenseite 37 mm hinter der Vorderkante des Bodens), dabei taucht der untere Schenkel in die Quernut. Durch die zwei Löcher im Boden Ø 2,5 in die Kante vorbohren und von unten mit Spax 4 × 50 (Senkkopf, Edelstahl A2) verschrauben.
-3. Dichtband auf beide Seiten der Plattenränder kleben ([Seitenwände mit Spiel](#seitenwände-mit-spiel-rev-24)), dann die Seitenwände von hinten in die Nuten von Boden und Stirnbrett schieben (Unterkante mit Seifenwasser). Ihre vordere untere Ecke taucht dabei in die Quernut, 1,5 mm über der Wicklung. Kein Silikon in diese Nuten.
-4. Oberholme von oben auf die Seitenwände setzen, die Nut über die Oberkante. Vordere Führungsschienen (je Seite 2 Abschnitte, der mit dem Anschlag unten) anschrauben. Die langen Schrauben (4 × 50) gehen durch Führung und Stirnbrett und halten die Oberholme vorn. Vorn Edelstahl A2.
-5. Dach von hinten in die Nut im Stirnbrett schieben und in die Oberholme schrauben.
-6. Heckbrett hinten ansetzen, die Nuten über Seitenwände und Dachhinterkante, und von unten mit dem Boden verschrauben wie das Stirnbrett. Hintere Führungsschienen mit den langen Schrauben anschrauben. Weil das Heckbrett zum Plattentausch abgenommen wird, diese Schrauben nur handfest anziehen. Hält eine in der Kante nicht mehr, das Loch mit Holzleim und Zahnstochern füllen und neu vorbohren.
-7. **Bodenleiste:** Silikon in die Quernut in der Türöffnung, die Bodenleiste bündig eindrücken, abziehen. Die Fuge zwischen Stirnbrett und Boden vorn und hinten mit einer dünnen Silikonnaht schließen, darunter bleibt die Quernut ein geschlossener Kanal.
+1. Seitenwände und Dach kommen mit den Lüftungslöchern vom Zuschnitt ([Bestellung](#bestellung-polycarbonat)). Alle Löcher und Kanten beidseitig entgraten, die Türunterkanten runden.
+2. **Stirnbrett zuerst:** senkrecht von oben auf den Boden setzen (Innenseite 37 mm hinter der Vorderkante des Bodens). Durch die zwei Löcher im Boden Ø 2,5 in die Kante vorbohren und von unten mit Spax 4 × 50 (Senkkopf) verschrauben. Die Reihenfolge stammt aus Rev. 23 (Spule im Stirnbrett), sie passt weiter: Die Platten kommen von hinten.
+3. **Napfspule einsetzen** (Rev. 30, [Wickelrahmen](#wickelrahmen-und-spulennuten-rev-30)): Die Spule ist schon im Wickelrahmen gewickelt, abgeglichen und vergossen. Die Spulennuten in Boden und Oberholmen nachmessen (6 breit, 14,5 tief, 575 mm hinter der Innenseite des Stirnbretts, außen gestoppt) und versiegeln wie die Schnittkanten. Einen Strang Silikon in die Bodennut geben, den Rahmen senkrecht hineinstellen, die Spulenenden rechts (von der Tür aus gesehen), und abstützen, bis die Oberholme drauf sind (z. B. mit zwei Leisten zum Stirnbrett). Silikon, das am Füllstück herausquillt, bündig mit dem Boden abziehen.
+4. Dichtband auf beide Seiten der Plattenränder kleben ([Seitenwände mit Spiel](#seitenwände-mit-spiel-rev-24)), dann die Seitenwände von hinten in die Nuten von Boden und Stirnbrett schieben (Unterkante mit Seifenwasser). Sie gleiten innen am Seitenschenkel des Rahmens vorbei und über seinen unteren Schenkel in der Bodennut (0,5 mm Luft). Kein Silikon in diese Nuten.
+5. Einen dünnen Strang Silikon in die Spulennuten der Oberholme geben. Oberholme von oben auf die Seitenwände setzen, die Seitenwandnut über die Oberkante der Wand, die Spulennut über den oberen Schenkel des Rahmens. Oben auf jeden Oberholm an seine Innenkante Dichtband kleben (Auflage des Daches), dazu ein Stück quer über den Steg des Rahmens. Vordere Führungsschienen (je Seite 2 Abschnitte, der mit dem Anschlag unten) anschrauben. Die langen Schrauben (4 × 50) gehen durch Führung und Stirnbrett und halten die Oberholme vorn.
+6. Dichtband vorn und hinten beidseitig an den Dachrand kleben, Dach von hinten auf das Dichtband der Oberholme legen und über den Steg der Napfspule in die Nut im Stirnbrett schieben. Nicht schrauben.
+7. Heckbrett hinten ansetzen, die Nuten über Seitenwände und Dachhinterkante, und von unten mit dem Boden verschrauben wie das Stirnbrett. Hintere Führungsschienen mit den langen Schrauben anschrauben. Weil das Heckbrett zum Plattentausch abgenommen wird, diese Schrauben nur handfest anziehen. Hält eine in der Kante nicht mehr, das Loch mit Holzleim und Zahnstochern füllen und neu vorbohren. Dann die **Dachleisten** (Rev. 26): Dichtband unter die Lippe an ihre Innenkante kleben, die Leisten außen bündig auf die Oberholme legen, Lippe über der Dachkante, 15 mm Lücke vorn, in der Mitte und hinten. Durch ihre Löcher Ø 2,5 in den Oberholm vorbohren und mit Spax 4 × 35 (Senkkopf, A2) festschrauben. Die vorderste Schraube der vorderen Leisten (45 mm hinter dem Stirnbrett) erst mit dem Gehäusefuß setzen (Schritt 11).
 8. Türunterkanten runden und entgraten, beide Türen von oben in die Schlitze schieben. Steckbolzen hinten in die oberen Löcher.
 9. Magnethalter hinten auf dem Dach an das Stirnbrett schrauben. Durch seine Stiftführung die **Riegelbohrung Ø 5,5 durch das Stirnbrett** bohren. Dann die vordere Tür so unterlegen, dass ihre Unterkante 230 mm über dem Boden liegt, und durch dieselbe Bohrung das **Riegelloch Ø 6 in die Tür** bohren. So fluchten alle Bohrungen.
 10. Magnet einsetzen und den Stift einfädeln.
-11. **Elektronik** ([unten](#elektronik-auf-dem-dach-rev-12)): Kamera hochkant an die Halteplatte der Kamerahaube schrauben, ihr Stecker zeigt zum Spalt an der linken Fachwand. Das Flachbandkabel durch den Spalt und den Schlitz nach oben führen, die IR-Strahler in die Seitenfächer, ihre Leitungen durch die Löcher daneben. Kamerahaube von innen an den Gehäuseboden schrauben. Die Dachschrauben bei 30 mm (links und rechts) herausdrehen, die Füße aufsetzen und mit Spax 4 × 30 durch die Dachlöcher in die Oberholme schrauben. Lesemodul im Elektronikfach auf Abstandsbolzen setzen. Gehäuse aufsetzen, dabei die Zuleitung der Eingangsspule durch das Loch Ø 8 in der Vorderwand führen. Von innen mit 4 × M4 auf die Arme der Füße und mit 2 × Spax 4 × 16 ins Stirnbrett schrauben (mit der Bohrlehre anzeichnen, Ø 2,5 vorbohren). Zuleitung ans Lesemodul.
-12. **Lichtschranken** ([unten](#abdeckungen-der-lichtschranken-rev-15)): LED bzw. Fototransistor von hinten in die Fassung der Abdeckung schieben, Kabel durch die Nut nach oben führen, Fassung und Nut mit schwarzem Heißkleber schließen. Moosgummi auf die Strebenenden, die Abdeckung schräg in die Vertiefung setzen, den Lichtkanal auf die Bohrung ausrichten und gerade drücken. Sender auf die eine Seite, Empfänger gegenüber.
-13. **Eingangsspule prüfen:** Mit Akku im Fach, Gehäuse und Hubmagnet montiert den Leser einschalten, abgleichen (soweit das Modul es zulässt) und mit dem Testchip in der Türöffnung lesen ([06](06-testplan.md)). Liest er schlechter als auf dem Tisch, zuerst den Akku herausnehmen und vergleichen.
+11. **Elektronik** ([unten](#elektronik-auf-dem-dach-rev-12)): Kamera hochkant an die Halteplatte der Kamerahaube schrauben, ihr Stecker zeigt zum Spalt an der linken Fachwand. Das Flachbandkabel durch den Spalt und den Schlitz nach oben führen, die IR-Strahler in die Seitenfächer, ihre Leitungen durch die Löcher daneben. Kamerahaube von innen an den Gehäuseboden schrauben. Die Füße auf die vorderen Dachleisten setzen und mit je einer Spax 4 × 45 durch das vorderste Loch der Leiste (45 mm hinter dem Stirnbrett) in den Oberholm schrauben. Lesemodul im Elektronikfach auf Abstandsbolzen setzen. Gehäuse aufsetzen, von innen mit 4 × M4 auf die Arme der Füße und mit 2 × Spax 4 × 16 ins Stirnbrett schrauben (mit der Bohrlehre anzeichnen, Ø 2,5 vorbohren).
+12. **Lichtschranken** ([unten](#abdeckungen-der-lichtschranken-rev-15)): LED bzw. Fototransistor von hinten in die Fassung der Abdeckung schieben, Kabel durch die Nut nach oben führen, Fassung und Nut mit schwarzem Heißkleber schließen. Moosgummi auf die Strebenenden, die Abdeckung schräg in die Vertiefung setzen, den Lichtkanal auf die Bohrung ausrichten und gerade drücken. Sender auf die eine Seite, Empfänger gegenüber. Die Kabel im Kabelkanal nach vorn, auch die von B: Der Kanal läuft seit Rev. 30 am Rahmen der Napfspule durch.
+13. **Napfspule anschließen** ([Wickelrahmen](#wickelrahmen-und-spulennuten-rev-30)): Die verdrillten Spulenenden kommen am rechten Seitenschenkel 225 mm über dem Boden aus dem Rahmen. Sie laufen in der Vertiefung unter dem rechten Oberholm nach außen und von unten durch die Kerbe bei 575 mm in den rechten Kabelkanal. Dort auf verdrillte Litze 0,25–0,5 mm² löten (Schrumpfschlauch), die Litze im Kanal nach vorn und durch die eigene Verschraubung M12 in der rechten Stirnseite des Gehäuses zum Leser. Den Draht in der Vertiefung mit einem Tupfer Silikon am Rahmen festlegen, nichts hängt lose. Die offenen Enden der Bodennut außen neben dem Rahmen mit Silikon füllen, damit dort kein Wasser steht.
+14. **Napfspule prüfen:** Mit Akku im Fach, Gehäuse und Hubmagnet montiert den Leser einschalten, abgleichen (am Wickelbrett schon gemessen, die Zuleitung ist aber ca. 0,9 m lang, ihre Kapazität verstimmt) und mit dem Testchip am Napf lesen: in Nackenhöhe 6–16 cm vor der Napfmitte, Chip längs ([06](06-testplan.md), Schritt 23). Lichtschranke B bei laufendem Leser prüfen, ihre Bauteile liegen im Feld der Spule.
 
-**Eine Platte tauschen:** von hinten, die Spule bleibt unberührt. Hintere Führungsschienen samt langen Holmschrauben, Dachschrauben und hintere Bodenschrauben lösen, Heckbrett nach hinten abziehen, Dach nach hinten herausziehen (vorher Elektronikgehäuse samt Füßen abnehmen, die Füße sind durch das Dach geschraubt), Seitenwand nach hinten herausschieben. Das Stirnbrett geht nur nach oben ab (der Schenkel steckt in der Quernut), also erst Dach und Seitenwände heraus.
+**Eine Platte tauschen:** von hinten, die Napfspule bleibt unberührt (der Wickelrahmen steckt bei 575 mm in den Spulennuten, die Platten gleiten an ihm vorbei). Hintere Führungsschienen samt langen Holmschrauben und hintere Bodenschrauben lösen, Heckbrett nach hinten abziehen, Seitenwand nach hinten herausschieben, innen am Seitenschenkel vorbei und über den unteren Schenkel. Das Dach gleitet nach hinten heraus, unter allen vier Dachleisten hindurch und über den Steg (Dichtband mit etwas Seifenwasser benetzen). Dachleisten, Oberholme und Elektronikgehäuse bleiben. `pruefen.py` prüft diese Wege (`einsetzen()`).
+
+**Napfspule ausbauen:** nur durch Zerlegen, denn der Rahmen läuft unter den Seitenwänden durch die Bodennut und steckt oben in den Oberholmen. Spulenenden im Kabelkanal ablöten. Elektronikgehäuse ab (die Füße sind durch die vorderen Dachleisten in die Oberholme geschraubt), Dachleisten ab, Heckbrett mit hinteren Führungen und Tür ab, Dach und Seitenwände nach hinten heraus, Abdeckungen der Lichtschranken abnehmen (sie sind zwischen Boden und Oberholm eingeklemmt). Die langen Schrauben der vorderen Führungen lösen, die Oberholme nach oben abnehmen (Silikon in ihrer Spulennut mit einem Messer lösen) und den Rahmen aus der Bodennut heben. Deshalb die Spule vor dem Einbau fertig messen.
 
 ## Tür und Führung
 
@@ -305,30 +341,34 @@ Schaltung und Bedienung stehen in [10](10-schaltung.md), alle Kaufteile in [`har
 ```
  Ansicht von hinten auf das Gehäuse (links im Bild die rechte Seite der Falle)
 
-      ┌──────────── Elektronikgehäuse 250 breit, 90 tief, 130 hoch ───────────┐ 443
+      ┌──────────── Elektronikgehäuse 250 breit, 90 tief, 130 hoch ───────────┐ 444
       │  Elektronikfach: HAT, Pi, Lochraster,     ║  Akkufach: NP-F-Akku      │
       │  Lesemodul. Deckel: Taster, Schalter      ║  Klappe, Scharnier vorn   │
-  ┌───┴──┬─────────────────────────────────────────────────────────────┬──┴───┐ 309
+  ┌───┴──┬─────────────────────────────────────────────────────────────┬──┴───┐ 310
   │ Fuß  │ Arm   ┌Kamerahaube┐  ┌Magnet┐                          Arm  │ Fuß  │  55 mm Luft
-  │      │                                                              │      │
-  ┷━━━━━━┷━━━━━━━┷━━━━━━━━━━━┷━━┷━━━━━━┷━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┷━━━━━━┷ Dach 254
+  ├──────┤                                                              ├──────┤ 269
+  │Leiste├━━━━━━━┷━━━━━━━━━━━┷━━┷━━━━━━┷━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┤Leiste│ Dach 255
    Oberholm                                                              Oberholm
 ```
 
-- **Wo:** vorn auf dem Dach, direkt hinter dem Stirnbrett. Von vorn ist das Gehäuse nicht zu sehen (Oberkante 443 mm, Stirnbrett 486 mm), nach vorn ragt nichts über die Falle. Hinten bleibt die Tür frei. Direkt vor dem Gehäuse läuft im Stirnbrett der obere Schenkel der Eingangsspule (352–355 mm hoch), der Akku steht 32 mm dahinter.
+- **Wo:** vorn auf dem Dach, direkt hinter dem Stirnbrett. Von vorn ist das Gehäuse nicht zu sehen (Oberkante 444 mm, Stirnbrett 486 mm), nach vorn ragt nichts über die Falle. Hinten bleibt die Tür frei. Die Napfspule liegt seit Rev. 28 485 mm hinter dem Gehäuse, das Feld der Spule ist dort höchstens 2,6 % der Spulenmitte (Hubmagnet 2,2 %, Akku 2,0 %, Grenze im Bericht 5 %; Rev. 30, die Spule ist kleiner als in Rev. 28 und 29).
 - **Lüftung:** Kein Teil liegt auf einem Lüftungsloch. Das Gehäuse steht auf zwei Füßen, 55 mm über dem Dach. Unter ihm liegen 5 Dachlöcher (erste Lochspalte) mit freier Luft darüber, das Gehäuse beschattet sie nur. Unter der Kamerahaube entfallen ab Rev. 18 die zwei Dachlöcher vorn rechts (x = 50 mm, y = −80 und −40 mm), sie wären dort zugedeckt. Im Dach sind es damit 96 statt 98 Löcher, die Haube hat 19 mm Luft zum nächsten.
-- **Füße (Rev. 23, L-förmig):** Seit die Falle breiter ist, liegen die Oberholme neben dem 250 mm breiten Gehäuse (138 bis 200 mm neben der Mitte). Jeder Fuß steht deshalb über dem Oberholm auf dem Dach (139 bis 167 mm, dort gibt es keine Lüftungslöcher) und greift mit einem Arm 25 × 15 mm unter den Gehäuseboden. Der Arm schwebt 40 mm über den Dachlöchern. 80 × 67 × 55 mm, auf der Seite liegend drucken.
-- **Befestigung:** Die Füße sind durch die vorhandenen Dachlöcher bei 30 mm in die Oberholme geschraubt, Spax 4 × 30 statt 4 × 20 (siehe [Verschraubung](#verschraubung)). Das Gehäuse sitzt mit 4 × M4 in Gewindeeinsätzen auf den Armen der Füße und ist von innen mit 2 × Spax 4 × 16 ins Stirnbrett geschraubt, die Spitze bleibt 6 mm vor der Vorderseite. Alle Schrauben sind nur bei offenem Gehäuse erreichbar. **Die Falle nicht am Gehäuse tragen.**
+- **Füße (Rev. 23 L-förmig, Rev. 26 auf den Dachleisten):** Seit die Falle breiter ist, liegen die Oberholme neben dem 250 mm breiten Gehäuse (138 bis 200 mm neben der Mitte). Jeder Fuß steht auf der vorderen Dachleiste (154 bis 199 mm neben der Mitte, 20 bis 70 mm hinter dem Stirnbrett, hinter der vorderen Ablauflücke) und greift mit einem Arm 25 × 15 mm unter den Gehäuseboden. Der Arm schwebt 40 mm über den Dachlöchern. 50 × 99 × 41 mm, auf der Seite liegend drucken.
+- **Befestigung:** Die Füße sind mit Spax 4 × 45 durch die Dachleiste in die Oberholme geschraubt, statt deren vorderster Schraube 4 × 35 (siehe [Verschraubung](#verschraubung)). Durchs Dach geht keine Schraube. Das Gehäuse sitzt mit 4 × M4 in Gewindeeinsätzen auf den Armen der Füße und ist von innen mit 2 × Spax 4 × 16 ins Stirnbrett geschraubt, die Spitze bleibt 6 mm vor der Vorderseite. Alle Schrauben sind nur bei offenem Gehäuse erreichbar. **Die Falle nicht am Gehäuse tragen.**
 - **Akkufach** (links): Der NP-F-Akku steckt senkrecht auf der Akkuplatte an der Trennwand, Platz bis NP-F970 (51 mm dick), darüber 44 mm zum Greifen. Klappe mit Scharnier vorn (Edelstahlstift Ø 3): Geöffnet lehnt sie am Stirnbrett, ein Neodym-Magnet 6 × 3 hält sie zu. Regenschürze an der Stirnseite, Ablauf Ø 5 im Boden. Die Akkuleitung geht durch die Trennwand ins Elektronikfach.
 - **Elektronikfach** (rechts): HAT und Pi nebeneinander auf 8-mm-Bolzen, darüber die Lochrasterplatine mit ESP32-Board, Wandler und Funkempfänger. LTE-Flachantenne innen an der Rückwand, die 433-MHz-Drahtantenne senkrecht innen an der Wand. Deckel mit 4 × M3 in Gewindeeinsätzen und Dichtband, darauf **Taster mit Leuchtring** und **Kippschalter AUTO/FUNK**, dazu der Aufkleber mit den Bedienschritten.
-- **Kabel:** Verschraubungen M12 im Boden (zum Hubmagneten und nach links) und in der rechten Stirnseite, ein Druckausgleichselement M12. Selbstklebende Kabelkanäle außen an den Oberholmen bis hinter Lichtschranke B, von dort senkrecht neben den Lüftungslöchern zu den Röhrchen. Links und rechts nur über das Gehäuse verbinden, keine Leiterschleife um den Kasten ([10](10-schaltung.md#aufbau)).
+- **Kabel:** Verschraubungen M12 im Boden (zum Hubmagneten und nach links) und in der rechten Stirnseite (rechte Kabel, seit Rev. 28 daneben eine zweite für die Zuleitung der Napfspule), ein Druckausgleichselement M12. Selbstklebende Kabelkanäle außen an den Oberholmen bis hinter Lichtschranke B, von dort senkrecht neben den Lüftungslöchern zu den Röhrchen. Seit Rev. 30 laufen sie durch (Rev. 29 waren sie am Wickelrahmen unterbrochen), rechts hat der Kanal bei 575 mm unten eine Kerbe für die Spulenenden. Links und rechts nur über das Gehäuse verbinden, keine Leiterschleife um den Kasten ([10](10-schaltung.md#aufbau)).
 - **Kamera** (Rev. 18): Arducam B0423 mit dem Sensor IMX462 ([10](10-schaltung.md#kamera-und-ir-strahler)), Platine 38 × 38 mm, Objektiv M12. Die Kamerahaube sitzt unter dem Gehäuse rechts neben dem Magnethalter und reicht bis 72 mm hinter das Stirnbrett (71 × 70 × 53 mm). Kamera und zwei IR-Strahler (je eine kleine Platine mit zwei 5-mm-LEDs, 940 nm) sind 45° nach hinten geneigt und blicken durch das Dach. Ihre Fächer sind bis aufs Dach getrennt (Moosgummi), sonst spiegeln sich die IR-LEDs im Polycarbonat. Die Kamera sitzt **hochkant**, die lange Bildseite längs der Falle. Laut Bericht sieht sie von 5° bis 78° gegen die Senkrechte: den Boden ab ca. 6 cm hinter dem Stirnbrett bis hinten und den Kopf einer Katze am Napf. Quer sieht sie an Lichtschranke A ca. 17 von 33 cm Breite, am Boden 23 cm. Gerechnet ist mit 80° × 45° (Arducam-Doku), die Produktseite nennt 90° × 74°. Sie filmt nur ins Innere.
 - **Kamera einbauen:** Die Platine sitzt mit M2-Schrauben auf 3-mm-Hülsen an der geneigten Halteplatte. Ihr Stecker zeigt zum 2-mm-Spalt an der linken Fachwand, dort läuft das Flachbandkabel nach oben und durch den Schlitz (24 × 3 mm) in Kopfplatte und Gehäuseboden zum Pi. Platine, Filterblock und Objektiv sind im Modell Platzhalter (`kam_pl`, `kam_pd`, `kam_fb`, `kam_fh`, `kam_ob`, `kam_oh`): **erst messen, dann die Haube drucken.**
-- **Lesemodul (Rev. 23):** im Elektronikfach, vorn neben der Trennwand auf 18-mm-Bolzen (Platzhalter 36 × 36 × 12 mm, Typ noch offen). Die Zuleitung der Eingangsspule verlässt die Spulennut oben 4 mm links der Mitte, wo zwischen den oberen Abdeckleisten eine Lücke bleibt, und geht durch ein Loch Ø 8 in der Vorderwand direkt ins Gehäuse. Die Vorderwand liegt am Stirnbrett an, kein Kabel liegt frei. Das Lesemodul-Gehäuse am linken Oberholm entfällt.
+- **Lesemodul (Rev. 23, Rev. 28):** im Elektronikfach, vorn neben der Trennwand auf 18-mm-Bolzen (Platzhalter 36 × 36 × 12 mm; mit der [Steuerplatine](15-steuerplatine.md) liest die Platine selbst). Die Zuleitung der Napfspule kommt vom rechten Seitenschenkel des Wickelrahmens durch die Vertiefung und von unten durch eine Kerbe in den Kabelkanal, darin nach vorn und durch eine eigene Kabelverschraubung M12 in der rechten Stirnseite ins Gehäuse (25 mm hinter dem Stirnbrett, 18 mm neben der Verschraubung der rechten Kabel), zusammen ca. 0,9 m, verdrillt. Bis Rev. 27 kam die Zuleitung der Eingangsspule durch ein Loch Ø 8 in der Vorderwand, das entfällt. Das Lesemodul-Gehäuse am linken Oberholm entfällt seit Rev. 23.
 - **Türschranke T** (Entscheidung 05.11.2026, [10](10-schaltung.md#lichtschranken)): 25 mm hinter dem Stirnbrett, also 48 mm hinter der geschlossenen Tür, 80 mm hoch, Bohrungen Ø 8,5 in beiden Seitenwänden wie bei A und B. Solange sie belegt ist, fällt die Tür nicht. Den Schwanz am Boden schützt weiter der 25-mm-Spalt, die Türschranke schützt eine Katze, die erst halb drin ist, eine zweite Katze in der Tür und die Hände beim Aufstellen.
 - **Lichtschranke A** (Entscheidung 05.11.2026, [10](10-schaltung.md#kamera-und-ir-strahler)): 175 mm hinter dem Stirnbrett, startet eine Videoaufnahme. So sieht man, welches Tier hereinkommt und ob ein anderes Tier die Falle ausgelöst hat. Die Kamera sieht diese Stelle (Bericht ab Rev. 13).
 - **Drucken:** PETG, in der Sonne besser ASA, helle Farbe; die Kamerahaube schwarz. Das Gehäuse auf dem Boden stehend drucken, Deckel und Klappe flach. Das größte Teil ist 250 mm breit und passt auf den A1. **Erst drucken, wenn Akkuplatte, Board, Taster, Schalter und Kamera da sind**: Ihre Maße im Modell sind Platzhalter.
 - **Noch offen:** Maße der Kaufteile messen und eintragen. Lage des Reedkontakts für den Türkontakt.
+
+### Zwischenstand Rev. 27: am Heck
+
+Rev. 27 (04.12.2026) hatte Gehäuse, Kamerahaube, Lesemodul und Hubmagnet ans Heck gesetzt, 67–72 cm hinter der Eingangsspule im Stirnbrett, mit einer Riegelstange aus GFK über das Dach (Vorgabe: genug Abstand zwischen der Spule und elektrischen oder magnetischen Bauteilen). Seit die Antenne am Napf sitzt (Rev. 28), wäre das Heck der schlechteste Platz. Vorn sind Gehäuse und Hubmagnet 49–54 cm von der Napfspule entfernt, also wieder wie bis Rev. 26. Der Stand von Rev. 27 bleibt im Git-Verlauf.
 
 ## Abdeckungen der Lichtschranken (Rev. 15)
 
@@ -353,23 +393,26 @@ Sechs Abdeckungen, für Sender und Empfänger der Lichtschranken T, A und B auf 
 - **Kabel:** von der Fassung über dem Lichtkanal zurück zur Wand, in der Nut der Strebe nach oben und oben heraus zum Kabelkanal. Die Nut nach dem Verlegen mit schwarzem Heißkleber schließen, damit kein Licht von hinten an den Fototransistor kommt.
 - **Überstand:** Seit Rev. 23 steht das Holz 31 mm über die Seitenwände, die Abdeckungen ragen nur noch 6 mm darüber hinaus (vorher 24 mm). Die Streben sind entsprechend länger (bis zur Außenkante).
 - **Drucken:** schwarzes PETG, liegend auf der Wandseite. Dann steht der Lichtkanal senkrecht und wird rund. Das größte Maß ist 229 mm.
+- **Lichtschranke B und die Napfspule (Rev. 28):** B liegt 75 mm hinter der Spulenebene, ihre Bauteile im Feld der Spule (ca. 50 % der Spulenmitte, Rev. 30). Die Lichtschranken werden gepulst ausgewertet, der Leser sendet mit 134,2 kHz, das sollte sich nicht stören. Trotzdem B bei laufendem Leser prüfen ([06](06-testplan.md)).
 
 ## Zuschnittliste (Standardparameter)
 
 Die Maße folgen den Parametern im Fusion-Skript. Ändert sich etwas, steht die neue Liste im Validierungsbericht (Körper mit Abmessungen).
 
-**Polycarbonat bestellen:** Zeichnungen mit allen Bohrungen in [`cad/Kastenfalle/zuschnitt/Zuschnitt_Polycarbonat.pdf`](../cad/Kastenfalle/zuschnitt/Zuschnitt_Polycarbonat.pdf), dazu je Teil eine DXF. Zusammen 5 Platten, 0,73 m², 170 Bohrungen. Das Riegelloch der vorderen Tür nicht mitbestellen, es wird beim Einbau gebohrt (Montage, Schritt 9).
+**Polycarbonat bestellen:** Zeichnungen mit allen Bohrungen in [`cad/Kastenfalle/zuschnitt/Zuschnitt_Polycarbonat.pdf`](../cad/Kastenfalle/zuschnitt/Zuschnitt_Polycarbonat.pdf), dazu je Teil eine DXF. Zusammen 5 Platten, 0,73 m², 158 Bohrungen (seit Rev. 26 ohne die 12 Schraublöcher im Dach). Das Riegelloch der vorderen Tür nicht mitbestellen, es wird beim Einbau gebohrt (Montage, Schritt 9).
 
-**Spanplatte:** Zeichnungen mit Ausschnitten, Nuten und Sacklöchern in [`cad/Kastenfalle/zuschnitt/Zuschnitt_Spanplatte.pdf`](../cad/Kastenfalle/zuschnitt/Zuschnitt_Spanplatte.pdf). Alle Seitenwandnuten liegen 30 bis 36 mm von der Außenkante, das ist eine Anschlageinstellung für alle Teile. Die Spulennut im Stirnbrett liegt 18 bis 24 mm von der Außenkante (zweite Anschlageinstellung), die Quernut im Boden 27 bis 33 mm hinter seiner Vorderkante. Der Boden ist mit vier Spax von unten mit Stirn- und Heckbrett verschraubt (siehe [Verschraubung](#verschraubung)). Der Boden ist ab Rev. 23 im Maßstab 1:5 gezeichnet, das Blatt „Boden, Unterseite“ entfällt.
+**Spanplatte:** Zeichnungen mit Ausschnitten, Nuten und Sacklöchern in [`cad/Kastenfalle/zuschnitt/Zuschnitt_Spanplatte.pdf`](../cad/Kastenfalle/zuschnitt/Zuschnitt_Spanplatte.pdf). Alle Seitenwandnuten liegen 30 bis 36 mm von der Außenkante, das ist eine Anschlageinstellung für alle Teile. Spulennut im Stirnbrett und Quernut entfallen seit Rev. 28. **Seit Rev. 30** haben der Boden **oben** und beide Oberholme **unten** je eine **Spulennut 6 × 14,5 mm quer** (bis Rev. 32 13,5 tief) für die Napfspule, 575 mm hinter der Innenseite des Stirnbretts (im Boden 609 bis 615 mm hinter seiner Vorderkante), mit dem Fräser 6 mm am Anschlag. Außen sind sie gestoppt: Fräsermitte bis 23,5 mm vor der Außenkante, das runde Ende reicht bis 20,5 mm ([Wickelrahmen und Spulennuten](#wickelrahmen-und-spulennuten-rev-30)). Damit sind die Oberholme spiegelbildlich, die Zeichnung hat je ein Blatt für links und rechts. Rev. 29 hatte eine Nut 6 × 6 unten im Boden. Der Boden ist mit vier Spax von unten mit Stirn- und Heckbrett verschraubt (siehe [Verschraubung](#verschraubung)). Der Boden ist ab Rev. 23 im Maßstab 1:5 gezeichnet, das Blatt „Boden, Unterseite“ entfällt.
 
 | Teil | Stück | Maß in mm | Material | Bearbeitung |
 |---|---|---|---|---|
-| Boden | 1 | 824 × 400 | Spanplatte 19 | ragt vorn und hinten je 18 mm über Stirn- bzw. Heckbrett (37 mm vor deren Innenseite), Führungen und Türen stehen darauf, flach durch die Türebenen. Kanten runden. Oben 2 Nuten längs, durchgehend, und die Quernut 6 × 11 für die Eingangsspule unter dem Stirnbrett (gestoppt, 364 lang). 4 Löcher Ø 4,5 für die Schrauben in Stirn- und Heckbrett, unten angesenkt |
-| Stirnbrett | 1 | 486 hoch × 400 | Spanplatte 19 | Ausschnitt 190 × 220 unten mittig, Riegelbohrung Ø 5,5 durch, mittig in 267,5 mm Höhe. Hinten 2 Nuten senkrecht bis 239 mm Höhe, 1 Nut waagerecht für das Dach (249–255 mm hoch, 339 mm lang, mittig), Spulennut 6 × 8 als U: senkrecht von der Unterkante bis 356,5 mm, 176–182 mm neben der Mitte, oben quer von 350,5 bis 356,5 mm. Unten 2 Vorbohrungen Ø 2,5 in der Kante (beim Zusammenbau) |
+| Boden | 1 | 824 × 400 | Spanplatte 19 | ragt vorn und hinten je 18 mm über Stirn- bzw. Heckbrett (37 mm vor deren Innenseite), Führungen und Türen stehen darauf, flach durch die Türebenen. Kanten runden. Oben 2 Nuten längs, durchgehend. 4 Löcher Ø 4,5 für die Schrauben in Stirn- und Heckbrett, unten angesenkt. Oben 1 Spulennut quer 6 × 14,5, 609 bis 615 hinter der Vorderkante, Fräsermitte von 23,5 bis 376,5 (beide Enden gestoppt, Napfspule, Rev. 30, Tiefe Rev. 33) |
+| Stirnbrett | 1 | 486 hoch × 400 | Spanplatte 19 | Ausschnitt 190 × 220 unten mittig, Riegelbohrung Ø 5,5 durch, mittig in 267,5 mm Höhe. Hinten 2 Nuten senkrecht bis 239 mm Höhe, 1 Nut waagerecht für das Dach (250–256 mm hoch, 339 mm lang, mittig). Unten 2 Vorbohrungen Ø 2,5 in der Kante (beim Zusammenbau) |
 | Heckbrett | 1 | 486 hoch × 400 | Spanplatte 19 | wie das Stirnbrett: Ausschnitt 190 × 220 unten mittig, innen 2 Nuten senkrecht bis 239 mm Höhe und 1 Nut für das Dach. Statt der Riegelbohrung 4 Sacklöcher Ø 5,5 × 8 für die Steckbolzen (Bohrplan). Unten 2 Vorbohrungen Ø 2,5 in der Kante (beim Zusammenbau) |
-| Oberholm | 2 | 750 × 62 | Spanplatte 19 | unten 1 Nut längs, durchgehend |
+| Oberholm links | 1 | 750 × 62 | Spanplatte 19 | unten 1 Nut längs, durchgehend; unten 1 Spulennut quer 6 × 14,5, 572 bis 578 hinter der Vorderkante, von der Innenkante bis 23,5 vor der Außenkante (Fräsermitte, gestoppt, Rev. 30, Tiefe Rev. 33) |
+| Oberholm rechts | 1 | 750 × 62 | Spanplatte 19 | wie links, spiegelbildlich: Spulennut ebenfalls 572 bis 578 hinter der Vorderkante (Stirnbrett) |
+| Dachleiste | 4 | 352,5 × 47 | Spanplatte 19 | unten Falz 16,5 × 6 an der Innenkante, durchgehend; 3 Löcher Ø 4,5, oben angesenkt ([Dach in der Nut](#dach-in-der-nut-rev-26)) |
 | Seitenwand | 2 | 763 × 244 | Polycarbonat 4 | je 28 Lüftungslöcher Ø 10 (2 Reihen), Lichtschranken T, A und B je Ø 9, keine Schraublöcher |
-| Dach | 1 | 763 × 336 | Polycarbonat 4 | 96 Lüftungslöcher Ø 10 (7 Reihen, Raster 50 × 40, vorn rechts unter der Kamerahaube 2 ausgelassen), 12 Schraublöcher Ø 7. Lochbild nicht symmetrisch, Einbaulage beachten |
+| Dach | 1 | 763 × 336 | Polycarbonat 4 | 96 Lüftungslöcher Ø 10 (7 Reihen, Raster 50 × 40, vorn rechts unter der Kamerahaube 2 ausgelassen), keine Schraublöcher (seit Rev. 26). Lochbild nicht symmetrisch, Einbaulage beachten |
 | Tür vorn | 1 | 214 breit × 236 hoch | Polycarbonat 4 | Loch Ø 6 mittig, 37,5 mm über der Unterkante (beim Einbau bohren). Unterkante und untere Ecken runden |
 | Tür hinten | 1 | 214 breit × 236 hoch | Polycarbonat 4 | ohne Loch. Unterkante und untere Ecken runden |
 | Dämpfer | 4 | 5 × 15 × 2 | Moosgummi, selbstklebend | auf den Anschlag jeder Führung ([Dämpfer](#dämpfer-und-haltbarkeit-der-tür-rev-25)) |
@@ -380,24 +423,27 @@ Die Maße folgen den Parametern im Fusion-Skript. Ändert sich etwas, steht die 
 | Elektronikgehäuse | 1 | 90 × 250 × 136 | ASA oder PETG, hell | Akkufach und Elektronikfach, 4 Schraubdome für Einsätze M3, Gelenkaugen, Löcher für Verschraubungen ([Elektronik](#elektronik-auf-dem-dach-rev-12)) |
 | Deckel Elektronikfach | 1 | 90 × 164,5 × 4 | ASA oder PETG | Taster Ø 16, Kippschalter Ø 6,5, 4 × Ø 3,4 |
 | Klappe Akkufach | 1 | 96 × 87,5 × 16 | ASA oder PETG | Gelenkauge, Regenschürze, Magnettasche |
-| Fuß Elektronikgehäuse | 2 | 80 × 67 × 55, L-förmig | ASA oder PETG | Senkung für Spax 4 × 30, Arm unter dem Gehäuse mit 2 Einsätzen M4 |
+| Fuß Elektronikgehäuse | 2 | 50 × 99 × 41, L-förmig | ASA oder PETG | steht auf der vorderen Dachleiste, Senkung für Spax 4 × 45, Arm unter dem Gehäuse mit 2 Einsätzen M4 |
 | Kamerahaube | 1 | 71 × 70 × 53 | PETG schwarz | Kamerafach für die Arducam B0423 mit Kabelspalt, 2 IR-Fächer, geneigte Halteplatten, Kabelschlitz 24 × 3, 2 Einsätze M3 |
 | Scharnierstift | 1 | Ø 3 × 81 | Edelstahl | Stab ablängen, entgraten |
 | Abdeckung Lichtschranke T und A | 4 | 24 × 229 × 36,5 | PETG schwarz | Röhrchen mit Lichtkanal Ø 5 und Fassung für das 5-mm-Bauteil, Strebe mit Kabelnut ([Abdeckungen](#abdeckungen-der-lichtschranken-rev-15)) |
 | Abdeckung Lichtschranke B | 2 | 42 × 229 × 36,5 | PETG schwarz | wie T und A, Strebe 25 mm davor mit Steg |
-| Abdeckleisten Spulennut, Stirnbrett | 4 + 2 | 177,6 × 5,4 × 5,5 (senkrecht), 173,3 und 165,3 × 5,4 × 5,5 (oben) | PETG oder ASA, dunkel | in Silikon bündig in die Spulennut, am liegenden Stirnbrett. Oben bleibt 4 mm links der Mitte eine Lücke von 12 mm für die Zuleitung ([Eingangsspule](#eingangsspule-im-stirnbrett-rev-23)) |
-| Abdeckleiste Quernut, Boden | 1 | 189,4 × 5,4 × 7,5 | PETG oder ASA, dunkel | in Silikon bündig in die Quernut in der Türöffnung, die Katze läuft darüber |
-| Eingangsspule | 1 | innen frei 355 × 360, Wicklung 2 dick | Kaufteil | vorhanden (gekaufte Rahmenantenne). Breite der Wicklung, Lage und Länge der Zuleitung noch messen |
+| Wickelrahmen, vordere Lage | 4 | bis 176 × 135 × 4,6, je ein L um eine Ecke | PETG oder ASA | Form und Halter der [Napfspule](#wickelrahmen-und-spulennuten-rev-30): Kanalgrund, vordere Kanalwand und Füllstücke, Kanal 3 breit, nach außen offen, Wicklung 3 hoch (Rev. 33), darüber 1 mm Silikon. Oben eine Feder 0,6 × 0,4 auf dem Kanalgrund. Vorderseite auf das Druckbett (die Fase am Steg liegt unten), ohne Stützen ([Zwei Lagen](#zwei-lagen-versetzte-stöße-rev-32)) |
+| Wickelrahmen, hintere Lage | 4 | bis 206 × 146 × 7,8, je ein L um eine Ecke | PETG oder ASA | hintere Kanalwand, 1,2 dick, oben mit dem Steg unter dem Dach (12 lang), unten die Nut für die Feder. Stöße 30 mm neben denen der vorderen Lage. Vorderseite auf das Druckbett, ohne Stützen. Beide Lagen auf dem Wickelbrett mit 2K-Epoxid verkleben |
+| Abdeckstreifen Seitenschenkel | 2 | links 228, rechts 220,5 × 5,4 × 1,7 | PETG oder ASA | außen über dem Kanal der Seitenschenkel, Rippe 2,4 × 0,5 im Kanal, in das frische Silikon gedrückt ([Abdeckstreifen](#abdeckstreifen-rev-34)). Flach, Außenseite auf dem Bett, ohne Stützen |
+| Wickelbrett | 1 | 340 × 239, oben an beiden Ecken 33 × 8 ausgeklinkt | Spanplattenrest 19 | stützt den Rahmen beim Wickeln und Aushärten, kein Teil der Falle |
+| Silikon | 1 Kartusche | – | neutral vernetzend | vergießt die Wicklung, setzt den Rahmen in den Spulennuten fest, schließt Fugen und die offenen Enden der Bodennut. Nicht essigsauer, die Säure greift Kupfer an |
+| Kupferlackdraht | ca. 29 m | Ø 0,4 | Kupfer, Lack | 23 Windungen für ca. 570 µH, mit dem LCR-Meter abgleichen |
 
-Alle Nuten für das Polycarbonat: 6 mm breit, 8 mm tief, Außenkante der Nut 30 mm von der Außenkante des Holzteils (Seitenwände mit 1 mm Spiel je Seite und Dichtband). Spulennut und Quernut: 6 mm breit, 8 bzw. 11 mm tief.
+Alle Nuten für das Polycarbonat: 6 mm breit, 8 mm tief, Außenkante der Nut 30 mm von der Außenkante des Holzteils (Seitenwände und Dach mit 1 mm Spiel je Seite und Dichtband). Für die Längsseiten des Daches bildet der Falz 16,5 × 6 in den Dachleisten mit dem Oberholm die Nut. 
 
-**Außenmaße** des Kastens ca. 824 × 400 × 505 mm (Führung und Magnet liegen innerhalb, bis Rev. 22 283 mm breit). Die Abdeckungen der Lichtschranken stehen seitlich je ca. 6 mm über das Holz, die Kabelkanäle ca. 12 mm. Das Elektronikgehäuse liegt innerhalb dieser Maße. **Gewicht** grob geschätzt ca. 15 kg, davon ca. 9,8 kg Spanplatte, 3,5 kg Polycarbonat und 1,8 kg gedruckte Führungen (aus den Flächen hochgerechnet, der Validierungsbericht in Fusion nennt den genauen Wert). Dazu kommt die Elektronik mit Gehäuse und Akku, geschätzt 1–1,5 kg. Mit 16-mm-Platte wird sie leichter, dann werden aber die Nutwangen dünner.
+**Außenmaße** des Kastens ca. 824 × 400 × 505 mm (Führung und Magnet liegen innerhalb, bis Rev. 22 283 mm breit). Der Wickelrahmen der Napfspule liegt seit Rev. 30 ganz innerhalb dieser Maße, in den Spulennuten und in der Vertiefung 25 mm hinter der Außenkante des Holzes. Die Falle steht flach (Rev. 28 auf Kufen, Rev. 29 mit dem Rahmen 410 mm breit über dem Dach). Die Abdeckungen der Lichtschranken stehen seitlich je ca. 6 mm über das Holz, die Kabelkanäle ca. 12 mm. Das Elektronikgehäuse liegt innerhalb dieser Maße. **Gewicht** grob geschätzt ca. 15 kg, davon ca. 9,8 kg Spanplatte, 3,5 kg Polycarbonat und 1,8 kg gedruckte Führungen (aus den Flächen hochgerechnet, der Validierungsbericht in Fusion nennt den genauen Wert). Dazu kommt die Elektronik mit Gehäuse und Akku, geschätzt 1–1,5 kg. Mit 16-mm-Platte wird sie leichter, dann werden aber die Nutwangen dünner.
 
 ## Bestellung Polycarbonat
 
 **Stand 04.11.2026: im Warenkorb von kunststoffplattenonline.de, noch nicht bestellt.** Produkt: „Polycarbonat Platte transparent 4 mm“. Zusammen 144,01 € inkl. MwSt. und 9,91 € Versand. Damit stehen 4 mm Plattendicke und Ø 10 für die Lüftung fest, sobald bestellt ist.
 
-**Ab Rev. 23 (02.12.2026) muss im Warenkorb nur das Dach geändert werden:** 763 × **336** statt 263 mm, 96 Lüftungslöcher in 7 statt 5 Reihen, die Schraublöcher 17 mm vom Rand statt 21. Seitenwände und Türen bleiben gleich. Maße aus der neuen [Zeichnung](../cad/Kastenfalle/zuschnitt/Zuschnitt_Polycarbonat.pdf) übernehmen, die Tabellen unten zeigen noch den Stand vom 04.11.2026 (Dach mit 70 Löchern, Seitenwände mit 2 statt 3 Lichtschranken).
+**Ab Rev. 23 (02.12.2026) muss im Warenkorb nur das Dach geändert werden:** 763 × **336** statt 263 mm, 96 Lüftungslöcher in 7 statt 5 Reihen, **seit Rev. 26 (03.12.2026) ohne die 12 Schraublöcher Ø 7** (das Dach steckt in einer Nut). Seitenwände und Türen bleiben gleich. Maße aus der neuen [Zeichnung](../cad/Kastenfalle/zuschnitt/Zuschnitt_Polycarbonat.pdf) übernehmen, die Tabellen unten zeigen noch den Stand vom 04.11.2026 (Dach mit 70 Löchern, Seitenwände mit 2 statt 3 Lichtschranken).
 
 | Teil | Stück | Maß in mm | Kante | Preis je Stück |
 |---|---|---|---|---|
@@ -412,11 +458,11 @@ Der Shop misst von der linken Kante und von der Unterkante der Platte bis zur Lo
 | Seitenwand | 28 Lüftung | 10 | 57, 107, 157, 207, 257, 307, 357, 406, 456, 506, 556, 606, 656, 706 | 37 und 224 |
 | Seitenwand | 2 Lichtschranken A und B | 9 | 182 und 657 | 107 |
 | Dach | 70 Lüftung | 10 | wie Seitenwand | 52, 92, 132, 171, 211 |
-| Dach | 12 Schrauben | 7 | 37, 175, 313, 450, 588, 726 | 21 und 242 |
+| Dach | ~~12 Schrauben~~ (entfallen seit Rev. 26) | 7 | 37, 175, 313, 450, 588, 726 | 21 und 242 |
 
 **Abweichungen vom CAD-Modell:**
 
-- Das Modell legt die Löcher auf x,5 mm, die Bestellung liegt bis zu 0,5 mm daneben. Die Spalten sind symmetrisch zur Plattenmitte gerundet, in der Mitte beträgt ihr Abstand deshalb 49 statt 50 mm. Die Lüftung und die Dachschrauben (Löcher Ø 7) brauchen diese Genauigkeit nicht.
+- Das Modell legt die Löcher auf x,5 mm, die Bestellung liegt bis zu 0,5 mm daneben. Die Spalten sind symmetrisch zur Plattenmitte gerundet, in der Mitte beträgt ihr Abstand deshalb 49 statt 50 mm. Die Lüftung braucht diese Genauigkeit nicht.
 - Die obere Lochreihe der Seitenwand ist auf 224 abgerundet, damit mindestens die 8 mm Abstand zum Oberholm bleiben (`lueft_rand`).
 - Lichtschranken Ø 9 statt 8,5 (`ls_loch` ab Rev. 11). Ø 8 wäre für die M8-Fassung zu eng.
 - Das Riegelloch der vorderen Tür ist nicht bestellt, es wird beim Einbau gebohrt.
@@ -437,8 +483,8 @@ Der Shop misst von der linken Kante und von der Unterkante der Platte bis zur Lo
 | Annahme | Grund | Alternative |
 |---|---|---|
 | **Öffnung 190 × 220 mm** statt voller Querschnitt | Neben der Öffnung brauchen Türüberdeckung, Führung und Schrauben je ca. 30 mm. Seit Rev. 23 ist die Falle breiter, die Öffnung blieb gleich (die Schrauben der Führungsschienen liegen jetzt bei ±151 mm auf dem Oberholm). | breitere Öffnung möglich, dann Tür und Führungen anpassen; die Spule umschließt sie bis 355 mm |
-| **Spanplatte 19 mm** | Bei 8 mm tiefen Nuten bleiben 11 mm Holz unter der Nut | 16 mm, leichter, dann Nuten höchstens 6–7 mm tief |
-| **Nuten 6 × 8 mm** (je Seite 1 mm Spiel, Vorgabe 02.12.2026), 30 mm Holz außen (darin die Spulennut, außen 18 mm Holz) | Tiefe aus dem Möbelbau für 19-mm-Spanplatte, genug Überstand als Stoßschutz. Die Breite gibt der Wand Spiel, das Dichtband schließt den Spalt | Parameter `nut_t`, `nut_spiel`, `nut_luft`, `es_rand` |
+| **Spanplatte 19 mm** | Bei 8 mm tiefen Nuten bleiben 11 mm Holz unter der Nut. Unter den Spulennuten (Rev. 33, 14,5 mm tief, oben im Boden und unten in den Oberholmen) bleiben 4,5 mm (Rev. 30 bis 32: 5,5) | 16 mm, leichter, dann Nuten höchstens 6–7 mm tief, und die Spulennuten bräuchten einen dünneren Wickelrahmen |
+| **Nuten 6 × 8 mm** (je Seite 1 mm Spiel, Vorgabe 02.12.2026), 30 mm Holz außen (darin stecken die Abdeckungen der Lichtschranken und seit Rev. 30 die Seitenschenkel der Napfspule; bis Rev. 27 lag dort die Spulennut, bis Rev. 28 die Zungen der Spulenhalter) | Tiefe aus dem Möbelbau für 19-mm-Spanplatte, genug Überstand als Stoßschutz. Die Breite gibt der Wand Spiel, das Dichtband schließt den Spalt | Parameter `nut_t`, `nut_spiel`, `nut_luft`, `holz_ueber` |
 | **Seitenwände ohne Schrauben** | In der Nut gefangen, Bohrungen am Rand würden ausreißen | Wenn doch verschraubt werden soll: Platte in einen Falz legen und mit einer aufgeschraubten Holzleiste halten (wie eine Glasleiste am Fenster). Dann gehen die Schrauben durch die Leiste, nicht durch das Polycarbonat |
 | **Lüftungslöcher Ø 10 mm** (Vorgabe: höchstens 30) | Bei ca. 10 mm passt keine Pfote durch. Zwischen etwa 15 und 30 mm kann eine Jungtierpfote durchrutschen und beim Zurückziehen hängen bleiben. Lieber mehr kleine Löcher. | Parameter `lueft_d`, Abstand `lueft_raster`, `lueft_raster_quer` |
 | Stift **Ø 5 mm**, Sperrspalt **2,5 mm** | | Parameter `stift_d`, `sperr_spalt` |
@@ -450,53 +496,235 @@ Der Shop misst von der linken Kante und von der Unterkante der Platte bis zur Lo
 - **UV-geschütztes Polycarbonat** bestellen (UV-Schutzschicht nach außen). Ohne Schutz vergilbt es im Freien und wird spröde.
 - **Schwanz:** Ein ausgestreckter Schwanz kann bis unter die Tür reichen. Maßnahmen und Rechnung im Abschnitt [Schwanzschutz](#schwanzschutz-nachrechnung).
 - **Kanten:** Alle Polycarbonatkanten entgraten, die Türunterkante runden.
-- **Wände mit Spiel (Rev. 24):** Die Seitenwände sitzen nicht fest, sie geben beim Anspringen nach und federn zurück. Der Spalt in der Nut ist mit weichem Dichtband gefüllt, damit sich keine Kralle darin verklemmt ([Seitenwände mit Spiel](#seitenwände-mit-spiel-rev-24)).
+- **Wände und Dach mit Spiel (Rev. 24, Rev. 26):** Seitenwände und Dach sitzen nicht fest, sie geben beim Anspringen nach und federn zurück. Der Spalt in der Nut ist mit weichem Dichtband gefüllt, damit sich keine Kralle darin verklemmt ([Seitenwände mit Spiel](#seitenwände-mit-spiel-rev-24), [Dach in der Nut](#dach-in-der-nut-rev-26)).
 - **Schrauben:** nur von außen setzen, sie dürfen nirgends in den Innenraum oder in den Türschlitz ragen. Senkköpfe im Bereich der Tür bündig versenken.
-- **Polycarbonat dehnt sich** bei Wärme (ca. 2 mm auf 765 mm bei 40 K). Dafür bleibt in den Nuten Luft am Nutgrund, im Dach und in den Leisten Löcher Ø 7 mit Karosseriescheiben (siehe [Verschraubung](#verschraubung)).
+- **Polycarbonat dehnt sich** bei Wärme (ca. 2 mm auf 765 mm bei 40 K). Dafür bleibt in allen Nuten Luft am Nutgrund, seit Rev. 26 auch beim Dach (vorher Löcher Ø 7 mit Karosseriescheiben).
 - **Lichtschranken:** Die Abdeckungen stehen außen etwa 6 mm über das Holz (Rev. 23, vorher 24 mm).
-- **Eingangsspule (Rev. 23):** Die Wicklung liegt ganz im Holz, unter bündigen Abdeckleisten in Silikon. Innen bleibt alles glatt, keine Kante, kein Kabel erreichbar, auch nicht für Marder und andere Tiere draußen. Die Bodenleiste in der Türöffnung liegt bündig, 25 mm unter der geschlossenen Tür; sie ist keine Schwelle und ändert am [Schwanzschutz](#schwanzschutz-nachrechnung) nichts.
+- **Napfspule (Rev. 28 bis 30):** Die Wicklung liegt in Silikon vergossen im gedruckten Wickelrahmen, unten und oben in den Spulennuten, an den Seiten außen neben den Seitenwänden. Im Fallenraum sieht die Katze nur zwei Stellen: unten die Fuge über der Bodennut (das Füllstück des Rahmens reicht bis 0,5 mm unter die Oberfläche, mit Silikon eben abgezogen) und oben den Steg zwischen den Oberholmen, 10,5 mm hoch, 1 mm unter dem Dach, Unterkante vorn gefast und hinten gerundet. Kein Spalt, keine scharfe Kante, kein Kabel im Fallenraum. An den Draht kommt kein Tier, die Spulenenden laufen in der Vertiefung und im Kabelkanal. An Tür und [Schwanzschutz](#schwanzschutz-nachrechnung) ändert sie nichts, die Bodennut liegt 575 mm hinter der Tür.
 - **Lüftungslöcher** kommen gebohrt vom Zuschnitt. Beide Seiten entgraten, damit sich keine Kralle an einem Grat verfängt. Selbst bohren nur mit einem scharfen Bohrer (Kunststoff- oder Stufenbohrer), langsam, Platte unterlegen.
 - **Nässe und Urin:** Spanplatte quillt. Beschichtete (melaminharzbeschichtete) Platte verwenden oder alles lackieren, die Schnittkanten besonders gut versiegeln. Auf den Boden eine herausnehmbare Unterlage legen. Langfristig wäre Siebdruckplatte robuster.
 - **Tür auf Maß bohren:** Die Riegelbohrung im Stirnbrett und das Riegelloch in der Tür erst nach dem Einbau bohren, von hinten **durch die Stiftführung des Magnethalters**. Die Tür dafür in der gespannten Stellung unterlegen (Unterkante 230 mm über dem Boden). So fluchten alle drei Bohrungen.
 
 ## Chip-Leser in dieser Falle
 
-**02.12.2026, Entscheidung des Entwicklers: nur eine Spule direkt am Eingang.** Er hat eine gekaufte Rahmenantenne, innen frei 35,5 × 36 cm und 2 mm dick, der Reader liest damit. Nach seinen Tests ist sie am Eingang viel besser als alle anderen Antennen. Die Katze läuft beim Hereinkommen durch die Spule hindurch, deshalb ist die Reichweite zweitrangig: Ob der Chip 10 oder 15 cm vor der Falle gelesen wird, ist egal. Die Spule soll im Gerüst versteckt und vor Wasser und anderen äußeren Einflüssen geschützt sein, dafür wird die Falle breiter, die Länge bleibt.
+**04.12.2026, Test des Entwicklers: Durchlaufen reicht nicht immer.** Läuft die Katze nur kurz durch die Spule am Eingang, wird der Chip nicht immer gelesen. Am Futternapf frisst sie einige Sekunden. **Vorgabe: die Antenne an den Futternapf, die Elektronikbox wieder an die Tür;** die Lichtschranken erkennen die Katze beim Hereinlaufen. Auf Rückfrage gewählt: eine neue, selbst gewickelte Spule außen um die Falle (CAD Rev. 28). **Danach (04.12.2026):** unten lieber eine Nut im Boden, und die Spule darf sich im Halter nicht verformen: in einer engen gedruckten Form wickeln, mit Silikon verschließen, dann in die gefräste Nut einlegen (CAD Rev. 29). **Danach (04.12.2026):** Die Nut für die Unterseite der Spule soll oben in die Bodenplatte, die Oberseite der Spule in eine Nut in den Oberholmen. Auf Rückfrage gewählt: die Seitenschenkel außen in der Vertiefung, zwischen den Oberholmen ein gedruckter Steg unter dem Dach ([Wickelrahmen und Spulennuten](#wickelrahmen-und-spulennuten-rev-30), CAD Rev. 30).
+
+Vorher (02.12.2026): nur eine gekaufte Rahmenantenne direkt am Eingang, im Stirnbrett versteckt ([unten](#eingangsspule-im-stirnbrett-rev-23)).
+
+### Napfspule am Futternapf (Rev. 28)
+
+```
+ Schnitt bei x = 575 mm, Blick von der Tür, schematisch, Höhen ab Bodenoberseite
+
+      Dachleiste ▄▄▄▄▄▄                                    ▄▄▄▄▄▄ Dachleiste
+                 ━━━━━━━━━━━━━━━━━━━━━ Dach ━━━━━━━━━━━━━━━━━━━━━━                 251
+  ██ Oberholm ████████ ╔══════ Steg unter dem Dach ═══════╗ ████████ Oberholm ██   250
+  ██ ╔═════════════════╝                                  ╚═════════════════╗ ██   245 in den Oberholmen
+  ██ ║ ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ Wicklung oben ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ ║ ██   242,5 Drahtmitte
+  ▀▀ ║ ▓ ║ ┃ ▒▒ Füllstück ╚══════════ 239,5 ═══════════╝ Füllstück ▒▒ ┃ ║ ▓ ║ ▀▀   231 Oberholm unten
+     ║ ▓ ║ ┃                                                          ┃ ║ ▓ ║
+     ║ ▓ ║ ┃                  Fallenraum, innen 330                   ┃ ║ ▓ ║
+     ║ ▓ ║ ┃      Nacken der Katze am Napf etwa auf Spulenmitte       ┃ ║ ▓ ║      115 Spulenmitte
+     ║ ▓ ║ ┃                                                          ┃ ║ ▓ ║
+     ║ ▓ ║ ┃ Seitenwand                                    Seitenwand ┃ ║ ▓ ║
+  ▄▄ ║ ▓ ║ ┃ ▒▒▒▒▒▒▒▒▒ Füllstück, 0,5 unter der Oberfläche ▒▒▒▒▒▒▒▒▒▒ ┃ ║ ▓ ║ ▄▄   0
+  ██ ║ ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ Wicklung unten ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ ║ ██   −12 Drahtmitte
+  ██ ╚═════════════════ Spulennut oben im Boden, 6 × 14,5 ══════════════════╝ ██   −14,5
+  ███████████████████████████████████ Boden ████████████████████████████████████   −19
+  ◄► Vertiefung                                                    Vertiefung ◄►
+       ◄───────────────────────── Drahtmitte 347 ─────────────────────────►
+```
+
+- **Warum am Napf** (`python3 sim/napfspule.py`): Beim Durchlaufen ist der Chip laut Modell bei 15 cm Reichweite auf ca. 29 cm Weg lesbar, bei 0,5–1 m/s sind das 9–19 Telegramme (FDX-B: 30,5 ms je Telegramm). Mit dem kleinen Chip (weniger Reichweite) oder gesenktem Kopf (Chip 30–45° gekippt) bleiben 0–10, bei 5 cm Reichweite und 30° keines. Wie viele der Leser braucht, ist nicht gemessen; der Test zeigt, dass es knapp ist. Am Napf sind es in 3 s ca. 98 Telegramme.
+- **Warum um den Kasten** (Modell, Anteil der Nackenlagen beim Fressen, die gelesen werden, Reichweite der gekauften Antenne 15 cm): gekaufte Spule im Heckbrett 0 % (der Nacken ist 6–16 cm vor der Napfmitte, zu weit von der Spule; 90 % erst ab ca. 28 cm Reichweite), Napf in einer Nische hinter dem Heckbrett 100 %, gekaufte Spule in einem Mittelbrett 150 mm vor dem Heckbrett 100 %, Innenrahmen vor dem Napf 100 %, **Napfspule um den Kasten 100 %, am schwächsten Punkt 2,0-fach über der Lesegrenze** (Rev. 30, Rev. 29: 1,7-fach). Nische, Mittelbrett und Innenrahmen bringen Teile in den Fallenraum oder verändern den Kasten. Bei 7 cm Reichweite liest die Napfspule noch überall (min 1,2-fach), bei 5 cm auch (min 1,1-fach, Rev. 29: 86 %), bei 3 cm knapp (1,04-fach); Heckbrett 0 %, Nische und Mittelbrett bei 5 cm ca. 61 %.
+- **Lage:** Spulenebene 575 mm hinter dem Stirnbrett, zwischen den Lüftungsspalten bei 550 und 600 mm, 105 mm vor der Napfmitte (Napf Ø 120, Mitte 70 mm vor dem Heckbrett, `napf_abst`). Der Nacken der fressenden Katze liegt 60–160 mm vor der Napfmitte, also mitten um die Spulenebene. Feld längs des Chips (20° geneigt) dort 72–114 % der Spulenmitte (Rev. 30). Zwischen 525 und 625 mm liest das Modell überall, 575 ist das Optimum. **Der Napf muss an seinem Platz stehen:** Stelle auf dem Boden markieren; steht er weiter vorn, wandert der Nacken aus der Spule.
+- **Wicklung:** Startwert **23 Windungen Kupferlackdraht 0,4 mm** für ca. 570 µH, so viel wie die gemessene Eingangsspule. Dann bleibt der Schwingkreis der [Steuerplatine](15-steuerplatine.md) (2,2 nF + 220 pF). Drahtmitte 347 × 254,5 mm, Mitte 115 mm über dem Boden (Rev. 33; Rev. 30 bis 32: 346 × 253,5 mm; Rev. 29: 406 × 294 mm mit 21 Windungen), Umfang 1,20 m, ca. 29 m Draht mit Enden, ca. 4,0 Ω. **Mit dem LCR-Meter abgleichen**, die Formel ist eine Näherung. Gewickelt wird im [Wickelrahmen](#wickelrahmen-und-spulennuten-rev-30) auf dem Wickelbrett, nicht am Kasten.
+- **Halter:** ein gedruckter Wickelrahmen, zugleich Wickelform. Seit Rev. 30 steckt er unten in einer Nut oben im Boden und oben in Nuten in den Oberholmen ([unten](#wickelrahmen-und-spulennuten-rev-30)). Rev. 29 lag er unten in einer Nut unter dem Boden, oben über den Dachleisten auf zwei Auflagen, und wurde von hinten über den fertigen Kasten geschoben. Rev. 28 hatte einen Ring aus vier Trägern mit Zungen und vier Deckeln, unten unter dem Boden auf zwei Kufen, gewickelt am fertigen Kasten. Beides nur im Git-Verlauf.
+- **Zuleitung:** Anfang und Ende der Wicklung kommen am rechten Seitenschenkel 225 mm über dem Boden aus dem Rahmen (verdrillt, mit vergossen, das ist die Zugentlastung), laufen in der Vertiefung unter dem rechten Oberholm nach außen und von unten durch eine Kerbe in den rechten Kabelkanal. Dort auf verdrillte Litze 0,25–0,5 mm² löten (Schrumpfschlauch), im Kanal nach vorn und durch eine eigene Kabelverschraubung M12 in der rechten Stirnseite ins Gehäuse. Zusammen ca. 0,92 m bis zum Leser: **im fertigen Aufbau abgleichen**, die Kapazität der Zuleitung verstimmt.
+- **Kabel von B:** Die Kabelkanäle laufen seit Rev. 30 wieder durch, die Kabel der Lichtschranke B liegen im Kanal (Rev. 29 waren sie am Wickelrahmen unterbrochen).
+- **Metall in Spulennähe:** nächste Schraube einer Dachleiste 16 mm von der Wicklung (Rev. 30 bis 32: 17 mm, Rev. 29: 22 mm), Steckbolzen der hinteren Tür 194 mm; Dachleistenschrauben aus Edelstahl A2. Gehäuse, Akku und Hubmagnet vorn sind 485–537 mm weg (Feld dort 2,0–2,6 % der Spulenmitte). **Napf aus Kunststoff oder Keramik**, kein Edelstahl, kein Alu.
+- **Lichtschranke B** liegt 75 mm hinter der Spulenebene über dem Napf, ihre Bauteile im Feld (51 % der Spulenmitte, Rev. 29: 79 %): bei laufendem Leser prüfen ([06](06-testplan.md)).
+- **Wann gelesen wird:** Der Leser läuft, sobald A oder T eine Katze meldet, und liest, solange sie am Napf ist (B belegt). Vorschlag für das Auslösen in [08](08-erkennung-und-chippruefung.md#lesen-am-napf-rev-28); die Werte sind einstellbar, der Verein entscheidet.
+
+### Wickelrahmen und Spulennuten (Rev. 30)
+
+**Vorgaben des Entwicklers (04.12.2026):** Zuerst (Rev. 29): unten lieber eine Nut im Boden statt des Rings auf Kufen, und die Spule soll sich im Halter nicht verformen, also in einer engen gedruckten Form wickeln, mit Silikon verschließen und dann in die gefräste Nut einlegen. Danach: „Die Nut für die untere Seite der Spule soll auf die Oberseite der Bodenplatte und die Oberseite der Antenne in einer Nut in den Oberholmen.“ Auf Rückfrage gewählt: die Seitenschenkel außen in der Vertiefung zwischen Seitenwand und Holzkante (die Nuten gehen unter bzw. über den Seitenwandnuten durch), zwischen den Oberholmen ein gedruckter Steg unter dem Dach.
+
+```
+ Seitenschenkel von oben (linke Seite, Rev. 32), Maße in mm ab der Mitte der Falle
+
+          vorn               hinten
+          ┌──┬──────────┬──┐   176    außen, 24 mm Vertiefung bis zur Holzkante
+          │  │ Silikon  ┊  │
+          │  │ ▓▓▓▓▓▓▓▓ ┊  │   175    Wicklung, 23 × CuL 0,4, Platz 3 × 3 (Rev. 33)
+          │  │ ▓▓▓▓▓▓▓▓ ┊  │
+          │  │ ▓▓▓▓▓▓▓▓ ┊  │
+          │  └──────────┊  │   172    Kanalgrund
+          │             ┊■ │          Feder 0,6 × 0,4 in der Nut 0,9 × 0,6
+          └─────────────┴──┘   170,5
+            Seitenwand außen bei 169 (Nut 164 bis 170), 1,5 mm Luft
+       572,3 573,5   576,5 577,7   (hinter dem Stirnbrett)
+          1,2   Kanal 3  1,2
+          ├─ vordere ───┼──┤ hintere Lage (am Steg bis 584,3)
+```
+
+- **Form und Halter in einem:** Acht gedruckte Ecken in zwei Lagen (je ein L, bis 206 × 146 mm, [Rev. 32](#zwei-lagen-versetzte-stöße-rev-32)) werden auf dem Wickelbrett zu einem geschlossenen **Wickelrahmen** verklebt. Außen läuft ein Kanal, 3 mm breit und nach außen offen: Grund 1,5 mm, darauf die Wicklung (Platz 3 × 3 mm, 23 Windungen 0,4 mm füllen ihn zu 39 %; bis Rev. 32 3 × 2 mm und 58 %, [Rev. 33](#wickelkanal-mit-spiel-rev-33)), darüber 1 mm Silikon bis zur Kanalkante. Der Kanalgrund ist an den Ecken mit Radius 3 mm gerundet, der Draht knickt nicht. Die Windungen liegen zwischen Grund und Wänden und können nicht wandern; einmal vergossen bleibt die Form auch beim Einbau. **Die Spule wird vor dem Einbau fertig gemessen.**
+- **Spulennuten:** 6 × 14,5 mm quer (bis Rev. 32 13,5 tief), 575 mm hinter der Innenseite des Stirnbretts, mit dem Fräser 6 mm am Anschlag: im Boden **von oben** (609 bis 615 mm hinter seiner Vorderkante), in beiden Oberholmen **von unten**, dort von der Innenkante aus. Außen sind alle gestoppt: Fräsermitte bis 23,5 mm vor der Außenkante, das runde Ende reicht bis 20,5 mm, der Rahmen endet 24 mm davor. Sie gehen unter bzw. über den Seitenwandnuten (8 tief) durch, darunter bzw. darüber bleiben 4,5 mm Holz (bis Rev. 32 5,5). Die Nuten liegen in Plattenflächen, nicht in Kanten. Vor dem Einbau versiegeln wie die Schnittkanten. Die Oberholme sind damit spiegelbildlich (zwei Blätter im Zuschnitt).
+- **Lage des Rahmens:** In den Nuten ist er 5,4 mm lang, je Seite 0,3 mm Spiel. Unten steht er auf dem Grund der Bodennut (so tief, damit er 1 mm unter dem Grund der Seitenwandnut durchgeht), oben bleibt im Oberholm 0,5 mm Luft. An den Seiten steht er 0,5 mm außerhalb der Seitenwandnut, 1,5 mm neben der Wand, und ist seit Rev. 32 auch dort 5,4 mm lang (bis Rev. 31 12 mm).
+- **Steg:** Zwischen den Oberholmen (276 mm) gibt es keine Nut. Dort hängt der obere Schenkel als gedruckter **Steg** unter dem Dach, 12 mm lang und 10,5 mm hoch, Oberkante bündig mit den Oberholmen, 1 mm unter dem Dach, darauf Dichtband wie auf den Oberholmen. Der Kanal ist dort bis zur Oberkante mit Silikon gefüllt. Die Unterkante ist vorn 1 mm gefast (sie liegt beim Drucken der vorderen Lage auf dem Bett) und hinten mit Radius 2 mm gerundet. Seit Rev. 32 gehört der Steg zur hinteren Lage, die vordere Lage trägt dort nur Kanalgrund und vordere Wand.
+- **Füllstücke:** Wo der Rahmen im Fallenraum liegt, füllt er die Nut: zwischen den Seitenwänden in der Bodennut bis 0,5 mm unter die Oberfläche, unter den Oberholmen (von ihrer Innenkante bis 0,5 mm vor die Seitenwandnut) bis 0,5 mm über ihre Unterseite. Die Fugen mit Silikon glatt und bündig abziehen. So bleibt kein Schlitz, in dem sich eine Kralle verfängt oder Urin steht.
+- **Wickelbrett:** ein Spanplattenrest 340 × 239 mm, oben an beiden Ecken 33 × 8 mm ausgeklinkt (dort sitzen die Füllstücke unter den Oberholmen), je Seite 0,5 mm kleiner als die Öffnung des Rahmens. Die beiden Lagen darauf mit 2K-Epoxid verkleben ([Zwei Lagen](#zwei-lagen-versetzte-stöße-rev-32)). Das Brett hält den Rahmen rechtwinklig und stützt die Schenkel gegen den Zug des Drahts. Es bleibt drin, bis das Silikon fest ist, dann nach vorn herausziehen.
+- **Wickeln:** am besten auf einem Drehteller. Rechts heißt hier: von der Tür aus gesehen, also mit Blick auf die Vorderseite. Auf dem Brett liegt die Vorderseite unten, von oben gesehen ist der rechte Schenkel deshalb links (am Steg oben erkennt man, wo oben ist). Die Austrittsstelle vorher am Rahmen anzeichnen. Das erste Ende (ca. 25 cm) am rechten Seitenschenkel 239,5 mm über der Unterkante des Rahmens herausführen (eingebaut 225 mm über dem Boden, 6 mm unter dem Oberholm; der Oberholm beginnt 245,5 mm über der Unterkante des Rahmens), dann Windung neben Windung am Kanalgrund, den Draht leicht gespannt, zwischendurch mit Klebebandstreifen sichern. Mit dem LCR-Meter messen (Ziel ca. 570 µH), bei Bedarf eine Windung zu- oder abwickeln. Das zweite Ende an derselben Stelle heraus, beide Enden verdrillen. Eine Kerbe braucht es nicht, der Kanal ist nach außen offen.
+- **Vergießen:** Silikon, **neutral vernetzend** (nicht essigsauer, die Säure greift Kupfer an), in den Kanal drücken, mit einem Spachtel bündig abziehen, am Steg bis zu seiner Oberkante, die Austrittsstelle der Enden mit vergießen (Zugentlastung). 2 bis 3 Tage aushärten lassen, noch einmal messen, dann vom Brett nehmen.
+- **Einbau:** beim Zusammenbau **vor den Seitenwänden und Oberholmen** ([Montage](#montage), Schritte 3 bis 5): Rahmen in die Bodennut stellen (Silikon), Seitenwände von hinten durch den Rahmen schieben (0,5 mm Luft), Oberholme von oben aufsetzen, ihre Spulennuten nehmen den oberen Schenkel auf. Dann ist er gefangen: nach vorn und hinten halten ihn die Nuten, nach oben die Oberholme. `pruefen.py` prüft, dass Seitenwände und Dach von hinten und die Oberholme von oben frei an ihren Platz kommen (`einsetzen()`).
+- **Ausbau nur durch Zerlegen:** Der Rahmen läuft unter den Seitenwänden durch die Bodennut und steckt oben in den Oberholmen. Er kommt nur heraus, wenn Dach, Seitenwände und Oberholme ab sind ([Montage](#montage), „Napfspule ausbauen“). Platten tauschen geht weiter von hinten, die Spule bleibt dabei drin.
+- **Lüftung und Wasser:** Kein Lüftungsloch wird zugedeckt (10,7 mm Luft zum nächsten in Seitenwand und Dach). Über dem Dach liegt nichts mehr. Die offenen Enden der Bodennut außen neben dem Rahmen mit Silikon füllen, damit dort kein Wasser steht.
+- **Drucken:** PETG oder ASA, beide Lagen mit der Vorderseite auf das Druckbett, ohne Stützen ([Zwei Lagen](#zwei-lagen-versetzte-stöße-rev-32)). Größtes Maß 206 mm. Erst drucken, wenn Boden und Oberholme gefräst und nachgemessen sind (`pruefen.py`), der Rahmen hat neben der Seitenwandnut nur 0,5 mm Luft.
+- **Gegenüber Rev. 29:** Die Spule ist kleiner (Drahtmitte 346 × 254 statt 406 × 294 mm), liegt ganz innerhalb des Holzes und braucht 23 statt 21 Windungen. Laut Modell liest sie besser (am schwächsten Punkt 2,0- statt 1,7-fach über der Lesegrenze, bei 5 cm Reichweite 100 statt 86 %). Die Nut unter dem Boden, die Auflagen, die Kerbe im Rahmen und die Unterbrechung der Kabelkanäle entfallen, das Heckbrett muss für den Einbau nicht mehr ab. Dafür muss die Spule vor dem Zusammenbau fertig sein, und ausbauen geht nur durch Zerlegen.
+
+### Zwei Lagen, versetzte Stöße (Rev. 32)
+
+**Rückmeldung des Entwicklers (07.12.2026):** Der Wickelrahmen lässt sich auf dem A1 schlecht drucken, es gibt Fäden (Stringing), und die Rille braucht Stützen.
+
+**Ursache:** Bis Rev. 31 lag jede Ecke mit der Vorderseite auf dem Bett. Der Kanal ist nach außen offen, die hintere Kanalwand hing deshalb beim Druck 3 mm frei über dem Kanal, am Steg sogar 9 mm (dort geht der Kanal bis zur Oberkante). Ohne Stützen hängt das durch. Mit Stützen sitzt Stützmaterial im Kanal, und das muss vor dem Wickeln restlos heraus. Dazu standen in den oberen Ecken ab 5,4 mm Höhe zwei getrennte Inseln (breiter Seitenschenkel und Steg, ca. 100 mm auseinander), zwischen denen die Düse in jeder Schicht hin und her fuhr: daher die Fäden.
+
+```
+ Seitenschenkel im Schnitt, so wie gedruckt (Druckrichtung nach oben, innen links)
+
+  Rev. 31, eine Ecke                  Rev. 32, zwei Lagen
+
+  ┌─────────┐  584,3                  hintere Lage, eigenes Teil
+  │  Wand   │                         ┌─────────┐  577,7 (am Steg 584,3)
+  │ hinten  │                         └┐ ┌──────┘  576,5, unten die Nut
+  │  ┌──────┘  576,5                  ═══════════  Druckbett
+  │  │  ← hängt 3 mm frei
+  │  │    (am Steg 9 mm)              vordere Lage, eigenes Teil
+  │  │ Kanal                           ┌┐          576,9, Feder
+  │  └──────┐  573,5                  ┌┘└┐
+  └─────────┘  572,3                  │  │ Kanal
+  ═══════════  Druckbett              │  └──────┐  573,5
+                                      └─────────┘  572,3
+                                      ═══════════  Druckbett
+```
+
+- **Bauart:** Jede Ecke besteht jetzt aus zwei Teilen, geteilt an der Rückseite des Kanals (576,5 mm hinter dem Stirnbrett):
+  - **vordere Lage** (`Wickelrahmen_vorn_*`, 4,2 mm plus Feder): Kanalgrund, vordere Kanalwand, Füllstücke und die Fase am Steg. Oben auf dem Kanalgrund läuft eine **Feder** 0,6 × 0,4 mm, auch um die Ecke herum.
+  - **hintere Lage** (`Wickelrahmen_hinten_*`): die hintere Kanalwand als flache Platte, 1,2 mm, mit den Füllstücken, oben mit dem Steg (7,8 mm, hinten R 2). In ihrer Vorderseite liegt die **Nut** 0,9 × 0,6 mm für die Feder, 0,15 mm Spiel je Seite (wie die Flachdübel aus Rev. 31), darüber 0,2 mm Luft für das Epoxid. Die Nut endet bündig am Kanalgrund.
+- **Drucken:** Beide Lagen liegen mit der Vorderseite auf dem Bett. Die vordere Lage ist ein flaches Profil, das nach oben nur schmaler wird, nichts hängt über. Die hintere Lage ist eine Platte. Über der Nut wird nur 0,9 mm überbrückt, darüber steht allein der Steg. In jeder Schicht bleibt ein zusammenhängender Umriss, die Düse springt nicht mehr zwischen weit entfernten Inseln. Nur in den ersten 0,6 mm der hinteren Lage trennt die Nut einen 0,6 mm schmalen Streifen ab, die Wege dorthin sind kürzer als 1 mm. `pruefen.py` prüft den Überhang in Schnitten quer zu den Schenkeln (höchstens 45°, Brücken bis 2 mm). Am Rahmen aus Rev. 31 meldet die Prüfung genau die überhängende Kanalwand.
+- **Versetzte Stöße:** Die Stöße der hinteren Lage liegen 30 mm neben denen der vorderen (Windrad): oben nach rechts, unten nach links, links höher, rechts tiefer. Jede hintere Ecke überbrückt einen Stoß der vorderen, und die Feder läuft unter den Stößen der hinteren durch. So richten Feder und Nut den Kanalgrund aller Ecken quer zum Schenkel aus, ohne Stufe für den Draht. Die Flachdübel aus Rev. 31 fallen weg. Größtes Teil 206 × 146 mm (Rev. 33), alle passen auf den A1.
+- **Seitenschenkel schmal:** In der Vertiefung war der Rahmen bis Rev. 31 12 mm lang. Jetzt ist er überall 5,4 mm lang, nur der Steg bleibt breit. Sonst stünden in der hinteren Lage wieder zwei Inseln (Steg und Seitenschenkel). Steif wird der Rahmen durch die verklebten Lagen mit versetzten Stößen, beim Wickeln stützt ihn das Wickelbrett. Am Holz und an der Lage der Spule ändert sich nichts.
+- **Verkleben auf dem Wickelbrett:** Die Ecken heißen nach ihrer Lage von der Tür aus gesehen (`Wickelrahmen_vorn_oben_links` usw.). Auf dem Brett liegt die Vorderseite unten, von oben gesehen ist alles **spiegelverkehrt**: Der rechte Schenkel der Falle (Spulenenden) liegt links. Die Teile beim Abnehmen vom Druckbett mit ihrem Namen beschriften.
+
+  ```
+   Von oben aufs Wickelbrett gesehen, Vorderseite unten, Steg oben (spiegelverkehrt)
+   × = Stoß der vorderen Lage   o = Stoß der hinteren Lage   S = Spulenenden
+   Höhen ab der Unterkante des Rahmens
+
+       ┌────────────────o───×────────────────────┐  oben, am Steg 264,5
+       S 239,5                                   │
+       │                                         │
+       │                                         │
+       │                                         │
+       │                                         o 159,75
+       │                                         │
+       × 129,75                           129,75 ×
+       │                                         │
+       o 99,75                                   │
+       │                                         │
+       │                                         │
+       └────────────────────×───o────────────────┘  0
+       rechter Schenkel                linker Schenkel
+       der Falle                       der Falle
+
+   oben: o 30 mm neben der Mitte zum rechten Schenkel hin, unten zum linken hin
+  ```
+
+  | Teil | Größe (mm) | reicht |
+  |---|---|---|
+  | `vorn_oben_links`, `vorn_oben_rechts` | 176 × 134,75 × 4,6 | von der Mitte bis außen, seitlich ab 129,75 nach oben |
+  | `vorn_unten_links`, `vorn_unten_rechts` | 176 × 129,75 × 4,6 | von der Mitte bis außen, seitlich bis 129,75 |
+  | `hinten_oben_links` (mit Steg) | 206 × 104,75 × 7,8 | oben 30 mm über die Mitte zum rechten Schenkel, links ab 159,75 |
+  | `hinten_oben_rechts` | 146 × 164,75 × 7,8 | oben bis 30 mm vor der Mitte, rechts ab 99,75 |
+  | `hinten_unten_links` | 146 × 159,75 × 1,2 | unten bis 30 mm vor der Mitte, links bis 159,75 |
+  | `hinten_unten_rechts` | 206 × 99,75 × 1,2 | unten 30 mm über die Mitte zum linken Schenkel, rechts bis 99,75 |
+
+  1. Erst trocken legen, ohne Kleber: alle acht Teile wie in der Skizze, die Nut der hinteren Lage auf der Feder. Mit der Feder nach oben bzw. der Nut nach unten passt jedes Teil nur an seinen Platz.
+  2. Backpapier auf den Tisch, die Kanten des Bretts mit Paketband abkleben (daran haftet Epoxid nicht), das Brett auflegen. 2K-Epoxid mit langer Verarbeitungszeit nehmen (30 min oder mehr), acht Teile brauchen Zeit.
+  3. Die vier vorderen Ecken mit der Vorderseite nach unten (Feder oben) um das Brett legen, die Stoßflächen dünn mit Epoxid. **Nicht fest an das Brett drücken:** Das Brett ist je Seite 0,5 mm kleiner als die Öffnung. Liegen alle Teile am Brett an, wird der Rahmen innen 1 mm zu klein, und die 0,5 mm Luft zur Seitenwandnut fehlen. Außenmaß quer 352 mm, rundum etwa gleich viel Luft zum Brett. An jedem Stoß ein Stahllineal außen an den Schenkel legen und beide Teile daran anschieben, dann fluchten Kanal und Feder.
+  4. Epoxid sparsam auf die Oberseite der vorderen Lage: vor allem auf die breiten Flächen unten und oben (Füllstücke, 8–9 mm), an den Seitenschenkeln nur eine dünne Raupe innen neben der Feder (dort bleiben 0,6 mm). Nicht zwischen Feder und Kanal, nichts in den Kanal.
+  5. Die vier hinteren Ecken auflegen, die Nut über die Feder, Stöße wie in der Skizze 30 mm versetzt.
+  6. **Beschweren direkt auf dem Rahmen:** Das Wickelbrett ist 19 mm dick, der Rahmen nur 5,4 mm (am Steg 12 mm), ein zweites Brett obendrauf läge auf dem Wickelbrett auf und drückt nicht. Stattdessen Leisten außen auf die Schenkel legen (sie dürfen nach außen überstehen) und Gewichte darauf.
+  7. Herausgedrücktes Epoxid sofort mit einem Zahnstocher aus dem Kanal holen, der Kanal muss frei und glatt bleiben. Außenmaß noch einmal prüfen.
+  8. Mindestens einen Tag aushärten lassen. Dann einen Bohrer 3 mm mit dem glatten Schaft rundherum durch den Kanal führen: Er soll überall gleiten, an den Stößen ohne Stufe. Eine Kante vorsichtig mit feinem Schleifpapier brechen, der Lackdraht darf nicht scheuern. Der Rahmen bleibt zum Wickeln auf dem Brett.
+- **Passprobe vor dem großen Druck:** In Bambu Studio mit dem Schneidewerkzeug von einer vorderen und einer hinteren Ecke je ein Stück von ca. 30 mm am Stoß abschneiden und drucken. Die Feder soll ohne Kraft in die Nut gehen und nicht wackeln, die Kanalbreite 3 mm nachmessen. Klemmt die Feder, `sr_feder_spiel` erhöhen, wackelt sie stark, verringern. Ergebnis in [06](06-testplan.md) eintragen.
+- **Tipps gegen Fäden (PETG):** Filament vorher trocknen (feuchtes PETG zieht viele Fäden), Düsentemperatur eher am unteren Ende der Herstellerangabe, Rückzug wie im Bambu-Profil, keine Stützen. Allgemeine Erfahrungswerte, nicht am Rahmen gemessen.
+- **Rev. 31 (04.12.2026)** hatte lose Flachdübel 16 × 1,8 × 3,5 mm in nach hinten offenen Taschen an den Stößen. Das löste das Ausrichten, nicht aber den Überhang der Kanalwand. Nur noch im Git-Verlauf.
+
+### Wickelkanal mit Spiel (Rev. 33)
+
+**Wunsch des Entwicklers (10.12.2026):** „Ich will die Nut für die Antenne etwas größer machen, um ein bisschen Spiel zu bekommen. Ich kann die Nut später mit Elektronik-Silikon und einer Abdeckung versiegeln.“ Auf Rückfrage gewählt: der Wickelkanal im Rahmen, nicht die Spulennut im Holz.
+
+```
+ Seitenschenkel im Schnitt (linke Seite), Maße in mm ab der Mitte der Falle
+
+  Rev. 32                          Rev. 33
+  ┌──┬────────┬──┐ 175             ┌──┬────────┬──┐ 176   außen
+  │  │Silikon │  │                 │  │Silikon │  │
+  │  │▓▓▓▓▓▓▓▓│  │ 174             │  │▓▓▓▓▓▓▓▓│  │ 175
+  │  │▓▓▓▓▓▓▓▓│  │                 │  │▓▓▓▓▓▓▓▓│  │       Wicklung, Platz 3 × 3
+  │  └────────┘  │ 172             │  │▓▓▓▓▓▓▓▓│  │
+  └──────────────┘ 170,5           │  └────────┘  │ 172   Kanalgrund
+                                   └──────────────┘ 170,5 innen, bleibt
+```
+
+- **Umsetzung:** Der Platz für die Wicklung ist 3 statt 2 mm tief (`ns_w`), der Kanal also 3 mm breit und 4 mm tief: 3 mm Wicklung, darüber 1 mm Silikon bis zur Kanalkante. 23 Windungen CuL 0,4 füllen den Platz zu 39 statt 58 %. Der Draht muss nicht mehr dicht an dicht liegen.
+- **Was sich ändert:** Der Rahmen wird 1 mm stärker (5,5 statt 4,5 mm), nur nach außen. Innenseiten, Kanalgrund, Feder und Nut, Füllstücke, Steg, Wickelbrett und die Austrittsstelle der Spulenenden bleiben, wo sie waren. Die Teile werden 1 mm größer: vorn bis 176 × 135 mm, hinten bis 206 × 146 mm. Beide Lagen drucken weiter ohne Überhang (`pruefen.py`).
+- **Holz:** Die Spulennuten in Boden und Oberholmen werden 1 mm tiefer, **6 × 14,5 statt 6 × 13,5 mm**, und außen 1 mm länger (Fräsermitte bis 23,5 statt 24,5 mm vor der Außenkante). Unter bzw. über ihnen bleiben 4,5 statt 5,5 mm Holz. Die Bodennut geht quer über die ganze Breite, dort ist der Boden am dünnsten. Die Frästiefe an einem Rest einstellen und nicht tiefer fräsen.
+- **Breiter geht es nicht ohne Weiteres:** In der 6-mm-Nut ist der Rahmen 5,4 mm lang (Kanal 3, Wände je 1,2, je Seite 0,3 mm Spiel). Ein breiterer Kanal bräuchte eine breitere Spulennut (zweiter Fräsgang) oder dünnere Wände, und die hintere Wand trägt die Nut für die Feder.
+- **Feld:** Die Drahtmitte rückt 0,5 mm nach außen (347 × 254,5 statt 346 × 253,5 mm). Laut `sim/napfspule.py` ändert das nichts (am schwächsten Punkt 1,97- statt 1,98-fach über der Lesegrenze). Startwert bleibt 23 Windungen. Locker gewickelt ändert sich die Induktivität etwas, deshalb vor und nach dem Vergießen mit dem LCR-Meter messen.
+- **Versiegeln:** Elektronik-Silikon geht, wenn es neutral vernetzt. Am besten alkoxy-vernetzend (steht im Datenblatt), nicht essigsauer (acetoxy). Auch oxim-vernetzende Silikone können Kupfer angreifen. Das sind allgemeine Herstellerhinweise, nicht an diesem Draht geprüft. Den Kanal ganz füllen und bündig abziehen.
+- **Abdeckung:** Unten zeigt die Kanalöffnung auf den Grund der Bodennut, in den Oberholmen liegt sie 0,5 mm unter dem Nutgrund, am Steg unter Dichtband und Dach. Dort decken Holz bzw. Dach den Kanal ab, für eine Abdeckung ist kein Platz. An den Seitenschenkeln in der Vertiefung ist Platz (24 mm bis zur Holzkante): ein Streifen über dem Kanal, z. B. 1 mm dick, in das frische Silikon gedrückt. Am rechten Schenkel die Austrittsstelle der Spulenenden (225 mm über dem Boden) frei lassen. Seit Rev. 34 gibt es dafür gedruckte [Abdeckstreifen](#abdeckstreifen-rev-34).
+
+### Abdeckstreifen (Rev. 34)
+
+**Wunsch des Entwicklers (10.12.2026):** „ja, mach einen Abdeckstreifen für die Seitenschenkel“ (Angebot aus Rev. 33).
+
+```
+ Seitenschenkel im Schnitt (linke Seite, Rev. 34), Maße in mm ab der Mitte der Falle
+
+          außen, Vertiefung
+          ┌──────────────┐  177,2  Abdeckstreifen 5,4 × 1,2
+          ├──┬─┐    ┌─┬──┤  176    Außenseite des Rahmens
+          │  │ └────┘ │  │  175,5  Rippe 2,4 × 0,5, je Seite 0,3 Luft
+          │  │Silikon │  │
+          │  │▓▓▓▓▓▓▓▓│  │  175    Wicklung, Platz 3 × 3
+          │  │▓▓▓▓▓▓▓▓│  │
+          │  │▓▓▓▓▓▓▓▓│  │
+          │  └────────┘  │  172    Kanalgrund
+          └──────────────┘  170,5  innen, zur Seitenwand
+```
+
+- **Wozu:** Der Kanal ist nach außen offen. Unten deckt ihn der Grund der Bodennut ab, oben der Grund der Oberholmnut, am Steg das Dach. An den Seitenschenkeln lag bis Rev. 33 das Silikon offen in der Vertiefung, dort liegt jetzt der Streifen darüber.
+- **Form:** je Seite ein flacher Streifen (`Wickelrahmen_Abdeckung_links`, `…_rechts`), 5,4 mm breit über die ganze Außenseite des Schenkels (beide Lagen), 1,2 mm dick. Darunter eine Rippe 2,4 × 0,5 mm, die in den Kanal greift (je Seite 0,3 mm Luft) und den Streifen quer ausrichtet. Zwischen Rippe und dem Platz der Wicklung bleiben 0,5 mm.
+- **Länge:** von 1,5 mm über dem Boden bis 1,5 mm unter den Oberholm, links 228 mm. Rechts endet er 3 mm unter der Austrittsstelle der Spulenenden (225 mm über dem Boden) und ist 220,5 mm lang, darüber bleibt nur Silikon. Die Unterkante liegt 16 mm über der Unterkante des Rahmens (der Rahmen steht 14,5 mm tief in der Bodennut).
+- **Spulenenden:** Rechts bleibt zwischen dem Ende des Streifens (222 mm über dem Boden) und der Unterkante des Oberholms (231 mm) ein 9 mm langes Fenster im Kanal frei. Dort kommt das verdrillte Paar 225 mm über dem Boden aus dem Kanal und geht in der Vertiefung unter dem Oberholm nach außen, dann von unten durch die Kerbe in den rechten Kabelkanal. Das Fenster schließt nur Silikon um das Kabelpaar. Oberhalb von 231 mm steckt der Rahmen in der Spulennut des Oberholms, dort deckt das Holz den Kanal ab.
+- **Einsetzen** am Wickelbrett, nach dem letzten Messen:
+  1. An beiden Seitenschenkeln die Unterkante anzeichnen, 16 mm über der Unterkante des Rahmens.
+  2. Den Kanal wie bisher mit Silikon füllen, an den Seitenschenkeln etwas über die Kante.
+  3. Den Streifen mit der Rippe in den Kanal drücken, bis er auf den Kanalwänden aufliegt, rechts mit dem kurzen Streifen unter den Spulenenden. Das Kabelpaar liegt dabei schon nach außen gebogen im Fenster darüber; das Fenster mit Silikon um das Paar füllen und glatt abziehen.
+  4. Mit Klebebandstreifen halten, herausgedrücktes Silikon an den Kanten abziehen.
+  5. 2 bis 3 Tage aushärten lassen, dann wie bisher noch einmal messen.
+- **Einbau:** Die Streifen liegen außen in der Vertiefung, 22,8 mm vor der Holzkante, frei von Seitenwänden, Dach und Oberholmen. `pruefen.py` prüft, dass sie beim Zusammenbau nicht anstoßen (`einsetzen()`).
+- **Drucken:** PETG oder ASA, flach mit der Außenseite auf dem Bett, die Rippe oben, ohne Stützen (`pruefen.py` prüft den Überhang). Bis 228 mm lang, passt auf den A1. Dünne lange Teile lösen sich leicht vom Bett, ein Brim hilft (allgemeiner Tipp). STL ohne Fusion: `python3 cad/Kastenfalle/abdeckstreifen_stl.py` schreibt `cad/Kastenfalle/stl/Wickelrahmen_Abdeckung_links.stl` und `…_rechts.stl` (mm, schon in Drucklage: Außenseite auf dem Bett, Rippe oben). Nach Änderungen an `sr_abd_*` oder am Rahmen neu erzeugen.
+- **Passprobe:** zusammen mit den Probestücken von Feder und Nut ein 30 mm langes Stück Streifen drucken und die Rippe in den Kanal stecken. Klemmt sie, `sr_abd_spiel` erhöhen ([06](06-testplan.md#kastenfalle-passprobe-wickelrahmen)).
 
 ### Eingangsspule im Stirnbrett (Rev. 23)
 
-```
- Stirnbrett von innen (Fallenraum), Höhen ab Bodenoberseite
-
-   ┌──────────────────────────────── 400 ────────────────────────────────┐ 486
-   │                                                                      │
-   │   ╔═══════════════ Spulennut oben ═══════╗ ╔══════════════════════╗   │ 356,5
-   │   ║                      Lücke Zuleitung ▲ ▲  Elektronikgehäuse    ║   │ 350,5
-   │   ║                                         liegt hier an          ║   │
-   │   ║ ┌┐ ═════════════════ Dachnut ═════════════════════════════ ┌┐ ║   │ 249,5
-   │   ║ ││                                                          ││ ║   │
-   │   ║ ││ Seitenwandnut  ┌──────── Türöffnung ────────┐           ││ ║   │
-   │   ║ ││                │         190 × 220          │           ││ ║   │
-   │   ║ ││                │                            │           ││ ║   │
-   └───╫─┴┴────────────────┘  Bodenleiste (bündig)      └───────────┴┴─╫───┘ 0
-   ════╩═════════════ Quernut im Boden, unter dem Stirnbrett ═══════════╩════ −11
-       176–182 neben der Mitte                                 Spulennut seitlich
-```
-
-- **Spule:** innen frei 355 mm quer und 360 mm hoch (angenommen: die 35,5-cm-Seite liegt quer, so wird die Falle am schmalsten), Wicklung 2 mm dick (gemessen) und 3 mm breit (Platzhalter `es_band`, messen). Die Spulenebene liegt 11 mm hinter der Vorderseite des Stirnbretts. Die Öffnung reicht von 8 mm unter der Bodenoberseite bis 352 mm Höhe und 177,5 mm nach jeder Seite: Sie umschließt die Türöffnung (190 × 220) seitlich mit je 82 mm und oben mit 132 mm. Die Katze kommt nur hindurch.
-- **Spulennut im Stirnbrett** (Innenseite, Fräser 6 mm, 8 tief): zwei senkrechte Nuten 176 bis 182 mm neben der Mitte, von der Unterkante bis 356,5 mm Höhe, und oben eine quer von 350,5 bis 356,5 mm. Die Wicklung liegt am Nutgrund, je Seite 1,5 mm Luft. Stege: 6,5 mm zur Seitenwandnut, 6,5 mm zur Dachnut (deshalb ist das Dach jetzt 32 mm eingerückt), außen 18 mm Holz, vorn 11 mm. Alles in der Plattenfläche, nichts in einer Kante. Die oberen Ecken bleiben rund (Fräserradius), die Spule hat dort ohnehin einen Radius.
-- **Quernut im Boden** für den unteren Schenkel: 6 breit, 11 tief (8 mm bleiben stehen), 27 bis 33 mm hinter der Vorderkante des Bodens, also unter dem Stirnbrett, 364 mm lang, beide Enden gestoppt. Das Stirnbrett steht davor auf 9 mm und dahinter auf 4 mm Holz. Sie kreuzt die Seitenwandnuten, dort taucht die Ecke der Seitenwand 1,5 mm über der Wicklung in die Quernut. Die unteren Ecken der Spule (Wicklung 180,5 mm neben der Mitte) liegen ganz in der Quernut, ihr Radius darf bis ca. 7 mm sein.
-- **Abdeckleisten** (7 Stück, PETG oder ASA, dunkel, 0,6 mm schmaler als die Nut): im Stirnbrett je Seite zwei senkrechte (177,6 mm) und oben zwei quer (173,3 und 165,3 mm), im Boden eine in der Türöffnung (189,4 × 7,5 mm). In Silikon gesetzt und bündig, die Katze sieht und erreicht nichts. Oben bleibt 4 mm links der Mitte eine Lücke von 12 mm für die Zuleitung, die Vorderwand des Elektronikgehäuses deckt sie zu. Unter dem Stirnbrett braucht der Boden keine Leiste: Dort ist die Quernut ein geschlossener Kanal, nach dem Aufsetzen käme man auch nicht mehr hin. Wer keine Leisten drucken will, füllt die Nuten nur mit Silikon.
-- **Zuleitung:** aus der Lücke oben durch ein Loch Ø 8 in der Vorderwand direkt ins Elektronikgehäuse, das Lesemodul sitzt im Elektronikfach ([Elektronik](#elektronik-auf-dem-dach-rev-12)). Wo die Zuleitung an der gekauften Spule abgeht, ist noch nicht bekannt: Sie läuft in der Nut neben der Wicklung bis zur Lücke. Reicht sie nicht bis ins Gehäuse, verlängern und den Abgleich prüfen.
-- **Wasser und Tiere:** Die Wicklung liegt ringsum im Holz. Nuten vor dem Einlegen lackieren, Leisten in Silikon, die Fuge zwischen Stirnbrett und Boden vorn und hinten mit Silikon schließen. Die Bodenleiste in der Türöffnung ist die einzige Stelle, über die die Katze läuft: bündig, keine Schwelle, 25 mm unter der geschlossenen Tür. Am [Schwanzschutz](#schwanzschutz-nachrechnung) ändert sie nichts.
-- **Einbau:** am liegenden Stirnbrett, das dann als erstes Brett auf den Boden kommt ([Montage](#montage)). Zum Plattentausch geht man von hinten, die Spule bleibt drin.
-- **Metall in Spulennähe** (verstimmt und dämpft): vordere Bodenschrauben 8 mm neben der Wicklung, Schrauben der vorderen Führungsschienen 24 mm, beide besser in Edelstahl A2. Der Hubmagnet liegt 78 mm unter dem oberen Schenkel, der Riegelstift geht durch die Öffnung, der NP-F-Akku steht im Gehäuse 32 mm hinter dem oberen Schenkel, daneben Pi, HAT und ESP32. Deshalb **erst im fertigen Aufbau abgleichen und lesen** ([06](06-testplan.md), Schritt 23). Liest die Spule eingebaut deutlich schlechter als auf dem Tisch, mit und ohne Akku vergleichen. Hilft das, kann das Gehäuse einige Zentimeter nach hinten rücken (noch nicht im Modell).
-- **Nicht gleichzeitig mit dem Modem senden** ([10](10-schaltung.md)): Die Spule liegt direkt vor dem Gehäuse mit HAT und LTE-Antenne.
-- **Erst messen, dann fräsen:** welche Seite 35,5 und welche 36 cm misst, Breite der Wicklung, Eckradius, Lage und Länge der Zuleitung. **Achtung (03.12.2026):** Für die Spulenhalterung (`cad/Spulenhalterung`, Rev. 5) wurde die Spule außen mit ca. 360 × 362 mm angesetzt (erst 360 × 350, in der Höhe ca. 12 mm zu knapp; Höhe geschätzt, nicht nachgemessen), Induktivität gemessen 570 µH. Dieses Modell rechnet mit innen 355 × 360, also außen ca. 361 × 366 mm. Stimmt 362 außen, sitzt die Wicklung oben ca. 4 mm tiefer als die obere Spulennut, dann `es_h` auf ca. 356 setzen. Vor dem Fräsen mit der echten Spule klären. Dann `es_b`, `es_h`, `es_band` (und bei Bedarf `es_nut_b`) im Skript eintragen und `pruefen.py` und `zuschnitt.py` laufen lassen. Alle Maße hängen an `es_*`, die Außenbreite folgt der Spule (`aussen_y = es_ny1 + es_rand`).
+**Bis Rev. 27, ersetzt durch die [Napfspule](#napfspule-am-futternapf-rev-28).** Eine gekaufte Rahmenantenne (innen frei 35,5 × 36 cm, Wicklung 2 mm dick, gemessen 570 µH) lag am Grund einer U-Nut 6 × 8 mm in der Innenseite des Stirnbretts, der untere Schenkel in einer Quernut 6 × 11 im Boden unter dem Stirnbrett, abgedeckt mit sieben gedruckten Leisten in Silikon. Die Katze lief beim Hereinkommen hindurch. Dafür wurde die Falle 330 statt 250 mm breit (bleibt). Der Test vom 04.12.2026 zeigte, dass das kurze Durchlaufen nicht immer reicht. Stand und Begründung im Git-Verlauf (Rev. 23 bis 27). Die gekaufte Spule dient weiter als Vergleich: Die Lesegrenze in `sim/napfspule.py` ist ihre Reichweite auf der Achse.
 
 ### Frühere Antennen (bis Rev. 22)
 
-Bis Rev. 22 wählten `STUFE` und `BODENSPULE` im Skript zwischen Dachantenne 100 × 100 mm mit Antennenhaube, Bodenspule Ø 160 mm in der Unterseite des Bodens, Seitenantenne links mit Haube und Rahmenspule um den Kasten mit Spulenhaltern und Kufen. Ausgeblendet lag noch der Ring um den Napf darin. Vergleich und Simulation stehen in [08](08-erkennung-und-chippruefung.md). Seit der Entscheidung vom 02.12.2026 sind diese Varianten, ihre Hauben, Spulenhalter, Kufen und das Lesemodul-Gehäuse am linken Oberholm aus dem Modell entfernt. Der Stand bis Rev. 22 bleibt im Git-Verlauf.
+Bis Rev. 22 wählten `STUFE` und `BODENSPULE` im Skript zwischen Dachantenne 100 × 100 mm mit Antennenhaube, Bodenspule Ø 160 mm in der Unterseite des Bodens, Seitenantenne links mit Haube und Rahmenspule um den Kasten mit Spulenhaltern und Kufen. Ausgeblendet lag noch der Ring um den Napf darin. Vergleich und Simulation stehen in [08](08-erkennung-und-chippruefung.md). Seit der Entscheidung vom 02.12.2026 sind diese Varianten, ihre Hauben, Spulenhalter, Kufen und das Lesemodul-Gehäuse am linken Oberholm aus dem Modell entfernt. Der Stand bis Rev. 22 bleibt im Git-Verlauf. Spulenhalter und Kufen der Rahmenspule waren die Vorlage für den Ring der Napfspule (Rev. 28), dort aber 575 mm hinter dem Stirnbrett, mit Lage, Wicklung und Deckeln neu. Seit Rev. 29 ersetzt der Wickelrahmen den Ring, die Kufen entfallen.
 
 ## Offene Punkte
 
@@ -507,5 +735,6 @@ Bis Rev. 22 wählten `STUFE` und `BODENSPULE` im Skript zwischen Dachantenne 100
 5. Griff zum Anheben der Tür. **Akku und Elektronik:** erledigt mit Rev. 12, Gehäuse vorn auf dem Dach, in die Oberholme geschraubt, kein Dachloch zugedeckt ([Elektronik auf dem Dach](#elektronik-auf-dem-dach-rev-12)). Offen sind noch die Maße der Kaufteile und die Abdeckungen der Lichtschranken.
 6. **Funktionstest** nach dem Bau: Tür 20-mal auslösen, jedes Mal prüfen, ob der Stift über der Tür einrastet. Mit einem Gegenstand von innen gegen die Tür drücken und hebeln. Seitenwände von innen eindrücken: Sie sollen nachgeben und zurückfedern, nicht klappern, und am Nutrand darf kein offener Spalt entstehen.
 7. **Schwanzschutz:** Spalt unter der Tür (25 mm) mit dem kleinsten Tier prüfen, das gefangen werden soll, und mit Schwanzattrappen nachstellen ([06](06-testplan.md), Schritt 12).
-8. **Eingangsspule:** Spule nachmessen (Seiten, Wicklung, Eckradius, Zuleitung), Typ und Maße des Lesemoduls eintragen, dann fräsen. Im fertigen Aufbau abgleichen und lesen, mit und ohne Akku ([06](06-testplan.md), Schritt 23).
-9. **Polycarbonat:** im Warenkorb nur das Dach auf 763 × 336 mm mit dem neuen Lochbild ändern ([Bestellung](#bestellung-polycarbonat)).
+8. **Napfspule:** Boden und Oberholme mit den Spulennuten fräsen und nachmessen, dann eine Passprobe von Feder und Nut drucken, danach die beiden Lagen des Wickelrahmens (8 Ecken), auf dem Wickelbrett verkleben, wickeln, mit dem LCR-Meter auf ca. 570 µH abgleichen und vergießen. Beim Zusammenbau vor Seitenwänden und Oberholmen einsetzen, im fertigen Aufbau abgleichen und am Napf lesen, Lichtschranke B bei laufendem Leser prüfen ([06](06-testplan.md), Schritt 23).
+10. **Lesen und Auslösen am Napf:** Ablauf festlegen ([08](08-erkennung-und-chippruefung.md#lesen-am-napf-rev-28)), Zeiten im Versuch einstellen. Ob registrierte Katzen gefangen werden, entscheidet der Verein.
+9. **Polycarbonat:** im Warenkorb nur das Dach auf 763 × 336 mm mit dem neuen Lochbild ändern, ohne Schraublöcher (Rev. 26) ([Bestellung](#bestellung-polycarbonat)).

@@ -35,10 +35,17 @@ BEIM_EINBAU = [r'^Tuer_Riegelloch$', r'^Stirnbrett_Riegelbohrung$', r'^Vorbohrun
 def beim_einbau(name):
     return any(re.search(m, name) for m in BEIM_EINBAU)
 
+
+# Schnitte, die nicht gezeichnet werden: das runde Ende der gestoppten Spulennuten
+# (Rev. 30). Es liegt hinter dem Maß, bis zu dem die Fräsermitte fährt (allgemeiner Hinweis).
+OHNE_ZEICHNUNG = [r'^Spulennut_.*_Ende(_|$)']
+
 # Bedeutung nach dem Namen des Schnitts im Fusion-Skript (regulärer Ausdruck)
 ZWECK = [
     (r'^Lueftung_',       'Lüftung'),
-    (r'^Schrauben_Dach',  'Schraubloch für Spax 4 mit Karosseriescheibe. Luft für die Wärmedehnung, nicht kleiner bohren'),
+    (r'^Schrauben_Dachleiste', 'Durchgang für die Spax 4 × 35 in den Oberholm, oben ansenken (Senkkopf). Vorn unter den '
+                               'Gehäusefüßen geht stattdessen eine 4 × 45 durch Fuß und Leiste'),
+    (r'^Falz_Dachleiste',  'Falz für die Längsseite des Daches, mit dem Oberholm darunter seine Nut'),
     (r'^Lichtschranke_',  'Lichtschranke (M8-Fassung), links und rechts fluchtend'),
     (r'^Tuer_Riegelloch', 'Riegelloch, nur Tür vorn. Beim Einbau durch die Stiftführung bohren, NICHT bestellen'),
     (r'^Stirnbrett_Riegelbohrung', 'Riegelbohrung. Beim Einbau durch die Stiftführung des Magnethalters bohren, nicht vorher'),
@@ -47,8 +54,7 @@ ZWECK = [
     (r'^Schraube_Boden_', 'Durchgang für die Spax in Stirn- bzw. Heckbrett, von unten ansenken (Senkkopf)'),
     (r'^Vorbohrung_Boden_', 'Vorbohrung für die Spax vom Boden. Beim Zusammenbau durch die Bohrung im Boden bohren'),
     (r'_Oeffnung$',       'Türöffnung'),
-    (r'^Spulennut_Stirnbrett', 'für die Eingangsspule (Chip-Leser)'),
-    (r'^Spulennut_Boden',  'für den unteren Schenkel der Eingangsspule, unter dem Stirnbrett'),
+    (r'^Spulennut_',      'für die Napfspule'),
     (r'^Nut_.*_Dach$',    'für das Dach'),
     (r'^Nut_',            'für die Seitenwand'),
 ]
@@ -77,7 +83,8 @@ BLAETTER_PC = [
          kanten={'links': 'Vorderkante (Tür vorn)', 'rechts': 'Hinterkante (Tür hinten)'},
          hinweise=['Lochbild nicht symmetrisch: Vorn rechts (in der Ansicht unten links) fehlen Löcher, '
                    'dort sitzt die Kamerahaube. Vorderkante zur Tür vorn, Außenseite nach oben.',
-                   'Liegt auf den Oberholmen, steckt vorn und hinten 6,5 mm tief in einer Nut.']),
+                   'Steckt ringsum in Nuten, ohne Schrauben: vorn und hinten 6,5 mm tief im Stirn- und Heckbrett, '
+                   'an den Seiten 15 mm unter den Dachleisten.']),
     dict(teil='Seitenwand_links', stueck=1, X='-x', Y='+z', massstab=MASSSTAB_LANG,
          blick='von außen (links neben der Falle stehend)',
          kanten={'rechts': 'Vorderkante (Tür vorn)', 'links': 'Hinterkante (Tür hinten)',
@@ -110,14 +117,23 @@ def _lage_bretter(b, ev):
 
 
 def _boden_schrauben(b, ev):
-    return ('Von unten je Seite eine Spax {} × {} (Senkkopf, vorn Edelstahl A2) in Stirn- und Heckbrett. '
+    return ('Von unten je Seite eine Spax {} × {} (Senkkopf) in Stirn- und Heckbrett. '
             'Löcher A unten ansenken, die Vorbohrung beim Zusammenbau durch sie bohren.'.format(
                 z(ev('spax_d')), z(ev('spax_l_boden'))))
 
 
-def _spulennut_stirnbrett(b, ev):
-    return ('Spulennut: erst die Spule nachmessen (innen {} × {}, docs/07).'.format(
-        z(ev('es_b')), z(ev('es_h'))))
+def _holm_spiegel(anderer):
+    def text(b, ev):
+        return ('Spiegelbildlich zum {} Oberholm (seit Rev. 30, wegen der Spulennut): Die Spulennut liegt bei '
+                'beiden {} mm hinter der Vorderkante.'.format(anderer, z(ev('ns_x'))))
+    return text
+
+
+_HOLM_NUTEN = ('Nut für die Seitenwand unten über die ganze Länge. Spulennut quer in der Unterseite, von der '
+               'Innenkante bis zum Maß gestoppt (Fräser 6 mm), sie geht über der Seitenwandnut durch: darin steckt '
+               'der obere Schenkel der Napfspule.')
+_HOLM_OBEN = ('Oben liegen Dach und Dachleisten, die Leisten werden aufgeschraubt (ihre Löcher als Schablone). '
+              'Vorn und hinten geht je eine Spax 4 × 50 in die Stirnseite: dort vorbohren.')
 
 
 BLAETTER_SP = [
@@ -126,13 +142,11 @@ BLAETTER_SP = [
          kanten={'links': 'Vorderkante (Tür vorn)', 'rechts': 'Hinterkante (Tür hinten)'},
          hinweise=[_lage_bretter,
                    _boden_schrauben,
-                   'Seitenwandnuten durchgehend (Tischkreissäge). Kanten runden, Schnittkanten und Nuten '
-                   'versiegeln.']),
+                   'Spulennut mit Fräser 6 mm. Kanten runden, Schnittkanten und Nuten versiegeln.']),
     dict(teil='Stirnbrett', stueck=1, X='+y', Y='+z', massstab=MASSSTAB_LANG,
          blick='von innen (Fallenraum)', seiten={'vorn': 'innen', 'hinten': 'außen'},
          kanten={'unten': 'Unterkante, steht auf dem Boden'},
          hinweise=['Symmetrisch. Nuten auf der Innenseite.',
-                   _spulennut_stirnbrett,
                    'Außen werden die vorderen Führungsschienen angeschraubt. Die Schraublöcher '
                    'durch die Schienen bohren (Bohrplan docs/07).',
                    'Bohrungen E1 und E2 erst beim Zusammenbau bohren: die Riegelbohrung durch die '
@@ -143,13 +157,25 @@ BLAETTER_SP = [
          hinweise=['Symmetrisch. Nuten auf der Innenseite, Sacklöcher von außen.',
                    'Außen werden die hinteren Führungsschienen angeschraubt. Die Schraublöcher '
                    'durch die Schienen bohren (Bohrplan docs/07).']),
-    dict(teil='Oberholm_links', gleich=[('Oberholm_rechts', '-x', '+y')], stueck=2,
-         X='+x', Y='-y', massstab=MASSSTAB_LANG, titel='Oberholm (links und rechts)',
+    dict(teil='Oberholm_links', stueck=1, X='+x', Y='-y', massstab=MASSSTAB_LANG, titel='Oberholm links',
          blick='von unten', seiten={'vorn': 'unten', 'hinten': 'oben'},
-         kanten={'unten': 'Außenkante', 'oben': 'Innenkante (zum Fallenraum)'},
-         hinweise=['Beide Oberholme gleich, Nut unten über die ganze Länge.',
-                   'Oben wird das Dach angeschraubt (Löcher im Dach als Schablone). Vorn und hinten '
-                   'geht je eine Spax 4 × 50 in die Stirnseite: dort vorbohren.']),
+         kanten={'unten': 'Außenkante', 'oben': 'Innenkante (zum Fallenraum)',
+                 'links': 'Vorderkante (Stirnbrett)', 'rechts': 'Hinterkante (Heckbrett)'},
+         hinweise=[_holm_spiegel('rechten'), _HOLM_NUTEN, _HOLM_OBEN]),
+    dict(teil='Oberholm_rechts', stueck=1, X='-x', Y='+y', massstab=MASSSTAB_LANG, titel='Oberholm rechts',
+         blick='von unten', seiten={'vorn': 'unten', 'hinten': 'oben'},
+         kanten={'unten': 'Außenkante', 'oben': 'Innenkante (zum Fallenraum)',
+                 'links': 'Hinterkante (Heckbrett)', 'rechts': 'Vorderkante (Stirnbrett)'},
+         hinweise=[_holm_spiegel('linken'), _HOLM_NUTEN, _HOLM_OBEN]),
+    dict(teil='Dachleiste_links_vorn', stueck=4, X='+x', Y='-y', massstab=2,
+         gleich=[('Dachleiste_links_hinten', '+x', '-y'), ('Dachleiste_rechts_vorn', '-x', '+y'),
+                 ('Dachleiste_rechts_hinten', '-x', '+y')],
+         titel='Dachleiste (4 Stück)', blick='von unten', seiten={'vorn': 'unten', 'hinten': 'oben'},
+         kanten={'unten': 'Außenkante', 'oben': 'Innenkante (über dem Dach)'},
+         hinweise=['Alle vier gleich, Falz unten an der Innenkante über die ganze Länge.',
+                   'Liegt außen bündig auf dem Oberholm, die Lippe über der Dachkante. Je Seite zwei Leisten '
+                   'mit 15 mm Lücke vorn, dazwischen und hinten: dort läuft Regenwasser ab.',
+                   'Löcher oben ansenken, Spax 4 × 35 Edelstahl A2.']),
 ]
 
 
@@ -166,10 +192,13 @@ def _allgemein_sp(b, ev):
             z(ev('aussen_y - nut_y0'))),
         'Gestoppte Nuten (Oberfräse): Fräsermitte bis zum Maß fahren, das runde Ende liegt dahinter. '
         'Durchgehende Nuten gehen mit der Tischkreissäge.',
-        'Eingangsspule (Rahmenantenne des Chip-Lesers): Spulennut {} × {} in der Innenseite des Stirnbretts '
-        'und Quernut {} × {} im Boden unter dem Stirnbrett, Fräser {} mm. Die Spule erst nachmessen, dann '
-        'fräsen.'.format(z(ev('es_nut_b')), z(ev('es_nut_t')), z(ev('es_nut_b')), z(ev('es_boden_t')),
-                         z(ev('es_nut_b'))),
+        'Dachleisten: Falz {} × {} durchgehend in der Unterseite an der Innenkante (Tischkreissäge mit zwei '
+        'Schnitten oder Oberfräse mit Falzfräser). Er bildet mit dem Oberholm die Nut für das Dach.'.format(
+            z(ev('dl_falz_y - dl_y0')), z(ev('dach_nut_z1 - innen_h'))),
+        'Spulennuten für die Napfspule (Rev. 30): {} × {} quer auf der Oberseite des Bodens und quer in der '
+        'Unterseite beider Oberholme, an derselben Stelle der Falle. Sie gehen unter bzw. über den '
+        'Seitenwandnuten durch und enden außen gestoppt. Darin steckt der Wickelrahmen der Spule. Bis Rev. 29 '
+        'lag die Spulennut in der Unterseite des Bodens.'.format(z(ev('bn_b')), z(ev('bn_t'))),
         'Zuschnitt ±0,5, Nutlage ±0,3. Die Seitenwände stecken ringsum in den Nuten, die Nuten '
         'aneinanderstoßender Teile müssen fluchten.',
         'Die Zeichnung ist nicht zum Abmessen gedacht, es gelten die Maßzahlen.',
@@ -308,7 +337,6 @@ def modell_aufzeichnen(kf):
     kf.lichtschranke_bauen(b)
     kf.verschraubung_bauen(b)
     kf.chipleser_referenz_bauen(b)
-    kf.eingangsspule_bauen(b)
     return b, ev
 
 
@@ -352,6 +380,8 @@ class Flaeche:
     def art(self):
         if self.tiefe is None:
             return 'Ausschnitt'
+        if self.name.startswith('Falz_'):
+            return 'Falz'
         return 'Nut' if min(self.X1 - self.X0, self.Y1 - self.Y0) <= 20 else 'Tasche'
 
 
@@ -404,7 +434,7 @@ def platte(b, teil, X, Y):
 
     loecher, flaechen, kanten, ringe = [], [], [], []
     for name, ziele, form in b.schnitte:
-        if teil not in ziele:
+        if teil not in ziele or any(re.search(m, name) for m in OHNE_ZEICHNUNG):
             continue
         if form[0] == 'ring':
             _, a, mitte, da, di, (a0, a1) = form
@@ -1162,9 +1192,12 @@ def bearbeitung_kurz(satz, info):
             texte.append('Ausschnitt {} × {}'.format(z(f.X1 - f.X0), z(f.Y1 - f.Y0)))
     for seite in ('vorn', 'hinten'):
         teile = ['Kreisnut Ø {}'.format(z(r.d)) for r in info['ringe'] if r.seite == seite]
-        nuten = [f for f in info['flaechen'] if f.art != 'Ausschnitt' and f.seite == seite]
+        nuten = [f for f in info['flaechen'] if f.art not in ('Ausschnitt', 'Falz') and f.seite == seite]
+        falze = [f for f in info['flaechen'] if f.art == 'Falz' and f.seite == seite]
         if nuten:
             teile.append('{} Nut{}'.format(len(nuten), 'en' if len(nuten) > 1 else ''))
+        if falze:
+            teile.append('{} Falz{}'.format(len(falze), 'e' if len(falze) > 1 else ''))
         if teile and seite == 'hinten':
             teile[0] = '{} {}'.format(info['seiten'].get('hinten', 'Rückseite'), teile[0])
         if teile:
