@@ -92,7 +92,7 @@
 import adsk.core, adsk.fusion, traceback, math, os
 
 SKRIPT_NAME = 'Kastenfalle'   # = Dateiname des Skripts
-REVISION = 34                 # bei jeder Änderung hochzählen
+REVISION = 35                 # bei jeder Änderung hochzählen
 # r2: Dach aus Polycarbonat statt Spanplatte, getragen von zwei Dachleisten
 #     (Spanplatte) oben innen. Lüftungslöcher nur noch in Polycarbonat
 #     (Seitenwände und Dach), Ø 10 statt 8, höchstens 30 mm. Rückwand ohne Löcher.
@@ -334,6 +334,18 @@ REVISION = 34                 # bei jeder Änderung hochzählen
 #     den Oberholm, auf der Seite der Spulenenden nur bis sr_abd_ende unter ihre
 #     Austrittsstelle. In das frische Silikon gedrückt, flach gedruckt (Außenseite auf
 #     dem Bett, Rippe oben). Am Holz und am Rahmen ändert sich nichts.
+# r35: Klebezunge am Wickelrahmen (10.12.2026, Wunsch des Entwicklers: der Rahmen soll mit
+#     2K-Epoxid verklebt von allein halten; bisher hielt nur der untere Teil). Bis Rev. 34
+#     berührten sich die beiden Lagen an den Seitenschenkeln und am Steg nur auf dem 0,6 mm
+#     schmalen Streifen des Kanalgrunds neben der Feder: Die Stöße oben und an den Seiten
+#     waren mit ca. 18 mm² überbrückt, unten tragen die Füllstücke. Jetzt läuft der
+#     Kanalgrund der vorderen Lage dort, wo der Rahmen 12 mm tief sein darf, hinter dem
+#     Kanal als Klebezunge weiter bis sr_x2: an den Seitenschenkeln in der Vertiefung
+#     (sr_kz0 bis sr_kz1) und unter dem Steg. Die hintere Lage ist dort ebenso tief und
+#     liegt außen an der Zunge, mit sr_kl_spiel Klebespalt. Jeder Stoß ist damit auf
+#     sr_versatz mit ca. 234 mm² überbrückt (pruefen.py, klebeflaechen()). Die hintere
+#     Unterkante des Stegs ist jetzt die Kante der Zunge, R 1,5 statt 2. Am Holz, an der
+#     Wicklung und an den Abdeckstreifen ändert sich nichts.
 
 BAURAUM_MM = 256.0            # Bambu Lab A1
 EPS = 1e-6                    # cm
@@ -460,13 +472,14 @@ PARAMETER = [
     ('sr_breit',        '12 mm',   'mm', 'Wickelrahmen als Steg unter dem Dach längs (x), steifer; die Seitenschenkel sind seit Rev. 32 schmal'),
     ('sr_luft',         '0.5 mm',  'mm', 'Wickelrahmen: Luft zu Holz und Polycarbonat und zum Grund der Spulennuten in den Oberholmen'),
     ('sr_radius',       '3 mm',    'mm', 'Wickelrahmen: Biegeradius der Wicklung an den Ecken (Kanalgrund gerundet)'),
-    ('sr_steg_r',       '2 mm',    'mm', 'Steg unter dem Dach: hintere Unterkante gerundet'),
+    ('sr_steg_r',       '1.5 mm',  'mm', 'Steg unter dem Dach: hintere Unterkante gerundet, seit Rev. 35 an der Klebezunge (höchstens sr_grund)'),
     ('sr_steg_fase',    '1 mm',    'mm', 'Steg unter dem Dach: vordere Unterkante gefast (liegt beim Druck auf dem Bett)'),
     ('sr_ende_ab',      '6 mm',    'mm', 'Spulenenden verlassen den Kanal am rechten Schenkel so weit unter dem Oberholm'),
     ('sr_feder_b',      '0.6 mm',  'mm', 'Wickelrahmen: Feder oben auf dem Kanalgrund der vorderen Lage, breit (quer zum Schenkel, eine Druckbahn)'),
     ('sr_feder_h',      '0.4 mm',  'mm', 'Wickelrahmen: Feder hoch (zwei Schichten), greift in die Nut der hinteren Lage'),
     ('sr_feder_spiel',  '0.15 mm', 'mm', 'Wickelrahmen: Spiel der Feder in der Nut je Seite (wie die Flachdübel aus Rev. 31)'),
     ('sr_versatz',      '30 mm',   'mm', 'Wickelrahmen: Stöße der hinteren Lage so weit neben denen der vorderen'),
+    ('sr_kl_spiel',     '0.2 mm',  'mm', 'Wickelrahmen: Klebespalt zwischen der Klebezunge der vorderen Lage und der hinteren Lage (Rev. 35), für 2K-Epoxid'),
     ('sr_abd_d',        '1.2 mm',  'mm', 'Abdeckstreifen der Seitenschenkel dick (Rev. 34), liegt außen auf dem Kanal'),
     ('sr_abd_rippe',    '0.5 mm',  'mm', 'Abdeckstreifen: Rippe greift so tief in den Kanal und richtet ihn aus'),
     ('sr_abd_spiel',    '0.3 mm',  'mm', 'Abdeckstreifen: Rippe je Seite so viel schmaler als der Kanal'),
@@ -735,6 +748,8 @@ ABGELEITET = [
     ('sr_abd_z0',   'sr_abd_luft',                  'Abdeckstreifen unten (z), über dem Boden'),
     ('sr_abd_z1',   'holm_z0 - sr_abd_luft',        'Abdeckstreifen oben (z), unter dem Oberholm'),
     ('sr_abd_ze',   'sr_ende_z - sr_abd_ende',      'Abdeckstreifen oben auf der Seite der Spulenenden (z), unter ihrer Austrittsstelle'),
+    ('sr_kz0',      'sr_luft',                      'Klebezunge an den Seitenschenkeln unten (z), über dem Boden (Rev. 35)'),
+    ('sr_kz1',      'holm_z0 - sr_luft',            'Klebezunge an den Seitenschenkeln oben (z), unter dem Oberholm (Rev. 35)'),
 ]
 
 # Stellungen, die von abgeleiteten Größen abhängen (werden zuletzt angelegt).
@@ -1916,6 +1931,12 @@ def wickelrahmen_bauen(b):
     Bett, ohne Überhang und ohne Stützen. Die Stöße der hinteren Lage liegen
     sr_versatz neben denen der vorderen; verklebt wird auf dem Wickelbrett.
 
+    Ab Rev. 35 läuft der Kanalgrund der vorderen Lage an den Seitenschenkeln in
+    der Vertiefung und unter dem Steg hinter dem Kanal als Klebezunge bis sr_x2
+    weiter, die hintere Lage liegt dort mit sr_kl_spiel Klebespalt außen an
+    ihr. So überbrückt jede Ecke den Stoß der anderen Lage mit einer breiten
+    Klebefläche, der verklebte Rahmen hält von allein.
+
     Zusammenbau: Rahmen in die Bodennut stellen, Seitenwände von hinten durch
     den Rahmen in ihre Nuten schieben, Oberholme von oben aufsetzen (ihre
     Spulennuten nehmen den oberen Schenkel auf), Dach von hinten über den Steg
@@ -1939,7 +1960,7 @@ def wickelrahmen_bauen(b):
         for name, vz, lage in SR_ECKEN:
             t = 'Wickelrahmen_{}_{}'.format(lage_x, name)
             by, bz = sr_bereich(vz, lage, hinten)
-            jy, _ = sr_stoss(vz, lage, hinten)
+            jy, jz = sr_stoss(vz, lage, hinten)
             oben = lage == 'oben'
             b.quader(t, xa, xb, by[0], by[1], bz[0], bz[1], NEU, t)
             if not hinten:
@@ -1967,22 +1988,44 @@ def wickelrahmen_bauen(b):
                 b.quader(t + '_Fuellung', xa, xb, yf[0], yf[1], 'sr_fz1', 'sr_oi + sr_grund / 2', DAZU, t)
                 ys = sr_bis(vz, jy, 'sr_hy')
                 if hinten:
-                    # Steg bis sr_x2, hintere Unterkante gerundet (beim Druck oben)
+                    # Steg bis sr_x2. Seit Rev. 35 liegt er auf der Klebezunge der vorderen Lage
+                    # (Klebespalt sr_kl_spiel), seine Unterseite beginnt deshalb über dem Kanalgrund
                     b.quader(t + '_Steg', 'sr_x1', 'sr_x2', ys[0], ys[1], 'sr_oi', 'sr_z2', DAZU, t)
-                    b.quader(t + '_Kante', 'sr_x2 - sr_steg_r', 'sr_x2 + 1 mm', ys[0], ys[1], 'sr_oi - 1 mm',
-                             'sr_oi + sr_steg_r', WEG, t)
-                    b.zylinder_achse(t + '_Kante_rund', 'y', {'x': 'sr_x2 - sr_steg_r', 'z': 'sr_oi + sr_steg_r'},
-                                     '2 * sr_steg_r', ys[0], ys[1], DAZU, t)
+                    b.quader(t + '_Falz_Steg', 'sr_kx1 - 1 mm', 'sr_x2 + 1 mm', ys[0], ys[1], 'sr_oi - 1 mm',
+                             'nw_oi + sr_kl_spiel', WEG, t)
                 else:
                     # Vordere Unterkante des Stegs gefast (liegt beim Druck auf dem Bett)
                     x0, z0, f, e = w('sr_x0'), w('sr_oi'), w('sr_steg_fase'), 0.1
                     b.prisma(t + '_Fase', 'y', [{'x': x0 - e, 'z': z0 - e}, {'x': x0 + f + e, 'z': z0 - e},
                                                 {'x': x0 - e, 'z': z0 + f + e}], ys[0], ys[1], WEG, t)
+                    # Klebezunge (Rev. 35): Der Kanalgrund läuft hinter dem Kanal unter dem Steg weiter
+                    # bis sr_x2, der Steg der hinteren Lage liegt darauf. Hintere Unterkante gerundet
+                    # (beim Druck oben)
+                    b.quader(t + '_Zunge_Steg', 'sr_kx1', 'sr_x2', ys[0], ys[1], 'sr_oi', 'nw_oi', DAZU, t)
+                    x2, r = w('sr_x2'), w('sr_steg_r')
+                    cx, cz = x2 - r, w('sr_oi') + r
+                    bogen = [{'x': cx + r * math.cos(-math.pi / 2 * k / SR_BOGEN),
+                              'z': cz + r * math.sin(-math.pi / 2 * k / SR_BOGEN)} for k in range(SR_BOGEN + 1)]
+                    b.prisma(t + '_Zunge_Steg_Kante', 'y', [{'x': x2 + e, 'z': cz - r - e}, {'x': x2 + e, 'z': cz}] +
+                             bogen + [{'x': cx, 'z': cz - r - e}], ys[0], ys[1], WEG, t)
             else:
                 # Füllstück: schließt die Bodennut zwischen den Seitenwänden bis knapp unter die Oberfläche
                 yf = sr_bis(vz, jy, 'sr_fy')
                 b.quader(t + '_Fuellung', xa, xb, yf[0], yf[1], 'sr_ui - sr_grund / 2', 'sr_fz0', DAZU, t)
-            # Feder (vorn, oben auf dem Kanalgrund) bzw. Nut (hinten, in der Vorderseite), um die Ecke herum
+            # Klebefalz an den Seitenschenkeln in der Vertiefung (Rev. 35): Der Kanalgrund der
+            # vorderen Lage läuft hinter dem Kanal als Klebezunge weiter bis sr_x2, die hintere
+            # Lage ist dort ebenso tief und liegt außen an der Zunge (Klebespalt sr_kl_spiel)
+            kz = (jz, 'sr_kz1') if oben else ('sr_kz0', jz)
+            if hinten:
+                y = sr_quer(vz, 'nw_yi + sr_kl_spiel', 'sr_y')
+                b.quader(t + '_Lasche_Seite', 'sr_x1', 'sr_x2', y[0], y[1], kz[0], kz[1], DAZU, t)
+                y = sr_quer(vz, 'sr_iy - 1 mm', 'nw_yi + sr_kl_spiel')
+                b.quader(t + '_Falz_Seite', 'sr_kx1 - 1 mm', 'sr_x2 + 1 mm', y[0], y[1], kz[0], kz[1], WEG, t)
+            else:
+                y = sr_quer(vz, 'sr_iy', 'nw_yi')
+                b.quader(t + '_Zunge_Seite', 'sr_kx1', 'sr_x2', y[0], y[1], kz[0], kz[1], DAZU, t)
+            # Feder (vorn, oben auf dem Kanalgrund) bzw. Nut (hinten, in der Vorderseite), um die Ecke herum.
+            # In der Klebezunge geht die Feder auf, dort ist die hintere Lage ausgespart
             gerade, bogen = sr_feder(b, vz, lage, hinten)
             if hinten:
                 fx, op, teil = ('sr_kx1 - 1 mm', 'sr_kx1 + sr_nut_t'), WEG, '_Nut'
@@ -2802,8 +2845,7 @@ def napfspule_masse(b):
         hinten = lage_x == 'hinten'
         for name, vz, lage in SR_ECKEN:
             by, bz = sr_bereich(vz, lage, hinten)
-            dx = (('sr_x2 - sr_kx1' if lage == 'oben' else 'sr_x1 - sr_kx1') if hinten else
-                  'sr_kx1 + sr_feder_h - sr_x0')
+            dx = 'sr_x2 - sr_kx1' if hinten else 'sr_x2 - sr_x0'     # seit Rev. 35 mit Klebezunge
             d = (mm(dx), mm(by[1]) - mm(by[0]), mm(bz[1]) - mm(bz[0]))
             out.append(('Wickelrahmen_{}_{}'.format(lage_x, name),) + tuple(sorted(d, reverse=True)))
     for seite, vz in (('links', 1), ('rechts', -1)):
@@ -2899,15 +2941,29 @@ def hinweise_napfspule(b):
              'der Vorderseite ({:.2f} mm Spiel je Seite). Die Stöße der hinteren Lage liegen {:.0f} mm neben denen '
              'der vorderen (oben nach rechts, unten nach links, links höher, rechts tiefer): Jede hintere Ecke '
              'überbrückt einen Stoß der vorderen, die Feder läuft unter den Stößen der hinteren durch, der '
-             'Kanalgrund fluchtet. Verkleben: Kanten des Wickelbretts mit Paketband abkleben, die vier vorderen '
-             'Ecken mit der Vorderseite auf den Tisch um das Brett legen, Stöße mit 2K-Epoxid, Epoxid sparsam '
-             'innen neben die Feder (nicht an die Kanalseite), hintere Ecken auflegen und beschweren, '
-             'herausgedrücktes Epoxid sofort mit einem Zahnstocher aus dem Kanal holen. Dünnste Wand der hinteren '
-             'Lage neben der Nut {:.1f} mm, über der Nut {:.1f} mm'.format(
+             'Kanalgrund fluchtet. Dünnste Wand der hinteren Lage neben der Nut {:.1f} mm, über der Nut {:.1f} '
+             'mm'.format(
                  ok(min(innen, ueber) >= 0.6 - 0.01 and mm('sr_versatz') >= 20 and mm('sr_feder_spiel') > 0),
                  mm('sr_kx1 - sr_x0'), mm('sr_feder_b'), mm('sr_feder_h'), mm('sr_x1 - sr_kx1'),
                  mm('sr_x2 - sr_kx1'), mm('sr_nut_b'), mm('sr_nut_t'), mm('sr_feder_spiel'), mm('sr_versatz'),
                  innen, ueber))
+    # Klebezunge (Rev. 35)
+    zunge = mm('sr_x2 - sr_kx1')
+    h.append('{}Klebezunge (Rev. 35, Wunsch des Entwicklers: der Rahmen soll verklebt von allein halten): Bis Rev. 34 '
+             'berührten sich die Lagen an den Seiten und am Steg nur auf einem {:.1f} mm schmalen Streifen neben '
+             'der Feder, fünf Stöße waren mit ca. 18 mm² überbrückt. Jetzt läuft der Kanalgrund der vorderen Lage '
+             'hinter dem Kanal als Zunge {:.1f} x {:.1f} mm weiter, an den Seitenschenkeln in der Vertiefung ({:.1f} '
+             'mm über dem Boden bis {:.1f} mm unter dem Oberholm) und unter dem Steg. Die hintere Lage ist dort '
+             'ebenso tief und liegt außen an der Zunge, {:.1f} mm Klebespalt für 2K-Epoxid. Jeder Stoß ist auf '
+             '{:.0f} mm überbrückt, an den Seiten und oben mit ca. {:.0f} mm², unten mit den Füllstücken; '
+             'pruefen.py misst die Flächen. Der Rahmen ist dort {:.0f} mm tief wie der Steg, außen und im '
+             'Fallenraum ändert sich nichts. Verkleben: Brett abkleben, die vier vorderen Ecken mit der '
+             'Vorderseite nach unten um das Brett legen, Epoxid auf die Außenseite der Zungen, auf die Füllstücke '
+             'und dünn auf die Stöße (nicht an die Kanalseite), hintere Ecken von oben an den Zungen entlang '
+             'aufsetzen, beschweren, herausgedrücktes Epoxid sofort aus dem Kanal holen'.format(
+                 ok(mm('sr_kl_spiel') >= 0.1 and mm('sr_steg_r') <= mm('sr_grund') + 0.001 and zunge >= 6),
+                 mm('sr_grund - sr_nut_b'), mm('sr_grund'), zunge, mm('sr_kz0'), mm('holm_z0 - sr_kz1'),
+                 mm('sr_kl_spiel'), mm('sr_versatz'), mm('sr_versatz') * zunge, mm('sr_x2 - sr_x0')))
     # Spulennuten
     rest_b, rest_h = mm('span_d - bn_t'), mm('holm_h - bn_t')
     spiel = mm('(bn_b - (sr_x1 - sr_x0)) / 2')
@@ -2983,12 +3039,15 @@ def hinweise_napfspule(b):
 
     h.append('{}Druckteile Napfspule (PETG oder ASA): 8 Rahmenecken, vorn bis {:.0f} x {:.0f} x {:.1f} mm, hinten '
              'bis {:.0f} x {:.0f} x {:.1f} mm, größtes Maß {:.0f} mm. Beide Lagen mit der Vorderseite auf das '
-             'Druckbett, ohne Stützen und ohne Überhang (vorn liegt die Fase am Steg unten, die Feder ist oben; '
-             'hinten liegt die Nut unten, {:.1f} mm breit überbrückt). Ab der ersten Schicht bleibt je Schicht '
-             'eine Insel (bis Rev. 31 sprang die Düse zwischen Seitenschenkel und Steg), nur in den ersten {:.1f} '
-             'mm der hinteren Lage trennt die Nut einen {:.1f} mm schmalen Streifen ab. pruefen.py prüft den '
+             'Druckbett, ohne Stützen und ohne Überhang (vorn liegt die Fase am Steg unten, Feder und '
+             'Klebezunge sind oben; hinten liegt die Nut unten, {:.1f} mm breit überbrückt). Unten ist in jeder '
+             'Schicht eine Insel, nur in den ersten {:.1f} mm der hinteren Lage trennt die Nut einen {:.1f} mm '
+             'schmalen Streifen ab. Die oberen Ecken haben seit Rev. 35 darüber zwei Inseln (an der Seite und am '
+             'Steg), vorn ab {:.1f} mm, hinten ab {:.1f} mm Höhe: Fäden spannen sich dort innen über die Ecke, '
+             'nie über den Kanal; vor dem Kleben von den Klebeflächen abziehen. pruefen.py prüft den '
              'Überhang'.format(ok(gross <= BAURAUM_MM - 6), *(bis('vorn') + bis('hinten')), gross,
-                               mm('sr_nut_b'), mm('sr_nut_t'), mm('nw_yi - sr_nut_b - sr_iy')))
+                               mm('sr_nut_b'), mm('sr_nut_t'), mm('nw_yi - sr_nut_b - sr_iy'),
+                               mm('sr_feder_h + sr_kx1 - sr_x0'), mm('sr_x1 - sr_kx1')))
     # Abdeckstreifen (Rev. 34)
     lang = {n.rsplit('_', 1)[1]: l for n, l, _, _ in masse if 'Abdeckung' in n}
     ende = 'rechts' if NS_ENDEN_SEITE < 0 else 'links'

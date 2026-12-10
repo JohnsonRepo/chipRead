@@ -20,6 +20,9 @@ Skript) und prüft:
     45° (Brücken bis 2 mm erlaubt), und die Feder der vorderen Lage liegt
     frei in der Nut der hinteren; die Abdeckstreifen (Rev. 34) flach mit der
     Außenseite auf dem Bett
+  - die Klebeflächen zwischen den Lagen des Wickelrahmens (Rev. 35): Jeder
+    Stoß ist von einer Ecke der anderen Lage mit genug Fläche überbrückt,
+    der Rahmen hält verklebt von allein
   - dass jeder Quader, Zylinder und jedes Prisma von klein nach groß
     angegeben ist (sonst bricht Fusion bei der Bemaßung ab)
   - die Klappe des Akkufachs beim Öffnen bis 90°
@@ -464,8 +467,10 @@ def wickelrahmen_druck(b, werte):
                 p = {'x': x, 'y': y, 'z': z}
                 if not im_teil(teil, p):
                     continue
-                punkte += 1
                 darueber = dict(p, x=w['sr_x1'] - 0.05)
+                if im_teil(teil, darueber):
+                    continue            # in der Klebezunge (Rev. 35), dort geht die Feder auf
+                punkte += 1
                 ziele = [n for n, (lo, hi) in boxen.items()
                          if lo['y'] <= y <= hi['y'] and lo['z'] <= z <= hi['z']]
                 if any(im_teil(hinten[n], p) for n in ziele):
@@ -478,6 +483,86 @@ def wickelrahmen_druck(b, werte):
     print('  Feder ({} Punkte): {} stecken in der hinteren Lage, {} ohne hintere Ecke darüber{}'.format(
         punkte, stecken, frei, '' if not (stecken or frei) and punkte else '  FEHLER'))
     return anzahl + (1 if stecken or frei or not punkte else 0)
+
+
+KLEBE_MIN = 150.0               # mm² je Brücke zwischen den Lagen (unten hielt Rev. 34 mit ca. 270)
+
+
+def klebeflaechen(b, werte):
+    """Klebeflächen zwischen den Lagen des Wickelrahmens (Rev. 35). Gezählt
+    werden Flächen, an denen eine vordere und eine hintere Ecke höchstens
+    sr_kl_spiel auseinanderliegen: Rückseite von Kanalgrund und Füllstücken
+    (x = sr_kx1), Klebezunge an den Seitenschenkeln (|y| = nw_yi) und unter
+    dem Steg (z = nw_oi). Raster 0,1 mm quer, 1 mm längs. Die Ecken bilden
+    einen Ring: Jede muss mit zwei Ecken der anderen Lage je mindestens
+    KLEBE_MIN mm² teilen, und alle hängen zusammen. Gibt die Zahl der Fehler
+    zurück."""
+    w = werte
+    rahmen = {n: t for n, t in sorted(b.teile.items()) if n.startswith(('Wickelrahmen_vorn_', 'Wickelrahmen_hinten_'))}
+    vorn = {n: (t, aabb(t)) for n, t in rahmen.items() if '_vorn_' in n}
+    hinten = {n: (t, aabb(t)) for n, t in rahmen.items() if '_hinten_' in n}
+    d, spalt = 0.05, w.get('sr_kl_spiel', 0.0)
+
+    def stufen(a, b_, s):
+        return [a + (k + 0.5) * s for k in range(int(round((b_ - a) / s)))]
+
+    def wer(teile, p):
+        for n, (t, (lo, hi)) in teile.items():
+            if all(lo[m] <= p[m] <= hi[m] for m in 'xyz') and im_teil(t, p):
+                return n
+        return None
+
+    flaeche = {}
+
+    def zaehlen(punkte, achse, ebene, vz, a):
+        # punkte: Dicts ohne `achse`; vorn liegt auf der Seite -vz der Ebene, hinten auf +vz
+        for p in punkte:
+            nv = wer(vorn, dict(p, **{achse: ebene - vz * d}))
+            if not nv:
+                continue
+            nh = wer(hinten, dict(p, **{achse: ebene + vz * (spalt + d)}))
+            if nh is None and spalt > 0:
+                nh = wer(hinten, dict(p, **{achse: ebene + vz * d}))
+            if nh:
+                flaeche[(nv, nh)] = flaeche.get((nv, nh), 0.0) + a
+
+    sy, sz, x0, x2 = w['sr_y'], w['sr_z2'], w['sr_kx1'], w['sr_x2']
+    # Rückseite von Kanalgrund und Füllstücken: oben, unten, an den Seiten dazwischen
+    zaehlen(({'y': y, 'z': z} for z in stufen(w['sr_fz1'] - 1, sz, 0.1) for y in stufen(-sy, sy, 1.0)),
+            'x', x0, 1, 0.1)
+    zaehlen(({'y': y, 'z': z} for z in stufen(w['sr_z0'], w['sr_fz0'] + 1, 0.1) for y in stufen(-sy, sy, 1.0)),
+            'x', x0, 1, 0.1)
+    for vz in (1, -1):
+        zaehlen(({'y': vz * y, 'z': z} for y in stufen(w['sr_iy'], sy, 0.1)
+                 for z in stufen(w['sr_fz0'] + 1, w['sr_fz1'] - 1, 1.0)), 'x', x0, 1, 0.1)
+    # Klebezunge an den Seitenschenkeln und unter dem Steg
+    for vz in (1, -1):
+        zaehlen(({'x': x, 'z': z} for x in stufen(x0, x2, 0.1) for z in stufen(w['sr_z0'], sz, 1.0)),
+                'y', vz * w['nw_yi'], vz, 0.1)
+    zaehlen(({'x': x, 'y': y} for x in stufen(x0, x2, 0.1) for y in stufen(-sy, sy, 1.0)), 'z', w['nw_oi'], 1, 0.1)
+
+    kurz = lambda n: n.replace('Wickelrahmen_', '')
+    print('\nKlebeflächen zwischen den Lagen des Wickelrahmens (Spalt bis {:.1f} mm, Brücke mindestens {:.0f} '
+          'mm²):'.format(spalt, KLEBE_MIN))
+    for (nv, nh), a in sorted(flaeche.items()):
+        print('  {:20s} an {:22s} {:6.0f} mm²{}'.format(kurz(nv), kurz(nh), a, '' if a >= KLEBE_MIN else '  (schwach)'))
+    # Ring: jede Ecke mit zwei starken Brücken, alles verbunden
+    stark = [k for k, a in flaeche.items() if a >= KLEBE_MIN]
+    grad = {n: sum(1 for k in stark if n in k) for n in rahmen}
+    nachbarn = {n: {m for k in stark if n in k for m in k if m != n} for n in rahmen}
+    erreicht, offen = set(), [next(iter(rahmen))]
+    while offen:
+        n = offen.pop()
+        if n not in erreicht:
+            erreicht.add(n)
+            offen.extend(nachbarn[n] - erreicht)
+    fehler = [kurz(n) for n, g in grad.items() if g < 2]
+    ganz = len(erreicht) == len(rahmen)
+    print('  Ring: {} Ecken, {} Brücken ab {:.0f} mm², kleinste {:.0f} mm², {}{}'.format(
+        len(rahmen), len(stark), KLEBE_MIN, min(flaeche[k] for k in stark) if stark else 0,
+        'alle verbunden' if ganz else 'NICHT verbunden',
+        '' if ganz and not fehler else '  FEHLER (zu wenig Brücken: {})'.format(', '.join(fehler) or '-')))
+    return 0 if ganz and not fehler else 1
 
 
 def modell_pruefen(kf, ev, werte):
@@ -498,6 +583,7 @@ def modell_pruefen(kf, ev, werte):
     fehler += spule_in_nut(b)
     fehler += einsetzen(b, werte)
     fehler += wickelrahmen_druck(b, werte)
+    fehler += klebeflaechen(b, werte)
     fehler += klappe_pruefen(b, werte)
 
     print('\nDruckteile (AABB in mm):')
