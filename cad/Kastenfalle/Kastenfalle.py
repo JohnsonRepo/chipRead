@@ -22,7 +22,8 @@
 #     Dach, das Elektronikgehäuse mit Deckel und Klappe auf zwei Füßen, die
 #     Kamerahaube darunter, der Wickelrahmen der Napfspule aus zwei Lagen
 #     mit je vier Ecken und versetzten Stößen (Wickelrahmen_vorn_,
-#     Wickelrahmen_hinten_, hinten oben ein Steg unter dem Dach), die
+#     Wickelrahmen_hinten_, hinten oben ein Steg unter dem Dach) mit zwei
+#     Abdeckstreifen für die Seitenschenkel (Wickelrahmen_Abdeckung_), die
 #     Abdeckungen der Lichtschranken und die Bohrlehren (PLA, ausgeblendet).
 #   - Kaufteile: Riegelstift (Stahl), zwei Steckbolzen (Stahl), Scharnierstift.
 #   - Elektronik: REF_-Platzhalter der Schaltung aus docs/10 (Akku, Akkuplatte,
@@ -91,7 +92,7 @@
 import adsk.core, adsk.fusion, traceback, math, os
 
 SKRIPT_NAME = 'Kastenfalle'   # = Dateiname des Skripts
-REVISION = 33                 # bei jeder Änderung hochzählen
+REVISION = 34                 # bei jeder Änderung hochzählen
 # r2: Dach aus Polycarbonat statt Spanplatte, getragen von zwei Dachleisten
 #     (Spanplatte) oben innen. Lüftungslöcher nur noch in Polycarbonat
 #     (Seitenwände und Dach), Ø 10 statt 8, höchstens 30 mm. Rückwand ohne Löcher.
@@ -324,6 +325,15 @@ REVISION = 33                 # bei jeder Änderung hochzählen
 #     Spulennuten in Boden und Oberholmen werden 1 mm tiefer (14,5 statt 13,5 mm), unter
 #     bzw. über ihnen bleiben 4,5 statt 5,5 mm Holz. Breiter (x) geht der Kanal nicht, ohne
 #     die 6-mm-Spulennut zu verbreitern.
+# r34: Abdeckstreifen für die Seitenschenkel (10.12.2026, Wunsch des Entwicklers: den Kanal
+#     nach dem Vergießen abdecken). Nur an den Seiten ist dafür Platz: unten liegt der Kanal
+#     auf dem Grund der Bodennut, oben 0,5 mm unter dem Grund der Oberholmnut, am Steg unter
+#     dem Dach. Je Seite ein flacher Streifen (Wickelrahmen_Abdeckung_links/_rechts) über
+#     die ganze Außenseite des Schenkels, mit einer Rippe, die in den Kanal greift und den
+#     Streifen ausrichtet. Er reicht von sr_abd_luft über dem Boden bis sr_abd_luft unter
+#     den Oberholm, auf der Seite der Spulenenden nur bis sr_abd_ende unter ihre
+#     Austrittsstelle. In das frische Silikon gedrückt, flach gedruckt (Außenseite auf
+#     dem Bett, Rippe oben). Am Holz und am Rahmen ändert sich nichts.
 
 BAURAUM_MM = 256.0            # Bambu Lab A1
 EPS = 1e-6                    # cm
@@ -457,6 +467,11 @@ PARAMETER = [
     ('sr_feder_h',      '0.4 mm',  'mm', 'Wickelrahmen: Feder hoch (zwei Schichten), greift in die Nut der hinteren Lage'),
     ('sr_feder_spiel',  '0.15 mm', 'mm', 'Wickelrahmen: Spiel der Feder in der Nut je Seite (wie die Flachdübel aus Rev. 31)'),
     ('sr_versatz',      '30 mm',   'mm', 'Wickelrahmen: Stöße der hinteren Lage so weit neben denen der vorderen'),
+    ('sr_abd_d',        '1.2 mm',  'mm', 'Abdeckstreifen der Seitenschenkel dick (Rev. 34), liegt außen auf dem Kanal'),
+    ('sr_abd_rippe',    '0.5 mm',  'mm', 'Abdeckstreifen: Rippe greift so tief in den Kanal und richtet ihn aus'),
+    ('sr_abd_spiel',    '0.3 mm',  'mm', 'Abdeckstreifen: Rippe je Seite so viel schmaler als der Kanal'),
+    ('sr_abd_luft',     '1.5 mm',  'mm', 'Abdeckstreifen: Enden so weit über dem Boden bzw. unter dem Oberholm'),
+    ('sr_abd_ende',     '3 mm',    'mm', 'Abdeckstreifen auf der Seite der Spulenenden: endet so weit unter ihnen'),
     # Lichtschranken A (Eingang) und B (Napf), Sender und Empfänger außen
     ('ls_abst',   '100 mm', 'mm', 'Lichtschranke B vor dem Heckbrett'),
     ('ls_a_x',    '175 mm', 'mm', 'Lichtschranke A hinter dem Stirnbrett, startet die Videoaufnahme (docs/10)'),
@@ -717,6 +732,9 @@ ABGELEITET = [
     ('sr_ende_z',   'holm_z0 - sr_ende_ab',         'Spulenenden (z): verlassen den Kanal am rechten Schenkel, unter dem Oberholm'),
     ('sr_nut_b',    'sr_feder_b + 2 * sr_feder_spiel', 'Nut in der Vorderseite der hinteren Lage breit, endet bündig am Kanalgrund'),
     ('sr_nut_t',    'sr_feder_h + 0.2 mm',          'Nut in der hinteren Lage tief: 0,2 mm Luft über der Feder für Epoxid'),
+    ('sr_abd_z0',   'sr_abd_luft',                  'Abdeckstreifen unten (z), über dem Boden'),
+    ('sr_abd_z1',   'holm_z0 - sr_abd_luft',        'Abdeckstreifen oben (z), unter dem Oberholm'),
+    ('sr_abd_ze',   'sr_ende_z - sr_abd_ende',      'Abdeckstreifen oben auf der Seite der Spulenenden (z), unter ihrer Austrittsstelle'),
 ]
 
 # Stellungen, die von abgeleiteten Größen abhängen (werden zuletzt angelegt).
@@ -1826,6 +1844,12 @@ def sr_bereich(vz, lage, hinten=False):
     return sr_bis(vz, jy, 'sr_y'), z
 
 
+def sr_abd_oben(vz):
+    """Oberkante des Abdeckstreifens auf der Seite vz (Rev. 34): auf der Seite
+    der Spulenenden unter ihrer Austrittsstelle, sonst unter dem Oberholm."""
+    return 'sr_abd_ze' if vz == NS_ENDEN_SEITE else 'sr_abd_z1'
+
+
 def sr_quer(vz, innen, aussen):
     """|y| von `innen` bis `aussen` auf der Seite vz (+1 links, -1 rechts) als
     (y0, y1), klein vor groß."""
@@ -1967,6 +1991,17 @@ def wickelrahmen_bauen(b):
             for k, (y0, y1, z0, z1) in enumerate(gerade):
                 b.quader('{}{}_{}'.format(t, teil, k + 1), fx[0], fx[1], y0, y1, z0, z1, op, t)
             b.prisma(t + teil + '_Ecke', 'x', bogen, fx[0], fx[1], op, t)
+
+    # Abdeckstreifen der Seitenschenkel (Rev. 34): außen auf dem Kanal, die Rippe greift
+    # in den Kanal. Auf der Seite der Spulenenden endet er unter ihrer Austrittsstelle
+    for seite, vz in (('links', 1), ('rechts', -1)):
+        t = 'Wickelrahmen_Abdeckung_' + seite
+        z1 = sr_abd_oben(vz)
+        y = sr_quer(vz, 'sr_y', 'sr_y + sr_abd_d')
+        b.quader(t, 'sr_x0', 'sr_x1', y[0], y[1], 'sr_abd_z0', z1, NEU, t)
+        y = sr_quer(vz, 'sr_y - sr_abd_rippe', 'sr_y')
+        b.quader(t + '_Rippe', 'sr_kx0 + sr_abd_spiel', 'sr_kx1 - sr_abd_spiel', y[0], y[1], 'sr_abd_z0', z1,
+                 DAZU, t)
 
     # Wicklung als Platzhalter (Kupfer), am Grund des Kanals
     b.quader('REF_Napfspule', 'sr_kx0', 'sr_kx1', '-nw_ya', 'nw_ya', 'nw_ua', 'nw_oa', NEU, 'REF_Napfspule')
@@ -2771,6 +2806,9 @@ def napfspule_masse(b):
                   'sr_kx1 + sr_feder_h - sr_x0')
             d = (mm(dx), mm(by[1]) - mm(by[0]), mm(bz[1]) - mm(bz[0]))
             out.append(('Wickelrahmen_{}_{}'.format(lage_x, name),) + tuple(sorted(d, reverse=True)))
+    for seite, vz in (('links', 1), ('rechts', -1)):
+        d = (mm('sr_x1 - sr_x0'), mm('sr_abd_d + sr_abd_rippe'), mm(sr_abd_oben(vz)) - mm('sr_abd_z0'))
+        out.append(('Wickelrahmen_Abdeckung_' + seite,) + tuple(sorted(d, reverse=True)))
     return out
 
 
@@ -2937,7 +2975,7 @@ def hinweise_napfspule(b):
              '{:.0f} mm hinter dem Stirnbrett'.format(mm('ls_x - ns_x'), 100 * fb,
                                                       mm('innen_l - napf_x - napf_d / 2'), mm('ls_a_x')))
     masse = napfspule_masse(b)
-    gross = max(l for _, l, _, _ in masse)
+    gross = max(l for n, l, _, _ in masse if 'Abdeckung' not in n)
 
     def bis(lage_x):
         m = [d for d in masse if '_{}_'.format(lage_x) in d[0]]
@@ -2951,6 +2989,24 @@ def hinweise_napfspule(b):
              'mm der hinteren Lage trennt die Nut einen {:.1f} mm schmalen Streifen ab. pruefen.py prüft den '
              'Überhang'.format(ok(gross <= BAURAUM_MM - 6), *(bis('vorn') + bis('hinten')), gross,
                                mm('sr_nut_b'), mm('sr_nut_t'), mm('nw_yi - sr_nut_b - sr_iy')))
+    # Abdeckstreifen (Rev. 34)
+    lang = {n.rsplit('_', 1)[1]: l for n, l, _, _ in masse if 'Abdeckung' in n}
+    ende = 'rechts' if NS_ENDEN_SEITE < 0 else 'links'
+    andere = 'links' if ende == 'rechts' else 'rechts'
+    luft_draht = mm('sr_y - sr_abd_rippe - nw_ya')
+    h.append('{}Abdeckstreifen (Rev. 34): je Seitenschenkel einer, {:.1f} mm breit (die ganze Außenseite), {:.1f} '
+             'mm dick, {} {:.0f} mm lang, {} {:.0f} mm (endet {:.0f} mm unter den Spulenenden). Eine Rippe {:.1f} x '
+             '{:.1f} mm greift in den Kanal und richtet ihn aus (je Seite {:.1f} mm Luft, {:.1f} mm über dem '
+             'Platz der Wicklung). Er sitzt außen in der Vertiefung, {:.1f} mm über dem Boden bis {:.1f} mm unter '
+             'dem Oberholm: Unterkante {:.1f} mm über der Unterkante des Rahmens anzeichnen. Nach dem letzten '
+             'Messen den Kanal mit Silikon füllen, den Streifen mit der Rippe hineindrücken, mit Klebeband halten, '
+             'herausgedrücktes Silikon abziehen. Unten deckt die Bodennut den Kanal ab, oben die Oberholmnut, am '
+             'Steg das Dach. Flach drucken, Außenseite auf dem Bett, Rippe oben, ohne Stützen'.format(
+                 ok(mm('sr_abd_spiel') > 0 and luft_draht >= 0.3 and mm('sr_ende_z - sr_abd_ze') >= 2
+                    and max(lang.values()) <= BAURAUM_MM - 6 and mm('aussen_y - sr_y - sr_abd_d') >= 10),
+                 mm('sr_x1 - sr_x0'), mm('sr_abd_d'), andere, lang[andere], ende, lang[ende], mm('sr_abd_ende'),
+                 mm('ns_t - 2 * sr_abd_spiel'), mm('sr_abd_rippe'), mm('sr_abd_spiel'), luft_draht,
+                 mm('sr_abd_z0'), mm('holm_z0 - sr_abd_z1'), mm('sr_abd_z0 - sr_z0')))
     return h
 
 

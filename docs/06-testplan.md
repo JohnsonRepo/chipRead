@@ -335,7 +335,7 @@ Rev. 32: Der Wickelrahmen besteht aus zwei Lagen, verbunden durch eine Feder 0,6
 
 | Datum | Teil | Ergebnis | neuer Wert im Skript |
 |---|---|---|---|
-| offen | Stück vordere und hintere Lage (PETG oder ASA, ohne Stützen): Feder in die Nut stecken, Kanalbreite (Soll 3,0 mm) und Kanaltiefe (Soll 4,0 mm vom Kanalgrund bis zur Kante, Rev. 33) messen, Fäden und Oberfläche im Kanal ansehen | – | klemmt die Feder: `sr_feder_spiel` (0,15) erhöhen, wackelt sie deutlich: verringern; Kanal zu schmal: Kanalbreite `ns_t` prüfen (Platz für den Draht 3 × 3 mm, Rev. 33) |
+| offen | Stück vordere und hintere Lage (PETG oder ASA, ohne Stützen): Feder in die Nut stecken, Kanalbreite (Soll 3,0 mm) und Kanaltiefe (Soll 4,0 mm vom Kanalgrund bis zur Kante, Rev. 33) messen, Fäden und Oberfläche im Kanal ansehen; dazu ein Stück Abdeckstreifen (Rev. 34): Rippe in den Kanal stecken | – | klemmt die Feder: `sr_feder_spiel` (0,15) erhöhen, wackelt sie deutlich: verringern; Kanal zu schmal: Kanalbreite `ns_t` prüfen (Platz für den Draht 3 × 3 mm, Rev. 33); Rippe klemmt: `sr_abd_spiel` (0,3) erhöhen |
 
 ## Leitwände: Passprobe
 

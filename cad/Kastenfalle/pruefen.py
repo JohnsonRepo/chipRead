@@ -18,7 +18,8 @@ Skript) und prüft:
   - den Druck des Wickelrahmens (Rev. 32): beide Lagen mit der Vorderseite
     auf dem Bett, in Querschnitten durch die Schenkel kein Überhang über
     45° (Brücken bis 2 mm erlaubt), und die Feder der vorderen Lage liegt
-    frei in der Nut der hinteren
+    frei in der Nut der hinteren; die Abdeckstreifen (Rev. 34) flach mit der
+    Außenseite auf dem Bett
   - dass jeder Quader, Zylinder und jedes Prisma von klein nach groß
     angegeben ist (sonst bricht Fusion bei der Bemaßung ab)
   - die Klappe des Akkufachs beim Öffnen bis 90°
@@ -379,25 +380,30 @@ def wickelrahmen_druck(b, werte):
     S, H, BRUECKE = 0.1, 0.2, 2.0
     seitlich = int(round(H / S))            # 45°
     w = werte
-    rahmen = {n: t for n, t in sorted(b.teile.items()) if n.startswith('Wickelrahmen_')}
+    rahmen = {n: t for n, t in sorted(b.teile.items()) if n.startswith(('Wickelrahmen_vorn_', 'Wickelrahmen_hinten_'))}
     hinten = {n: t for n, t in rahmen.items() if n.startswith('Wickelrahmen_hinten_')}
+    streifen = {n: t for n, t in sorted(b.teile.items()) if n.startswith('Wickelrahmen_Abdeckung_')}
     baender = {'y': [(w['sr_fy'] - 1, w['sr_y'] + 1), (-w['sr_y'] - 1, -w['sr_fy'] + 1)],
                'z': [(w['sr_z0'] - 1, w['sr_fz0'] + 1), (w['sr_fz1'] - 1, w['sr_z2'] + 1)]}
 
-    def ueberhang(teil):
+    def ueberhang(teil, achse='x', richtung=1, baender=baender):
+        # Druckrichtung entlang `achse`, das Bett liegt bei der kleinsten (richtung +1)
+        # bzw. größten Koordinate (-1). Ohne Bänder wird der ganze Querschnitt geprüft
         lo, hi = aabb(teil)
-        schichten = [lo['x'] + H / 2 + k * H for k in range(int(round((hi['x'] - lo['x']) / H)))]
+        start = lo[achse] if richtung > 0 else hi[achse]
+        schichten = [start + richtung * (H / 2 + k * H) for k in range(int(round((hi[achse] - lo[achse]) / H)))]
         fehler = []
+        andere = [m for m in 'xyz' if m != achse]
         # quer: Achse im Schnitt (u), fest: Lage des Schnitts längs des Schenkels
-        for quer, fest in (('y', 'z'), ('z', 'y')):
+        for quer, fest in ((andere[0], andere[1]), (andere[1], andere[0])):
             for k in range(1, 10):
                 f = lo[fest] + (hi[fest] - lo[fest]) * k / 10.0
-                for u0, u1 in baender[quer]:
+                for u0, u1 in (baender[quer] if baender else [(lo[quer], hi[quer])]):
                     u0, u1 = max(u0, lo[quer]), min(u1, hi[quer])
                     if u1 - u0 < S:
                         continue
                     us = [u0 + (i + 0.5) * S for i in range(int((u1 - u0) / S))]
-                    feld = [[im_teil(teil, {'x': x, quer: u, fest: f}) for u in us] for x in schichten]
+                    feld = [[im_teil(teil, {achse: x, quer: u, fest: f}) for u in us] for x in schichten]
                     for j in range(1, len(schichten)):
                         unten, reihe = feld[j - 1], feld[j]
                         n = len(us)
@@ -414,7 +420,7 @@ def wickelrahmen_druck(b, werte):
                                         break
                                     m += schritt
                             if len(stuetze) < 2:
-                                fehler.append((schichten[j] - lo['x'], quer, us[i], fest, f))
+                                fehler.append((abs(schichten[j] - start), quer, us[i], fest, f))
         return fehler
 
     print('\nDruck des Wickelrahmens (Vorderseite auf dem Bett, Schnitte quer zu den Schenkeln):')
@@ -428,6 +434,18 @@ def wickelrahmen_druck(b, werte):
                   'FEHLER'.format(name, len(f), h, q, u, fe, fw))
         else:
             print('  {:34s} kein Überhang'.format(name))
+    # Abdeckstreifen (Rev. 34): flach, die Außenseite auf dem Bett, die Rippe oben
+    for name, teil in streifen.items():
+        lo, _ = aabb(teil)
+        f = ueberhang(teil, 'y', -1 if lo['y'] > 0 else 1, None)
+        if f:
+            anzahl += 1
+            print('  {:34s} {} Punkte hängen über (Außenseite auf dem Bett)  FEHLER'.format(name, len(f)))
+        else:
+            print('  {:34s} kein Überhang (Außenseite auf dem Bett, Rippe oben)'.format(name))
+    if len(streifen) != 2:
+        anzahl += 1
+        print('  Abdeckstreifen: {} statt 2  FEHLER'.format(len(streifen)))
 
     # Feder der vorderen Lage in der Nut der hinteren
     stecken, frei, punkte = 0, 0, 0
