@@ -13,7 +13,7 @@ Status: **vorhanden**, **bestellt**, **kaufen**, **drucken** (Bambu A1, PETG ode
 | 1 | Testmodul | DONGKER 26 × 26 mm mit Antenne | **bestellt**, nur für Tischtest und Testbox |
 | 2 | Lesemodule mit Antenne 100 × 100 mm | Typ, Spannung und Induktivität unbekannt | **vorhanden** (31.10.2026). Stufe 1 der Kastenfalle: Dach- und Seitenantenne ([08](../docs/08-erkennung-und-chippruefung.md)). Maße messen und im CAD eintragen (`mod_*`) |
 | 1 | Raspberry Pi Zero 2 W (U6) | | **vorhanden** |
-| 1 | LTE-Modem (U5) | Waveshare SIM7600G-H-4G-HAT mit LTE-Antenne | **vorhanden**. Power-LED ablöten |
+| 1 | LTE-Modem (U5) | Waveshare SIM7600G-H-4G-HAT mit LTE-Antenne | **vorhanden** ist die Version (B): nur USB, keine 12-polige Leiste ([15](../docs/15-steuerplatine.md)). Für die Steuerplatine bestellt (10.12.2026): SIM7600E LTE Cat-1 HAT, normales HAT mit 12-poliger Leiste. Power-LED ablöten |
 | 1 | Kamera | Arducam B0423: 2 MP, IMX462 (Starlight), motorisierter IR-Sperrfilter, Objektiv M12 | **kaufen** (Entscheidung 12.11.2026). Die Kamerahaube ist ab Rev. 18 dafür ausgelegt, Platine 38 × 38 mm. IR-Sperrfilter dauerhaft offen ([10](../docs/10-schaltung.md#kamera-und-ir-strahler)). Maße messen und im CAD eintragen (`kam_*`) |
 | 1 | Funkempfänger 433 MHz mit Lerncode (U7) | QIACHIP RX480E-4 | **kaufen** |
 | 2 | Handsender 433 MHz | QIACHIP TX118SA-4 | **kaufen**, einer als Reserve |

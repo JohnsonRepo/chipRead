@@ -257,6 +257,7 @@ Wie Modus 1 der Vereinsfalle: Eine Person beobachtet die Falle und löst selbst 
 
 ### Pi und HAT
 
+- **Hinweis (10.12.2026):** Vorhanden ist die Version (B) des HATs. Sie steckt per Federstiften unter dem Pi Zero, hat aber keine 12-polige Leiste: RI und DTR fehlen (Schaltplan, siehe [15](15-steuerplatine.md)).
 - **Das HAT sitzt neben dem Pi, nicht darauf.** Aufgesteckt teilen sich beide die 5-V-Leitung der Stiftleiste, dann liefe der Pi in der Bereitschaft mit. Getrennt bekommt das HAT die 5 V direkt vom Wandler, über beide 5-V-Pins (2 und 4) und zwei GND-Pins seiner Buchsenleiste oder angelötet. Der Pi bekommt seine 5 V über Q6. **1000 µF / 10 V (low ESR)** direkt am HAT fangen die Sendespitzen des Modems ab (bis ca. 2 A). Leitungen kurz und dick (0,5 mm²).
 - **Modem über USB anschließen:** Micro-USB-OTG-Kabel von der Datenbuchse des Pi („USB“) zur Buchse „USB“ des HATs. Das Modem erscheint dann als Netzwerkadapter (RNDIS- oder QMI-Modus, Anleitungen im Waveshare-Wiki). Die UART des Pi bleibt frei für den ESP32.
 - **Steuerleitungen** vom HAT zum ESP32 über die 12-polige Leiste des HATs. Laut Schaltplan liegen RI und DTR dort auf 3,3-V-Pegel:
