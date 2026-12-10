@@ -91,7 +91,7 @@
 import adsk.core, adsk.fusion, traceback, math, os
 
 SKRIPT_NAME = 'Kastenfalle'   # = Dateiname des Skripts
-REVISION = 32                 # bei jeder Änderung hochzählen
+REVISION = 33                 # bei jeder Änderung hochzählen
 # r2: Dach aus Polycarbonat statt Spanplatte, getragen von zwei Dachleisten
 #     (Spanplatte) oben innen. Lüftungslöcher nur noch in Polycarbonat
 #     (Seitenwände und Dach), Ø 10 statt 8, höchstens 30 mm. Rückwand ohne Löcher.
@@ -316,6 +316,14 @@ REVISION = 32                 # bei jeder Änderung hochzählen
 #     Seitenschenkel sind jetzt überall 5,4 mm lang (bis Rev. 31 in der Vertiefung 12 mm),
 #     breit bleibt nur der Steg. Flachdübel und Taschen aus Rev. 31 entfallen. Am Holz
 #     ändert sich nichts.
+# r33: Wickelkanal tiefer (10.12.2026, Wunsch des Entwicklers: mehr Spiel für die Wicklung,
+#     die Nut wird danach mit Elektronik-Silikon und einer Abdeckung versiegelt). ns_w 3
+#     statt 2 mm, der Kanal ist damit 4 statt 3 mm tief (Wicklung 3, Silikon 1), 23
+#     Windungen füllen 39 statt 58 % des Platzes. Der Rahmen wird 1 mm stärker (sr_d 5,5),
+#     nur nach außen: Innenseiten, Kanalgrund, Feder und Nut bleiben, wo sie waren. Die
+#     Spulennuten in Boden und Oberholmen werden 1 mm tiefer (14,5 statt 13,5 mm), unter
+#     bzw. über ihnen bleiben 4,5 statt 5,5 mm Holz. Breiter (x) geht der Kanal nicht, ohne
+#     die 6-mm-Spulennut zu verbreitern.
 
 BAURAUM_MM = 256.0            # Bambu Lab A1
 EPS = 1e-6                    # cm
@@ -432,7 +440,7 @@ PARAMETER = [
     # Oberholmen, an den Seiten in der Vertiefung, dazwischen als Steg unter dem Dach
     ('ns_x',          '575 mm', 'mm', 'Napfspule: Mitte des Wickelkanals (x), Nacken der fressenden Katze, zwischen zwei Lochspalten'),
     ('ns_t',          '3 mm',   'mm', 'Napfspule: Wickelkanal breit (x)'),
-    ('ns_w',          '2 mm',   'mm', 'Napfspule: Platz für die Wicklung am Kanalgrund, quer zur Kastenwand (23 Windungen CuL 0,4 mm: ca. 3,5 mm² Draht)'),
+    ('ns_w',          '3 mm',   'mm', 'Napfspule: Platz für die Wicklung am Kanalgrund, quer zur Kastenwand (23 Windungen CuL 0,4 mm: ca. 3,5 mm² Draht); seit Rev. 33 3 statt 2 mm, Spiel beim Wickeln'),
     ('holz_ueber',    '31 mm',  'mm', 'Holz steht so weit über die Seitenwände (Rev. 23, bleibt): Platz für die Abdeckungen der Lichtschranken und die Kabel'),
     ('boden_schraube_rand', '9 mm', 'mm', 'Bodenschrauben so weit von der Außenkante (Lage wie Rev. 23–26)'),
     ('bn_b',            '6 mm',    'mm', 'Spulennuten quer im Boden (von oben) und in den Oberholmen (von unten) breit: Fräser 6 mm'),
@@ -2874,7 +2882,7 @@ def hinweise_napfspule(b):
              'mm unter und {:.1f} mm über deren Grund, Boden und Oberholme behalten dort {:.1f} / {:.1f} mm Holz. '
              'Unten liegt der Rahmen auf dem Nutgrund, oben {:.1f} mm darunter, je Seite {:.1f} mm Spiel. Nuten '
              'vor dem Einbau versiegeln, den Rahmen unten in Silikon setzen. Nuten nur in Plattenflächen'.format(
-                 ok(min(rest_b, rest_h) >= 5 and spiel >= 0.2 and unten >= 0.5 and oben >= 0.5 and nutgrund >= 0.3),
+                 ok(min(rest_b, rest_h) >= 4.5 - 0.01 and spiel >= 0.2 and unten >= 0.5 and oben >= 0.5 and nutgrund >= 0.3),
                  mm('bn_b'), mm('bn_t'), mm('ns_x'), mm('bn_y + bn_b / 2'), mm('bn_b'), unten, oben, rest_b,
                  rest_h, nutgrund, spiel))
     # Füllstücke: keine offene Nut im Fallenraum

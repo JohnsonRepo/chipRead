@@ -56,9 +56,10 @@ G_B, G_H, G_Z0 = 358, 363, -9.5
 
 # Napfspule Rev. 30: Wickelrahmen um den Kasten, unten in der Nut oben im Boden, oben in
 # den Nuten der Oberholme, Seiten in der Vertiefung. Drahtmitte (CAD: nw_yi/nw_oi/nw_ui
-# + ns_w/2; Rev. 28 im Ring: 407 x 295, Mitte 125; Rev. 29: 406 x 294, Mitte 131)
+# + ns_w/2; Rev. 28 im Ring: 407 x 295, Mitte 125; Rev. 29: 406 x 294, Mitte 131;
+# Rev. 30 bis 32: 346 x 253,5, seit Rev. 33 ist der Wickelraum 3 statt 2 mm tief)
 NS_X = 575                   # Ebene zwischen den Lüftungsspalten bei 550 und 600 mm
-NS_B, NS_H, NS_ZM = 346, 253.5, 115.25
+NS_B, NS_H, NS_ZM = 347, 254.5, 115.25
 
 TELEGRAMM_MS = 128 / (134.2e3 / 32) * 1e3
 
