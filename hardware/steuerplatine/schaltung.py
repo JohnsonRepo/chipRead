@@ -47,7 +47,9 @@ _R_MPN = {"0": "0R", "4.7": "4R7", "33": "33R", "47": "47R", "68": "68R", "100":
 def R(ref, wert, a, b, block, fp=R0603, dnp=False, beschreibung=""):
     gr = {R0603: "0603", R1206: "1206", R2512: "2512"}[fp]
     code = _R_MPN.get(wert, wert)
-    mpn = "RC{}FR-07{}L".format(gr, code.replace("R", "R").replace("K", "K"))
+    # Verpackung: 0603 und 1206 auf Papiergurt (R), 2512 nur auf Blistergurt (K). RC2512FR-... gibt es nicht.
+    pack = "K" if gr == "2512" else "R"
+    mpn = "RC{}F{}-07{}L".format(gr, pack, code)
     teil(ref, "Device:R", wert, fp, {"1": a, "2": b}, block, mpn=mpn, hersteller="Yageo",
          beschreibung=beschreibung or "Widerstand {} 1 %".format(wert), dnp=dnp)
 

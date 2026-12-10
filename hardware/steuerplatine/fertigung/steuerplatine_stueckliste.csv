@@ -50,7 +50,7 @@ Item,Designator,Quantity,Manufacturer Name,Manufacturer Part Number,Description,
 49,"R4, R10, R21, R30, R34, R36, R48, R50, R52, R53, R56, R58, R64, R65",14,Yageo,RC0603FR-07100KL,Widerstand 100k,R_0603_1608Metric,SMD
 50,R51,1,Yageo,RC1206FR-07330RL,330 – Vorwiderstand Leuchtring (für LED mit und ohne eigenen Vorwiderstand),R_1206_3216Metric,SMD
 51,R6,1,Yageo,RC0603FR-074R7L,4.7 – Filter VDD des EM4095,R_0603_1608Metric,SMD
-52,"R7, R8",2,Yageo,RC2512FR-0747RL,"47 – Vorwiderstand Antenne (2 x 47 = 23,5 Ω)",R_2512_6332Metric,SMD
+52,"R7, R8",2,Yageo,RC2512FK-0747RL,"47 – Vorwiderstand Antenne (2 x 47 = 23,5 Ω)",R_2512_6332Metric,SMD
 53,SW1,1,Omron,B3U-1000P,RESET – Taster Reset,SW_SPST_B3U-1000P,SMD
 54,SW2,1,Omron,B3U-1000P,BOOT – Taster Boot,SW_SPST_B3U-1000P,SMD
 55,U1,1,Diodes Inc.,AP63203WU-7,"AP63203WU-7 – Step-down 3,3 V 2 A, 22 µA Ruhestrom",TSOT-23-6,SMD

@@ -28227,7 +28227,7 @@
 				)
 			)
 		)
-		(property "MPN" "RC2512FR-0747RL"
+		(property "MPN" "RC2512FK-0747RL"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -31265,7 +31265,7 @@
 				)
 			)
 		)
-		(property "MPN" "RC2512FR-0747RL"
+		(property "MPN" "RC2512FK-0747RL"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)

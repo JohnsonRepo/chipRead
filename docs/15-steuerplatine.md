@@ -2,7 +2,7 @@
 
 Eigene Platine für die Kastenfalle: Chip-Leser, Steuerung, Kamera und Modem auf einer Leiterplatte. Bestellt wird bei PCBWay (bestückt). Ausgangspunkt ist der Entwurf `em4095-esp32-134khz-reader` (Rev 2.0 vom 01.12.2026, Kopie in `hardware/em4095_vorlage_rev2`). Davon bleiben das EM4095-Symbol, der Schwingkreis-Aufbau und die Magnetstufe, der Rest ist neu.
 
-Stand 02.12.2026: Schaltplan, Layout und Fertigungsdateien erzeugt (`hardware/steuerplatine`, Rev 0.1). ERC 0, DRC 0 Fehler, alle Verbindungen verdrahtet (Freerouting). Nichts bestellt, nichts gemessen. Erzeugt per Python aus `schaltung.py` und `platzierung.py`, siehe README dort.
+Stand 04.12.2026: Schaltplan, Layout und Fertigungsdateien erzeugt (`hardware/steuerplatine`, Rev 0.1). ERC 0, DRC 0 Fehler, alle Verbindungen verdrahtet (Freerouting). Vor der Bestellung geprüft (03.12.2026). Bestellung bei PCBWay: 5 Platinen, alle bestückt (siehe „Bestellung bei PCBWay“). Gemessen ist bisher nur die Eingangsspule (570 µH). Erzeugt per Python aus `schaltung.py` und `platzierung.py`, siehe README dort.
 
 ## Vorgaben des Entwicklers (02.12.2026)
 
@@ -100,17 +100,39 @@ Für 10 h mit 5 Aufnahmen also ca. 1,75 Ah. Der **NP-F750** (ca. 3,5 Ah nutzbar)
 - IR-Strahler 940 nm wie entschieden, am Ausgang J8 (VBAT, Low-Side-MOSFET, bis 1 A). Die Sensoren sehen 940 nm deutlich schwächer als 850 nm: lieber einen kräftigen Strahler nehmen.
 - Kein JPEG im Sensor: Der ESP32 nimmt RGB565/YUV auf und wandelt in JPEG (`esp32-camera` kann OV7725 und `frame2jpg`). Fotoserie oder MJPEG mit wenigen Bildern pro Sekunde. Erstes Bild nach weniger als 1 s.
 - **Versorgung:** 3,3 V (AVDD 3,0–3,6 V, Kern 1,8 V intern), RESET aktiv Low, PWDN aktiv High (Datenblatt OV7725 V1.2). J15 bekommt geschaltete 3,3 V (Q9/Q10, an mit GPIO 8 wie die FPC-Kamera, Anlauf ca. 1 ms).
-- **J15, Belegung der üblichen OV7670/OV7725-Module (2 × 9, 2,54 mm):** 1 3V3, 2 GND, 3 SIOC, 4 SIOD, 5 VSYNC, 6 HREF, 7 PCLK, 8 XCLK, 9 D7, 10 D6, 11 D5, 12 D4, 13 D3, 14 D2, 15 D1, 16 D0, 17 RESET, 18 PWDN. Die Reihenfolge ist bei manchen Herstellern anders: **vor dem Einstecken mit dem Aufdruck des Moduls vergleichen.** Verbindung mit einem 18-poligen Flachkabel (Buchse–Buchse, 1:1) aus dem Elektronikfach in die Kamerahaube, so kurz wie möglich.
+- **J15, Belegung der üblichen OV7670/OV7725-Module (2 × 9, 2,54 mm):** 1 3V3, 2 GND, 3 SIOC, 4 SIOD, 5 VSYNC, 6 HREF, 7 PCLK, 8 XCLK, 9 D7, 10 D6, 11 D5, 12 D4, 13 D3, 14 D2, 15 D1, 16 D0, 17 RESET, 18 PWDN. Die Reihenfolge ist bei manchen Herstellern anders: **vor dem Einstecken mit dem Aufdruck des Moduls vergleichen.** Verbindung mit einem 18-poligen Flachkabel (Buchse–Buchse, 1:1) aus dem Elektronikfach in die Kamerahaube, so kurz wie möglich. Einzelne Dupont-Kabel (Buchse–Buchse) gehen zum Testen. In der Falle die Stecker je Reihe zu einem Block verkleben, denn einzelne rutschen bei Erschütterung ab, und vertauschte 3V3 und GND zerstören das Modul. Möglichst unter 15 cm, bei Bildfehlern XCLK senken (z. B. 10 MHz).
+- **Nur Module ohne FIFO kaufen** (Hinweis 04.12.2026): Module mit Bildspeicher AL422B (z. B. ATK-OV7725 von Alientek) haben ebenfalls 2 × 9 Pins, geben aber FIFO-Signale (RCLK, WRST, RRST, OE, WEN) statt XCLK, PCLK und HREF heraus und haben einen eigenen Takt. An J15 funktionieren sie nicht. Erkennbar am Chip AL422B auf der Rückseite. Auch die nackten OV7725-Sensoren mit 24-poligem Flachkabel passen nicht: J15 ist eine Stiftleiste, und an J7 liegen 2,8 V statt der 3,0–3,3 V, die AVDD des OV7725 braucht.
+- **Ersatz: OV7670-Modul ohne FIFO** (04.12.2026: Ein OV7725 ohne FIFO ist in Deutschland nicht kurzfristig zu bekommen). Zum Beispiel bei roboter-bausatz.de, sofort lieferbar. Die Belegung ist laut Produktfoto genau wie an J15, das Modul hat eigene Spannungsregler, und `esp32-camera` unterstützt den OV7670. Er ist etwa halb so empfindlich wie der OV7725 (Tabelle oben). Sein Sensor ist kleiner (1/6 Zoll): Mit 2,8 mm sähe er nur ca. 45° waagerecht. Für den geplanten Bildausschnitt braucht er ein M12-Objektiv mit 1,7–1,8 mm ohne IR-Sperrfilter (1,8 mm: ca. 65° × 51°, 1,7 mm: ca. 68° × 54°). Weitwinkelobjektive dieser Größe haben meist F2,0–F2,4. Laut Foto sitzt kein Glas in der Fassung, ein IR-Sperrfilter kann also nur im mitgelieferten Objektiv stecken. Prüfen: die IR-LED einer Fernbedienung mit der Handykamera ansehen, dann das Objektiv davorhalten. Verschwindet der Lichtpunkt, hat es einen Filter. Das Objektiv nach dem Scharfstellen sichern (Tropfen Lack), sonst verstellt es sich, wenn die Tür zuschlägt.
 - **Reserve: FPC-Buchse J7** (24-polig, wie ESP32-S3-EYE) für die üblichen ESP32-Kameramodule (OV2640, OV5640 NoIR). Sie hängt an denselben Leitungen. **Immer nur eine Kamera anschließen.**
 - FPC-Belegung und Spannungen wie beim ESP32-S3-EYE (Espressif, V2.2): Pin 3 SDA, 5 SCL, 6 RESET, 7 VSYNC, 8 PWDN, 9 HREF, 12 Y9, 13 XCLK, 14 Y8, 16 Y7, 17 PCLK, 18 Y6, 19 Y2, 20 Y5, 21 Y3, 22 Y4, 4 AVDD 2,8 V, 10 DVDD 1,5 V, 11 DOVDD 2,8 V. RESET mit 10 kΩ nach DOVDD, PWDN mit 10 kΩ nach GND, XCLK über 33 Ω.
 - Wird die Reserve genutzt: prüfen, ob das Modul dieselbe Belegung hat und auf welcher Seite die Kontakte liegen (Buchse Hirose FH12-24S-0.5SH, FPC-Kabel Typ A oder B).
 
 ## Modem: SIM7600G-H-HAT direkt am ESP32
 
-- UART (TX, RX) mit 3,3 V, dazu RI (Weckquelle), PWR (Ein/Aus-Puls) und DTR (Schlafmodus) über den Port-Expander, alle Leitungen mit 1 kΩ in Reihe. 5 V über U2, 3,3 V für die Pegelseite des HATs aus 3V3 (`docs/10`).
+- UART (TX, RX) mit 3,3 V, dazu RI (Weckquelle), PWR (Ein/Aus-Puls) und DTR (Schlafmodus) über den Port-Expander, alle Leitungen mit 1 kΩ in Reihe. 5 V über U2.
 - Internet über PPP mit `esp_modem` von Espressif (unterstützt den SIM7600). Damit gehen E-Mails mit Fotos und SMS direkt vom ESP32.
-- Der UART-Jumper des HATs muss das Modem an die Stiftleiste legen (bisher war die Stellung für den Pi so gewählt, dass es dort nicht hängt). Im Waveshare-Wiki prüfen.
-- Power-LED des HATs ablöten, NET-LED per `AT+CNETLIGHT=0` aus (wie bisher).
+- **Vorhanden ist die Version (B), sie passt nicht an J5** (Fotos und Schaltplan „SIM7600X 4G HAT (B) V2“, geprüft 10.12.2026). Das (B) ist für den Pi Zero gebaut. Das Modem hängt nur an USB, hinter einem Hub-Chip FE1.1S, dessen Eingang an der Micro-USB-Buchse „USB HUB“ und an zwei Federstiften (D+, D−) liegt. Zwei weitere Federstifte führen 5 V und GND. Dazu zwei USB-A-Buchsen, Lötpads „USB3“, eine Klinke mit Audio-Codec NAU8810, ein Nano-SIM-Halter (SMN-303) und die U.FL-Buchsen MAIN, AUX und GNSS. TXD, RXD, RI, DTR, RESET und FLIGHTMODE des Moduls sind nirgends angeschlossen. POWERKEY liegt über R26 (0 Ω) fest an GND: Das Modem startet, sobald 5 V anliegen, und geht nur durch Abschalten der 5 V aus (vorher `AT+CPOF`). VBAT (ca. 3,9 V) kommt aus einem Linearregler SPX29302 (V1 hatte einen Schaltregler MP1482). An J5 ginge nur 5 V und GND. Kabel an die Modulpins löten scheidet aus (1,8-V-Pegel, Pads am Modulrand).
+  - **Entschieden (10.12.2026): ein normales HAT ohne (B) kaufen**, statt das (B) per USB an J4 zu betreiben (dann hätte RI gefehlt, J4 wäre zum Flashen belegt gewesen, und die Firmware hätte USB-Host durch den Hub gebraucht). **Bestellt am 10.12.2026: Waveshare SIM7600E LTE Cat-1 HAT** (Artikel 17954, welectron, 69,90 €), passt ohne Löten. Laut Foto dieselbe Platine „SIM7600X 4G HAT“ wie unten (Leiste H1, UART-Jumper A/B/C, PWR-Jumper mit D6), J5 und Kabel bleiben. Modul SIM7600E: LTE Cat-1 bis 10 Mbit/s Empfang und 5 Mbit/s Senden, Bänder LTE B1/B3/B5/B7/B8/B20, 3G B1/B5/B8, 2G 900/1800 MHz. B28 (700 MHz) fehlt, die hat nur die globale Version G-H. Für SMS, E-Mails mit Fotos und kurze Videos reicht das, die UART zum ESP32 ist ohnehin langsamer. Laut Händlertext sitzt ein Pegelwandler TXS0108E darauf (im Schaltplan unten TXB0108), die Spannung der UART-Seite ist wählbar: **VCCIO muss auf 3,3 V stehen** (laut Schaltplan ab Werk), bei 5 V bekäme der ESP32 5-V-Pegel. PWR-Jumper ab Werk auf PWR–3V3. Platine 65 × 56 mm, SIM im Standardformat (laut Wiki, Nano-SIM mit Adapter). Lieferumfang: LTE- und GPS-Antenne, zwei USB-Kabel, Schrauben. Das (B) bleibt für Tests am Pi Zero 2 W (siehe „Vortest“).
+  - **Günstigere Alternative (geprüft 10.12.2026, nicht gewählt): Waveshare A7670E Cat-1/GNSS HAT** (Artikel 26631, Eckstein 35,95 €, Waveshare 28,99 $ plus Versand und Einfuhrumsatzsteuer). Gleiche LTE-Bänder wie das SIM7600E (B1/B3/B5/B7/B8/B20), 2G 900/1800 MHz, kein 3G (in Deutschland ohnehin abgeschaltet), dazu GNSS. Laut Schaltplan „A7670X Cat-1/GNSS HAT“: Pegelwandler TXB0104, Seite zum ESP32 fest auf 3,3 V (kein Jumper), darüber laufen TXD, RXD, DTR und RI. Die 6-polige Leiste P2 führt 5V, GND, RX, TX, PWR und VBAT. **RI und DTR liegen nur auf den Testpunkten TP1 (RI) und TP2 (DTR):** zwei Drähte anlöten, mit Zugentlastung (Lage auf den Händlerfotos nicht erkennbar). PWR geht über einen NPN an PWRKEY (High = gedrückt, laut Waveshare länger als 2,5 s für Ein oder Aus). Beim Anlegen der 5 V startet das Modem von selbst (RC-Puls über einen 74LVC1G126, ohne Jumper), die Firmware fragt deshalb erst mit `AT`, bevor sie PWR pulst. Nur eine LTE-Antenne (kein zweiter Empfangszweig wie AUX beim SIM7600E), im Lieferumfang eine Flachantenne (FPC), dazu GPS-Antenne, USB-C-Kabel und Schrauben. Platine 65 × 30,5 mm (SIM7600E-HAT 65 × 56 mm), Nano-SIM (SMN-303), Power-LED über 4,3 kΩ an VBAT (ca. 0,5 mA, ablöten). AT-Befehle laut Waveshare weitgehend wie SIM7600, SMS und PPP sind Standardbefehle. Ob `esp_modem` ohne Anpassung damit läuft, ist ungeprüft. Kabel: J5 Pin 1 → P2 5V, Pin 2 → Pi-Leiste Pin 2 (ebenfalls 5 V), Pin 3 → P2 GND, Pin 4 → Pi-Leiste Pin 6, Pin 5 → RX, Pin 6 → TX, Pin 7 → TP1, Pin 8 → PWR, Pin 9 → TP2, Pin 10 und VBAT frei.
+  - **Nicht geeignet:** das **A7670E Cat-1 HAT ohne GNSS** (Artikel 20049). Dort ist RI des Moduls nicht angeschlossen (Schaltplan „A7670X Cat-1 HAT“), ein Fernstart per SMS ginge nur über einen Umweg. Das A7600E-HAT (gleiche Platine wie das SIM7600X-HAT) ist eingestellt.
+- **Laut Schaltplan des normalen HATs** (Waveshare „SIM7600X 4G HAT“ ohne (B), geprüft 10.12.2026): Die UART des Modems geht über den Pegelwandler TXB0108 (1,8 V ↔ 3,3 V) an die 12-polige Leiste H1: 1 5V, 2 GND, 3 TXD (Modem sendet), 4 RXD (Modem empfängt), 5 RTS, 6 CTS, 7 DTR, 8 DCD, 9 RI, 10 POWERKEY, 11 ADC1, 12 GPIO43. Die 3,3 V für die Pegelseite erzeugt das HAT selbst (LDO RT9193-33 aus 5 V), sie kommen nicht vom Pi. Der Pegelwandler arbeitet nur, solange das Modem läuft (OE an VDD_1V8 des Moduls). Ist es aus, sind die Leitungen hochohmig.
+- **UART-Jumper (J1, Stellungen A/B/C) abziehen.** C verbindet die Modem-UART zusätzlich mit dem USB-Seriell-Wandler CP2102 des HATs, dessen TX dann gegen den ESP32 treibt. B legt sie zusätzlich an die Pi-Leiste, was ohne Pi nicht stört. A verbindet nur Pi und CP2102.
+- **PWR:** Die Taste am HAT und H1 Pin 10 (POWERKEY) liegen direkt am Modul und sind aktiv Low. Der Steuereingang für den Pi (D6, Pi-Leiste Pin 31) schaltet POWERKEY über einen NPN-Transistor, High heißt also „Taste gedrückt“. Dafür ist HAT_PWR auf der Platine ausgelegt (High-Puls, 100 kΩ nach GND). Neuere HATs haben laut Wiki einen PWR-Jumper: PWR–3V3 startet das Modem beim Einschalten, PWR–D6 überlässt es dem Pi. Mit der Platine diesen Jumper auf PWR–D6 stecken. **HAT_PWR nicht an H1 Pin 10:** Dort wäre die Logik umgekehrt, und R36 hielte die Taste dauernd gedrückt.
+- **Micro-USB „USB TO UART“ des HATs:** Ihr VBUS hängt direkt an der 5-V-Schiene des HATs. Nie zusammen mit J5 oder einem anderen Netzteil einstecken, sonst speisen sich die Quellen gegenseitig.
+- **Kabel J5 → HAT** (nur normales HAT ohne (B); am HAT Dupont-Stecker, vorher mit dem Aufdruck vergleichen):
+
+  | J5 | Netz | HAT |
+  |---|---|---|
+  | 1, 2 | 5V_MODEM | H1 Pin 1 und Pi-Leiste Pin 2 (zwei Adern wegen der Sendespitzen) |
+  | 3, 4 | GND | H1 Pin 2 und Pi-Leiste Pin 6 |
+  | 5 | HAT_RXD (ESP32 sendet) | H1 Pin 4 (RXD) |
+  | 6 | HAT_TXD (ESP32 empfängt) | H1 Pin 3 (TXD) |
+  | 7 | HAT_RI | H1 Pin 9 (RI) |
+  | 8 | HAT_PWR | Pi-Leiste Pin 31 (D6), PWR-Jumper auf PWR–D6 |
+  | 9 | HAT_DTR | H1 Pin 7 (DTR) |
+  | 10 | +3V3 | **nicht anschließen** (wird nicht gebraucht, siehe oben) |
+
+- Power-LED des HATs ablöten (grün; normales HAT laut Schaltplan 1,5 kΩ an der Modulversorgung, ca. 1 mA, solange das HAT 5 V hat; beim (B) 4,3 kΩ, ca. 0,4 mA), NET-LED per `AT+CNETLIGHT=0` aus (wie bisher).
 
 ## Lichtschranken, Hubmagnet, Bedienung
 
@@ -166,7 +188,7 @@ Weil der Leser im Einsatz dauernd liest, schläft der ESP32 nur, solange die Fal
 | J2 | Eingangsspule | Lötaugen mit Zugentlastungsloch (für Litze bis 0,5 mm², Abstand 4,6 mm), kein Stecker |
 | J3 | Hubmagnet | Schraubklemme 5,08 mm |
 | J4 | USB-C | Flashen, Tischbetrieb |
-| J5 | SIM7600-HAT: 5 V (2×), GND (2×), TX, RX, RI, PWR, DTR, 3V3 | JST-XH 10-polig |
+| J5 | SIM7600-HAT: 5 V (2×), GND (2×), TX, RX, RI, PWR, DTR, 3V3 (am HAT nicht anschließen, Kabel siehe „Modem“) | JST-XH 10-polig |
 | J6 | Lichtschranken Sender | JST-XH 4-polig |
 | J7 | Kamera (Reserve, ESP32-Kameramodule) | FPC 24-polig, 0,5 mm |
 | J8 | IR-Strahler | JST-XH 2-polig |
@@ -194,6 +216,7 @@ Unterschiedliche Bauformen für Spule, Magnet und Akku, damit nichts vertauscht 
 - **U4 EM4095HMSO16B** statt …16A: gleicher Chip, B kommt auf Gurt und ist lieferbar, A (Stange) kaum.
 - **CDV1 (C32) 27 pF** statt 33 pF, siehe „Leser“.
 - **R51 330 Ω** statt 47 Ω: Mit 47 Ω hätte ein Leuchtring ohne eigenen Vorwiderstand (laut Stückliste erlaubt) über 100 mA bekommen, LED und Widerstand wären durchgebrannt.
+- **R7/R8 RC2512FK-0747RL** statt RC2512FR-0747RL (bei der Bestellung): Die alte Teilenummer gibt es nicht, PCBWay meldete sie als nicht lieferbar. Ersatz geht: jeder Dickschichtwiderstand 47 Ω in 2512 mit mindestens 1 W, 1 % oder 5 %. Jeder der beiden setzt höchstens ca. 0,27 W um (0,22 A Spitze, halber Strom je Widerstand).
 
 **Geprüft ohne Befund:** Pinbelegung aller ICs und Transistoren gegen die Datenblätter (EM4095, MCP1703A im SOT-223, AP63203/AP63205, TLV755P, TCA9535, USBLC6, MOSFETs, Dioden, Elkos), Werte nach AN404, Strapping-Pins des ESP32 (GPIO 45 offen, 46 mit Pulldown, 0 mit Taster), Spulen und Kondensatoren der Wandler, Ströme und Wärme (Antenne höchstens ca. 0,22 A Spitze, MCP1703A höchstens ca. 0,5 W, EM4095 höchstens ca. +20 °C), Antennenbereich des ESP32 auf allen vier Lagen frei, Leiterbahnbreiten der Netzklassen, Abstand 0,5 mm um den Schwingkreis, Flächenfüllung aktuell, DRC und ERC, Stückliste und Bestückungsplan (156 Teile, gleiche Referenzen), Gerber vollständig (4 Lagen, Masken, Paste, Druck, Umriss, Bohrdaten mit und ohne Durchkontaktierung).
 
@@ -202,24 +225,71 @@ Unterschiedliche Bauformen für Spule, Magnet und Akku, damit nichts vertauscht 
 1. Erste Inbetriebnahme ohne Spule und Modem, Spannungen an TP1–TP5 messen (VBAT, 3,3 V, GND, 5 V Leser, 5 V Modem aus).
 2. Zum Flashen den Akku einstecken. Nur über USB speist D2 die Akkuschiene mit ca. 4,6 V und lädt dabei ca. 600 µF Elkos: Manche USB-Anschlüsse schalten dann kurz ab.
 3. J1 nur an den Akku (höchstens 8,4 V), nie an einen 12-V-Ausgang: Die TVS-Diode D1 leitet ab ca. 11 V, dann brennt F1 durch.
-4. Resonanz eingebaut abgleichen: Frequenz an TP6 (RDY/CLK, 5-V-Rechteck) mit dem Multimeter (Hz) oder per Firmware (PCNT) messen, Ziel 134,2 kHz. Zu hoch: C27–C29 bestücken. Zu niedrig: C26 kleiner.
+4. Resonanz eingebaut abgleichen: Frequenz an TP6 (RDY/CLK, 5-V-Rechteck) mit dem Multimeter (Hz) oder per Firmware (PCNT) messen, Ziel 134,2 kHz. Zu hoch: Folienkondensatoren (FKP2, 630 V, Raster 5 mm) in C30/C31 einlöten, das geht mit dem Lötkolben; C27–C29 (1206) nur, wenn jemand SMD löten kann. Zu niedrig: C26 (220 pF, 1206) auslöten und einen kleineren Folienkondensator in C30 setzen.
 5. **GPIO 43 ist zugleich U0TXD:** Der ROM-Bootloader treibt ihn beim Start High und gibt Text aus, während die Kamera noch aus ist (CAM_SIOD). Firmware: GPIO 43 und 44 gleich zu Beginn umstellen. Wer die ROM-Ausgabe ganz abschalten will: eFuse `UART_PRINT_CONTROL` (nicht umkehrbar).
 6. Der TCA9535 hat keine Pull-ups: Unbenutzte Pins (P06, P07, P12–P17) als Ausgang Low setzen. Sein INT ist nicht am ESP32, die Eingänge (AUTO/FUNK, Türkontakt) fragt die Firmware ab.
 7. GPIO 46 (FUNK_D0) ist kein RTC-Pin: Er weckt nur aus dem Light Sleep, nicht aus dem Tiefschlaf. In FUNK wach bleiben oder Light Sleep.
+
+## Bestellung bei PCBWay (04.12.2026)
+
+- **5 Platinen, alle 5 bestückt** (Entscheidung des Entwicklers 04.12.2026, geplant waren 2 von 5): Zu Hause lassen sich die Platinen nicht bestücken. Von Hand kommt nur Bedrahtetes dazu: die Spule an J2, bei Bedarf die Stiftleisten J10/J14 und Folienkondensatoren für den Abgleich in C30/C31. Angebot 381,98 $: Bauteile 231,94 $, Bestückung 88,00 $, Leiterplatten 62,04 $, also 76,40 $ je Platine.
+- PCBWay hat die Dateien vom Vormittag des 03.12.2026, also von vor der Prüfung. Gerber und Bestückungsplan sind mit dem geprüften Stand identisch, nur die Stückliste weicht ab. Nach Rückfrage kauft PCBWay C32 CC1206JRNPOBBN270 (27 pF), R51 RC1206FR-07330RL (330 Ω) und R7/R8 RC2512FK-0747RL (47 Ω). U4 bleibt EM4095HMSO16A, den PCBWay beschafft hat (gleicher Chip wie 16B). Damit stimmt die Bestückung mit `fertigung/steuerplatine_stueckliste.csv` überein: 63 Positionen, 156 Teile (verglichen am 04.12.2026).
+- PCBWays Notiz zu R7/R8 nannte zuerst versehentlich „330 Ohm ±1 % 1206“. Das ist der Wert von R51. In der Fassung von 10:23 Uhr steht die Notiz bei R51, die Teilenummer für R7/R8 stimmte in beiden Fassungen. **Nach der Lieferung über R7 messen**, solange die Spule noch nicht angelötet ist: ca. 23,5 Ω (R7 parallel R8). Ca. 165 Ω hieße, dass 330 Ω bestückt sind.
+- C1, F1, U3, U4 und U7 kauft PCBWay zu: 7–10 Arbeitstage, bevor bestückt wird.
+
+## Vortest auf dem Steckbrett (seit 10.12.2026)
+
+Kamera und Modem lassen sich prüfen, bevor die Platinen da sind. Vorhanden (Angabe 10.12.2026): ein **Waveshare ESP32-S3-DEV-KIT-N8R8**, **zwei OV7670-Module**, das **SIM7600G-H 4G HAT (B)** und ein **Pi Zero 2 W**. Bestellt am 10.12.2026: das **SIM7600E LTE Cat-1 HAT** (normales HAT, siehe „Modem“).
+
+- **Board laut Schaltplan von Waveshare:** Modul ESP32-S3-WROOM-1-N8R8 mit Octal-PSRAM, GPIO 35–37 sind deshalb belegt, obwohl sie an der Leiste liegen. Der USB-Seriell-Wandler CH343 hängt über 0 Ω an GPIO 43/44, die RGB-LED (WS2812B) über R5 an GPIO 38, die Taste BOOT an GPIO 0. Eine USB-C-Buchse mit Hub (CH334), am Mac erscheinen zwei Ports (nativer USB und CH343). 3,3 V aus einem SGM2212 bzw. AMS1117. PlatformIO: `board = esp32-s3-devkitc-1`, `board_build.arduino.memory_type = qio_opi`, `build_flags = -DBOARD_HAS_PSRAM`.
+- Die Pins weichen deshalb von der Platine ab: SCCB nicht an 43/44, D0–D3 nicht an 35–38. Die Firmware hält die Pins in einer Liste, für die Platine wird nur diese getauscht.
+- **Kamera:** Nur Module mit 18 Pins (2 × 9) passen. 22 Pins und ein Chip AL422B auf der Rückseite bedeuten ein Modul mit FIFO (siehe „Kamera“). Belegung mit dem Aufdruck vergleichen. Das zweite Modul ist Ersatz, falls beim Verdrahten eines kaputtgeht.
+
+  | OV7670 | Board |
+  |---|---|
+  | 3V3, GND | 3V3, GND |
+  | SIOD, SIOC | GPIO 1, 2, je 4,7 kΩ nach 3V3 |
+  | VSYNC, HREF, PCLK | GPIO 48, 18, 47 |
+  | XCLK | GPIO 21, zum Start 10 MHz |
+  | D7, D6, D5, D4 | GPIO 42, 41, 40, 39 |
+  | D3, D2, D1, D0 | GPIO 7, 6, 5, 4 |
+  | RESET, PWDN | an 3V3 bzw. an GND |
+
+- **Modem: das vorhandene HAT (B) am Pi Zero 2 W** (Anschluss laut Bild auf der Produktseite von Waveshare; Lieferumfang: LTE-Antenne, GPS-Antenne, je ein Zwischenkabel U.FL auf SMA, USB-Kabel, vier Abstandshalter mit Schrauben). An das ESP32-Board lässt es sich nicht verdrahten (siehe „Modem“).
+  1. LTE-Antenne über ein Zwischenkabel an MAIN, die GPS-Antenne über das zweite an GNSS (optional), AUX frei lassen. U.FL senkrecht aufdrücken, bis er einrastet, zum Abziehen am Stecker hebeln, nie am Kabel ziehen.
+  2. Nano-SIM nur ohne Strom einstecken. PIN vorher im Handy abschalten oder mit `AT+CPIN` eingeben.
+  3. Das HAT kommt unter den Pi: Seite mit SIM, USB-A und Federstiften nach oben, das Modul zeigt nach unten. Der Pi liegt mit den Bauteilen nach oben darauf, die vier Abstandshalter dazwischen. Die Federstifte 5V und GND drücken von unten auf die 5-V- und GND-Kontakte der Stiftleiste (Ende an der SD-Karte), D+ und D− auf Testpunkte unter der Buchse „USB“ des Pi. Waveshare nennt nur Zero und Zero W, führt das HAT aber unter Zero 2 W.
+  4. Vor dem ersten Einschalten mit dem Multimeter prüfen: Durchgang zwischen Pin 2 (5 V) der Pi-Leiste und dem Pad „5V“ bei USB3, ebenso zwischen Pin 6 (GND) und „GND“. Zwischen Pin 2 und Pin 6 darf kein Kurzschluss sein.
+  5. Netzteil 5 V mit mindestens 2,5 A nur an die Buchse PWR des Pi. Die Buchse „USB“ des Pi und „USB HUB“ des HATs frei lassen: Sie hängen an denselben Datenleitungen, „USB HUB“ außerdem an den 5 V. Das Modem startet von selbst (PWR grün, NET blinkt laut Wiki etwa einmal pro Sekunde, wenn es im Netz ist).
+  6. `sudo minicom -D /dev/ttyUSB2` (115200 Baud). Ist die USB-Buchse des Pi als Netzwerkkarte eingerichtet, erkennt er den Hub nicht. Dann laut Wiki `dtoverlay=dwc2,dr_mode=host` in die `config.txt` und `modules-load=dwc2,g_ether` aus der `cmdline.txt` nehmen.
+- **Mit dem bestellten SIM7600E-HAT (normales HAT ohne (B)):** erst ohne ESP32 (UART-Jumper auf C, Buchse „USB TO UART“ an den Mac, AT-Befehle), dann am Board mit abgezogenem UART-Jumper:
+
+  | HAT | Board |
+  |---|---|
+  | H1 Pin 2 GND | GND |
+  | H1 Pin 3 TXD | über 1 kΩ an GPIO 17 |
+  | H1 Pin 4 RXD | über 1 kΩ an GPIO 16 |
+  | H1 Pin 9 RI | über 1 kΩ an GPIO 9 |
+  | H1 Pin 7 DTR | über 1 kΩ an GPIO 10 |
+  | Pi-Leiste Pin 31 (D6), PWR-Jumper auf PWR–D6 (nur für den Test des Ein/Aus-Pulses) | über 1 kΩ an GPIO 11, dazu 100 kΩ nach GND |
+  | 5 V | eigenes Netzteil mit mindestens 2 A, nicht vom Board |
+
+- Kamera und ein normales HAT nutzen verschiedene Pins und können gleichzeitig angeschlossen sein.
+- Messen und in `docs/06` eintragen: Sensor erkannt, IR-Sperrfilter im Objektiv (Test mit der Fernbedienung), Bild mit dem 1,8-mm-Objektiv. Beim Modem Netz und Band (`AT+CPSI?`), Empfang (`AT+CSQ`), SMS senden und empfangen. Nur mit dem normalen HAT: Strom am 5-V-Eingang in Bereitschaft (eingebucht, `AT+CSCLK=1`, DTR High), RI bei SMS und Anruf, Ein- und Ausschalten über D6 (am (B) misst man Pi und HAT nur zusammen).
 
 ## Ablauf
 
 1. Plan prüfen (dieses Dokument). Erledigt 02.12.2026.
 2. Schaltplan in KiCad, erzeugt per Skript, ERC sauber. Werte des EM4095 nach AN404. Erledigt 02.12.2026, Kameramodul noch festlegen.
 3. Layout und Routing (Freerouting), DRC sauber, Fertigungsdateien für PCBWay (Gerber, Stückliste, Bestückungsplan) in `hardware/steuerplatine/fertigung`. Erledigt 02.12.2026 (Autorouter, vor der Bestellung Schaltregler, Schwingkreis und Kameraleitungen ansehen).
-4. **Testserie:** 5 Platinen bestellen, 2 davon bestücken lassen. Reichweite an der Napfstation gegen das FK-134H messen (11 cm), dann erst die Falle bauen. Messwerte in `docs/06`.
+4. **Testserie:** 5 Platinen, alle bestückt (Entscheidung 04.12.2026, siehe „Bestellung bei PCBWay“). Zuerst eine Platine in Betrieb nehmen (siehe oben), die anderen erst, wenn sie läuft. Reichweite an der Napfstation gegen das FK-134H messen (11 cm), dann erst die Falle bauen. Messwerte in `docs/06`.
 5. Elektronikfach der Kastenfalle an die Platine anpassen (nach dem Zusammenführen von Rev. 23/24).
 6. Firmware: EM4095 per RMT, Lichtschranken, Hubmagnet, Kamera, PPP und SMS.
 
 ## Offen
 
 - Napfspule (Rev. 28/29): Induktivität und Widerstand nach dem Wickeln am Wickelbrett messen, dann mit der 0,9-m-Zuleitung eingebaut, danach C25/C26 festlegen. Bis Rev. 27 war es die Eingangsspule im Stirnbrett.
-- OV7725-Modul mit M12-Fassung kaufen, Belegung gegen J15 prüfen, NoIR-Objektiv 2,8 mm F1,2–F1,6. IR-Strahler (Leistung, Anschluss).
+- Kameramodul ohne FIFO kaufen: OV7725 mit NoIR-Objektiv 2,8 mm F1,2–F1,6 oder, weil kurzfristig lieferbar, OV7670 mit NoIR-Objektiv 1,7–1,8 mm (siehe „Kamera“). Belegung gegen J15 prüfen. IR-Strahler (Leistung, Anschluss).
 - Hubmagnet (6 V, Strom) noch nicht gewählt.
 - Ob Leser und Modem gleichzeitig laufen können (Test).
 - Ob die Falle ohne Netz scharf gehen darf (Verein, `CLAUDE.md`).
