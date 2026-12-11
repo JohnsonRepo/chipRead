@@ -467,9 +467,11 @@ def wickelrahmen_druck(b, werte):
                 p = {'x': x, 'y': y, 'z': z}
                 if not im_teil(teil, p):
                     continue
-                darueber = dict(p, x=w['sr_x1'] - 0.05)
+                # 1 mm hinter dem Kanalgrund: in der Klebezunge (Rev. 35) geht die Feder auf, sonst
+                # liegt dort die hintere Lage (seit Rev. 36 ist sie hinten gerundet, deshalb nicht am Ende)
+                darueber = dict(p, x=w['sr_kx1'] + 1.0)
                 if im_teil(teil, darueber):
-                    continue            # in der Klebezunge (Rev. 35), dort geht die Feder auf
+                    continue
                 punkte += 1
                 ziele = [n for n, (lo, hi) in boxen.items()
                          if lo['y'] <= y <= hi['y'] and lo['z'] <= z <= hi['z']]
@@ -526,7 +528,7 @@ def klebeflaechen(b, werte):
             if nh:
                 flaeche[(nv, nh)] = flaeche.get((nv, nh), 0.0) + a
 
-    sy, sz, x0, x2 = w['sr_y'], w['sr_z2'], w['sr_kx1'], w['sr_x2']
+    sy, sz, x0, x2 = w['sr_y'], w['sr_z2'], w['sr_kx1'], w['sr_x1']
     # Rückseite von Kanalgrund und Füllstücken: oben, unten, an den Seiten dazwischen
     zaehlen(({'y': y, 'z': z} for z in stufen(w['sr_fz1'] - 1, sz, 0.1) for y in stufen(-sy, sy, 1.0)),
             'x', x0, 1, 0.1)

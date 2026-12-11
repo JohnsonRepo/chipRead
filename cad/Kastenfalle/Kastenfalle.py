@@ -92,7 +92,7 @@
 import adsk.core, adsk.fusion, traceback, math, os
 
 SKRIPT_NAME = 'Kastenfalle'   # = Dateiname des Skripts
-REVISION = 35                 # bei jeder Änderung hochzählen
+REVISION = 36                 # bei jeder Änderung hochzählen
 # r2: Dach aus Polycarbonat statt Spanplatte, getragen von zwei Dachleisten
 #     (Spanplatte) oben innen. Lüftungslöcher nur noch in Polycarbonat
 #     (Seitenwände und Dach), Ø 10 statt 8, höchstens 30 mm. Rückwand ohne Löcher.
@@ -340,12 +340,26 @@ REVISION = 35                 # bei jeder Änderung hochzählen
 #     schmalen Streifen des Kanalgrunds neben der Feder: Die Stöße oben und an den Seiten
 #     waren mit ca. 18 mm² überbrückt, unten tragen die Füllstücke. Jetzt läuft der
 #     Kanalgrund der vorderen Lage dort, wo der Rahmen 12 mm tief sein darf, hinter dem
-#     Kanal als Klebezunge weiter bis sr_x2: an den Seitenschenkeln in der Vertiefung
+#     Kanal als Klebezunge weiter bis sr_x2 (seit Rev. 36 sr_x1): an den Seitenschenkeln in der Vertiefung
 #     (sr_kz0 bis sr_kz1) und unter dem Steg. Die hintere Lage ist dort ebenso tief und
 #     liegt außen an der Zunge, mit sr_kl_spiel Klebespalt. Jeder Stoß ist damit auf
 #     sr_versatz mit ca. 234 mm² überbrückt (pruefen.py, klebeflaechen()). Die hintere
 #     Unterkante des Stegs ist jetzt die Kante der Zunge, R 1,5 statt 2. Am Holz, an der
 #     Wicklung und an den Abdeckstreifen ändert sich nichts.
+# r36: Steifer Wickelrahmen (11.12.2026, Rückmeldung des Entwicklers: der Rahmen ist sehr
+#     wackelig). Ursache laut sim/wickelrahmen.py: In den Spulennuten war er nur 5,4 x 5,5 mm
+#     stark und dort ein nach außen offenes C, an den vier Ecken also fast ohne
+#     Verdrehsteifigkeit (ca. 8 mm^4). Eine Rippe an den Seiten allein hilft deshalb kaum.
+#     Jetzt sind die Spulennuten 18 statt 6 mm breit (bn_b, drei Gänge mit dem 6-mm-Fräser
+#     bn_fraeser, mittig um die Spule, bn_gaenge()), der Rahmen ist überall 17,4 mm lang
+#     (x), der Kanal bleibt in der Mitte bei ns_x. Vordere Lage 7,2 mm vor dem Kanal,
+#     hintere Lage 7,2 mm dahinter, Klebezunge und Steg bis sr_x1 (sr_x2 und sr_breit
+#     entfallen). An den Seitenschenkeln der vorderen Lage eine Rippe vor dem Kanal, 10 mm
+#     nach außen in die Vertiefung (sr_rippe, sr_ry, Ecken gefast), der Abdeckstreifen
+#     liegt dahinter (sr_wx0 bis sr_wx1). Laut Balkenmodell gegen Verdrehen ca. 17-mal,
+#     gegen Kippen in der Bodennut ca. 38-mal, in der Ebene ca. 6-mal so steif. Zum
+#     nächsten Lüftungsloch vorn und hinten je 11,3 mm. Wicklung, Feld, Füllstückhöhen,
+#     Wickelbrett und Abdeckstreifen bleiben; am Holz werden die drei Spulennuten breiter.
 
 BAURAUM_MM = 256.0            # Bambu Lab A1
 EPS = 1e-6                    # cm
@@ -465,11 +479,14 @@ PARAMETER = [
     ('ns_w',          '3 mm',   'mm', 'Napfspule: Platz für die Wicklung am Kanalgrund, quer zur Kastenwand (23 Windungen CuL 0,4 mm: ca. 3,5 mm² Draht); seit Rev. 33 3 statt 2 mm, Spiel beim Wickeln'),
     ('holz_ueber',    '31 mm',  'mm', 'Holz steht so weit über die Seitenwände (Rev. 23, bleibt): Platz für die Abdeckungen der Lichtschranken und die Kabel'),
     ('boden_schraube_rand', '9 mm', 'mm', 'Bodenschrauben so weit von der Außenkante (Lage wie Rev. 23–26)'),
-    ('bn_b',            '6 mm',    'mm', 'Spulennuten quer im Boden (von oben) und in den Oberholmen (von unten) breit: Fräser 6 mm'),
+    ('bn_b',            '18 mm',   'mm', 'Spulennuten quer im Boden (von oben) und in den Oberholmen (von unten) breit, mittig um die Spule: seit Rev. 36 drei Gänge mit dem Fräser bn_fraeser (bis Rev. 35 6 mm, ein Gang), der Rahmen wird so viel stärker und steifer'),
+    ('bn_fraeser',      '6 mm',    'mm', 'Fräser der Spulennuten (Oberfräse am Anschlag): bn_b ist ein Vielfaches davon, die Gänge liegen nebeneinander, jeder endet außen rund'),
     ('sr_grund',        '1.5 mm',  'mm', 'Wickelrahmen: Grund des Kanals zwischen Kasten und Wicklung'),
     ('sr_sil',          '1 mm',    'mm', 'Wickelrahmen: Silikon über der Wicklung bis zur Kanalkante'),
-    ('sr_wand',         '1.2 mm',  'mm', 'Wickelrahmen: Kanalwand vorn (vordere Lage) und hinten (hintere Lage, außer am Steg)'),
-    ('sr_breit',        '12 mm',   'mm', 'Wickelrahmen als Steg unter dem Dach längs (x), steifer; die Seitenschenkel sind seit Rev. 32 schmal'),
+    ('sr_wand',         '1.2 mm',  'mm', 'Wickelrahmen: Auflage des Abdeckstreifens vor und hinter dem Kanal (bis Rev. 35 die ganze Kanalwand; seit Rev. 36 ist der Rahmen so stark wie die Spulennut)'),
+    ('sr_spiel',        '0.3 mm',  'mm', 'Wickelrahmen in den Spulennuten: je Seite Luft in x (vorn und hinten)'),
+    ('sr_rippe',        '10 mm',   'mm', 'Rippe an den Seitenschenkeln (Rev. 36): steht vor dem Kanal so weit über die Außenseite des Rahmens nach außen in die Vertiefung, steift den Rahmen in seiner Ebene aus'),
+    ('sr_rippe_fase',   '3 mm',    'mm', 'Rippe: äußere Ecken oben und unten so weit gefast (keine Spitze für die Hand, Oberholm frei)'),
     ('sr_luft',         '0.5 mm',  'mm', 'Wickelrahmen: Luft zu Holz und Polycarbonat und zum Grund der Spulennuten in den Oberholmen'),
     ('sr_radius',       '3 mm',    'mm', 'Wickelrahmen: Biegeradius der Wicklung an den Ecken (Kanalgrund gerundet)'),
     ('sr_steg_r',       '1.5 mm',  'mm', 'Steg unter dem Dach: hintere Unterkante gerundet, seit Rev. 35 an der Klebezunge (höchstens sr_grund)'),
@@ -715,16 +732,19 @@ ABGELEITET = [
     # dass der Rahmen 2 * sr_luft (unten) bzw. sr_luft (oben) vom Grund der
     # Seitenwandnut wegbleibt: Die Seitenwände lassen sich durch ihn hindurchschieben.
     ('sr_d',        'sr_grund + ns_w + sr_sil',     'Wickelrahmen: Stärke quer zur Kastenwand'),
-    ('sr_x0',       'ns_x - ns_t / 2 - sr_wand',    'Wickelrahmen vorn (x), alle Schenkel'),
-    ('sr_x1',       'ns_x + ns_t / 2 + sr_wand',    'Wickelrahmen hinten (x): Rückseite der hinteren Lage, außer am Steg'),
-    ('sr_x2',       'sr_x0 + sr_breit',             'Steg unter dem Dach hinten (x)'),
+    ('bn_x0',       'ns_x - bn_b / 2',              'Spulennuten vorn (x), mittig um die Spule'),
+    ('bn_x1',       'ns_x + bn_b / 2',              'Spulennuten hinten (x)'),
+    ('sr_x0',       'bn_x0 + sr_spiel',             'Wickelrahmen vorn (x), alle Schenkel, sr_spiel hinter der Vorderkante der Spulennut'),
+    ('sr_x1',       'bn_x1 - sr_spiel',             'Wickelrahmen hinten (x), alle Schenkel und der Steg (seit Rev. 36, bis Rev. 35 in den Nuten 5,4 mm stark, am Steg und an den Seiten 12 mm)'),
+    ('sr_wx0',      'ns_x - ns_t / 2 - sr_wand',    'Abdeckstreifen vorn (x): auf der Kanalwand vor dem Kanal'),
+    ('sr_wx1',      'ns_x + ns_t / 2 + sr_wand',    'Abdeckstreifen hinten (x): auf der Kanalwand hinter dem Kanal'),
+    ('sr_rx1',      'sr_wx0 - sr_abd_spiel',        'Rippe an den Seitenschenkeln hinten (x): vor dem Abdeckstreifen, sr_abd_spiel Luft'),
     ('sr_kx0',      'ns_x - ns_t / 2',              'Wickelkanal vorn (x)'),
     ('sr_kx1',      'ns_x + ns_t / 2',              'Wickelkanal hinten (x), zugleich Trennfläche der beiden Lagen des Rahmens'),
-    ('bn_x0',       'ns_x - bn_b / 2',              'Spulennuten vorn (x)'),
-    ('bn_x1',       'ns_x + bn_b / 2',              'Spulennuten hinten (x)'),
     ('bn_t',        'nut_t + sr_d + 2 * sr_luft',   'Spulennuten tief (Boden von oben, Oberholme von unten): unter bzw. über der Seitenwandnut Platz für den Rahmen'),
     ('sr_iy',       'nut_y1 + sr_luft',             'Wickelrahmen innen an den Seiten (|y|): in der Vertiefung, neben der Seitenwandnut'),
     ('sr_y',        'sr_iy + sr_d',                 'Wickelrahmen außen (|y|)'),
+    ('sr_ry',       'sr_y + sr_rippe',              'Rippe an den Seitenschenkeln außen (|y|), in der Vertiefung (Rev. 36)'),
     ('bn_y',        'sr_y + sr_luft',               'Spulennuten in voller Breite bis hier (|y|), dahinter das runde Ende (Fräser)'),
     ('sr_fy',       'nut_y0 - sr_luft',             'Füllstücke in der Bodennut und unter den Oberholmen bis hier (|y|), vor der Seitenwandnut'),
     ('sr_hy',       'holm_y0 - sr_luft',            'Steg unter dem Dach bis hier (|y|), vor den Oberholmen'),
@@ -1503,16 +1523,20 @@ def geruest_bauen(b):
                  'holm_z0 - 1 mm', 'holm_z0 + nut_t', WEG, 'Oberholm_' + seite)
     # Spulennuten (Rev. 30): oben quer im Boden und von unten quer in den Oberholmen, darin
     # der Wickelrahmen der Napfspule. Sie gehen unter bzw. über den Seitenwandnuten durch
-    # und enden außen rund (Fräser bn_b am Anschlag, gestoppt). In den Oberholmen sind
-    # sie zur Innenkante offen.
+    # und enden außen rund (Fräser am Anschlag, gestoppt). In den Oberholmen sind sie zur
+    # Innenkante offen. Seit Rev. 36 bn_b breit aus mehreren Gängen mit dem Fräser
+    # bn_fraeser nebeneinander, jeder Gang endet rund (bn_gaenge()).
     b.quader('Spulennut_Boden', 'bn_x0', 'bn_x1', '-bn_y', 'bn_y', '-bn_t', '1 mm', WEG, 'Boden')
-    for seite, y in (('links', 'bn_y'), ('rechts', '-bn_y')):
-        b.zylinder('Spulennut_Boden_Ende_' + seite, 'ns_x', y, 'bn_b', '-bn_t', '1 mm', WEG, 'Boden')
+    for k, x in enumerate(bn_gaenge(b)):
+        for seite, y in (('links', 'bn_y'), ('rechts', '-bn_y')):
+            b.zylinder('Spulennut_Boden_Ende_{}_{}'.format(seite, k + 1), x, y, 'bn_fraeser', '-bn_t', '1 mm',
+                       WEG, 'Boden')
     for seite, y0, y1 in seiten('holm_y0 - 1 mm', 'bn_y'):
         holm = 'Oberholm_' + seite
         b.quader('Spulennut_' + holm, 'bn_x0', 'bn_x1', y0, y1, 'holm_z0 - 1 mm', 'holm_z0 + bn_t', WEG, holm)
-        b.zylinder('Spulennut_{}_Ende'.format(holm), 'ns_x', 'bn_y' if seite == 'links' else '-bn_y', 'bn_b',
-                   'holm_z0 - 1 mm', 'holm_z0 + bn_t', WEG, holm)
+        for k, x in enumerate(bn_gaenge(b)):
+            b.zylinder('Spulennut_{}_Ende_{}'.format(holm, k + 1), x, 'bn_y' if seite == 'links' else '-bn_y',
+                       'bn_fraeser', 'holm_z0 - 1 mm', 'holm_z0 + bn_t', WEG, holm)
 
     for seite, y0, y1 in seiten('innen_b / 2', 'pg_aussen'):
         b.quader('Seitenwand_' + seite, '-sw_rand', 'innen_l + sw_rand', y0, y1,
@@ -1835,6 +1859,17 @@ NS_DRAHT_MM = 0.4             # Kupferlackdraht, blank
 NS_DRAHT_LACK_MM = 0.44       # mit Lack (Grad 1)
 
 
+def bn_gaenge(b):
+    """Mitten der Fräsgänge einer Spulennut (x) als Ausdrücke, vorn zuerst
+    (Rev. 36): so viele Gänge mit dem Fräser bn_fraeser, dass sie bn_b füllen,
+    gleichmäßig verteilt, der erste an der Vorderkante, der letzte an der
+    Hinterkante. Bis Rev. 35 ein Gang mit 6 mm in der Mitte (ns_x)."""
+    n = int(math.ceil(b.wert('bn_b') / b.wert('bn_fraeser') - 1e-6))
+    if n <= 1:
+        return ['ns_x']
+    return ['bn_x0 + bn_fraeser / 2 + {} * (bn_b - bn_fraeser) / {}'.format(k, n - 1) for k in range(n)]
+
+
 def sr_stoss(vz, lage, hinten):
     """Stöße einer Rahmenecke als Ausdrücke: (y des Stoßes oben bzw. unten, z
     des Stoßes an der Seite). Vordere Lage in der Mitte bzw. bei sr_zm,
@@ -1915,8 +1950,9 @@ def wickelrahmen_bauen(b):
     Der Kanal (ns_t breit) ist nach außen offen, sein Grund ist an den Ecken
     gerundet (sr_radius). Gewickelt wird auf dem Wickelbrett, das die
     Schenkel von innen stützt; die Wicklung liegt am Kanalgrund, darüber
-    sr_sil Silikon (neutral vernetzend). Die Schenkel sind sr_x1 - sr_x0
-    lang (x), als Steg zwischen den Oberholmen sr_breit. Am Steg geht der
+    sr_sil Silikon (neutral vernetzend). Die Schenkel und der Steg zwischen
+    den Oberholmen sind sr_x1 - sr_x0 lang (x), so breit wie die Spulennut
+    weniger sr_spiel je Seite (seit Rev. 36). Am Steg geht der
     Kanal bis zu seiner Oberkante (Silikon bis oben), seine Unterkanten sind
     vorn gefast und hinten gerundet. Füllstücke schließen die Bodennut
     zwischen den Seitenwänden bis knapp unter die Oberfläche und den Schlitz
@@ -1932,10 +1968,17 @@ def wickelrahmen_bauen(b):
     sr_versatz neben denen der vorderen; verklebt wird auf dem Wickelbrett.
 
     Ab Rev. 35 läuft der Kanalgrund der vorderen Lage an den Seitenschenkeln in
-    der Vertiefung und unter dem Steg hinter dem Kanal als Klebezunge bis sr_x2
+    der Vertiefung und unter dem Steg hinter dem Kanal als Klebezunge bis sr_x1
     weiter, die hintere Lage liegt dort mit sr_kl_spiel Klebespalt außen an
     ihr. So überbrückt jede Ecke den Stoß der anderen Lage mit einer breiten
     Klebefläche, der verklebte Rahmen hält von allein.
+
+    Ab Rev. 36 ist der Rahmen überall so breit wie die Spulennut (bn_b, drei
+    Gänge mit dem 6-mm-Fräser), der Kanal liegt in der Mitte. Bis Rev. 35 war
+    er in den Nuten nur 5,4 mm stark und dort als offenes C fast ohne
+    Verdrehsteifigkeit: Er wackelte. Dazu an den Seitenschenkeln der vorderen
+    Lage eine Rippe vor dem Kanal (sr_rippe), sie steift den Rahmen in seiner
+    Ebene aus. Rechnung: sim/wickelrahmen.py.
 
     Zusammenbau: Rahmen in die Bodennut stellen, Seitenwände von hinten durch
     den Rahmen in ihre Nuten schieben, Oberholme von oben aufsetzen (ihre
@@ -1977,21 +2020,21 @@ def wickelrahmen_bauen(b):
                 b.zylinder_achse(t + '_Rundung', 'x', {'y': cy, 'z': cz}, '2 * sr_radius', kanal[0], kanal[1],
                                  DAZU, t)
             # Öffnung für den Kasten
-            b.quader(t + '_Oeffnung', 'sr_x0 - 1 mm', 'sr_x2 + 1 mm', '-sr_iy', 'sr_iy', 'sr_ui', 'sr_oi', WEG, t)
+            b.quader(t + '_Oeffnung', 'sr_x0 - 1 mm', 'sr_x1 + 1 mm', '-sr_iy', 'sr_iy', 'sr_ui', 'sr_oi', WEG, t)
             if oben:
                 # Neben dem Steg: über den Oberholmen nichts
                 ya = sr_quer(vz, 'sr_hy', 'sr_y + 1 mm')
-                b.quader(t + '_ueber_Holm', 'sr_x0 - 1 mm', 'sr_x2 + 1 mm', ya[0], ya[1], 'sr_z1', 'sr_z2 + 1 mm',
+                b.quader(t + '_ueber_Holm', 'sr_x0 - 1 mm', 'sr_x1 + 1 mm', ya[0], ya[1], 'sr_z1', 'sr_z2 + 1 mm',
                          WEG, t)
                 # Füllstück: schließt den Schlitz unter dem Oberholm bis knapp über seine Unterseite
                 yf = sr_quer(vz, 'sr_hy', 'sr_fy')
                 b.quader(t + '_Fuellung', xa, xb, yf[0], yf[1], 'sr_fz1', 'sr_oi + sr_grund / 2', DAZU, t)
                 ys = sr_bis(vz, jy, 'sr_hy')
                 if hinten:
-                    # Steg bis sr_x2. Seit Rev. 35 liegt er auf der Klebezunge der vorderen Lage
-                    # (Klebespalt sr_kl_spiel), seine Unterseite beginnt deshalb über dem Kanalgrund
-                    b.quader(t + '_Steg', 'sr_x1', 'sr_x2', ys[0], ys[1], 'sr_oi', 'sr_z2', DAZU, t)
-                    b.quader(t + '_Falz_Steg', 'sr_kx1 - 1 mm', 'sr_x2 + 1 mm', ys[0], ys[1], 'sr_oi - 1 mm',
+                    # Steg: Seit Rev. 35 liegt er auf der Klebezunge der vorderen Lage (Klebespalt
+                    # sr_kl_spiel), seine Unterseite beginnt deshalb über dem Kanalgrund. Seit
+                    # Rev. 36 ist er so tief wie die ganze hintere Lage (bis sr_x1)
+                    b.quader(t + '_Falz_Steg', 'sr_kx1 - 1 mm', 'sr_x1 + 1 mm', ys[0], ys[1], 'sr_oi - 1 mm',
                              'nw_oi + sr_kl_spiel', WEG, t)
                 else:
                     # Vordere Unterkante des Stegs gefast (liegt beim Druck auf dem Bett)
@@ -1999,10 +2042,10 @@ def wickelrahmen_bauen(b):
                     b.prisma(t + '_Fase', 'y', [{'x': x0 - e, 'z': z0 - e}, {'x': x0 + f + e, 'z': z0 - e},
                                                 {'x': x0 - e, 'z': z0 + f + e}], ys[0], ys[1], WEG, t)
                     # Klebezunge (Rev. 35): Der Kanalgrund läuft hinter dem Kanal unter dem Steg weiter
-                    # bis sr_x2, der Steg der hinteren Lage liegt darauf. Hintere Unterkante gerundet
+                    # bis sr_x1, der Steg der hinteren Lage liegt darauf. Hintere Unterkante gerundet
                     # (beim Druck oben)
-                    b.quader(t + '_Zunge_Steg', 'sr_kx1', 'sr_x2', ys[0], ys[1], 'sr_oi', 'nw_oi', DAZU, t)
-                    x2, r = w('sr_x2'), w('sr_steg_r')
+                    b.quader(t + '_Zunge_Steg', 'sr_kx1', 'sr_x1', ys[0], ys[1], 'sr_oi', 'nw_oi', DAZU, t)
+                    x2, r = w('sr_x1'), w('sr_steg_r')
                     cx, cz = x2 - r, w('sr_oi') + r
                     bogen = [{'x': cx + r * math.cos(-math.pi / 2 * k / SR_BOGEN),
                               'z': cz + r * math.sin(-math.pi / 2 * k / SR_BOGEN)} for k in range(SR_BOGEN + 1)]
@@ -2013,17 +2056,26 @@ def wickelrahmen_bauen(b):
                 yf = sr_bis(vz, jy, 'sr_fy')
                 b.quader(t + '_Fuellung', xa, xb, yf[0], yf[1], 'sr_ui - sr_grund / 2', 'sr_fz0', DAZU, t)
             # Klebefalz an den Seitenschenkeln in der Vertiefung (Rev. 35): Der Kanalgrund der
-            # vorderen Lage läuft hinter dem Kanal als Klebezunge weiter bis sr_x2, die hintere
-            # Lage ist dort ebenso tief und liegt außen an der Zunge (Klebespalt sr_kl_spiel)
+            # vorderen Lage läuft hinter dem Kanal als Klebezunge weiter bis sr_x1, die hintere
+            # Lage liegt dort außen an der Zunge (Klebespalt sr_kl_spiel)
             kz = (jz, 'sr_kz1') if oben else ('sr_kz0', jz)
             if hinten:
-                y = sr_quer(vz, 'nw_yi + sr_kl_spiel', 'sr_y')
-                b.quader(t + '_Lasche_Seite', 'sr_x1', 'sr_x2', y[0], y[1], kz[0], kz[1], DAZU, t)
                 y = sr_quer(vz, 'sr_iy - 1 mm', 'nw_yi + sr_kl_spiel')
-                b.quader(t + '_Falz_Seite', 'sr_kx1 - 1 mm', 'sr_x2 + 1 mm', y[0], y[1], kz[0], kz[1], WEG, t)
+                b.quader(t + '_Falz_Seite', 'sr_kx1 - 1 mm', 'sr_x1 + 1 mm', y[0], y[1], kz[0], kz[1], WEG, t)
             else:
                 y = sr_quer(vz, 'sr_iy', 'nw_yi')
-                b.quader(t + '_Zunge_Seite', 'sr_kx1', 'sr_x2', y[0], y[1], kz[0], kz[1], DAZU, t)
+                b.quader(t + '_Zunge_Seite', 'sr_kx1', 'sr_x1', y[0], y[1], kz[0], kz[1], DAZU, t)
+                # Rippe (Rev. 36): vor dem Kanal über die Außenseite hinaus in die Vertiefung, steift
+                # den Rahmen in seiner Ebene aus. Liegt beim Druck auf dem Bett, vor dem
+                # Abdeckstreifen. Äußere Ecken gefast (Hand, Oberholm)
+                y = sr_quer(vz, 'sr_y - 0.5 mm', 'sr_ry')
+                b.quader(t + '_Rippe', 'sr_x0', 'sr_rx1', y[0], y[1], kz[0], kz[1], DAZU, t)
+                ya, f, e = vz * w('sr_ry'), w('sr_rippe_fase'), 0.1
+                za, sz = (w('sr_kz1'), -1) if oben else (w('sr_kz0'), 1)
+                b.prisma(t + '_Rippe_Fase', 'x', [{'y': ya + vz * e, 'z': za - sz * e},
+                                                   {'y': ya - vz * f - vz * e, 'z': za - sz * e},
+                                                   {'y': ya + vz * e, 'z': za + sz * (f + e)}],
+                         'sr_x0 - 1 mm', 'sr_rx1 + 1 mm', WEG, t)
             # Feder (vorn, oben auf dem Kanalgrund) bzw. Nut (hinten, in der Vorderseite), um die Ecke herum.
             # In der Klebezunge geht die Feder auf, dort ist die hintere Lage ausgespart
             gerade, bogen = sr_feder(b, vz, lage, hinten)
@@ -2041,7 +2093,7 @@ def wickelrahmen_bauen(b):
         t = 'Wickelrahmen_Abdeckung_' + seite
         z1 = sr_abd_oben(vz)
         y = sr_quer(vz, 'sr_y', 'sr_y + sr_abd_d')
-        b.quader(t, 'sr_x0', 'sr_x1', y[0], y[1], 'sr_abd_z0', z1, NEU, t)
+        b.quader(t, 'sr_wx0', 'sr_wx1', y[0], y[1], 'sr_abd_z0', z1, NEU, t)
         y = sr_quer(vz, 'sr_y - sr_abd_rippe', 'sr_y')
         b.quader(t + '_Rippe', 'sr_kx0 + sr_abd_spiel', 'sr_kx1 - sr_abd_spiel', y[0], y[1], 'sr_abd_z0', z1,
                  DAZU, t)
@@ -2845,11 +2897,13 @@ def napfspule_masse(b):
         hinten = lage_x == 'hinten'
         for name, vz, lage in SR_ECKEN:
             by, bz = sr_bereich(vz, lage, hinten)
-            dx = 'sr_x2 - sr_kx1' if hinten else 'sr_x2 - sr_x0'     # seit Rev. 35 mit Klebezunge
+            if not hinten:
+                by = sr_bis(vz, sr_stoss(vz, lage, hinten)[0], 'sr_ry')   # Rippe an der Seite (Rev. 36)
+            dx = 'sr_x1 - sr_kx1' if hinten else 'sr_x1 - sr_x0'
             d = (mm(dx), mm(by[1]) - mm(by[0]), mm(bz[1]) - mm(bz[0]))
             out.append(('Wickelrahmen_{}_{}'.format(lage_x, name),) + tuple(sorted(d, reverse=True)))
     for seite, vz in (('links', 1), ('rechts', -1)):
-        d = (mm('sr_x1 - sr_x0'), mm('sr_abd_d + sr_abd_rippe'), mm(sr_abd_oben(vz)) - mm('sr_abd_z0'))
+        d = (mm('sr_wx1 - sr_wx0'), mm('sr_abd_d + sr_abd_rippe'), mm(sr_abd_oben(vz)) - mm('sr_abd_z0'))
         out.append(('Wickelrahmen_Abdeckung_' + seite,) + tuple(sorted(d, reverse=True)))
     return out
 
@@ -2898,17 +2952,20 @@ def hinweise_napfspule(b):
              'Zeit'.format(ok(lo >= 0.6), mm('ns_x'), vor_napf, 100 * lo, 100 * hi))
     xs, _ = lueft_raster(b)
     r = w('lueft_d') / 2
-    x0, x2 = w('sr_x0'), w('sr_x2')
-    loch_frei = min(max(x0 - (x + r), (x - r) - x2) for x in xs) * 10
-    h.append('{}Wickelrahmen (Rev. 30/32) von {:.1f} bis {:.1f} mm hinter dem Stirnbrett, zwei Lagen mit je vier '
-             'Ecken, {:.1f} mm stark, Kanal {:.0f} mm breit nach außen offen. Schenkel {:.1f} mm lang (x), in der '
-             'Vertiefung {:.1f} mm neben der Seitenwand, als Steg zwischen den Oberholmen {:.0f} mm (steifer). Der '
-             'Steg hängt {:.1f} mm unter dem Dach ({:.0f} mm Luft, Dichtband), Unterkante vorn {:.0f} mm gefast, '
-             'hinten R {:.0f}. {:.1f} mm Luft zum nächsten Lüftungsloch in Seitenwand und Dach, kein Loch '
-             'zugedeckt'.format(ok(loch_frei >= 3 and mm('dach_z0 - sr_z2') >= 0.5), mm('sr_x0'), mm('sr_x2'),
-                                mm('sr_d'), mm('ns_t'), mm('sr_x1 - sr_x0'), mm('sr_iy - pg_aussen'),
-                                mm('sr_breit'), mm('sr_z2 - sr_oi'), mm('dach_z0 - sr_z2'), mm('sr_steg_fase'),
-                                mm('sr_steg_r'), loch_frei))
+    x0, x1 = w('sr_x0'), w('sr_x1')
+    loch_frei = min(max(x0 - (x + r), (x - r) - x1) for x in xs) * 10
+    h.append('{}Wickelrahmen (Rev. 30/32/36) von {:.1f} bis {:.1f} mm hinter dem Stirnbrett, zwei Lagen mit je vier '
+             'Ecken, {:.1f} mm stark, Kanal {:.0f} mm breit nach außen offen. Seit Rev. 36 überall {:.1f} mm lang '
+             '(x), so breit wie die Spulennut, Kanal in der Mitte (bis Rev. 35 in den Nuten 5,4 mm, dort war er '
+             'weich). In der Vertiefung {:.1f} mm neben der Seitenwand, an den Seitenschenkeln vorn eine Rippe '
+             '{:.0f} mm nach außen ({:.0f} mm bis zur Holzkante). Der Steg hängt {:.1f} mm unter dem Dach ({:.0f} '
+             'mm Luft, Dichtband), Unterkante vorn {:.0f} mm gefast, hinten R {:.1f}. {:.1f} mm Luft zum nächsten '
+             'Lüftungsloch in Seitenwand und Dach, kein Loch zugedeckt. Steifigkeit gegen Rev. 35: '
+             'sim/wickelrahmen.py'.format(
+                 ok(loch_frei >= 3 and mm('dach_z0 - sr_z2') >= 0.5 and mm('aussen_y - sr_ry') >= 10),
+                 mm('sr_x0'), mm('sr_x1'), mm('sr_d'), mm('ns_t'), mm('sr_x1 - sr_x0'), mm('sr_iy - pg_aussen'),
+                 mm('sr_rippe'), mm('aussen_y - sr_ry'), mm('sr_z2 - sr_oi'), mm('dach_z0 - sr_z2'),
+                 mm('sr_steg_fase'), mm('sr_steg_r'), loch_frei))
     # Wicklung
     breite, hoehe = mm('nw_yi + nw_ya'), mm('(nw_oi + nw_oa) / 2 - (nw_ui + nw_ua) / 2')
     umfang = 2 * (breite + hoehe) / 1000.0
@@ -2930,14 +2987,15 @@ def hinweise_napfspule(b):
              'als die Öffnung; siehe Lagen), am besten auf einem Drehteller wickeln. '
              'Das Brett stützt die Schenkel gegen den Zug des Drahts. Induktivität messen, Windungen anpassen, '
              'dann Silikon (neutral vernetzend, nicht essigsauer) in den Kanal, am Steg bis zur Oberkante, glatt '
-             'abziehen, 2 bis 3 Tage aushärten lassen, Brett nach vorn herausziehen. Wände: Grund {:.1f} mm, vorn '
-             '{:.1f}, hinten {:.1f}, am Steg {:.1f} mm'.format(
-                 ok(mm('sr_grund') >= 1.2 and mm('sr_wand') >= 1.2), wb[0], wb[1], wb[2], wb[3], mm('sr_grund'),
-                 mm('sr_wand'), mm('sr_x1 - sr_kx1'), mm('sr_x2 - sr_kx1')))
+             'abziehen, 2 bis 3 Tage aushärten lassen, Brett nach vorn herausziehen. Wände: Grund {:.1f} mm, vor '
+             'dem Kanal {:.1f}, hinter dem Kanal {:.1f} mm (seit Rev. 36, bis Rev. 35 je 1,2 mm)'.format(
+                 ok(mm('sr_grund') >= 1.2 and mm('sr_wand') >= 1.2 and wb[1] > 0 and mm('span_d') > mm('sr_x1 - sr_x0')),
+                 wb[0], wb[1], wb[2], wb[3], mm('sr_grund'), mm('sr_kx0 - sr_x0'), mm('sr_x1 - sr_kx1')))
     innen, ueber = mm('nw_yi - sr_nut_b - sr_iy'), mm('sr_x1 - sr_kx1 - sr_nut_t')
     h.append('{}Zwei Lagen (Rev. 32), geteilt an der Rückseite des Kanals: vorn Kanalgrund, vordere Kanalwand und '
              'Füllstücke ({:.1f} mm), oben auf dem Kanalgrund eine Feder {:.1f} x {:.1f} mm, die um die Ecken '
-             'läuft; hinten die hintere Kanalwand ({:.1f} mm, am Steg {:.1f} mm) mit der Nut {:.1f} x {:.1f} mm in '
+             'läuft; hinten die hintere Kanalwand mit dem Steg ({:.1f} mm, seit Rev. 36 überall gleich) mit der '
+             'Nut {:.1f} x {:.1f} mm in '
              'der Vorderseite ({:.2f} mm Spiel je Seite). Die Stöße der hinteren Lage liegen {:.0f} mm neben denen '
              'der vorderen (oben nach rechts, unten nach links, links höher, rechts tiefer): Jede hintere Ecke '
              'überbrückt einen Stoß der vorderen, die Feder läuft unter den Stößen der hinteren durch, der '
@@ -2945,10 +3003,10 @@ def hinweise_napfspule(b):
              'mm'.format(
                  ok(min(innen, ueber) >= 0.6 - 0.01 and mm('sr_versatz') >= 20 and mm('sr_feder_spiel') > 0),
                  mm('sr_kx1 - sr_x0'), mm('sr_feder_b'), mm('sr_feder_h'), mm('sr_x1 - sr_kx1'),
-                 mm('sr_x2 - sr_kx1'), mm('sr_nut_b'), mm('sr_nut_t'), mm('sr_feder_spiel'), mm('sr_versatz'),
+                 mm('sr_nut_b'), mm('sr_nut_t'), mm('sr_feder_spiel'), mm('sr_versatz'),
                  innen, ueber))
     # Klebezunge (Rev. 35)
-    zunge = mm('sr_x2 - sr_kx1')
+    zunge = mm('sr_x1 - sr_kx1')
     h.append('{}Klebezunge (Rev. 35, Wunsch des Entwicklers: der Rahmen soll verklebt von allein halten): Bis Rev. 34 '
              'berührten sich die Lagen an den Seiten und am Steg nur auf einem {:.1f} mm schmalen Streifen neben '
              'der Feder, fünf Stöße waren mit ca. 18 mm² überbrückt. Jetzt läuft der Kanalgrund der vorderen Lage '
@@ -2956,14 +3014,14 @@ def hinweise_napfspule(b):
              'mm über dem Boden bis {:.1f} mm unter dem Oberholm) und unter dem Steg. Die hintere Lage ist dort '
              'ebenso tief und liegt außen an der Zunge, {:.1f} mm Klebespalt für 2K-Epoxid. Jeder Stoß ist auf '
              '{:.0f} mm überbrückt, an den Seiten und oben mit ca. {:.0f} mm², unten mit den Füllstücken; '
-             'pruefen.py misst die Flächen. Der Rahmen ist dort {:.0f} mm tief wie der Steg, außen und im '
-             'Fallenraum ändert sich nichts. Verkleben: Brett abkleben, die vier vorderen Ecken mit der '
+             'pruefen.py misst die Flächen. Der Rahmen ist dort {:.1f} mm tief wie überall (Rev. 36). '
+             'Verkleben: Brett abkleben, die vier vorderen Ecken mit der '
              'Vorderseite nach unten um das Brett legen, Epoxid auf die Außenseite der Zungen, auf die Füllstücke '
              'und dünn auf die Stöße (nicht an die Kanalseite), hintere Ecken von oben an den Zungen entlang '
              'aufsetzen, beschweren, herausgedrücktes Epoxid sofort aus dem Kanal holen'.format(
                  ok(mm('sr_kl_spiel') >= 0.1 and mm('sr_steg_r') <= mm('sr_grund') + 0.001 and zunge >= 6),
                  mm('sr_grund - sr_nut_b'), mm('sr_grund'), zunge, mm('sr_kz0'), mm('holm_z0 - sr_kz1'),
-                 mm('sr_kl_spiel'), mm('sr_versatz'), mm('sr_versatz') * zunge, mm('sr_x2 - sr_x0')))
+                 mm('sr_kl_spiel'), mm('sr_versatz'), mm('sr_versatz') * zunge, mm('sr_x1 - sr_x0')))
     # Spulennuten
     rest_b, rest_h = mm('span_d - bn_t'), mm('holm_h - bn_t')
     spiel = mm('(bn_b - (sr_x1 - sr_x0)) / 2')
@@ -2971,13 +3029,14 @@ def hinweise_napfspule(b):
     oben = mm('sr_oi - holm_z0 - nut_t')
     nutgrund = mm('holm_z0 + bn_t - sr_z1')
     h.append('{}Spulennuten {:.0f} x {:.1f} mm bei x = {:.0f}: im Boden von oben quer, in beiden Oberholmen von '
-             'unten quer (zur Innenkante offen), außen gestoppt {:.1f} mm von der Mitte (Fräser {:.0f} mm am '
-             'Anschlag, Ende rund). Sie gehen unter bzw. über den Seitenwandnuten durch: Der Rahmen bleibt {:.1f} '
+             'unten quer (zur Innenkante offen), außen gestoppt {:.1f} mm von der Mitte ({} Gänge mit dem Fräser '
+             '{:.0f} mm am Anschlag nebeneinander, jeder endet rund; seit Rev. 36, bis Rev. 35 6 mm breit). Sie gehen unter bzw. über den Seitenwandnuten durch: Der Rahmen bleibt {:.1f} '
              'mm unter und {:.1f} mm über deren Grund, Boden und Oberholme behalten dort {:.1f} / {:.1f} mm Holz. '
              'Unten liegt der Rahmen auf dem Nutgrund, oben {:.1f} mm darunter, je Seite {:.1f} mm Spiel. Nuten '
              'vor dem Einbau versiegeln, den Rahmen unten in Silikon setzen. Nuten nur in Plattenflächen'.format(
                  ok(min(rest_b, rest_h) >= 4.5 - 0.01 and spiel >= 0.2 and unten >= 0.5 and oben >= 0.5 and nutgrund >= 0.3),
-                 mm('bn_b'), mm('bn_t'), mm('ns_x'), mm('bn_y + bn_b / 2'), mm('bn_b'), unten, oben, rest_b,
+                 mm('bn_b'), mm('bn_t'), mm('ns_x'), mm('bn_y + bn_fraeser / 2'), len(bn_gaenge(b)),
+                 mm('bn_fraeser'), unten, oben, rest_b,
                  rest_h, nutgrund, spiel))
     # Füllstücke: keine offene Nut im Fallenraum
     h.append('{}Füllstücke: Zwischen den Seitenwänden ist die Bodennut bis {:.1f} mm unter der Oberfläche '
@@ -3040,14 +3099,14 @@ def hinweise_napfspule(b):
     h.append('{}Druckteile Napfspule (PETG oder ASA): 8 Rahmenecken, vorn bis {:.0f} x {:.0f} x {:.1f} mm, hinten '
              'bis {:.0f} x {:.0f} x {:.1f} mm, größtes Maß {:.0f} mm. Beide Lagen mit der Vorderseite auf das '
              'Druckbett, ohne Stützen und ohne Überhang (vorn liegt die Fase am Steg unten, Feder und '
-             'Klebezunge sind oben; hinten liegt die Nut unten, {:.1f} mm breit überbrückt). Unten ist in jeder '
-             'Schicht eine Insel, nur in den ersten {:.1f} mm der hinteren Lage trennt die Nut einen {:.1f} mm '
-             'schmalen Streifen ab. Die oberen Ecken haben seit Rev. 35 darüber zwei Inseln (an der Seite und am '
-             'Steg), vorn ab {:.1f} mm, hinten ab {:.1f} mm Höhe: Fäden spannen sich dort innen über die Ecke, '
-             'nie über den Kanal; vor dem Kleben von den Klebeflächen abziehen. pruefen.py prüft den '
-             'Überhang'.format(ok(gross <= BAURAUM_MM - 6), *(bis('vorn') + bis('hinten')), gross,
-                               mm('sr_nut_b'), mm('sr_nut_t'), mm('nw_yi - sr_nut_b - sr_iy'),
-                               mm('sr_feder_h + sr_kx1 - sr_x0'), mm('sr_x1 - sr_kx1')))
+             'Klebezunge sind oben, die Rippe liegt auf dem Bett; hinten liegt die Nut unten, {:.1f} mm breit '
+             'überbrückt). Unten ist in jeder Schicht eine Insel, nur in den ersten {:.1f} mm der hinteren Lage '
+             'trennt die Nut einen {:.1f} mm schmalen Streifen ab. Die hintere Lage ist seit Rev. 36 überall gleich '
+             'tief, darüber eine Insel. Die oberen vorderen Ecken haben ab {:.1f} mm Höhe zwei Inseln (Zunge an '
+             'der Seite und am Steg): Fäden spannen sich dort innen über die Ecke, nie über den Kanal; vor dem '
+             'Kleben von den Klebeflächen abziehen. pruefen.py prüft den Überhang'.format(
+                 ok(gross <= BAURAUM_MM - 6), *(bis('vorn') + bis('hinten')), gross, mm('sr_nut_b'),
+                 mm('sr_nut_t'), mm('nw_yi - sr_nut_b - sr_iy'), mm('sr_feder_h + sr_kx1 - sr_x0')))
     # Abdeckstreifen (Rev. 34)
     lang = {n.rsplit('_', 1)[1]: l for n, l, _, _ in masse if 'Abdeckung' in n}
     ende = 'rechts' if NS_ENDEN_SEITE < 0 else 'links'
@@ -3060,12 +3119,14 @@ def hinweise_napfspule(b):
              'dem Oberholm: Unterkante {:.1f} mm über der Unterkante des Rahmens anzeichnen. Nach dem letzten '
              'Messen den Kanal mit Silikon füllen, den Streifen mit der Rippe hineindrücken, mit Klebeband halten, '
              'herausgedrücktes Silikon abziehen. Unten deckt die Bodennut den Kanal ab, oben die Oberholmnut, am '
-             'Steg das Dach. Flach drucken, Außenseite auf dem Bett, Rippe oben, ohne Stützen'.format(
+             'Steg das Dach. Er liegt hinter der Rippe des Rahmens ({:.1f} mm Luft). Flach drucken, Außenseite auf '
+             'dem Bett, Rippe oben, ohne Stützen'.format(
                  ok(mm('sr_abd_spiel') > 0 and luft_draht >= 0.3 and mm('sr_ende_z - sr_abd_ze') >= 2
-                    and max(lang.values()) <= BAURAUM_MM - 6 and mm('aussen_y - sr_y - sr_abd_d') >= 10),
-                 mm('sr_x1 - sr_x0'), mm('sr_abd_d'), andere, lang[andere], ende, lang[ende], mm('sr_abd_ende'),
+                    and max(lang.values()) <= BAURAUM_MM - 6 and mm('aussen_y - sr_y - sr_abd_d') >= 10
+                    and mm('sr_wx0 - sr_rx1') > 0),
+                 mm('sr_wx1 - sr_wx0'), mm('sr_abd_d'), andere, lang[andere], ende, lang[ende], mm('sr_abd_ende'),
                  mm('ns_t - 2 * sr_abd_spiel'), mm('sr_abd_rippe'), mm('sr_abd_spiel'), luft_draht,
-                 mm('sr_abd_z0'), mm('holm_z0 - sr_abd_z1'), mm('sr_abd_z0 - sr_z0')))
+                 mm('sr_abd_z0'), mm('holm_z0 - sr_abd_z1'), mm('sr_abd_z0 - sr_z0'), mm('sr_wx0 - sr_rx1')))
     return h
 
 

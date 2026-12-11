@@ -47,17 +47,22 @@ def masse(kf, b, ev):
     M.s = ev('aussen_y - nut_y1')                       # Parallelanschlag bis Nutkante
     M.bn_b, M.bn_t = ev('bn_b'), ev('bn_t')
     M.stop = ev('aussen_y - bn_y')                      # Fräsermitte Spulennut ab Außenkante
-    M.ende = M.stop - M.bn_b / 2                        # rundes Ende
+    M.ende = M.stop - FRAESER / 2                       # rundes Ende
+    # Spulennut aus mehreren Gängen nebeneinander (Rev. 36): Fräsermitten ab Vorderkante der Nut
+    M.bn_n = int(round(M.bn_b / FRAESER))
+    M.bn_gang = [FRAESER / 2 + k * (M.bn_b - FRAESER) / max(M.bn_n - 1, 1) for k in range(M.bn_n)]
     # Boden
     M.boden_L, M.boden_B = ev('x_hinten - x_vorn'), ev('2 * aussen_y')
     M.boden_sp0, M.boden_sp1 = ev('bn_x0 - x_vorn'), ev('bn_x1 - x_vorn')
     M.boden_spm = ev('ns_x - x_vorn')
+    M.boden_gang = [M.boden_sp0 + g for g in M.bn_gang]
     M.stirn_innen = ev('-x_vorn')                       # Innenseite Stirnbrett ab Vorderkante Boden
     M.stirn_aussen = ev('-x_vorn - span_d')
     M.heck_innen, M.heck_aussen = ev('innen_l - x_vorn'), ev('innen_l + span_d - x_vorn')
     # Oberholme
     M.holm_L, M.holm_B = ev('innen_l'), ev('aussen_y - holm_y0')
     M.holm_sp0, M.holm_sp1, M.holm_spm = ev('bn_x0'), ev('bn_x1'), ev('ns_x')
+    M.holm_gang = [M.holm_sp0 + g for g in M.bn_gang]
     M.paar_B = 2 * M.holm_B
     M.paar_stop = M.paar_B - M.stop
     # Stirn- und Heckbrett
@@ -144,7 +149,8 @@ def masse(kf, b, ev):
     assert M.sw_ende + r < M.dn_z0 - 3, 'Seitenwandnut läuft in die Dachnut'
     assert M.dn_von - r > 10, 'Dachnut zu nah an der Seitenkante'
     assert M.ende > 15, 'Spulennut zu nah an der Außenkante'
-    assert M.nut_b == FRAESER and M.bn_b == FRAESER
+    assert M.nut_b == FRAESER and abs(M.bn_b - M.bn_n * FRAESER) < 1e-6 and M.bn_n >= 1
+    assert abs(ev('bn_fraeser') - FRAESER) < 1e-6
     return M
 
 
@@ -629,10 +635,11 @@ def blatt_fraese(M, n, N):
          'ab U, Fräsermitte bis {}'.format(z(M.sw_ende)), tiefen(M.nut_t)],
         ['4', 'Stirn- und Heckbrett, innen', 'Dach', nb, 'Leiste, Nutmitte {} über U'.format(z(M.dn_m)),
          'Fräsermitte {} bis {} ab A'.format(z(M.dn_von), z(M.dn_bis)), tiefen(M.nut_t)],
-        ['5', 'Boden, oben', 'Spule', sb, 'Leiste, Nutmitte {} hinter V'.format(z(M.boden_spm)),
+        ['5', 'Boden, oben', 'Spule', sb, 'Leiste, {} Gänge: Fräsermitte {} hinter V'.format(
+            M.bn_n, ' / '.join(z(g) for g in M.boden_gang)),
          'Fräsermitte {} bis {} ab A'.format(z(M.stop), z(M.boden_B - M.stop)), tiefen(M.bn_t)],
         ['6', 'Oberholme als Paar, unten', 'Spule, quer über beide', sb,
-         'Leiste, Nutmitte {} hinter V'.format(z(M.holm_spm)),
+         'Leiste, {} Gänge: Fräsermitte {} hinter V'.format(M.bn_n, ' / '.join(z(g) for g in M.holm_gang)),
          'Fräsermitte {} bis {} ab A von L'.format(z(M.stop), z(M.paar_stop)), tiefen(M.bn_t)],
         ['7', 'Dachleisten als Paar, unten', 'Falz', '{} × {}'.format(z(M.falz_b), z(M.falz_h)),
          'Parallelanschlag s = {} an der Innenkante'.format(' / '.join(z(s) for s in falz_bahnen(M))),
@@ -678,11 +685,14 @@ def blatt_boden(M, n, N):
     a.rechteck(svg, 0, L, 0, B, w=DICK, fuellung=HOLZ)
     for Y0 in (M.s, B - M.s - M.nut_b):
         a.rechteck(svg, 0, L, Y0, Y0 + M.nut_b, w=DUENN, fuellung=NUT)
-    langloch(svg, a.x(M.boden_spm), a.y(M.stop), a.x(M.boden_spm), a.y(B - M.stop), M.bn_b * a.m,
-             fuellung=NUT, w=MITTEL)
+    for g in M.boden_gang:
+        langloch(svg, a.x(g), a.y(M.stop), a.x(g), a.y(B - M.stop), FRAESER * a.m, fuellung=NUT, w=MITTEL)
+    for g in M.boden_gang:
+        langloch(svg, a.x(g), a.y(M.stop), a.x(g), a.y(B - M.stop), FRAESER * a.m, fuellung=NUT, w=0)
     mittellinie(svg, a.x(M.boden_spm), a.y(-HB + 4), a.x(M.boden_spm), a.y(B + HB - 4))
     for Y in (M.stop, B - M.stop):
-        kreuz(svg, a.x(M.boden_spm), a.y(Y), r=1.4)
+        for g in M.boden_gang:
+            kreuz(svg, a.x(g), a.y(Y), r=1.0)
     for X, Y, d in M.boden_loecher:
         svg.kreis(a.x(X), a.y(Y), max(d * a.m / 2, 0.6), w=MITTEL, fuellung='#fff')
     # Stirn- und Heckbrett angedeutet
@@ -692,10 +702,10 @@ def blatt_boden(M, n, N):
     svg.text(a.x(M.heck_innen) - 1, a.y(B / 2) + 0.8, 'Heckbrett', groesse=1.9, farbe=GRAU, anker='end')
     nummer(svg, a.x(L * 0.33), a.y(M.s + M.nut_b / 2) - 4.5, 1)
     nummer(svg, a.x(L * 0.33), a.y(B - M.s - M.nut_b / 2) + 4.5, 1)
-    nummer(svg, a.x(M.boden_spm) - 6, a.y(B * 0.62), 2)
+    nummer(svg, a.x(M.boden_sp0) - 4, a.y(B * 0.62), 2)
     nummer(svg, a.x(M.boden_loecher[0][0]) + 6, a.y(0) + 4.2, 3)
-    pfeil_linie(svg, a.x(M.boden_spm) + 6, a.y(B * 0.25), a.x(M.boden_spm) + 6, a.y(B * 0.75), farbe=HILFE)
-    svg.text(a.x(M.boden_spm) + 9.2, a.y(B * 0.5), 'Vorschub', groesse=2.0, drehung=-90, anker='middle',
+    pfeil_linie(svg, a.x(M.boden_sp1) + 4, a.y(B * 0.25), a.x(M.boden_sp1) + 4, a.y(B * 0.75), farbe=HILFE)
+    svg.text(a.x(M.boden_sp1) + 7.2, a.y(B * 0.5), 'Vorschub', groesse=2.0, drehung=-90, anker='middle',
              farbe=HILFE)
     svg.text(a.x(hx0) + 1, a.y(-HB / 2) + 0.7, 'Hilfsbrett', groesse=1.9, farbe=HILFE)
     svg.text(a.x(hx0) + 1, a.y(B + HB / 2) + 0.7, 'Hilfsbrett', groesse=1.9, farbe=HILFE)
@@ -712,7 +722,8 @@ def blatt_boden(M, n, N):
                        (B - M.s - M.nut_b, a.x(0)), (B - M.s, a.x(0)), (B - M.stop, a.x(M.boden_spm)),
                        (B - M.boden_loecher[0][1], a.x(M.boden_loecher[0][0])), (B, a.x(0))],
                  'links', a.x(-10), a.y)
-    svg.text(a.x(M.boden_spm) + 2, a.y(B + HB - 4) + 2.6, 'Nutmitte {}'.format(z(M.boden_spm)), groesse=2.0,
+    svg.text(a.x(M.boden_spm) + 2, a.y(B + HB - 4) + 2.6, 'Nutmitte {}, {} Gänge'.format(
+        z(M.boden_spm), M.bn_n), groesse=2.0,
              farbe=HILFE)
 
     # Schnitt A-A, 2:1, rechte Seite, von vorn
@@ -757,14 +768,18 @@ def blatt_boden(M, n, N):
     x, y, br = RAND + 4, 143.0, 158.0
     y = titel(svg, x, y, 'So geht es', g=2.8)
     y = liste(svg, x, y, br, [
-        ('Anzeichnen:', 'V an die Vorderkante, A an beide Längskanten. Nutmitte der Spulennut {} hinter V '
-         'quer anreißen, Endmarken {} von jeder Längskante.'.format(z(M.boden_spm), z(M.stop))),
+        ('Anzeichnen:', 'V an die Vorderkante, A an beide Längskanten. Spulennut {} bis {} hinter V quer '
+         'anreißen (Nutmitte {}), Endmarken {} von jeder Längskante.'.format(
+             z(M.boden_sp0), z(M.boden_sp1), z(M.boden_spm), z(M.stop))),
         ('① Seitenwandnuten:', 'Parallelanschlag s = {} an A, durchgehend, Tiefen {}. Beide Längskanten. '
          'Gegen Ausriss an beiden Enden einen Rest anklemmen.'.format(z(M.s), zust_text(M.nut_t))),
-        ('② Spulennut:', 'Hilfsbretter an beide Längskanten, Leiste {} − a hinter V (zur Vorderkante hin), '
-         'an beiden Enden nachmessen. Klötze stromlos auf die Endmarken setzen. An der rechten Endmarke '
-         'eintauchen, bis zum Klotz schieben, ausheben. Tiefen {}, nicht flacher als {}.'.format(
-             z(M.boden_spm), zust_text(M.bn_t), z(M.bn_t))),
+        ('② Spulennut, {} Gänge nebeneinander:'.format(M.bn_n),
+         'Hilfsbretter an beide Längskanten, Leiste {} − a hinter V (zur Vorderkante hin), an beiden Enden '
+         'nachmessen. Klötze stromlos auf die Endmarken setzen. An der rechten Endmarke eintauchen, bis zum '
+         'Klotz schieben, ausheben. Tiefen {}, nicht flacher als {}. Dann die Leiste je {} nach hinten '
+         'versetzen ({} − a), gleich fräsen. Klötze bleiben.'.format(
+             z(M.boden_gang[0]), zust_text(M.bn_t), z(M.bn_t), z(FRAESER),
+             ', '.join(z(g) for g in M.boden_gang[1:]))),
         ('Messen:', 'Breite {} bis {}, Tiefe {} bis {}, Vorderkante Boden bis Vorderkante Nut {} (Prüfliste). '
          'Weicht das ab, beim Zusammenbau das Stirnbrett nach der Nut setzen: Innenseite {} vor der '
          'Vorderkante der Nut.'.format(z(M.bn_b), z(M.bn_b + 0.3), z(M.bn_t), z(M.bn_t + 0.3),
@@ -798,11 +813,13 @@ def blatt_oberholme(M, n, N):
     svg.text(a.x(L * 0.03), a.y(B2 - M.s / 2) + 0.9, 'R  Oberholm rechts', groesse=2.2, fett=True)
     for Y0 in (M.s, B2 - M.s - M.nut_b):
         a.rechteck(svg, 0, L, Y0, Y0 + M.nut_b, w=DUENN, fuellung=NUT)
-    langloch(svg, a.x(M.holm_spm), a.y(M.stop), a.x(M.holm_spm), a.y(M.paar_stop), M.bn_b * a.m,
-             fuellung=NUT, w=MITTEL)
+    for w_ in (MITTEL, 0):
+        for g in M.holm_gang:
+            langloch(svg, a.x(g), a.y(M.stop), a.x(g), a.y(M.paar_stop), FRAESER * a.m, fuellung=NUT, w=w_)
     mittellinie(svg, a.x(M.holm_spm), a.y(-HB + 4), a.x(M.holm_spm), a.y(B2 + HB - 4))
     for Y in (M.stop, M.paar_stop):
-        kreuz(svg, a.x(M.holm_spm), a.y(Y), r=1.4)
+        for g in M.holm_gang:
+            kreuz(svg, a.x(g), a.y(Y), r=1.0)
     svg.text(a.x(-48), a.y(B2 / 2) + 0.9, 'V', groesse=2.6, fett=True, anker='middle')
     svg.text(a.x(L) + 2, a.y(B2 * 0.75) + 0.8, 'hinten', groesse=2.0)
     svg.text(a.x(hx0) + 1, a.y(-HB / 2) + 0.7, 'Hilfsbrett', groesse=1.9, farbe=HILFE)
@@ -815,9 +832,9 @@ def blatt_oberholme(M, n, N):
     svg.text((xa_ + xb_) / 2, a.y(B2) - 5.0, 'Vorschub ① rechts', groesse=1.9, farbe=HILFE, anker='middle')
     nummer(svg, a.x(L * 0.40), a.y(0) + 4.0, 1)
     nummer(svg, a.x(L * 0.40), a.y(B2) - 4.0, 1)
-    nummer(svg, a.x(M.holm_spm) - 6, a.y(-HB / 2), 2)
-    pfeil_linie(svg, a.x(M.holm_spm) + 6, a.y(-HB + 6), a.x(M.holm_spm) + 6, a.y(B2 + HB - 6), farbe=HILFE)
-    svg.text(a.x(M.holm_spm) + 8, a.y(-HB / 2) + 0.7, 'Vorschub ②', groesse=1.9, farbe=HILFE)
+    nummer(svg, a.x(M.holm_sp0) - 4, a.y(-HB / 2), 2)
+    pfeil_linie(svg, a.x(M.holm_sp1) + 4, a.y(-HB + 6), a.x(M.holm_sp1) + 4, a.y(B2 + HB - 6), farbe=HILFE)
+    svg.text(a.x(M.holm_sp1) + 6, a.y(-HB / 2) + 0.7, 'Vorschub ②', groesse=1.9, farbe=HILFE)
     yd = a.y(B2 + HB) - 4
     mass_h(svg, a.x(0), a.x(M.holm_spm), yd, 'Nutmitte {}'.format(z(M.holm_spm)), ya=a.y(B2),
            yb=a.y(B2 + HB - 4))
@@ -871,9 +888,11 @@ def blatt_oberholme(M, n, N):
          'eine Unterlage kleben.'.format(z(L))),
         ('① Seitenwandnuten:', 's = {} an jeder Außenkante A, durchgehend, Tiefen {}. L von V nach hinten, '
          'R von hinten nach V (Anschlag rechts).'.format(z(M.s), zust_text(M.nut_t))),
-        ('② Spulennut:', 'Hilfsbretter an beide Außenkanten, Leiste {} − a hinter V, Klötze auf die Endmarken '
-         '{} und {} (ab A von L). Quer über beide in einem Zug, Tiefen {}.'.format(
-             z(M.holm_spm), z(M.stop), z(M.paar_stop), zust_text(M.bn_t))),
+        ('② Spulennut, {} Gänge:'.format(M.bn_n),
+         'Hilfsbretter an beide Außenkanten, Leiste {} − a hinter V, Klötze auf die Endmarken {} und {} (ab A '
+         'von L). Quer über beide in einem Zug, Tiefen {}. Dann die Leiste je {} nach hinten versetzen ({} − a), '
+         'gleich fräsen.'.format(z(M.holm_gang[0]), z(M.stop), z(M.paar_stop), zust_text(M.bn_t), z(FRAESER),
+                                 ', '.join(z(g) for g in M.holm_gang[1:]))),
         ('Beschriften', 'und messen: V und L bzw. R auf die Oberseiten. Spulennut {} bis {} hinter V, bei beiden '
          'gleich.'.format(z(M.holm_sp0), z(M.holm_sp1))),
     ], g=2.1, abstand=0.45)

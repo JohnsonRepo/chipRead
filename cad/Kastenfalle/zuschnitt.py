@@ -130,8 +130,9 @@ def _holm_spiegel(anderer):
 
 
 _HOLM_NUTEN = ('Nut für die Seitenwand unten über die ganze Länge. Spulennut quer in der Unterseite, von der '
-               'Innenkante bis zum Maß gestoppt (Fräser 6 mm), sie geht über der Seitenwandnut durch: darin steckt '
-               'der obere Schenkel der Napfspule.')
+               'Innenkante bis zum Maß gestoppt (seit Rev. 36 18 mm breit: drei Gänge mit dem Fräser 6 mm '
+               'nebeneinander), sie geht über der Seitenwandnut durch: darin steckt der obere Schenkel der '
+               'Napfspule.')
 _HOLM_OBEN = ('Oben liegen Dach und Dachleisten, die Leisten werden aufgeschraubt (ihre Löcher als Schablone). '
               'Vorn und hinten geht je eine Spax 4 × 50 in die Stirnseite: dort vorbohren.')
 
@@ -142,7 +143,7 @@ BLAETTER_SP = [
          kanten={'links': 'Vorderkante (Tür vorn)', 'rechts': 'Hinterkante (Tür hinten)'},
          hinweise=[_lage_bretter,
                    _boden_schrauben,
-                   'Spulennut mit Fräser 6 mm. Kanten runden, Schnittkanten und Nuten versiegeln.']),
+                   'Spulennut: 3 Gänge Fräser 6. Kanten runden, Schnittkanten und Nuten versiegeln.']),
     dict(teil='Stirnbrett', stueck=1, X='+y', Y='+z', massstab=MASSSTAB_LANG,
          blick='von innen (Fallenraum)', seiten={'vorn': 'innen', 'hinten': 'außen'},
          kanten={'unten': 'Unterkante, steht auf dem Boden'},
@@ -195,10 +196,10 @@ def _allgemein_sp(b, ev):
         'Dachleisten: Falz {} × {} durchgehend in der Unterseite an der Innenkante (Tischkreissäge mit zwei '
         'Schnitten oder Oberfräse mit Falzfräser). Er bildet mit dem Oberholm die Nut für das Dach.'.format(
             z(ev('dl_falz_y - dl_y0')), z(ev('dach_nut_z1 - innen_h'))),
-        'Spulennuten für die Napfspule (Rev. 30): {} × {} quer auf der Oberseite des Bodens und quer in der '
-        'Unterseite beider Oberholme, an derselben Stelle der Falle. Sie gehen unter bzw. über den '
-        'Seitenwandnuten durch und enden außen gestoppt. Darin steckt der Wickelrahmen der Spule. Bis Rev. 29 '
-        'lag die Spulennut in der Unterseite des Bodens.'.format(z(ev('bn_b')), z(ev('bn_t'))),
+        'Spulennuten für die Napfspule (seit Rev. 36 {} × {}): quer oben im Boden und unten in beiden '
+        'Oberholmen, an derselben Stelle der Falle, unter bzw. über den Seitenwandnuten durch, außen gestoppt. '
+        '{} Gänge mit dem Fräser {} nebeneinander, jeder endet rund. Darin steckt der Wickelrahmen.'.format(
+            z(ev('bn_b')), z(ev('bn_t')), int(round(ev('bn_b') / ev('bn_fraeser'))), z(ev('bn_fraeser'))),
         'Zuschnitt ±0,5, Nutlage ±0,3. Die Seitenwände stecken ringsum in den Nuten, die Nuten '
         'aneinanderstoßender Teile müssen fluchten.',
         'Die Zeichnung ist nicht zum Abmessen gedacht, es gelten die Maßzahlen.',
@@ -1278,7 +1279,7 @@ def blatt_uebersicht(satz, b, ev, infos, n_blatt):
     svg.text(x, y, 'Erzeugt aus cad/Kastenfalle/Kastenfalle.py (Rev. {}) mit zuschnitt.py. '
              'Nach Änderungen am Modell neu erzeugen.'.format(REVISION), groesse=2.4, farbe='#555')
     if y > SCHRIFTFELD_OBEN - 2:
-        raise ValueError('Übersicht: Text läuft ins Schriftfeld')
+        raise ValueError('Übersicht: Text läuft ins Schriftfeld ({:.1f} > {:.1f})'.format(y, SCHRIFTFELD_OBEN - 2))
     schriftfeld(svg, [(satz['kopf'], True), (satz['schriftfeld'][0], True)] +
                 [(t, False) for t in satz['schriftfeld'][1:]], 1, n_blatt)
     return svg.svg()
