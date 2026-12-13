@@ -25,6 +25,8 @@ python3 fraestest.py --hoehe 12   # mit dem Messwert von Platte R (Chip senkrech
 python3 boxabstand.py         # Spulenhalterung: wie weit die Elektronikbox von der Spule weg muss (Verstimmung, Einkopplung)
 python3 napfspule.py          # Kastenfalle Rev. 28: Antenne am Napf statt am Eingang, Varianten, Lage des Rings, Durchlaufen vs. Fressen (docs/07)
 python3 napfspule.py --reichweite 10   # mit gemessener Reichweite der gekauften Rahmenantenne in cm
+python3 wickelrahmen.py        # Kastenfalle Rev. 36: Steifigkeit des Wickelrahmens der Napfspule (Balkenmodell, Rev. 35 gegen Rev. 36, docs/07)
+python3 wickelrahmen.py --varianten   # zusätzlich Zwischenstufen (nur Rippe, ohne Rippe)
 ```
 
 ## Begriffe
