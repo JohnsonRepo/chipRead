@@ -1,0 +1,636 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Kastenfalle Holzteile Schritt für Schritt</title><style>
+@page { size: A4; margin: 14mm 15mm 15mm 15mm;
+  @bottom-left { content: "Kastenfalle Rev. 37 · Holzteile Schritt für Schritt"; font: 7.5pt "DejaVu Sans", Arial, Helvetica, sans-serif; color: #777 }
+  @bottom-right { content: "Seite " counter(page) " von " counter(pages); font: 7.5pt "DejaVu Sans", Arial, Helvetica, sans-serif; color: #777 } }
+html { background: #888 }
+body { font-family: "DejaVu Sans", Arial, Helvetica, sans-serif; font-size: 9.6pt; line-height: 1.38; color: #000;
+       width: 180mm; margin: 0 auto; padding: 12mm 15mm; background: #fff }
+@media print { html { background: #fff } body { width: auto; margin: 0; padding: 0 } }
+h1 { font-size: 19pt; margin: 0 0 1mm }
+.unter { color: #555; margin: 0 0 4mm }
+h2 { font-size: 13pt; margin: 7mm 0 1mm; padding-bottom: 0.8mm; border-bottom: 0.5mm solid #000;
+     break-after: avoid }
+h2 + p.abs { margin: 0 0 2.5mm; color: #333; break-after: avoid }
+section.schritt { margin: 3mm 0 4mm; padding: 2mm 3mm 2.5mm; border-left: 1.4mm solid #1f5fa8;
+                  background: #f5f7fa; -webkit-box-decoration-break: clone; box-decoration-break: clone }
+section.schritt h3 { font-size: 11pt; margin: 0 0 1.5mm; break-after: avoid }
+p, li { orphans: 3; widows: 3 }
+li, p.achtung, p.tipp { break-inside: avoid }
+span.nr { display: inline-block; min-width: 6.5mm; height: 6.5mm; line-height: 6.5mm; margin-right: 2mm;
+          text-align: center; border-radius: 3.25mm; background: #1f5fa8; color: #fff; font-size: 9.5pt }
+p { margin: 0 0 1.5mm }
+ol, ul { margin: 0 0 1.8mm; padding-left: 6mm }
+li { margin: 0 0 0.9mm }
+figure { margin: 2mm 0 2.5mm; break-inside: avoid; background: #fff; border: 0.2mm solid #ccd }
+figure svg { display: block; margin: 1mm auto 0 }
+figcaption { font-size: 8.3pt; color: #444; padding: 0.8mm 2mm 1.2mm }
+p.achtung, p.tipp { padding: 1.2mm 2mm; margin: 1.5mm 0 }
+p.achtung { background: #fdecea; border-left: 1mm solid #b3261e }
+p.tipp { background: #eef6ee; border-left: 1mm solid #3b7a3b }
+table { border-collapse: collapse; width: 100%; font-size: 8.6pt; margin: 1.5mm 0 1.5mm; background: #fff;
+        break-inside: avoid }
+th, td { border: 0.2mm solid #999; padding: 0.7mm 1.4mm; text-align: left; vertical-align: top }
+th { background: #e8e8e8 }
+table.pruef td.box { width: 4mm; text-align: center; font-size: 10pt }
+table.pruef td.soll { width: 30mm } table.pruef td.tol { width: 22mm } table.pruef td.ist { width: 30mm }
+table.pruef caption { text-align: left; font-weight: bold; font-size: 8.6pt; padding: 0 0 0.6mm }
+dl.begriffe { display: grid; grid-template-columns: 19mm 1fr; gap: 0.6mm 2mm; margin: 0 0 2mm }
+dl.begriffe dt { font-weight: bold } dl.begriffe dd { margin: 0 }
+.kasten { border: 0.3mm solid #999; padding: 2mm 3mm; margin: 0 0 3mm; break-inside: avoid }
+.kasten h4 { margin: 0 0 1.2mm; font-size: 10pt }
+table.folge td:first-child { white-space: nowrap }
+code { font-family: Menlo, Consolas, monospace; font-size: 8.6pt }
+</style></head><body><h1>Holzteile der Kastenfalle, Schritt für Schritt</h1><p class="unter">Rev. 37 · alle Maße in mm, aus dem Modell (Kastenfalle.py) · erzeugt mit holz_schritte.py</p><p>Diese Anleitung führt durch jeden Handgriff vom zugeschnittenen Brett bis zum geprüften Teil. Die Reihenfolge folgt den Einstellungen der Oberfräse: Was mit derselben Einstellung geht, kommt nacheinander. Nach jedem Schritt die Messwerte in die Felder „Ist“ schreiben. Dieselben Maße als Zeichnung: <b>Holzbearbeitung.pdf</b> (Werkstattblätter) und <b>Zuschnitt_Spanplatte.pdf</b> (jedes Teil einzeln).</p><div class="kasten"><h4>Reihenfolge auf einen Blick</h4><table class="folge"><tr><td>A  Vorbereiten</td><td>1 Material, Werkzeug und Schutz bereitlegen; 2 Plattendicke messen; 3 Zuschnitt prüfen; 4 Seiten wählen und beschriften</td></tr><tr><td>B  Oberfräse einrichten</td><td>5 Fräser einsetzen und Tiefe einstellen, Probenut; 6 Parallelanschlag auf s = 30; 7 Maß a für die Leiste bestimmen</td></tr><tr><td>C  Seitenwandnuten</td><td>8 Boden: zwei Seitenwandnuten, durchgehend; 9 Oberholme: je eine Seitenwandnut, durchgehend; 10 Stirn- und Heckbrett: je zwei Seitenwandnuten, gestoppt</td></tr><tr><td>D  Dachnut</td><td>11 Stirn- und Heckbrett: Dachnut, gestoppt</td></tr><tr><td>E  Spulennuten</td><td>12 Tiefe 14,5 einstellen, Probe mit 3 Gängen; 13 Boden: Spulennut quer, gestoppt; 14 Oberholme: Spulennut quer über beide, gestoppt</td></tr><tr><td>F  Falz der Dachleisten</td><td>15 Paare vorbereiten und Probe; 16 Falz fräsen</td></tr><tr><td>G  Bohren</td><td>17 Boden: vier Löcher für die Bodenschrauben; 18 Dachleisten: je drei Löcher</td></tr><tr><td>H  Türöffnungen</td><td>19 Türöffnung in Stirn- und Heckbrett</td></tr><tr><td>I  Wickelbrett</td><td>20 Wickelbrett</td></tr><tr><td>J  Kanten, Trockenaufbau, Versiegeln</td><td>21 Kanten brechen; 22 Trockenaufbau (ohne Schrauben, ohne Spule); 23 Versiegeln; 24 Messwerte eintragen, dann weiter mit dem Wickelrahmen</td></tr></table></div><div class="kasten"><h4>Begriffe</h4><dl class="begriffe"><dt>A</dt><dd>Außenkante. Boden: beide Längskanten. Oberholm und Dachleiste: die äußere Längskante. Stirn- und Heckbrett: beide langen Seitenkanten.</dd><dt>V</dt><dd>Vorderkante, zur vorderen Tür. Boden und Oberholme sind nicht symmetrisch, die Spulennut liegt näher am Heck: V nie verwechseln.</dd><dt>U</dt><dd>Unterkante von Stirn- und Heckbrett (steht auf dem Boden).</dd><dt>I</dt><dd>Innenseite von Stirn- und Heckbrett (zum Fallenraum).</dd><dt>L, R</dt><dd>linker und rechter Oberholm, von der vorderen Tür aus gesehen.</dd><dt>s</dt><dd>Abstand vom Parallelanschlag bis zur nahen Schneide des Fräsers, also von der Kante bis zur nahen Nutkante.</dd><dt>a</dt><dd>Abstand von der Leiste bis zur Fräsermitte (Schritt 7).</dd><dt>Endmarke</dt><dd>Bis hierher fährt die Fräsermitte bei gestoppten Nuten. Das runde Ende liegt 3 dahinter.</dd><dt>Gang</dt><dd>eine Fräserbreite (6). Die Spulennut ist 18 breit, also 3 Gänge nebeneinander.</dd><dt>Durch­gang</dt><dd>eine Fahrt in einer Tiefe. Erst 1 tief (saubere Kante in der Beschichtung), dann höchstens 3 mehr je Durchgang.</dd></dl></div>
+<h2>A  Vorbereiten</h2>
+<section class="schritt"><h3><span class="nr">1</span>Material, Werkzeug und Schutz bereitlegen</h3><table><tr><th>Teil</th><th>Stück</th><th>Maß (mm)</th><th>Aus</th></tr><tr><td>Boden</td><td>1</td><td>824 × 400</td><td>Zuschnitt</td></tr><tr><td>Stirnbrett, Heckbrett</td><td>je 1</td><td>400 × 486</td><td>Zuschnitt</td></tr><tr><td>Oberholm</td><td>2</td><td>750 × 62</td><td>Zuschnitt</td></tr><tr><td>Dachleiste</td><td>4</td><td>352,5 × 47</td><td>Zuschnitt</td></tr><tr><td>Wickelbrett (Hilfsteil)</td><td>1</td><td>340 × 231</td><td>Rest</td></tr><tr><td>Hilfsbretter (seitliche Auflage)</td><td>2</td><td>ca. 400 × 120</td><td>Rest</td></tr><tr><td>Anschlagbrett, eine Kante gerade</td><td>1</td><td>384 × ca. 200</td><td>Rest</td></tr><tr><td>Anschlagklötze</td><td>2</td><td>ca. 60 × 40</td><td>Rest</td></tr><tr><td>Streifen (Unterlage für den Falz)</td><td>2</td><td>ca. 600 × 60</td><td>Rest</td></tr><tr><td>An- und Auslaufklötze für den Falz</td><td>4</td><td>94 × ca. 60</td><td>Rest</td></tr><tr><td>Probestücke</td><td>3</td><td>ca. 300 × 150</td><td>Rest</td></tr></table><p>Alle Reste aus derselben Spanplatte (19 mm), damit sie gleich dick sind wie die Teile.</p><ul><li><b>Oberfräse</b> mit Parallelanschlag und Tiefenanschlag (am besten mit Revolveranschlag), <b>Nutfräser Ø 6</b> (Hartmetall), Schneide mindestens 15 lang.</li><li><b>Gerade Leiste</b> ca. 1 m (Alu-Profil oder Plattenkante), 6 Zwingen, Teppichklebeband.</li><li><b>Stichsäge</b> mit Laminatblatt (Abwärtszahnung), Bohrmaschine, Bohrer Ø 4,5 und Ø 10, Kegelsenker, Rest zum Unterlegen.</li><li><b>Messen:</b> Messschieber mit Tiefenmaß, Stahllineal 1 m, Anschlagwinkel, Bleistift, Kreppband.</li><li><b>Kanten und Lack:</b> Schleifklotz Körnung 120 und 240, wasserverdünnbarer Klarlack, schmaler Pinsel.</li><li>Ein Stück <b>Polycarbonat 4</b> (Rest), sobald es da ist.</li></ul><p class="achtung"><b>Achtung:</b> Schutzbrille, Gehörschutz, FFP2-Maske und Absaugung: Spanplattenstaub ist schädlich. Werkstücke immer festlegen. Fräser, Anschläge und Leisten nur bei gezogenem Netzstecker einrichten.</p></section>
+<section class="schritt"><h3><span class="nr">2</span>Plattendicke messen</h3><p>Mit dem Messschieber an vier Stellen jeder Platte messen, mindestens 20 mm vom Rand (die Kanten können aufgequollen sein).</p><p>Weicht die Spanplatte mehr als 0,5 mm von 19 ab: <b>hier aufhören.</b> Erst <code>span_d</code> in Kastenfalle.py ändern, dann pruefen.py, zuschnitt.py, holzbearbeitung.py und holz_schritte.py laufen lassen. Stirn- und Heckbrett stehen auf dem Boden, viele Höhen hängen an der Dicke.</p><table class="pruef"><caption>Prüfen</caption><tr><th></th><th>Merkmal</th><th>Soll</th><th>Toleranz</th><th>Ist</th></tr><tr><td class="box">☐</td><td>Spanplatte, Dicke (kleinster und größter Wert)</td><td class="soll">19</td><td class="tol">±0,5</td><td class="ist"></td></tr><tr><td class="box">☐</td><td>Polycarbonat, Dicke</td><td class="soll">4</td><td class="tol">±0,3</td><td class="ist"></td></tr></table></section>
+<section class="schritt"><h3><span class="nr">3</span>Zuschnitt prüfen</h3><p>Länge und Breite jedes Teils messen, bei den großen Teilen auch beide Diagonalen: Sind sie gleich, ist das Teil rechtwinklig. Die zwei Oberholme müssen gleich lang sein, denn sie bestimmen den Abstand zwischen Stirn- und Heckbrett. Die vier Dachleisten ebenso.</p><table class="pruef"><caption>Prüfen</caption><tr><th></th><th>Merkmal</th><th>Soll</th><th>Toleranz</th><th>Ist</th></tr><tr><td class="box">☐</td><td>Boden, Länge × Breite</td><td class="soll">824 × 400</td><td class="tol">±0,5</td><td class="ist"></td></tr><tr><td class="box">☐</td><td>Boden, Diagonalen gleich</td><td class="soll">916</td><td class="tol">±1</td><td class="ist"></td></tr><tr><td class="box">☐</td><td>Stirnbrett, Breite × Höhe, Diagonalen</td><td class="soll">400 × 486, 629</td><td class="tol">±0,5, ±1</td><td class="ist"></td></tr><tr><td class="box">☐</td><td>Heckbrett, Breite × Höhe, Diagonalen</td><td class="soll">400 × 486, 629</td><td class="tol">±0,5, ±1</td><td class="ist"></td></tr><tr><td class="box">☐</td><td>Oberholme, Länge (L | R, gleich)</td><td class="soll">750</td><td class="tol">±0,3</td><td class="ist"></td></tr><tr><td class="box">☐</td><td>Oberholme, Breite</td><td class="soll">62</td><td class="tol">±0,5</td><td class="ist"></td></tr><tr><td class="box">☐</td><td>Dachleisten, Länge × Breite (alle 4 gleich)</td><td class="soll">352,5 × 47</td><td class="tol">±0,5</td><td class="ist"></td></tr><tr><td class="box">☐</td><td>Wickelbrett, Breite × Höhe</td><td class="soll">340 × 231</td><td class="tol">−0,5 / 0</td><td class="ist"></td></tr></table></section>
+<section class="schritt"><h3><span class="nr">4</span>Seiten wählen und beschriften</h3><p>Jetzt festlegen, welche Seite wohin kommt, und es auf <b>Kreppband</b> schreiben (Bleistift auf der Beschichtung hält nicht). Das Band bleibt bis zum Lack drauf.</p><ul><li><b>Boden:</b> schönere Seite nach oben („oben“), darauf läuft die Katze. <b>V</b> an eine Querkante, <b>A</b> an beide Längskanten. Mehr braucht es nicht, der Boden ist links und rechts gleich.</li><li><b>Stirn- und Heckbrett:</b> schönere Seite nach außen. Auf die andere Seite <b>I</b> (innen) und „Stirn“ bzw. „Heck“, <b>U</b> an eine kurze Kante (Unterkante), <b>A</b> an beide langen Kanten.</li><li><b>Oberholme:</b> einen <b>L</b>, einen <b>R</b>. Auf jedem eine Fläche „unten“, <b>V</b> an ein Ende, <b>A</b> an eine Längskante. Legt man beide mit „unten“ nach oben, V links und die Innenkanten aneinander, liegt L vorn und R hinten (Bild 1).</li><li><b>Dachleisten:</b> je eine Fläche „unten“ und eine Längskante <b>A</b>.</li></ul><figure><svg xmlns="http://www.w3.org/2000/svg" width="176.0mm" height="86.0mm" viewBox="0 0 176.0 86.0">
+<defs><pattern id="schraffur101" patternUnits="userSpaceOnUse" width="1.4" height="1.4" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="1.4" stroke="#8a6d3b" stroke-width="0.16"/></pattern></defs>
+<text x="14.000" y="6.000" font-size="2.3" text-anchor="start" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-weight="bold">Boden</text>
+<rect x="14.000" y="12.000" width="68.667" height="33.333" fill="#f4ead8" stroke="#000" stroke-width="0.5"/>
+<rect x="14.000" y="42.333" width="68.667" height="0.500" fill="#c8c8c8" stroke="#000" stroke-width="0.18"/>
+<rect x="14.000" y="14.500" width="68.667" height="0.500" fill="#c8c8c8" stroke="#000" stroke-width="0.18"/>
+<rect x="64.250" y="13.958" width="1.500" height="29.417" fill="#c8c8c8" stroke="#000" stroke-width="0.18"/>
+<text x="12.500" y="29.667" font-size="2.6" text-anchor="end" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-weight="bold">V</text>
+<text x="84.167" y="29.467" font-size="2.0" text-anchor="start" fill="#555" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">hinten</text>
+<text x="34.600" y="11.000" font-size="2.4" text-anchor="middle" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-weight="bold">A</text>
+<text x="34.600" y="48.533" font-size="2.4" text-anchor="middle" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-weight="bold">A</text>
+<rect x="29.100" y="26.367" width="11.000" height="2.200" fill="#fff" stroke="none"/>
+<text x="34.600" y="28.067" font-size="2.0" text-anchor="middle" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Oberseite</text>
+<rect x="26.100" y="29.537" width="17.000" height="1.980" fill="#fff" stroke="none"/>
+<text x="34.600" y="31.067" font-size="1.8" text-anchor="middle" fill="#555" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">(schönere Seite)</text>
+<text x="112.000" y="6.000" font-size="2.3" text-anchor="start" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-weight="bold">Stirn- und Heckbrett</text>
+<rect x="112.000" y="12.000" width="33.333" height="40.500" fill="#f4ead8" stroke="#000" stroke-width="0.5"/>
+<rect x="120.750" y="34.167" width="15.833" height="18.333" fill="#fff" stroke="#000" stroke-width="0.3" stroke-dasharray="1 0.6"/>
+<text x="128.667" y="55.900" font-size="2.4" text-anchor="middle" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-weight="bold">U</text>
+<text x="110.500" y="26.175" font-size="2.4" text-anchor="end" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-weight="bold">A</text>
+<text x="146.833" y="26.175" font-size="2.4" text-anchor="start" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-weight="bold">A</text>
+<rect x="121.142" y="16.385" width="15.050" height="2.090" fill="#fff" stroke="none"/>
+<text x="128.667" y="18.000" font-size="1.9" text-anchor="middle" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">I = Innenseite</text>
+<text x="152.333" y="37.110" font-size="1.8" text-anchor="start" fill="#555" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Außenseite =</text>
+<text x="152.333" y="39.510" font-size="1.8" text-anchor="start" fill="#555" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">schönere Seite</text>
+<text x="14.000" y="63.000" font-size="2.3" text-anchor="start" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-weight="bold">Oberholme (Unterseite oben)</text>
+<rect x="14.000" y="69.000" width="62.500" height="5.167" fill="#f4ead8" stroke="#000" stroke-width="0.5"/>
+<rect x="16.600" y="70.513" width="2.120" height="2.420" fill="#fff" stroke="none"/>
+<text x="17.000" y="72.383" font-size="2.2" text-anchor="start" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">R</text>
+<rect x="14.000" y="74.167" width="62.500" height="5.167" fill="#f4ead8" stroke="#000" stroke-width="0.5"/>
+<rect x="16.600" y="75.680" width="2.120" height="2.420" fill="#fff" stroke="none"/>
+<text x="17.000" y="77.550" font-size="2.2" text-anchor="start" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">L</text>
+<text x="12.500" y="75.067" font-size="2.6" text-anchor="end" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-weight="bold">V</text>
+<text x="45.250" y="68.000" font-size="2.0" text-anchor="middle" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">A von R</text>
+<text x="45.250" y="82.333" font-size="2.0" text-anchor="middle" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">A von L</text>
+<text x="78.000" y="74.967" font-size="1.8" text-anchor="start" fill="#555" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Innenkanten aneinander</text>
+<text x="120.000" y="63.000" font-size="2.3" text-anchor="start" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-weight="bold">Dachleiste (×4)</text>
+<rect x="120.000" y="71.000" width="29.375" height="3.917" fill="#f4ead8" stroke="#000" stroke-width="0.5"/>
+<text x="134.688" y="77.917" font-size="2.4" text-anchor="middle" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-weight="bold">A</text>
+<text x="134.688" y="69.800" font-size="1.8" text-anchor="middle" fill="#555" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Innenkante</text>
+<text x="150.875" y="73.658" font-size="1.8" text-anchor="start" fill="#555" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">unten</text>
+</svg><figcaption>Bild 1: So liegen die Teile beim Fräsen, mit den Namen der Kanten. Maßstab 1:12.</figcaption></figure></section>
+<h2>B  Oberfräse einrichten</h2>
+<section class="schritt"><h3><span class="nr">5</span>Fräser einsetzen und Tiefe einstellen, Probenut</h3><ol><li>Netzstecker ziehen. Nutfräser Ø 6 einsetzen, mindestens 20 mm des Schafts in der Spannzange, festziehen.</li><li>Nullpunkt: Fräse auf ein Probestück stellen, Fräser absenken, bis er die Fläche berührt, Tiefenanschlag auf null. Jede Tiefe immer von diesem Nullpunkt aus einstellen.</li><li>Tiefen der Seitenwandnut: <b>1 – 4 – 7 – 8</b>. Hat der Revolveranschlag zu wenige Stufen, die Tiefe vor jedem Durchgang am Anschlag nachstellen.</li><li>Parallelanschlag ungefähr einstellen, in einem Probestück eine Nut ca. 200 lang fräsen, alle Tiefen nacheinander. Hohe Drehzahl, gleichmäßig schieben.</li><li>Messen: Breite und Tiefe (Tiefenmaß des Messschiebers). Ein Stück Polycarbonat muss mit Luft hineingleiten.</li></ol><table class="pruef"><caption>Prüfen</caption><tr><th></th><th>Merkmal</th><th>Soll</th><th>Toleranz</th><th>Ist</th></tr><tr><td class="box">☐</td><td>Probenut, Breite</td><td class="soll">6</td><td class="tol">0 / +0,3</td><td class="ist"></td></tr><tr><td class="box">☐</td><td>Probenut, Tiefe</td><td class="soll">8</td><td class="tol">0 / +0,3</td><td class="ist"></td></tr><tr><td class="box">☐</td><td>Polycarbonat gleitet mit Luft</td><td class="soll">ja</td><td class="tol">–</td><td class="ist"></td></tr></table></section>
+<section class="schritt"><h3><span class="nr">6</span>Parallelanschlag auf s = 30</h3><figure><svg xmlns="http://www.w3.org/2000/svg" width="176.0mm" height="64.0mm" viewBox="0 0 176.0 64.0">
+<defs><pattern id="schraffur102" patternUnits="userSpaceOnUse" width="1.4" height="1.4" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="1.4" stroke="#8a6d3b" stroke-width="0.16"/></pattern></defs>
+<text x="6.000" y="6.000" font-size="2.3" text-anchor="start" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-weight="bold">s = Anschlag bis nahe Schneide (Schnitt)</text>
+<path d="M22.000 22.000 L67.000 22.000 L67.000 34.000 L76.000 34.000 L76.000 22.000 L88.000 22.000 L88.000 50.500 L22.000 50.500 L22.000 22.000" fill="#f4ead8" stroke="none" stroke-width="0.01"/>
+<path d="M22.000 22.000 L67.000 22.000 L67.000 34.000 L76.000 34.000 L76.000 22.000 L88.000 22.000 L88.000 50.500 L22.000 50.500 L22.000 22.000" fill="url(#schraffur102)" stroke="none" stroke-width="0.01"/>
+<path d="M22.000 22.000 L67.000 22.000 L67.000 34.000 L76.000 34.000 L76.000 22.000 L88.000 22.000 L88.000 50.500 L22.000 50.500 L22.000 22.000" fill="none" stroke="#000" stroke-width="0.5"/>
+<path d="M88.000 21.000 L88.000 34.250 L89.200 35.250 L86.800 37.250 L88.000 38.250 L88.000 51.500" fill="none" stroke="#000" stroke-width="0.18"/>
+<rect x="20.500" y="17.500" width="63.000" height="4.500" fill="#eee" stroke="#000" stroke-width="0.3"/>
+<rect x="14.500" y="14.500" width="7.500" height="25.500" fill="#d6e3f3" stroke="#1f5fa8" stroke-width="0.3"/>
+<rect x="67.000" y="8.500" width="9.000" height="25.500" fill="#bbb" stroke="#000" stroke-width="0.3"/>
+<line x1="10.000" y1="13.000" x2="17.500" y2="17.500" stroke="#1f5fa8" stroke-width="0.18"/>
+<circle cx="17.500" cy="17.500" r="0.350" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="0.01"/>
+<text x="10.000" y="9.825" font-size="1.9" text-anchor="end" fill="#1f5fa8" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Parallel-</text>
+<text x="10.000" y="12.200" font-size="1.9" text-anchor="end" fill="#1f5fa8" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">anschlag</text>
+<line x1="79.000" y1="11.500" x2="74.500" y2="19.750" stroke="#000" stroke-width="0.18"/>
+<circle cx="74.500" cy="19.750" r="0.350" fill="#000" stroke="#000" stroke-width="0.01"/>
+<text x="79.000" y="10.700" font-size="1.9" text-anchor="start" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Grundplatte</text>
+<line x1="50.500" y1="11.500" x2="67.450" y2="13.000" stroke="#000" stroke-width="0.18"/>
+<circle cx="67.450" cy="13.000" r="0.350" fill="#000" stroke="#000" stroke-width="0.01"/>
+<text x="50.500" y="10.700" font-size="1.9" text-anchor="end" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">nahe Schneide</text>
+<text x="23.200" y="49.300" font-size="2.4" text-anchor="start" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-weight="bold">A</text>
+<line x1="22.000" y1="51.300" x2="22.000" y2="57.000" stroke="#000" stroke-width="0.18"/>
+<line x1="67.000" y1="34.800" x2="67.000" y2="57.000" stroke="#000" stroke-width="0.18"/>
+<line x1="22.000" y1="55.500" x2="67.000" y2="55.500" stroke="#000" stroke-width="0.18"/>
+<path d="M22.000 55.500 L24.500 55.050 L24.500 55.950 L22.000 55.500" fill="#000" stroke="#000" stroke-width="0.01"/>
+<path d="M67.000 55.500 L64.500 55.950 L64.500 55.050 L67.000 55.500" fill="#000" stroke="#000" stroke-width="0.01"/>
+<text x="44.500" y="54.700" font-size="2.1" text-anchor="middle" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">s = 30</text>
+<text x="104.000" y="6.000" font-size="2.3" text-anchor="start" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-weight="bold">a = Leiste bis Fräsermitte (Draufsicht)</text>
+<rect x="104.000" y="10.000" width="68.000" height="5.000" fill="#d6e3f3" stroke="#1f5fa8" stroke-width="0.3"/>
+<text x="170.000" y="13.600" font-size="1.9" text-anchor="end" fill="#1f5fa8" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Leiste</text>
+<rect x="106.000" y="29.800" width="64.000" height="4.400" fill="#c8c8c8" stroke="#000" stroke-width="0.3"/>
+<text x="107.000" y="38.600" font-size="1.8" text-anchor="start" fill="#555" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Probenut</text>
+<circle cx="138.000" cy="32.000" r="17.000" fill="none" stroke="#333" stroke-width="0.3"/>
+<circle cx="138.000" cy="32.000" r="2.200" fill="#666" stroke="#000" stroke-width="0.18"/>
+<rect x="135.500" y="15.000" width="5.000" height="1.400" fill="#b3261e" stroke="none"/>
+<line x1="147.000" y1="23.500" x2="140.200" y2="15.800" stroke="#b3261e" stroke-width="0.18"/>
+<circle cx="140.200" cy="15.800" r="0.350" fill="#b3261e" stroke="#b3261e" stroke-width="0.01"/>
+<text x="147.000" y="25.500" font-size="1.8" text-anchor="start" fill="#b3261e" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Markierung</text>
+<line x1="164.000" y1="15.000" x2="164.000" y2="29.800" stroke="#000" stroke-width="0.18"/>
+<path d="M164.000 15.000 L164.450 17.500 L163.550 17.500 L164.000 15.000" fill="#000" stroke="#000" stroke-width="0.01"/>
+<path d="M164.000 29.800 L163.550 27.300 L164.450 27.300 L164.000 29.800" fill="#000" stroke="#000" stroke-width="0.01"/>
+<text x="166.900" y="22.400" font-size="2.1" text-anchor="middle" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" transform="rotate(-90 166.900 22.400)">e</text>
+<line x1="137.200" y1="32.000" x2="110.500" y2="32.000" stroke="#000" stroke-width="0.18"/>
+<line x1="112.000" y1="15.000" x2="112.000" y2="32.000" stroke="#000" stroke-width="0.18"/>
+<path d="M112.000 15.000 L112.450 17.500 L111.550 17.500 L112.000 15.000" fill="#000" stroke="#000" stroke-width="0.01"/>
+<path d="M112.000 32.000 L111.550 29.500 L112.450 29.500 L112.000 32.000" fill="#000" stroke="#000" stroke-width="0.01"/>
+<text x="111.200" y="23.500" font-size="2.1" text-anchor="middle" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" transform="rotate(-90 111.200 23.500)">a</text>
+<text x="104.000" y="55.000" font-size="2.1" text-anchor="start" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-weight="bold">a = e + 3 (halber Fräser)</text>
+<text x="104.000" y="58.500" font-size="1.9" text-anchor="start" fill="#555" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Leiste bis zur nahen Nutkante messen</text>
+</svg><figcaption>Bild 2: s wird vom Parallelanschlag bis zur nahen Schneide gemessen, a von der Leiste bis zur Fräsermitte.</figcaption></figure><ol><li>Fräser so drehen, dass eine Schneide zum Anschlag zeigt. Mit dem Stahllineal von der Anschlagfläche bis zu dieser Schneide <b>30</b> einstellen.</li><li>Probenut fräsen (Tiefe 4 reicht), dann die Kante bis zur nahen Nutkante messen.</li><li>Nachstellen, bis es stimmt. Dann den Anschlag fest anziehen und neben die Klemmung einen Bleistiftstrich auf Kreppband setzen: So sieht man, wenn er rutscht.</li></ol><p class="achtung"><b>Achtung:</b> Bis Schritt 10 den Parallelanschlag nicht mehr verstellen. Alle Seitenwandnuten liegen dann gleich weit von der Kante und fluchten im Kasten.</p><table class="pruef"><caption>Prüfen</caption><tr><th></th><th>Merkmal</th><th>Soll</th><th>Toleranz</th><th>Ist</th></tr><tr><td class="box">☐</td><td>Probenut, Kante bis Nut</td><td class="soll">30</td><td class="tol">±0,2</td><td class="ist"></td></tr></table></section>
+<section class="schritt"><h3><span class="nr">7</span>Maß a für die Leiste bestimmen</h3><p>Für die Nuten an der Leiste (Schritte 11 bis 14) braucht man den Abstand <b>a</b> von der Fräsermitte bis zum Rand der Grundplatte.</p><ol><li>Eine Stelle am Rand der Grundplatte mit Kreppband markieren. Diese Stelle immer an der Leiste führen: Nicht jede Grundplatte ist genau rund und mittig.</li><li>Leiste auf ein Probestück zwingen. Fräse mit der markierten Stelle an der Leiste eine Probenut ca. 150 lang fräsen (Tiefen 1 – 4 reichen).</li><li>An beiden Enden der Nut <b>e</b> messen: Leiste bis zur nahen Nutkante. Beide Werte gleich (±0,2), sonst lag die Fräse nicht an.</li><li><b>a = e + 3</b> auf ein Stück Kreppband auf die Fräse schreiben.</li></ol><p>Die Leiste liegt in dieser Anleitung immer <b>links in Vorschubrichtung</b>, der Parallelanschlag <b>rechts</b>. Der Fräser dreht von oben gesehen im Uhrzeigersinn und zieht die Fräse dann an die Führung.</p><table class="pruef"><caption>Prüfen</caption><tr><th></th><th>Merkmal</th><th>Soll</th><th>Toleranz</th><th>Ist</th></tr><tr><td class="box">☐</td><td>e (beide Enden)</td><td class="soll">–</td><td class="tol">±0,2</td><td class="ist"></td></tr><tr><td class="box">☐</td><td>a = e + 3</td><td class="soll">–</td><td class="tol">–</td><td class="ist"></td></tr></table></section>
+<h2>C  Seitenwandnuten</h2>
+<p class="abs">Parallelanschlag s = 30, Nut 6 × 8, Tiefen 1 – 4 – 7 – 8. Alle Nuten mit derselben Einstellung.</p>
+<section class="schritt"><h3><span class="nr">8</span>Boden: zwei Seitenwandnuten, durchgehend</h3><figure><svg xmlns="http://www.w3.org/2000/svg" width="176.0mm" height="90.0mm" viewBox="0 0 176.0 90.0">
+<defs><pattern id="schraffur103" patternUnits="userSpaceOnUse" width="1.4" height="1.4" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="1.4" stroke="#8a6d3b" stroke-width="0.16"/></pattern></defs>
+<rect x="8.000" y="6.000" width="160.000" height="53.000" fill="#ececec" stroke="none"/>
+<line x1="8.000" y1="59.000" x2="168.000" y2="59.000" stroke="#999" stroke-width="0.3"/>
+<text x="168.000" y="61.700" font-size="1.8" text-anchor="end" fill="#888" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Werkbankkante</text>
+<rect x="24.500" y="56.500" width="7.500" height="7.500" fill="#fff" stroke="#1f5fa8" stroke-width="0.3" stroke-dasharray="1 0.6"/>
+<rect x="135.000" y="56.500" width="7.500" height="7.500" fill="#fff" stroke="#1f5fa8" stroke-width="0.3" stroke-dasharray="1 0.6"/>
+<rect x="32.000" y="14.000" width="103.000" height="50.000" fill="#f4ead8" stroke="#000" stroke-width="0.5"/>
+<rect x="32.000" y="59.500" width="103.000" height="0.750" fill="#c8c8c8" stroke="#000" stroke-width="0.18"/>
+<rect x="32.000" y="17.750" width="103.000" height="0.750" fill="none" stroke="#000" stroke-width="0.18" stroke-dasharray="1 0.6"/>
+<line x1="87.052" y1="59.875" x2="87.052" y2="65.300" stroke="#1f5fa8" stroke-width="0.3"/>
+<line x1="96.427" y1="59.875" x2="96.427" y2="65.300" stroke="#1f5fa8" stroke-width="0.3"/>
+<rect x="80.959" y="64.000" width="21.562" height="2.600" fill="#d6e3f3" stroke="#1f5fa8" stroke-width="0.3"/>
+<circle cx="91.740" cy="59.875" r="9.375" fill="none" stroke="#333" stroke-width="0.3"/>
+<circle cx="91.740" cy="59.875" r="0.800" fill="#666" stroke="#333" stroke-width="0.18"/>
+<line x1="40.000" y1="70.500" x2="72.000" y2="70.500" stroke="#1f5fa8" stroke-width="0.3"/>
+<path d="M72.000 70.500 L69.500 70.950 L69.500 70.050 L72.000 70.500" fill="#000" stroke="#000" stroke-width="0.01"/>
+<text x="56.000" y="74.000" font-size="1.9" text-anchor="middle" fill="#1f5fa8" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Vorschub</text>
+<path d="M97.740 78.400 L97.590 78.912 L97.146 79.398 L96.431 79.834 L95.481 80.198 L94.343 80.472 L93.075 80.642 L91.740 80.700 L90.405 80.642 L89.137 80.472 L87.999 80.198 L87.049 79.834 L86.334 79.398 L85.890 78.912 L85.740 78.400 L85.890 77.888 L86.334 77.402 L87.049 76.966 L87.999 76.602 L89.137 76.328 L90.405 76.158 L91.740 76.100 L93.075 76.158 L94.343 76.328 L95.481 76.602 L96.431 76.966 L97.146 77.402 L97.590 77.888 L97.740 78.400" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<circle cx="91.740" cy="77.000" r="2.100" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<text x="91.740" y="84.000" font-size="2.0" text-anchor="middle" fill="#555" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Standplatz</text>
+<text x="32.000" y="12.400" font-size="2.1" text-anchor="start" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-weight="bold">V  Vorderkante</text>
+<text x="135.000" y="12.400" font-size="2.0" text-anchor="end" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">hinten</text>
+<rect x="33.600" y="60.930" width="2.120" height="2.420" fill="#fff" stroke="none"/>
+<text x="34.000" y="62.800" font-size="2.2" text-anchor="start" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">A</text>
+<rect x="33.600" y="14.730" width="2.120" height="2.420" fill="#fff" stroke="none"/>
+<text x="34.000" y="16.600" font-size="2.2" text-anchor="start" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">A</text>
+<rect x="103.980" y="21.320" width="29.420" height="1.980" fill="#fff" stroke="none"/>
+<text x="133.000" y="22.850" font-size="1.8" text-anchor="end" fill="#555" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Nut der anderen Kante: danach</text>
+<line x1="21.000" y1="70.000" x2="28.000" y2="61.000" stroke="#1f5fa8" stroke-width="0.18"/>
+<circle cx="28.000" cy="61.000" r="0.350" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="0.01"/>
+<text x="21.000" y="72.100" font-size="1.9" text-anchor="end" fill="#1f5fa8" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Rest</text>
+<line x1="147.000" y1="70.000" x2="139.000" y2="61.000" stroke="#1f5fa8" stroke-width="0.18"/>
+<circle cx="139.000" cy="61.000" r="0.350" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="0.01"/>
+<text x="147.000" y="72.100" font-size="1.9" text-anchor="start" fill="#1f5fa8" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Rest</text>
+<line x1="57.750" y1="34.000" x2="57.750" y2="59.875" stroke="#000" stroke-width="0.18"/>
+<circle cx="57.750" cy="59.875" r="0.350" fill="#000" stroke="#000" stroke-width="0.01"/>
+<text x="57.750" y="33.200" font-size="1.9" text-anchor="start" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Seitenwandnut</text>
+</svg><figcaption>Bild 3: Boden von oben, Maßstab 1:8. Die Kante A bei dir steht ca. 40 mm über die Werkbank, damit der Parallelanschlag daran entlang gleiten kann.</figcaption></figure><ol><li>Boden mit der Oberseite nach oben auf die Werkbank, V links, eine Kante A zu dir. Sie steht ca. 40 mm über die Werkbankkante. Mit Zwingen an der hinteren Kante oder mit Teppichklebeband festlegen.</li><li>An beiden Enden der Nut je einen Rest bündig an die Querkante zwingen (Ausrissschutz).</li><li>Fräse links auf den Rest setzen, Anschlag an die Kante A bei dir. Einschalten, auf Tiefe 1 eintauchen und gleichmäßig nach rechts schieben bis in den Rest am anderen Ende. Hochfahren, ausschalten, zurück.</li><li>Ebenso mit den Tiefen 4 – 7 – 8. Zwischendurch die Späne absaugen.</li><li>Boden um 180° drehen: die andere Kante A zu dir, V liegt jetzt rechts. Die zweite Nut genauso, wieder von links nach rechts.</li></ol><table class="pruef"><caption>Prüfen</caption><tr><th></th><th>Merkmal</th><th>Soll</th><th>Toleranz</th><th>Ist</th></tr><tr><td class="box">☐</td><td>Nut A rechts: Kante A bis Nut</td><td class="soll">30</td><td class="tol">±0,3</td><td class="ist"></td></tr><tr><td class="box">☐</td><td>Nut A links: Kante A bis Nut</td><td class="soll">30</td><td class="tol">±0,3</td><td class="ist"></td></tr><tr><td class="box">☐</td><td>Breite × Tiefe (an beiden Enden)</td><td class="soll">6 × 8</td><td class="tol">+0,3 / ±0,3</td><td class="ist"></td></tr></table></section>
+<section class="schritt"><h3><span class="nr">9</span>Oberholme: je eine Seitenwandnut, durchgehend</h3><p>Die Oberholme werden als Paar gefräst, dann trägt der andere Holm die Grundplatte (ein einzelner Holm ist mit 62 mm zu schmal, die Fräse kippt).</p><figure><svg xmlns="http://www.w3.org/2000/svg" width="176.0mm" height="54.0mm" viewBox="0 0 176.0 54.0">
+<defs><pattern id="schraffur104" patternUnits="userSpaceOnUse" width="1.4" height="1.4" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="1.4" stroke="#8a6d3b" stroke-width="0.16"/></pattern></defs>
+<text x="4.000" y="6.000" font-size="2.3" text-anchor="start" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-weight="bold">a) Nut in L: L zu dir, V links</text>
+<rect x="6.000" y="9.000" width="85.000" height="15.400" fill="#ececec" stroke="none"/>
+<line x1="6.000" y1="24.400" x2="91.000" y2="24.400" stroke="#999" stroke-width="0.3"/>
+<rect x="12.000" y="16.000" width="75.000" height="6.200" fill="#f4ead8" stroke="#000" stroke-width="0.5"/>
+<rect x="12.000" y="22.200" width="75.000" height="6.200" fill="#f4ead8" stroke="#000" stroke-width="0.5"/>
+<rect x="12.000" y="24.800" width="75.000" height="0.600" fill="#c8c8c8" stroke="#000" stroke-width="0.18"/>
+<rect x="14.600" y="24.230" width="2.120" height="2.420" fill="#fff" stroke="none"/>
+<text x="15.000" y="26.100" font-size="2.2" text-anchor="start" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">L</text>
+<rect x="14.600" y="18.030" width="2.120" height="2.420" fill="#fff" stroke="none"/>
+<text x="15.000" y="19.900" font-size="2.2" text-anchor="start" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">R</text>
+<text x="10.500" y="23.100" font-size="2.6" text-anchor="end" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-weight="bold">V</text>
+<line x1="49.500" y1="25.100" x2="49.500" y2="29.700" stroke="#1f5fa8" stroke-width="0.3"/>
+<line x1="57.000" y1="25.100" x2="57.000" y2="29.700" stroke="#1f5fa8" stroke-width="0.3"/>
+<rect x="44.625" y="28.400" width="17.250" height="2.600" fill="#d6e3f3" stroke="#1f5fa8" stroke-width="0.3"/>
+<circle cx="53.250" cy="25.100" r="7.500" fill="none" stroke="#333" stroke-width="0.3"/>
+<circle cx="53.250" cy="25.100" r="0.800" fill="#666" stroke="#333" stroke-width="0.18"/>
+<line x1="16.000" y1="34.400" x2="42.000" y2="34.400" stroke="#1f5fa8" stroke-width="0.3"/>
+<path d="M42.000 34.400 L39.500 34.850 L39.500 33.950 L42.000 34.400" fill="#000" stroke="#000" stroke-width="0.01"/>
+<text x="29.000" y="37.700" font-size="1.9" text-anchor="middle" fill="#1f5fa8" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Vorschub</text>
+<path d="M63.250 42.800 L63.100 43.312 L62.656 43.798 L61.941 44.234 L60.991 44.598 L59.853 44.872 L58.585 45.042 L57.250 45.100 L55.915 45.042 L54.647 44.872 L53.509 44.598 L52.559 44.234 L51.844 43.798 L51.400 43.312 L51.250 42.800 L51.400 42.288 L51.844 41.802 L52.559 41.366 L53.509 41.002 L54.647 40.728 L55.915 40.558 L57.250 40.500 L58.585 40.558 L59.853 40.728 L60.991 41.002 L61.941 41.366 L62.656 41.802 L63.100 42.288 L63.250 42.800" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<circle cx="57.250" cy="41.400" r="2.100" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<text x="57.250" y="48.400" font-size="2.0" text-anchor="middle" fill="#555" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Standplatz</text>
+<text x="88.000" y="6.000" font-size="2.3" text-anchor="start" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-weight="bold">b) Paar drehen: R zu dir, V rechts</text>
+<rect x="90.000" y="9.000" width="85.000" height="15.400" fill="#ececec" stroke="none"/>
+<line x1="90.000" y1="24.400" x2="175.000" y2="24.400" stroke="#999" stroke-width="0.3"/>
+<rect x="96.000" y="16.000" width="75.000" height="6.200" fill="#f4ead8" stroke="#000" stroke-width="0.5"/>
+<rect x="96.000" y="22.200" width="75.000" height="6.200" fill="#f4ead8" stroke="#000" stroke-width="0.5"/>
+<rect x="96.000" y="24.800" width="75.000" height="0.600" fill="#c8c8c8" stroke="#000" stroke-width="0.18"/>
+<rect x="96.000" y="19.000" width="75.000" height="0.600" fill="#c8c8c8" stroke="#000" stroke-width="0.18"/>
+<rect x="166.280" y="24.230" width="2.120" height="2.420" fill="#fff" stroke="none"/>
+<text x="168.000" y="26.100" font-size="2.2" text-anchor="end" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">R</text>
+<rect x="166.280" y="18.030" width="2.120" height="2.420" fill="#fff" stroke="none"/>
+<text x="168.000" y="19.900" font-size="2.2" text-anchor="end" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">L</text>
+<text x="172.500" y="23.100" font-size="2.6" text-anchor="start" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-weight="bold">V</text>
+<line x1="133.500" y1="25.100" x2="133.500" y2="29.700" stroke="#1f5fa8" stroke-width="0.3"/>
+<line x1="141.000" y1="25.100" x2="141.000" y2="29.700" stroke="#1f5fa8" stroke-width="0.3"/>
+<rect x="128.625" y="28.400" width="17.250" height="2.600" fill="#d6e3f3" stroke="#1f5fa8" stroke-width="0.3"/>
+<circle cx="137.250" cy="25.100" r="7.500" fill="none" stroke="#333" stroke-width="0.3"/>
+<circle cx="137.250" cy="25.100" r="0.800" fill="#666" stroke="#333" stroke-width="0.18"/>
+<line x1="100.000" y1="34.400" x2="126.000" y2="34.400" stroke="#1f5fa8" stroke-width="0.3"/>
+<path d="M126.000 34.400 L123.500 34.850 L123.500 33.950 L126.000 34.400" fill="#000" stroke="#000" stroke-width="0.01"/>
+<text x="113.000" y="37.700" font-size="1.9" text-anchor="middle" fill="#1f5fa8" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Vorschub</text>
+<path d="M147.250 42.800 L147.100 43.312 L146.656 43.798 L145.941 44.234 L144.991 44.598 L143.853 44.872 L142.585 45.042 L141.250 45.100 L139.915 45.042 L138.647 44.872 L137.509 44.598 L136.559 44.234 L135.844 43.798 L135.400 43.312 L135.250 42.800 L135.400 42.288 L135.844 41.802 L136.559 41.366 L137.509 41.002 L138.647 40.728 L139.915 40.558 L141.250 40.500 L142.585 40.558 L143.853 40.728 L144.991 41.002 L145.941 41.366 L146.656 41.802 L147.100 42.288 L147.250 42.800" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<circle cx="141.250" cy="41.400" r="2.100" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<text x="141.250" y="48.400" font-size="2.0" text-anchor="middle" fill="#555" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Standplatz</text>
+</svg><figcaption>Bild 4: Oberholme von oben (Unterseiten oben), Maßstab 1:10. Grau die Werkbank, die Kante A bei dir steht über.</figcaption></figure><ol><li>Beide Holme mit „unten“ nach oben, Innenkanten aneinander, V-Enden mit dem Anschlagwinkel bündig, V links, <b>L zu dir</b>. Mit Teppichklebeband auf die Werkbank kleben, die Kante A von L steht ca. 40 mm über.</li><li>Reste an beide Enden zwingen. Nut in L wie beim Boden: von links nach rechts (von V nach hinten), Tiefen 1 – 4 – 7 – 8.</li><li>Paar lösen und um 180° drehen: <b>R zu dir, V rechts</b>. Wieder aufkleben, Kante A von R steht über.</li><li>Nut in R von links nach rechts (von hinten nach V), Tiefen 1 – 4 – 7 – 8.</li></ol><table class="pruef"><caption>Prüfen</caption><tr><th></th><th>Merkmal</th><th>Soll</th><th>Toleranz</th><th>Ist</th></tr><tr><td class="box">☐</td><td>L: Kante A bis Nut</td><td class="soll">30</td><td class="tol">±0,3</td><td class="ist"></td></tr><tr><td class="box">☐</td><td>R: Kante A bis Nut</td><td class="soll">30</td><td class="tol">±0,3</td><td class="ist"></td></tr><tr><td class="box">☐</td><td>Breite × Tiefe</td><td class="soll">6 × 8</td><td class="tol">+0,3 / ±0,3</td><td class="ist"></td></tr></table></section>
+<section class="schritt"><h3><span class="nr">10</span>Stirn- und Heckbrett: je zwei Seitenwandnuten, gestoppt</h3><p>Die Nuten laufen von der Unterkante U bis zur Fräsermitte <b>239 über U</b> und enden dort rund (bis 242). Das <b>Anschlagbrett</b> ist der Endanschlag.</p><figure><svg xmlns="http://www.w3.org/2000/svg" width="176.0mm" height="92.0mm" viewBox="0 0 176.0 92.0">
+<defs><pattern id="schraffur105" patternUnits="userSpaceOnUse" width="1.4" height="1.4" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="1.4" stroke="#8a6d3b" stroke-width="0.16"/></pattern></defs>
+<text x="21.250" y="7.000" font-size="2.3" text-anchor="start" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-weight="bold">a) linke Nut: linke Kante A zu dir</text>
+<rect x="21.500" y="11.000" width="68.750" height="52.000" fill="#ececec" stroke="none"/>
+<line x1="21.500" y1="63.000" x2="90.250" y2="63.000" stroke="#999" stroke-width="0.3"/>
+<rect x="23.250" y="18.000" width="60.750" height="50.000" fill="#f4ead8" stroke="#000" stroke-width="0.5"/>
+<path d="M54.125 64.250 L54.028 64.237 L53.938 64.200 L53.860 64.140 L53.800 64.062 L53.763 63.972 L53.750 63.875 L53.763 63.778 L53.800 63.688 L53.860 63.610 L53.938 63.550 L54.028 63.513 L54.125 63.500 L84.750 63.500 L84.750 64.250 L54.125 64.250" fill="#c8c8c8" stroke="none" stroke-width="0.01"/>
+<path d="M54.125 64.250 L54.028 64.237 L53.938 64.200 L53.860 64.140 L53.800 64.062 L53.763 63.972 L53.750 63.875 L53.763 63.778 L53.800 63.688 L53.860 63.610 L53.938 63.550 L54.028 63.513 L54.125 63.500 L84.750 63.500 L84.750 64.250 L54.125 64.250" fill="none" stroke="#000" stroke-width="0.18"/>
+<path d="M54.125 22.500 L54.028 22.487 L53.938 22.450 L53.860 22.390 L53.800 22.312 L53.763 22.222 L53.750 22.125 L53.763 22.028 L53.800 21.938 L53.860 21.860 L53.938 21.800 L54.028 21.763 L54.125 21.750 L84.750 21.750 L84.750 22.500 L54.125 22.500" fill="#fff" stroke="none" stroke-width="0.01"/>
+<path d="M54.125 22.500 L54.028 22.487 L53.938 22.450 L53.860 22.390 L53.800 22.312 L53.763 22.222 L53.750 22.125 L53.763 22.028 L53.800 21.938 L53.860 21.860 L53.938 21.800 L54.028 21.763 L54.125 21.750 L84.750 21.750 L84.750 22.500 L54.125 22.500" fill="none" stroke="#000" stroke-width="0.18"/>
+<rect x="84.000" y="60.500" width="6.875" height="7.500" fill="#fff" stroke="#1f5fa8" stroke-width="0.3" stroke-dasharray="1 0.6"/>
+<rect x="22.250" y="19.000" width="22.500" height="48.000" fill="#eef3fa" stroke="#1f5fa8" stroke-width="0.3"/>
+<rect x="21.500" y="29.500" width="4.500" height="5.000" fill="#d6e3f3" stroke="#1f5fa8" stroke-width="0.3"/>
+<rect x="21.500" y="51.500" width="4.500" height="5.000" fill="#d6e3f3" stroke="#1f5fa8" stroke-width="0.3"/>
+<text x="33.500" y="42.400" font-size="1.8" text-anchor="middle" fill="#1f5fa8" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Anschlag-</text>
+<text x="33.500" y="44.800" font-size="1.8" text-anchor="middle" fill="#1f5fa8" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">brett</text>
+<line x1="49.438" y1="63.875" x2="49.438" y2="69.300" stroke="#1f5fa8" stroke-width="0.3"/>
+<line x1="58.812" y1="63.875" x2="58.812" y2="69.300" stroke="#1f5fa8" stroke-width="0.3"/>
+<rect x="43.344" y="68.000" width="21.562" height="2.600" fill="#d6e3f3" stroke="#1f5fa8" stroke-width="0.3"/>
+<circle cx="54.125" cy="63.875" r="9.375" fill="none" stroke="#333" stroke-width="0.3"/>
+<circle cx="54.125" cy="63.875" r="0.800" fill="#666" stroke="#333" stroke-width="0.18"/>
+<line x1="52.925" y1="63.875" x2="55.325" y2="63.875" stroke="#b3261e" stroke-width="0.3"/>
+<line x1="54.125" y1="62.675" x2="54.125" y2="65.075" stroke="#b3261e" stroke-width="0.3"/>
+<line x1="59.000" y1="74.500" x2="79.000" y2="74.500" stroke="#1f5fa8" stroke-width="0.3"/>
+<path d="M79.000 74.500 L76.500 74.950 L76.500 74.050 L79.000 74.500" fill="#000" stroke="#000" stroke-width="0.01"/>
+<text x="69.000" y="78.000" font-size="1.9" text-anchor="middle" fill="#1f5fa8" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Vorschub</text>
+<text x="85.200" y="16.600" font-size="2.4" text-anchor="end" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-weight="bold">U</text>
+<text x="22.050" y="16.600" font-size="1.9" text-anchor="start" fill="#555" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Oberkante</text>
+<rect x="24.350" y="64.930" width="2.120" height="2.420" fill="#fff" stroke="none"/>
+<text x="24.750" y="66.800" font-size="2.2" text-anchor="start" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">A</text>
+<path d="M75.000 84.400 L74.850 84.912 L74.406 85.398 L73.691 85.834 L72.741 86.198 L71.603 86.472 L70.335 86.642 L69.000 86.700 L67.665 86.642 L66.397 86.472 L65.259 86.198 L64.309 85.834 L63.594 85.398 L63.150 84.912 L63.000 84.400 L63.150 83.888 L63.594 83.402 L64.309 82.966 L65.259 82.602 L66.397 82.328 L67.665 82.158 L69.000 82.100 L70.335 82.158 L71.603 82.328 L72.741 82.602 L73.691 82.966 L74.406 83.402 L74.850 83.888 L75.000 84.400" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<circle cx="69.000" cy="83.000" r="2.100" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<text x="69.000" y="90.000" font-size="2.0" text-anchor="middle" fill="#555" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Standplatz</text>
+<text x="94.000" y="7.000" font-size="2.3" text-anchor="start" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-weight="bold">b) rechte Nut: Brett um 180° gedreht</text>
+<rect x="87.750" y="11.000" width="68.750" height="52.000" fill="#ececec" stroke="none"/>
+<line x1="87.750" y1="63.000" x2="156.500" y2="63.000" stroke="#999" stroke-width="0.3"/>
+<text x="156.500" y="65.700" font-size="1.8" text-anchor="end" fill="#888" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Werkbankkante</text>
+<rect x="94.000" y="18.000" width="60.750" height="50.000" fill="#f4ead8" stroke="#000" stroke-width="0.5"/>
+<path d="M123.875 63.500 L123.972 63.513 L124.062 63.550 L124.140 63.610 L124.200 63.688 L124.237 63.778 L124.250 63.875 L124.237 63.972 L124.200 64.062 L124.140 64.140 L124.062 64.200 L123.972 64.237 L123.875 64.250 L93.250 64.250 L93.250 63.500 L123.875 63.500" fill="#c8c8c8" stroke="none" stroke-width="0.01"/>
+<path d="M123.875 63.500 L123.972 63.513 L124.062 63.550 L124.140 63.610 L124.200 63.688 L124.237 63.778 L124.250 63.875 L124.237 63.972 L124.200 64.062 L124.140 64.140 L124.062 64.200 L123.972 64.237 L123.875 64.250 L93.250 64.250 L93.250 63.500 L123.875 63.500" fill="none" stroke="#000" stroke-width="0.18"/>
+<path d="M123.875 21.750 L123.972 21.763 L124.062 21.800 L124.140 21.860 L124.200 21.938 L124.237 22.028 L124.250 22.125 L124.237 22.222 L124.200 22.312 L124.140 22.390 L124.062 22.450 L123.972 22.487 L123.875 22.500 L93.250 22.500 L93.250 21.750 L123.875 21.750" fill="#c8c8c8" stroke="none" stroke-width="0.01"/>
+<path d="M123.875 21.750 L123.972 21.763 L124.062 21.800 L124.140 21.860 L124.200 21.938 L124.237 22.028 L124.250 22.125 L124.237 22.222 L124.200 22.312 L124.140 22.390 L124.062 22.450 L123.972 22.487 L123.875 22.500 L93.250 22.500 L93.250 21.750 L123.875 21.750" fill="none" stroke="#000" stroke-width="0.18"/>
+<rect x="87.125" y="60.500" width="6.875" height="7.500" fill="#fff" stroke="#1f5fa8" stroke-width="0.3" stroke-dasharray="1 0.6"/>
+<rect x="133.250" y="19.000" width="22.500" height="48.000" fill="#eef3fa" stroke="#1f5fa8" stroke-width="0.3"/>
+<rect x="152.000" y="29.500" width="4.500" height="5.000" fill="#d6e3f3" stroke="#1f5fa8" stroke-width="0.3"/>
+<rect x="152.000" y="51.500" width="4.500" height="5.000" fill="#d6e3f3" stroke="#1f5fa8" stroke-width="0.3"/>
+<text x="144.500" y="42.400" font-size="1.8" text-anchor="middle" fill="#1f5fa8" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Anschlag-</text>
+<text x="144.500" y="44.800" font-size="1.8" text-anchor="middle" fill="#1f5fa8" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">brett</text>
+<line x1="119.188" y1="63.875" x2="119.188" y2="69.300" stroke="#1f5fa8" stroke-width="0.3"/>
+<line x1="128.562" y1="63.875" x2="128.562" y2="69.300" stroke="#1f5fa8" stroke-width="0.3"/>
+<rect x="113.094" y="68.000" width="21.562" height="2.600" fill="#d6e3f3" stroke="#1f5fa8" stroke-width="0.3"/>
+<circle cx="123.875" cy="63.875" r="9.375" fill="none" stroke="#333" stroke-width="0.3"/>
+<circle cx="123.875" cy="63.875" r="0.800" fill="#666" stroke="#333" stroke-width="0.18"/>
+<line x1="122.675" y1="63.875" x2="125.075" y2="63.875" stroke="#b3261e" stroke-width="0.3"/>
+<line x1="123.875" y1="62.675" x2="123.875" y2="65.075" stroke="#b3261e" stroke-width="0.3"/>
+<line x1="99.000" y1="74.500" x2="119.000" y2="74.500" stroke="#1f5fa8" stroke-width="0.3"/>
+<path d="M119.000 74.500 L116.500 74.950 L116.500 74.050 L119.000 74.500" fill="#000" stroke="#000" stroke-width="0.01"/>
+<text x="109.000" y="78.000" font-size="1.9" text-anchor="middle" fill="#1f5fa8" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Vorschub</text>
+<text x="92.800" y="16.600" font-size="2.4" text-anchor="start" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-weight="bold">U</text>
+<text x="155.950" y="16.600" font-size="1.9" text-anchor="end" fill="#555" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Oberkante</text>
+<rect x="151.530" y="64.930" width="2.120" height="2.420" fill="#fff" stroke="none"/>
+<text x="153.250" y="66.800" font-size="2.2" text-anchor="end" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">A</text>
+<path d="M115.000 84.400 L114.850 84.912 L114.406 85.398 L113.691 85.834 L112.741 86.198 L111.603 86.472 L110.335 86.642 L109.000 86.700 L107.665 86.642 L106.397 86.472 L105.259 86.198 L104.309 85.834 L103.594 85.398 L103.150 84.912 L103.000 84.400 L103.150 83.888 L103.594 83.402 L104.309 82.966 L105.259 82.602 L106.397 82.328 L107.665 82.158 L109.000 82.100 L110.335 82.158 L111.603 82.328 L112.741 82.602 L113.691 82.966 L114.406 83.402 L114.850 83.888 L115.000 84.400" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<circle cx="109.000" cy="83.000" r="2.100" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<text x="109.000" y="90.000" font-size="2.0" text-anchor="middle" fill="#555" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Standplatz</text>
+</svg><figcaption>Bild 5: Brett mit der Innenseite oben, Maßstab 1:8. Die Kante A, an der der Parallelanschlag läuft, liegt bei dir und steht über.</figcaption></figure><ol><li>Auf der Innenseite die Endmarken anreißen: 239 über U an beiden Nuten (30 bis 36 von jeder Kante A).</li><li>Brett mit der Innenseite nach oben so legen, dass die <b>linke</b> Kante A (von innen gesehen, U unten) bei dir liegt und ca. 40 mm übersteht. U liegt dann rechts. Mit Teppichklebeband festlegen.</li><li>Anschlagbrett quer auflegen, an beiden Enden <b>8 mm innerhalb der Kanten A</b>, sonst stößt der Parallelanschlag daran. Fräse stromlos, Anschlag an der Kante A, Fräser genau auf die Endmarke 239 setzen, Anschlagbrett an die Grundplatte schieben und an der Oberkante mit zwei Zwingen festziehen.</li><li>Rest an U zwingen. Fräse am Anschlagbrett aufsetzen, eintauchen und nach rechts bis in den Rest an U schieben. Tiefen 1 – 4 – 7 – 8.</li><li>Brett um 180° drehen (Anschlagbrett bleibt dran) und wieder festlegen: rechte Kante A zu dir, U links. Prüfen, ob die Grundplatte das Anschlagbrett berührt, wenn der Fräser auf der zweiten Endmarke steht.</li><li>Fräse links auf den Rest an U setzen, eintauchen und nach rechts schieben, bis die Grundplatte am Anschlagbrett anliegt. Hochfahren, ausschalten. Tiefen 1 – 4 – 7 – 8.</li><li>Zweites Brett genauso. Das Anschlagbrett dafür neu setzen.</li></ol><table class="pruef"><caption>Prüfen</caption><tr><th></th><th>Merkmal</th><th>Soll</th><th>Toleranz</th><th>Ist</th></tr><tr><td class="box">☐</td><td>Stirnbrett: Kante A bis Nut (links | rechts)</td><td class="soll">30 | 30</td><td class="tol">±0,3</td><td class="ist"></td></tr><tr><td class="box">☐</td><td>Stirnbrett: Nutende rund, ab U</td><td class="soll">242</td><td class="tol">−2 / +3</td><td class="ist"></td></tr><tr><td class="box">☐</td><td>Heckbrett: Kante A bis Nut (links | rechts)</td><td class="soll">30 | 30</td><td class="tol">±0,3</td><td class="ist"></td></tr><tr><td class="box">☐</td><td>Heckbrett: Nutende rund, ab U</td><td class="soll">242</td><td class="tol">−2 / +3</td><td class="ist"></td></tr><tr><td class="box">☐</td><td>Tiefe (alle)</td><td class="soll">8</td><td class="tol">±0,3</td><td class="ist"></td></tr></table></section>
+<h2>D  Dachnut</h2>
+<p class="abs">An der Leiste (Anschlagbrett), Nut 6 × 8, Tiefen 1 – 4 – 7 – 8. Parallelanschlag abnehmen.</p>
+<section class="schritt"><h3><span class="nr">11</span>Stirn- und Heckbrett: Dachnut, gestoppt</h3><p>Die Nut liegt waagerecht 250 bis 256 über U (Mitte 253). Die Fräsermitte läuft von 30,5 bis 369,5 ab der linken Kante A, die Enden sind rund.</p><figure><svg xmlns="http://www.w3.org/2000/svg" width="176.0mm" height="106.0mm" viewBox="0 0 176.0 106.0">
+<defs><pattern id="schraffur106" patternUnits="userSpaceOnUse" width="1.4" height="1.4" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="1.4" stroke="#8a6d3b" stroke-width="0.16"/></pattern></defs>
+<rect x="34.857" y="12.571" width="17.143" height="57.143" fill="#fff" stroke="#1f5fa8" stroke-width="0.3" stroke-dasharray="1.5 0.8"/>
+<rect x="109.143" y="12.571" width="17.143" height="57.143" fill="#fff" stroke="#1f5fa8" stroke-width="0.3" stroke-dasharray="1.5 0.8"/>
+<text x="43.429" y="66.786" font-size="1.8" text-anchor="middle" fill="#1f5fa8" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Hilfs-</text>
+<text x="43.429" y="69.186" font-size="1.8" text-anchor="middle" fill="#1f5fa8" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">brett</text>
+<rect x="52.000" y="14.571" width="57.143" height="69.429" fill="#f4ead8" stroke="#000" stroke-width="0.5"/>
+<path d="M56.286 49.857 L56.300 49.746 L56.343 49.643 L56.411 49.554 L56.500 49.486 L56.603 49.443 L56.714 49.429 L56.825 49.443 L56.929 49.486 L57.017 49.554 L57.085 49.643 L57.128 49.746 L57.143 49.857 L57.143 84.571 L56.286 84.571 L56.286 49.857" fill="#c8c8c8" stroke="none" stroke-width="0.01"/>
+<path d="M56.286 49.857 L56.300 49.746 L56.343 49.643 L56.411 49.554 L56.500 49.486 L56.603 49.443 L56.714 49.429 L56.825 49.443 L56.929 49.486 L57.017 49.554 L57.085 49.643 L57.128 49.746 L57.143 49.857 L57.143 84.571 L56.286 84.571 L56.286 49.857" fill="none" stroke="#000" stroke-width="0.18"/>
+<path d="M104.000 49.857 L104.015 49.746 L104.057 49.643 L104.126 49.554 L104.214 49.486 L104.318 49.443 L104.429 49.429 L104.539 49.443 L104.643 49.486 L104.732 49.554 L104.800 49.643 L104.843 49.746 L104.857 49.857 L104.857 84.571 L104.000 84.571 L104.000 49.857" fill="#c8c8c8" stroke="none" stroke-width="0.01"/>
+<path d="M104.000 49.857 L104.015 49.746 L104.057 49.643 L104.126 49.554 L104.214 49.486 L104.318 49.443 L104.429 49.429 L104.539 49.443 L104.643 49.486 L104.732 49.554 L104.800 49.643 L104.843 49.746 L104.857 49.857 L104.857 84.571 L104.000 84.571 L104.000 49.857" fill="none" stroke="#000" stroke-width="0.18"/>
+<path d="M104.786 47.429 L104.897 47.443 L105.000 47.486 L105.089 47.554 L105.157 47.643 L105.200 47.746 L105.214 47.857 L105.200 47.968 L105.157 48.071 L105.089 48.160 L105.000 48.228 L104.897 48.271 L104.786 48.286 L56.357 48.286 L56.246 48.271 L56.143 48.228 L56.054 48.160 L55.986 48.071 L55.943 47.968 L55.929 47.857 L55.943 47.746 L55.986 47.643 L56.054 47.554 L56.143 47.486 L56.246 47.443 L56.357 47.429 L104.786 47.429" fill="#c8c8c8" stroke="none" stroke-width="0.01"/>
+<path d="M104.786 47.429 L104.897 47.443 L105.000 47.486 L105.089 47.554 L105.157 47.643 L105.200 47.746 L105.214 47.857 L105.200 47.968 L105.157 48.071 L105.089 48.160 L105.000 48.228 L104.897 48.271 L104.786 48.286 L56.357 48.286 L56.246 48.271 L56.143 48.228 L56.054 48.160 L55.986 48.071 L55.943 47.968 L55.929 47.857 L55.943 47.746 L55.986 47.643 L56.054 47.554 L56.143 47.486 L56.246 47.443 L56.357 47.429 L104.786 47.429" fill="none" stroke="#000" stroke-width="0.3"/>
+<line x1="55.157" y1="47.857" x2="57.557" y2="47.857" stroke="#b3261e" stroke-width="0.3"/>
+<line x1="56.357" y1="46.657" x2="56.357" y2="49.057" stroke="#b3261e" stroke-width="0.3"/>
+<line x1="103.586" y1="47.857" x2="105.986" y2="47.857" stroke="#b3261e" stroke-width="0.3"/>
+<line x1="104.786" y1="46.657" x2="104.786" y2="49.057" stroke="#b3261e" stroke-width="0.3"/>
+<rect x="53.143" y="8.571" width="54.857" height="28.571" fill="#eef3fa" stroke="#1f5fa8" stroke-width="0.3"/>
+<text x="80.571" y="28.571" font-size="1.9" text-anchor="middle" fill="#1f5fa8" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Anschlagbrett als Leiste</text>
+<text x="80.571" y="31.171" font-size="1.9" text-anchor="middle" fill="#1f5fa8" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Kante bei 253 + a über U</text>
+<rect x="63.429" y="8.857" width="5.714" height="11.429" fill="#d6e3f3" stroke="#1f5fa8" stroke-width="0.3"/>
+<rect x="92.000" y="8.857" width="5.714" height="11.429" fill="#d6e3f3" stroke="#1f5fa8" stroke-width="0.3"/>
+<rect x="39.929" y="43.571" width="5.714" height="8.571" fill="#d6e3f3" stroke="#1f5fa8" stroke-width="0.3"/>
+<rect x="115.500" y="43.571" width="5.714" height="8.571" fill="#d6e3f3" stroke="#1f5fa8" stroke-width="0.3"/>
+<line x1="31.857" y1="37.857" x2="42.786" y2="43.871" stroke="#1f5fa8" stroke-width="0.18"/>
+<circle cx="42.786" cy="43.871" r="0.350" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="0.01"/>
+<text x="31.857" y="34.807" font-size="1.8" text-anchor="end" fill="#1f5fa8" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Klotz auf dem</text>
+<text x="31.857" y="37.057" font-size="1.8" text-anchor="end" fill="#1f5fa8" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Hilfsbrett</text>
+<circle cx="56.357" cy="47.857" r="10.714" fill="none" stroke="#333" stroke-width="0.3"/>
+<circle cx="56.357" cy="47.857" r="0.800" fill="#666" stroke="#333" stroke-width="0.18"/>
+<line x1="72.000" y1="55.429" x2="92.000" y2="55.429" stroke="#1f5fa8" stroke-width="0.3"/>
+<path d="M92.000 55.429 L89.500 55.879 L89.500 54.979 L92.000 55.429" fill="#000" stroke="#000" stroke-width="0.01"/>
+<text x="82.000" y="58.829" font-size="1.9" text-anchor="middle" fill="#1f5fa8" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Vorschub</text>
+<text x="80.571" y="87.600" font-size="2.0" text-anchor="middle" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-weight="bold">U  Unterkante (zu dir)</text>
+<text x="53.000" y="79.714" font-size="2.2" text-anchor="start" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-weight="bold">A</text>
+<text x="108.143" y="79.714" font-size="2.2" text-anchor="end" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-weight="bold">A</text>
+<line x1="130.286" y1="56.857" x2="105.386" y2="48.257" stroke="#b3261e" stroke-width="0.18"/>
+<circle cx="105.386" cy="48.257" r="0.350" fill="#b3261e" stroke="#b3261e" stroke-width="0.01"/>
+<text x="130.286" y="58.857" font-size="1.8" text-anchor="start" fill="#b3261e" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Endmarke 369,5 ab A</text>
+<text x="130.286" y="61.107" font-size="1.8" text-anchor="start" fill="#b3261e" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">(Fräsermitte)</text>
+<line x1="130.286" y1="63.857" x2="104.429" y2="55.571" stroke="#555" stroke-width="0.18"/>
+<circle cx="104.429" cy="55.571" r="0.350" fill="#555" stroke="#555" stroke-width="0.01"/>
+<text x="130.286" y="65.857" font-size="1.8" text-anchor="start" fill="#555" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Seitenwandnut (fertig)</text>
+<path d="M86.571 97.400 L86.421 97.912 L85.977 98.398 L85.262 98.834 L84.312 99.198 L83.175 99.472 L81.907 99.642 L80.571 99.700 L79.236 99.642 L77.968 99.472 L76.830 99.198 L75.880 98.834 L75.166 98.398 L74.722 97.912 L74.571 97.400 L74.722 96.888 L75.166 96.402 L75.880 95.966 L76.830 95.602 L77.968 95.328 L79.236 95.158 L80.571 95.100 L81.907 95.158 L83.175 95.328 L84.312 95.602 L85.262 95.966 L85.977 96.402 L86.421 96.888 L86.571 97.400" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<circle cx="80.571" cy="96.000" r="2.100" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<text x="80.571" y="103.000" font-size="2.0" text-anchor="middle" fill="#555" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Standplatz</text>
+</svg><figcaption>Bild 6: Brett mit der Innenseite oben, U bei dir, Maßstab 1:7.</figcaption></figure><ol><li>Brett mit der Innenseite nach oben ganz auf die Werkbank, U zu dir. Die Hilfsbretter links und rechts bündig an die Kanten A legen, auf Höhe der Dachnut. Alles mit Teppichklebeband oder Zwingen festlegen.</li><li>Nutmitte 253 über U an beiden Kanten anreißen, Endmarken (Kreuze) bei 30,5 und 369,5 ab der linken Kante A.</li><li>Anschlagbrett oberhalb der Nut als Leiste auflegen, die gerade Kante zu U, an beiden Enden <b>253 + a</b> über U. An der Oberkante festzwingen.</li><li>Fräse stromlos an die Leiste, Fräser auf das linke Kreuz. Einen Klotz an die Grundplatte schieben und auf dem linken Hilfsbrett festzwingen. Rechts ebenso.</li><li>Fräse am linken Klotz aufsetzen, eintauchen und an der Leiste entlang nach rechts bis an den rechten Klotz schieben. Hochfahren, ausschalten. Tiefen 1 – 4 – 7 – 8.</li><li>Zweites Brett: Leiste und Klötze neu setzen, genauso fräsen.</li></ol><table class="pruef"><caption>Prüfen</caption><tr><th></th><th>Merkmal</th><th>Soll</th><th>Toleranz</th><th>Ist</th></tr><tr><td class="box">☐</td><td>Stirnbrett: Unterkante | Oberkante der Nut über U</td><td class="soll">250 | 256</td><td class="tol">±0,3</td><td class="ist"></td></tr><tr><td class="box">☐</td><td>Stirnbrett: Nutenden ab A (links | rechts)</td><td class="soll">27,5 | 27,5</td><td class="tol">±1</td><td class="ist"></td></tr><tr><td class="box">☐</td><td>Heckbrett: Unterkante | Oberkante der Nut über U</td><td class="soll">250 | 256</td><td class="tol">±0,3</td><td class="ist"></td></tr><tr><td class="box">☐</td><td>Heckbrett: Nutenden ab A (links | rechts)</td><td class="soll">27,5 | 27,5</td><td class="tol">±1</td><td class="ist"></td></tr><tr><td class="box">☐</td><td>Tiefe</td><td class="soll">8</td><td class="tol">±0,3</td><td class="ist"></td></tr></table></section>
+<h2>E  Spulennuten</h2>
+<p class="abs">An der Leiste, Nut 18 × 14,5 aus 3 Gängen nebeneinander, Tiefen 1 – 4 – 7 – 10 – 13 – 14,5. Hier sitzt später der Wickelrahmen mit nur 0,3 mm Luft je Seite: genau arbeiten.</p>
+<section class="schritt"><h3><span class="nr">12</span>Tiefe 14,5 einstellen, Probe mit 3 Gängen</h3><ol><li>Steht der Fräser weit genug heraus? Für 14,5 Tiefe muss die Schneide mindestens 15 lang sein und noch 20 mm Schaft in der Spannzange stecken.</li><li>Tiefen einstellen: <b>1 – 4 – 7 – 10 – 13 – 14,5</b>.</li><li>In einem Probestück an der Leiste 3 Gänge nebeneinander fräsen: ersten Gang mit allen Tiefen, dann die Leiste um genau 6 versetzen (an beiden Enden messen), nächster Gang.</li><li>Messen. Bleibt am Grund zwischen zwei Gängen ein dünner Steg stehen, einen Gang dazwischen fahren (Leiste um 3 statt 6 versetzt). Ist die Nut breiter als 18,3, die Leiste beim nächsten Mal etwas weniger versetzen.</li></ol><table class="pruef"><caption>Prüfen</caption><tr><th></th><th>Merkmal</th><th>Soll</th><th>Toleranz</th><th>Ist</th></tr><tr><td class="box">☐</td><td>Probe: Breite</td><td class="soll">18</td><td class="tol">0 / +0,3</td><td class="ist"></td></tr><tr><td class="box">☐</td><td>Probe: Tiefe</td><td class="soll">14,5</td><td class="tol">0 / +0,3</td><td class="ist"></td></tr><tr><td class="box">☐</td><td>Probe: Grund eben, keine Stege</td><td class="soll">ja</td><td class="tol">–</td><td class="ist"></td></tr></table></section>
+<section class="schritt"><h3><span class="nr">13</span>Boden: Spulennut quer, gestoppt</h3><p>Die Nut liegt <b>603 bis 621 hinter V</b>. Jeder Gang endet 23,5 vor jeder Kante A (Fräsermitte), das runde Ende 20,5 vor der Kante. Die Nut läuft unter den Seitenwandnuten durch.</p><figure><svg xmlns="http://www.w3.org/2000/svg" width="176.0mm" height="108.0mm" viewBox="0 0 176.0 108.0">
+<defs><pattern id="schraffur107" patternUnits="userSpaceOnUse" width="1.4" height="1.4" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="1.4" stroke="#8a6d3b" stroke-width="0.16"/></pattern></defs>
+<rect x="73.500" y="74.000" width="50.000" height="15.000" fill="#fff" stroke="#1f5fa8" stroke-width="0.3" stroke-dasharray="1.5 0.8"/>
+<rect x="73.500" y="9.000" width="50.000" height="15.000" fill="#fff" stroke="#1f5fa8" stroke-width="0.3" stroke-dasharray="1.5 0.8"/>
+<text x="122.500" y="82.200" font-size="1.8" text-anchor="end" fill="#1f5fa8" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Hilfsbrett</text>
+<text x="122.500" y="17.200" font-size="1.8" text-anchor="end" fill="#1f5fa8" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Hilfsbrett</text>
+<rect x="22.000" y="24.000" width="103.000" height="50.000" fill="#f4ead8" stroke="#000" stroke-width="0.5"/>
+<rect x="22.000" y="69.500" width="103.000" height="0.750" fill="#c8c8c8" stroke="#000" stroke-width="0.18"/>
+<rect x="22.000" y="27.750" width="103.000" height="0.750" fill="#c8c8c8" stroke="#000" stroke-width="0.18"/>
+<path d="M97.375 26.938 L97.388 26.840 L97.425 26.750 L97.485 26.672 L97.562 26.613 L97.653 26.575 L97.750 26.562 L97.847 26.575 L97.938 26.613 L98.015 26.672 L98.075 26.750 L98.112 26.840 L98.125 26.938 L98.125 71.062 L98.112 71.160 L98.075 71.250 L98.015 71.328 L97.938 71.387 L97.847 71.425 L97.750 71.438 L97.653 71.425 L97.562 71.387 L97.485 71.328 L97.425 71.250 L97.388 71.160 L97.375 71.062 L97.375 26.938" fill="#c8c8c8" stroke="none" stroke-width="0.01"/>
+<path d="M97.375 26.938 L97.388 26.840 L97.425 26.750 L97.485 26.672 L97.562 26.613 L97.653 26.575 L97.750 26.562 L97.847 26.575 L97.938 26.613 L98.015 26.672 L98.075 26.750 L98.112 26.840 L98.125 26.938 L98.125 71.062 L98.112 71.160 L98.075 71.250 L98.015 71.328 L97.938 71.387 L97.847 71.425 L97.750 71.438 L97.653 71.425 L97.562 71.387 L97.485 71.328 L97.425 71.250 L97.388 71.160 L97.375 71.062 L97.375 26.938" fill="none" stroke="#000" stroke-width="0.3"/>
+<path d="M98.125 26.938 L98.138 26.840 L98.175 26.750 L98.235 26.672 L98.312 26.613 L98.403 26.575 L98.500 26.562 L98.597 26.575 L98.688 26.613 L98.765 26.672 L98.825 26.750 L98.862 26.840 L98.875 26.938 L98.875 71.062 L98.862 71.160 L98.825 71.250 L98.765 71.328 L98.688 71.387 L98.597 71.425 L98.500 71.438 L98.403 71.425 L98.312 71.387 L98.235 71.328 L98.175 71.250 L98.138 71.160 L98.125 71.062 L98.125 26.938" fill="#c8c8c8" stroke="none" stroke-width="0.01"/>
+<path d="M98.125 26.938 L98.138 26.840 L98.175 26.750 L98.235 26.672 L98.312 26.613 L98.403 26.575 L98.500 26.562 L98.597 26.575 L98.688 26.613 L98.765 26.672 L98.825 26.750 L98.862 26.840 L98.875 26.938 L98.875 71.062 L98.862 71.160 L98.825 71.250 L98.765 71.328 L98.688 71.387 L98.597 71.425 L98.500 71.438 L98.403 71.425 L98.312 71.387 L98.235 71.328 L98.175 71.250 L98.138 71.160 L98.125 71.062 L98.125 26.938" fill="none" stroke="#000" stroke-width="0.3"/>
+<path d="M98.875 26.938 L98.888 26.840 L98.925 26.750 L98.985 26.672 L99.062 26.613 L99.153 26.575 L99.250 26.562 L99.347 26.575 L99.438 26.613 L99.515 26.672 L99.575 26.750 L99.612 26.840 L99.625 26.938 L99.625 71.062 L99.612 71.160 L99.575 71.250 L99.515 71.328 L99.438 71.387 L99.347 71.425 L99.250 71.438 L99.153 71.425 L99.062 71.387 L98.985 71.328 L98.925 71.250 L98.888 71.160 L98.875 71.062 L98.875 26.938" fill="#c8c8c8" stroke="none" stroke-width="0.01"/>
+<path d="M98.875 26.938 L98.888 26.840 L98.925 26.750 L98.985 26.672 L99.062 26.613 L99.153 26.575 L99.250 26.562 L99.347 26.575 L99.438 26.613 L99.515 26.672 L99.575 26.750 L99.612 26.840 L99.625 26.938 L99.625 71.062 L99.612 71.160 L99.575 71.250 L99.515 71.328 L99.438 71.387 L99.347 71.425 L99.250 71.438 L99.153 71.425 L99.062 71.387 L98.985 71.328 L98.925 71.250 L98.888 71.160 L98.875 71.062 L98.875 26.938" fill="none" stroke="#000" stroke-width="0.3"/>
+<path d="M97.375 26.938 L97.388 26.840 L97.425 26.750 L97.485 26.672 L97.562 26.613 L97.653 26.575 L97.750 26.562 L97.847 26.575 L97.938 26.613 L98.015 26.672 L98.075 26.750 L98.112 26.840 L98.125 26.938 L98.125 71.062 L98.112 71.160 L98.075 71.250 L98.015 71.328 L97.938 71.387 L97.847 71.425 L97.750 71.438 L97.653 71.425 L97.562 71.387 L97.485 71.328 L97.425 71.250 L97.388 71.160 L97.375 71.062 L97.375 26.938" fill="#c8c8c8" stroke="none" stroke-width="0.01"/>
+<path d="M98.125 26.938 L98.138 26.840 L98.175 26.750 L98.235 26.672 L98.312 26.613 L98.403 26.575 L98.500 26.562 L98.597 26.575 L98.688 26.613 L98.765 26.672 L98.825 26.750 L98.862 26.840 L98.875 26.938 L98.875 71.062 L98.862 71.160 L98.825 71.250 L98.765 71.328 L98.688 71.387 L98.597 71.425 L98.500 71.438 L98.403 71.425 L98.312 71.387 L98.235 71.328 L98.175 71.250 L98.138 71.160 L98.125 71.062 L98.125 26.938" fill="#c8c8c8" stroke="none" stroke-width="0.01"/>
+<path d="M98.875 26.938 L98.888 26.840 L98.925 26.750 L98.985 26.672 L99.062 26.613 L99.153 26.575 L99.250 26.562 L99.347 26.575 L99.438 26.613 L99.515 26.672 L99.575 26.750 L99.612 26.840 L99.625 26.938 L99.625 71.062 L99.612 71.160 L99.575 71.250 L99.515 71.328 L99.438 71.387 L99.347 71.425 L99.250 71.438 L99.153 71.425 L99.062 71.387 L98.985 71.328 L98.925 71.250 L98.888 71.160 L98.875 71.062 L98.875 26.938" fill="#c8c8c8" stroke="none" stroke-width="0.01"/>
+<rect x="83.375" y="7.125" width="5.000" height="83.750" fill="#d6e3f3" stroke="#1f5fa8" stroke-width="0.3"/>
+<line x1="70.875" y1="8.000" x2="85.875" y2="8.000" stroke="#1f5fa8" stroke-width="0.18"/>
+<circle cx="85.875" cy="8.000" r="0.350" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="0.01"/>
+<text x="70.875" y="4.950" font-size="1.8" text-anchor="end" fill="#1f5fa8" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Leiste, Kante bei</text>
+<text x="70.875" y="7.200" font-size="1.8" text-anchor="end" fill="#1f5fa8" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">606 − a ab V</text>
+<rect x="96.500" y="80.438" width="4.000" height="5.000" fill="#d6e3f3" stroke="#1f5fa8" stroke-width="0.3"/>
+<rect x="96.500" y="12.562" width="4.000" height="5.000" fill="#d6e3f3" stroke="#1f5fa8" stroke-width="0.3"/>
+<line x1="108.000" y1="90.250" x2="100.500" y2="82.938" stroke="#1f5fa8" stroke-width="0.18"/>
+<circle cx="100.500" cy="82.938" r="0.350" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="0.01"/>
+<text x="108.000" y="92.250" font-size="1.8" text-anchor="start" fill="#1f5fa8" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Klotz</text>
+<circle cx="97.750" cy="71.062" r="9.375" fill="none" stroke="#333" stroke-width="0.3"/>
+<circle cx="97.750" cy="71.062" r="0.800" fill="#666" stroke="#333" stroke-width="0.18"/>
+<line x1="110.250" y1="62.750" x2="110.250" y2="36.500" stroke="#1f5fa8" stroke-width="0.3"/>
+<path d="M110.250 36.500 L110.700 39.000 L109.800 39.000 L110.250 36.500" fill="#000" stroke="#000" stroke-width="0.01"/>
+<text x="113.450" y="49.625" font-size="1.9" text-anchor="middle" fill="#1f5fa8" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" transform="rotate(-90 113.450 49.625)">Vorschub</text>
+<text x="22.000" y="22.400" font-size="2.1" text-anchor="start" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-weight="bold">V  Vorderkante</text>
+<text x="126.500" y="49.800" font-size="2.0" text-anchor="start" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">hinten</text>
+<rect x="22.600" y="71.100" width="11.000" height="2.200" fill="#fff" stroke="none"/>
+<text x="23.000" y="72.800" font-size="2.0" text-anchor="start" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">A (zu dir)</text>
+<rect x="22.600" y="24.900" width="2.000" height="2.200" fill="#fff" stroke="none"/>
+<text x="23.000" y="26.600" font-size="2.0" text-anchor="start" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">A</text>
+<path d="M104.500 99.400 L104.350 99.912 L103.906 100.398 L103.191 100.834 L102.241 101.198 L101.103 101.472 L99.835 101.642 L98.500 101.700 L97.165 101.642 L95.897 101.472 L94.759 101.198 L93.809 100.834 L93.094 100.398 L92.650 99.912 L92.500 99.400 L92.650 98.888 L93.094 98.402 L93.809 97.966 L94.759 97.602 L95.897 97.328 L97.165 97.158 L98.500 97.100 L99.835 97.158 L101.103 97.328 L102.241 97.602 L103.191 97.966 L103.906 98.402 L104.350 98.888 L104.500 99.400" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<circle cx="98.500" cy="98.000" r="2.100" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<text x="98.500" y="105.000" font-size="2.0" text-anchor="middle" fill="#555" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Standplatz</text>
+<text x="132.000" y="14.000" font-size="2.3" text-anchor="start" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-weight="bold">Gänge (Schnitt 1,4:1)</text>
+<path d="M138.000 40.000 L143.600 40.000 L143.600 60.300 L168.800 60.300 L168.800 40.000 L174.400 40.000 L174.400 66.600 L138.000 66.600 L138.000 40.000" fill="#f4ead8" stroke="none" stroke-width="0.01"/>
+<path d="M138.000 40.000 L143.600 40.000 L143.600 60.300 L168.800 60.300 L168.800 40.000 L174.400 40.000 L174.400 66.600 L138.000 66.600 L138.000 40.000" fill="url(#schraffur107)" stroke="none" stroke-width="0.01"/>
+<path d="M138.000 40.000 L143.600 40.000 L143.600 60.300 L168.800 60.300 L168.800 40.000 L174.400 40.000 L174.400 66.600 L138.000 66.600 L138.000 40.000" fill="none" stroke="#000" stroke-width="0.5"/>
+<rect x="143.600" y="40.000" width="8.400" height="20.300" fill="none" stroke="#b3261e" stroke-width="0.3" stroke-dasharray="1 0.6"/>
+<circle cx="147.800" cy="50.150" r="2.300" fill="#fff" stroke="#b3261e" stroke-width="0.3"/>
+<text x="147.800" y="51.150" font-size="2.8" text-anchor="middle" fill="#b3261e" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-weight="bold">1</text>
+<line x1="147.800" y1="39.200" x2="147.800" y2="37.000" stroke="#b3261e" stroke-width="0.18"/>
+<text x="147.800" y="36.200" font-size="1.8" text-anchor="middle" fill="#b3261e" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">606</text>
+<rect x="152.000" y="40.000" width="8.400" height="20.300" fill="none" stroke="#b3261e" stroke-width="0.3" stroke-dasharray="1 0.6"/>
+<circle cx="156.200" cy="50.150" r="2.300" fill="#fff" stroke="#b3261e" stroke-width="0.3"/>
+<text x="156.200" y="51.150" font-size="2.8" text-anchor="middle" fill="#b3261e" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-weight="bold">2</text>
+<line x1="156.200" y1="39.200" x2="156.200" y2="37.000" stroke="#b3261e" stroke-width="0.18"/>
+<text x="156.200" y="36.200" font-size="1.8" text-anchor="middle" fill="#b3261e" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">612</text>
+<rect x="160.400" y="40.000" width="8.400" height="20.300" fill="none" stroke="#b3261e" stroke-width="0.3" stroke-dasharray="1 0.6"/>
+<circle cx="164.600" cy="50.150" r="2.300" fill="#fff" stroke="#b3261e" stroke-width="0.3"/>
+<text x="164.600" y="51.150" font-size="2.8" text-anchor="middle" fill="#b3261e" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-weight="bold">3</text>
+<line x1="164.600" y1="39.200" x2="164.600" y2="37.000" stroke="#b3261e" stroke-width="0.18"/>
+<text x="164.600" y="36.200" font-size="1.8" text-anchor="middle" fill="#b3261e" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">618</text>
+<text x="156.200" y="32.500" font-size="1.8" text-anchor="middle" fill="#b3261e" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Fräsermitte ab V</text>
+<line x1="143.600" y1="67.400" x2="143.600" y2="69.600" stroke="#000" stroke-width="0.18"/>
+<text x="143.600" y="72.200" font-size="1.8" text-anchor="middle" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">603</text>
+<line x1="168.800" y1="67.400" x2="168.800" y2="69.600" stroke="#000" stroke-width="0.18"/>
+<text x="168.800" y="72.200" font-size="1.8" text-anchor="middle" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">621</text>
+<text x="156.200" y="75.800" font-size="1.8" text-anchor="middle" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Nutkanten ab V</text>
+</svg><figcaption>Bild 7: Boden von oben, Maßstab 1:8, rechts die Gänge im Schnitt. Die Klötze liegen mittig über der Nut, nicht an der Leiste: Die Leiste wandert noch 12 mm zur Nut hin.</figcaption></figure><ol><li>Boden mit der Oberseite nach oben ganz auf die Werkbank, V links, eine Kante A zu dir. Die Hilfsbretter bündig an beide Längskanten, mittig auf Höhe der Nut. Alles festlegen.</li><li>Mit dem Anschlagwinkel die Nutkanten <b>603</b> und <b>621</b> ab V quer anreißen (zur Kontrolle). Endmarken: Kreuze 23,5 von jeder Kante A auf der Linie 606.</li><li>Leiste links der Nut (zu V hin) auflegen, Kante bei <b>606 − a</b> ab V, an beiden Enden messen, festzwingen.</li><li>Fräse stromlos an die Leiste, Fräser auf das Kreuz bei dir. Klotz an die Grundplatte schieben, mittig über der Nut (er muss alle 3 Gänge abdecken, ca. 32 breit), auf dem Hilfsbrett festzwingen. Am anderen Ende ebenso.</li><li><b>Gang 1:</b> Fräse am Klotz bei dir aufsetzen, eintauchen, an der Leiste entlang von dir weg bis an den anderen Klotz schieben, hochfahren, ausschalten, zurück. Tiefen 1 – 4 – 7 – 10 – 13 – 14,5.</li><li><b>Gang 2:</b> Leiste auf <b>612 − a</b> versetzen (an beiden Enden messen), Klötze bleiben liegen, genauso fräsen.</li><li><b>Gang 3:</b> Leiste auf <b>618 − a</b>, genauso fräsen.</li><li>Späne absaugen, Grund ansehen. Stege zwischen den Gängen: Zwischengang mit der Leiste bei 609 − a bzw. 615 − a.</li></ol><p class="achtung"><b>Achtung:</b> Liegt die Vorderkante der Nut nicht bei 603: kein Problem. Beim Zusammenbau wird das Stirnbrett nach der Nut gesetzt, Innenseite 566 vor der Vorderkante der Nut. Den Messwert hier eintragen.</p><table class="pruef"><caption>Prüfen</caption><tr><th></th><th>Merkmal</th><th>Soll</th><th>Toleranz</th><th>Ist</th></tr><tr><td class="box">☐</td><td>V bis Vorderkante der Nut</td><td class="soll">603</td><td class="tol">±0,5</td><td class="ist"></td></tr><tr><td class="box">☐</td><td>Breite (an 3 Stellen)</td><td class="soll">18</td><td class="tol">0 / +0,3</td><td class="ist"></td></tr><tr><td class="box">☐</td><td>Tiefe (an 3 Stellen)</td><td class="soll">14,5</td><td class="tol">0 / +0,3</td><td class="ist"></td></tr><tr><td class="box">☐</td><td>Rundes Ende ab A (rechts | links)</td><td class="soll">20,5 | 20,5</td><td class="tol">±0,5</td><td class="ist"></td></tr></table></section>
+<section class="schritt"><h3><span class="nr">14</span>Oberholme: Spulennut quer über beide, gestoppt</h3><p>Die Nut liegt <b>566 bis 584 hinter V</b> und geht in einem Zug über beide Holme. Sie endet 23,5 vor der Kante A von L und 23,5 vor der Kante A von R (Fräsermitte), dazwischen läuft sie durch.</p><figure><svg xmlns="http://www.w3.org/2000/svg" width="176.0mm" height="100.0mm" viewBox="0 0 176.0 100.0">
+<defs><pattern id="schraffur108" patternUnits="userSpaceOnUse" width="1.4" height="1.4" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="1.4" stroke="#8a6d3b" stroke-width="0.16"/></pattern></defs>
+<rect x="86.500" y="58.000" width="66.667" height="20.000" fill="#fff" stroke="#1f5fa8" stroke-width="0.3" stroke-dasharray="1.5 0.8"/>
+<rect x="86.500" y="17.333" width="66.667" height="20.000" fill="#fff" stroke="#1f5fa8" stroke-width="0.3" stroke-dasharray="1.5 0.8"/>
+<text x="152.167" y="68.700" font-size="1.8" text-anchor="end" fill="#1f5fa8" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Hilfsbrett</text>
+<text x="152.167" y="28.033" font-size="1.8" text-anchor="end" fill="#1f5fa8" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Hilfsbrett</text>
+<rect x="24.000" y="47.667" width="125.000" height="10.333" fill="#f4ead8" stroke="#000" stroke-width="0.5"/>
+<rect x="24.000" y="37.333" width="125.000" height="10.333" fill="#f4ead8" stroke="#000" stroke-width="0.5"/>
+<rect x="24.000" y="52.000" width="125.000" height="1.000" fill="#c8c8c8" stroke="#000" stroke-width="0.18"/>
+<rect x="24.000" y="42.333" width="125.000" height="1.000" fill="#c8c8c8" stroke="#000" stroke-width="0.18"/>
+<path d="M118.333 41.250 L118.350 41.121 L118.400 41.000 L118.480 40.896 L118.583 40.817 L118.704 40.767 L118.833 40.750 L118.963 40.767 L119.083 40.817 L119.187 40.896 L119.266 41.000 L119.316 41.121 L119.333 41.250 L119.333 54.083 L119.316 54.213 L119.266 54.333 L119.187 54.437 L119.083 54.516 L118.963 54.566 L118.833 54.583 L118.704 54.566 L118.583 54.516 L118.480 54.437 L118.400 54.333 L118.350 54.213 L118.333 54.083 L118.333 41.250" fill="#c8c8c8" stroke="none" stroke-width="0.01"/>
+<path d="M118.333 41.250 L118.350 41.121 L118.400 41.000 L118.480 40.896 L118.583 40.817 L118.704 40.767 L118.833 40.750 L118.963 40.767 L119.083 40.817 L119.187 40.896 L119.266 41.000 L119.316 41.121 L119.333 41.250 L119.333 54.083 L119.316 54.213 L119.266 54.333 L119.187 54.437 L119.083 54.516 L118.963 54.566 L118.833 54.583 L118.704 54.566 L118.583 54.516 L118.480 54.437 L118.400 54.333 L118.350 54.213 L118.333 54.083 L118.333 41.250" fill="none" stroke="#000" stroke-width="0.3"/>
+<path d="M119.333 41.250 L119.350 41.121 L119.400 41.000 L119.480 40.896 L119.583 40.817 L119.704 40.767 L119.833 40.750 L119.963 40.767 L120.083 40.817 L120.187 40.896 L120.266 41.000 L120.316 41.121 L120.333 41.250 L120.333 54.083 L120.316 54.213 L120.266 54.333 L120.187 54.437 L120.083 54.516 L119.963 54.566 L119.833 54.583 L119.704 54.566 L119.583 54.516 L119.480 54.437 L119.400 54.333 L119.350 54.213 L119.333 54.083 L119.333 41.250" fill="#c8c8c8" stroke="none" stroke-width="0.01"/>
+<path d="M119.333 41.250 L119.350 41.121 L119.400 41.000 L119.480 40.896 L119.583 40.817 L119.704 40.767 L119.833 40.750 L119.963 40.767 L120.083 40.817 L120.187 40.896 L120.266 41.000 L120.316 41.121 L120.333 41.250 L120.333 54.083 L120.316 54.213 L120.266 54.333 L120.187 54.437 L120.083 54.516 L119.963 54.566 L119.833 54.583 L119.704 54.566 L119.583 54.516 L119.480 54.437 L119.400 54.333 L119.350 54.213 L119.333 54.083 L119.333 41.250" fill="none" stroke="#000" stroke-width="0.3"/>
+<path d="M120.333 41.250 L120.350 41.121 L120.400 41.000 L120.480 40.896 L120.583 40.817 L120.704 40.767 L120.833 40.750 L120.963 40.767 L121.083 40.817 L121.187 40.896 L121.266 41.000 L121.316 41.121 L121.333 41.250 L121.333 54.083 L121.316 54.213 L121.266 54.333 L121.187 54.437 L121.083 54.516 L120.963 54.566 L120.833 54.583 L120.704 54.566 L120.583 54.516 L120.480 54.437 L120.400 54.333 L120.350 54.213 L120.333 54.083 L120.333 41.250" fill="#c8c8c8" stroke="none" stroke-width="0.01"/>
+<path d="M120.333 41.250 L120.350 41.121 L120.400 41.000 L120.480 40.896 L120.583 40.817 L120.704 40.767 L120.833 40.750 L120.963 40.767 L121.083 40.817 L121.187 40.896 L121.266 41.000 L121.316 41.121 L121.333 41.250 L121.333 54.083 L121.316 54.213 L121.266 54.333 L121.187 54.437 L121.083 54.516 L120.963 54.566 L120.833 54.583 L120.704 54.566 L120.583 54.516 L120.480 54.437 L120.400 54.333 L120.350 54.213 L120.333 54.083 L120.333 41.250" fill="none" stroke="#000" stroke-width="0.3"/>
+<path d="M118.333 41.250 L118.350 41.121 L118.400 41.000 L118.480 40.896 L118.583 40.817 L118.704 40.767 L118.833 40.750 L118.963 40.767 L119.083 40.817 L119.187 40.896 L119.266 41.000 L119.316 41.121 L119.333 41.250 L119.333 54.083 L119.316 54.213 L119.266 54.333 L119.187 54.437 L119.083 54.516 L118.963 54.566 L118.833 54.583 L118.704 54.566 L118.583 54.516 L118.480 54.437 L118.400 54.333 L118.350 54.213 L118.333 54.083 L118.333 41.250" fill="#c8c8c8" stroke="none" stroke-width="0.01"/>
+<path d="M119.333 41.250 L119.350 41.121 L119.400 41.000 L119.480 40.896 L119.583 40.817 L119.704 40.767 L119.833 40.750 L119.963 40.767 L120.083 40.817 L120.187 40.896 L120.266 41.000 L120.316 41.121 L120.333 41.250 L120.333 54.083 L120.316 54.213 L120.266 54.333 L120.187 54.437 L120.083 54.516 L119.963 54.566 L119.833 54.583 L119.704 54.566 L119.583 54.516 L119.480 54.437 L119.400 54.333 L119.350 54.213 L119.333 54.083 L119.333 41.250" fill="#c8c8c8" stroke="none" stroke-width="0.01"/>
+<path d="M120.333 41.250 L120.350 41.121 L120.400 41.000 L120.480 40.896 L120.583 40.817 L120.704 40.767 L120.833 40.750 L120.963 40.767 L121.083 40.817 L121.187 40.896 L121.266 41.000 L121.316 41.121 L121.333 41.250 L121.333 54.083 L121.316 54.213 L121.266 54.333 L121.187 54.437 L121.083 54.516 L120.963 54.566 L120.833 54.583 L120.704 54.566 L120.583 54.516 L120.480 54.437 L120.400 54.333 L120.350 54.213 L120.333 54.083 L120.333 41.250" fill="#c8c8c8" stroke="none" stroke-width="0.01"/>
+<rect x="25.600" y="51.763" width="2.120" height="2.420" fill="#fff" stroke="none"/>
+<text x="26.000" y="53.633" font-size="2.2" text-anchor="start" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">L</text>
+<rect x="25.600" y="41.430" width="2.120" height="2.420" fill="#fff" stroke="none"/>
+<text x="26.000" y="43.300" font-size="2.2" text-anchor="start" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">R</text>
+<text x="22.500" y="48.567" font-size="2.6" text-anchor="end" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-weight="bold">V</text>
+<text x="150.500" y="48.467" font-size="2.0" text-anchor="start" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">hinten</text>
+<rect x="99.667" y="14.833" width="6.667" height="65.667" fill="#d6e3f3" stroke="#1f5fa8" stroke-width="0.3"/>
+<line x1="83.000" y1="16.000" x2="103.000" y2="16.000" stroke="#1f5fa8" stroke-width="0.18"/>
+<circle cx="103.000" cy="16.000" r="0.350" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="0.01"/>
+<text x="83.000" y="12.950" font-size="1.8" text-anchor="end" fill="#1f5fa8" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Leiste, Kante bei</text>
+<text x="83.000" y="15.200" font-size="1.8" text-anchor="end" fill="#1f5fa8" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">569 − a ab V</text>
+<rect x="117.167" y="66.583" width="5.333" height="6.667" fill="#d6e3f3" stroke="#1f5fa8" stroke-width="0.3"/>
+<rect x="117.167" y="22.083" width="5.333" height="6.667" fill="#d6e3f3" stroke="#1f5fa8" stroke-width="0.3"/>
+<line x1="130.833" y1="80.000" x2="122.500" y2="69.917" stroke="#1f5fa8" stroke-width="0.18"/>
+<circle cx="122.500" cy="69.917" r="0.350" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="0.01"/>
+<text x="130.833" y="82.000" font-size="1.8" text-anchor="start" fill="#1f5fa8" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Klotz</text>
+<circle cx="118.833" cy="54.083" r="12.500" fill="none" stroke="#333" stroke-width="0.3"/>
+<circle cx="118.833" cy="54.083" r="0.800" fill="#666" stroke="#333" stroke-width="0.18"/>
+<line x1="137.167" y1="68.000" x2="137.167" y2="27.333" stroke="#1f5fa8" stroke-width="0.3"/>
+<path d="M137.167 27.333 L137.617 29.833 L136.717 29.833 L137.167 27.333" fill="#000" stroke="#000" stroke-width="0.01"/>
+<text x="140.367" y="47.667" font-size="1.9" text-anchor="middle" fill="#1f5fa8" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" transform="rotate(-90 140.367 47.667)">Vorschub</text>
+<text x="61.500" y="61.000" font-size="1.9" text-anchor="middle" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">A von L</text>
+<text x="61.500" y="36.333" font-size="1.9" text-anchor="middle" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">A von R</text>
+<line x1="157.000" y1="61.667" x2="145.250" y2="47.667" stroke="#000" stroke-width="0.18"/>
+<circle cx="145.250" cy="47.667" r="0.350" fill="#000" stroke="#000" stroke-width="0.01"/>
+<text x="157.000" y="63.667" font-size="1.8" text-anchor="start" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Innenkanten</text>
+<text x="157.000" y="65.917" font-size="1.8" text-anchor="start" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">aneinander</text>
+<path d="M125.833 88.400 L125.683 88.912 L125.239 89.398 L124.524 89.834 L123.574 90.198 L122.437 90.472 L121.168 90.642 L119.833 90.700 L118.498 90.642 L117.230 90.472 L116.092 90.198 L115.142 89.834 L114.428 89.398 L113.984 88.912 L113.833 88.400 L113.984 87.888 L114.428 87.402 L115.142 86.966 L116.092 86.602 L117.230 86.328 L118.498 86.158 L119.833 86.100 L121.168 86.158 L122.437 86.328 L123.574 86.602 L124.524 86.966 L125.239 87.402 L125.683 87.888 L125.833 88.400" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<circle cx="119.833" cy="87.000" r="2.100" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<text x="119.833" y="94.000" font-size="2.0" text-anchor="middle" fill="#555" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Standplatz</text>
+</svg><figcaption>Bild 8: Oberholme von oben (Unterseiten oben), Maßstab 1:6.</figcaption></figure><ol><li>Paar wie in Schritt 9 am Anfang: „unten“ nach oben, Innenkanten aneinander, V-Enden bündig, V links, L zu dir. Diesmal ganz auf die Werkbank kleben, Hilfsbretter bündig an beide Kanten A.</li><li>Nutkanten 566 und 584 ab V auf beiden Holmen anreißen. Endmarken: 23,5 ab der Kante A von L und 23,5 ab der Kante A von R, auf der Linie 569.</li><li>Leiste links der Nut bei <b>569 − a</b> ab V, Klötze wie beim Boden mittig über der Nut.</li><li>Gänge <b>569 / 575 / 581</b> (Leiste bei Gang − a), je von L nach R (von dir weg), Tiefen 1 – 4 – 7 – 10 – 13 – 14,5.</li><li>Messen, dann die Holme lösen. „L“ bzw. „R“ und „V“ zusätzlich auf die Oberseite schreiben: Die Holme sind jetzt spiegelbildlich.</li></ol><table class="pruef"><caption>Prüfen</caption><tr><th></th><th>Merkmal</th><th>Soll</th><th>Toleranz</th><th>Ist</th></tr><tr><td class="box">☐</td><td>L: V bis Vorderkante der Nut</td><td class="soll">566</td><td class="tol">±0,3</td><td class="ist"></td></tr><tr><td class="box">☐</td><td>R: V bis Vorderkante der Nut</td><td class="soll">566</td><td class="tol">±0,3, L = R</td><td class="ist"></td></tr><tr><td class="box">☐</td><td>Breite × Tiefe</td><td class="soll">18 × 14,5</td><td class="tol">0 / +0,3</td><td class="ist"></td></tr><tr><td class="box">☐</td><td>Rundes Ende ab A (L | R)</td><td class="soll">20,5 | 20,5</td><td class="tol">±0,5</td><td class="ist"></td></tr></table></section>
+<h2>F  Falz der Dachleisten</h2>
+<p class="abs">Parallelanschlag, Falz 16,5 × 6 an der Innenkante unten, Tiefen 1 – 4 – 6.</p>
+<section class="schritt"><h3><span class="nr">15</span>Paare vorbereiten und Probe</h3><p>Die Leisten werden als Paar gefräst, <b>Innenkanten aneinander</b>: Dann liegen die Falze in der Mitte, und die Fräse steht immer auf beiden Leisten. Der Falz entsteht in 3 Durchgängen nebeneinander.</p><ol><li>Je zwei Leisten mit „unten“ nach oben, Innenkanten aneinander, Enden bündig, mit Teppichklebeband auf einen Streifen (600 × 60) kleben, der Streifen mittig darunter. An beide Enden einen An- bzw. Auslaufklotz (94 breit) kleben.</li><li>Tiefen einstellen: <b>1 – 4 – 6</b>.</li><li>Parallelanschlag auf <b>s = 30,5</b> (wie Schritt 6). Probe an einem Rest: Kante bis Nut messen.</li></ol><figure><svg xmlns="http://www.w3.org/2000/svg" width="176.0mm" height="56.0mm" viewBox="0 0 176.0 56.0">
+<defs><pattern id="schraffur109" patternUnits="userSpaceOnUse" width="1.4" height="1.4" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="1.4" stroke="#8a6d3b" stroke-width="0.16"/></pattern></defs>
+<rect x="6.000" y="6.000" width="164.000" height="38.000" fill="#ececec" stroke="none"/>
+<line x1="6.000" y1="44.000" x2="170.000" y2="44.000" stroke="#999" stroke-width="0.3"/>
+<rect x="38.000" y="17.167" width="100.000" height="10.000" fill="#fff" stroke="#000" stroke-width="0.3" stroke-dasharray="1.2 0.6"/>
+<rect x="38.000" y="15.167" width="2.500" height="14.000" fill="#d6e3f3" stroke="#1f5fa8" stroke-width="0.3"/>
+<rect x="135.500" y="15.167" width="2.500" height="14.000" fill="#d6e3f3" stroke="#1f5fa8" stroke-width="0.3"/>
+<rect x="41.333" y="14.333" width="17.292" height="15.667" fill="#eef3fa" stroke="#1f5fa8" stroke-width="0.3"/>
+<rect x="117.375" y="14.333" width="17.292" height="15.667" fill="#eef3fa" stroke="#1f5fa8" stroke-width="0.3"/>
+<rect x="58.625" y="22.167" width="58.750" height="7.833" fill="#f4ead8" stroke="#000" stroke-width="0.5"/>
+<rect x="58.625" y="14.333" width="58.750" height="7.833" fill="#f4ead8" stroke="#000" stroke-width="0.5"/>
+<rect x="58.625" y="23.917" width="58.750" height="1.000" fill="#c8c8c8" stroke="#000" stroke-width="0.18"/>
+<rect x="60.225" y="25.268" width="8.210" height="2.090" fill="#fff" stroke="none"/>
+<text x="60.625" y="26.883" font-size="1.9" text-anchor="start" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Leiste 1</text>
+<rect x="60.225" y="17.435" width="8.780" height="2.090" fill="#fff" stroke="none"/>
+<text x="60.625" y="19.050" font-size="1.9" text-anchor="start" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Leiste 2</text>
+<text x="49.979" y="12.933" font-size="1.8" text-anchor="middle" fill="#1f5fa8" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Anlauf</text>
+<text x="126.021" y="12.933" font-size="1.8" text-anchor="middle" fill="#1f5fa8" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Auslauf</text>
+<line x1="84.688" y1="24.417" x2="84.688" y2="31.300" stroke="#1f5fa8" stroke-width="0.3"/>
+<line x1="97.188" y1="24.417" x2="97.188" y2="31.300" stroke="#1f5fa8" stroke-width="0.3"/>
+<rect x="76.562" y="30.000" width="28.750" height="2.600" fill="#d6e3f3" stroke="#1f5fa8" stroke-width="0.3"/>
+<circle cx="90.938" cy="24.417" r="12.500" fill="none" stroke="#333" stroke-width="0.3"/>
+<circle cx="90.938" cy="24.417" r="0.800" fill="#666" stroke="#333" stroke-width="0.18"/>
+<line x1="59.458" y1="36.000" x2="76.958" y2="36.000" stroke="#1f5fa8" stroke-width="0.3"/>
+<path d="M76.958 36.000 L74.458 36.450 L74.458 35.550 L76.958 36.000" fill="#000" stroke="#000" stroke-width="0.01"/>
+<text x="68.125" y="39.400" font-size="1.9" text-anchor="middle" fill="#1f5fa8" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Vorschub</text>
+<line x1="141.000" y1="13.333" x2="136.667" y2="17.167" stroke="#1f5fa8" stroke-width="0.18"/>
+<circle cx="136.667" cy="17.167" r="0.350" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="0.01"/>
+<text x="141.000" y="12.533" font-size="1.8" text-anchor="start" fill="#1f5fa8" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Zwinge</text>
+<text x="38.000" y="4.500" font-size="1.8" text-anchor="start" fill="#555" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Streifen 600 × 60 (Unterlage), Teppichklebeband</text>
+<path d="M96.938 44.900 L96.787 45.412 L96.343 45.898 L95.628 46.334 L94.678 46.698 L93.541 46.972 L92.273 47.142 L90.938 47.200 L89.602 47.142 L88.334 46.972 L87.197 46.698 L86.247 46.334 L85.532 45.898 L85.088 45.412 L84.938 44.900 L85.088 44.388 L85.532 43.902 L86.247 43.466 L87.197 43.102 L88.334 42.828 L89.602 42.658 L90.938 42.600 L92.273 42.658 L93.541 42.828 L94.678 43.102 L95.628 43.466 L96.343 43.902 L96.787 44.388 L96.938 44.900" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<circle cx="90.938" cy="43.500" r="2.100" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<text x="90.938" y="50.500" font-size="2.0" text-anchor="middle" fill="#555" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Standplatz</text>
+</svg><figcaption>Bild 9: Ein Paar auf seinem Streifen, von oben, Maßstab 1:6. Der Streifen ist schmaler als das Paar, der Parallelanschlag läuft frei an beiden Kanten A.</figcaption></figure><table class="pruef"><caption>Prüfen</caption><tr><th></th><th>Merkmal</th><th>Soll</th><th>Toleranz</th><th>Ist</th></tr><tr><td class="box">☐</td><td>Probe: Kante bis Nut bei s = 30,5</td><td class="soll">30,5</td><td class="tol">±0,2</td><td class="ist"></td></tr></table></section>
+<section class="schritt"><h3><span class="nr">16</span>Falz fräsen</h3><figure><svg xmlns="http://www.w3.org/2000/svg" width="176.0mm" height="62.0mm" viewBox="0 0 176.0 62.0">
+<defs><pattern id="schraffur110" patternUnits="userSpaceOnUse" width="1.4" height="1.4" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="1.4" stroke="#8a6d3b" stroke-width="0.16"/></pattern></defs>
+<path d="M22.200 25.000 L64.900 25.000 L64.900 33.400 L88.000 33.400 L88.000 51.600 L22.200 51.600 L22.200 25.000" fill="#f4ead8" stroke="none" stroke-width="0.01"/>
+<path d="M22.200 25.000 L64.900 25.000 L64.900 33.400 L88.000 33.400 L88.000 51.600 L22.200 51.600 L22.200 25.000" fill="url(#schraffur110)" stroke="none" stroke-width="0.01"/>
+<path d="M22.200 25.000 L64.900 25.000 L64.900 33.400 L88.000 33.400 L88.000 51.600 L22.200 51.600 L22.200 25.000" fill="none" stroke="#000" stroke-width="0.5"/>
+<path d="M153.800 25.000 L111.100 25.000 L111.100 33.400 L88.000 33.400 L88.000 51.600 L153.800 51.600 L153.800 25.000" fill="#f4ead8" stroke="none" stroke-width="0.01"/>
+<path d="M153.800 25.000 L111.100 25.000 L111.100 33.400 L88.000 33.400 L88.000 51.600 L153.800 51.600 L153.800 25.000" fill="url(#schraffur110)" stroke="none" stroke-width="0.01"/>
+<path d="M153.800 25.000 L111.100 25.000 L111.100 33.400 L88.000 33.400 L88.000 51.600 L153.800 51.600 L153.800 25.000" fill="none" stroke="#000" stroke-width="0.5"/>
+<rect x="64.900" y="25.000" width="8.400" height="8.400" fill="none" stroke="#b3261e" stroke-width="0.3" stroke-dasharray="1 0.6"/>
+<rect x="72.600" y="25.000" width="8.400" height="8.400" fill="none" stroke="#b3261e" stroke-width="0.3" stroke-dasharray="1 0.6"/>
+<rect x="80.300" y="25.000" width="8.400" height="8.400" fill="none" stroke="#b3261e" stroke-width="0.3" stroke-dasharray="1 0.6"/>
+<rect x="102.700" y="25.000" width="8.400" height="8.400" fill="none" stroke="#b3261e" stroke-width="0.3" stroke-dasharray="1 0.6"/>
+<rect x="95.000" y="25.000" width="8.400" height="8.400" fill="none" stroke="#b3261e" stroke-width="0.3" stroke-dasharray="1 0.6"/>
+<rect x="87.300" y="25.000" width="8.400" height="8.400" fill="none" stroke="#b3261e" stroke-width="0.3" stroke-dasharray="1 0.6"/>
+<circle cx="68.750" cy="29.200" r="2.300" fill="#fff" stroke="#b3261e" stroke-width="0.3"/>
+<text x="68.750" y="30.200" font-size="2.8" text-anchor="middle" fill="#b3261e" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-weight="bold">1</text>
+<circle cx="107.250" cy="29.200" r="2.300" fill="#fff" stroke="#b3261e" stroke-width="0.3"/>
+<text x="107.250" y="30.200" font-size="2.8" text-anchor="middle" fill="#b3261e" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-weight="bold">4</text>
+<circle cx="76.800" cy="29.200" r="2.300" fill="#fff" stroke="#b3261e" stroke-width="0.3"/>
+<text x="76.800" y="30.200" font-size="2.8" text-anchor="middle" fill="#b3261e" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-weight="bold">2</text>
+<circle cx="99.200" cy="29.200" r="2.300" fill="#fff" stroke="#b3261e" stroke-width="0.3"/>
+<text x="99.200" y="30.200" font-size="2.8" text-anchor="middle" fill="#b3261e" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-weight="bold">5</text>
+<circle cx="84.850" cy="29.200" r="2.300" fill="#fff" stroke="#b3261e" stroke-width="0.3"/>
+<text x="84.850" y="30.200" font-size="2.8" text-anchor="middle" fill="#b3261e" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-weight="bold">3</text>
+<circle cx="91.150" cy="29.200" r="2.300" fill="#fff" stroke="#b3261e" stroke-width="0.3"/>
+<text x="91.150" y="30.200" font-size="2.8" text-anchor="middle" fill="#b3261e" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-weight="bold">6</text>
+<rect x="17.700" y="19.400" width="4.500" height="23.800" fill="#d6e3f3" stroke="#1f5fa8" stroke-width="0.3"/>
+<rect x="153.800" y="19.400" width="4.500" height="23.800" fill="#d6e3f3" stroke="#1f5fa8" stroke-width="0.3"/>
+<text x="16.700" y="39.000" font-size="1.9" text-anchor="end" fill="#1f5fa8" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Anschlag 1–3</text>
+<text x="159.300" y="39.000" font-size="1.9" text-anchor="start" fill="#1f5fa8" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Anschlag 4–6</text>
+<line x1="22.200" y1="20.200" x2="22.200" y2="19.000" stroke="#000" stroke-width="0.18"/>
+<line x1="64.900" y1="24.200" x2="64.900" y2="19.000" stroke="#000" stroke-width="0.18"/>
+<line x1="22.200" y1="20.500" x2="64.900" y2="20.500" stroke="#000" stroke-width="0.18"/>
+<path d="M22.200 20.500 L24.700 20.050 L24.700 20.950 L22.200 20.500" fill="#000" stroke="#000" stroke-width="0.01"/>
+<path d="M64.900 20.500 L62.400 20.950 L62.400 20.050 L64.900 20.500" fill="#000" stroke="#000" stroke-width="0.01"/>
+<text x="43.550" y="19.700" font-size="2.0" text-anchor="middle" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">s = 30,5</text>
+<line x1="22.200" y1="20.200" x2="22.200" y2="13.500" stroke="#000" stroke-width="0.18"/>
+<line x1="72.600" y1="24.200" x2="72.600" y2="13.500" stroke="#000" stroke-width="0.18"/>
+<line x1="22.200" y1="15.000" x2="72.600" y2="15.000" stroke="#000" stroke-width="0.18"/>
+<path d="M22.200 15.000 L24.700 14.550 L24.700 15.450 L22.200 15.000" fill="#000" stroke="#000" stroke-width="0.01"/>
+<path d="M72.600 15.000 L70.100 15.450 L70.100 14.550 L72.600 15.000" fill="#000" stroke="#000" stroke-width="0.01"/>
+<text x="47.400" y="14.200" font-size="2.0" text-anchor="middle" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">s = 36</text>
+<line x1="22.200" y1="20.200" x2="22.200" y2="8.000" stroke="#000" stroke-width="0.18"/>
+<line x1="80.300" y1="24.200" x2="80.300" y2="8.000" stroke="#000" stroke-width="0.18"/>
+<line x1="22.200" y1="9.500" x2="80.300" y2="9.500" stroke="#000" stroke-width="0.18"/>
+<path d="M22.200 9.500 L24.700 9.050 L24.700 9.950 L22.200 9.500" fill="#000" stroke="#000" stroke-width="0.01"/>
+<path d="M80.300 9.500 L77.800 9.950 L77.800 9.050 L80.300 9.500" fill="#000" stroke="#000" stroke-width="0.01"/>
+<text x="51.250" y="8.700" font-size="2.0" text-anchor="middle" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">s = 41,5</text>
+<text x="23.200" y="54.900" font-size="2.2" text-anchor="start" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-weight="bold">A</text>
+<text x="152.800" y="54.900" font-size="2.2" text-anchor="end" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-weight="bold">A</text>
+<rect x="40.140" y="39.345" width="16.760" height="2.090" fill="#fff" stroke="none"/>
+<text x="48.520" y="40.960" font-size="1.9" text-anchor="middle" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Leiste 1 (zu dir)</text>
+<rect x="123.090" y="39.345" width="8.780" height="2.090" fill="#fff" stroke="none"/>
+<text x="127.480" y="40.960" font-size="1.9" text-anchor="middle" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Leiste 2</text>
+<line x1="110.000" y1="58.600" x2="88.000" y2="51.800" stroke="#000" stroke-width="0.18"/>
+<circle cx="88.000" cy="51.800" r="0.350" fill="#000" stroke="#000" stroke-width="0.01"/>
+<text x="110.000" y="60.600" font-size="1.8" text-anchor="start" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Innenkanten aneinander</text>
+<text x="22.200" y="58.600" font-size="1.7" text-anchor="start" fill="#555" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Streifen darunter nicht gezeichnet</text>
+</svg><figcaption>Bild 10: Schnitt durch ein Paar, Unterseiten oben, Maßstab 1,4:1. Rot gestrichelt die Durchgänge 1–3 an Leiste 1, 4–6 an Leiste 2.</figcaption></figure><p>Jede Einstellung des Parallelanschlags gilt für alle vier Leisten. Darum der Reihe nach:</p><ol><li><b>s = 30,5:</b> Paar 1 mit Leiste 1 zu dir, Durchgang 1 von links nach rechts, Tiefen 1 – 4 – 6. Streifen um 180° drehen, Durchgang 4 an Leiste 2. Dann Paar 2 genauso. Dieser Durchgang macht die Schulter.</li><li><b>s = 36:</b> Paar 1 mit Leiste 1 zu dir, Durchgang 2 von links nach rechts, Tiefen 1 – 4 – 6. Streifen um 180° drehen, Durchgang 5 an Leiste 2. Dann Paar 2 genauso.</li><li><b>s = 41,5:</b> Paar 1 mit Leiste 1 zu dir, Durchgang 3 von links nach rechts, Tiefen 1 – 4 – 6. Streifen um 180° drehen, Durchgang 6 an Leiste 2. Dann Paar 2 genauso. Er reicht 0,5 über die Fuge in den Falz der anderen Leiste.</li><li>Paare lösen, Klebereste abziehen, Falz messen.</li></ol><p class="tipp"><b>Tipp:</b> Probe: eine Leiste auf einen Oberholm legen, ein Stück Polycarbonat 4 unter die Lippe schieben. Oben und unten bleibt je ca. 1 mm Luft (dort sitzt später Dichtband).</p><p class="tipp"><b>Tipp:</b> Mit der Tischkreissäge geht es auch (Holzbearbeitung.pdf, Blatt 6).</p><table class="pruef"><caption>Prüfen</caption><tr><th></th><th>Merkmal</th><th>Soll</th><th>Toleranz</th><th>Ist</th></tr><tr><td class="box">☐</td><td>Falz Breite × Höhe (alle 4)</td><td class="soll">16,5 × 6</td><td class="tol">±0,5 / +0,3</td><td class="ist"></td></tr><tr><td class="box">☐</td><td>Polycarbonat unter der Lippe, Luft oben und unten</td><td class="soll">ca. 1</td><td class="tol">–</td><td class="ist"></td></tr></table></section>
+<h2>G  Bohren</h2>
+<section class="schritt"><h3><span class="nr">17</span>Boden: vier Löcher für die Bodenschrauben</h3><ol><li>Auf der Oberseite anreißen: 27,5 und 796,5 ab V, je 9 von beiden Kanten A.</li><li>Rest unterlegen, Ø 4,5 senkrecht durchbohren.</li><li>Boden umdrehen und <b>von unten</b> ansenken, bis der Kopf einer Spax 4 × 50 (Senkkopf) bündig liegt.</li></ol><table class="pruef"><caption>Prüfen</caption><tr><th></th><th>Merkmal</th><th>Soll</th><th>Toleranz</th><th>Ist</th></tr><tr><td class="box">☐</td><td>Lochmitte ab V (vorn | hinten)</td><td class="soll">27,5 | 27,5</td><td class="tol">±0,5</td><td class="ist"></td></tr><tr><td class="box">☐</td><td>Lochmitte ab A</td><td class="soll">9</td><td class="tol">±0,5</td><td class="ist"></td></tr><tr><td class="box">☐</td><td>Senkung unten, Kopf bündig</td><td class="soll">ja</td><td class="tol">–</td><td class="ist"></td></tr></table></section>
+<section class="schritt"><h3><span class="nr">18</span>Dachleisten: je drei Löcher</h3><ol><li>Auf der Oberseite (ohne Falz) anreißen: 15,25 ab A, bei 30 / 176,25 / 322,5 ab einem Ende.</li><li>Rest unterlegen, Ø 4,5 durchbohren. Die erste Leiste vor dem Ansenken als Bohrlehre für die anderen nehmen (Enden und Kante A bündig).</li><li><b>Von oben</b> ansenken für Spax 4 × 35 Senkkopf (A2).</li></ol><table class="pruef"><caption>Prüfen</caption><tr><th></th><th>Merkmal</th><th>Soll</th><th>Toleranz</th><th>Ist</th></tr><tr><td class="box">☐</td><td>Lochmitte ab A</td><td class="soll">15,25</td><td class="tol">±0,5</td><td class="ist"></td></tr><tr><td class="box">☐</td><td>Lochmitten ab Ende</td><td class="soll">30 / 176,25 / 322,5</td><td class="tol">±0,5</td><td class="ist"></td></tr></table></section>
+<h2>H  Türöffnungen</h2>
+<p class="abs">Erst jetzt, nach allen Nuten: Bis hierher brauchte die Fräse die volle Fläche.</p>
+<section class="schritt"><h3><span class="nr">19</span>Türöffnung in Stirn- und Heckbrett</h3><figure><svg xmlns="http://www.w3.org/2000/svg" width="176.0mm" height="92.0mm" viewBox="0 0 176.0 92.0">
+<defs><pattern id="schraffur111" patternUnits="userSpaceOnUse" width="1.4" height="1.4" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="1.4" stroke="#8a6d3b" stroke-width="0.16"/></pattern></defs>
+<path d="M38.000 80.000 L64.250 80.000 L64.250 25.000 L111.750 25.000 L111.750 80.000 L138.000 80.000 L138.000 11.250 L38.000 11.250 L38.000 80.000" fill="#f4ead8" stroke="none" stroke-width="0.01"/>
+<rect x="64.250" y="25.000" width="47.500" height="55.000" fill="#f7f7f7" stroke="#000" stroke-width="0.3" stroke-dasharray="1.2 0.6"/>
+<path d="M38.000 11.250 L38.000 80.000 L138.000 80.000 L138.000 11.250" fill="none" stroke="#000" stroke-width="0.5"/>
+<path d="M37.000 11.250 L86.000 11.250 L87.000 10.050 L89.000 12.450 L90.000 11.250 L139.000 11.250" fill="none" stroke="#000" stroke-width="0.18"/>
+<path d="M45.500 20.250 L45.526 20.056 L45.600 19.875 L45.720 19.720 L45.875 19.600 L46.056 19.526 L46.250 19.500 L46.444 19.526 L46.625 19.600 L46.780 19.720 L46.900 19.875 L46.974 20.056 L47.000 20.250 L47.000 81.000 L45.500 81.000 L45.500 20.250" fill="#c8c8c8" stroke="none" stroke-width="0.01"/>
+<path d="M45.500 20.250 L45.526 20.056 L45.600 19.875 L45.720 19.720 L45.875 19.600 L46.056 19.526 L46.250 19.500 L46.444 19.526 L46.625 19.600 L46.780 19.720 L46.900 19.875 L46.974 20.056 L47.000 20.250 L47.000 81.000 L45.500 81.000 L45.500 20.250" fill="none" stroke="#000" stroke-width="0.18"/>
+<path d="M129.000 20.250 L129.026 20.056 L129.100 19.875 L129.220 19.720 L129.375 19.600 L129.556 19.526 L129.750 19.500 L129.944 19.526 L130.125 19.600 L130.280 19.720 L130.400 19.875 L130.474 20.056 L130.500 20.250 L130.500 81.000 L129.000 81.000 L129.000 20.250" fill="#c8c8c8" stroke="none" stroke-width="0.01"/>
+<path d="M129.000 20.250 L129.026 20.056 L129.100 19.875 L129.220 19.720 L129.375 19.600 L129.556 19.526 L129.750 19.500 L129.944 19.526 L130.125 19.600 L130.280 19.720 L130.400 19.875 L130.474 20.056 L130.500 20.250 L130.500 81.000 L129.000 81.000 L129.000 20.250" fill="none" stroke="#000" stroke-width="0.18"/>
+<circle cx="65.500" cy="26.250" r="1.250" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<circle cx="110.500" cy="26.250" r="1.250" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<line x1="65.450" y1="79.000" x2="65.450" y2="29.200" stroke="#b3261e" stroke-width="0.3" stroke-dasharray="1.5 0.7"/>
+<path d="M65.450 29.200 L65.900 31.700 L65.000 31.700 L65.450 29.200" fill="#000" stroke="#000" stroke-width="0.01"/>
+<circle cx="69.450" cy="55.250" r="2.300" fill="#fff" stroke="#b3261e" stroke-width="0.3"/>
+<text x="69.450" y="56.250" font-size="2.8" text-anchor="middle" fill="#b3261e" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-weight="bold">1</text>
+<line x1="68.450" y1="26.200" x2="107.550" y2="26.200" stroke="#b3261e" stroke-width="0.3" stroke-dasharray="1.5 0.7"/>
+<path d="M107.550 26.200 L105.050 26.650 L105.050 25.750 L107.550 26.200" fill="#000" stroke="#000" stroke-width="0.01"/>
+<circle cx="88.000" cy="30.700" r="2.300" fill="#fff" stroke="#b3261e" stroke-width="0.3"/>
+<text x="88.000" y="31.700" font-size="2.8" text-anchor="middle" fill="#b3261e" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-weight="bold">2</text>
+<line x1="110.550" y1="29.200" x2="110.550" y2="79.000" stroke="#b3261e" stroke-width="0.3" stroke-dasharray="1.5 0.7"/>
+<path d="M110.550 79.000 L110.100 76.500 L111.000 76.500 L110.550 79.000" fill="#000" stroke="#000" stroke-width="0.01"/>
+<circle cx="106.550" cy="55.250" r="2.300" fill="#fff" stroke="#b3261e" stroke-width="0.3"/>
+<text x="106.550" y="56.250" font-size="2.8" text-anchor="middle" fill="#b3261e" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-weight="bold">3</text>
+<line x1="38.000" y1="80.800" x2="38.000" y2="87.500" stroke="#000" stroke-width="0.18"/>
+<line x1="64.250" y1="80.800" x2="64.250" y2="87.500" stroke="#000" stroke-width="0.18"/>
+<line x1="38.000" y1="86.000" x2="64.250" y2="86.000" stroke="#000" stroke-width="0.18"/>
+<path d="M38.000 86.000 L40.500 85.550 L40.500 86.450 L38.000 86.000" fill="#000" stroke="#000" stroke-width="0.01"/>
+<path d="M64.250 86.000 L61.750 86.450 L61.750 85.550 L64.250 86.000" fill="#000" stroke="#000" stroke-width="0.01"/>
+<text x="51.125" y="85.200" font-size="2.0" text-anchor="middle" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">105</text>
+<line x1="64.250" y1="80.800" x2="64.250" y2="87.500" stroke="#000" stroke-width="0.18"/>
+<line x1="111.750" y1="80.800" x2="111.750" y2="87.500" stroke="#000" stroke-width="0.18"/>
+<line x1="64.250" y1="86.000" x2="111.750" y2="86.000" stroke="#000" stroke-width="0.18"/>
+<path d="M64.250 86.000 L66.750 85.550 L66.750 86.450 L64.250 86.000" fill="#000" stroke="#000" stroke-width="0.01"/>
+<path d="M111.750 86.000 L109.250 86.450 L109.250 85.550 L111.750 86.000" fill="#000" stroke="#000" stroke-width="0.01"/>
+<text x="88.000" y="85.200" font-size="2.0" text-anchor="middle" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">190</text>
+<line x1="111.750" y1="80.800" x2="111.750" y2="87.500" stroke="#000" stroke-width="0.18"/>
+<line x1="138.000" y1="80.800" x2="138.000" y2="87.500" stroke="#000" stroke-width="0.18"/>
+<line x1="111.750" y1="86.000" x2="138.000" y2="86.000" stroke="#000" stroke-width="0.18"/>
+<path d="M111.750 86.000 L114.250 85.550 L114.250 86.450 L111.750 86.000" fill="#000" stroke="#000" stroke-width="0.01"/>
+<path d="M138.000 86.000 L135.500 86.450 L135.500 85.550 L138.000 86.000" fill="#000" stroke="#000" stroke-width="0.01"/>
+<text x="124.875" y="85.200" font-size="2.0" text-anchor="middle" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">105</text>
+<line x1="113.550" y1="80.000" x2="147.500" y2="80.000" stroke="#000" stroke-width="0.18"/>
+<line x1="113.550" y1="25.000" x2="147.500" y2="25.000" stroke="#000" stroke-width="0.18"/>
+<line x1="146.000" y1="80.000" x2="146.000" y2="25.000" stroke="#000" stroke-width="0.18"/>
+<path d="M146.000 80.000 L145.550 77.500 L146.450 77.500 L146.000 80.000" fill="#000" stroke="#000" stroke-width="0.01"/>
+<path d="M146.000 25.000 L146.450 27.500 L145.550 27.500 L146.000 25.000" fill="#000" stroke="#000" stroke-width="0.01"/>
+<text x="148.800" y="52.500" font-size="2.0" text-anchor="middle" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" transform="rotate(-90 148.800 52.500)">220</text>
+<line x1="140.000" y1="16.000" x2="111.300" y2="25.450" stroke="#000" stroke-width="0.18"/>
+<circle cx="111.300" cy="25.450" r="0.350" fill="#000" stroke="#000" stroke-width="0.01"/>
+<text x="140.000" y="12.950" font-size="1.8" text-anchor="start" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Loch Ø 10, Mitte 290 | 215</text>
+<text x="140.000" y="15.200" font-size="1.8" text-anchor="start" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">(5 innerhalb beider Linien)</text>
+<text x="88.000" y="78.400" font-size="2.2" text-anchor="middle" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-weight="bold">U</text>
+<text x="36.500" y="42.500" font-size="2.2" text-anchor="end" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-weight="bold">A</text>
+<text x="139.500" y="42.500" font-size="2.2" text-anchor="start" fill="#000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-weight="bold">A</text>
+<text x="38.000" y="9.250" font-size="1.9" text-anchor="start" fill="#555" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Innenseite oben, Kreppband auf der Außenseite (unten)</text>
+</svg><figcaption>Bild 11: Brett mit der Innenseite oben, unterer Teil, Maßstab 1:4. Der Sägeweg ist zur Deutlichkeit weiter in den Abfall gerückt, als er wirklich liegt.</figcaption></figure><ol><li>Auf der Innenseite anreißen: 190 breit (105 bis 295 ab der linken Kante A), 220 hoch ab U.</li><li>In den oberen Ecken je ein Loch Ø 10 bohren, Mitte 5 innerhalb beider Linien (110 | 215 und 290 | 215). Das gibt die Rundung R 5.</li><li>Auf die Außenseite Kreppband über den Sägeweg kleben (gegen Ausriss).</li><li>Stichsäge mit Laminatblatt, Pendelhub aus, Innenseite oben. Ca. 1 mm neben dem Riss im Abfall sägen: von U hoch ins linke Loch, oben quer ins rechte Loch, rechts hinunter zu U.</li><li>Mit Schleifklotz oder Feile genau auf den Riss schleifen, Kanten senkrecht.</li></ol><table class="pruef"><caption>Prüfen</caption><tr><th></th><th>Merkmal</th><th>Soll</th><th>Toleranz</th><th>Ist</th></tr><tr><td class="box">☐</td><td>Stirnbrett: Öffnung Breite × Höhe</td><td class="soll">190 × 220</td><td class="tol">±1</td><td class="ist"></td></tr><tr><td class="box">☐</td><td>Stirnbrett: Abstand zu A (links | rechts)</td><td class="soll">105 | 105</td><td class="tol">±1</td><td class="ist"></td></tr><tr><td class="box">☐</td><td>Heckbrett: Öffnung Breite × Höhe</td><td class="soll">190 × 220</td><td class="tol">±1</td><td class="ist"></td></tr><tr><td class="box">☐</td><td>Heckbrett: Abstand zu A (links | rechts)</td><td class="soll">105 | 105</td><td class="tol">±1</td><td class="ist"></td></tr></table></section>
+<h2>I  Wickelbrett</h2>
+<section class="schritt"><h3><span class="nr">20</span>Wickelbrett</h3><p>Hilfsteil für den Wickelrahmen der Napfspule: Der Rahmen wird darauf zusammengesteckt, verklebt und gewickelt.</p><ol><li>340 × 231 zuschneiden (ein Rechteck), lieber 0,5 kleiner als größer: Es sitzt innen im Rahmen.</li><li>Kanten mit Paketband abkleben, daran haftet das Epoxid nicht.</li></ol><table class="pruef"><caption>Prüfen</caption><tr><th></th><th>Merkmal</th><th>Soll</th><th>Toleranz</th><th>Ist</th></tr><tr><td class="box">☐</td><td>Breite × Höhe</td><td class="soll">340 × 231</td><td class="tol">−0,5 / 0</td><td class="ist"></td></tr><tr><td class="box">☐</td><td>Diagonalen gleich</td><td class="soll">411</td><td class="tol">±0,5</td><td class="ist"></td></tr></table></section>
+<h2>J  Kanten, Trockenaufbau, Versiegeln</h2>
+<section class="schritt"><h3><span class="nr">21</span>Kanten brechen</h3><ul><li><b>Außenkanten</b> aller Teile mit dem Schleifklotz (Körnung 120) ca. 1 mm unter 45° brechen. Die Beschichtung splittert sonst, Splitter verletzen Pfoten.</li><li><b>Türöffnungen</b> auf beiden Seiten R 2–3 runden, ebenso die obere Vorder- und Hinterkante des Bodens: Darüber läuft die Katze.</li><li><b>Nutkanten</b> nur entgraten, nicht runden. Sonst entsteht neben der Platte ein Spalt, in dem sich eine Kralle verfangen kann. Das gilt auch für die Spulennuten.</li></ul><table class="pruef"><caption>Prüfen</caption><tr><th></th><th>Merkmal</th><th>Soll</th><th>Toleranz</th><th>Ist</th></tr><tr><td class="box">☐</td><td>Alle Kanten gebrochen, Öffnungen gerundet</td><td class="soll">ja</td><td class="tol">–</td><td class="ist"></td></tr></table></section>
+<section class="schritt"><h3><span class="nr">22</span>Trockenaufbau (ohne Schrauben, ohne Spule)</h3><p>Dafür muss das Polycarbonat da sein. Die Reihenfolge ist die des Zusammenbaus (docs/07, Montage).</p><ol><li>Boden auf die Werkbank, Stirnbrett mit U auf den Boden stellen, Innenseite 37 hinter V (bzw. 566 vor der Vorderkante der Spulennut). Mit Zwingen und einem Winkel halten.</li><li>Seitenwände von hinten in die Nuten von Boden und Stirnbrett schieben.</li><li>Oberholme von oben auf die Seitenwände setzen, vorn mit einer Zwinge ans Stirnbrett: Oberseite bündig mit der Unterkante der Dachnut (250 über dem Boden).</li><li>Dach von hinten in die Dachnut schieben, dann das Heckbrett ansetzen und die Oberholme hinten genauso festzwingen.</li><li>Prüfen und messen (unten). Danach wieder zerlegen.</li></ol><table class="pruef"><caption>Prüfen</caption><tr><th></th><th>Merkmal</th><th>Soll</th><th>Toleranz</th><th>Ist</th></tr><tr><td class="box">☐</td><td>Seitenwände und Dach gleiten mit Luft</td><td class="soll">ja</td><td class="tol">–</td><td class="ist"></td></tr><tr><td class="box">☐</td><td>Innen zwischen Stirn- und Heckbrett</td><td class="soll">750</td><td class="tol">±0,5</td><td class="ist"></td></tr><tr><td class="box">☐</td><td>Spulennuten von Boden und Oberholmen genau übereinander (Lot oder Winkel)</td><td class="soll">0</td><td class="tol">±0,3</td><td class="ist"></td></tr><tr><td class="box">☐</td><td>Grund Bodennut bis Grund Oberholmnut (senkrecht)</td><td class="soll">260</td><td class="tol">−0,3 / +0,5</td><td class="ist"></td></tr></table></section>
+<section class="schritt"><h3><span class="nr">23</span>Versiegeln</h3><ul><li><b>Was:</b> alle Schnittkanten, Nuten, Löcher und Ausschnitte. Spanplatte quillt bei Nässe (Regen, Urin, Reinigen). Ist die Platte unbeschichtet, auch die Flächen.</li><li><b>Womit:</b> wasserverdünnbarer Klarlack (Acryl- oder Parkettlack). Erste Schicht mit ca. 10 % Wasser verdünnt, sie zieht ein. Zwischenschliff Körnung 240, dann zwei weitere Schichten.</li><li><b>In den Nuten</b> dünn mit einem schmalen Pinsel, keine Pfützen am Grund.</li><li><b>Trocknen</b> nach Angabe auf der Dose. Vor dem ersten Einsatz mindestens eine Woche auslüften, bis nichts mehr riecht.</li></ul><table class="pruef"><caption>Prüfen</caption><tr><th></th><th>Merkmal</th><th>Soll</th><th>Toleranz</th><th>Ist</th></tr><tr><td class="box">☐</td><td>Nach dem Lack: Polycarbonat gleitet in allen Seitenwand- und Dachnuten</td><td class="soll">ja</td><td class="tol">–</td><td class="ist"></td></tr><tr><td class="box">☐</td><td>Nach dem Lack: Spulennuten überall mindestens</td><td class="soll">18</td><td class="tol">–</td><td class="ist"></td></tr></table></section>
+<section class="schritt"><h3><span class="nr">24</span>Messwerte eintragen, dann weiter mit dem Wickelrahmen</h3><ol><li>Die Messwerte der Spulennuten und alle Abweichungen über der Toleranz in docs/06 (Schritt 23) eintragen.</li><li>Weicht etwas ab: im Modell (Kastenfalle.py) anpassen, <code>python3 cad/Kastenfalle/pruefen.py</code> laufen lassen und die Zeichnungen und die Druckdatei des Wickelrahmens neu erzeugen, <b>bevor</b> er gedruckt wird. Er hat in der Spulennut je Seite nur 0,3 Luft und oben 0,5.</li><li>Dann die Passprobe des Wickelrahmens drucken (docs/06).</li></ol><table class="pruef"><caption>Prüfen</caption><tr><th></th><th>Merkmal</th><th>Soll</th><th>Toleranz</th><th>Ist</th></tr><tr><td class="box">☐</td><td>Messwerte in docs/06 eingetragen</td><td class="soll">ja</td><td class="tol">–</td><td class="ist"></td></tr></table></section>
+<h2>K  Erst beim Zusammenbau</h2>
+<p class="abs">Diese Bohrungen werden durch die angebauten Teile gebohrt, damit alles fluchtet (docs/07, Montage).</p>
+<ul><li><b>Vorbohrungen Ø 2,5</b> in die Unterkanten von Stirn- und Heckbrett, durch die Löcher im Boden.</li><li><b>Riegelbohrung Ø 5,5</b> im Stirnbrett, 267,5 über U, durch die Stiftführung des Magnethalters.</li><li><b>Sacklöcher Ø 5,5 × 8</b> für die Steckbolzen außen im Heckbrett (99 und 301 ab A, 227,5 und 267,5 über U), durch die hintere Führung.</li><li><b>Schraublöcher</b> der Führungen und Dachleisten in Brett bzw. Oberholm: Ø 2,5 durch die Teile vorbohren.</li></ul>
+<h2>Wenn etwas nicht passt</h2>
+<ul><li><b>Nut zu flach:</b> Tiefenanschlag nachstellen und noch einmal durchfahren.</li><li><b>Seitenwandnut bis 0,5 mm versetzt:</b> stört nicht, die Platte hat je Seite 1 mm Luft. Mehr: in docs/06 eintragen.</li><li><b>Spulennut im Boden verschoben:</b> Das Stirnbrett wird beim Zusammenbau nach der Nut gesetzt (Schritt 13).</li><li><b>Spulennuten der Oberholme verschieden oder nicht über der Bodennut:</b> Messwerte in docs/06, das Modell anpassen, bevor der Wickelrahmen gedruckt wird.</li><li><b>Spulennut tiefer als 15:</b> darunter bleiben weniger als 4,5 mm Holz. In docs/06 eintragen.</li><li><b>Ausriss an der Beschichtung:</b> beim Kantenbrechen glatt schleifen und gut versiegeln.</li></ul></body></html>
