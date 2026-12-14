@@ -321,6 +321,21 @@ Kamera und Modem lassen sich prüfen, bevor die Platinen da sind. Vorhanden (Ang
 - Kamera und Modem nutzen verschiedene Pins und können gleichzeitig angeschlossen sein.
 - Messen und in `docs/06` eintragen (Kamera Schritt 26, Modem Schritt 27): Sensor erkannt, Leitungstest, Testbild, IR-Sperrfilter im Objektiv (Test mit der Fernbedienung), Bild mit dem 1,8-mm-Objektiv, höchster Pixeltakt ohne Fehler. Beim Modem Netz und Band (`AT+CPSI?`), Empfang (`AT+CSQ`), SMS senden und empfangen. Mit dem A7670E-HAT (oder SIM7600E-HAT): Strom am 5-V-Eingang in Bereitschaft (eingebucht, `AT+CSCLK=1`, DTR High; dafür 5 V über das Multimeter an P2 statt über USB-C), RI bei SMS und Anruf, Ein- und Ausschalten über PWR (am (B) misst man Pi und HAT nur zusammen).
 
+## Livebild über LTE
+
+**Frage des Entwicklers (13.12.2026): Geht ein Livebild der Falle aufs Handy, und braucht es dafür einen Raspberry Pi?** Antwort: Nein, der ESP32 kann Einzelbilder als MJPEG schicken (ruckelig, wenige Bilder pro Sekunde). Einen kleinen Server im Internet braucht es in jedem Fall: Die SIM steckt hinter der NAT des Anbieters, das Handy erreicht die Falle nicht direkt. Die Falle baut die Verbindung zum Server auf, das Handy schaut dort zu. Livebild und Chiplesen nie gleichzeitig (Störungen, Strom), Livebild nur auf Befehl und mit Zeitgrenze. Ein ESP32-P4 hätte H.264 in Hardware (für eine spätere Platine).
+
+Vor dem Bau wird gemessen, wo es klemmt: Testfirmware [`firmware/livetest`](../firmware/livetest/README.md) (13.12.2026, Env `vortest` und `platine`, Testplan `docs/06` Schritt 28). Sie misst Kamera mit JPEG ohne Senden (`!kamera`), den Upload über das Modem (`!netz`, HTTP-POST an Cloudflares Speedtest, der die angekommenen Byte zurückmeldet) und beides zusammen (`!live`). Statt der Bilder gehen Füllbytes gleicher Länge hinaus. Die Logik des Hochladens (`lib/hochladen`) ist am Mac gegen ein simuliertes Modem geprüft (`pio test -e native`, 13 Tests).
+
+**Messung am Steckbrett (14.12.2026, LTE Band 20, −67 bis −73 dBm, Werte in `docs/06` Schritt 28):**
+
+- **Livebild 320 × 240 farbig: 1,45 Bilder/s** (16 kB je Bild), **640 × 480 farbig: 0,58 Bilder/s** (48 kB je Bild). Ruckelig, aber genug, um zu sehen, welches Tier in der Falle ist. Ein Pi ist dafür nicht nötig.
+- **Grenze bei wenig Licht ist die Kamera:** Der OV7670 lieferte nur 1,7 statt 6 Bilder/s, vermutlich der Nachtmodus (Bildrate bei wenig Licht bis 1/4, COM11 0xC0). Nachts in der Falle bleibt das so, gleich wie schnell das Modem ist (Abwägung: Nachtmodus 1/2 gibt mehr Bilder, aber dunklere und verrauschtere).
+- **Upload:** Befehlsmodus bei 115200 Baud 9,7 kB/s (Grenze UART), bei 921600 Baud 33 kB/s (Grenze ist die Rückfrage je Paket, ca. 45 ms je 1500 Byte, davon 16 ms UART; einzelne Pakete hingen bis 1,9 s). Transparent bei 460800 Baud kamen alle Bytes an, **bis zum Server 38 kB/s** (0,3 Mbit/s, das Modem pufferte ca. 34 kB); bei 921600 Baud gingen Bytes verloren. Ob 38 kB/s die Grenze des Netzes oder des Modems ist, ist offen.
+- **3686400 Baud geht am Steckbrett nicht** (1 kΩ in Reihe, Dupont-Kabel, Pegelwandler auf dem HAT); das Modem bleibt dann bis zu seinem Neustart stumm. Auf der Platine noch prüfen.
+- **Für die Fallen-Firmware:** Befehlsmodus bei 921600 Baud ist sicher (jedes Paket bestätigt). Transparent ist schneller, aber ohne Flusskontrolle nur, wenn die Firmware selbst unter ca. 35 kB/s bleibt. Mehr Bilder/s brächten: JPEG und Senden auf beiden Kernen (laut Messung 1,9 statt 1,45 Bilder/s bei 320 × 240), Graustufen, bei Tag die volle Bildrate der Kamera.
+- Noch offen: 1842000 Baud, Graustufen, Messung bei Tageslicht, länger als 20 s.
+
 ## Ablauf
 
 1. Plan prüfen (dieses Dokument). Erledigt 02.12.2026.
@@ -336,4 +351,5 @@ Kamera und Modem lassen sich prüfen, bevor die Platinen da sind. Vorhanden (Ang
 - Kameramodul ohne FIFO kaufen: OV7725 mit NoIR-Objektiv 2,8 mm F1,2–F1,6 oder, weil kurzfristig lieferbar, OV7670 mit NoIR-Objektiv 1,7–1,8 mm (siehe „Kamera“). Belegung gegen J15 prüfen. IR-Strahler (Leistung, Anschluss).
 - Hubmagnet (6 V, Strom) noch nicht gewählt.
 - Ob Leser und Modem gleichzeitig laufen können (Test).
+- Livebild über LTE: gemessen 14.12.2026 (320 × 240 1,45 Bilder/s, siehe „Livebild über LTE“). Offen: Server, Übertragungsart (Befehlsmodus oder transparent mit eigener Drosselung), Nachtmodus der Kamera.
 - Ob die Falle ohne Netz scharf gehen darf (Verein, `CLAUDE.md`).
