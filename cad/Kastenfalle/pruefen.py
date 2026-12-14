@@ -371,14 +371,18 @@ def einsetzen(b, werte):
 
 
 def wickelrahmen_druck(b, werte):
-    """Druck des Wickelrahmens (Rev. 32). Jede Ecke liegt mit der Vorderseite
-    (kleinstes x) auf dem Bett, gedruckt wird in +x mit Schichten von 0,2 mm.
+    """Druck des Wickelrahmens (Rev. 32). Die vorderen Ecken liegen mit der
+    Vorderseite (kleinstes x) auf dem Bett, gedruckt wird in +x, die hinteren
+    seit Rev. 37 mit der Rückseite (größtes x), gedruckt in -x; Schichten von
+    0,2 mm.
       - Überhang: In Querschnitten quer zu den Schenkeln (Raster 0,1 mm) muss
         jeder Punkt über der ersten Schicht in der Schicht darunter gestützt
         sein, höchstens 45° seitlich versetzt, oder eine Brücke bis 2 mm
         überspannen (die Nut der hinteren Lage).
       - Feder und Nut: Kein Punkt der Feder steckt in einer hinteren Ecke, und
-        über jedem liegt eine (die Feder steckt in ihrer Nut).
+        über jedem liegt eine (die Feder steckt in ihrer Nut). Im Spalt eines
+        Schwalbenschwanzes der hinteren Lage (sr_sw_spiel) zählt die
+        Nachbarschaft.
     Gibt die Zahl der Fehler zurück."""
     S, H, BRUECKE = 0.1, 0.2, 2.0
     seitlich = int(round(H / S))            # 45°
@@ -386,7 +390,8 @@ def wickelrahmen_druck(b, werte):
     rahmen = {n: t for n, t in sorted(b.teile.items()) if n.startswith(('Wickelrahmen_vorn_', 'Wickelrahmen_hinten_'))}
     hinten = {n: t for n, t in rahmen.items() if n.startswith('Wickelrahmen_hinten_')}
     streifen = {n: t for n, t in sorted(b.teile.items()) if n.startswith('Wickelrahmen_Abdeckung_')}
-    baender = {'y': [(w['sr_fy'] - 1, w['sr_y'] + 1), (-w['sr_y'] - 1, -w['sr_fy'] + 1)],
+    ry = w.get('sr_ry', w['sr_y'])
+    baender = {'y': [(w['sr_fy'] - 1, ry + 1), (-ry - 1, -w['sr_fy'] + 1)],
                'z': [(w['sr_z0'] - 1, w['sr_fz0'] + 1), (w['sr_fz1'] - 1, w['sr_z2'] + 1)]}
 
     def ueberhang(teil, achse='x', richtung=1, baender=baender):
@@ -426,10 +431,11 @@ def wickelrahmen_druck(b, werte):
                                 fehler.append((abs(schichten[j] - start), quer, us[i], fest, f))
         return fehler
 
-    print('\nDruck des Wickelrahmens (Vorderseite auf dem Bett, Schnitte quer zu den Schenkeln):')
+    print('\nDruck des Wickelrahmens (vorn Vorderseite, hinten Rückseite auf dem Bett, Schnitte quer zu den '
+          'Schenkeln):')
     anzahl = 0
     for name, teil in rahmen.items():
-        f = ueberhang(teil)
+        f = ueberhang(teil, 'x', -1 if name in hinten else 1)
         if f:
             anzahl += 1
             h, q, u, fe, fw = f[0]
@@ -477,9 +483,10 @@ def wickelrahmen_druck(b, werte):
                          if lo['y'] <= y <= hi['y'] and lo['z'] <= z <= hi['z']]
                 if any(im_teil(hinten[n], p) for n in ziele):
                     stecken += 1
-                # Ein Punkt genau auf einem Stoß der hinteren Lage liegt in keiner Ecke:
-                # dann zählt die Nachbarschaft (±0,01 mm)
-                nah = [darueber] + [dict(darueber, **{m: p[m] + d}) for m in 'yz' for d in (-0.01, 0.01)]
+                # Ein Punkt genau auf einem Stoß der hinteren Lage oder im Spalt ihres
+                # Schwalbenschwanzes (Rev. 37) liegt in keiner Ecke: dann zählt die Nachbarschaft
+                r = w.get('sr_sw_spiel', 0.0) + 0.05
+                nah = [darueber] + [dict(darueber, **{m: p[m] + d}) for m in 'yz' for d in (-r, -0.01, 0.01, r)]
                 if not any(im_teil(hinten[n], q) for n in ziele for q in nah):
                     frei += 1
     print('  Feder ({} Punkte): {} stecken in der hinteren Lage, {} ohne hintere Ecke darüber{}'.format(
@@ -493,9 +500,9 @@ KLEBE_MIN = 150.0               # mm² je Brücke zwischen den Lagen (unten hiel
 def klebeflaechen(b, werte):
     """Klebeflächen zwischen den Lagen des Wickelrahmens (Rev. 35). Gezählt
     werden Flächen, an denen eine vordere und eine hintere Ecke höchstens
-    sr_kl_spiel auseinanderliegen: Rückseite von Kanalgrund und Füllstücken
-    (x = sr_kx1), Klebezunge an den Seitenschenkeln (|y| = nw_yi) und unter
-    dem Steg (z = nw_oi). Raster 0,1 mm quer, 1 mm längs. Die Ecken bilden
+    sr_kl_spiel auseinanderliegen: Rückseite von Kanalgrund, Füllstücken und
+    Steg (x = sr_kx1) und Klebezunge an den Seitenschenkeln (|y| = nw_yi; bis
+    Rev. 36 auch unter dem Steg). Raster 0,1 mm quer, 1 mm längs. Die Ecken bilden
     einen Ring: Jede muss mit zwei Ecken der anderen Lage je mindestens
     KLEBE_MIN mm² teilen, und alle hängen zusammen. Gibt die Zahl der Fehler
     zurück."""
@@ -537,11 +544,10 @@ def klebeflaechen(b, werte):
     for vz in (1, -1):
         zaehlen(({'y': vz * y, 'z': z} for y in stufen(w['sr_iy'], sy, 0.1)
                  for z in stufen(w['sr_fz0'] + 1, w['sr_fz1'] - 1, 1.0)), 'x', x0, 1, 0.1)
-    # Klebezunge an den Seitenschenkeln und unter dem Steg
+    # Klebezunge an den Seitenschenkeln
     for vz in (1, -1):
         zaehlen(({'x': x, 'z': z} for x in stufen(x0, x2, 0.1) for z in stufen(w['sr_z0'], sz, 1.0)),
                 'y', vz * w['nw_yi'], vz, 0.1)
-    zaehlen(({'x': x, 'y': y} for x in stufen(x0, x2, 0.1) for y in stufen(-sy, sy, 1.0)), 'z', w['nw_oi'], 1, 0.1)
 
     kurz = lambda n: n.replace('Wickelrahmen_', '')
     print('\nKlebeflächen zwischen den Lagen des Wickelrahmens (Spalt bis {:.1f} mm, Brücke mindestens {:.0f} '
@@ -567,6 +573,76 @@ def klebeflaechen(b, werte):
     return 0 if ganz and not fehler else 1
 
 
+def steckverbindungen(kf, b, ev):
+    """Steckverbindungen am Wickelrahmen (Rev. 37).
+      - Schwalbenschwanz je Stoß: Der Kopf des Zapfens liegt in der Ecke mit
+        dem Zapfen, nicht in der Nachbarecke. Neben dem Hals hat die
+        Nachbarecke Material, das weiter außen liegt als der Hals breit ist,
+        der Kopf reicht dort hin (hinterschnitten): In der Rahmenebene lassen
+        sich die Ecken nicht auseinanderziehen. Berührungen prüft
+        ueberschneidungen().
+      - Steckstifte: Jeder steckt in einer vorderen und einer hinteren Ecke,
+        beide Löcher haben einen Grund und ringsum eine Wand (dünnste Wand
+        mindestens WAND_MIN).
+    Gibt die Zahl der Fehler zurück."""
+    WAND_MIN = 1.6                      # vier Bahnen mit der 0,4-mm-Düse
+    if not hasattr(kf, 'sr_schwalben'):
+        return 0
+    teile = b.teile
+    fehler = 0
+    l, b1, kx1 = ev('sr_sw_l'), ev('sr_sw_b1'), ev('sr_kx1')
+
+    def drin(name, p):
+        return name in teile and im_teil(teile[name], p)
+
+    print('\nSteckverbindungen am Wickelrahmen (Rev. 37):')
+    for lage_x, art, vz, mit, ohne, stoss in kf.sr_schwalben():
+        t_mit, t_ohne = 'Wickelrahmen_{}_{}'.format(lage_x, mit), 'Wickelrahmen_{}_{}'.format(lage_x, ohne)
+        baender = [tuple(ev(a) for a in bd) for bd in kf.sr_baender(lage_x, art)]
+        uc, j = (baender[0][0] + baender[-1][1]) / 2, ev(stoss)
+
+        def punkt(t, u):
+            for u0, u1, x0, x1 in baender:
+                if u0 < u < u1:
+                    x = (x0 + x1) / 2
+                    return {'x': x, 'y': vz * u, 'z': j - t} if art == 'seite' else {'x': x, 'y': j - t, 'z': u}
+            return None
+
+        kopf = punkt(l - 0.3, uc)
+        ok = kopf is not None and drin(t_mit, kopf) and not drin(t_ohne, kopf)
+        for sg in (-1, 1):
+            u = uc + sg * (b1 / 2 - 0.1)
+            aussen, hals = punkt(l - 0.3, u), punkt(0.3, u)
+            ok = ok and aussen is not None and hals is not None and drin(t_mit, aussen) and drin(t_ohne, hals)
+        fehler += not ok
+        print('  {:6s} {:5s} {:7s} Zapfen an {:12s} in {:12s} {}'.format(
+            lage_x, art, {1: 'links', -1: 'rechts'}[vz] if art == 'seite' else '', mit, ohne,
+            'hinterschnitten' if ok else 'hält nicht  FEHLER'))
+    r_loch, tief = ev('sr_stift_dl') / 2, ev('sr_stift_l / 2 + sr_stift_luft')
+    duenn = 1e9
+    stifte = kf.sr_stifte(b)
+    for name, y, z, vorn, hinten in stifte:
+        cy, cz = ev(y), ev(z)
+        ok = name in teile and drin(vorn, {'x': kx1 - tief - 0.3, 'y': cy, 'z': cz}) and \
+            drin(hinten, {'x': kx1 + tief + 0.3, 'y': cy, 'z': cz})
+        for teil, x in ((vorn, kx1 - 2.0), (hinten, kx1 + 2.0)):
+            for k in range(16):
+                a = 2 * math.pi * k / 16
+                wand = 0.0
+                while wand < 5.0 and drin(teil, {'x': x, 'y': cy + (r_loch + wand + 0.025) * math.cos(a),
+                                                 'z': cz + (r_loch + wand + 0.025) * math.sin(a)}):
+                    wand += 0.05
+                duenn = min(duenn, wand)
+        fehler += not ok
+        if not ok:
+            print('  {} steckt nicht in {} und {}  FEHLER'.format(name, vorn, hinten))
+    zu_duenn = duenn < WAND_MIN
+    fehler += zu_duenn
+    print('  {} Steckstifte, je zur Hälfte in einer vorderen und einer hinteren Ecke, dünnste Wand am Loch '
+          '{:.2f} mm (mindestens {:.1f}){}'.format(len(stifte), duenn, WAND_MIN, '  FEHLER' if zu_duenn else ''))
+    return fehler
+
+
 def modell_pruefen(kf, ev, werte):
     b = modell(kf, ev)
     neu = {n for n in b.teile if kf.gruppe_von(n) == 'Elektronik' or n.startswith(NEU_PRAEFIX)}
@@ -586,6 +662,7 @@ def modell_pruefen(kf, ev, werte):
     fehler += einsetzen(b, werte)
     fehler += wickelrahmen_druck(b, werte)
     fehler += klebeflaechen(b, werte)
+    fehler += steckverbindungen(kf, b, ev)
     fehler += klappe_pruefen(b, werte)
 
     print('\nDruckteile (AABB in mm):')

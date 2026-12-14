@@ -83,7 +83,7 @@ def masse(kf, b, ev):
     M.falz_b, M.falz_h = ev('dl_falz_y - dl_y0'), ev('dach_nut_z1 - innen_h')
     M.dl_luecke = ev('dl_luecke')
     # Wickelbrett
-    M.wb_b, M.wb_h, M.wb_kb, M.wb_kh = kf.wickelbrett(b)
+    M.wb_b, M.wb_h = kf.wickelbrett(b)          # seit Rev. 37 ein Rechteck
     # Einbau (nur zur Erklärung in den Schnitten), ab Außenkante bzw. Bodenoberseite
     M.sw_u0, M.sw_u1 = ev('aussen_y - pg_aussen'), ev('aussen_y - pg_aussen + pg_d')
     M.sw_unten = ev('-sw_rand')
@@ -1019,7 +1019,7 @@ def blatt_bretter(M, n, N):
 
 def blatt_leisten(M, n, N):
     svg = neues_blatt(n)
-    kopf_blatt(svg, 'Dachleisten und Wickelbrett', 'Falz, Löcher, Ausklinkungen')
+    kopf_blatt(svg, 'Dachleisten und Wickelbrett', 'Falz, Löcher, Zuschnitt')
     bahnen = falz_bahnen(M)
 
     # D: Falz-Schnitt 2:1, Leiste Unterseite oben, Innenkante rechts am Anschlag
@@ -1069,11 +1069,11 @@ def blatt_leisten(M, n, N):
          'ca. 1 Luft (Dichtband).'.format(z(M.pc))),
     ], g=2.1, abstand=0.4)
     y += 1.5
-    b_, h_, kb, kh = M.wb_b, M.wb_h, M.wb_kb, M.wb_kh
+    b_, h_ = M.wb_b, M.wb_h
     y = titel(svg, x, y, 'Wickelbrett', g=2.8)
     y = liste(svg, x, y, br, [
-        '{} × {}, oben an beiden Ecken {} × {} ausklinken. Lieber 0,5 kleiner als größer, es sitzt '
-        'innen im Rahmen.'.format(z(b_), z(h_), z(kb), z(kh)),
+        '{} × {}, ein Rechteck (seit Rev. 37 ohne Ausklinkung). Lieber 0,5 kleiner als größer, es sitzt '
+        'innen im Rahmen.'.format(z(b_), z(h_)),
         'Kanten mit Paketband abkleben, daran haftet Epoxid nicht (docs/07).',
     ], g=2.1, abstand=0.4)
     pruefe_platz(y, SCHRIFTFELD_OBEN - 1.5, 'Blatt Leisten')
@@ -1125,10 +1125,9 @@ def blatt_leisten(M, n, N):
     # Wickelbrett 1:10
     a = Ansicht(116.0, 176.0, 1 / 10.0)
     svg.text(112.0, 139, 'Wickelbrett 1:10 (Hilfsteil)', groesse=2.5, fett=True)
-    flaeche(svg, a.poly([(0, 0), (b_, 0), (b_, h_ - kh), (b_ - kb, h_ - kh), (b_ - kb, h_), (kb, h_),
-                         (kb, h_ - kh), (0, h_ - kh)]), schraffur=False)
-    zs.ordinaten(svg, [(0, a.y(0)), (kb, a.y(h_)), (b_ - kb, a.y(h_)), (b_, a.y(0))], 'unten', a.y(0), a.x)
-    zs.ordinaten(svg, [(0, a.x(b_)), (h_ - kh, a.x(b_)), (h_, a.x(b_ - kb))], 'rechts', a.x(b_), a.y)
+    flaeche(svg, a.poly([(0, 0), (b_, 0), (b_, h_), (0, h_)]), schraffur=False)
+    zs.ordinaten(svg, [(0, a.y(0)), (b_, a.y(0))], 'unten', a.y(0), a.x)
+    zs.ordinaten(svg, [(0, a.x(b_)), (h_, a.x(b_))], 'rechts', a.x(b_), a.y)
     schriftfeld(svg, 'Dachleisten · 4 Stück, Wickelbrett · 1',
                 ['Dachleiste {} × {} × {}, Spanplatte'.format(z(M.dl_L), z(M.dl_B), z(M.span)),
                  'D 2:1, Draufsicht 1:2,5, E 1:1, Brett 1:10', 'Maße in mm'], n, N)
@@ -1245,8 +1244,7 @@ def blatt_pruefliste(M, n, N):
          '+0,3 / +0,3'],
         ['Dachleisten', 'Länge × Breite (alle gleich)', '{} × {}'.format(z(M.dl_L), z(M.dl_B)), '±0,5'],
         ['Dachleisten', 'Falz Breite × Höhe', '{} × {}'.format(z(M.falz_b), z(M.falz_h)), '±0,5 / +0,3'],
-        ['Wickelbrett', 'Breite × Höhe, Ausklinkung', '{} × {}, {} × {}'.format(z(M.wb_b), z(M.wb_h), z(M.wb_kb),
-                                                                            z(M.wb_kh)), '−0,5 / 0'],
+        ['Wickelbrett', 'Breite × Höhe, rechtwinklig', '{} × {}'.format(z(M.wb_b), z(M.wb_h)), '−0,5 / 0'],
         ['Trockenaufbau', 'Grund Bodennut bis Grund Oberholmnut', z(M.hoehe_nutgrund), '+0,5 / −0,3'],
         ['Trockenaufbau', 'Spulennuten Boden und Oberholme übereinander', '0', p3],
         ['Nach dem Lack', 'Seitenwand- und Dachnuten: Polycarbonat {} gleitet'.format(z(M.pc)), 'ja', '–'],
