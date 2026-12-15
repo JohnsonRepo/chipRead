@@ -20,6 +20,13 @@ Nur echte Drehungen, nie gespiegelt (Schwalbenschwänze und Ecken sind links und
 verschieden). Auf der Platte werden die Teile nur um die senkrechte Achse gedreht.
 
 Aufruf:  python3 wickelrahmen_3mf.py          (braucht: pip install manifold3d numpy)
+         python3 wickelrahmen_3mf.py --innen-h 300
+           zweiter Rahmen für eine Spule 5 cm höher (15.12.2026, Teststand): das Modell
+           mit innen_h = 300 statt 250 mm, nur der Rahmen wird ausgegeben, als
+           druck/Wickelrahmen_30cm_Druckteile.3mf und …_30cm_Platten.svg. Passt nicht in
+           die Falle (innen 25 cm hoch). Was länger ist als die Platte breit, liegt
+           diagonal; die Abdeckstreifen (278/270,5 mm) kommen dann auf eine eigene
+           dritte Platte (AUSLAGERN), damit jede Lage auf eine Platte passt.
 Nach jeder Änderung am Wickelrahmen neu erzeugen. Öffnen in Bambu Studio mit
 Datei > Projekt öffnen (oder Doppelklick), dann bleiben die Platten erhalten. Die Datei
 enthält keine Drucker- oder Filamenteinstellungen, nur je Objekt die Abweichungen in
@@ -30,6 +37,10 @@ Prüfungen: jedes Netz geschlossen (manifold), an Stichproben gleich dem Aufzeic
 kein Teil über den Plattenrand, keine zwei Teile näher als LUFT; danach die
 geschriebene Datei wieder lesen (Netze dicht, Volumen, jedes Teil auf seiner Platte).
 """
+import argparse
+import contextlib
+import io
+import itertools
 import math
 import os
 import random
@@ -73,6 +84,8 @@ PLATTEN = [
 ]
 # Kleinteile als Block zusammen setzen: Präfix -> Spalten
 BLOECKE = {'Wickelrahmen_Stift_': 4}
+# Teile, die eine eigene Platte bekommen, wenn sonst eine Lage nicht auf eine Platte passt
+AUSLAGERN = ('Wickelrahmen_Abdeckung_', 'Abdeckstreifen')
 # Einstellungen je Objekt (Schlüssel wie in Bambu Studio), der Rest kommt aus den
 # Voreinstellungen des Entwicklers. Stifte mit 100 % Füllung (docs/07).
 OBJEKT_EINSTELLUNGEN = {'stift': {'sparse_infill_density': '100%'}}
@@ -304,18 +317,33 @@ def block(namen, netze, spalten):
 
 
 def anordnen(netze):
-    """Verteilt die Teile (Name -> Netz in Drucklage) auf Platten."""
-    platten = []
+    """Verteilt die Teile (Name -> Netz in Drucklage) auf Platten.
 
-    def setzen(name, k, gruppe, titel, mitglieder=None):
-        lagen = [Lage(name, k, g) for g in (0, 90, 180, 270)]
+    Je Gruppe aus PLATTEN legt sie die Teile nacheinander dorthin, wo sie am
+    meisten Kontakt haben. Das Ergebnis hängt von der Reihenfolge ab: Sie
+    probiert deshalb die Reihenfolgen innerhalb jedes Präfixes durch (Blöcke
+    bleiben ein Teil) und nimmt die mit den wenigsten Platten, bei Gleichstand
+    die erste, also die nach Fläche absteigend. Braucht eine Lage mehr als
+    eine Platte, die ohne die Teile aus AUSLAGERN aber nicht, kommen diese auf
+    eine eigene Platte (beim 30-cm-Rahmen die langen Abdeckstreifen)."""
+    gedreht = {}
+
+    def lagen(name, k):
+        if name not in gedreht:
+            (x0, y0, _, x1, y1, _) = k.bounding_box()
+            winkel = (0, 90, 180, 270)
+            if max(x1 - x0, y1 - y0) > BETT - 2 * RAND:
+                winkel += (45, 135, 225, 315)       # zu lang für gerade: diagonal
+            gedreht[name] = [Lage(name, k, g) for g in winkel]
+        return gedreht[name]
+
+    def setzen(gruppe, titel, name, k, mitglieder):
         for neu in (False, True):
             if neu:
                 gruppe.append(Platte(titel if not gruppe else '{} {}'.format(titel, len(gruppe) + 1)))
-                platten.append(gruppe[-1])
             for p in (gruppe[-1:] if neu else gruppe):
                 bestes = None
-                for lage in lagen:
+                for lage in lagen(name, k):
                     r = p.platz(lage)
                     if r and (bestes is None or r[0] < bestes[0]):
                         bestes = (r[0], lage, r[1])
@@ -339,17 +367,41 @@ def anordnen(netze):
         (x0, y0, _, x1, y1, _) = netze[name].bounding_box()
         return (x1 - x0) * (y1 - y0)
 
+    def suchen(titel, folgen):
+        beste = []
+        for kombi in itertools.product(*(itertools.permutations(f) for f in folgen)):
+            gruppe = []
+            for teil in itertools.chain(*kombi):
+                setzen(gruppe, titel, *teil)
+            if not beste or len(gruppe) < len(beste):
+                beste = gruppe
+            if len(beste) == 1:
+                break
+        return beste
+
+    platten = []
+    ausgelagert = []
     for titel, praefixe in PLATTEN:
-        gruppe = []
+        folgen = []                 # je Präfix die Teile (Name, Netz, Blockmitglieder)
         for praefix in praefixe:
             namen = sorted((n for n in netze if n.startswith(praefix)), key=flaeche, reverse=True)
             if praefix in BLOECKE:
                 namen.sort(key=lambda n: (flaeche(n), n))
                 k, mitten = block(namen, netze, BLOECKE[praefix])
-                setzen(praefix + 'Block', k, gruppe, titel, mitten)
-                continue
-            for name in namen:
-                setzen(name, netze[name], gruppe, titel)
+                folgen.append([(praefix + 'Block', k, mitten)])
+            elif namen:
+                folgen.append([(n, netze[n], None) for n in namen])
+        beste = suchen(titel, folgen)
+        aus = [f for f in folgen if f[0][0].startswith(AUSLAGERN[0])]
+        if len(beste) > 1 and aus:
+            # Ohne die Streifen passt die Lage vielleicht auf eine Platte
+            ohne = suchen(titel, [f for f in folgen if f not in aus])
+            if len(ohne) < len(beste):
+                beste = ohne
+                ausgelagert += aus
+        platten += beste
+    if ausgelagert:
+        platten += suchen(AUSLAGERN[1], ausgelagert)
     fehlt = [n for n in netze if not any(n.startswith(x) for _, pr in PLATTEN for x in pr)]
     if fehlt:
         sys.exit('keiner Platte zugeordnet: ' + ', '.join(fehlt))
@@ -373,7 +425,7 @@ def anordnung_pruefen(platten):
                              .format(p.name, umrisse[a][0], umrisse[b][0], LUFT))
 
 
-def vorschau(platten, pfad, revision):
+def vorschau(platten, pfad, titel):
     """Draufsicht aller Platten als SVG (mm, y nach oben = nach hinten auf dem Bett)."""
     s = 1.6                     # px je mm
     sp = 2 if len(platten) > 1 else 1
@@ -382,8 +434,8 @@ def vorschau(platten, pfad, revision):
     teile = ['<svg xmlns="http://www.w3.org/2000/svg" width="{:.0f}" height="{:.0f}" '
              'font-family="sans-serif" font-size="11">'.format(sp * feld + 20, zeilen * (feld + 30) + 40),
              '<rect width="100%" height="100%" fill="#fff"/>',
-             '<text x="20" y="24" font-size="15">Wickelrahmen Rev. {} – Druckplatten Bambu Lab A1 '
-             '(256 × 256 mm, Draufsicht, vorn = unten)</text>'.format(revision)]
+             '<text x="20" y="24" font-size="15">{} – Druckplatten Bambu Lab A1 '
+             '(256 × 256 mm, Draufsicht, vorn = unten)</text>'.format(escape(titel))]
     farben = {'vorn': '#7fb3d5', 'hinten': '#f0b27a', 'stift': '#82e0aa',
               'abdeckung_links': '#c39bd3', 'abdeckung_rechts': '#c39bd3'}
     for nr, p in enumerate(platten):
@@ -502,7 +554,7 @@ def netz_xml(nr, k):
     return ''.join(zeilen)
 
 
-def schreiben_3mf(pfad, platten, revision):
+def schreiben_3mf(pfad, platten, titel):
     """Bambu-Studio-Projekt: je Teil ein Objekt (Netz in 3D/Objects, Name, Platte)."""
     objekte = []        # (id Netz, id Objekt, Lage, Transformation, Platte)
     for nr, p in enumerate(platten):
@@ -514,7 +566,7 @@ def schreiben_3mf(pfad, platten, revision):
     modell = [KOPF,
               ' <metadata name="Application">BambuStudio-01.09.00.00</metadata>\n',
               ' <metadata name="BambuStudio:3mfVersion">1</metadata>\n',
-              ' <metadata name="Title">Wickelrahmen Napfspule Rev. {}</metadata>\n'.format(revision),
+              ' <metadata name="Title">{}</metadata>\n'.format(escape(titel)),
               ' <metadata name="Description">Druckteile des Wickelrahmens, erzeugt mit '
               'cad/Kastenfalle/wickelrahmen_3mf.py aus Kastenfalle.py</metadata>\n',
               ' <resources>\n']
@@ -524,7 +576,7 @@ def schreiben_3mf(pfad, platten, revision):
                       'p:UUID="{}" transform="{}"/>\n   </components>\n  </object>\n'
                       .format(oid, kennung('objekt', lage.name), nid, nid,
                               kennung('komponente', lage.name), EINHEIT))
-    modell.append(' </resources>\n <build p:UUID="{}">\n'.format(kennung('build', revision)))
+    modell.append(' </resources>\n <build p:UUID="{}">\n'.format(kennung('build', titel)))
     for nid, oid, lage, tr, _ in objekte:
         modell.append('  <item objectid="{}" p:UUID="{}" transform="{}"/>\n'
                       .format(oid, kennung('item', lage.name), tr))
@@ -630,12 +682,40 @@ def lesen_pruefen(pfad, objekte, platten):
                 sys.exit('{}: liegt in der 3MF nicht auf Platte {}'.format(lage.name, pnr + 1))
 
 
+def rahmen_pruefen(kf, b, ev, werte):
+    """Die Prüfungen des Rahmens aus pruefen.py (Überhang in Schnitten, Feder in Nut,
+    Klebeflächen, Schwalbenschwänze und Stifte). Ausgabe nur bei Fehlern."""
+    text = io.StringIO()
+    with contextlib.redirect_stdout(text):
+        fehler = (pruefen.wickelrahmen_druck(b, werte) + pruefen.klebeflaechen(b, werte)
+                  + pruefen.steckverbindungen(kf, b, ev))
+    if fehler:
+        print(text.getvalue())
+        sys.exit('{} Fehler in den Prüfungen des Wickelrahmens'.format(fehler))
+
+
 def main():
+    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    ap.add_argument('--innen-h', type=float, default=None,
+                    help='Innenhöhe in mm, aus der der Rahmen folgt (Modell: innen_h = 250). '
+                         'Für einen zweiten, höheren Rahmen außerhalb der Falle, z. B. 300')
+    arg = ap.parse_args()
     kf = pruefen.laden()
-    ev, _ = pruefen.auswerter(kf)
+    basis = next(e for e in kf.PARAMETER if e[0] == 'innen_h')
+    datei, vorschau_datei, zusatz = DATEI, VORSCHAU, ''
+    if arg.innen_h is not None and abs(arg.innen_h - float(basis[1].split()[0])) > 1e-9:
+        kf.PARAMETER = [('innen_h', '{:g} mm'.format(arg.innen_h)) + tuple(e[2:])
+                        if e[0] == 'innen_h' else e for e in kf.PARAMETER]
+        marke = '{:g}cm'.format(arg.innen_h / 10).replace('.', ',')
+        datei = DATEI.replace('Wickelrahmen_', 'Wickelrahmen_{}_'.format(marke))
+        vorschau_datei = VORSCHAU.replace('Wickelrahmen_', 'Wickelrahmen_{}_'.format(marke))
+        zusatz = ' {}'.format(marke.replace('cm', ' cm'))
+    ev, werte = pruefen.auswerter(kf)
     b = pruefen.modell(kf, ev)
+    titel = 'Wickelrahmen{} Napfspule Rev. {}'.format(zusatz, kf.REVISION)
+    rahmen_pruefen(kf, b, ev, werte)
     netze = {}
-    print('Wickelrahmen Rev. {}: Netze aus dem Modell'.format(kf.REVISION))
+    print('{}: innen_h {:g} mm, Netze aus dem Modell'.format(titel, werte['innen_h']))
     for name, teil in b.teile.items():
         if not art(name):
             continue
@@ -657,22 +737,31 @@ def main():
     for r in range(RESERVE_STIFTE):
         netze['Wickelrahmen_Stift_Reserve_{}'.format(r + 1)] = netze[stifte[0]]
     print('  dazu {} Steckstifte als Reserve'.format(RESERVE_STIFTE))
+    nw = werte['ns_w']
+    print('  Drahtmitte {:.1f} × {:.1f} mm, lichte Öffnung {:.1f} × {:.1f} mm, Wickelbrett {:g} × {:g} mm'
+          .format(2 * werte['nw_yi'] + nw, werte['nw_oi'] - werte['nw_ui'] + nw,
+                  2 * werte['sr_iy'], werte['sr_oi'] - werte['sr_ui'], *kf.wickelbrett(b)))
     platten = anordnen(netze)
+    if zusatz:
+        for p in platten:
+            p.name += zusatz
     anordnung_pruefen(platten)
     os.makedirs(AUSGABE, exist_ok=True)
-    pfad = os.path.join(AUSGABE, DATEI)
-    objekte = schreiben_3mf(pfad, platten, kf.REVISION)
+    pfad = os.path.join(AUSGABE, datei)
+    objekte = schreiben_3mf(pfad, platten, titel)
     lesen_pruefen(pfad, objekte, platten)
-    vorschau(platten, os.path.join(AUSGABE, VORSCHAU), kf.REVISION)
+    vorschau(platten, os.path.join(AUSGABE, vorschau_datei), titel)
     print('Platten (Bambu Lab A1, {:.0f} × {:.0f} mm, {:.0f} mm Rand, {:.0f} mm Abstand):'
           .format(BETT, BETT, RAND, LUFT))
     for nr, p in enumerate(platten):
         vol = sum(lage.k.volume() for lage, _, _ in p.teile) / 1000
         hoch = max(lage.h for lage, _, _ in p.teile)
-        print('  Platte {}: {} – {} Teile, {:.0f} cm³ Volumen, bis {:.1f} mm hoch'
-              .format(nr + 1, p.name, len(p.teile), vol, hoch))
+        schraeg = [lage.name for lage, _, _ in p.teile if lage.grad % 90]
+        print('  Platte {}: {} – {} Teile, {:.0f} cm³ Volumen, bis {:.1f} mm hoch{}'
+              .format(nr + 1, p.name, len(p.teile), vol, hoch,
+                      ', diagonal: ' + ', '.join(schraeg) if schraeg else ''))
     print('geschrieben: {} ({:.0f} kB) und {}'.format(
-        os.path.relpath(pfad, HIER), os.path.getsize(pfad) / 1024, os.path.join('druck', VORSCHAU)))
+        os.path.relpath(pfad, HIER), os.path.getsize(pfad) / 1024, os.path.join('druck', vorschau_datei)))
 
 
 if __name__ == '__main__':
