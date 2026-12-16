@@ -3473,9 +3473,10 @@ def hinweise_napfspule(b):
              'Lage (Steg, Füllstücke, Falz), nicht an die Kanalseite; vordere Ecken einsetzen, ihre '
              'Schwalbenschwänze greifen dabei ineinander. Schrauben handfest (Polyamid, nicht überdrehen), sie '
              'pressen die Stöße oben und unten zusammen. 7. Beschweren, herausgedrücktes Epoxid sofort aus dem '
-             'Kanal holen, aushärten lassen, Krepp ab. Beide Taschen und beide Bohrungen über den Köpfen bündig '
-             'mit neutralem Silikon füllen: Oben liegen sie im Steg und sind vom Fallenraum aus zu sehen, so bleibt '
-             'dort keine Vertiefung, und Muttern und Schrauben sitzen fest. Danach wickeln'.format(
+             'Kanal holen, aushärten lassen, Schrauben bleiben drin. Danach wickeln. Beim Vergießen des Kanals die '
+             'Bohrungen über den Köpfen bündig mit neutralem Silikon füllen; den Krepp erst abziehen, wenn der '
+             'Rahmen vom Brett kommt, dann die Taschen auf der Rückseite ebenso füllen: Oben liegen sie im Steg und '
+             'sind vom Fallenraum aus zu sehen, so bleibt dort keine Vertiefung, und Muttern und Schrauben sitzen fest'.format(
                  ' und '.join(hh.replace('Wickelrahmen_hinten_', '').replace('_', ' ') for _, _, _, _, hh in schr),
                  len(stifte)))
     # Spulennuten
