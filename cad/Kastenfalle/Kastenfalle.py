@@ -404,6 +404,8 @@ REVISION = 39                 # bei jeder Änderung hochzählen
 #     Kanal hin (unten tiefer, oben höher); die Bohrlehre bleibt symmetrisch (um 180° gedreht
 #     zeigt die Führung auf die andere Seite). Mutter, Tasche, hintere Ecken, Stifte und
 #     Zusammenbau bleiben.
+#     Nachtrag 16.12.2026: Kabelkanal 15 x 15 mm bestellt (kanal_t 15 statt 12, kanal_b
+#     bleibt 15); pruefen.py ohne Befund, sonst nichts geändert.
 
 BAURAUM_MM = 256.0            # Bambu Lab A1
 EPS = 1e-6                    # cm
@@ -698,8 +700,8 @@ PARAMETER = [
     # Türschranke T und Kabelkanäle
     ('ls_t_x',          '25 mm',   'mm', 'Türschranke T hinter dem Stirnbrett (docs/10: 3–5 cm hinter der geschlossenen Tür)'),
     ('ls_t_z',          '80 mm',   'mm', 'Türschranke T über Boden (docs/10: 5–10 cm)'),
-    ('kanal_b',         '15 mm',   'mm', 'Kabelkanal hoch (selbstklebend, außen an den Oberholmen)'),
-    ('kanal_t',         '12 mm',   'mm', 'Kabelkanal tief'),
+    ('kanal_b',         '15 mm',   'mm', 'Kabelkanal hoch (selbstklebend, außen an den Oberholmen; bestellt 15 x 15 mm, 16.12.2026; höchstens ca. 17, der Oberholm ist 19 hoch)'),
+    ('kanal_t',         '15 mm',   'mm', 'Kabelkanal tief (bestellt 15 x 15 mm, 16.12.2026; bis dahin Platzhalter 12)'),
     # Abdeckungen der Lichtschranken: Luft zur Seitenwand und Klemmung mit Moosgummi
     ('sh_spalt',        '1.5 mm',  'mm', 'Abdeckung Lichtschranke: Luft zur Seitenwand, mehr als ihr Spiel in der Nut (Rev. 24)'),
     ('sh_klemm',        '1 mm',    'mm', 'Abdeckung Lichtschranke: Luft an den Strebenenden für Moosgummi'),
