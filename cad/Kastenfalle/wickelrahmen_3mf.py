@@ -7,7 +7,9 @@ des Bambu Lab A1 (256 × 256 mm). Ergebnis:
 
   druck/Wickelrahmen_Druckteile.3mf   Bambu-Studio-Projekt mit Platten (PLATTEN):
                                       1 vordere Lage, Abdeckstreifen, Stifte
-                                      2 hintere Lage
+                                      2 hintere Lage und Bohrlehre (Rev. 38: wer
+                                        die vordere Lage nach Rev. 37 schon hat,
+                                        druckt nur diese Platte)
   druck/Wickelrahmen_Platten.svg      Draufsicht der Platten zum Nachsehen
 
 Drucklage (wie in pruefen.py geprüft, keine Stützen):
@@ -15,6 +17,7 @@ Drucklage (wie in pruefen.py geprüft, keine Stützen):
   Wickelrahmen_hinten_*     Rückseite (zum Heckbrett) auf dem Bett, 7,2 mm hoch
   Wickelrahmen_Stift_*      liegend auf einer Fläche des Achtkants, dazu Reserve
   Wickelrahmen_Abdeckung_*  Außenseite auf dem Bett, Rippe oben
+  Bohrlehre_Wickelrahmen    Oberseite auf dem Bett, Zapfen oben (Rev. 38)
 
 Nur echte Drehungen, nie gespiegelt (Schwalbenschwänze und Ecken sind links und rechts
 verschieden). Auf der Platte werden die Teile nur um die senkrechte Achse gedreht.
@@ -33,7 +36,9 @@ enthält keine Drucker- oder Filamenteinstellungen, nur je Objekt die Abweichung
 OBJEKT_EINSTELLUNGEN (Stifte 100 % Füllung).
 
 Prüfungen: jedes Netz geschlossen (manifold), an Stichproben gleich dem Aufzeichner
-(im_teil), Maße gleich der Hülle aus pruefen.py, in Drucklage nichts flacher als 45°,
+(im_teil), Maße gleich der Hülle aus pruefen.py, in Drucklage nichts flacher als 45°
+außer den Brückenschichten über der Mutterntasche und den Stufen der Senkung (Rev. 38,
+BRUECKEN; beides prüft pruefen.py genauer),
 kein Teil über den Plattenrand, keine zwei Teile näher als LUFT; danach die
 geschriebene Datei wieder lesen (Netze dicht, Volumen, jedes Teil auf seiner Platte).
 """
@@ -80,7 +85,7 @@ PLATTEN_ABSTAND = BETT * 1.2
 # schachteln sich die Ecken daneben.
 PLATTEN = [
     ('Vordere Lage', ['Wickelrahmen_Abdeckung_', 'Wickelrahmen_vorn_', 'Wickelrahmen_Stift_']),
-    ('Hintere Lage', ['Wickelrahmen_hinten_']),
+    ('Hintere Lage', ['Wickelrahmen_hinten_', 'Bohrlehre_Wickelrahmen']),
 ]
 # Kleinteile als Block zusammen setzen: Präfix -> Spalten
 BLOECKE = {'Wickelrahmen_Stift_': 4}
@@ -95,6 +100,7 @@ OBJEKT_EINSTELLUNGEN = {'stift': {'sparse_infill_density': '100%'}}
 DREHUNG = {
     'vorn': ((0, 1, 0), (0, 0, 1), (1, 0, 0)),          # +x (nach hinten) wird oben
     'hinten': ((0, 1, 0), (0, 0, -1), (-1, 0, 0)),      # -x (nach vorn) wird oben
+    'lehre': ((0, 1, 0), (0, 0, -1), (-1, 0, 0)),       # wie hinten: Oberseite aufs Bett, Zapfen oben
     'stift': ((1, 0, 0), (0, 1, 0), (0, 0, 1)),         # Achse waagerecht, Fläche unten
     'abdeckung_links': ((0, 0, 1), (-1, 0, 0), (0, -1, 0)),
     'abdeckung_rechts': ((0, 0, 1), (1, 0, 0), (0, 1, 0)),
@@ -194,21 +200,44 @@ def art(name):
         return 'stift'
     if name.startswith('Wickelrahmen_Abdeckung_'):
         return 'abdeckung_' + ('links' if name.endswith('links') else 'rechts')
+    if name == 'Bohrlehre_Wickelrahmen':
+        return 'lehre'
     return None
 
 
 def in_drucklage(name, k):
-    """Gedreht, Unterseite auf z = 0, Mitte der Grundfläche im Nullpunkt."""
+    """Gedreht, Unterseite auf z = 0, Mitte der Grundfläche im Nullpunkt. Gibt das Netz
+    und die Abbildung von Modellpunkten (n × 3) in die Drucklage zurück."""
     r = np.array(DREHUNG[art(name)], dtype=float)
     assert abs(np.linalg.det(r) - 1) < 1e-9, name
     k = k.transform(np.hstack([r, np.zeros((3, 1))]))
     (x0, y0, z0, x1, y1, z1) = k.bounding_box()
-    return k.translate([-(x0 + x1) / 2, -(y0 + y1) / 2, -z0])
+    t = np.array([-(x0 + x1) / 2, -(y0 + y1) / 2, -z0])
+    return k.translate(list(t)), lambda p: np.asarray(p, dtype=float) @ r.T + t
 
 
-def ueberhang(k):
+# Ausnahmen beim Überhang (Rev. 38): Brückenschichten über der Mutterntasche (5,8 mm) und die
+# Stufen der Senkung (je Schicht 0,2 mm, also 45°). Beides prüft pruefen.py, verschraubung()
+BRUECKEN = ('_Mutter', '_Bruecke', '_Senkung_')
+
+
+def erlaubt(teil, abbildung):
+    """Quader (lo, hi) in Drucklage um die Schritte des Teils, deren Name auf eine Ausnahme
+    in BRUECKEN zeigt."""
+    out = []
+    for op, form, name in teil.ops:
+        if op != 'WEG' or not any(b in name for b in BRUECKEN):
+            continue
+        h = pruefen.huelle(form)
+        ecken = abbildung([[x, y, z] for x in h['x'] for y in h['y'] for z in h['z']])
+        out.append((ecken.min(axis=0) - 0.01, ecken.max(axis=0) + 0.01))
+    return out
+
+
+def ueberhang(k, ausnahmen=()):
     """Fläche (mm²) nach unten zeigender Dreiecke, die flacher als 45° sind und nicht
-    ganz auf dem Bett liegen (45° selbst ist erlaubt, wie in pruefen.py)."""
+    ganz auf dem Bett liegen (45° selbst ist erlaubt, wie in pruefen.py), ohne und mit den
+    Dreiecken in den Quadern `ausnahmen` (Brücken, Senkung): (Fehler, Ausnahmen)."""
     m = k.to_mesh64()
     v = np.asarray(m.vert_properties)[:, :3]
     t = np.asarray(m.tri_verts)
@@ -217,7 +246,11 @@ def ueberhang(k):
     laenge = np.maximum(np.linalg.norm(n, axis=1), 1e-12)
     oben = np.maximum(np.maximum(a[:, 2], b[:, 2]), c[:, 2])
     sel = (n[:, 2] / laenge < -math.cos(math.radians(45)) - 1e-6) & (oben > 1e-6)
-    return float((laenge[sel] / 2).sum())
+    mitte = (a + b + c) / 3
+    aus = np.zeros(len(t), dtype=bool)
+    for lo, hi in ausnahmen:
+        aus |= np.all((mitte >= lo) & (mitte <= hi), axis=1)
+    return float((laenge[sel & ~aus] / 2).sum()), float((laenge[sel & aus] / 2).sum())
 
 
 # --- Anordnung auf den Platten ------------------------------------------------------
@@ -437,7 +470,7 @@ def vorschau(platten, pfad, titel):
              '<text x="20" y="24" font-size="15">{} – Druckplatten Bambu Lab A1 '
              '(256 × 256 mm, Draufsicht, vorn = unten)</text>'.format(escape(titel))]
     farben = {'vorn': '#7fb3d5', 'hinten': '#f0b27a', 'stift': '#82e0aa',
-              'abdeckung_links': '#c39bd3', 'abdeckung_rechts': '#c39bd3'}
+              'abdeckung_links': '#c39bd3', 'abdeckung_rechts': '#c39bd3', 'lehre': '#f7dc6f'}
     for nr, p in enumerate(platten):
         ox = 20 + (nr % sp) * feld
         oy = 50 + (nr // sp) * (feld + 30)
@@ -470,6 +503,8 @@ def vorschau(platten, pfad, titel):
             zusatz.append('{} Steckstifte (grün)'.format(arten.count('stift')))
         if any(a.startswith('abdeckung') for a in arten):
             zusatz.append('2 Abdeckstreifen (violett)')
+        if 'lehre' in arten:
+            zusatz.append('Bohrlehre (gelb)')
         hoch = max(lage.h for lage, _, _ in p.teile)
         zusatz.append('höchstes Teil {:.1f} mm'.format(hoch).replace('.', ','))
         teile.append('<text x="{}" y="{}">{}</text>'.format(ox, oy + BETT * s + 16,
@@ -725,14 +760,15 @@ def main():
         bb = k.bounding_box()
         if max(max(abs(bb[i] - lo[m]), abs(bb[3 + i] - hi[m])) for i, m in enumerate('xyz')) > 1e-3:
             sys.exit('{}: Maße weichen von der Hülle in pruefen.py ab'.format(name))
-        p = in_drucklage(name, k)
-        u = ueberhang(p)
+        p, abbildung = in_drucklage(name, k)
+        u, bruecke = ueberhang(p, erlaubt(teil, abbildung))
         if u > 0.01:
             sys.exit('{}: {:.1f} mm² hängen in Drucklage über'.format(name, u))
         netze[name] = p
         x0, y0, z0, x1, y1, z1 = p.bounding_box()
-        print('  {:34s} {:6.1f} × {:5.1f} × {:4.1f} mm, {:5.1f} cm³, {} Dreiecke'
-              .format(name, x1 - x0, y1 - y0, z1 - z0, p.volume() / 1000, p.num_tri()))
+        print('  {:34s} {:6.1f} × {:5.1f} × {:4.1f} mm, {:5.1f} cm³, {} Dreiecke{}'
+              .format(name, x1 - x0, y1 - y0, z1 - z0, p.volume() / 1000, p.num_tri(),
+                      ', {:.0f} mm² Brücken/Senkung'.format(bruecke) if bruecke > 0.01 else ''))
     stifte = sorted(n for n in netze if art(n) == 'stift')
     for r in range(RESERVE_STIFTE):
         netze['Wickelrahmen_Stift_Reserve_{}'.format(r + 1)] = netze[stifte[0]]

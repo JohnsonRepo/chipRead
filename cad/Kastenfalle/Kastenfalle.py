@@ -24,8 +24,9 @@
 #     mit je vier Ecken und versetzten Stößen (Wickelrahmen_vorn_,
 #     Wickelrahmen_hinten_, hinten oben ein Steg unter dem Dach) mit zwei
 #     Abdeckstreifen für die Seitenschenkel (Wickelrahmen_Abdeckung_), die
-#     Abdeckungen der Lichtschranken und die Bohrlehren (PLA, ausgeblendet).
-#   - Kaufteile: Riegelstift (Stahl), zwei Steckbolzen (Stahl), Scharnierstift.
+#     Abdeckungen der Lichtschranken und die Bohrlehren (ausgeblendet).
+#   - Kaufteile: Riegelstift (Stahl), zwei Steckbolzen (Stahl), Scharnierstift,
+#     Schrauben und Muttern M3 aus Polyamid am Wickelrahmen (Rev. 38).
 #   - Elektronik: REF_-Platzhalter der Schaltung aus docs/10 (Akku, Akkuplatte,
 #     HAT, Pi, Lochrasterplatine mit ESP32, Wandler, Funkempfänger,
 #     LTE-Antenne, Taster, Kippschalter, Kamera, IR-Strahler, Lesemodul,
@@ -92,7 +93,7 @@
 import adsk.core, adsk.fusion, traceback, math, os
 
 SKRIPT_NAME = 'Kastenfalle'   # = Dateiname des Skripts
-REVISION = 37                 # bei jeder Änderung hochzählen
+REVISION = 38                 # bei jeder Änderung hochzählen
 # r2: Dach aus Polycarbonat statt Spanplatte, getragen von zwei Dachleisten
 #     (Spanplatte) oben innen. Lüftungslöcher nur noch in Polycarbonat
 #     (Seitenwände und Dach), Ø 10 statt 8, höchstens 30 mm. Rückwand ohne Löcher.
@@ -376,6 +377,23 @@ REVISION = 37                 # bei jeder Änderung hochzählen
 #     In Richtung der Spulenachse halten Schwalbenschwänze und Stifte nur durch Reibung, dort
 #     hält der Kleber (und eingebaut die Spulennuten). Wicklung, Feld, Holz und
 #     Abdeckstreifen bleiben.
+# r38: Verschraubte Stöße oben und unten (16.12.2026, Rückmeldung des Entwicklers: an den
+#     Seiten ist der Rahmen jetzt stabil, oben und unten sehr wackelig). Ursache: Die linke
+#     und die rechte Hälfte hängen nur oben und unten in der Mitte zusammen. Dort greifen
+#     zwei Schwalbenschwänze, die sich in Richtung der Spulenachse schieben lassen, und die
+#     30 mm Überlappung der Lagen trug nur einen Stift, um den sich die Hälften wie ein Buch
+#     aufklappen ließen. Jetzt je Stoß oben und unten eine Senkschraube M3 x 16 aus
+#     Polyamid quer durch beide Lagen (sr_schrauben(), sr_schr_*): vorn rund mit Senkung 90°
+#     in Stufen von sr_schicht, hinten eine Tasche für die Mutter M3 in der Rückseite
+#     (sr_mu_*) mit zwei Brückenschichten, beides liegt beim Druck auf dem Bett, ohne
+#     Stützen. Die Stöße der hinteren Lage liegen oben und unten 57 statt 30 mm neben denen
+#     der vorderen (sr_versatz_ou): Die Stifte bei 15 und 45 mm liegen beide in der
+#     Überlappung, die Schraube mittig dazwischen (sr_schr_y). Die längste hintere Ecke wird
+#     243 mm lang; damit sie auf den A1 passt, trägt am oberen Stoß der hinteren Lage die
+#     rechte Ecke den Zapfen (sr_schwalben()). Die vorderen Ecken ändern sich nur um Loch und
+#     Senkung: Schon gedruckte bohrt man mit der Bohrlehre_Wickelrahmen (Zapfen in den
+#     Stiftlöchern, ausgeblendet), neu drucken muss man nur die vier hinteren Ecken. An den
+#     Seiten, am Holz, an Wicklung, Feld und Abdeckstreifen ändert sich nichts.
 
 BAURAUM_MM = 256.0            # Bambu Lab A1
 EPS = 1e-6                    # cm
@@ -401,7 +419,8 @@ GRUPPEN = [
     ('Druckteile',         ['Fuehrung_', 'Magnethalter', 'Gehaeuse_', 'Deckel_', 'Klappe_',
                             'Fuss_', 'Kamerahaube', 'Wickelrahmen_', 'Abdeckung_LS_',
                             'Bohrlehre_']),
-    ('Kaufteile',          ['Riegelstift', 'Steckbolzen_', 'Scharnierstift', 'Daempfer_']),
+    ('Kaufteile',          ['Riegelstift', 'Steckbolzen_', 'Scharnierstift', 'Daempfer_',
+                            'Schraube_Wickelrahmen_', 'Mutter_Wickelrahmen_']),
     ('Elektronik',         ELEKTRONIK_REF),
     ('Referenz',           ['REF_']),
 ]
@@ -510,7 +529,8 @@ PARAMETER = [
     ('sr_feder_b',      '0.6 mm',  'mm', 'Wickelrahmen: Feder oben auf dem Kanalgrund der vorderen Lage, breit (quer zum Schenkel, eine Druckbahn)'),
     ('sr_feder_h',      '0.4 mm',  'mm', 'Wickelrahmen: Feder hoch (zwei Schichten), greift in die Nut der hinteren Lage'),
     ('sr_feder_spiel',  '0.15 mm', 'mm', 'Wickelrahmen: Spiel der Feder in der Nut je Seite (wie die Flachdübel aus Rev. 31)'),
-    ('sr_versatz',      '30 mm',   'mm', 'Wickelrahmen: Stöße der hinteren Lage so weit neben denen der vorderen'),
+    ('sr_versatz',      '30 mm',   'mm', 'Wickelrahmen: Stöße der hinteren Lage an den Seiten so weit neben denen der vorderen (oben und unten seit Rev. 38 sr_versatz_ou)'),
+    ('sr_versatz_ou',   '57 mm',   'mm', 'Wickelrahmen: Stöße der hinteren Lage oben und unten so weit neben denen der vorderen (Rev. 38, bis Rev. 37 sr_versatz): beide Stifte neben der Schraube liegen in der Überlappung; mehr passt nicht auf den A1 (längste hintere Ecke sr_ry + sr_versatz_ou)'),
     ('sr_kl_spiel',     '0.2 mm',  'mm', 'Wickelrahmen: Klebespalt zwischen der Klebezunge der vorderen Lage und der hinteren Lage (Rev. 35), für 2K-Epoxid'),
     # Steckverbindungen (Rev. 37): Schwalbenschwanz an jedem Stoß, Steckstifte zwischen den Lagen
     ('sr_sw_l',         '6 mm',    'mm', 'Schwalbenschwanz an den Stößen (Rev. 37): so weit greift der Zapfen in die Nachbarecke'),
@@ -523,6 +543,22 @@ PARAMETER = [
     ('sr_stift_luft',   '0.5 mm',  'mm', 'Steckstifte: Loch so viel tiefer als der halbe Stift (Platz für Epoxid)'),
     ('sr_stift_a',      '15 mm',   'mm', 'Steckstifte so weit neben den Stößen oben und unten'),
     ('sr_stift_e',      '150 mm',  'mm', 'äußere Steckstifte so weit von der Mitte (unten zwischen den Seitenwänden, oben unter den Oberholmen)'),
+    # Verschraubung der Stöße oben und unten (Rev. 38): je eine Senkschraube aus Polyamid quer
+    # durch beide Lagen, Kopf vorn versenkt, Mutter hinten in einer Tasche. Kein Metall
+    ('sr_schicht',      '0.2 mm',  'mm', 'Schichthöhe beim Druck: Brückenschichten über der Mutterntasche, Stufen der Senkung (45°)'),
+    ('sr_schr_d',       '3 mm',    'mm', 'Schraube M3: Senkschraube DIN 963 (ISO 2009) aus Polyamid, Nenn-Ø'),
+    ('sr_schr_l',       '16 mm',   'mm', 'Schraube lang, mit Kopf (Senkschraube): M3 x 16'),
+    ('sr_schr_loch',    '3.5 mm',  'mm', 'Durchgangsloch der Schraube (Bohrer 3,5): in der vorderen Lage rund, in der hinteren quadratisch (Brückenschichten)'),
+    ('sr_senk_d',       '6 mm',    'mm', 'Senkung 90° an der Vorderseite der vorderen Lage, Ø an der Fläche (Kopf Ø 5,5 sitzt 0,2 mm tiefer); gedruckt in Stufen von sr_schicht'),
+    ('sr_mu_sw',        '5.5 mm',  'mm', 'Mutter M3 DIN 934 aus Polyamid: Schlüsselweite'),
+    ('sr_mu_m',         '2.4 mm',  'mm', 'Mutter hoch'),
+    ('sr_mu_s',         '5.8 mm',  'mm', 'Tasche für die Mutter in der Rückseite der hinteren Lage: Schlüsselweite mit 0,15 mm Spiel je Seite'),
+    ('sr_mu_t',         '4 mm',    'mm', 'Tasche tief (von der Rückseite): die Mutter liegt am Grund, die Schraubenspitze endet in der Tasche'),
+    # Bohrlehre (Rev. 38): bohrt das Schraubenloch in schon gedruckte vordere Ecken (Rev. 37)
+    ('sr_lehre_d',      '8 mm',    'mm', 'Bohrlehre: Platte dick, führt den Bohrer'),
+    ('sr_lehre_h',      '7.2 mm',  'mm', 'Bohrlehre: Platte hoch (quer zum Schenkel), frei von der Feder auf dem Kanalgrund'),
+    ('sr_lehre_rand',   '6 mm',    'mm', 'Bohrlehre: Platte so weit über die Mitte der Zapfen hinaus'),
+    ('sr_lehre_zapfen', '4 mm',    'mm', 'Bohrlehre: Zapfen Ø sr_stift_d so lang, stecken in den Löchern der Steckstifte'),
     ('sr_abd_d',        '1.2 mm',  'mm', 'Abdeckstreifen der Seitenschenkel dick (Rev. 34), liegt außen auf dem Kanal'),
     ('sr_abd_rippe',    '0.5 mm',  'mm', 'Abdeckstreifen: Rippe greift so tief in den Kanal und richtet ihn aus'),
     ('sr_abd_spiel',    '0.3 mm',  'mm', 'Abdeckstreifen: Rippe je Seite so viel schmaler als der Kanal'),
@@ -793,6 +829,8 @@ ABGELEITET = [
     ('sr_stift_zu', '(nw_ui + sr_fz0) / 2',         'Steckstifte unten (z): Mitte der Fläche, an der die Lagen über dem Kanalgrund aneinanderliegen'),
     ('sr_stift_zo', '(sr_sz0 + nw_oi) / 2',         'Steckstifte oben (z): Mitte der Fläche unter dem Kanalgrund'),
     ('sr_stift_dl', 'sr_stift_d + 2 * sr_stift_spiel', 'Loch für die Steckstifte, Ø'),
+    ('sr_schr_y',   '2 * sr_stift_a',               'Schrauben oben und unten (|y|, Rev. 38): mittig zwischen den beiden Stiften neben dem Stoß der vorderen Lage, unten links (+), oben rechts (-)'),
+    ('sr_mu_x0',    'sr_x1 - sr_mu_t',              'Grund der Mutterntasche (x), dort liegt die Mutter an'),
     ('sr_ende_z',   'holm_z0 - sr_ende_ab',         'Spulenenden (z): verlassen den Kanal am rechten Schenkel, unter dem Oberholm'),
     ('sr_nut_b',    'sr_feder_b + 2 * sr_feder_spiel', 'Nut in der Vorderseite der hinteren Lage breit, endet bündig am Kanalgrund'),
     ('sr_nut_t',    'sr_feder_h + 0.2 mm',          'Nut in der hinteren Lage tief: 0,2 mm Luft über der Feder für Epoxid'),
@@ -880,6 +918,9 @@ DURCHSICHT = {
 MATERIAL_PRAEFIX = [('Fuehrung_', 'PETG'), ('Gehaeuse_', 'PETG'), ('Deckel_', 'PETG'),
                     ('Klappe_', 'PETG'), ('Fuss_', 'PETG'), ('Kamerahaube', 'PETG'),
                     ('Wickelrahmen_', 'PETG'), ('Abdeckung_LS_', 'PETG'),
+                    ('Bohrlehre_Wickelrahmen', 'PETG'),         # mit der hinteren Lage gedruckt
+                    ('Schraube_Wickelrahmen_', 'ABS Plastic'),  # Polyamid, nur als Platzhalter-Material
+                    ('Mutter_Wickelrahmen_', 'ABS Plastic'),
                     ('REF_', 'ABS Plastic'),
                     ('Daempfer_', 'ABS Plastic')]     # Moosgummi, nur als Platzhalter-Material
 # Holzoptik für die Spanplatte: erste Bibliotheks-Appearance, deren Name
@@ -1905,10 +1946,11 @@ def bn_gaenge(b):
 def sr_stoss(vz, lage, hinten):
     """Stöße einer Rahmenecke als Ausdrücke: (y des Stoßes oben bzw. unten, z
     des Stoßes an der Seite). Vordere Lage in der Mitte bzw. bei sr_zm,
-    hintere um sr_versatz daneben (Rev. 32)."""
+    hintere daneben (Rev. 32): an den Seiten um sr_versatz, oben und unten
+    seit Rev. 38 um sr_versatz_ou (bis Rev. 37 auch sr_versatz)."""
     if not hinten:
         return '0 mm', 'sr_zm'
-    return ('-sr_versatz' if lage == 'oben' else 'sr_versatz',
+    return ('-sr_versatz_ou' if lage == 'oben' else 'sr_versatz_ou',
             'sr_zm + sr_versatz' if vz > 0 else 'sr_zm - sr_versatz')
 
 
@@ -1984,13 +2026,20 @@ def sr_baender(lage_x, art):
 def sr_schwalben():
     """Die acht Stöße mit Schwalbenschwanz (Rev. 37): (Lage, Art, vz, Ecke mit
     dem Zapfen, Ecke mit der Aufnahme, Lage des Stoßes als Ausdruck). Oben und
-    unten trägt die linke Ecke den Zapfen, er zeigt nach rechts (-y); an den
-    Seiten die obere, er zeigt nach unten (-z)."""
+    unten trägt die linke Ecke den Zapfen, er zeigt nach rechts (vz = 1, -y);
+    nur am oberen Stoß der hinteren Lage seit Rev. 38 die rechte, er zeigt nach
+    links (vz = -1, +y): Sonst wäre die linke Ecke dort sr_sw_l länger und
+    passte nicht mehr auf den A1. An den Seiten trägt die obere Ecke den
+    Zapfen, er zeigt nach unten (-z), vz ist dort die Seite."""
     out = []
     for lage_x in SR_LAGEN:
         hinten = lage_x == 'hinten'
         for lage in ('unten', 'oben'):
-            out.append((lage_x, lage, 1, lage + '_links', lage + '_rechts', sr_stoss(1, lage, hinten)[0]))
+            stoss = sr_stoss(1, lage, hinten)[0]
+            if hinten and lage == 'oben':
+                out.append((lage_x, lage, -1, lage + '_rechts', lage + '_links', stoss))
+            else:
+                out.append((lage_x, lage, 1, lage + '_links', lage + '_rechts', stoss))
         for seite, vz in (('links', 1), ('rechts', -1)):
             out.append((lage_x, 'seite', vz, 'oben_' + seite, 'unten_' + seite, sr_stoss(vz, 'oben', hinten)[1]))
     return out
@@ -2001,7 +2050,7 @@ def sr_schwalbe_form(b, art, vz, stoss, baender, aufnahme):
     Zapfen (aufnahme=False): Hals sr_sw_b0 am Stoß, Kopf sr_sw_b1 nach sr_sw_l,
     beginnt 0,5 mm in der eigenen Ecke. Aufnahme: um sr_sw_spiel größer, beginnt
     1 mm vor dem Stoß (dort ist die Nachbarecke nicht). Mitte quer zum Schenkel
-    in der Mitte der Bänder."""
+    in der Mitte der Bänder. Oben und unten zeigt der Zapfen nach -vz * y."""
     w = b.wert
     l, b0, b1 = w('sr_sw_l'), w('sr_sw_b0'), w('sr_sw_b1')
     uc = (w(baender[0][0]) + w(baender[-1][1])) / 2
@@ -2021,7 +2070,7 @@ def sr_schwalbe_form(b, art, vz, stoss, baender, aufnahme):
     j = w(stoss)
     if art == 'seite':
         return [{'y': vz * u, 'z': j - t} for t, u in tu], tu
-    return [{'y': j - t, 'z': u} for t, u in tu], tu
+    return [{'y': j - vz * t, 'z': u} for t, u in tu], tu
 
 
 def sr_schwalbe_wand(b):
@@ -2069,14 +2118,19 @@ def sr_abschneiden(tu, u0, u1):
 
 def sr_stifte(b):
     """Steckstifte zwischen den Lagen (Rev. 37): (Name, y, z als Ausdrücke,
-    vordere Ecke, hintere Ecke). Je Stoß einer links und rechts daneben (die
-    Ecke der anderen Lage überbrückt ihn), dazu je einer außen an den Ecken.
-    Unten zwischen den Seitenwänden, oben unter dem Steg bzw. den Oberholmen."""
+    vordere Ecke, hintere Ecke). Je einer sr_stift_a links und rechts neben
+    dem Stoß der vorderen Lage, ein dritter auf der Seite der Schraube, sodass
+    sie mittig zwischen zwei Stiften sitzt (Rev. 38, die Lagen sind seit Rev. 37
+    gleich, bis dahin hieß das sr_versatz + sr_stift_a), dazu je einer außen
+    an den Ecken. Seit Rev. 38 liegen die beiden Stifte neben der Schraube in
+    der Überlappung: Die hintere Ecke über dem vorderen Stoß sitzt mit drei
+    Stiften und der Schraube fest. Unten zwischen den Seitenwänden, oben unter
+    dem Steg bzw. den Oberholmen."""
     w = b.wert
     out = []
     for lage, z, ys in (('unten', 'sr_stift_zu', ['-sr_stift_e', '-sr_stift_a', 'sr_stift_a',
-                                                   'sr_versatz + sr_stift_a', 'sr_stift_e']),
-                        ('oben', 'sr_stift_zo', ['-sr_stift_e', '-(sr_versatz + sr_stift_a)', '-sr_stift_a',
+                                                   'sr_schr_y + sr_stift_a', 'sr_stift_e']),
+                        ('oben', 'sr_stift_zo', ['-sr_stift_e', '-(sr_schr_y + sr_stift_a)', '-sr_stift_a',
                                                  'sr_stift_a', 'sr_stift_e'])):
         jv, jh = w(sr_stoss(1, lage, False)[0]), w(sr_stoss(1, lage, True)[0])
         for k, y in enumerate(ys):
@@ -2085,6 +2139,47 @@ def sr_stifte(b):
                         'Wickelrahmen_vorn_{}_{}'.format(lage, 'links' if wy > jv else 'rechts'),
                         'Wickelrahmen_hinten_{}_{}'.format(lage, 'links' if wy > jh else 'rechts')))
     return out
+
+
+def sr_schrauben(b):
+    """Schrauben an den Stößen oben und unten (Rev. 38): (Lage, y, z als
+    Ausdrücke, vordere Ecke, hintere Ecke). Mittig zwischen den beiden
+    Stiften neben dem Stoß der vorderen Lage, in der Überlappung mit der
+    hinteren Ecke, die ihn überbrückt, auf Höhe der Stifte."""
+    w = b.wert
+    out = []
+    for lage, y, z in (('unten', 'sr_schr_y', 'sr_stift_zu'), ('oben', '-sr_schr_y', 'sr_stift_zo')):
+        wy = w(y)
+        jv, jh = w(sr_stoss(1, lage, False)[0]), w(sr_stoss(1, lage, True)[0])
+        out.append((lage, y, z, 'Wickelrahmen_vorn_{}_{}'.format(lage, 'links' if wy > jv else 'rechts'),
+                    'Wickelrahmen_hinten_{}_{}'.format(lage, 'links' if wy > jh else 'rechts')))
+    return out
+
+
+def sr_sechskant(b, y, z, sw):
+    """Sechskant um (y, z) (Ausdrücke) mit der Schlüsselweite sw (Ausdruck),
+    Flächen quer zu z (oben und unten), Ecken in y. Punkte in cm."""
+    w = b.wert
+    r, cy, cz = w(sw) / math.sqrt(3), w(y), w(z)
+    return [{'y': cy + r * math.cos(math.radians(60 * k)), 'z': cz + r * math.sin(math.radians(60 * k))}
+            for k in range(6)]
+
+
+def sr_senkung_stufen(b, kopf=False):
+    """Stufen der Senkung (kopf=False) bzw. des Senkkopfs (kopf=True) als
+    Liste (k, Ø als Ausdruck): Stufe k reicht von sr_x0 + k * sr_schicht bis
+    sr_x0 + (k + 1) * sr_schicht, der Ø nimmt je Schicht um 2 * sr_schicht ab
+    (45°). Die Senkung endet am Durchgangsloch, der Kopf (0,1 mm kleiner,
+    oben eine Schicht unter der Vorderseite) am Schaft."""
+    w = b.wert
+    out, k = [], 1 if kopf else 0
+    grenze = w('sr_schr_d') if kopf else w('sr_schr_loch')
+    while True:
+        d = 'sr_senk_d - {} * sr_schicht{}'.format(2 * k, ' - 0.1 mm' if kopf else '')
+        if w(d) <= grenze + EPS:
+            return out
+        out.append((k, d))
+        k += 1
 
 
 def sr_achtkant(b, y, z):
@@ -2156,7 +2251,13 @@ def wickelrahmen_bauen(b):
     Zusammenbau: Rahmen in die Bodennut stellen, Seitenwände von hinten durch
     den Rahmen in ihre Nuten schieben, Oberholme von oben aufsetzen (ihre
     Spulennuten nehmen den oberen Schenkel auf), Dach von hinten über den Steg
-    schieben. Kein Metall, keine Schraube, kein Lüftungsloch zugedeckt."""
+    schieben. Kein Metall, kein Lüftungsloch zugedeckt.
+
+    Ab Rev. 38 je Stoß oben und unten eine Senkschraube M3 aus Polyamid mit
+    Mutter quer durch beide Lagen (sr_schrauben): Die Hälften klappten sonst
+    um die Stöße auf. Die Stöße der hinteren Lage liegen dort sr_versatz_ou
+    neben denen der vorderen, die Schraube sitzt mittig zwischen zwei
+    Stiften in der Überlappung."""
     w = b.wert
 
     def trifft(y, z, by, bz):
@@ -2268,14 +2369,15 @@ def wickelrahmen_bauen(b):
             teil = sr_abschneiden(tu, w(u0), w(u1))
             if len(teil) < 3:
                 continue
-            pkt = [{'y': vz * u, 'z': w(stoss) - t} if art == 'seite' else {'y': w(stoss) - t, 'z': u}
+            pkt = [{'y': vz * u, 'z': w(stoss) - t} if art == 'seite' else {'y': w(stoss) - vz * t, 'z': u}
                    for t, u in teil]
             b.prisma('{}_Zapfen_{}'.format(t_mit, k + 1), 'x', pkt, x0, x1, DAZU, t_mit)
         if lage_x == 'hinten' and art != 'seite':
             # Die Nut für die Feder läuft durch den Zapfen
             z = ('nw_ui', 'nw_ui + sr_nut_b') if art == 'unten' else ('nw_oi - sr_nut_b', 'nw_oi')
-            b.quader(t_mit + '_Zapfen_Nut', 'sr_kx1 - 1 mm', 'sr_kx1 + sr_nut_t',
-                     '({}) - sr_sw_l - 1 mm'.format(stoss), '({}) + 1 mm'.format(stoss), z[0], z[1], WEG, t_mit)
+            y = (('({}) - sr_sw_l - 1 mm'.format(stoss), '({}) + 1 mm'.format(stoss)) if vz > 0 else
+                 ('({}) - 1 mm'.format(stoss), '({}) + sr_sw_l + 1 mm'.format(stoss)))
+            b.quader(t_mit + '_Zapfen_Nut', 'sr_kx1 - 1 mm', 'sr_kx1 + sr_nut_t', y[0], y[1], z[0], z[1], WEG, t_mit)
     # Steckstifte: Loch halb in der vorderen, halb in der hinteren Lage, der Stift ist ein
     # eigenes Teil (Achtkant, liegend gedruckt)
     for name, y, z, vorn, hinten_teil in sr_stifte(b):
@@ -2285,6 +2387,41 @@ def wickelrahmen_bauen(b):
         b.zylinder_achse(name + '_Loch', 'x', mitte, 'sr_stift_dl', 'sr_kx1 - 1 mm',
                          'sr_kx1 + sr_stift_l / 2 + sr_stift_luft', WEG, hinten_teil)
         b.prisma(name, 'x', sr_achtkant(b, y, z), 'sr_kx1 - sr_stift_l / 2', 'sr_kx1 + sr_stift_l / 2', NEU, name)
+
+    # Verschraubung der Stöße oben und unten (Rev. 38): Schwalbenschwänze und Stifte halten
+    # in Richtung der Spulenachse nur durch Reibung, oben und unten klappten die beiden
+    # Rahmenhälften deshalb wie ein Buch auf. Je Stoß eine Senkschraube aus Polyamid quer
+    # durch beide Lagen: vorn rund mit Senkung 90° (Stufen von sr_schicht, liegt beim Druck
+    # auf dem Bett), hinten eine Tasche für die Mutter in der Rückseite (liegt beim Druck auf
+    # dem Bett), darüber zwei Brückenschichten (erst ein Schlitz, dann ein Quadrat in
+    # Lochbreite) und das Loch quadratisch bis zur Vorderseite der Lage
+    for lage, y, z, vorn, hinten_teil in sr_schrauben(b):
+        mitte, n = {'y': y, 'z': z}, '_Schraube_' + lage
+        b.zylinder_achse(vorn + n + '_Loch', 'x', mitte, 'sr_schr_loch', 'sr_x0 - 1 mm', 'sr_kx1 + 1 mm', WEG, vorn)
+        for k, d in sr_senkung_stufen(b):
+            a0 = 'sr_x0 - 1 mm' if k == 0 else 'sr_x0 + {} * sr_schicht'.format(k)
+            b.zylinder_achse('{}{}_Senkung_{}'.format(vorn, n, k + 1), 'x', mitte, d, a0,
+                             'sr_x0 + {} * sr_schicht'.format(k + 1), WEG, vorn)
+        h = 'sr_schr_loch / 2'
+        b.prisma(hinten_teil + n + '_Mutter', 'x', sr_sechskant(b, y, z, 'sr_mu_s'), 'sr_mu_x0', 'sr_x1 + 1 mm',
+                 WEG, hinten_teil)
+        schlitz = sr_abschneiden([(p['z'], p['y']) for p in sr_sechskant(b, y, z, 'sr_mu_s')],
+                                 b.wert('({}) - {}'.format(y, h)), b.wert('({}) + {}'.format(y, h)))
+        b.prisma(hinten_teil + n + '_Bruecke', 'x', [{'y': u, 'z': t} for t, u in schlitz],
+                 'sr_mu_x0 - sr_schicht', 'sr_mu_x0', WEG, hinten_teil)
+        b.quader(hinten_teil + n + '_Loch', 'sr_kx1 - 1 mm', 'sr_mu_x0 - sr_schicht',
+                 '({}) - {}'.format(y, h), '({}) + {}'.format(y, h), '({}) - {}'.format(z, h), '({}) + {}'.format(z, h),
+                 WEG, hinten_teil)
+        # Kaufteile: Schraube (Kopf eine Schicht unter der Vorderseite) und Mutter am Grund der Tasche
+        t = 'Schraube_Wickelrahmen_' + lage
+        b.zylinder_achse(t, 'x', mitte, 'sr_schr_d', 'sr_x0 + sr_schicht', 'sr_x0 + sr_schicht + sr_schr_l', NEU, t)
+        for k, d in sr_senkung_stufen(b, kopf=True):
+            b.zylinder_achse('{}_Kopf_{}'.format(t, k), 'x', mitte, d, 'sr_x0 + {} * sr_schicht'.format(k),
+                             'sr_x0 + {} * sr_schicht'.format(k + 1), DAZU, t)
+        t = 'Mutter_Wickelrahmen_' + lage
+        b.prisma(t, 'x', sr_sechskant(b, y, z, 'sr_mu_sw'), 'sr_mu_x0', 'sr_mu_x0 + sr_mu_m', NEU, t)
+        b.zylinder_achse(t + '_Gewinde', 'x', mitte, 'sr_schr_d', 'sr_mu_x0 - 1 mm', 'sr_mu_x0 + sr_mu_m + 1 mm',
+                         WEG, t)
 
     # Abdeckstreifen der Seitenschenkel (Rev. 34): außen auf dem Kanal, die Rippe greift
     # in den Kanal. Auf der Seite der Spulenenden endet er unter ihrer Austrittsstelle
@@ -2301,6 +2438,28 @@ def wickelrahmen_bauen(b):
     b.quader('REF_Napfspule', 'sr_kx0', 'sr_kx1', '-nw_ya', 'nw_ya', 'nw_ua', 'nw_oa', NEU, 'REF_Napfspule')
     b.quader('REF_Napfspule_Oeffnung', 'sr_kx0 - 1 mm', 'sr_kx1 + 1 mm', '-nw_yi', 'nw_yi', 'nw_ui', 'nw_oi',
              WEG, 'REF_Napfspule')
+
+
+def bohrlehre_wickelrahmen(b):
+    """Bohrlehre für die Schraubenlöcher (Rev. 38) in schon gedruckten
+    vorderen Ecken (Rev. 37): Platte mit zwei Zapfen, die in die Löcher der
+    beiden Stifte neben der Schraube greifen, und dem Führungsloch dazwischen.
+    Sie liegt auf der Rückseite der vorderen Ecke (an der die hintere Lage
+    anliegt), gebohrt wird mit 3,5 mm durch die ganze Ecke, die Senkung vorn
+    von Hand. Symmetrisch: dieselbe Lehre unten (unten links) und oben (oben
+    rechts, um 180° gedreht). Im Modell in Arbeitslage am unteren Stoß,
+    ausgeblendet. Gedruckt mit der Oberseite auf dem Bett, Zapfen oben."""
+    t = 'Bohrlehre_Wickelrahmen'
+    _, y, z, _, _ = sr_schrauben(b)[0]
+    ly, lz = 'sr_stift_a + sr_lehre_rand', 'sr_lehre_h / 2'
+    b.quader(t, 'sr_kx1', 'sr_kx1 + sr_lehre_d', '({}) - ({})'.format(y, ly), '({}) + ({})'.format(y, ly),
+             '({}) - {}'.format(z, lz), '({}) + {}'.format(z, lz), NEU, t)
+    for k, vz in enumerate(('-', '+')):
+        b.zylinder_achse('{}_Zapfen_{}'.format(t, k + 1), 'x', {'y': '({}) {} sr_stift_a'.format(y, vz), 'z': z},
+                         'sr_stift_d', 'sr_kx1 - sr_lehre_zapfen', 'sr_kx1', DAZU, t)
+    b.zylinder_achse(t + '_Fuehrung', 'x', {'y': y, 'z': z}, 'sr_schr_loch', 'sr_kx1 - 1 mm',
+                     'sr_kx1 + sr_lehre_d + 1 mm', WEG, t)
+    b.koerper(t).isLightBulbOn = False
 
 
 def bohrlehre_magnethalter(app, design, b):
@@ -3092,6 +3251,9 @@ def napfspule_masse(b):
     L = größtes Maß."""
     mm = b.mm
     out = []
+    # Zapfen der Schwalbenschwänze (Rev. 37): oben und unten verlängern sie die Ecke in y, an
+    # den Seiten in z (welche Ecke ihn trägt: sr_schwalben)
+    zapfen = {(lage_x, mit): art for lage_x, art, _, mit, _, _ in sr_schwalben()}
     for lage_x in SR_LAGEN:
         hinten = lage_x == 'hinten'
         for name, vz, lage in SR_ECKEN:
@@ -3099,9 +3261,8 @@ def napfspule_masse(b):
             by = sr_bis(vz, jy, 'sr_ry')                    # mit der Rippe an der Seite
             bz = (jz, 'sr_z2') if lage == 'oben' else ('sr_z0', jz)
             dy, dz = mm(by[1]) - mm(by[0]), mm(bz[1]) - mm(bz[0])
-            # Zapfen der Schwalbenschwänze (Rev. 37): links oben/unten nach rechts, oben an der Seite nach unten
-            dy += mm('sr_sw_l') if vz > 0 else 0.0
-            dz += mm('sr_sw_l') if lage == 'oben' else 0.0
+            dy += mm('sr_sw_l') if zapfen.get((lage_x, name)) in ('oben', 'unten') else 0.0
+            dz += mm('sr_sw_l') if zapfen.get((lage_x, name)) == 'seite' else 0.0
             dx = 'sr_x1 - sr_kx1' if hinten else 'sr_x1 - sr_x0'
             d = (mm(dx), dy, dz)
             out.append(('Wickelrahmen_{}_{}'.format(lage_x, name),) + tuple(sorted(d, reverse=True)))
@@ -3202,14 +3363,17 @@ def hinweise_napfspule(b):
              'Füllstücke ({:.1f} mm), oben auf dem Kanalgrund eine Feder {:.1f} x {:.1f} mm, die um die Ecken '
              'läuft; hinten die hintere Kanalwand mit dem Steg ({:.1f} mm, seit Rev. 36 überall gleich) mit der '
              'Nut {:.1f} x {:.1f} mm in '
-             'der Vorderseite ({:.2f} mm Spiel je Seite). Die Stöße der hinteren Lage liegen {:.0f} mm neben denen '
-             'der vorderen (oben nach rechts, unten nach links, links höher, rechts tiefer): Jede hintere Ecke '
+             'der Vorderseite ({:.2f} mm Spiel je Seite). Die Stöße der hinteren Lage liegen an den Seiten {:.0f} mm, '
+             'oben und unten {:.0f} mm (seit Rev. 38, vorher 30) neben denen der vorderen (oben nach rechts, unten '
+             'nach links, links höher, rechts tiefer): Jede hintere Ecke '
              'überbrückt einen Stoß der vorderen, die Feder läuft unter den Stößen der hinteren durch, der '
              'Kanalgrund fluchtet. Dünnste Wand der hinteren Lage neben der Nut {:.1f} mm, über der Nut {:.1f} '
              'mm'.format(
-                 ok(min(innen, ueber) >= 0.6 - 0.01 and mm('sr_versatz') >= 20 and mm('sr_feder_spiel') > 0),
+                 ok(min(innen, ueber) >= 0.6 - 0.01 and mm('sr_versatz') >= 20 and mm('sr_feder_spiel') > 0
+                    and mm('sr_versatz_ou') > mm('sr_schr_y + sr_stift_a + sr_stift_dl / 2 + sr_sw_l + sr_sw_spiel')
+                    + 2.0),
                  mm('sr_kx1 - sr_x0'), mm('sr_feder_b'), mm('sr_feder_h'), mm('sr_x1 - sr_kx1'),
-                 mm('sr_nut_b'), mm('sr_nut_t'), mm('sr_feder_spiel'), mm('sr_versatz'),
+                 mm('sr_nut_b'), mm('sr_nut_t'), mm('sr_feder_spiel'), mm('sr_versatz'), mm('sr_versatz_ou'),
                  innen, ueber))
     # Klebezunge (Rev. 35)
     zunge = mm('sr_x1 - sr_kx1')
@@ -3219,42 +3383,77 @@ def hinweise_napfspule(b):
              'x {:.1f} mm weiter, in der Vertiefung {:.1f} mm über dem Boden bis {:.1f} mm unter dem Oberholm. Die '
              'hintere Lage ist dort ebenso tief und liegt außen an der Zunge, {:.1f} mm Klebespalt für 2K-Epoxid. '
              'Oben und unten liegen die Lagen seit Rev. 37 flächig aneinander (unten an den Füllstücken, oben am '
-             'tiefen Steg), dort sitzen die Steckstifte; bis Rev. 36 lief die Zunge auch unter dem Steg. Jeder '
-             'Stoß ist auf {:.0f} mm überbrückt, an den Seiten mit ca. {:.0f} mm²; pruefen.py misst die '
-             'Flächen'.format(
+             'tiefen Steg), dort sitzen die Steckstifte; bis Rev. 36 lief die Zunge auch unter dem Steg. An den '
+             'Seiten ist jeder Stoß auf {:.0f} mm mit ca. {:.0f} mm² überbrückt, oben und unten auf {:.0f} mm '
+             '(Rev. 38); pruefen.py misst die Flächen'.format(
                  ok(mm('sr_kl_spiel') >= 0.1 and zunge >= 6),
                  mm('sr_grund - sr_nut_b'), mm('sr_grund'), zunge, mm('sr_kz0'), mm('holm_z0 - sr_kz1'),
-                 mm('sr_kl_spiel'), mm('sr_versatz'), mm('sr_versatz') * zunge))
+                 mm('sr_kl_spiel'), mm('sr_versatz'), mm('sr_versatz') * zunge, mm('sr_versatz_ou')))
     # Steckverbindungen (Rev. 37)
     wand = sr_schwalbe_wand(b)
     stifte = sr_stifte(b)
     h.append('{}Steckverbindungen (Rev. 37, Wunsch des Entwicklers: der Rahmen soll durch Steckverbindungen '
              'zusammenhalten und zusätzlich verklebt werden): An allen acht Stößen ein Schwalbenschwanz in der '
              'Rahmenebene, Hals {:.0f} mm, Kopf {:.0f} mm, {:.0f} mm tief, {:.2f} mm Spiel je Seite, durch die '
-             'ganze Lage (oben und unten trägt die linke Ecke den Zapfen, an den Seiten die obere). Er hält die '
+             'ganze Lage (oben und unten trägt die linke Ecke den Zapfen, am oberen Stoß der hinteren Lage seit '
+             'Rev. 38 die rechte; an den Seiten die obere). Er hält die '
              'Ecken einer Lage in der Ebene zusammen, auch ohne Kleber; dünnste Wand neben der Aufnahme {:.1f} mm. '
              'Dazu {} Steckstifte zwischen den Lagen (Achtkant Ø {:.0f} x {:.0f} mm, eigenes Druckteil, liegend '
              'gedruckt; Loch Ø {:.1f}, je Lage {:.1f} mm tief): unten {:.1f} mm unter der Bodenoberseite, oben '
-             '{:.1f} mm über der Unterseite der Oberholme, je einer {:.0f} mm neben jedem Stoß und {:.0f} mm von der '
+             '{:.1f} mm über der Unterseite der Oberholme, je einer {:.0f} mm links und rechts neben dem Stoß der '
+             'vorderen Lage, ein dritter {:.0f} mm daneben auf der Seite der Schraube, und je einer {:.0f} mm von der '
              'Mitte. Sie halten die Lagen '
              'gegeneinander in der Ebene. In Richtung der Spulenachse halten Schwalbenschwänze und Stifte nur '
-             'durch Reibung, dort hält der Kleber (eingebaut auch die Spulennuten). Vorher Passprobe drucken '
+             'durch Reibung; dort halten der Kleber, oben und unten seit Rev. 38 die Schrauben (eingebaut auch die '
+             'Spulennuten). Vorher Passprobe drucken '
              '(docs/06), sr_sw_spiel und sr_stift_spiel danach einstellen'.format(
                  ok(wand >= 2.0 and mm('sr_sw_spiel') > 0 and mm('sr_stift_spiel') > 0),
                  mm('sr_sw_b0'), mm('sr_sw_b1'), mm('sr_sw_l'), mm('sr_sw_spiel'), wand, len(stifte),
                  mm('sr_stift_d'), mm('sr_stift_l'), mm('sr_stift_dl'), mm('sr_stift_l / 2 + sr_stift_luft'),
-                 mm('-sr_stift_zu'), mm('sr_stift_zo - holm_z0'), mm('sr_stift_a'), mm('sr_stift_e')))
-    h.append('Zusammenstecken und verkleben (Rev. 37): Klebeflächen anschleifen (P120) und entfetten, langsam '
-             'härtendes 2K-Epoxid. 1. Wickelbrett mit Paketband abkleben und auf eine ebene Unterlage legen. 2. '
-             'Vordere Lage trocken stecken, Vorderseite nach unten um das Brett: unten links hinlegen, unten rechts '
-             'mit der Aufnahme von oben über den Zapfen senken, dann oben links und oben rechts ebenso (alle '
-             'Schwalbenschwänze gehen nur senkrecht zur Rahmenebene zusammen). Klemmt etwas, die Passprobe '
-             'ansehen (docs/06), nicht mit Gewalt. Wieder abnehmen. 3. Epoxid dünn in die Aufnahmen und auf die '
-             'Stoßflächen, in derselben Reihenfolge zusammensetzen. 4. Die {} Stifte mit Epoxid in die Löcher der '
-             'vorderen Lage stecken. 5. Epoxid auf die Rückseite von Kanalgrund, Füllstücken und Steg und außen '
-             'auf die Zungen, nicht an die Kanalseite. Hintere Ecken mit der Nut nach unten von oben über Stifte '
-             'und Zungen senken, ihre Schwalbenschwänze greifen dabei ineinander. 6. Beschweren, herausgedrücktes '
-             'Epoxid sofort aus dem Kanal holen, aushärten lassen. Danach wickeln'.format(len(stifte)))
+                 mm('-sr_stift_zu'), mm('sr_stift_zo - holm_z0'), mm('sr_stift_a'), mm('sr_schr_y + sr_stift_a'),
+                 mm('sr_stift_e')))
+    # Verschraubung (Rev. 38)
+    schr = sr_schrauben(b)
+    spitze = mm('sr_x0 + sr_schicht + sr_schr_l')
+    h.append('{}Verschraubung (Rev. 38, Rückmeldung des Entwicklers: oben und unten sehr wackelig): Die linke und die '
+             'rechte Hälfte hängen nur oben und unten in der Mitte zusammen. Dort ließen sich die Schwalbenschwänze '
+             'in Richtung der Spulenachse schieben, und die Überlappung der Lagen trug nur einen Stift: Die Hälften '
+             'klappten wie ein Buch auf. Jetzt je Stoß oben und unten eine Senkschraube M{:.0f} x {:.0f} (DIN 963) mit '
+             'Mutter (DIN 934), beide aus Polyamid, quer durch beide Lagen, {:.0f} mm neben dem Stoß der vorderen '
+             'Lage, mittig zwischen zwei Stiften ({}). Vorn Loch Ø {:.1f} mit Senkung 90° Ø {:.0f} (in Stufen von '
+             '{:.1f} mm gedruckt, Kopf {:.1f} mm unter der Fläche), hinten das Loch quadratisch und eine Tasche '
+             'für die Mutter in der Rückseite, Schlüsselweite {:.1f}, {:.0f} mm tief, darüber zwei Brückenschichten '
+             '(beide Seiten liegen beim Druck auf dem Bett, ohne Stützen). Spitze {:.1f} mm vor der Rückseite, '
+             'nichts steht vor (Spulennut: {:.1f} mm Spiel je Seite). Neu drucken: nur die vier hinteren Ecken; in '
+             'schon gedruckte vordere Ecken das Loch mit der Bohrlehre_Wickelrahmen bohren (Zapfen in den beiden '
+             'Stiftlöchern), die Senkung von Hand. pruefen.py prüft Länge, Wände, Auflage der Mutter, Druck und '
+             'Bohrlehre'.format(
+                 ok(spitze <= mm('sr_x1') - 0.5 and spitze >= mm('sr_mu_x0 + sr_mu_m')
+                    and mm('sr_mu_s - sr_mu_sw') > 0 and mm('sr_senk_d') > mm('sr_schr_loch')),
+                 mm('sr_schr_d'), mm('sr_schr_l'), mm('sr_schr_y'),
+                 '; '.join('{} {} y {:+.0f}'.format(l, v.replace('Wickelrahmen_', ''), mm(y))
+                           for l, y, _, v, _ in schr),
+                 mm('sr_schr_loch'), mm('sr_senk_d'), mm('sr_schicht'), mm('sr_schicht'), mm('sr_mu_s'),
+                 mm('sr_mu_t'), mm('sr_x1') - spitze, mm('sr_spiel')))
+    h.append('Zusammenstecken und verkleben (Rev. 37/38): Klebeflächen anschleifen (P120) und entfetten, langsam '
+             'härtendes 2K-Epoxid. Seit Rev. 38 liegt die hintere Lage unten, damit die Schrauben von oben '
+             'hineingehen. 1. Wickelbrett mit Paketband abkleben und auf eine ebene Unterlage legen. 2. Muttern in '
+             'die Taschen der hinteren Ecken {} stecken und mit Malerkrepp zukleben. 3. Hintere Lage trocken '
+             'stecken, Rückseite nach unten um das Brett: die Ecken nacheinander von oben ineinandersetzen, jede '
+             'Aufnahme über ihren Zapfen (alle Schwalbenschwänze gehen nur senkrecht zur Rahmenebene zusammen), '
+             'die letzte Ecke greift in zwei Stöße. Klemmt etwas, die Passprobe ansehen (docs/06), nicht mit '
+             'Gewalt. 4. Die {} Stifte in die Löcher der hinteren Lage, vordere Ecken mit der Feder nach unten über '
+             'Stifte und Zungen senken, Schrauben von oben einsetzen und handfest anziehen. Passt alles, wieder '
+             'zerlegen. 5. Epoxid dünn in die Aufnahmen und auf die Stoßflächen, hintere Lage in derselben '
+             'Reihenfolge zusammensetzen, Stifte mit Epoxid einsetzen. 6. Epoxid auf die Vorderseite der hinteren '
+             'Lage (Steg, Füllstücke, Falz), nicht an die Kanalseite; vordere Ecken einsetzen, ihre '
+             'Schwalbenschwänze greifen dabei ineinander. Schrauben handfest (Polyamid, nicht überdrehen), sie '
+             'pressen die Stöße oben und unten zusammen. 7. Beschweren, herausgedrücktes Epoxid sofort aus dem '
+             'Kanal holen, aushärten lassen, Krepp ab. Beide Taschen bündig mit neutralem Silikon füllen: '
+             'Die obere liegt im Steg und ist vom Fallenraum aus zu sehen, so bleibt dort keine Vertiefung, und '
+             'die Muttern sitzen fest. Danach wickeln'.format(
+                 ' und '.join(hh.replace('Wickelrahmen_hinten_', '').replace('_', ' ') for _, _, _, _, hh in schr),
+                 len(stifte)))
     # Spulennuten
     rest_b, rest_h = mm('span_d - bn_t'), mm('holm_h - bn_t')
     spiel = mm('(bn_b - (sr_x1 - sr_x0)) / 2')
@@ -3334,7 +3533,9 @@ def hinweise_napfspule(b):
              'Vorderseite auf das Druckbett, die hintere seit Rev. 37 mit der Rückseite (ihre Rippe liegt hinten), '
              'beide ohne Stützen und ohne Überhang: Schwalbenschwänze und Stiftlöcher stehen senkrecht, vorn liegen '
              'Rippe und Fase am Steg unten, Feder und Klebezunge oben; hinten liegen Rippe und Fase unten, die Nut '
-             'für die Feder ist oben offen. In jeder Schicht eine Insel; an den oberen vorderen Ecken ab {:.1f} mm '
+             'für die Feder ist oben offen. Seit Rev. 38 vorn die Senkung der Schraube unten (Stufen von 45°), hinten '
+             'die Tasche der Mutter unten mit zwei Brückenschichten (die einzigen Brücken, 5,8 mm). Dazu die '
+             'Bohrlehre_Wickelrahmen (mit der Oberseite auf dem Bett, Zapfen oben). In jeder Schicht eine Insel; an den oberen vorderen Ecken ab {:.1f} mm '
              'Höhe zwei (Zunge an der Seite, Steg): Fäden spannen sich dort innen über die Ecke, nie über den Kanal, '
              'vor dem Kleben abziehen. Stifte liegend auf einer Fläche drucken (zwei Wände, 100 % Füllung). '
              'pruefen.py prüft den Überhang'.format(
@@ -3622,6 +3823,7 @@ def run(context):
         lesemodul_bauen(b)
         kabelkanal_bauen(b)
         ls_abdeckungen_bauen(b)
+        bohrlehre_wickelrahmen(b)
         bohrlehre_magnethalter(app, design, b)
         bohrlehre_gehaeuse(app, design, b)
 

@@ -50,10 +50,11 @@ BAUEN = ['geruest_bauen', 'tuer_bauen', 'riegel_bauen', 'riegel_hinten_bauen', '
          'lichtschranke_bauen', 'verschraubung_bauen', 'chipleser_referenz_bauen',
          'ls_bauteile_bauen', 'wickelrahmen_bauen', 'gehaeuse_bauen', 'kamera_bauen',
          'lesemodul_bauen',
-         'kabelkanal_bauen', 'ls_abdeckungen_bauen']
+         'kabelkanal_bauen', 'ls_abdeckungen_bauen', 'bohrlehre_wickelrahmen']
 NEU_PRAEFIX = ('Fuehrung_', 'Gehaeuse_', 'Deckel_', 'Klappe_', 'Fuss_', 'Kamerahaube', 'Scharnierstift', 'REF_LS_',
                'Abdeckung_LS_', 'Wickelrahmen_', 'REF_Napfspule', 'REF_Lesemodul',
-               'Daempfer_', 'Tuer', 'Riegelstift', 'Magnethalter', 'Dach')
+               'Daempfer_', 'Tuer', 'Riegelstift', 'Magnethalter', 'Dach',
+               'Schraube_Wickelrahmen_', 'Mutter_Wickelrahmen_')
 
 
 def laden():
@@ -251,6 +252,8 @@ def ueberschneidungen(b, neu):
     for a, c in itertools.combinations(sorted(b.teile), 2):
         if a not in neu and c not in neu:
             continue
+        if not (b.teile[a].isLightBulbOn and b.teile[c].isLightBulbOn):
+            continue        # ausgeblendet: Bohrlehre in Arbeitslage, eigene Prüfung
         s = schnitt(boxen[a], boxen[c])
         if not s:
             continue
@@ -393,6 +396,13 @@ def wickelrahmen_druck(b, werte):
     ry = w.get('sr_ry', w['sr_y'])
     baender = {'y': [(w['sr_fy'] - 1, ry + 1), (-ry - 1, -w['sr_fy'] + 1)],
                'z': [(w['sr_z0'] - 1, w['sr_fz0'] + 1), (w['sr_fz1'] - 1, w['sr_z2'] + 1)]}
+    # Senkung und Mutterntasche der Schrauben (Rev. 38) prüft verschraubung() genauer
+    # (Stufen von 45°, Brückenschichten über der Tasche)
+    achsen = [t.ops[0][1][2] for n, t in b.teile.items() if n.startswith('Schraube_Wickelrahmen_')]
+    r_aus = max(w.get('sr_senk_d', 0.0), w.get('sr_mu_s', 0.0) * 2 / math.sqrt(3)) / 2 + 0.5
+
+    def bei_schraube(p):
+        return any((p['y'] - a['y']) ** 2 + (p['z'] - a['z']) ** 2 < r_aus ** 2 for a in achsen)
 
     def ueberhang(teil, achse='x', richtung=1, baender=baender):
         # Druckrichtung entlang `achse`, das Bett liegt bei der kleinsten (richtung +1)
@@ -418,6 +428,8 @@ def wickelrahmen_druck(b, werte):
                         for i in range(n):
                             if not reihe[i] or any(unten[m] for m in range(max(0, i - seitlich),
                                                                          min(n, i + seitlich + 1))):
+                                continue
+                            if achsen and bei_schraube({achse: schichten[j], quer: us[i], fest: f}):
                                 continue
                             stuetze = []
                             for schritt in (-1, 1):
@@ -605,7 +617,7 @@ def steckverbindungen(kf, b, ev):
             for u0, u1, x0, x1 in baender:
                 if u0 < u < u1:
                     x = (x0 + x1) / 2
-                    return {'x': x, 'y': vz * u, 'z': j - t} if art == 'seite' else {'x': x, 'y': j - t, 'z': u}
+                    return {'x': x, 'y': vz * u, 'z': j - t} if art == 'seite' else {'x': x, 'y': j - vz * t, 'z': u}
             return None
 
         kopf = punkt(l - 0.3, uc)
@@ -643,6 +655,174 @@ def steckverbindungen(kf, b, ev):
     return fehler
 
 
+def lokal(teil, lo, hi):
+    """Teil nur mit den Schritten, deren Hülle den Bereich lo..hi berührt (für
+    Punkte darin gleichwertig, nur schneller)."""
+    t = Teil(teil.name)
+    for op, form, name in teil.ops:
+        h = huelle(form)
+        if all(h[m][0] < hi[m] and h[m][1] > lo[m] for m in 'xyz'):
+            t.ops.append((op, form, name))
+    return t
+
+
+def druck_lokal(teil, bett, richtung, mitte, halb, tiefe, BRUECKE=6.5):
+    """Druck eines Teils um eine Bohrung entlang x (Rev. 38): Schichten von
+    0,2 mm ab dem Bett (x = bett, gedruckt in Richtung `richtung`) bis
+    `tiefe`, Raster 0,1 mm in y und z im Quadrat ±halb um `mitte`. Jeder Punkt
+    über der ersten Schicht muss gestützt sein: in der Schicht darunter
+    höchstens 0,3 mm daneben (45° und Raster) oder als Brücke in y oder z, die
+    auf beiden Seiten aufliegt, Spannweite höchstens BRUECKE (Brückenschichten
+    über der Mutterntasche, 5,8 mm; der A1 überbrückt mit PETG deutlich mehr).
+    Gibt die Liste der Fehlstellen zurück."""
+    H, S = 0.2, 0.1
+    n = int(round(2 * halb / S))
+    us = [mitte['y'] - halb + (i + 0.5) * S for i in range(n)]
+    vs = [mitte['z'] - halb + (i + 0.5) * S for i in range(n)]
+    lagen = int(round(tiefe / H))
+    xs = [bett + richtung * (H / 2 + k * H) for k in range(lagen)]
+    lo = {'x': min(xs) - 1, 'y': us[0] - 1, 'z': vs[0] - 1}
+    hi = {'x': max(xs) + 1, 'y': us[-1] + 1, 'z': vs[-1] + 1}
+    t = lokal(teil, lo, hi)
+    feld = [[[im_teil(t, {'x': x, 'y': u, 'z': v}) for v in vs] for u in us] for x in xs]
+    nah = [(di, dj) for di in range(-3, 4) for dj in range(-3, 4) if di * di + dj * dj <= 9]
+    weit = int(round(BRUECKE / S))
+    fehler = []
+    for k in range(1, lagen):
+        unten, reihe = feld[k - 1], feld[k]
+        for i in range(n):
+            for j in range(n):
+                if not reihe[i][j]:
+                    continue
+                if any(0 <= i + di < n and 0 <= j + dj < n and unten[i + di][j + dj] for di, dj in nah):
+                    continue
+                gut = False
+                for di, dj in ((1, 0), (0, 1)):
+                    stuetze = []
+                    for vz in (-1, 1):
+                        for m in range(1, weit + 1):
+                            a, c = i + vz * m * di, j + vz * m * dj
+                            if not (0 <= a < n and 0 <= c < n) or not reihe[a][c]:
+                                break
+                            if unten[a][c]:
+                                stuetze.append(m)
+                                break
+                    gut = gut or (len(stuetze) == 2 and sum(stuetze) <= weit)
+                if not gut:
+                    fehler.append((abs(xs[k] - bett), us[i], vs[j]))
+    return fehler
+
+
+def verschraubung(kf, b, ev):
+    """Verschraubung der Stöße oben und unten (Rev. 38).
+      - Je Stoß eine Schraube durch die vordere Ecke und die hintere Ecke, die
+        den Stoß überbrückt; neben ihr zwei Stifte in denselben Ecken.
+        Berührungen mit Schraube und Mutter prüft ueberschneidungen().
+      - Länge: Kopf unter der Vorderseite, Spitze ganz durch die Mutter und vor
+        der Rückseite; Auflage der Mutter auf der hinteren Ecke.
+      - Wände um Senkung und Tasche (mindestens WAND_MIN).
+      - Druck: Senkung (vordere Ecke, Vorderseite auf dem Bett) und Tasche
+        mit Brückenschichten (hintere Ecke, Rückseite auf dem Bett).
+      - Bohrlehre: liegt unten und oben (um 180° gedreht) auf der vorderen
+        Ecke, ohne sie zu durchdringen, die Zapfen in den Löchern der Stifte,
+        die Führung über der Schraube.
+    Gibt die Zahl der Fehler zurück."""
+    WAND_MIN, AUFLAGE_MIN = 1.6, 5.0
+    if not hasattr(kf, 'sr_schrauben'):
+        return 0
+    teile, fehler = b.teile, 0
+    x0, x1, kx1 = ev('sr_x0'), ev('sr_x1'), ev('sr_kx1')
+    print('\nVerschraubung der Stöße oben und unten (Rev. 38):')
+    stifte = kf.sr_stifte(b)
+    schrauben = kf.sr_schrauben(b)
+    for lage, y, z, vorn, hinten in schrauben:
+        cy, cz = ev(y), ev(z)
+        sl, sh = aabb(teile['Schraube_Wickelrahmen_' + lage])
+        ml, mh = aabb(teile['Mutter_Wickelrahmen_' + lage])
+        tv, th = teile[vorn], teile[hinten]
+        # Die hintere Ecke überbrückt den Stoß der vorderen Lage (bei y = 0) auf Höhe der Schraube
+        bruecke = all(im_teil(th, {'x': kx1 + 1.0, 'y': dy, 'z': cz}) for dy in (-1.0, 1.0))
+        klemmt = im_teil(tv, {'x': x0 + 5.0, 'y': cy, 'z': cz + 2.5}) and \
+            im_teil(th, {'x': kx1 + 1.0, 'y': cy, 'z': cz + 2.5})
+        paar = [n for n, _, _, v, h in stifte if v == vorn and h == hinten]
+        kopf, spitze = sl['x'] - x0, sh['x']
+        ok_l = kopf >= 0.1 and spitze >= mh['x'] - 0.05 and spitze <= x1 - 0.5
+        # Auflage der Mutter: Material der hinteren Ecke direkt vor ihr, in ihrem Umriss
+        r_m, d_s = ev('sr_mu_sw') / 2, ev('sr_schr_d') / 2
+        auflage = 0.0
+        for i in range(-70, 70):
+            for k in range(-70, 70):
+                u, v = (i + 0.5) * 0.05, (k + 0.5) * 0.05
+                if u * u + v * v <= d_s ** 2 or abs(v) > r_m or abs(u) * math.sqrt(3) / 2 + abs(v) / 2 > r_m:
+                    continue
+                if im_teil(th, {'x': ml['x'] - 0.05, 'y': cy + u, 'z': cz + v}):
+                    auflage += 0.0025
+        # Wände: vom Rand der Senkung (vorn, halbe Tiefe) bzw. der Tasche (hinten) nach außen
+        wand = 1e9
+        for t, x in ((tv, x0 + 0.7), (th, x1 - 2.0)):
+            for k in range(24):
+                a = 2 * math.pi * k / 24
+                r = 0.0
+                while r < 6 and not im_teil(t, {'x': x, 'y': cy + r * math.cos(a), 'z': cz + r * math.sin(a)}):
+                    r += 0.05
+                d = 0.0
+                while d < 6 and im_teil(t, {'x': x, 'y': cy + (r + d) * math.cos(a), 'z': cz + (r + d) * math.sin(a)}):
+                    d += 0.05
+                wand = min(wand, d)
+        # Druck: Senkung auf dem Bett der vorderen, Tasche und Brücken auf dem Bett der hinteren Ecke
+        f_v = druck_lokal(tv, x0, 1, {'y': cy, 'z': cz}, 4.0, 2.0)
+        f_h = druck_lokal(th, x1, -1, {'y': cy, 'z': cz}, 4.5, ev('sr_mu_t') + 1.0)
+        ok = bruecke and klemmt and len(paar) >= 2 and ok_l and auflage >= AUFLAGE_MIN and wand >= WAND_MIN
+        fehler += (not ok) + bool(f_v) + bool(f_h)
+        kurz = lambda n: n.replace('Wickelrahmen_', '')
+        print('  {:5s} y {:+.0f} z {:.2f}: durch {} und {} (überbrückt den Stoß: {}), Stifte daneben: {}; Kopf '
+              '{:.1f} mm unter der Vorderseite, Spitze {:.1f} mm hinter der Mutter und {:.1f} mm vor der '
+              'Rückseite, Auflage der Mutter {:.1f} mm², dünnste Wand {:.2f} mm{}'.format(
+                  lage, cy, cz, kurz(vorn), kurz(hinten), 'ja' if bruecke else 'NEIN',
+                  ', '.join(kurz(n) for n in paar) or '-', kopf, spitze - mh['x'], x1 - spitze, auflage, wand,
+                  '' if ok else '  FEHLER'))
+        for titel, f in (('Senkung (Vorderseite auf dem Bett)', f_v), ('Tasche mit Brücken (Rückseite auf dem Bett)', f_h)):
+            print('        Druck {}: {}'.format(titel, 'gestützt' if not f else
+                                              '{} Punkte hängen über, z. B. {:.1f} mm über dem Bett bei y {:.1f}, '
+                                              'z {:.1f}  FEHLER'.format(len(f), *f[0])))
+    # Bohrlehre: in Arbeitslage am unteren Stoß, oben um 180° gedreht (sie ist symmetrisch)
+    lehre = teile.get('Bohrlehre_Wickelrahmen')
+    if lehre is None:
+        print('  Bohrlehre_Wickelrahmen fehlt  FEHLER')
+        return fehler + 1
+    lo, hi = aabb(lehre)
+    _, yu, zu, _, _ = schrauben[0]
+    mu = {'y': ev(yu), 'z': ev(zu)}
+    zapfen = [f[2] for op, f, n in lehre.ops if '_Zapfen_' in n]
+    fuehrung = [f[2] for op, f, n in lehre.ops if n.endswith('_Fuehrung')]
+    sym = all(abs((lo[m] + hi[m]) / 2 - mu[m]) < 1e-6 for m in 'yz') and \
+        sorted(round(p['y'] - mu['y'], 6) for p in zapfen) == sorted(round(mu['y'] - p['y'], 6) for p in zapfen)
+    for lage, y, z, vorn, hinten in schrauben:
+        d = {'y': ev(y) - mu['y'], 'z': ev(z) - mu['z']}
+        tv = lokal(teile[vorn], {'x': lo['x'] - 1, 'y': lo['y'] + d['y'] - 1, 'z': lo['z'] + d['z'] - 1},
+                   {'x': hi['x'] + 1, 'y': hi['y'] + d['y'] + 1, 'z': hi['z'] + d['z'] + 1})
+        stoesst, liegt = 0, 0.0
+        for p in raster(lo, hi, 0.2):
+            if im_teil(lehre, p) and im_teil(tv, {'x': p['x'], 'y': p['y'] + d['y'], 'z': p['z'] + d['z']}):
+                stoesst += 1
+        n_y, n_z = int(round((hi['y'] - lo['y']) / 0.2)), int(round((hi['z'] - lo['z']) / 0.2))
+        for i in range(n_y):
+            for k in range(n_z):
+                p = {'x': kx1 + 0.05, 'y': lo['y'] + (i + 0.5) * 0.2, 'z': lo['z'] + (k + 0.5) * 0.2}
+                if im_teil(lehre, p) and im_teil(tv, {'x': kx1 - 0.05, 'y': p['y'] + d['y'], 'z': p['z'] + d['z']}):
+                    liegt += 0.04
+        loecher = {(round(ev(sy), 6), round(ev(sz), 6)) for n, sy, sz, v, h in stifte if v == vorn}
+        in_loch = all((round(p['y'] + d['y'], 6), round(p['z'] + d['z'], 6)) in loecher for p in zapfen)
+        ueber = all(abs(p['y'] + d['y'] - ev(y)) < 1e-6 and abs(p['z'] + d['z'] - ev(z)) < 1e-6 for p in fuehrung)
+        ok = sym and stoesst == 0 and liegt >= 100 and in_loch and ueber and len(zapfen) == 2 and fuehrung
+        fehler += not ok
+        print('  Bohrlehre {:5s} auf {}: {} Punkte in der Ecke, liegt auf {:.0f} mm², Zapfen in den Stiftlöchern: '
+              '{}, Führung über der Schraube: {}{}'.format(lage, vorn.replace('Wickelrahmen_', ''), stoesst, liegt,
+                                                           'ja' if in_loch else 'NEIN', 'ja' if ueber else 'NEIN',
+                                                           '' if ok else '  FEHLER'))
+    return fehler
+
+
 def modell_pruefen(kf, ev, werte):
     b = modell(kf, ev)
     neu = {n for n in b.teile if kf.gruppe_von(n) == 'Elektronik' or n.startswith(NEU_PRAEFIX)}
@@ -663,6 +843,7 @@ def modell_pruefen(kf, ev, werte):
     fehler += wickelrahmen_druck(b, werte)
     fehler += klebeflaechen(b, werte)
     fehler += steckverbindungen(kf, b, ev)
+    fehler += verschraubung(kf, b, ev)
     fehler += klappe_pruefen(b, werte)
 
     print('\nDruckteile (AABB in mm):')
