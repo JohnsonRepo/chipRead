@@ -714,25 +714,28 @@ def druck_lokal(teil, bett, richtung, mitte, halb, tiefe, BRUECKE=6.5):
 
 
 def verschraubung(kf, b, ev):
-    """Verschraubung der Stöße oben und unten (Rev. 38).
+    """Verschraubung der Stöße oben und unten (Rev. 38, seit Rev. 39 für
+    Senkschrauben M3 x 12 mit dem Kopf in einer Bohrung).
       - Je Stoß eine Schraube durch die vordere Ecke und die hintere Ecke, die
         den Stoß überbrückt; neben ihr zwei Stifte in denselben Ecken.
         Berührungen mit Schraube und Mutter prüft ueberschneidungen().
       - Länge: Kopf unter der Vorderseite, Spitze ganz durch die Mutter und vor
-        der Rückseite; Auflage der Mutter auf der hinteren Ecke.
-      - Wände um Senkung und Tasche (mindestens WAND_MIN).
-      - Druck: Senkung (vordere Ecke, Vorderseite auf dem Bett) und Tasche
-        mit Brückenschichten (hintere Ecke, Rückseite auf dem Bett).
-      - Bohrlehre: liegt unten und oben (um 180° gedreht) auf der vorderen
-        Ecke, ohne sie zu durchdringen, die Zapfen in den Löchern der Stifte,
-        die Führung über der Schraube.
+        der Rückseite; Auflage der Mutter auf der hinteren Ecke; unter dem
+        Kopf Material, das er gegen die Mutter zieht.
+      - Wände um Bohrung, Senkung, Durchgangsloch und Tasche (mindestens
+        WAND_MIN), auch zum Kanal und zur gefasten Unterkante des Stegs.
+      - Druck: Bohrung und Senkung (vordere Ecke, Vorderseite auf dem Bett)
+        und Tasche mit Brückenschichten (hintere Ecke, Rückseite auf dem Bett).
+      - Bohrlehre: liegt unten und oben (um 180° um ihre Mitte gedreht) auf
+        der vorderen Ecke, ohne sie zu durchdringen, die Zapfen in den Löchern
+        der Stifte, die Führung über der Schraube.
     Gibt die Zahl der Fehler zurück."""
     WAND_MIN, AUFLAGE_MIN = 1.6, 5.0
     if not hasattr(kf, 'sr_schrauben'):
         return 0
     teile, fehler = b.teile, 0
     x0, x1, kx1 = ev('sr_x0'), ev('sr_x1'), ev('sr_kx1')
-    print('\nVerschraubung der Stöße oben und unten (Rev. 38):')
+    print('\nVerschraubung der Stöße oben und unten (Rev. 38/39):')
     stifte = kf.sr_stifte(b)
     schrauben = kf.sr_schrauben(b)
     for lage, y, z, vorn, hinten in schrauben:
@@ -742,7 +745,8 @@ def verschraubung(kf, b, ev):
         tv, th = teile[vorn], teile[hinten]
         # Die hintere Ecke überbrückt den Stoß der vorderen Lage (bei y = 0) auf Höhe der Schraube
         bruecke = all(im_teil(th, {'x': kx1 + 1.0, 'y': dy, 'z': cz}) for dy in (-1.0, 1.0))
-        klemmt = im_teil(tv, {'x': x0 + 5.0, 'y': cy, 'z': cz + 2.5}) and \
+        senk_x = ev('sr_senk_x')
+        klemmt = im_teil(tv, {'x': senk_x + 2.0, 'y': cy, 'z': cz + 2.5}) and \
             im_teil(th, {'x': kx1 + 1.0, 'y': cy, 'z': cz + 2.5})
         paar = [n for n, _, _, v, h in stifte if v == vorn and h == hinten]
         kopf, spitze = sl['x'] - x0, sh['x']
@@ -757,9 +761,13 @@ def verschraubung(kf, b, ev):
                     continue
                 if im_teil(th, {'x': ml['x'] - 0.05, 'y': cy + u, 'z': cz + v}):
                     auflage += 0.0025
-        # Wände: vom Rand der Senkung (vorn, halbe Tiefe) bzw. der Tasche (hinten) nach außen
-        wand = 1e9
-        for t, x in ((tv, x0 + 0.7), (th, x1 - 2.0)):
+        # Wände: vom Rand der Bohrung (vorn an der Vorderseite und in der Mitte),
+        # der Senkung, des Durchgangslochs neben dem Kanal bzw. der Tasche und
+        # des Lochs der hinteren Ecke nach außen
+        wand, wo = 1e9, ''
+        for t, x, name in ((tv, x0 + 0.7, 'Bohrung vorn'), (tv, (x0 + senk_x) / 2, 'Bohrung Mitte'),
+                           (tv, senk_x + 0.3, 'Senkung'), (tv, kx1 - 1.5, 'Loch am Kanal'),
+                           (th, kx1 + 1.0, 'Loch hinten'), (th, x1 - 2.0, 'Tasche')):
             for k in range(24):
                 a = 2 * math.pi * k / 24
                 r = 0.0
@@ -768,20 +776,21 @@ def verschraubung(kf, b, ev):
                 d = 0.0
                 while d < 6 and im_teil(t, {'x': x, 'y': cy + (r + d) * math.cos(a), 'z': cz + (r + d) * math.sin(a)}):
                     d += 0.05
-                wand = min(wand, d)
+                if d < wand:
+                    wand, wo = d, name
         # Druck: Senkung auf dem Bett der vorderen, Tasche und Brücken auf dem Bett der hinteren Ecke
-        f_v = druck_lokal(tv, x0, 1, {'y': cy, 'z': cz}, 4.0, 2.0)
+        f_v = druck_lokal(tv, x0, 1, {'y': cy, 'z': cz}, 4.0, senk_x - x0 + 2.0)
         f_h = druck_lokal(th, x1, -1, {'y': cy, 'z': cz}, 4.5, ev('sr_mu_t') + 1.0)
         ok = bruecke and klemmt and len(paar) >= 2 and ok_l and auflage >= AUFLAGE_MIN and wand >= WAND_MIN
         fehler += (not ok) + bool(f_v) + bool(f_h)
         kurz = lambda n: n.replace('Wickelrahmen_', '')
         print('  {:5s} y {:+.0f} z {:.2f}: durch {} und {} (überbrückt den Stoß: {}), Stifte daneben: {}; Kopf '
-              '{:.1f} mm unter der Vorderseite, Spitze {:.1f} mm hinter der Mutter und {:.1f} mm vor der '
-              'Rückseite, Auflage der Mutter {:.1f} mm², dünnste Wand {:.2f} mm{}'.format(
+              '{:.1f} mm unter der Vorderseite (Bohrung Ø {:.0f}), Spitze {:.1f} mm hinter der Mutter und {:.1f} mm '
+              'vor der Rückseite, Auflage der Mutter {:.1f} mm², dünnste Wand {:.2f} mm ({}){}'.format(
                   lage, cy, cz, kurz(vorn), kurz(hinten), 'ja' if bruecke else 'NEIN',
-                  ', '.join(kurz(n) for n in paar) or '-', kopf, spitze - mh['x'], x1 - spitze, auflage, wand,
-                  '' if ok else '  FEHLER'))
-        for titel, f in (('Senkung (Vorderseite auf dem Bett)', f_v), ('Tasche mit Brücken (Rückseite auf dem Bett)', f_h)):
+                  ', '.join(kurz(n) for n in paar) or '-', kopf, ev('sr_senk_d'), spitze - mh['x'], x1 - spitze,
+                  auflage, wand, wo, '' if ok else '  FEHLER'))
+        for titel, f in (('Bohrung und Senkung (Vorderseite auf dem Bett)', f_v), ('Tasche mit Brücken (Rückseite auf dem Bett)', f_h)):
             print('        Druck {}: {}'.format(titel, 'gestützt' if not f else
                                               '{} Punkte hängen über, z. B. {:.1f} mm über dem Bett bei y {:.1f}, '
                                               'z {:.1f}  FEHLER'.format(len(f), *f[0])))
@@ -791,29 +800,35 @@ def verschraubung(kf, b, ev):
         print('  Bohrlehre_Wickelrahmen fehlt  FEHLER')
         return fehler + 1
     lo, hi = aabb(lehre)
-    _, yu, zu, _, _ = schrauben[0]
-    mu = {'y': ev(yu), 'z': ev(zu)}
+    _, yu, _, _, _ = schrauben[0]
+    mu = {'y': ev(yu), 'z': ev('sr_stift_zu')}       # Mitte der Lehre: Schraube in y, Stifte in z
     zapfen = [f[2] for op, f, n in lehre.ops if '_Zapfen_' in n]
     fuehrung = [f[2] for op, f, n in lehre.ops if n.endswith('_Fuehrung')]
-    sym = all(abs((lo[m] + hi[m]) / 2 - mu[m]) < 1e-6 for m in 'yz') and \
-        sorted(round(p['y'] - mu['y'], 6) for p in zapfen) == sorted(round(mu['y'] - p['y'], 6) for p in zapfen)
+    sym = all(abs((lo[m] + hi[m]) / 2 - mu[m]) < 1e-6 for m in 'yz')
     for lage, y, z, vorn, hinten in schrauben:
-        d = {'y': ev(y) - mu['y'], 'z': ev(z) - mu['z']}
-        tv = lokal(teile[vorn], {'x': lo['x'] - 1, 'y': lo['y'] + d['y'] - 1, 'z': lo['z'] + d['z'] - 1},
-                   {'x': hi['x'] + 1, 'y': hi['y'] + d['y'] + 1, 'z': hi['z'] + d['z'] + 1})
+        # Lage der Lehre an diesem Stoß: unten wie modelliert, oben um 180° um
+        # ihre Mitte gedreht (y und z gespiegelt) auf Höhe der oberen Stifte
+        c = {'y': ev(y), 'z': ev('sr_stift_zu' if lage == 'unten' else 'sr_stift_zo')}
+        vz = 1 if lage == 'unten' else -1
+
+        def q(p, c=c, vz=vz):
+            return {'x': p.get('x', 0.0), 'y': c['y'] + vz * (p['y'] - mu['y']), 'z': c['z'] + vz * (p['z'] - mu['z'])}
+        ql, qh = q(lo), q(hi)
+        tv = lokal(teile[vorn], {m: min(ql[m], qh[m]) - 1 for m in 'xyz'},
+                   {m: max(ql[m], qh[m]) + 1 for m in 'xyz'})
         stoesst, liegt = 0, 0.0
         for p in raster(lo, hi, 0.2):
-            if im_teil(lehre, p) and im_teil(tv, {'x': p['x'], 'y': p['y'] + d['y'], 'z': p['z'] + d['z']}):
+            if im_teil(lehre, p) and im_teil(tv, q(p)):
                 stoesst += 1
         n_y, n_z = int(round((hi['y'] - lo['y']) / 0.2)), int(round((hi['z'] - lo['z']) / 0.2))
         for i in range(n_y):
             for k in range(n_z):
                 p = {'x': kx1 + 0.05, 'y': lo['y'] + (i + 0.5) * 0.2, 'z': lo['z'] + (k + 0.5) * 0.2}
-                if im_teil(lehre, p) and im_teil(tv, {'x': kx1 - 0.05, 'y': p['y'] + d['y'], 'z': p['z'] + d['z']}):
+                if im_teil(lehre, p) and im_teil(tv, dict(q(p), x=kx1 - 0.05)):
                     liegt += 0.04
         loecher = {(round(ev(sy), 6), round(ev(sz), 6)) for n, sy, sz, v, h in stifte if v == vorn}
-        in_loch = all((round(p['y'] + d['y'], 6), round(p['z'] + d['z'], 6)) in loecher for p in zapfen)
-        ueber = all(abs(p['y'] + d['y'] - ev(y)) < 1e-6 and abs(p['z'] + d['z'] - ev(z)) < 1e-6 for p in fuehrung)
+        in_loch = all((round(q(p)['y'], 6), round(q(p)['z'], 6)) in loecher for p in zapfen)
+        ueber = all(abs(q(p)['y'] - ev(y)) < 1e-6 and abs(q(p)['z'] - ev(z)) < 1e-6 for p in fuehrung)
         ok = sym and stoesst == 0 and liegt >= 100 and in_loch and ueber and len(zapfen) == 2 and fuehrung
         fehler += not ok
         print('  Bohrlehre {:5s} auf {}: {} Punkte in der Ecke, liegt auf {:.0f} mm², Zapfen in den Stiftlöchern: '
