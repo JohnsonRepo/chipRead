@@ -1,4 +1,4 @@
-"""Kastenfalle: Wie steif ist der Wickelrahmen der Napfspule? (Rev. 36, 11.12.2026)
+"""Kastenfalle: Wie steif ist der Wickelrahmen der Napfspule? (Rev. 36/37, 11.–14.12.2026)
 
 Anlass: Rückmeldung des Entwicklers (11.12.2026): „Der Wickelrahmen ist sehr
 wackelig. Ich brauche einen stabileren Rahmen.“
@@ -8,7 +8,7 @@ Das Skript rechnet den gedruckten Rahmen als ebenen Rahmen aus Balken
 des Umfangs bekommt seinen Querschnitt aus Rechtecken: in den Spulennuten,
 an den Seitenschenkeln in der Vertiefung, unten und oben mit Füllstück, am
 Steg unter dem Dach. An den Stößen trägt auf 2 mm nur die andere Lage (die
-Stoßflächen zählen nicht). Biegesteifigkeit aus den Flächenmomenten,
+Stoßflächen und die Schwalbenschwänze seit Rev. 37 zählen nicht). Biegesteifigkeit aus den Flächenmomenten,
 Drillsteifigkeit als Summe der Rechtecke (Roark), also eher zu klein: Die
 Teile sind verklebt und tragen zusammen mehr. Der Klebespalt (0,2 mm) zählt
 nicht.
@@ -33,6 +33,11 @@ Ergebnis (11.12.2026):
 - Rev. 36: Spulennut 18 mm (drei Gänge mit dem 6-mm-Fräser, mittig), Rahmen
   überall 17,4 mm, Rippe vorn an den Seitenschenkeln 10 mm. Gegen Verdrehen
   ca. 17-mal, gegen Kippen ca. 38-mal, in der Ebene ca. 6-mal so steif.
+- Rev. 37 (14.12.2026, Steckverbindungen): Der Steg reicht so tief wie die
+  Füllstücke unter den Oberholmen (18,5 statt 10,5 mm), die hintere Lage hat
+  an den Seitenschenkeln auch eine Rippe. Laut Modell etwas steifer als Rev. 36
+  (Zahlen: --varianten). Schwalbenschwänze und Stifte halten den Rahmen auch
+  ohne Kleber zusammen, steifer machen sie ihn hier nicht.
 
 Aufruf:  python3 wickelrahmen.py           (numpy)
          python3 wickelrahmen.py --varianten   zusätzlich Zwischenstufen
@@ -92,14 +97,21 @@ def querschnitte(p):
     rippe = [(p['rippe_u'][0], p['rippe_u'][1], d, d + p['rippe'])] if p['rippe'] else []
     seite_v = wand + [(kx0, xs, 0, g)] + rippe
     seite_h = [(kx1, xs, g + sp, d)]
+    if p.get('rippe_h'):
+        seite_h = seite_h + [(p['rippe_hu'][0], p['rippe_hu'][1], d, d + p['rippe_h'])]
     fb, ft = p['fuell_unten'], p['fuell_oben']   # Füllstück bis zur Holzfläche (r < 0 als r 0..f)
     bf_v = [(x0, kx1, 0, fb + g), (x0, kx0, fb + g, fb + d)]
     bf_h = [(kx1, xn, 0, fb + d)]
     tf_v = [(x0, kx1, 0, ft + g), (x0, kx0, ft + g, ft + d)]
     tf_h = [(kx1, xn, 0, ft + d)]
-    h = p['steg_h']
-    steg_v = [(x0, kx0, 0, h), (kx0, xs, 0, g)]
-    steg_h = [(kx1, xs, g + sp, h)]
+    h, sf = p['steg_h'], p.get('steg_f', 0.0)
+    if sf > 0:
+        # Rev. 37: Steg so tief wie die Füllstücke, die Lagen liegen flächig aneinander
+        steg_v = [(x0, kx1, 0, sf + g), (x0, kx0, sf + g, sf + h)]
+        steg_h = [(kx1, xs, 0, sf + h)]
+    else:
+        steg_v = [(x0, kx0, 0, h), (kx0, xs, 0, g)]
+        steg_h = [(kx1, xs, g + sp, h)]
     roh = dict(nut_v=nut_v, nut_h=nut_h, seite_v=seite_v, seite_h=seite_h, bf_v=bf_v, bf_h=bf_h,
                tf_v=tf_v, tf_h=tf_h, steg_v=steg_v, steg_h=steg_h)
     q = {k: quersch(v) for k, v in roh.items()}
@@ -249,15 +261,24 @@ def modell_masse():
              fuell_oben=w['sr_oi'] - w['sr_fz1'], steg_h=w['sr_z2'] - w['sr_oi'],
              Y=(w['sr_iy'] + w['sr_y']) / 2, ZB=(w['sr_z0'] + w['sr_ui']) / 2, ZT=(w['sr_oi'] + w['sr_z1']) / 2,
              zm=w['sr_zm'], versatz=w['sr_versatz'], fy=w['sr_fy'], hy=w['sr_hy'], iy=w['sr_iy'],
-             kz0=w['sr_kz0'], kz1=w['sr_kz1'], rev=kf.REVISION, bn_b=w['bn_b'])
+             kz0=w['sr_kz0'], kz1=w['sr_kz1'], rev=kf.REVISION, bn_b=w['bn_b'],
+             steg_f=w['sr_oi'] - w.get('sr_sz0', w['sr_oi']),
+             rippe_h=w['sr_rippe'] if 'sr_rx2' in w else 0.0,
+             rippe_hu=(w.get('sr_rx2', 0.0), w['sr_x1']))
     return p
+
+
+def rev36(p):
+    """Rev. 36 aus den aktuellen Maßen: Steg nur über dem Kanalgrund, Rippe nur vorn."""
+    return dict(p, steg_f=0.0, rippe_h=0.0, rev=36)
 
 
 def rev35(p):
     """Rev. 35 aus den aktuellen Maßen: Spulennut 6 mm, Rahmen in den Nuten
     5,4 mm (572,3 bis 577,7), Klebezunge und Steg bis 584,3, keine Rippe."""
     q = dict(p)
-    q.update(x0=572.3, x1_nut=577.7, x1_seite=584.3, rippe=0.0, rippe_u=None, rev=35, bn_b=6.0)
+    q.update(x0=572.3, x1_nut=577.7, x1_seite=584.3, rippe=0.0, rippe_u=None, rev=35, bn_b=6.0,
+             steg_f=0.0, rippe_h=0.0)
     return q
 
 
@@ -267,13 +288,16 @@ def main():
     arg = ap.parse_args()
     akt = modell_masse()
     alt = rev35(akt)
-    zeilen = [('Rev. 35 (Spulennut 6, ohne Rippe)', alt), ('Rev. {} (Spulennut {:.0f}, Rippe {:.0f} mm)'.format(
-        akt['rev'], akt['bn_b'], akt['rippe']), akt)]
+    zeilen = [('Rev. 35 (Spulennut 6, ohne Rippe)', alt),
+              ('Rev. 36 (Spulennut 18, Rippe vorn)', rev36(akt)),
+              ('Rev. {} (tiefer Steg, Rippe vorn und hinten)'.format(akt['rev']), akt)]
     if arg.varianten:
+        zeilen.insert(2, ('Rev. 36 + tiefer Steg', dict(rev36(akt), steg_f=akt['steg_f'])))
+        zeilen.insert(3, ('Rev. 36 + Rippe hinten', dict(rev36(akt), rippe_h=akt['rippe_h'])))
         # Rippe ohne breitere Nut: Vor dem Kanal ist kein Platz, sie säße hinter dem Abdeckstreifen
         zeilen.insert(1, ('Rev. 35 + Rippe 10 hinten (Holz wie Rev. 35)', dict(alt, rippe=10.0,
                                                                                 rippe_u=(578.0, 584.3))))
-        zeilen.insert(2, ('Rev. {} ohne Rippe'.format(akt['rev']), dict(akt, rippe=0.0)))
+        zeilen.insert(2, ('Rev. 36 ohne Rippe', dict(rev36(akt), rippe=0.0)))
     print('Wickelrahmen der Napfspule: Weg je N (PETG grob, nur zum Vergleich)\n')
     print('  {:44s} {:>10s} {:>10s} {:>10s}'.format('', 'verdrillen', 'kippen', 'schieben'))
     ergebnisse = []
@@ -284,6 +308,9 @@ def main():
     a, b = ergebnisse[0], ergebnisse[-1]
     print('\n  Rev. {} gegen Rev. 35: verdrillen {:.0f}-mal, kippen {:.0f}-mal, schieben {:.0f}-mal so steif'.format(
         akt['rev'], a[0] / b[0], a[1] / b[1], a[2] / b[2]))
+    c = lastfaelle(rev36(akt), umfang(rev36(akt), querschnitte(rev36(akt))))
+    print('  Rev. {} gegen Rev. 36: verdrillen {:.2f}-mal, kippen {:.2f}-mal, schieben {:.2f}-mal so steif'.format(
+        akt['rev'], c[0] / b[0], c[1] / b[1], c[2] / b[2]))
     print('\nQuerschnitte (mm², mm⁴): Iu aus der Ebene, Ir in der Ebene, J Drillung')
     for name, p in (zeilen[0], zeilen[-1]):
         print('  ' + name)

@@ -32,6 +32,8 @@ ZEILE = 1.4               # Zeilenabstand (× Texthöhe)
 FRAESER = 6.0             # Nutfräser Ø (vorhanden 3/4/5/6)
 ZUSTELLUNG_MAX = 3.0      # höchstens so tief je Durchgang
 RITZ = 1.0                # erster Durchgang: saubere Kante in der Beschichtung
+ANSCHLAGBRETT_RAND = 8.0  # Anschlagbrett an Stirn- und Heckbrett endet so weit innerhalb von A
+SCHRITTE = 'Holzteile_Schritt_fuer_Schritt.pdf'   # Anleitung Schritt für Schritt (holz_schritte.py)
 
 
 # --- Maße aus dem Modell ---------------------------------------------------------
@@ -83,7 +85,7 @@ def masse(kf, b, ev):
     M.falz_b, M.falz_h = ev('dl_falz_y - dl_y0'), ev('dach_nut_z1 - innen_h')
     M.dl_luecke = ev('dl_luecke')
     # Wickelbrett
-    M.wb_b, M.wb_h, M.wb_kb, M.wb_kh = kf.wickelbrett(b)
+    M.wb_b, M.wb_h = kf.wickelbrett(b)          # seit Rev. 37 ein Rechteck
     # Einbau (nur zur Erklärung in den Schnitten), ab Außenkante bzw. Bodenoberseite
     M.sw_u0, M.sw_u1 = ev('aussen_y - pg_aussen'), ev('aussen_y - pg_aussen + pg_d')
     M.sw_unten = ev('-sw_rand')
@@ -167,15 +169,56 @@ def zust_text(tiefe):
     return ' – '.join(z(v) for v in zustellungen(tiefe))
 
 
+FALZ_UEBER = 0.5          # Falz: letzter Durchgang reicht so weit über die Fuge
+
+
 def falz_bahnen(M):
-    """Abstand Anschlag (Innenkante) bis zur nahen Schneide je Durchgang: der
-    erste macht die Schulter, die weiteren überlappen 0,5 mm."""
-    s, bahnen = M.falz_b - FRAESER, []
-    while True:
-        bahnen.append(max(0.0, s))
-        if s <= 0:
-            return bahnen
-        s -= FRAESER - 0.5
+    """Falz der Dachleisten: zwei Leisten liegen mit den Innenkanten aneinander,
+    die Falze in der Mitte des Paars. So steht die Fräse immer auf beiden
+    Leisten und kann nicht kippen (bis 14.12.2026 lagen die Außenkanten
+    aneinander, der Falz am Rand des Paars, die Fräse hing beim letzten
+    Durchgang halb in der Luft). Abstand Parallelanschlag (Außenkante einer
+    Leiste) bis zur nahen Schneide je Durchgang: der erste macht die Schulter,
+    die weiteren überlappen 0,5 mm, der letzte reicht FALZ_UEBER über die Fuge
+    in den Falz der anderen Leiste. Gilt für beide Leisten des Paars."""
+    s0 = M.dl_B - M.falz_b
+    bahnen = [s0]
+    while bahnen[-1] + FRAESER < M.dl_B + FALZ_UEBER - 1e-6:
+        bahnen.append(min(bahnen[-1] + FRAESER - 0.5, M.dl_B + FALZ_UEBER - FRAESER))
+    assert bahnen[-1] + FRAESER <= M.dl_B + M.falz_b, 'Falz: Durchgang schneidet in die andere Leiste'
+    return bahnen
+
+
+def falz_paar(svg, M, x0, ys, m, nummern=True, anschlag_text=True):
+    """Schnitt durch ein Paar Dachleisten beim Falzen: Unterseiten oben,
+    Innenkanten aneinander. x0: Außenkante von Leiste 1 (links), ys:
+    Unterseite (oben beim Fräsen), m: Maßstab. Durchgänge 1..n mit dem
+    Anschlag an Leiste 1, n+1..2n an Leiste 2. Gibt U, Z zurück."""
+    B, fb, fh = M.dl_B, M.falz_b, M.falz_h
+    U = lambda u: x0 + u * m             # noqa: E731  u ab Außenkante Leiste 1
+    Z = lambda zz: ys - zz * m           # noqa: E731
+    for u0, vz in ((0.0, 1), (2 * B, -1)):
+        pts = [(u0, 0), (u0 + vz * (B - fb), 0), (u0 + vz * (B - fb), -fh), (u0 + vz * B, -fh),
+               (u0 + vz * B, -M.span), (u0, -M.span)]
+        flaeche(svg, [(U(u), Z(zz)) for u, zz in pts])
+    bahnen = falz_bahnen(M)
+    n = len(bahnen)
+    links = [(sb, sb + FRAESER) for sb in bahnen]
+    rechts = [(2 * B - hi, 2 * B - lo) for lo, hi in links]
+    for lo, hi in links + rechts:
+        svg.rechteck(U(lo), Z(0), FRAESER * m, fh * m, w=MITTEL, farbe=MARKE, strich='1 0.6')
+    if nummern:
+        for k, (lo, hi) in enumerate(links):
+            a = max(lo, links[k - 1][1]) if k else lo          # Bereich, den nur dieser Durchgang fräst
+            e = min(hi, links[k + 1][0]) if k + 1 < n else hi
+            for u, nr in (((a + e) / 2, k + 1), (2 * B - (a + e) / 2, n + k + 1)):
+                nummer(svg, U(u), Z(-fh / 2), nr, farbe=MARKE)
+    for x in (U(0) - 4.5, U(2 * B)):                       # Parallelanschlag links bzw. rechts
+        svg.rechteck(x, Z(4), 4.5, 17 * m, w=MITTEL, fuellung='#d6e3f3', farbe=HILFE)
+    if anschlag_text:
+        svg.text(U(0), Z(4) - 1.2, 'Anschlag {}–{}'.format(1, n), groesse=1.9, anker='end', farbe=HILFE)
+        svg.text(U(2 * B), Z(4) - 1.2, 'Anschlag {}–{}'.format(n + 1, 2 * n), groesse=1.9, farbe=HILFE)
+    return U, Z
 
 
 # --- Zeichenhilfen ---------------------------------------------------------------
@@ -458,8 +501,10 @@ def blatt_uebersicht(M, n, N):
     x, y = RAND + 4, RAND + 10
     svg.text(x, y, 'Holzteile der Kastenfalle bearbeiten', groesse=5.2, fett=True)
     y += 6
-    svg.text(x, y, 'Anleitung und Werkstattzeichnungen für die Spanplattenteile. Maße in mm. Was an '
-             'jedem Teil gefertigt wird, steht in Zuschnitt_Spanplatte.pdf, hier steht, wie.',
+    svg.text(x, y, 'Werkstattzeichnungen für die Spanplattenteile. Maße in mm. Was an jedem Teil gefertigt '
+             'wird, steht in Zuschnitt_Spanplatte.pdf, hier steht, wie.', groesse=2.5, farbe=GRAU)
+    y += 4.2
+    svg.text(x, y, 'Jeder Handgriff der Reihe nach, mit Feldern für die Messwerte: {}.'.format(SCHRITTE),
              groesse=2.5, farbe=GRAU)
     y0 = y + 8
     # linke Spalte: Arbeitsfolge
@@ -513,7 +558,8 @@ def blatt_uebersicht(M, n, N):
         ('Oberfräse', 'mit Parallelanschlag und Tiefenanschlag, Nutfräser Ø {} HM, Schneide '
          'mindestens {} lang.'.format(z(FRAESER), z(math.ceil(M.bn_t + 0.5)))),
         ('Gerade Leiste', 'ca. 1 m (Alu-Profil oder Plattenkante), 2 Anschlagklötze, 2 Hilfsbretter '
-         '(Reste {}, ca. 120 breit), 6 Zwingen, Teppichklebeband.'.format(z(M.span))),
+         '(Reste {}, ca. 400 × 120), Anschlagbrett (Rest {} × ca. 200, eine Kante gerade), 6 Zwingen, '
+         'Teppichklebeband.'.format(z(M.span), z(M.brett_B - 2 * ANSCHLAGBRETT_RAND))),
         ('Stichsäge', 'mit Blatt für Laminat (Abwärtszahnung), Bohrmaschine, Bohrer Ø {} und Ø 10, '
          'Kegelsenker.'.format(z(M.loch_d))),
         ('Messschieber', 'mit Tiefenmaß, Stahllineal, Anschlagwinkel, Schleifklotz Körnung 120.'),
@@ -631,9 +677,10 @@ def blatt_fraese(M, n, N):
         ['2', 'Oberholme als Paar, unten', 'Seitenwand', nb,
          'Parallelanschlag s = {} an der Außenkante'.format(z(M.s)), 'durchgehend', tiefen(M.nut_t)],
         ['3', 'Stirn- und Heckbrett, innen', 'Seitenwand (2)', nb,
-         'Parallelanschlag s = {} an den Seitenkanten, Querleiste als Endanschlag'.format(z(M.s)),
+         'Parallelanschlag s = {} an den Seitenkanten, Anschlagbrett als Endanschlag'.format(z(M.s)),
          'ab U, Fräsermitte bis {}'.format(z(M.sw_ende)), tiefen(M.nut_t)],
-        ['4', 'Stirn- und Heckbrett, innen', 'Dach', nb, 'Leiste, Nutmitte {} über U'.format(z(M.dn_m)),
+        ['4', 'Stirn- und Heckbrett, innen', 'Dach', nb, 'Anschlagbrett als Leiste, Nutmitte {} über U'.format(
+            z(M.dn_m)),
          'Fräsermitte {} bis {} ab A'.format(z(M.dn_von), z(M.dn_bis)), tiefen(M.nut_t)],
         ['5', 'Boden, oben', 'Spule', sb, 'Leiste, {} Gänge: Fräsermitte {} hinter V'.format(
             M.bn_n, ' / '.join(z(g) for g in M.boden_gang)),
@@ -641,8 +688,9 @@ def blatt_fraese(M, n, N):
         ['6', 'Oberholme als Paar, unten', 'Spule, quer über beide', sb,
          'Leiste, {} Gänge: Fräsermitte {} hinter V'.format(M.bn_n, ' / '.join(z(g) for g in M.holm_gang)),
          'Fräsermitte {} bis {} ab A von L'.format(z(M.stop), z(M.paar_stop)), tiefen(M.bn_t)],
-        ['7', 'Dachleisten als Paar, unten', 'Falz', '{} × {}'.format(z(M.falz_b), z(M.falz_h)),
-         'Parallelanschlag s = {} an der Innenkante'.format(' / '.join(z(s) for s in falz_bahnen(M))),
+        ['7', 'Dachleisten als Paar, Innenkanten aneinander, unten', 'Falz', '{} × {}'.format(
+            z(M.falz_b), z(M.falz_h)),
+         'Parallelanschlag s = {} an jeder Außenkante'.format(' / '.join(z(s) for s in falz_bahnen(M))),
          'durchgehend', tiefen(M.falz_h)],
     ]
     y = tabelle(svg, xr, 30, [('Nr', 6), ('Teil, Seite', 23), ('Nut für', 19), ('B × T', 14), ('Führung', 31),
@@ -654,8 +702,9 @@ def blatt_fraese(M, n, N):
          'mit Luft), Tiefe mit dem Tiefenmaß des Messschiebers.'.format(z(M.nut_b), z(M.nut_b + 0.3), z(M.pc))),
         ('s', '= Anschlag bis zur nahen Schneide des Fräsers. Alle Seitenwandnuten mit derselben '
          'Einstellung s = {}, dann fluchten sie an allen Teilen.'.format(z(M.s))),
-        ('a', '= Fräsermitte bis Rand der Grundplatte (Rand bis Schneide messen, plus {}). Immer dieselbe '
-         'Stelle der Grundplatte an der Leiste führen.'.format(z(FRAESER / 2))),
+        ('a', '= Fräsermitte bis Rand der Grundplatte: an einer Probenut entlang der Leiste die Leiste bis zur '
+         'nahen Nutkante messen, plus {}. Immer dieselbe (markierte) Stelle der Grundplatte an der Leiste '
+         'führen.'.format(z(FRAESER / 2))),
         ('Gestoppte Nuten:', 'Fräsermitte bis zum Maß fahren, das runde Ende liegt {} dahinter. '
          'Anschlagklötze stromlos setzen: Fräsermitte über die Endmarke, Klotz an die Grundplatte.'.format(
              z(FRAESER / 2))),
@@ -885,9 +934,10 @@ def blatt_oberholme(M, n, N):
     y = liste(svg, x, y, br, [
         ('Paar bilden:', 'beide Holme {} lang (zusammen abgelängt), Unterseite oben, Innenkanten aneinander, '
          'Vorderkanten an einem Anschlag. Vorderkanten links: unten L, oben R. Mit Teppichklebeband auf '
-         'eine Unterlage kleben.'.format(z(L))),
-        ('① Seitenwandnuten:', 's = {} an jeder Außenkante A, durchgehend, Tiefen {}. L von V nach hinten, '
-         'R von hinten nach V (Anschlag rechts).'.format(z(M.s), zust_text(M.nut_t))),
+         'die Werkbank kleben.'.format(z(L))),
+        ('① Seitenwandnuten:', 's = {} an der Außenkante A bei dir, durchgehend, Tiefen {}. L zu dir, A steht '
+         'über die Werkbank, von V nach hinten; dann das Paar um 180° drehen (R zu dir), von hinten nach V. '
+         'Für ② ganz auf die Werkbank, L zu dir.'.format(z(M.s), zust_text(M.nut_t))),
         ('② Spulennut, {} Gänge:'.format(M.bn_n),
          'Hilfsbretter an beide Außenkanten, Leiste {} − a hinter V, Klötze auf die Endmarken {} und {} (ab A '
          'von L). Quer über beide in einem Zug, Tiefen {}. Dann die Leiste je {} nach hinten versetzen ({} − a), '
@@ -928,12 +978,17 @@ def blatt_bretter(M, n, N):
     langloch(svg, a.x(M.dn_von), a.y(M.dn_m), a.x(M.dn_bis), a.y(M.dn_m), M.nut_b * a.m, fuellung=NUT, w=MITTEL)
     for X in (M.dn_von, M.dn_bis):
         kreuz(svg, a.x(X), a.y(M.dn_m), r=1.4)
-    # Querleiste als Endanschlag für die Seitenwandnuten (angedeutet, a geschätzt)
+    # Anschlagbrett als Endanschlag für die Seitenwandnuten (angedeutet, a geschätzt). Es endet
+    # innerhalb der Kanten A, sonst stößt der Parallelanschlag daran; Zwingen an der Oberkante.
     qa = 95.0
-    a.rechteck(svg, -20, B + 20, M.sw_ende + qa, M.sw_ende + qa + 20, w=DUENN, fuellung='#fff', farbe=HILFE,
-               strich='1.5 0.8')
-    svg.text(a.x(B / 2), a.y(M.sw_ende + qa + 10) + 0.7, 'Querleiste bei {} + a (für ①)'.format(z(M.sw_ende)),
-             groesse=1.9, farbe=HILFE, anker='middle')
+    a.rechteck(svg, ANSCHLAGBRETT_RAND, B - ANSCHLAGBRETT_RAND, M.sw_ende + qa, H + 8, w=DUENN, fuellung='#fff',
+               farbe=HILFE, strich='1.5 0.8')
+    for X in (B * 0.25, B * 0.75):
+        a.rechteck(svg, X - 12, X + 12, H - 25, H + 12, w=MITTEL, fuellung='#d6e3f3', farbe=HILFE)
+    svg.text(a.x(B / 2), a.y(M.sw_ende + qa + 30) + 0.7, 'Anschlagbrett, Kante bei {} + a (für ①),'.format(
+        z(M.sw_ende)), groesse=1.9, farbe=HILFE, anker='middle')
+    svg.text(a.x(B / 2), a.y(M.sw_ende + qa + 30) + 3.2, '{} innerhalb von A, Zwingen oben'.format(
+        z(ANSCHLAGBRETT_RAND)), groesse=1.9, farbe=HILFE, anker='middle')
     xl_, xr_ = a.x(M.s + M.nut_b / 2), a.x(B - M.s - M.nut_b / 2)
     nummer(svg, xl_ + 5, a.y(130), 1)
     nummer(svg, xr_ - 5, a.y(130), 1)
@@ -995,12 +1050,14 @@ def blatt_bretter(M, n, N):
         ('Anzeichnen:', 'U an die Unterkante, Innenseite I markieren, A an beide Seitenkanten. Endmarken: '
          'Seitenwandnuten bei {} über U, Dachnut {} bis {} ab A, Nutmitte {} über U.'.format(
              z(M.sw_ende), z(M.dn_von), z(M.dn_bis), z(M.dn_m))),
-        ('① Seitenwandnuten:', 's = {} an A, Querleiste bei {} + a als Endanschlag für beide. Links im Bild '
-         'an der Endmarke eintauchen und nach U fräsen, rechts von U bis zur Querleiste. Rest an U klemmen, '
-         'Tiefen {}.'.format(z(M.s), z(M.sw_ende), zust_text(M.nut_t))),
-        ('② Dachnut:', 'Hilfsbretter an beide Seitenkanten, Leiste waagerecht bei {} + a über U (oberhalb), '
-         'Klötze auf {} und {}. Von links nach rechts, Tiefen {}. Das ist die Querleiste aus ①, {} höher '
-         'gesetzt.'.format(z(M.dn_m), z(M.dn_von), z(M.dn_bis), zust_text(M.nut_t), z(M.dn_m - M.sw_ende))),
+        ('① Seitenwandnuten:', 's = {0} an A. Endanschlag: Anschlagbrett (Rest, gerade Kante) {1} innerhalb '
+         'beider Kanten A, sonst stößt der Parallelanschlag daran, mit Zwingen an der Oberkante; Fräse stromlos '
+         'mit dem Fräser auf die Endmarke {2}, Brett an die Grundplatte. Links im Bild am Brett eintauchen und '
+         'nach U fräsen, rechts von U bis ans Brett. Rest an U klemmen, Tiefen {3}.'.format(
+             z(M.s), z(ANSCHLAGBRETT_RAND), z(M.sw_ende), zust_text(M.nut_t))),
+        ('② Dachnut:', 'Hilfsbretter an beide Seitenkanten, das Anschlagbrett als Leiste bei {} + a über U '
+         '(oberhalb, {} höher als in ①), Klötze auf {} und {}. Von links nach rechts, Tiefen {}.'.format(
+             z(M.dn_m), z(M.dn_m - M.sw_ende), z(M.dn_von), z(M.dn_bis), zust_text(M.nut_t))),
         ('③ Türöffnung:', '{} × {} mittig anreißen. Oben in den Ecken Ø 10 bohren (Mitte 5 innerhalb beider '
          'Linien, gibt R 5; scharfe Ecken gehen auch). Mit der Stichsäge 1 mm neben dem Riss sägen, '
          'Innenseite oben, auf den Riss schleifen. Kanten beidseitig R 2–3 runden, die Katze läuft '
@@ -1019,46 +1076,51 @@ def blatt_bretter(M, n, N):
 
 def blatt_leisten(M, n, N):
     svg = neues_blatt(n)
-    kopf_blatt(svg, 'Dachleisten und Wickelbrett', 'Falz, Löcher, Ausklinkungen')
+    kopf_blatt(svg, 'Dachleisten und Wickelbrett', 'Falz, Löcher, Zuschnitt')
     bahnen = falz_bahnen(M)
 
-    # D: Falz-Schnitt 2:1, Leiste Unterseite oben, Innenkante rechts am Anschlag
-    m = 2.0
-    xi, ys = 118.0, 42.0                  # Innenkante, Unterseite (oben beim Fräsen)
-    U = lambda u: xi - u * m             # noqa: E731  u ab Innenkante
-    Z = lambda zz: ys - zz * m           # noqa: E731
-    svg.text(RAND + 4, 25, 'D  Falz in drei Durchgängen (Schnitt 2:1, Unterseite oben)', groesse=2.5, fett=True)
-    flaeche(svg, [(U(0), Z(-M.falz_h)), (U(M.falz_b), Z(-M.falz_h)), (U(M.falz_b), Z(0)), (U(M.dl_B), Z(0)),
-                  (U(M.dl_B), Z(-M.span)), (U(0), Z(-M.span))])
-    for k, sb in enumerate(bahnen):       # bahnen fallend: 1 macht die Schulter, 3 liegt an der Kante
-        svg.rechteck(U(sb + FRAESER), Z(0), FRAESER * m, M.falz_h * m, w=MITTEL, farbe=MARKE, strich='1 0.6')
-        hi = bahnen[k - 1] if k else sb + FRAESER                         # Bereich, den nur dieser
-        lo = bahnen[k + 1] + FRAESER if k + 1 < len(bahnen) else sb       # Durchgang fräst
-        nummer(svg, U((lo + hi) / 2), Z(-M.falz_h / 2), k + 1, farbe=MARKE)
-    svg.rechteck(U(-1), Z(3), 8, (3 + 12) * m, w=MITTEL, fuellung='#d6e3f3', farbe=HILFE)
-    svg.text(U(-1) + 4, Z(3) - 1.5, 'Anschlag', groesse=1.9, anker='middle', farbe=HILFE)
-    mass_h(svg, U(M.falz_b), U(0), Z(0) - 6, z(M.falz_b), ya=Z(0), yb=Z(-M.falz_h))
-    mass_v(svg, U(-1) + 14, Z(0), Z(-M.falz_h), z(M.falz_h), xa=U(M.falz_b), xb=U(0), rechts=True)
-    mass_v(svg, U(M.dl_B) - 6, Z(0), Z(-M.span), z(M.span), xa=U(M.dl_B), xb=U(M.dl_B))
-    mass_h(svg, U(M.dl_B), U(0), Z(-M.span) + 8, z(M.dl_B), ya=Z(-M.span), yb=Z(-M.span))
-    svg.text(U(0) - 1, Z(-M.span) + 3.4, 'Innenkante', groesse=1.9, anker='end', farbe=GRAU)
-    svg.text(U(M.dl_B) + 1, Z(-M.span) + 3.4, 'Außenkante A', groesse=1.9, farbe=GRAU)
+    # D: Falz-Schnitt durch ein Paar, Unterseiten oben, Innenkanten aneinander
+    m = 1.4
+    svg.text(RAND + 4, 25, 'D  Falz am Paar (Schnitt 1,4:1, Unterseiten oben, Innenkanten aneinander)',
+             groesse=2.5, fett=True)
+    U, Z = falz_paar(svg, M, 32.0, 47.0, m)
+    B2 = 2 * M.dl_B
+    s0 = M.dl_B - M.falz_b
+    for u0, u1, t in ((0, s0, z(s0)), (s0, M.dl_B, z(M.falz_b)), (M.dl_B, M.dl_B + M.falz_b, z(M.falz_b)),
+                      (M.dl_B + M.falz_b, B2, z(s0))):
+        mass_h(svg, U(u0), U(u1), Z(0) - 6, t, ya=Z(0) if u0 in (0, B2) else Z(-M.falz_h),
+               yb=Z(0) if u1 in (0, B2) else Z(-M.falz_h), g=2.1)
+    svg.text(U(M.dl_B), Z(0) - 11, 'Falz je {} × {}, Fräser Ø {}'.format(z(M.falz_b), z(M.falz_h), z(FRAESER)),
+             groesse=2.1, anker='middle')
+    for u0, u1 in ((0, M.dl_B), (M.dl_B, B2)):
+        mass_h(svg, U(u0), U(u1), Z(-M.span) + 6, z(M.dl_B), ya=Z(-M.span), yb=Z(-M.span), oben=False, g=2.1)
+    mass_v(svg, U(0) - 9, Z(0), Z(-M.span), z(M.span), xa=U(0) - 4.5, xb=U(0) - 4.5, g=2.1)
+    for u, anker in ((0, 'start'), (B2, 'end')):
+        svg.text(U(u) + (1 if anker == 'start' else -1), Z(-M.span) + 3.4, 'A', groesse=2.2, fett=True, anker=anker)
+    text_weiss(svg, U(M.dl_B * 0.35), Z(-M.span * 0.65), 'Leiste 1', g=2.0, anker='middle')
+    text_weiss(svg, U(B2 - M.dl_B * 0.35), Z(-M.span * 0.65), 'Leiste 2', g=2.0, anker='middle')
+    hinweis(svg, U(M.dl_B) + 14, Z(-M.span) + 12, U(M.dl_B), Z(-M.span), 'Innenkanten aneinander', g=1.9)
 
     # rechte Spalte: Durchgänge und Schritte
     x, br = 180.0, W - RAND - 4 - 180.0
-    y = titel(svg, x, 25, 'Durchgänge, Anschlag an der Innenkante', g=2.6)
+    n_b = len(bahnen)
+    y = titel(svg, x, 25, 'Durchgänge, Anschlag an der Außenkante', g=2.6)
     for k, sb in enumerate(bahnen):
-        svg.text(x, y, '{}   s = {}: Fräser von {} bis {}{}'.format(
-            k + 1, z(sb), z(sb), z(sb + FRAESER), ' (Schulter)' if k == 0 else ''), groesse=2.1, farbe=MARKE)
+        svg.text(x, y, '{} und {}   s = {}: Fräser von {} bis {}{}'.format(
+            k + 1, n_b + k + 1, z(sb), z(sb), z(sb + FRAESER), ' (Schulter)' if k == 0 else
+            (' (über die Fuge)' if k + 1 == n_b else '')), groesse=2.1, farbe=MARKE)
         y += 3.3
-    svg.text(x, y, 'je Durchgang Tiefen {}'.format(zust_text(M.falz_h)), groesse=2.1)
+    svg.text(x, y, '1–{} an Leiste 1, {}–{} an Leiste 2, je Tiefen {}'.format(
+        n_b, n_b + 1, 2 * n_b, zust_text(M.falz_h)), groesse=2.1)
     y += 7
     y = titel(svg, x, y, 'Dachleisten', g=2.8)
     y = liste(svg, x, y, br, [
         ('Zuschnitt:', '4 × {} × {}, zusammen ablängen.'.format(z(M.dl_L), z(M.dl_B))),
-        ('Falz mit der Oberfräse (D):', 'zwei Leisten mit den Außenkanten aneinander, Unterseite oben, mit '
-         'Teppichklebeband auf eine Unterlage. Parallelanschlag an der Innenkante der einen, Vorschub so, dass '
-         'der Anschlag rechts liegt. Durchgänge 1 bis 3, dann die andere Leiste. Danach das zweite Paar.'),
+        ('Falz mit der Oberfräse (D):', 'zwei Leisten mit den Innenkanten aneinander, Unterseite oben, Enden '
+         'bündig, mit Teppichklebeband auf eine Unterlage, An- und Auslaufklotz an den Enden. Die Falze liegen '
+         'in der Mitte, die Fräse steht immer auf beiden Leisten. Anschlag an A von Leiste 1, Vorschub so, dass '
+         'er rechts liegt: Durchgänge 1–{0}; dann an Leiste 2: {1}–{2}. Danach das zweite Paar.'.format(
+             n_b, n_b + 1, 2 * n_b)),
         ('Oder mit der Tischkreissäge:', 'erst flach, Unterseite unten, Außenkante am Anschlag, {} bis zur '
          'Blattseite, Blatt {} hoch; dann hochkant, Innenkante unten, Oberseite am Anschlag, {} bis zur '
          'Blattseite, Blatt {} hoch. Der Abfall fällt außen, nie zwischen Blatt und Anschlag.'.format(
@@ -1069,11 +1131,11 @@ def blatt_leisten(M, n, N):
          'ca. 1 Luft (Dichtband).'.format(z(M.pc))),
     ], g=2.1, abstand=0.4)
     y += 1.5
-    b_, h_, kb, kh = M.wb_b, M.wb_h, M.wb_kb, M.wb_kh
+    b_, h_ = M.wb_b, M.wb_h
     y = titel(svg, x, y, 'Wickelbrett', g=2.8)
     y = liste(svg, x, y, br, [
-        '{} × {}, oben an beiden Ecken {} × {} ausklinken. Lieber 0,5 kleiner als größer, es sitzt '
-        'innen im Rahmen.'.format(z(b_), z(h_), z(kb), z(kh)),
+        '{} × {}, ein Rechteck (seit Rev. 37 ohne Ausklinkung). Lieber 0,5 kleiner als größer, es sitzt '
+        'innen im Rahmen.'.format(z(b_), z(h_)),
         'Kanten mit Paketband abkleben, daran haftet Epoxid nicht (docs/07).',
     ], g=2.1, abstand=0.4)
     pruefe_platz(y, SCHRIFTFELD_OBEN - 1.5, 'Blatt Leisten')
@@ -1125,13 +1187,12 @@ def blatt_leisten(M, n, N):
     # Wickelbrett 1:10
     a = Ansicht(116.0, 176.0, 1 / 10.0)
     svg.text(112.0, 139, 'Wickelbrett 1:10 (Hilfsteil)', groesse=2.5, fett=True)
-    flaeche(svg, a.poly([(0, 0), (b_, 0), (b_, h_ - kh), (b_ - kb, h_ - kh), (b_ - kb, h_), (kb, h_),
-                         (kb, h_ - kh), (0, h_ - kh)]), schraffur=False)
-    zs.ordinaten(svg, [(0, a.y(0)), (kb, a.y(h_)), (b_ - kb, a.y(h_)), (b_, a.y(0))], 'unten', a.y(0), a.x)
-    zs.ordinaten(svg, [(0, a.x(b_)), (h_ - kh, a.x(b_)), (h_, a.x(b_ - kb))], 'rechts', a.x(b_), a.y)
+    flaeche(svg, a.poly([(0, 0), (b_, 0), (b_, h_), (0, h_)]), schraffur=False)
+    zs.ordinaten(svg, [(0, a.y(0)), (b_, a.y(0))], 'unten', a.y(0), a.x)
+    zs.ordinaten(svg, [(0, a.x(b_)), (h_, a.x(b_))], 'rechts', a.x(b_), a.y)
     schriftfeld(svg, 'Dachleisten · 4 Stück, Wickelbrett · 1',
                 ['Dachleiste {} × {} × {}, Spanplatte'.format(z(M.dl_L), z(M.dl_B), z(M.span)),
-                 'D 2:1, Draufsicht 1:2,5, E 1:1, Brett 1:10', 'Maße in mm'], n, N)
+                 'D 1,4:1, Draufsicht 1:2,5, E 1:1, Brett 1:10', 'Maße in mm'], n, N)
     return svg.svg()
 
 
@@ -1190,8 +1251,8 @@ def blatt_kanten(M, n, N):
     y = 75.0
     y = titel(svg, x2, y, 'Trockenaufbau (ohne Schrauben, ohne Spule)', g=2.8)
     y = liste(svg, x2, y, W - RAND - 4 - x2, [
-        'Sobald das Polycarbonat da ist: Boden, Stirn- und Heckbrett mit Zwingen stellen, Seitenwände und '
-        'Dach von hinten einschieben, Oberholme auflegen.',
+        'Sobald das Polycarbonat da ist, in der Reihenfolge des Zusammenbaus: Boden und Stirnbrett mit Zwingen '
+        'stellen, Seitenwände von hinten einschieben, Oberholme auflegen, Dach von hinten, dann das Heckbrett.',
         'Oberseite der Oberholme bündig mit der Unterkante der Dachnut ({} über dem Boden).'.format(z(M.dn_z0)),
         'Prüfen: Wände und Dach gleiten mit Luft, alle Nuten fluchten, innen {} zwischen den Brettern.'.format(
             z(M.holm_L)),
@@ -1245,8 +1306,7 @@ def blatt_pruefliste(M, n, N):
          '+0,3 / +0,3'],
         ['Dachleisten', 'Länge × Breite (alle gleich)', '{} × {}'.format(z(M.dl_L), z(M.dl_B)), '±0,5'],
         ['Dachleisten', 'Falz Breite × Höhe', '{} × {}'.format(z(M.falz_b), z(M.falz_h)), '±0,5 / +0,3'],
-        ['Wickelbrett', 'Breite × Höhe, Ausklinkung', '{} × {}, {} × {}'.format(z(M.wb_b), z(M.wb_h), z(M.wb_kb),
-                                                                            z(M.wb_kh)), '−0,5 / 0'],
+        ['Wickelbrett', 'Breite × Höhe, rechtwinklig', '{} × {}'.format(z(M.wb_b), z(M.wb_h)), '−0,5 / 0'],
         ['Trockenaufbau', 'Grund Bodennut bis Grund Oberholmnut', z(M.hoehe_nutgrund), '+0,5 / −0,3'],
         ['Trockenaufbau', 'Spulennuten Boden und Oberholme übereinander', '0', p3],
         ['Nach dem Lack', 'Seitenwand- und Dachnuten: Polycarbonat {} gleitet'.format(z(M.pc)), 'ja', '–'],
