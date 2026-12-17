@@ -2,14 +2,16 @@
 """Übersicht der Pinbelegung für den Vortest am Steckbrett (docs/15, „Vortest auf dem Steckbrett“).
 
 Waveshare ESP32-S3-DEV-KIT-N8R8 von oben (Antenne oben, USB-C unten), Kamera OV7670 ohne FIFO,
-Modem A7670E Cat-1/GNSS HAT. Schreibt pinbelegung_vortest.svg im Format A4 quer (nicht maßstäblich).
+Modem A7670E Cat-1/GNSS HAT. Schreibt pinbelegung_vortest.svg im Format A4 quer (nicht maßstäblich)
+und schaltplan_vortest.svg (A3 quer): die ganze Schaltung mit Kamera, Modem und Chipleser WL-134/ZC-134.
 
     cd hardware && python3 pinbelegung_vortest.py
 
 Quellen: Die Kamerapins kommen aus firmware/kameratest/src/pins.h (Block PINS_VORTEST), damit
 Übersicht und Firmware nicht auseinanderlaufen. Stiftleisten P1 (links) und P2 (rechts) aus dem
 Schaltplan von Waveshare, ihre Lage aus dem Pinout-Bild (gleich wie beim ESP32-S3-DevKitC-1).
-Modem aus docs/15. Nur Standardbibliothek.
+Modem: Pins aus firmware/modemtest/src/pins.h, Anschlüsse aus docs/15. Chipleser: Pin aus firmware/verbindungstest/src/pins_leser.h, Beschaltung wie in
+der Napfstation (firmware/teststation/README.md, Variante A). Nur Standardbibliothek.
 """
 
 import pathlib
@@ -19,8 +21,11 @@ from html import escape
 
 HIER = pathlib.Path(__file__).resolve().parent
 PINS_H = HIER.parent / "firmware" / "kameratest" / "src" / "pins.h"
+MODEM_H = HIER.parent / "firmware" / "modemtest" / "src" / "pins.h"
+LESER_H = HIER.parent / "firmware" / "verbindungstest" / "src" / "pins_leser.h"
 AUSGABE = HIER / "pinbelegung_vortest.svg"
-STAND = "11.12.2026"
+AUSGABE_PLAN = HIER / "schaltplan_vortest.svg"
+STAND = "16.12.2026"
 
 # Stiftleisten von oben gesehen, Nr. 1 jeweils an der Antenne. Zahlen sind GPIOs.
 LINKS = ["3V3", "3V3", "RST", 4, 5, 6, 7, 15, 16, 17, 18, 8, 3, 46, 9, 10, 11, 12, 13, 14, "5V0", "GND"]
@@ -42,10 +47,12 @@ FARBE = {  # Linie, Fläche
     "sync": ("#00838f", "#d9f1f3"),
     "daten": ("#1565c0", "#dde9fb"),
     "modem": ("#e65100", "#ffe9d6"),
+    "leser": ("#795548", "#f3e9e4"),
     "belegt": ("#9e9e9e", "#f3f3f3"),
 }
 LEGENDE = [("3v3", "3V3"), ("gnd", "GND"), ("sccb", "SCCB (wie I²C)"), ("takt", "Takt: XCLK, PCLK"),
            ("sync", "VSYNC, HREF"), ("daten", "Daten D0–D7"), ("modem", "Modem A7670-HAT"),
+           ("leser", "Chipleser WL-134"),
            ("belegt", "belegt, frei lassen")]
 
 # Vom Board belegt (Schaltplan Waveshare) oder Strapping-Pins
@@ -53,12 +60,23 @@ BELEGT = {43: "Konsole (CH343)", 44: "Konsole (CH343)", 38: "RGB-LED", 37: "PSRA
           35: "PSRAM", 0: "BOOT-Taste", 45: "Strapping-Pin, frei lassen", 46: "Strapping-Pin, frei lassen",
           20: "USB D+", 19: "USB D−"}
 
+
+def vortestpins(datei):
+    """PIN_… aus dem Block PINS_VORTEST einer pins.h"""
+    teile = datei.read_text(encoding="utf-8").split("#if defined(PINS_VORTEST)", 1)
+    if len(teile) < 2:
+        raise SystemExit(f"Block PINS_VORTEST fehlt in {datei}")
+    block = teile[1].split("#elif", 1)[0]
+    return {m[1]: int(m[2]) for m in re.finditer(r"#define\s+PIN_(\w+)\s+(-?\d+)", block)}
+
+
 # Modem am Board (docs/15): Anschluss am HAT, GPIO, Name am Board, Hinweis
-MODEM = [("P2 RX (Modem empfängt)", 16, "HAT RX", "über 1 kΩ"),
-         ("P2 TX (Modem sendet)", 17, "HAT TX", "über 1 kΩ"),
-         ("P2 PWR", 11, "HAT PWR", "über 1 kΩ, High = Taste gedrückt (später)"),
-         ("TP1 RI (Litze anlöten)", 9, "HAT RI", "über 1 kΩ (später)"),
-         ("TP2 DTR (Litze anlöten)", 10, "HAT DTR", "über 1 kΩ (später)")]
+_M = vortestpins(MODEM_H)
+MODEM = [("P2 RX (Modem empfängt)", _M["MODEM_TX"], "HAT RX", "über 1 kΩ"),
+         ("P2 TX (Modem sendet)", _M["MODEM_RX"], "HAT TX", "über 1 kΩ"),
+         ("P2 PWR", _M["MODEM_PWR"], "HAT PWR", "über 1 kΩ, High = Taste gedrückt"),
+         ("TP1 RI (Litze anlöten)", _M["MODEM_RI"], "HAT RI", "über 1 kΩ"),
+         ("TP2 DTR (Litze anlöten)", _M["MODEM_DTR"], "HAT DTR", "über 1 kΩ")]
 MODEM_GND = ("rechts", 21)
 
 TEXT = "#212121"
@@ -66,16 +84,18 @@ GRAU = "#757575"
 
 
 def kamerapins():
-    text = PINS_H.read_text(encoding="utf-8")
-    teile = text.split("#if defined(PINS_VORTEST)", 1)
-    if len(teile) < 2:
-        raise SystemExit(f"Block PINS_VORTEST fehlt in {PINS_H}")
-    block = teile[1].split("#elif", 1)[0]
-    pins = {m[1]: int(m[2]) for m in re.finditer(r"#define\s+PIN_(\w+)\s+(-?\d+)", block)}
+    pins = vortestpins(PINS_H)
     fehlt = [s for s in MODUL if s not in ("3V3", "GND", "RESET", "PWDN") and pins.get(s, -1) < 0]
     if fehlt:
         raise SystemExit(f"In {PINS_H} fehlen Pins für: {', '.join(fehlt)}")
     return pins
+
+
+def leserpin():
+    m = re.search(r"#define\s+PIN_LESER_RX\s+(\d+)", LESER_H.read_text(encoding="utf-8"))
+    if not m:
+        raise SystemExit(f"PIN_LESER_RX fehlt in {LESER_H}")
+    return int(m[1])
 
 
 def lage(gpio):
@@ -106,13 +126,15 @@ def belegung(pins):
             setzen(pins[s], GRUPPE[s], s, rest)
     for _, gpio, kurz, _ in MODEM:
         setzen(gpio, "modem", kurz, " · über 1 kΩ", True)
+    setzen(leserpin(), "leser", "Leser TXD", " · über Diode", True)
     for gpio, text in BELEGT.items():
         setzen(gpio, "belegt", "", text)
     return b
 
 
 class Svg:
-    def __init__(self):
+    def __init__(self, breite=297, hoehe=210):
+        self.breite, self.hoehe = breite, hoehe
         self.teile = []
 
     def text(self, x, y, s, gr=2.4, anker="start", fett=False, farbe=TEXT):
@@ -148,9 +170,9 @@ class Svg:
 
     def fertig(self):
         return ('<?xml version="1.0" encoding="UTF-8"?>\n'
-                '<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 297 210" '
-                'font-family="Helvetica, Arial, sans-serif">\n'
-                '<rect width="297" height="210" fill="#ffffff"/>\n' + "\n".join(self.teile) + "\n</svg>\n")
+                f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.breite}mm" height="{self.hoehe}mm" '
+                f'viewBox="0 0 {self.breite} {self.hoehe}" font-family="Helvetica, Arial, sans-serif">\n'
+                f'<rect width="{self.breite}" height="{self.hoehe}" fill="#ffffff"/>\n' + "\n".join(self.teile) + "\n</svg>\n")
 
 
 # ------------------------------------------------------------------ Board
@@ -281,7 +303,7 @@ def kamera(svg, pins):
 
 def modem(svg, y0):
     svg.text(152, y0, "Modem A7670E Cat-1/GNSS HAT", 3.4, fett=True)
-    svg.text(152, y0 + 3.8, "3,3-V-Pegel macht das HAT selbst. Erster Test nur mit GND, RX und TX, das Modem startet von selbst (docs/15).",
+    svg.text(152, y0 + 3.8, "3,3-V-Pegel macht das HAT selbst. Für den ersten Test reichen GND, RX, TX und PWR (docs/15).",
              2.1, farbe=GRAU)
     seite, n = MODEM_GND
     zeilen = [["P2 GND", f"{seite} {n}", "–", "gemeinsame Masse"]]
@@ -324,9 +346,9 @@ def hinweise(svg, y):
         "Steckbrett: 3V3 (links 1) und GND (links 22, rechts 1) je auf eine Schiene. Daran Kamera, RESET, PWDN "
         "und die zwei Pull-ups (Skizze rechts). SIOC an GPIO 2 genauso wie SIOD an GPIO 1.",
         "Nicht benutzen: GPIO 35–37 (PSRAM), 43/44 (Konsole über den CH343), 19/20 (USB), 38 (RGB-LED), "
-        "0 (BOOT-Taste), 45/46 (Strapping-Pins). 5V0 frei lassen.",
-        "Kabel kurz halten, vor allem XCLK und PCLK. Den Leitungstest macht die Firmware selbst "
-        "(Browser, firmware/kameratest/README.md).",
+        "0 (BOOT-Taste), 45/46 (Strapping-Pins).",
+        f"Chipleser an GPIO {leserpin()} nur über Diode und Widerstand: schaltplan_vortest.svg.",
+        "Kabel kurz halten, vor allem XCLK und PCLK. Leitungstest: firmware/kameratest.",
     ]
     skizze_unten = pullup_skizze(svg, 243, y - 3.4)
     for p in punkte:
@@ -337,12 +359,267 @@ def hinweise(svg, y):
     # Legende in zwei Reihen
     y = max(y, skizze_unten + 2.0) + 1.5
     for i, (gruppe, text) in enumerate(LEGENDE):
-        x = 152 + (i % 4) * 34
-        yy = y + (i // 4) * 4.6
+        x = 152 + (i % 5) * 27.5
+        yy = y + (i // 5) * 4.6
         linie, flaeche = FARBE[gruppe]
-        svg.rect(x, yy - 2.4, 3.2, 3.2, fill=flaeche, stroke=linie, sw=0.35, gestrichelt=gruppe == "modem")
+        svg.rect(x, yy - 2.4, 3.2, 3.2, fill=flaeche, stroke=linie, sw=0.35, gestrichelt=gruppe in ("modem", "leser"))
         svg.text(x + 4.4, yy, text, 2.3)
     return y + 9.2
+
+
+# ------------------------------------------------------------------ Schaltplan (A3)
+
+PLUS = "#ad1457"  # Akku +, bewusst anders als 3V3
+
+
+def schaltplan(pins):
+    """Ganze Schaltung am Steckbrett: Kamera links, ESP32 in der Mitte, Chipleser und Modem rechts.
+    Die Reihenfolge der Pins am ESP32 folgt der Schaltung, die Lage am Board steht als Nummer dabei."""
+    svg = Svg(420, 297)
+    rot, schwarz, braun, orange = (FARBE[g][0] for g in ("3v3", "gnd", "leser", "modem"))
+    svg.text(12, 14, "Vortest am Steckbrett: Schaltplan", 7, fett=True)
+    svg.text(408, 14, f"Stand {STAND}", 2.8, "end", farbe=GRAU)
+    svg.text(12, 21, "ESP32-S3 mit Kamera OV7670, Modem A7670E Cat-1/GNSS HAT und Chipleser WL-134 / ZC-134 · "
+                     "Lage der Pins am Board: pinbelegung_vortest.svg", 3.2, farbe=GRAU)
+
+    Y3, YG = 33, 192                      # Schienen
+    EL, ER, EO, EU = 178, 238, 45, 178    # ESP32
+
+    def pin(x, y, farbe):
+        svg.rect(x - 1.5, y - 1.5, 3, 3, fill="#ffffff", stroke=farbe, sw=0.4)
+
+    def knoten(x, y, farbe):
+        svg.kreis(x, y, 0.9, farbe, farbe)
+
+    def widerstand_h(x, y, text):
+        svg.rect(x - 5, y - 1.5, 10, 3, fill="#ffffff", stroke=TEXT, sw=0.4)
+        svg.text(x, y + 0.85, text, 2.3, "middle")
+
+    def widerstand_v(x, y, text):
+        svg.rect(x - 1.6, y - 4.5, 3.2, 9, fill="#ffffff", stroke=TEXT, sw=0.4)
+        svg.text(x + 3, y + 0.9, text, 2.8, fett=True)
+
+    def ort(gpio):
+        seite, nr = lage(gpio)
+        return f"{seite} {nr}"
+
+    # Schienen
+    svg.linie(80, Y3, 262, Y3, rot, 1.0)
+    svg.text(81, Y3 - 2, "3V3-Schiene (nur aus dem ESP32-Board)", 2.8, fett=True, farbe=rot)
+    svg.linie(80, YG, 410, YG, schwarz, 1.0)
+    svg.text(81, YG + 4.6, "GND-Schiene (gemeinsame Masse von Board, Kamera, Modem, Lesemodul und Akku)", 2.8,
+             fett=True, farbe=schwarz)
+
+    # ---- ESP32
+    svg.rect(EL, EO, ER - EL, EU - EO, fill="#f7f7f2", stroke="#616161", sw=0.5, rx=2)
+    xm = (EL + ER) / 2
+    svg.text(xm, 51.8, "Waveshare", 3.0, "middle", fett=True)
+    svg.text(xm, 55.8, "ESP32-S3-DEV-KIT-N8R8", 3.0, "middle", fett=True)
+    svg.linie(xm, Y3, xm, EO, rot, 0.6)
+    pin(xm, EO, rot)
+    knoten(xm, Y3, rot)
+    svg.text(xm + 3, EO - 2.6, "3V3 (links 1)", 2.6, farbe=rot)
+    svg.linie(xm, EU, xm, YG, schwarz, 0.6)
+    pin(xm, EU, schwarz)
+    knoten(xm, YG, schwarz)
+    svg.text(xm + 3, EU + 5.2, "GND (links 22, rechts 1 und 21)", 2.6, farbe=schwarz)
+    svg.text(xm, EU - 8.2, "Strom: USB-C vom Mac", 2.5, "middle", farbe=GRAU)
+    svg.text(xm, EU - 4.8, "Pin 5V0 frei lassen", 2.5, "middle", farbe=GRAU)
+
+    # ---- Kamera: 18 Stifte, Leitungen gerade zum ESP32
+    reihen = ["3V3", "RESET", "SIOC", "SIOD", "VSYNC", "HREF", "PCLK", "XCLK",
+              "D7", "D6", "D5", "D4", "D3", "D2", "D1", "D0", "PWDN", "GND"]
+    assert sorted(reihen) == sorted(MODUL)
+    KL, KR, dy = 14, 72, 7.0
+    yk = {s: 51 + i * dy for i, s in enumerate(reihen)}
+    svg.rect(KL, EO, KR - KL, EU - EO, fill="#f7f7f2", stroke="#616161", sw=0.5, rx=2)
+    svg.text(KL + 4, 53, "Kamera OV7670", 3.4, fett=True)
+    svg.text(KL + 4, 57.2, "ohne FIFO, 2 × 9 Stifte", 2.6, farbe=GRAU)
+    svg.kreis(KL + 19, 112, 12, "#ffffff", "#616161", 0.5)
+    svg.kreis(KL + 19, 112, 7.5, "#e3e6e8", "#616161", 0.4)
+    svg.kreis(KL + 19, 112, 3, "#263238", "#263238")
+    svg.text(KL + 4, EU - 8.2, "Zahl am Stift: Nr. der", 2.3, farbe=GRAU)
+    svg.text(KL + 4, EU - 5.0, "Leiste, Aufdruck prüfen", 2.3, farbe=GRAU)
+    for s, y in yk.items():
+        farbe = FARBE[GRUPPE[s]][0]
+        pin(KR, y, farbe)
+        svg.text(KR, y + 0.7, str(MODUL.index(s) + 1), 1.8, "middle")
+        svg.text(KR - 3, y + 1, s, 2.8, "end", fett=True, farbe=farbe)
+        if s in ("3V3", "RESET", "PWDN", "GND"):
+            continue
+        svg.linie(KR + 1.5, y, EL - 1.5, y, farbe, 0.5)
+        pin(EL, y, farbe)
+        svg.text(EL + 3, y + 1, f"GPIO {pins[s]}", 2.8, fett=True, farbe=farbe)
+        svg.text(EL + 17, y + 1, ort(pins[s]), 2.3, farbe=GRAU)
+    xv = 84
+    for oben, unten, schiene, farbe in (("3V3", "RESET", Y3, rot), ("GND", "PWDN", YG, schwarz)):
+        svg.linie(KR + 1.5, yk[oben], xv, yk[oben], farbe, 0.5)
+        svg.linie(KR + 1.5, yk[unten], xv, yk[unten], farbe, 0.5)
+        svg.linie(xv, yk[unten], xv, schiene, farbe, 0.5)
+        knoten(xv, yk[oben], farbe)
+        knoten(xv, schiene, farbe)
+    svg.text(xv + 2.5, yk["RESET"] + 1, "High = läuft", 2.3, farbe=GRAU)
+    svg.text(xv + 2.5, yk["PWDN"] + 1, "Low = an", 2.3, farbe=GRAU)
+    # Pull-ups. SIOD kreuzt SIOC mit einem Bogen (keine Verbindung)
+    gruen = FARBE["sccb"][0]
+    for s, x in (("SIOC", 118), ("SIOD", 142)):
+        y = yk[s]
+        svg.linie(x, Y3, x, 41.5, rot, 0.5)
+        widerstand_v(x, 46, "4,7 kΩ")
+        if s == "SIOC":
+            svg.linie(x, 50.5, x, y, gruen, 0.5)
+        else:
+            yq = yk["SIOC"]
+            svg.pfad(f"M{x},50.5 V{yq - 1.6} a1.6,1.6 0 0 1 0,3.2 V{y}", gruen, 0.5)
+        knoten(x, Y3, rot)
+        knoten(x, y, gruen)
+    svg.text(128, yk["XCLK"] - dy / 2 + 0.9, "XCLK und PCLK so kurz wie möglich", 2.3, "middle", farbe=GRAU)
+
+    # ---- Chipleser rechts oben
+    gpio = leserpin()
+    yt = 62
+    LL, LR = 306, 350
+    svg.rect(LL, 42, LR - LL, 44, fill="#f7f7f2", stroke="#616161", sw=0.5, rx=2)
+    svg.text(LL + 4, 48.5, "Chipleser (Lesemodul)", 3.2, fett=True)
+    svg.text(LL + 4, 52.6, "ZC-134 / WL-134, Stecker J1", 2.6, farbe=GRAU)
+    pin(ER, yt, braun)
+    svg.text(ER - 3, yt + 1, f"GPIO {gpio}", 2.8, "end", fett=True, farbe=braun)
+    svg.text(ER - 17, yt + 1, ort(gpio), 2.3, "end", farbe=GRAU)
+    svg.linie(ER + 1.5, yt, 276, yt, braun, 0.5)
+    svg.pfad(f"M276,{yt - 3} v6 l6,-3 z", TEXT, 0.45)
+    svg.pfad(f"M282,{yt - 3} v6", TEXT, 0.8)                       # Kathode zum Modul
+    svg.linie(282, yt, LL - 1.5, yt, braun, 0.5)
+    svg.text(279, yt - 5, "BAT85", 2.8, "middle", fett=True)
+    svg.text(279, yt + 6.8, "Ring (Kathode)", 2.4, "middle")
+    svg.text(279, yt + 10, "zum Modul", 2.4, "middle")
+    xk = 258
+    svg.linie(xk, Y3, xk, 41.5, rot, 0.5)
+    widerstand_v(xk, 46, "10 kΩ")
+    svg.linie(xk, 50.5, xk, yt, braun, 0.5)
+    knoten(xk, Y3, rot)
+    knoten(xk, yt, braun)
+    svg.text(xk, yt + 4.8, "hier messen:", 2.4, "middle", farbe=braun)
+    svg.text(xk, yt + 8, "ca. 3,3 V in Ruhe", 2.4, "middle", farbe=braun)
+    pin(LL, yt, braun)
+    svg.text(LL, yt + 0.7, "4", 1.9, "middle")
+    svg.text(LL + 3, yt + 1, "TXD", 2.8, fett=True, farbe=braun)
+    svg.text(LL + 3, yt + 8.5, "Stift 3, 5 (RXD), 6 frei", 2.3, farbe=GRAU)
+    yv, yl = yt, 78
+    for y, nr, name, farbe in ((yv, 2, "VCC 5–9 V", PLUS), (yl, 1, "GND", schwarz)):
+        pin(LR, y, farbe)
+        svg.text(LR, y + 0.7, str(nr), 1.9, "middle")
+        svg.text(LR - 3, y + 1, name, 2.8, "end", fett=True, farbe=farbe)
+    # Antenne darunter
+    for i in range(3):
+        svg.rect(LL + 4 + i * 1.2, 92 + i * 1.2, 18 - i * 2.4, 18 - i * 2.4, stroke=braun, sw=0.35, rx=1.5)
+    for x in (LL + 11, LL + 15):
+        svg.linie(x, 86, x, 92, braun, 0.45)
+    svg.text(LL + 25, 98, "Antenne 97 × 97 mm an J3", 2.5)
+    svg.text(LL + 25, 101.4, "mindestens 30 cm weg vom Steckbrett", 2.3, farbe=GRAU)
+    # Schalter, Sicherung, Akku
+    svg.linie(LR + 1.5, yv, 358, yv, PLUS, 0.5)
+    svg.linie(358.6, yv - 0.4, 365.8, yv - 3.4, TEXT, 0.5)
+    for x in (358, 366.5):
+        svg.kreis(x, yv, 0.7, "#ffffff", TEXT, 0.35)
+    svg.text(361.5, yv - 5, "Schalter", 2.4, "middle")
+    svg.linie(367.2, yv, 373, yv, PLUS, 0.5)
+    svg.rect(373, yv - 1.6, 10, 3.2, fill="#ffffff", stroke=TEXT, sw=0.4)
+    svg.linie(373, yv, 383, yv, TEXT, 0.3)
+    svg.text(379.5, yv - 5, "Sicherung 0,5 A", 2.4, "middle")
+    svg.pfad(f"M383,{yv} H392 V68", PLUS, 0.5)
+    svg.rect(372, 68, 38, 15, fill="#ffffff", stroke="#616161", sw=0.4, rx=1.5)
+    svg.text(394, 71.6, "+", 3.4, fett=True, farbe=PLUS)
+    svg.text(391, 75.4, "eigener Akku: 8-V-Ausgang der", 2.3, "middle")
+    svg.text(391, 78.6, "NP-F-Platte oder 9-V-Block", 2.3, "middle")
+    svg.text(394, 82.2, "−", 3.4, fett=True, farbe=schwarz)
+    svg.text(374, 72, "nie 12 V", 2.4, fett=True, farbe=PLUS)
+    xg = 406
+    svg.pfad(f"M391,83 V88 H{xg} V{YG}", schwarz, 0.5)
+    svg.pfad(f"M{LR + 1.5},{yl} H362 V88 H391", schwarz, 0.5)
+    knoten(391, 88, schwarz)
+    knoten(xg, YG, schwarz)
+
+    # ---- Modem rechts unten
+    ML, MR, MO, MU = 306, 366, 113, 178
+    svg.rect(ML, MO, MR - ML, MU - MO, fill="#f7f7f2", stroke="#616161", sw=0.5, rx=2)
+    svg.text(MR - 3, MO + 5.2, "Modem A7670E", 3.2, "end", fett=True)
+    svg.text(MR - 3, MO + 8.8, "Cat-1/GNSS HAT", 2.6, "end", farbe=GRAU)
+    svg.text(MR - 3, MU - 8.2, "LTE-Antenne vor dem Einschalten", 2.3, "end", farbe=GRAU)
+    svg.text(MR - 3, MU - 5.0, "P2 5V und VBAT frei", 2.3, "end", farbe=GRAU)
+    beschr = {"P2 RX": "Modem empfängt", "P2 TX": "Modem sendet", "P2 PWR": "High = Taste gedrückt",
+              "TP1 RI": "Litze anlöten", "TP2 DTR": "Litze anlöten"}
+    for i, (hat, g, _, _) in enumerate(MODEM):
+        y = 125.5 + i * 8
+        name = hat.split(" (")[0]
+        pin(ER, y, orange)
+        svg.text(ER - 3, y + 1, f"GPIO {g}", 2.8, "end", fett=True, farbe=orange)
+        svg.text(ER - 17, y + 1, ort(g), 2.3, "end", farbe=GRAU)
+        svg.linie(ER + 1.5, y, ML - 1.5, y, orange, 0.5)
+        widerstand_h(272, y, "1 kΩ")
+        pin(ML, y, orange)
+        svg.text(ML + 3, y + 1, name, 2.8, fett=True, farbe=orange)
+        svg.text(ML + 17, y + 1, beschr[name], 2.3, farbe=GRAU)
+    yg = 125.5 + len(MODEM) * 8
+    pin(ML, yg, schwarz)
+    svg.text(ML + 3, yg + 1, "P2 GND", 2.8, fett=True, farbe=schwarz)
+    svg.pfad(f"M{ML - 1.5},{yg} H294 V{YG}", schwarz, 0.5)
+    knoten(294, YG, schwarz)
+    svg.linie(MR, 140, 374, 140, PLUS, 0.8)
+    svg.text(MR - 3, 141, "USB-C", 2.8, "end", fett=True, farbe=PLUS)
+    svg.rect(374, 131, 27, 18, fill="#ffffff", stroke="#616161", sw=0.4, rx=1.5)
+    svg.text(387.5, 136.5, "USB-Netzteil", 2.6, "middle", fett=True)
+    svg.text(387.5, 140.6, "5 V, mind. 2 A", 2.4, "middle")
+    svg.text(387.5, 144.6, "Kabel A auf C", 2.4, "middle")
+
+    # ---- unten: Hinweise, Module, Reihenfolge
+    def liste(x, y, titel, punkte, breite, nummern=False):
+        svg.text(x, y, titel, 3.8, fett=True)
+        y += 6.4
+        for i, s in enumerate(punkte, 1):
+            for k, z in enumerate(textwrap.wrap(s, breite)):
+                if k == 0:
+                    svg.text(x, y, f"{i}." if nummern else "•", 3.0)
+                svg.text(x + 4.5, y, z, 3.0)
+                y += 4.3
+            y += 1.5
+        return y
+
+    svg.linie(12, 202, 408, 202, "#bdbdbd", 0.25)
+    liste(14, 209, "Kamera und Modem", [
+        "Punkt auf einer Kreuzung = verbunden, Bogen = nicht verbunden. Die 4,7 kΩ zweigen zur 3V3-Schiene ab, "
+        "sie liegen nicht in der Leitung.",
+        "GND-Kabel der Kamera fest stecken: Saß es lose, kam nur Rauschen.",
+        "Modem: Nano-SIM nur ohne Strom einstecken. Vor dem Abziehen des Netzteils mit AT+CPOF ausschalten "
+        "(modemtest: !aus).",
+        "PWR nie ohne die 1 kΩ anschließen. TP1 und TP2 sind Lötpunkte auf dem HAT, Lage in docs/15.",
+        "Der Verbindungstest (Web-App) läuft über WLAN und braucht das Modem nicht. Es darf angeschlossen bleiben.",
+    ], 78)
+    svg.text(146, 209, "Anschlüsse der Lesemodule", 3.8, fett=True)
+    zeilen = [["Masse", "GND", "J1 Stift 1", "Stift 8"],
+              ["Strom", "VCC", "J1 Stift 2", "Stift 9"],
+              ["Daten", "TXD", "J1 Stift 4", "Stift 5"],
+              ["Antenne", "ANT", "J3 Stift 7, 8", "Stift 1, 2 mit 2,2 nF"]]
+    unten = tabelle(svg, 146, 212, [("", 17), ("Signal", 15), ("ZC-134", 27), ("FK-134H", 39)], zeilen,
+                    ["gnd", "3v3", "leser", "leser"], 6.0, 3.0)
+    y = unten + 5.5
+    for z in textwrap.wrap("Beim ZC-134 ist nicht beschriftet, welches Ende von J1 Stift 1 ist. Das erst stromlos bestimmen "
+                           "(firmware/tischtest/README.md), verpolt geht das Modul kaputt. Nur eines der beiden Module "
+                           "anschließen.", 66):
+        svg.text(146, y, z, 3.0)
+        y += 4.3
+    liste(256, 209, "Chipleser anschließen, in dieser Reihenfolge", [
+        f"ESP32 vom USB trennen, Schalter des Moduls aus. Diode, 10 kΩ, GND und Akku verdrahten, GPIO {gpio} noch offen lassen.",
+        "USB an den ESP32, dann das Modul einschalten. Am Knoten zwischen Diode und 10 kΩ gegen GND messen: ca. 3,3 V. "
+        "Über 3,6 V nicht anschließen, dann fehlt die Diode oder sie ist verpolt.",
+        f"Erst jetzt den Knoten an GPIO {gpio} ({ort(gpio)}).",
+        "Konsole: „chip roh an“, Testchip an die Antenne halten. Es müssen 30 Bytes je Lesung kommen.",
+        "Antenne nicht auf Metall und weg von Kamera, Mac und Netzteilen. Ihr Feld kann das Kamerabild stören: "
+        "mit dem Leser an und aus vergleichen.",
+    ], 96, True)
+    svg.text(12, 291, "Pins aus der Firmware: kameratest/src/pins.h, modemtest/src/pins.h, verbindungstest/src/pins_leser.h. "
+                      "Chipleser wie in der Napfstation (Variante A), Stiftbelegung der Module laut Händler. "
+                      "Erzeugt mit hardware/pinbelegung_vortest.py.", 2.3, farbe=GRAU)
+    return svg
 
 
 def main():
@@ -352,15 +629,17 @@ def main():
     svg.text(10, 12, "Vortest am Steckbrett: Pinbelegung", 6, fett=True)
     svg.text(287, 12, f"Stand {STAND}", 2.4, "end", farbe=GRAU)
     svg.text(10, 18, "Waveshare ESP32-S3-DEV-KIT-N8R8 von oben (Antenne oben, USB-C unten) · Kamera OV7670 "
-                     "ohne FIFO · Modem A7670E Cat-1/GNSS HAT", 2.8, farbe=GRAU)
+                     "ohne FIFO · Modem A7670E Cat-1/GNSS HAT · Chipleser WL-134", 2.8, farbe=GRAU)
     board(svg, b)
     unten = kamera(svg, pins)
-    unten = modem(svg, unten + 7.5)
+    unten = modem(svg, unten + 6.5)
     hinweise(svg, unten + 5.5)
     svg.text(10, 204, "Quellen: Kamerapins aus firmware/kameratest/src/pins.h (PINS_VORTEST), Stiftleisten aus dem "
                       "Schaltplan von Waveshare (P1 links, P2 rechts, Nr. 1 an der Antenne), Modem aus docs/15. "
                       "Erzeugt mit hardware/pinbelegung_vortest.py.", 1.9, farbe=GRAU)
     AUSGABE.write_text(svg.fertig(), encoding="utf-8")
+    AUSGABE_PLAN.write_text(schaltplan(pins).fertig(), encoding="utf-8")
+    print(f"{AUSGABE_PLAN.name} geschrieben, Leser an GPIO {leserpin()}")
     print(f"{AUSGABE.name} geschrieben: {len(b)} Pins beschriftet, Kamera aus {PINS_H.relative_to(HIER.parent)}")
 
 

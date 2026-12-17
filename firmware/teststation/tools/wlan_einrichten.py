@@ -1,4 +1,5 @@
-"""WLAN für das Update über WLAN auf der Station einrichten (README „Update über WLAN“).
+"""WLAN auf dem ESP32 einrichten: Teststation (README „Update über WLAN“) oder
+Verbindungstest der Falle (firmware/verbindungstest/README.md).
 
 Fragt WLAN-Name und Passwort ab (das Passwort verdeckt) und schickt beides über USB an
 die Station. Das Passwort steht danach nur im NVS des ESP32, nicht im Terminal, nicht in
@@ -62,7 +63,8 @@ def main() -> None:
     print(senden(s, f"wlan passwort {passwort}"))
     print(senden(s, "wlan"))
     s.close()
-    print("Fertig. In der App: Live › ⋯ › Update über WLAN, oder update in der Konsole.")
+    print("Fertig. Teststation: in der App Live › ⋯ › Update über WLAN, oder update in der Konsole.")
+    print("Verbindungstest: verbindet sich jetzt selbst, Zustand mit status im seriellen Monitor.")
 
 
 if __name__ == "__main__":
