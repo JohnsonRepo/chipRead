@@ -60,9 +60,11 @@ G_B, G_H, G_Z0 = 358, 363, -9.5
 # Rev. 30 bis 32: 346 x 253,5, seit Rev. 33 ist der Wickelraum 3 statt 2 mm tief)
 NS_X = 575                   # Ebene zwischen den Lüftungsspalten bei 550 und 600 mm
 NS_B, NS_H, NS_ZM = 347, 254.5, 115.25
-# Zweiter Wickelrahmen zum Testen (15.12.2026): innen 30 statt 25 cm hoch, Breite gleich.
-# Passt nicht in die Falle, nur für den Teststand (wickelrahmen_3mf.py --innen-h 300)
+# Zweiter Wickelrahmen zum Testen (15.12.2026): innen 30 statt 25 cm hoch, seit 17.12.2026
+# auch 23 mm breiter (Wunsch des Entwicklers; wickelrahmen_3mf.py --innen-h 300 --breiter 23).
+# Passt so nicht in die Falle (innen 25 cm hoch)
 TEST_H = NS_H + 50
+TEST_B = NS_B + 23
 
 TELEGRAMM_MS = 128 / (134.2e3 / 32) * 1e3
 
@@ -153,10 +155,10 @@ def main():
         for d in (10, 15, 20)))
     print('Napfspule Rev. 30: {} x {} mm Drahtmitte, Mitte {} mm hoch, N = {:.1f} für 570 µH '
           '(mit dem LCR-Meter abgleichen)'.format(NS_B, NS_H, NS_ZM, napfspule().N))
-    t, n = rahmen(0, NS_B, TEST_H, 0), rahmen(0, NS_B, NS_H, 0)
+    t, n = rahmen(0, TEST_B, TEST_H, 0), rahmen(0, NS_B, NS_H, 0)
     achse = lambda a, d: abs(a.feld(np.array([[d * 10 * MM, 0.0, 0.0]]))[0][0])
-    print('Testrahmen 30 cm (nicht in der Falle): {} x {} mm Drahtmitte, N = {:.1f} für 570 µH; '
-          'Feld auf der Achse bei gleichem Strom relativ zur Napfspule: '.format(NS_B, TEST_H, t.N) + ', '.join(
+    print('Testrahmen 30 cm, 23 mm breiter (nicht in der Falle): {} x {} mm Drahtmitte, N = {:.1f} für 570 µH; '
+          'Feld auf der Achse bei gleichem Strom relativ zur Napfspule: '.format(TEST_B, TEST_H, t.N) + ', '.join(
               '{} {:.0f} %'.format('Mitte' if d == 0 else '{} cm'.format(d), 100 * achse(t, d) / achse(n, d))
               for d in (0, 5, 10, 15, 20)))
     print()

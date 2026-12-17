@@ -757,8 +757,10 @@ def verschraubung(kf, b, ev):
         sl, sh = aabb(teile['Schraube_Wickelrahmen_' + lage])
         ml, mh = aabb(teile['Mutter_Wickelrahmen_' + lage])
         tv, th = teile[vorn], teile[hinten]
-        # Die hintere Ecke überbrückt den Stoß der vorderen Lage (bei y = 0) auf Höhe der Schraube
-        bruecke = all(im_teil(th, {'x': kx1 + 1.0, 'y': dy, 'z': cz}) for dy in (-1.0, 1.0))
+        # Die hintere Ecke überbrückt den Stoß der vorderen Lage (bei y = sr_ju bzw. sr_jo, 0
+        # außer beim breiteren Rahmen) auf Höhe der Schraube
+        jv = ev(kf.sr_stoss(1, lage, False)[0])
+        bruecke = all(im_teil(th, {'x': kx1 + 1.0, 'y': jv + dy, 'z': cz}) for dy in (-1.0, 1.0))
         senk_x = ev('sr_senk_x')
         klemmt = im_teil(tv, {'x': senk_x + 2.0, 'y': cy, 'z': cz + 2.5}) and \
             im_teil(th, {'x': kx1 + 1.0, 'y': cy, 'z': cz + 2.5})

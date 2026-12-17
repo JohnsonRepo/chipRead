@@ -30,6 +30,10 @@ Aufruf:  python3 wickelrahmen_3mf.py          (braucht: pip install manifold3d n
            die Falle (innen 25 cm hoch). Was länger ist als die Platte breit, liegt
            diagonal; die Abdeckstreifen (278/270,5 mm) kommen dann auf eine eigene
            dritte Platte (AUSLAGERN), damit jede Lage auf eine Platte passt.
+         python3 wickelrahmen_3mf.py --innen-h 300 --breiter 23
+           derselbe Rahmen 23 mm breiter (17.12.2026, sr_breiter, je Seite 11,5 mm weiter
+           außen, Stöße oben und unten 11,5 mm aus der Mitte): druck/Wickelrahmen_30cm_
+           23mm_breiter_Druckteile.3mf und …_Platten.svg. Das ist der aktuelle 30-cm-Rahmen.
 Nach jeder Änderung am Wickelrahmen neu erzeugen. Öffnen in Bambu Studio mit
 Datei > Projekt öffnen (oder Doppelklick), dann bleiben die Platten erhalten. Die Datei
 enthält keine Drucker- oder Filamenteinstellungen, nur je Objekt die Abweichungen in
@@ -722,11 +726,12 @@ def lesen_pruefen(pfad, objekte, platten):
 
 def rahmen_pruefen(kf, b, ev, werte):
     """Die Prüfungen des Rahmens aus pruefen.py (Überhang in Schnitten, Feder in Nut,
-    Klebeflächen, Schwalbenschwänze und Stifte). Ausgabe nur bei Fehlern."""
+    Klebeflächen, Schwalbenschwänze und Stifte, seit 17.12.2026 auch Schrauben und
+    Bohrlehre). Ausgabe nur bei Fehlern."""
     text = io.StringIO()
     with contextlib.redirect_stdout(text):
         fehler = (pruefen.wickelrahmen_druck(b, werte) + pruefen.klebeflaechen(b, werte)
-                  + pruefen.steckverbindungen(kf, b, ev))
+                  + pruefen.steckverbindungen(kf, b, ev) + pruefen.verschraubung(kf, b, ev))
     if fehler:
         print(text.getvalue())
         sys.exit('{} Fehler in den Prüfungen des Wickelrahmens'.format(fehler))
@@ -737,23 +742,38 @@ def main():
     ap.add_argument('--innen-h', type=float, default=None,
                     help='Innenhöhe in mm, aus der der Rahmen folgt (Modell: innen_h = 250). '
                          'Für einen zweiten, höheren Rahmen außerhalb der Falle, z. B. 300')
+    ap.add_argument('--breiter', type=float, default=None,
+                    help='Rahmen so viele mm breiter (sr_breiter, je Seite die Hälfte weiter außen in der '
+                         'Vertiefung; Modell 0). Für den 30-cm-Rahmen 23 (17.12.2026)')
     arg = ap.parse_args()
     kf = pruefen.laden()
-    basis = next(e for e in kf.PARAMETER if e[0] == 'innen_h')
-    datei, vorschau_datei, zusatz = DATEI, VORSCHAU, ''
-    if arg.innen_h is not None and abs(arg.innen_h - float(basis[1].split()[0])) > 1e-9:
-        kf.PARAMETER = [('innen_h', '{:g} mm'.format(arg.innen_h)) + tuple(e[2:])
-                        if e[0] == 'innen_h' else e for e in kf.PARAMETER]
-        marke = '{:g}cm'.format(arg.innen_h / 10).replace('.', ',')
-        datei = DATEI.replace('Wickelrahmen_', 'Wickelrahmen_{}_'.format(marke))
-        vorschau_datei = VORSCHAU.replace('Wickelrahmen_', 'Wickelrahmen_{}_'.format(marke))
-        zusatz = ' {}'.format(marke.replace('cm', ' cm'))
+
+    def setzen(name, wert):
+        basis = next(e for e in kf.PARAMETER if e[0] == name)
+        if wert is None or abs(wert - float(basis[1].split()[0])) <= 1e-9:
+            return False
+        kf.PARAMETER = [(name, '{:g} mm'.format(wert)) + tuple(e[2:]) if e[0] == name else e
+                        for e in kf.PARAMETER]
+        return True
+
+    marken, zusatz = [], ''
+    if setzen('innen_h', arg.innen_h):
+        marken.append('{:g}cm'.format(arg.innen_h / 10).replace('.', ','))
+        zusatz += ' ' + marken[-1].replace('cm', ' cm')
+    if setzen('sr_breiter', arg.breiter):
+        marken.append('{:g}mm_breiter'.format(arg.breiter).replace('.', ','))
+        zusatz += '{} {:g} mm breiter'.format(',' if zusatz else '', arg.breiter).replace('.', ',')
+    datei, vorschau_datei = DATEI, VORSCHAU
+    if marken:
+        datei = DATEI.replace('Wickelrahmen_', 'Wickelrahmen_{}_'.format('_'.join(marken)))
+        vorschau_datei = VORSCHAU.replace('Wickelrahmen_', 'Wickelrahmen_{}_'.format('_'.join(marken)))
     ev, werte = pruefen.auswerter(kf)
     b = pruefen.modell(kf, ev)
     titel = 'Wickelrahmen{} Napfspule Rev. {}'.format(zusatz, kf.REVISION)
     rahmen_pruefen(kf, b, ev, werte)
     netze = {}
-    print('{}: innen_h {:g} mm, Netze aus dem Modell'.format(titel, werte['innen_h']))
+    print('{}: innen_h {:g} mm, sr_breiter {:g} mm, Netze aus dem Modell'.format(
+        titel, werte['innen_h'], werte['sr_breiter']))
     for name, teil in b.teile.items():
         if not art(name):
             continue

@@ -435,6 +435,12 @@ REVISION = 40                 # bei jeder Änderung hochzählen
 #     Füße (Oberseite unten) ohne Stützen; die Durchlässe der Testbox sind oben spitz.
 #     testbox_3mf.py schreibt die Druckteile der Testbox als Bambu-Studio-Projekt und prüft
 #     Überhang und Halt Schicht für Schicht.
+#     Nachtrag 17.12.2026 (Vorgabe des Entwicklers: der 30-cm-Wickelrahmen 23 mm breiter, die
+#     Falle bleibt): Parameter sr_breiter (Standard 0), die Seitenschenkel rücken je Seite
+#     sr_breiter / 2 nach außen. Damit die lange hintere Ecke oben und unten auf den A1 passt
+#     (sonst 254,5 mm), liegen die Stöße oben und unten bei sr_jo bzw. sr_ju (= ±sr_breiter / 2)
+#     statt in der Mitte, Stifte, Schraube und hinterer Stoß gehen mit. Mit sr_breiter = 0
+#     ändert sich nichts. wickelrahmen_3mf.py --innen-h 300 --breiter 23.
 
 BAURAUM_MM = 256.0            # Bambu Lab A1
 EPS = 1e-6                    # cm
@@ -572,6 +578,7 @@ PARAMETER = [
     ('sr_rippe',        '10 mm',   'mm', 'Rippe an den Seitenschenkeln (Rev. 36): steht vor dem Kanal so weit über die Außenseite des Rahmens nach außen in die Vertiefung, steift den Rahmen in seiner Ebene aus'),
     ('sr_rippe_fase',   '3 mm',    'mm', 'Rippe: äußere Ecken oben und unten so weit gefast (keine Spitze für die Hand, Oberholm frei)'),
     ('sr_luft',         '0.5 mm',  'mm', 'Wickelrahmen: Luft zu Holz und Polycarbonat und zum Grund der Spulennuten in den Oberholmen'),
+    ('sr_breiter',      '0 mm',    'mm', 'Wickelrahmen so viel breiter (y), je Seite die Hälfte weiter außen in der Vertiefung (17.12.2026, für den 30-cm-Rahmen: wickelrahmen_3mf.py --breiter 23); 0 = Falle wie gezeichnet'),
     ('sr_radius',       '3 mm',    'mm', 'Wickelrahmen: Biegeradius der Wicklung an den Ecken (Kanalgrund gerundet)'),
     ('sr_steg_fase',    '1 mm',    'mm', 'Steg unter dem Dach: Unterkanten vorn und hinten gefast (liegen beim Druck auf dem Bett; bis Rev. 36 hinten R 1,5 an der Klebezunge)'),
     ('sr_ende_ab',      '6 mm',    'mm', 'Spulenenden verlassen den Kanal am rechten Schenkel so weit unter dem Oberholm'),
@@ -913,7 +920,7 @@ ABGELEITET = [
     ('sr_kx0',      'ns_x - ns_t / 2',              'Wickelkanal vorn (x)'),
     ('sr_kx1',      'ns_x + ns_t / 2',              'Wickelkanal hinten (x), zugleich Trennfläche der beiden Lagen des Rahmens'),
     ('bn_t',        'nut_t + sr_d + 2 * sr_luft',   'Spulennuten tief (Boden von oben, Oberholme von unten): unter bzw. über der Seitenwandnut Platz für den Rahmen'),
-    ('sr_iy',       'nut_y1 + sr_luft',             'Wickelrahmen innen an den Seiten (|y|): in der Vertiefung, neben der Seitenwandnut'),
+    ('sr_iy',       'nut_y1 + sr_luft + sr_breiter / 2', 'Wickelrahmen innen an den Seiten (|y|): in der Vertiefung, neben der Seitenwandnut (sr_breiter / 2 weiter außen)'),
     ('sr_y',        'sr_iy + sr_d',                 'Wickelrahmen außen (|y|)'),
     ('sr_ry',       'sr_y + sr_rippe',              'Rippe an den Seitenschenkeln außen (|y|), in der Vertiefung (Rev. 36)'),
     ('bn_y',        'sr_y + sr_luft',               'Spulennuten in voller Breite bis hier (|y|), dahinter das runde Ende (Fräser)'),
@@ -938,6 +945,8 @@ ABGELEITET = [
     ('sr_stift_zo', '(sr_sz0 + nw_oi) / 2',         'Steckstifte oben (z): Mitte der Fläche unter dem Kanalgrund'),
     ('sr_stift_dl', 'sr_stift_d + 2 * sr_stift_spiel', 'Loch für die Steckstifte, Ø'),
     ('sr_schr_y',   '2 * sr_stift_a',               'Schrauben oben und unten (|y|, Rev. 38): mittig zwischen den beiden Stiften neben dem Stoß der vorderen Lage, unten links (+), oben rechts (-)'),
+    ('sr_ju',       '-sr_breiter / 2',              'Stoß der vorderen Lage unten (y): in der Mitte; ist der Rahmen breiter (sr_breiter), so weit nach rechts, damit die lange hintere Ecke unten rechts so lang bleibt und auf den A1 passt (Stifte, Schraube und hinterer Stoß folgen)'),
+    ('sr_jo',       'sr_breiter / 2',               'Stoß der vorderen Lage oben (y): in der Mitte, beim breiteren Rahmen ebenso nach links (lange hintere Ecke oben links)'),
     ('sr_mu_x0',    'sr_x1 - sr_mu_t',              'Grund der Mutterntasche (x), dort liegt die Mutter an'),
     ('sr_kopf_x',   'sr_mu_x0 + sr_mu_m + sr_schr_ueber - sr_schr_l', 'Oberseite des Schraubenkopfs (x, Rev. 39): Spitze sr_schr_ueber über der Mutter; M3 x 16 eine Schicht unter der Vorderseite, M3 x 12 4,2 mm'),
     ('sr_senk_x',   'sr_kopf_x - sr_schicht',       'Beginn der Senkung (x, Ø sr_senk_d), davor die Bohrung Ø sr_senk_d ab der Vorderseite (Rev. 39)'),
@@ -2072,10 +2081,12 @@ def sr_stoss(vz, lage, hinten):
     """Stöße einer Rahmenecke als Ausdrücke: (y des Stoßes oben bzw. unten, z
     des Stoßes an der Seite). Vordere Lage in der Mitte bzw. bei sr_zm,
     hintere daneben (Rev. 32): an den Seiten um sr_versatz, oben und unten
-    seit Rev. 38 um sr_versatz_ou (bis Rev. 37 auch sr_versatz)."""
+    seit Rev. 38 um sr_versatz_ou (bis Rev. 37 auch sr_versatz). Oben und unten
+    liegt der Stoß der vorderen Lage bei sr_jo bzw. sr_ju (0, beim breiteren
+    Rahmen um sr_breiter / 2 daneben, 17.12.2026)."""
     if not hinten:
-        return '0 mm', 'sr_zm'
-    return ('-sr_versatz_ou' if lage == 'oben' else 'sr_versatz_ou',
+        return 'sr_jo' if lage == 'oben' else 'sr_ju', 'sr_zm'
+    return ('sr_jo - sr_versatz_ou' if lage == 'oben' else 'sr_ju + sr_versatz_ou',
             'sr_zm + sr_versatz' if vz > 0 else 'sr_zm - sr_versatz')
 
 
@@ -2253,10 +2264,10 @@ def sr_stifte(b):
     dem Steg bzw. den Oberholmen."""
     w = b.wert
     out = []
-    for lage, z, ys in (('unten', 'sr_stift_zu', ['-sr_stift_e', '-sr_stift_a', 'sr_stift_a',
-                                                   'sr_schr_y + sr_stift_a', 'sr_stift_e']),
-                        ('oben', 'sr_stift_zo', ['-sr_stift_e', '-(sr_schr_y + sr_stift_a)', '-sr_stift_a',
-                                                 'sr_stift_a', 'sr_stift_e'])):
+    for lage, z, ys in (('unten', 'sr_stift_zu', ['-sr_stift_e', 'sr_ju - sr_stift_a', 'sr_ju + sr_stift_a',
+                                                   'sr_ju + sr_schr_y + sr_stift_a', 'sr_stift_e']),
+                        ('oben', 'sr_stift_zo', ['-sr_stift_e', 'sr_jo - (sr_schr_y + sr_stift_a)', 'sr_jo - sr_stift_a',
+                                                 'sr_jo + sr_stift_a', 'sr_stift_e'])):
         jv, jh = w(sr_stoss(1, lage, False)[0]), w(sr_stoss(1, lage, True)[0])
         for k, y in enumerate(ys):
             wy = w(y)
@@ -2274,7 +2285,8 @@ def sr_schrauben(b):
     der Stifte zum Kanal hin (unten tiefer, oben höher)."""
     w = b.wert
     out = []
-    for lage, y, z in (('unten', 'sr_schr_y', 'sr_stift_zu - sr_schr_dz'), ('oben', '-sr_schr_y', 'sr_stift_zo + sr_schr_dz')):
+    for lage, y, z in (('unten', 'sr_ju + sr_schr_y', 'sr_stift_zu - sr_schr_dz'),
+                       ('oben', 'sr_jo - sr_schr_y', 'sr_stift_zo + sr_schr_dz')):
         wy = w(y)
         jv, jh = w(sr_stoss(1, lage, False)[0]), w(sr_stoss(1, lage, True)[0])
         out.append((lage, y, z, 'Wickelrahmen_vorn_{}_{}'.format(lage, 'links' if wy > jv else 'rechts'),
