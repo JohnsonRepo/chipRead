@@ -589,8 +589,12 @@ def netz_xml(nr, k):
     return ''.join(zeilen)
 
 
-def schreiben_3mf(pfad, platten, titel):
-    """Bambu-Studio-Projekt: je Teil ein Objekt (Netz in 3D/Objects, Name, Platte)."""
+def schreiben_3mf(pfad, platten, titel, beschreibung=None):
+    """Bambu-Studio-Projekt: je Teil ein Objekt (Netz in 3D/Objects, Name, Platte).
+    beschreibung: Text für die Metadaten (testbox_3mf.py), sonst der des Wickelrahmens."""
+    if beschreibung is None:
+        beschreibung = ('Druckteile des Wickelrahmens, erzeugt mit '
+                        'cad/Kastenfalle/wickelrahmen_3mf.py aus Kastenfalle.py')
     objekte = []        # (id Netz, id Objekt, Lage, Transformation, Platte)
     for nr, p in enumerate(platten):
         ox, oy = platten_ursprung(nr, len(platten))
@@ -602,8 +606,7 @@ def schreiben_3mf(pfad, platten, titel):
               ' <metadata name="Application">BambuStudio-01.09.00.00</metadata>\n',
               ' <metadata name="BambuStudio:3mfVersion">1</metadata>\n',
               ' <metadata name="Title">{}</metadata>\n'.format(escape(titel)),
-              ' <metadata name="Description">Druckteile des Wickelrahmens, erzeugt mit '
-              'cad/Kastenfalle/wickelrahmen_3mf.py aus Kastenfalle.py</metadata>\n',
+              ' <metadata name="Description">{}</metadata>\n'.format(escape(beschreibung)),
               ' <resources>\n']
     for nid, oid, lage, _, _ in objekte:
         modell.append('  <object id="{}" p:UUID="{}" type="model">\n   <components>\n'

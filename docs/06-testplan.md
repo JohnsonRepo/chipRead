@@ -77,6 +77,14 @@ Zwei Testplatten mit von unten eingefräster Antenne: Platte R mit der gekauften
 
 28. **Wickelrahmen 30 cm gegen 25 cm** (Teststand, der 30-cm-Rahmen passt nicht in die Falle): Rahmen aus `Wickelrahmen_30cm_Druckteile.3mf` auf dem Wickelbrett 340 × 281 mm zusammenstecken und verkleben wie den 25-cm-Rahmen, wickeln (Startwert 22 Windungen CuL 0,4), eintragen: Windungen, Induktivität (Ziel ca. 570 µH, gleiche Messfrequenz wie beim 25-cm-Rahmen), Gleichstromwiderstand. **Vergleich** am selben Reader und am selben Platz, beide Spulen auf ca. 570 µH und abgeglichen, Versorgung aus dem Akku, kein Metall im Umkreis von 50 cm: Testchip 2 × 12 und 1,4 × 8 mm längs zur Spulenachse auf der Achse von vorn annähern (d_ein dreimal), dann in der Spulenebene 5 cm über dem unteren Schenkel und 5 cm neben einem Seitenschenkel; Strom des Readers. Erwartung laut Modell bei gleichem Strom auf der Achse: Mitte 85 %, 10 cm 94 %, 15 cm 99 % des Felds der 25-cm-Spule (`cd sim && python3 napfspule.py`). Ergebnis unten im Messprotokoll.
 
+### Kastenfalle: Testbox für den Vortest ([07](07-kastenfalle.md#testbox-für-den-vortest-rev-40), ab 17.12.2026, CAD Rev. 40)
+
+29. **Testbox:** Vor dem Druck an den echten Teilen messen und in `cad/Kastenfalle/Kastenfalle.py` eintragen (Parameter `tb_*`, `kam_*`), dann `python3 cad/Kastenfalle/pruefen.py` und `python3 cad/Kastenfalle/testbox_3mf.py` laufen lassen. Die Werte kommen in die Tabelle [unten](#kastenfalle-testbox).
+    - **Akkuplatte:** Lage der Buchsen (USB-C, USB-A, 2 × 8 V, 12 V: an welcher Seite, wie hoch über der Unterkante), in welche Richtung der Akku aufschiebt, Tiefe des M6-Gewindes (ab 7 mm M6 × 12 statt × 10), Spannung am 8-V-Ausgang mit vollem und halb leerem Akku (liegt die Akkuspannung direkt an?), was der USB-A-Ausgang liefern kann (Aufdruck).
+    - **Stecker:** Länge der USB-Stecker samt Knickschutz (Modell 50 mm mit Kabelbogen), Art des 8-V-Steckers (Hohlstecker?) und ob es ihn gewinkelt gibt (oben 39 mm Platz, unten nur 12 mm).
+    - **Platinen:** Steckbrett (Modell 165,5 × 55 × 9,5 mm), ESP32-S3-DEV-KIT (63,3 × 25,4 mm), A7670E-HAT (65 × 30,5 mm, Lochbild 58 × 23, Seite des USB-C, Höhe der Buchsenleiste), ZC-134 (33 × 33 × 12 mm, wo die Anschlüsse liegen), Kameramodul OV7670 (35 × 35 mm, Lochbild, Lage der Stiftleiste, Objektiv 25 mm hoch), Größe der FPC- und der GNSS-Antenne.
+    - **Nach dem Druck:** Akkuplatte einsetzen und den Akku abnehmen (geht er vorn oder hinten an den Steckern vorbei?), Klappe auf und zu, Deckel mit den 7 Schrauben, alle Kabel durch die Durchlässe. Box auf die Falle, Napfspule an das ZC-134: Induktivität der Napfspule mit Zuleitung gegen die der 97er-Antenne des ZC-134 (beide notieren), Strom des ZC-134 mit beiden, Testchip 2 × 12 mm wie in Schritt 23 in Fressposition. Zum Vergleich einmal mit der 97er-Antenne auf dem Tisch. Ergebnis unten in der Tabelle und im Messprotokoll.
+
 ## Moduldaten (gemessen)
 
 Aus der Inbetriebnahme, siehe [09](09-testbox.md).
@@ -395,3 +403,24 @@ A7670E Cat-1/GNSS HAT (Waveshare 26631) am Waveshare ESP32-S3-DEV-KIT-N8R8, Verd
 | 11.12.2026 | | OK (115200 Baud, `firmware/modemtest`) | READY | 7–9 (−99 bis −95 dBm, schwach) | GSM (2G), PGSM 900, Telekom 262-01; LTE nicht eingebucht (`+CEREG: 0,0`) | senden noch offen / empfangen ja (2 SMS des Anbieters, von der Firmware gelesen) | TP1 = RI ja (Pulse kommen an GPIO 9 an), TP2 noch offen | SMS 120 und 115 ms, obwohl `AT+CFGRI?` `0,60,120` meldet (laut Handbuch 0 = aus); Anruf noch offen | ein: `!ein` (PWR 1 s), `*ATREADY` nach 8,0 s, erste Antwort nach 9,0 s; aus noch nicht | | Modem A7670E-FASE, Firmware A7670M7_V1.11.1. Antwortete erst nicht (Modem war aus), `!ein` startete es. `SMS DONE` nach 11,2 s, `PB DONE` nach 20,7 s. Beim Einschalten ein RI-Puls unter 1 ms, 7,1 s nach PWR (0,9 s vor `*ATREADY`): Die Fallen-Firmware muss ihn ignorieren, sonst weckt er den ESP32. Eine SMS des Anbieters kam als UCS2 (Hex), die Firmware zeigt sie roh. Datenverbindung in der nächsten Zeile. |
 | 11.12.2026, 2. Lauf | | OK | READY ohne PIN (congstar Prepaid im Telekom-Netz, PIN-Abfrage ab Werk aus) | 10 (−93 dBm) | GSM (2G), PGSM 900, Telekom 262-01; `+CGREG: 0,1`, `+CGATT: 1`; LTE nicht eingebucht (`+CEREG: 0,0`, `AT+CNMP?` 2 = automatisch) | | | Während `AT+HTTPINIT` Hunderte Störpulse an RI: gemessen unter 1 bis 83 ms Low, alle Vielfache von 4,6 ms (GSM-Rahmen), UART ungestört. Vermutlich µs-Spitzen, deren steigende Flanke der Interrupt verpasst (die Firmware prüft das seither, noch nicht am Board) | nach dem Neuflashen antwortete das Modem nicht, `!ein` startete es; beim nächsten Aufspielen (über den nativen USB-Port) lief es weiter und antwortete sofort | | `!internet` am Board: Kontext 1 nicht angelegt (`AT+CGDCONT?` nur `OK`), `AT+CGACT=1,1` sofort `ERROR`, `AT+HTTPINIT` nach 12 s `+CME ERROR: AT command timeout`. Danach meldete das Modem über 20 min etwa fünfmal pro Minute `+CGEV: ME PDN DEACT 1`, einmal `+CGEV: NW REATTACH` und `+CGEV: EPS PDN ACT 8`. Mit APN siehe nächste Zeile. |
 | 11.12.2026, 3. Lauf | | OK | READY | 17 (−79 dBm, gut) | LTE, Band 20 (800 MHz), Telekom 262-01; `+CEREG: 0,1`, `+CGREG: 0,1` | senden ja: `!sms` an das eigene Handy, `+CMGS: 0` 0,7 s nach dem Text, SMS kam an (über LTE) / empfangen ja: Antwort vom Handy, `+CMTI`, die Firmware las sie (über LTE) | | SMS: 119 ms Low, `+CMTI` kam erst am Ende des Pulses (121 ms nach der fallenden Flanke). Anruf: `RING` gleich mit der fallenden Flanke, RI je `RING` (alle 6 s) 5,9 s Low und 0,1 s High, bis der Anruf endete (am Handy aufgelegt: `+CLCC` Status 6, `VOICE CALL: END`, `NO CARRIER`). Bei `!internet` über LTE kein einziger Störpuls | | | APN gesetzt mit `AT+CGDCONT=1,"IP","internet.telekom"` (Kontext 1), dann `AT+CFUN=4` (`+CGEV: ME DETACH`) und `AT+CFUN=1`: 5 s später `+CGEV: EPS PDN ACT 1`, das Modem ist im LTE-Netz. Ohne APN war es nur im 2G-Netz geblieben. `!internet`: Verbindung steht (Kontext 1 aktiv, dazu Kontext 8 `ims`), Ping auf google.com 4 von 4, 25–30 ms (Mittel 26 ms), Prüfseite HTTP 200 in 0,1 s, Inhalt stimmt: Internet geht. Firmware des ESP32 dazwischen neu aufgespielt (mit RI-Zusammenfassung, Abschnitt RI in `docs/15`). Der erste `!sms` scheiterte an der Firmware: Das A7670E schickt den Prompt `> ` als eigene Zeile, 20 ms nach `AT+CMGS`. Sie wartete auf ihn ohne Zeilenende und brach nach 10 s ab, gesendet wurde nichts. Behoben, neu aufgespielt, dann ging die SMS raus. Der Anruf kam vermutlich über VoLTE: Das Netz baute dafür einen eigenen Träger auf (`+CGEV: NW ACT 8,10`, am Ende `NW DEACT 8,10`). |
+
+## Kastenfalle: Testbox
+
+Maße der Teile für die Testbox (Schritt 29, [07](07-kastenfalle.md#testbox-für-den-vortest-rev-40)). Annahmen im Modell in Klammern.
+
+| Teil | Gemessen | Bemerkung |
+|---|---|---|
+| Akkuplatte: Lage der Buchsen USB-C, USB-A (Enden?), 8 V (Seiten?), 12 V | | Angabe des Entwicklers: USB-C/USB-A oben und unten, 8 V an beiden Seiten |
+| Akkuplatte: Richtung, in die der Akku aufschiebt | | (längs) |
+| Akkuplatte: Tiefe des M6-Gewindes | | (M6 × 10: 3,4 mm im Gewinde) |
+| Akkuplatte: Spannung am 8-V-Ausgang, voll / halb leer | | voll 8,3 V (26.11.2026, Napfstation) |
+| Akkuplatte: Strom am USB-A-Ausgang laut Aufdruck | | HAT braucht in Spitzen ca. 2 A |
+| USB-Stecker mit Knickschutz, Länge | | (50 mm mit Kabelbogen) |
+| 8-V-Stecker: Art, gerade oder gewinkelt, Länge | | (oben 35 mm) |
+| Steckbrett | | (165,5 × 55 × 9,5 mm) |
+| ESP32-S3-DEV-KIT | | (63,3 × 25,4 × 8 mm) |
+| A7670E-HAT: Maße, Lochbild, Seite des USB-C | | (65 × 30,5 mm, 58 × 23, USB-C vorn) |
+| ZC-134: Maße, Anschlüsse | | (33 × 33 × 12 mm) |
+| Kameramodul OV7670: Maße, Lochbild, Stiftleiste | | (35 × 35 mm, Stiftleiste an der oberen Kante) |
+| FPC-Antenne LTE, GNSS-Antenne | | |
+| Induktivität 97er-Antenne des ZC-134 / Napfspule mit Zuleitung | | WL-134-Bauart erwartet ca. 580 µH |

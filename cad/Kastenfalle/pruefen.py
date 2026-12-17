@@ -26,6 +26,9 @@ Skript) und prüft:
   - dass jeder Quader, Zylinder und jedes Prisma von klein nach groß
     angegeben ist (sonst bricht Fusion bei der Bemaßung ab)
   - die Klappe des Akkufachs beim Öffnen bis 90°
+  - in der Testbox (Rev. 40, TESTBOX): den Akku von der Akkuplatte nehmen
+  - die andere Variante des Gehäuses (TESTBOX umgeschaltet): Überschneidungen,
+    Klappe, Bauraum und Bericht der Elektronik
   - die neuen Druckteile gegen den Bauraum des A1
   - die Berichte des Skripts zu Dach, Führungsschienen, Napfspule, Elektronik
     und Lichtschranken (Zeilen mit "!" sind Fehler)
@@ -51,13 +54,17 @@ BAUEN = ['geruest_bauen', 'tuer_bauen', 'riegel_bauen', 'riegel_hinten_bauen', '
          'ls_bauteile_bauen', 'wickelrahmen_bauen', 'gehaeuse_bauen', 'kamera_bauen',
          'lesemodul_bauen',
          'kabelkanal_bauen', 'ls_abdeckungen_bauen', 'bohrlehre_wickelrahmen']
+# Teile des Elektronikgehäuses bzw. der Testbox (Prüfung der anderen Variante)
+GEHAEUSE_PRAEFIX = ('Gehaeuse_', 'Deckel_', 'Klappe_', 'Fuss_', 'Kamerahaube', 'Scharnierstift')
 NEU_PRAEFIX = ('Fuehrung_', 'Gehaeuse_', 'Deckel_', 'Klappe_', 'Fuss_', 'Kamerahaube', 'Scharnierstift', 'REF_LS_',
                'Abdeckung_LS_', 'Wickelrahmen_', 'REF_Napfspule', 'REF_Lesemodul',
                'Daempfer_', 'Tuer', 'Riegelstift', 'Magnethalter', 'Dach',
                'Schraube_Wickelrahmen_', 'Mutter_Wickelrahmen_')
 
 
-def laden():
+def laden(testbox=None):
+    """Lädt Kastenfalle.py mit einer Attrappe der Fusion-API. testbox True/False setzt
+    den Schalter TESTBOX (Rev. 40) vor dem Laden, None lässt ihn, wie er im Skript steht."""
     adsk = types.ModuleType('adsk')
     core = types.ModuleType('adsk.core')
     fusion = types.ModuleType('adsk.fusion')
@@ -67,7 +74,14 @@ def laden():
     sys.modules.update({'adsk': adsk, 'adsk.core': core, 'adsk.fusion': fusion})
     spec = importlib.util.spec_from_file_location('Kastenfalle', PFAD)
     kf = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(kf)
+    if testbox is None:
+        spec.loader.exec_module(kf)
+    else:
+        with open(PFAD, encoding='utf-8') as f:
+            quelle, n = re.subn(r'^TESTBOX = (True|False)\b', 'TESTBOX = {}'.format(bool(testbox)), f.read(),
+                                flags=re.M)
+        assert n == 1, 'Schalter TESTBOX nicht gefunden'
+        exec(compile(quelle, PFAD, 'exec'), kf.__dict__)
     return kf
 
 
@@ -860,6 +874,7 @@ def modell_pruefen(kf, ev, werte):
     fehler += steckverbindungen(kf, b, ev)
     fehler += verschraubung(kf, b, ev)
     fehler += klappe_pruefen(b, werte)
+    fehler += akku_entnehmen(b, werte)
 
     print('\nDruckteile (AABB in mm):')
     for n in sorted(neu):
@@ -881,10 +896,73 @@ def modell_pruefen(kf, ev, werte):
     return fehler
 
 
+def akku_entnehmen(b, werte):
+    """Testbox (Rev. 40): den NP-F-Akku von der Akkuplatte nehmen, bei offener Klappe.
+    Er schiebt längs (x) bis 15 mm ab, nach vorn oder nach hinten (je nach Platte), geht
+    4 mm von der Platte weg (y) und dann nach oben aus dem Fach. Geprüft wird jeder
+    Schritt gegen alle Teile außer Akku und Klappe."""
+    akku = b.teile.get('REF_Akku_NPF')
+    if akku is None or 'REF_Stecker_8V' not in b.teile:
+        return 0
+    lo, hi = aabb(akku)
+    punkte = [p for p in raster(lo, hi, 3.0)]
+    weg = {n: t for n, t in b.teile.items()
+           if n not in ('REF_Akku_NPF', 'Klappe_Akkufach') and t.isLightBulbOn}
+    boxen = {n: aabb(t) for n, t in weg.items()}
+    hoch = werte['geh_z1'] + 5 - lo['z']
+    print('\nAkku abnehmen (Testbox, Klappe offen):')
+    fehler = 0
+    for richtung, vz in (('nach vorn', -1), ('nach hinten', 1)):
+        schritte = ([(vz * dx, 0, 0) for dx in (5, 10, 15)] + [(vz * 15, 4, 0)]
+                    + [(vz * 15, 4, dz) for dz in range(5, int(hoch) + 5, 5)])
+        stoss = set()
+        for dx, dy, dz in schritte:
+            vlo = {'x': lo['x'] + dx, 'y': lo['y'] + dy, 'z': lo['z'] + dz}
+            vhi = {'x': hi['x'] + dx, 'y': hi['y'] + dy, 'z': hi['z'] + dz}
+            nahe = [n for n, bx in boxen.items() if schnitt(bx, (vlo, vhi))]
+            for p in punkte:
+                q = {'x': p['x'] + dx, 'y': p['y'] + dy, 'z': p['z'] + dz}
+                stoss |= {n for n in nahe if im_teil(weg[n], q)}
+        fehler += bool(stoss)
+        print('  {} schieben, 4 mm weg, {:.0f} mm hoch: {}'.format(
+            richtung, hoch, 'frei' if not stoss else 'stößt an ' + ', '.join(sorted(stoss)) + '  FEHLER'))
+    return fehler
+
+
+def gehaeuse_pruefen(kf):
+    """Die andere Variante des Gehäuses (TESTBOX umgeschaltet), nur was sie betrifft:
+    Überschneidungen ihrer Teile und der Elektronik, Klappe, Bauraum und Bericht."""
+    ev, werte = auswerter(kf)
+    b = modell(kf, ev)
+    titel = 'Kastenfalle Rev. {} mit {}'.format(
+        kf.REVISION, 'Testbox (TESTBOX = True)' if kf.TESTBOX else 'Elektronikgehäuse (TESTBOX = False)')
+    print('\n' + '=' * 78)
+    print(titel)
+    neu = {n for n in b.teile if kf.gruppe_von(n) == 'Elektronik' or n.startswith(GEHAEUSE_PRAEFIX)}
+    fehler = len(b.verdreht)
+    print('Bereiche groß vor klein:', b.verdreht or 'keine')
+    fehler += ueberschneidungen(b, neu) + klappe_pruefen(b, werte) + akku_entnehmen(b, werte)
+    print('\nDruckteile (AABB in mm):')
+    for n in sorted(neu):
+        if n.startswith('REF_') or n == 'Scharnierstift':
+            continue
+        lo, hi = aabb(b.teile[n])
+        d = [hi[m] - lo[m] for m in 'xyz']
+        fehler += max(d) > 250
+        print('  {:30s} {:6.1f} x {:6.1f} x {:6.1f}{}'.format(n, *d, '  ZU GROSS' if max(d) > 250 else ''))
+    print('\nBericht Elektronik:')
+    for zeile in kf.hinweise_elektronik(b) + [z for z in kf.hinweise_napfspule(b) if 'Elektronik weit' in z]:
+        fehler += zeile.startswith('!')
+        print('  -', zeile)
+    print('\n{}: {}'.format(titel, 'alles passt.' if not fehler else '{} Fehler.'.format(fehler)))
+    return fehler
+
+
 def main():
     kf = laden()
     ev, werte = auswerter(kf)
     fehler = modell_pruefen(kf, ev, werte)
+    fehler += gehaeuse_pruefen(laden(not kf.TESTBOX))
     print('\n' + ('Alles passt.' if not fehler else '{} Fehler.'.format(fehler)))
     return 1 if fehler else 0
 

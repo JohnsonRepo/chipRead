@@ -137,6 +137,24 @@ Gedruckt nach dem CAD-Modell [`cad/Kastenfalle`](../cad/README.md#kastenfalle) a
 | nach Bedarf | Halter für den Reedkontakt | **drucken**, Lage noch offen |
 | 1 | Aufkleber mit den vier Bedienschritten und der Nummer der Falle | drucken oder laminieren, auf den Deckel |
 
+### Testbox für den Vortest (Rev. 40)
+
+Bis die Steuerplatine da ist, steht an der Stelle des Elektronikgehäuses die Testbox ([07](../docs/07-kastenfalle.md#testbox-für-den-vortest-rev-40)). Vorhanden: Akkuplatte NP-F mit NP-F750, Waveshare ESP32-S3-DEV-KIT-N8R8, A7670E Cat-1/GNSS HAT, OV7670, ZC-134, Steckbrett. Die Gewindeeinsätze und Schrauben oben (Deckel, Kamerahaube, Füße) gelten mit den Mengen hier.
+
+| Menge | Teil | Status, Hinweis |
+|---|---|---|
+| 1 / 1 / 1 / 2 | Testbox 200 × 250 × 109 mm, Deckel, Klappe, Füße 160 mm lang | **drucken**, PETG oder ASA, ohne Stützen, alle in `cad/Kastenfalle/druck/Testbox_Druckteile.3mf`. Erst messen ([06](../docs/06-testplan.md), Schritt 29). Die Füße passen nicht unter das spätere Gehäuse (50 mm lang) |
+| 1 | Kamerahaube für die OV7670 (Rev. 40) | **drucken**, schwarz, gleiche Haube wie später am Gehäuse |
+| 9 / 7 | Gewindeeinsätze M3 / Zylinderschrauben M3 × 8 | **kaufen**. 7 im Deckel der Testbox, 2 in der Kamerahaube (deren Schrauben M3 × 8 von innen durch den Boden) |
+| 4 / 4 | Gewindeeinsätze M4 / Zylinderschrauben M4 × 10 | **kaufen**, Arme der Füße |
+| 1 + 1 | Schraube M6 × 10 (oder × 12, wenn das Gewinde der Akkuplatte mindestens 7 mm tief ist) mit Scheibe | **kaufen**, Akkuplatte durch die Trennwand |
+| 4 | Schrauben M2,5 × 6, selbstschneidend in Kunststoff, oder M2,5 mit Mutter | **kaufen**, HAT auf die Säulen (Löcher Ø 2,2) |
+| 3 + 1 | Kabelverschraubungen M12 / Druckausgleichselement M12 | **kaufen**. Napfspule und rechte Lichtschranken (rechte Stirnseite), linke Lichtschranken (Boden), Druckausgleich (Boden) |
+| 2 / 2 | Spax 4 × 45 (A2) / 4 × 16 | **kaufen**, wie beim Gehäuse |
+| 1 / 1 | Neodym-Magnet 6 × 3 mm / Scharnierstift Edelstahl Ø 3 × 81 mm | **kaufen**, Klappe (wie beim Gehäuse, Stab ablängen und entgraten) |
+| je 1 | Kabel USB-C auf USB-C (ESP32), USB-A auf USB-C (HAT, mindestens 2 A), Stecker für den 8-V-Ausgang mit Litze und Sicherung 0,5 A (ZC-134) | **kaufen** bzw. vorhanden. Möglichst kurz, gewinkelt, wo der Platz knapp ist (8 V unten nur 12 mm) |
+| 1 / 1 | BAT85 und 10 kΩ | TXD des ZC-134 (5 V) an den GPIO des ESP32, wie an der Napfstation (Variante A) |
+
 ## Falle und Antennen
 
 Die Falle selbst ist die Kastenfalle aus [`docs/07`](../docs/07-kastenfalle.md): Spanplatte, Polycarbonat (5 Platten, 0,73 m², ab Rev. 23 Dach 763 × 336, Zeichnungen in [`cad/Kastenfalle/zuschnitt`](../cad/Kastenfalle/zuschnitt/Zuschnitt_Polycarbonat.pdf)), gedruckte Führungen, Magnethalter, Riegelstift, Steckbolzen und Spax. Die Liste dort gilt.
