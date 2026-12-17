@@ -315,10 +315,25 @@ Kamera und Modem lassen sich prüfen, bevor die Platinen da sind. Vorhanden (Ang
   | TP1 RI (später, Litze anlöten) | über 1 kΩ an GPIO 9 |
   | TP2 DTR (später, Litze anlöten) | über 1 kΩ an GPIO 10 |
   | P2 5V, P2 VBAT | frei (Strom über USB-C) |
-  | USB-C | USB-Netzteil 5 V, mindestens 2 A, nie vom Board |
+  | USB-C | USB-A der Akkuplatte (siehe „Ein Akku für alles“) oder USB-Netzteil 5 V, mindestens 2 A, nie vom Board |
 
   Mit dem SIM7600E-HAT: Pins am Board gleich, am HAT die Leiste H1 statt P2, PWR an Pi-Leiste Pin 31 (D6) mit PWR-Jumper auf PWR–D6, UART-Jumper ab (siehe „Modem“).
-- **Chipleser: gekauftes Modul WL-134/ZC-134 am Board** (seit 16.12.2026, Entscheidung des Entwicklers: Übergang, bis PCBWay die Platine liefert). TXD über eine BAT85 (Kathode an TXD) an **GPIO 12**, dazu 10 kΩ von GPIO 12 nach 3V3, also Variante A der Napfstation. Versorgung aus eigenem Akku (8-V-Ausgang der NP-F-Platte oder 9-V-Block, nie 12 V), Massen verbunden. GPIO 12 ist auch auf der Platine `LESER_RX`. Schaltplan: [`hardware/schaltplan_vortest.svg`](../hardware/schaltplan_vortest.svg), Anleitung in der [README des Verbindungstests](../firmware/verbindungstest/README.md#chipleser-wl-134--zc-134).
+- **Chipleser: gekauftes Modul WL-134/ZC-134 am Board** (seit 16.12.2026, Entscheidung des Entwicklers: Übergang, bis PCBWay die Platine liefert). TXD über eine BAT85 (Kathode an TXD) an **GPIO 12**, dazu 10 kΩ von GPIO 12 nach 3V3, also Variante A der Napfstation. Versorgung aus dem 8-V-Ausgang der NP-F-Platte (oder einem 9-V-Block, nie 12 V), Massen verbunden. GPIO 12 ist auch auf der Platine `LESER_RX`. Schaltplan: [`hardware/schaltplan_vortest.svg`](../hardware/schaltplan_vortest.svg), Anleitung in der [README des Verbindungstests](../firmware/verbindungstest/README.md#chipleser-wl-134--zc-134).
+- **Ein Akku für alles** (17.12.2026, Frage des Entwicklers): Ein NP-F-Akku mit Akkuplatte versorgt ESP32, Modem und Chipleser. Nie Plus verschiedener Ausgänge verbinden, gemeinsam ist nur GND. Ausgänge laut Aufdruck der Platte (Foto, nicht nachgemessen):
+
+  | Ausgang der Platte | laut Aufdruck | für |
+  |---|---|---|
+  | USB-C (PD, auch Eingang zum Laden) | 5 V 3 A, 9 V 2 A, 12 V 2 A | ESP32-Board mit Kamera |
+  | USB-A (QC) | 5 V 2,6 A, 9 V 2 A | Modem-HAT, Kabel A auf C |
+  | DC 5521 (Stecker 5,5 × 2,1 mm) | 8 V 5 A (gemessen 8,3 V mit vollem Akku, 26.11.2026) | Chipleser, über Schalter und Sicherung 0,5 A |
+  | DC 5525 (Stecker 5,5 × 2,5 mm) | 12 V 2 A | **frei lassen, abkleben** |
+
+  - Ein Stecker mit 2,1 mm Innenloch passt normalerweise nicht auf die 12-V-Buchse, einer mit 2,5 mm passt auf beide. Vor dem Anschließen Spannung (höchstens 8,4 V) und Polung am Stecker messen.
+  - USB-A und USB-C geben mehr als 5 V nur aus, wenn ein Gerät es anfordert. Beim ersten Mal an P2 5V des HATs nachmessen, ein Ladekabel ohne Datenadern schließt es dort aus.
+  - Vor dem Verbinden messen, ob zwischen 8 V − und GND des ESP32 ca. 0 V liegen.
+  - Das ESP32-Board hat nur eine USB-Buchse: zum Flashen und für die Konsole an den Mac umstecken. Updates über den Server gehen auch am Akku.
+  - Der Entwickler nennt zwei 8-V-Anschlüsse, auf dem Aufdruck steht nur einer mit 8 V und eine Zeile „Battery Capacity: 8.4V“. Den zweiten vor der Benutzung messen.
+  - Offen: Reichweite mit den USB-Wandlern in der Platte gegen den Leser allein, Laufzeit (geschätzt 5–8 h mit einem NP-F750), ob der USB-A-Ausgang die Stromspitzen des Modems schafft (`docs/06` Schritt 30).
 - Kamera, Modem und Chipleser nutzen verschiedene Pins und können gleichzeitig angeschlossen sein. Das WL-134 sendet, solange es Strom hat. Ob sein Feld Kamera oder Reichweite stört, ist zu messen (`docs/06` Schritt 30).
 - Messen und in `docs/06` eintragen (Kamera Schritt 26, Modem Schritt 27): Sensor erkannt, Leitungstest, Testbild, IR-Sperrfilter im Objektiv (Test mit der Fernbedienung), Bild mit dem 1,8-mm-Objektiv, höchster Pixeltakt ohne Fehler. Beim Modem Netz und Band (`AT+CPSI?`), Empfang (`AT+CSQ`), SMS senden und empfangen. Mit dem A7670E-HAT (oder SIM7600E-HAT): Strom am 5-V-Eingang in Bereitschaft (eingebucht, `AT+CSCLK=1`, DTR High; dafür 5 V über das Multimeter an P2 statt über USB-C), RI bei SMS und Anruf, Ein- und Ausschalten über PWR (am (B) misst man Pi und HAT nur zusammen).
 

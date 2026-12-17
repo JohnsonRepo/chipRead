@@ -19,7 +19,7 @@ Das gekaufte Lesemodul ist der Übergang, bis die Steuerplatine mit dem EM4095 d
 | Lesemodul | nach | Hinweis |
 |---|---|---|
 | GND | GND-Schiene, dazu Akku − | gemeinsame Masse, sonst kommt kein Signal an |
-| VCC (5–9 V) | 8-V-Ausgang der NP-F-Platte über Schalter und Sicherung 0,5 A, oder 9-V-Block | nie der 12-V-Ausgang, kein Wandler, nicht die 5 V des Boards |
+| VCC (5–9 V) | 8-V-Ausgang der NP-F-Platte (Stecker 5,5 × 2,1 mm) über Schalter und Sicherung 0,5 A, oder 9-V-Block | nie der 12-V-Ausgang, kein Wandler, nicht die 5 V des Boards. ESP32 und Modem können am selben Akku hängen ([docs/15](../../docs/15-steuerplatine.md#vortest-auf-dem-steckbrett-seit-10122026), „Ein Akku für alles“) |
 | TXD | BAT85: Ring (Kathode) an TXD, andere Seite an GPIO 12. Dazu 10 kΩ von GPIO 12 nach 3V3 | **nie direkt**: TXD liegt in Ruhe bei ca. 4,5–4,7 V, der ESP32 verträgt 3,6 V |
 
 1. Beim ZC-134 ist nicht beschriftet, welches Ende von J1 Stift 1 ist. Vorher stromlos bestimmen ([Tischtest](../tischtest/README.md#verdrahtung)), verpolt geht das Modul kaputt.

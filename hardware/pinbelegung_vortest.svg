@@ -2,7 +2,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 297 210" font-family="Helvetica, Arial, sans-serif">
 <rect width="297" height="210" fill="#ffffff"/>
 <text x="10.00" y="12.00" font-size="6" text-anchor="start" font-weight="bold" fill="#212121">Vortest am Steckbrett: Pinbelegung</text>
-<text x="287.00" y="12.00" font-size="2.4" text-anchor="end" fill="#757575">Stand 16.12.2026</text>
+<text x="287.00" y="12.00" font-size="2.4" text-anchor="end" fill="#757575">Stand 17.12.2026</text>
 <text x="10.00" y="18.00" font-size="2.8" text-anchor="start" fill="#757575">Waveshare ESP32-S3-DEV-KIT-N8R8 von oben (Antenne oben, USB-C unten) · Kamera OV7670 ohne FIFO · Modem A7670E Cat-1/GNSS HAT · Chipleser WL-134</text>
 <rect x="58.00" y="25.00" width="46.00" height="165.00" rx="2.5" fill="#f7f7f2" stroke="#616161" stroke-width="0.35"/>
 <rect x="66.00" y="27.00" width="30.00" height="9.00" rx="1" fill="#e6e6e6" stroke="#9e9e9e" stroke-width="0.25"/>
@@ -482,7 +482,7 @@
 <text x="153.80" y="151.96" font-size="2.3" text-anchor="start" fill="#212121">USB-C am HAT</text>
 <text x="193.20" y="151.96" font-size="2.3" text-anchor="start" font-weight="bold" fill="#e65100">–</text>
 <text x="214.20" y="151.96" font-size="2.3" text-anchor="start" fill="#212121">–</text>
-<text x="223.20" y="151.96" font-size="2.3" text-anchor="start" fill="#212121">USB-Netzteil ≥ 2 A, Kabel A auf C; P2 5V frei</text>
+<text x="223.20" y="151.96" font-size="2.3" text-anchor="start" fill="#212121">USB-A der Akkuplatte, Kabel A auf C; P2 5V frei</text>
 <line x1="152.00" y1="153.10" x2="287.00" y2="153.10" stroke="#bdbdbd" stroke-width="0.2"/>
 <rect x="243.00" y="155.20" width="44.00" height="30.00" rx="1.2" fill="#fafafa" stroke="#bdbdbd" stroke-width="0.25"/>
 <text x="245.00" y="159.10" font-size="2.2" text-anchor="start" font-weight="bold" fill="#212121">Pull-up, je einer an SIOD und SIOC</text>

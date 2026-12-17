@@ -20,7 +20,7 @@ Wie in `docs/15`, Übersicht in [`hardware/pinbelegung_vortest.svg`](../../hardw
 
 PWR nie ohne Widerstand: R28 auf dem HAT ist 0 Ω, die Leitung geht direkt auf die Basis eines Transistors. PWR High heißt Taste gedrückt.
 
-**Strom:** Das HAT bekommt eigenen Strom über seine USB-C-Buchse, von einem USB-Netzteil mit mindestens 2 A (Kabel USB-A auf USB-C). Beim Senden zieht das Modem Spitzen bis 2 A, das schafft der ESP32 nicht. Der ESP32 bleibt am Mac. Gemeinsam ist nur GND. Laut Schaltplan startet das HAT das Modem beim Einstecken von selbst, im ersten Test (11.12.2026) antwortete es aber erst nach `!ein`.
+**Strom:** Das HAT bekommt eigenen Strom über seine USB-C-Buchse, von einem USB-Netzteil mit mindestens 2 A oder vom USB-A-Ausgang der NP-F-Akkuplatte (laut Aufdruck 5 V, 2,6 A), jeweils mit einem Kabel USB-A auf USB-C. Beim Senden zieht das Modem Spitzen bis 2 A, das schafft der ESP32 nicht. Der ESP32 bleibt am Mac. Gemeinsam ist nur GND. Laut Schaltplan startet das HAT das Modem beim Einstecken von selbst, im ersten Test (11.12.2026) antwortete es aber erst nach `!ein`.
 
 **Reihenfolge:** Antenne anschrauben, SIM nur stromlos einlegen (PIN-Abfrage vorher im Handy abschalten), verdrahten, dann erst das Netzteil.
 
