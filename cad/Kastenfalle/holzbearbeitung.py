@@ -150,7 +150,8 @@ def masse(kf, b, ev):
     r = FRAESER / 2
     assert M.sw_ende + r < M.dn_z0 - 3, 'Seitenwandnut läuft in die Dachnut'
     assert M.dn_von - r > 10, 'Dachnut zu nah an der Seitenkante'
-    assert M.ende > 15, 'Spulennut zu nah an der Außenkante'
+    # Spulennut: seit Rev. 41 (Rahmen 23 mm breiter) bleiben 9 mm Holz vor der Außenkante, bis Rev. 40 20,5
+    assert M.ende >= 8, 'Spulennut zu nah an der Außenkante'
     assert M.nut_b == FRAESER and abs(M.bn_b - M.bn_n * FRAESER) < 1e-6 and M.bn_n >= 1
     assert abs(ev('bn_fraeser') - FRAESER) < 1e-6
     return M

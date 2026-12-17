@@ -29,11 +29,12 @@ Aufruf:  python3 wickelrahmen_3mf.py          (braucht: pip install manifold3d n
            druck/Wickelrahmen_30cm_Druckteile.3mf und …_30cm_Platten.svg. Passt nicht in
            die Falle (innen 25 cm hoch). Was länger ist als die Platte breit, liegt
            diagonal; die Abdeckstreifen (278/270,5 mm) kommen dann auf eine eigene
-           dritte Platte (AUSLAGERN), damit jede Lage auf eine Platte passt.
-         python3 wickelrahmen_3mf.py --innen-h 300 --breiter 23
-           derselbe Rahmen 23 mm breiter (17.12.2026, sr_breiter, je Seite 11,5 mm weiter
-           außen, Stöße oben und unten 11,5 mm aus der Mitte): druck/Wickelrahmen_30cm_
-           23mm_breiter_Druckteile.3mf und …_Platten.svg. Das ist der aktuelle 30-cm-Rahmen.
+           dritte Platte (AUSLAGERN), damit jede Lage auf eine Platte passt. Seit Rev. 41
+           so breit wie der Rahmen der Falle (sr_breiter 23 mm im Modell).
+         python3 wickelrahmen_3mf.py --breiter 0
+           Rahmen so breit wie bis Rev. 40 (sr_breiter, je Seite die Hälfte weiter außen,
+           Stöße oben und unten um die Hälfte aus der Mitte); weicht der Wert vom Modell
+           ab, steht er im Dateinamen (z. B. Wickelrahmen_0mm_breiter_Druckteile.3mf).
 Nach jeder Änderung am Wickelrahmen neu erzeugen. Öffnen in Bambu Studio mit
 Datei > Projekt öffnen (oder Doppelklick), dann bleiben die Platten erhalten. Die Datei
 enthält keine Drucker- oder Filamenteinstellungen, nur je Objekt die Abweichungen in
@@ -743,8 +744,8 @@ def main():
                     help='Innenhöhe in mm, aus der der Rahmen folgt (Modell: innen_h = 250). '
                          'Für einen zweiten, höheren Rahmen außerhalb der Falle, z. B. 300')
     ap.add_argument('--breiter', type=float, default=None,
-                    help='Rahmen so viele mm breiter (sr_breiter, je Seite die Hälfte weiter außen in der '
-                         'Vertiefung; Modell 0). Für den 30-cm-Rahmen 23 (17.12.2026)')
+                    help='Rahmen so viele mm breiter als bis Rev. 40 (sr_breiter, je Seite die Hälfte weiter '
+                         'außen in der Vertiefung; Modell seit Rev. 41: 23)')
     arg = ap.parse_args()
     kf = pruefen.laden()
 

@@ -95,7 +95,7 @@
 import adsk.core, adsk.fusion, traceback, math, os
 
 SKRIPT_NAME = 'Kastenfalle'   # = Dateiname des Skripts
-REVISION = 40                 # bei jeder Änderung hochzählen
+REVISION = 41                 # bei jeder Änderung hochzählen
 # r2: Dach aus Polycarbonat statt Spanplatte, getragen von zwei Dachleisten
 #     (Spanplatte) oben innen. Lüftungslöcher nur noch in Polycarbonat
 #     (Seitenwände und Dach), Ø 10 statt 8, höchstens 30 mm. Rückwand ohne Löcher.
@@ -441,6 +441,18 @@ REVISION = 40                 # bei jeder Änderung hochzählen
 #     (sonst 254,5 mm), liegen die Stöße oben und unten bei sr_jo bzw. sr_ju (= ±sr_breiter / 2)
 #     statt in der Mitte, Stifte, Schraube und hinterer Stoß gehen mit. Mit sr_breiter = 0
 #     ändert sich nichts. wickelrahmen_3mf.py --innen-h 300 --breiter 23.
+# r41: Wickelrahmen der Falle 23 mm breiter (17.12.2026, Vorgabe des Entwicklers: der Rahmen,
+#     der in die Falle kommt, 23 mm breiter; die Falle nicht 30 cm hoch, die Polycarbonatplatten
+#     sind bestellt, also der Rahmen wieder 25 cm). sr_breiter ist jetzt 23 mm: Seitenschenkel
+#     je Seite 11,5 mm weiter außen in der Vertiefung, Stöße oben und unten 11,5 mm aus der
+#     Mitte, Drahtmitte 370 x 254,5 statt 347 x 254,5 mm, Wickelbrett 363 x 231. Am Holz werden
+#     nur die Spulennuten in Boden und Oberholmen je Seite 11,5 mm länger (bn_y). Die Rippe an
+#     den Seitenschenkeln endet 2,5 statt 14 mm vor der Holzkante; der Bericht verlangt jetzt
+#     nur noch, dass sie im Holz bleibt (2 mm), damit liegt die Falle auf dem Holz auf, nicht
+#     auf der Rippe. Zwischen Seitenwandnut und Seitenschenkel läge in Boden- und
+#     Oberholmnut je ein ca. 12 mm langes Stück frei (unten stünde Wasser darin): Füllstück
+#     außen (_Fuellung_aussen) wie die Füllstücke innen. Falle, Polycarbonat, Wicklung
+#     (23 Windungen) und Abdeckstreifen bleiben.
 
 BAURAUM_MM = 256.0            # Bambu Lab A1
 EPS = 1e-6                    # cm
@@ -578,7 +590,7 @@ PARAMETER = [
     ('sr_rippe',        '10 mm',   'mm', 'Rippe an den Seitenschenkeln (Rev. 36): steht vor dem Kanal so weit über die Außenseite des Rahmens nach außen in die Vertiefung, steift den Rahmen in seiner Ebene aus'),
     ('sr_rippe_fase',   '3 mm',    'mm', 'Rippe: äußere Ecken oben und unten so weit gefast (keine Spitze für die Hand, Oberholm frei)'),
     ('sr_luft',         '0.5 mm',  'mm', 'Wickelrahmen: Luft zu Holz und Polycarbonat und zum Grund der Spulennuten in den Oberholmen'),
-    ('sr_breiter',      '0 mm',    'mm', 'Wickelrahmen so viel breiter (y), je Seite die Hälfte weiter außen in der Vertiefung (17.12.2026, für den 30-cm-Rahmen: wickelrahmen_3mf.py --breiter 23); 0 = Falle wie gezeichnet'),
+    ('sr_breiter',      '23 mm',   'mm', 'Wickelrahmen so viel breiter (y) als bis Rev. 40, je Seite die Hälfte weiter außen in der Vertiefung (Rev. 41, 17.12.2026: Vorgabe des Entwicklers 23 mm; 0 = Rahmen bis Rev. 40)'),
     ('sr_radius',       '3 mm',    'mm', 'Wickelrahmen: Biegeradius der Wicklung an den Ecken (Kanalgrund gerundet)'),
     ('sr_steg_fase',    '1 mm',    'mm', 'Steg unter dem Dach: Unterkanten vorn und hinten gefast (liegen beim Druck auf dem Bett; bis Rev. 36 hinten R 1,5 an der Klebezunge)'),
     ('sr_ende_ab',      '6 mm',    'mm', 'Spulenenden verlassen den Kanal am rechten Schenkel so weit unter dem Oberholm'),
@@ -945,8 +957,8 @@ ABGELEITET = [
     ('sr_stift_zo', '(sr_sz0 + nw_oi) / 2',         'Steckstifte oben (z): Mitte der Fläche unter dem Kanalgrund'),
     ('sr_stift_dl', 'sr_stift_d + 2 * sr_stift_spiel', 'Loch für die Steckstifte, Ø'),
     ('sr_schr_y',   '2 * sr_stift_a',               'Schrauben oben und unten (|y|, Rev. 38): mittig zwischen den beiden Stiften neben dem Stoß der vorderen Lage, unten links (+), oben rechts (-)'),
-    ('sr_ju',       '-sr_breiter / 2',              'Stoß der vorderen Lage unten (y): in der Mitte; ist der Rahmen breiter (sr_breiter), so weit nach rechts, damit die lange hintere Ecke unten rechts so lang bleibt und auf den A1 passt (Stifte, Schraube und hinterer Stoß folgen)'),
-    ('sr_jo',       'sr_breiter / 2',               'Stoß der vorderen Lage oben (y): in der Mitte, beim breiteren Rahmen ebenso nach links (lange hintere Ecke oben links)'),
+    ('sr_ju',       '-sr_breiter / 2',              'Stoß der vorderen Lage unten (y): sr_breiter / 2 rechts der Mitte (seit Rev. 41 11,5 mm, bis Rev. 40 in der Mitte), damit die lange hintere Ecke unten rechts so lang bleibt wie bis Rev. 40 und auf den A1 passt (Stifte, Schraube und hinterer Stoß folgen)'),
+    ('sr_jo',       'sr_breiter / 2',               'Stoß der vorderen Lage oben (y): ebenso sr_breiter / 2 links der Mitte (lange hintere Ecke oben links)'),
     ('sr_mu_x0',    'sr_x1 - sr_mu_t',              'Grund der Mutterntasche (x), dort liegt die Mutter an'),
     ('sr_kopf_x',   'sr_mu_x0 + sr_mu_m + sr_schr_ueber - sr_schr_l', 'Oberseite des Schraubenkopfs (x, Rev. 39): Spitze sr_schr_ueber über der Mutter; M3 x 16 eine Schicht unter der Vorderseite, M3 x 12 4,2 mm'),
     ('sr_senk_x',   'sr_kopf_x - sr_schicht',       'Beginn der Senkung (x, Ø sr_senk_d), davor die Bohrung Ø sr_senk_d ab der Vorderseite (Rev. 39)'),
@@ -2082,8 +2094,8 @@ def sr_stoss(vz, lage, hinten):
     des Stoßes an der Seite). Vordere Lage in der Mitte bzw. bei sr_zm,
     hintere daneben (Rev. 32): an den Seiten um sr_versatz, oben und unten
     seit Rev. 38 um sr_versatz_ou (bis Rev. 37 auch sr_versatz). Oben und unten
-    liegt der Stoß der vorderen Lage bei sr_jo bzw. sr_ju (0, beim breiteren
-    Rahmen um sr_breiter / 2 daneben, 17.12.2026)."""
+    liegt der Stoß der vorderen Lage bei sr_jo bzw. sr_ju (um sr_breiter / 2
+    neben der Mitte, 17.12.2026; seit Rev. 41 11,5 mm, bis Rev. 40 in der Mitte)."""
     if not hinten:
         return 'sr_jo' if lage == 'oben' else 'sr_ju', 'sr_zm'
     return ('sr_jo - sr_versatz_ou' if lage == 'oben' else 'sr_ju + sr_versatz_ou',
@@ -2459,6 +2471,14 @@ def wickelrahmen_bauen(b):
                 # Füllstück: schließt die Bodennut zwischen den Seitenwänden bis knapp unter die Oberfläche
                 yf = sr_bis(vz, jy, 'sr_fy')
                 b.quader(t + '_Fuellung', xa, xb, yf[0], yf[1], 'sr_ui - sr_grund / 2', 'sr_fz0', DAZU, t)
+            # Füllstück außen (Rev. 41): Seit der Rahmen breiter ist (sr_breiter), liegt zwischen
+            # Seitenwandnut und Seitenschenkel ein Stück Spulennut frei (bei 23 mm ca. 12 mm lang).
+            # Es wird so hoch gefüllt wie innen, sonst stünde unten Wasser darin. Die Seitenwand
+            # geht weiter frei vorbei (sr_luft neben ihrer Nut)
+            if w('sr_iy - nut_y1 - sr_luft') > 0.05:
+                yq = sr_quer(vz, 'nut_y1 + sr_luft', 'sr_iy + 0.1 mm')
+                zf = ('sr_sz0', 'sr_oi + sr_grund / 2') if oben else ('sr_ui - sr_grund / 2', 'sr_fz0')
+                b.quader(t + '_Fuellung_aussen', xa, xb, yq[0], yq[1], zf[0], zf[1], DAZU, t)
             # Klebefalz an den Seitenschenkeln in der Vertiefung (Rev. 35): Der Kanalgrund der
             # vorderen Lage läuft hinter dem Kanal als Klebezunge weiter bis sr_x1, die hintere
             # Lage liegt dort außen an der Zunge (Klebespalt sr_kl_spiel)
@@ -3778,12 +3798,13 @@ def hinweise_napfspule(b):
              'Ecken, {:.1f} mm stark, Kanal {:.0f} mm breit nach außen offen. Seit Rev. 36 überall {:.1f} mm lang '
              '(x), so breit wie die Spulennut, Kanal in der Mitte (bis Rev. 35 in den Nuten 5,4 mm, dort war er '
              'weich). In der Vertiefung {:.1f} mm neben der Seitenwand, an den Seitenschenkeln vorn und hinten '
-             '(seit Rev. 37) eine Rippe {:.0f} mm nach außen ({:.0f} mm bis zur Holzkante). Der Steg zwischen den '
+             '(seit Rev. 37) eine Rippe {:.0f} mm nach außen ({:.1f} mm bis zur Holzkante, seit Rev. 41 23 mm '
+             'breiter; sie bleibt im Holz, die Falle liegt auf dem Holz auf). Der Steg zwischen den '
              'Oberholmen ist {:.1f} mm hoch (seit Rev. 37 so tief wie die Füllstücke unter den Oberholmen, bis '
              'Rev. 36 {:.1f} mm), oben {:.0f} mm Luft zum Dach (Dichtband), Unterkanten vorn und hinten {:.0f} mm '
              'gefast. {:.1f} mm Luft zum nächsten Lüftungsloch in Seitenwand und Dach, kein Loch zugedeckt. '
              'Steifigkeit: sim/wickelrahmen.py'.format(
-                 ok(loch_frei >= 3 and mm('dach_z0 - sr_z2') >= 0.5 and mm('aussen_y - sr_ry') >= 10
+                 ok(loch_frei >= 3 and mm('dach_z0 - sr_z2') >= 0.5 and mm('aussen_y - sr_ry') >= 2
                     and mm('sr_sz0') >= mm('holm_z0')),
                  mm('sr_x0'), mm('sr_x1'), mm('sr_d'), mm('ns_t'), mm('sr_x1 - sr_x0'), mm('sr_iy - pg_aussen'),
                  mm('sr_rippe'), mm('aussen_y - sr_ry'), mm('sr_z2 - sr_sz0'), mm('sr_z2 - sr_oi'),
@@ -3933,10 +3954,12 @@ def hinweise_napfspule(b):
     # Füllstücke: keine offene Nut im Fallenraum
     h.append('{}Füllstücke: Zwischen den Seitenwänden ist die Bodennut bis {:.1f} mm unter der Oberfläche '
              'geschlossen, unter den Oberholmen der Schlitz bis {:.1f} mm über ihrer Unterseite ({:.1f} mm vor '
-             'der Seitenwandnut, {:.1f} mm vor der Innenkante der Oberholme, dort beginnt der Steg). Fugen mit '
-             'Silikon abziehen: kein offener Spalt, keine Kante, kein Kabel im Fallenraum'.format(
+             'der Seitenwandnut, {:.1f} mm vor der Innenkante der Oberholme, dort beginnt der Steg). Außen '
+             'zwischen Seitenwandnut und Seitenschenkel ({:.1f} mm, seit Rev. 41) ebenso, damit unten kein Wasser '
+             'steht. Fugen mit Silikon abziehen: kein offener Spalt, keine Kante, kein Kabel im Fallenraum'.format(
                  ok(mm('sr_luft') <= 1 and mm('sr_fy') < mm('nut_y0') and mm('sr_hy') < mm('holm_y0')),
-                 mm('-sr_fz0'), mm('sr_fz1 - holm_z0'), mm('nut_y0 - sr_fy'), mm('holm_y0 - sr_hy')))
+                 mm('-sr_fz0'), mm('sr_fz1 - holm_z0'), mm('nut_y0 - sr_fy'), mm('holm_y0 - sr_hy'),
+                 mm('sr_iy - nut_y1 - sr_luft')))
     # Zusammenbau
     durch = min(mm('sr_iy - nut_y1'), mm('nut_y0 - sr_fy'), unten, oben)
     h.append('{}Zusammenbau (Spule vor Seitenwänden und Oberholmen): 1. Boden und Stirnbrett verschrauben, Nuten '
