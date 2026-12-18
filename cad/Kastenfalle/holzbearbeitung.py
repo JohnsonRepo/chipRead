@@ -1,6 +1,6 @@
 """Werkstattblätter für die Holzteile der Kastenfalle: Anleitung und Zeichnungen.
 
-Die Zuschnitt-Zeichnung (zuschnitt.py) sagt, WAS an jedem Spanplattenteil
+Die Zuschnitt-Zeichnung (zuschnitt.py) sagt, WAS an jedem Holzteil
 gefertigt wird. Diese Blätter sagen, WIE: Reihenfolge, Einstellungen der
 Oberfräse, Aufspannen, Schnitte durch die Nuten, Kanten, Versiegeln und eine
 Prüfliste zum Ausfüllen. Alle Maße kommen wie beim Zuschnitt aus
@@ -20,7 +20,7 @@ from zuschnitt import (Svg, z, esc, umbrechen, textbreite, W, H_SEITE, RAND, DUE
                        SCHRIFT, SCHRIFTFELD_OBEN, FETT)
 
 DATEI = 'Holzbearbeitung'
-HOLZ = '#f4ead8'          # Spanplatte in der Ansicht
+HOLZ = '#f4ead8'          # Holz (seit Rev. 42 Birke-Multiplex) in der Ansicht
 NUT = '#c8c8c8'           # Nuten
 EINBAU = '#dde5f0'        # Teile, die später dazukommen (nur zur Erklärung)
 PC = '#e2f1f8'            # Polycarbonat
@@ -31,7 +31,7 @@ G = 2.3                   # Texthöhe Fließtext
 ZEILE = 1.4               # Zeilenabstand (× Texthöhe)
 FRAESER = 6.0             # Nutfräser Ø (vorhanden 3/4/5/6)
 ZUSTELLUNG_MAX = 3.0      # höchstens so tief je Durchgang
-RITZ = 1.0                # erster Durchgang: saubere Kante in der Beschichtung
+RITZ = 1.0                # erster Durchgang: saubere Kante im Deckfurnier (bis Rev. 41 Beschichtung)
 ANSCHLAGBRETT_RAND = 8.0  # Anschlagbrett an Stirn- und Heckbrett endet so weit innerhalb von A
 SCHRITTE = 'Holzteile_Schritt_fuer_Schritt.pdf'   # Anleitung Schritt für Schritt (holz_schritte.py)
 
@@ -150,8 +150,9 @@ def masse(kf, b, ev):
     r = FRAESER / 2
     assert M.sw_ende + r < M.dn_z0 - 3, 'Seitenwandnut läuft in die Dachnut'
     assert M.dn_von - r > 10, 'Dachnut zu nah an der Seitenkante'
-    # Spulennut: seit Rev. 41 (Rahmen 23 mm breiter) bleiben 9 mm Holz vor der Außenkante, bis Rev. 40 20,5
-    assert M.ende >= 8, 'Spulennut zu nah an der Außenkante'
+    # Spulennut: seit Rev. 42 (Seitenwandnut wie gefräst 13 mm weiter außen) bleiben 6,5 mm Holz vor der
+    # Außenkante, Rev. 41 9 mm, bis Rev. 40 20,5 (Birke-Multiplex hält das)
+    assert M.ende >= 6, 'Spulennut zu nah an der Außenkante'
     assert M.nut_b == FRAESER and abs(M.bn_b - M.bn_n * FRAESER) < 1e-6 and M.bn_n >= 1
     assert abs(ev('bn_fraeser') - FRAESER) < 1e-6
     return M
@@ -502,8 +503,8 @@ def blatt_uebersicht(M, n, N):
     x, y = RAND + 4, RAND + 10
     svg.text(x, y, 'Holzteile der Kastenfalle bearbeiten', groesse=5.2, fett=True)
     y += 6
-    svg.text(x, y, 'Werkstattzeichnungen für die Spanplattenteile. Maße in mm. Was an jedem Teil gefertigt '
-             'wird, steht in Zuschnitt_Spanplatte.pdf, hier steht, wie.', groesse=2.5, farbe=GRAU)
+    svg.text(x, y, 'Werkstattzeichnungen für die Holzteile (Birke-Multiplex). Maße in mm. Was an jedem Teil '
+             'gefertigt wird, steht in Zuschnitt_Holz.pdf, hier steht, wie.', groesse=2.5, farbe=GRAU)
     y += 4.2
     svg.text(x, y, 'Jeder Handgriff der Reihe nach, mit Feldern für die Messwerte: {}.'.format(SCHRITTE),
              groesse=2.5, farbe=GRAU)
@@ -512,7 +513,7 @@ def blatt_uebersicht(M, n, N):
     xl, bl = x, 146
     y = titel(svg, xl, y0, 'Arbeitsfolge')
     folge_ = [
-        ('Messen.', 'Dicke der Spanplatte (Soll {}) und des Polycarbonats (Soll {}). Weicht die Spanplatte '
+        ('Messen.', 'Dicke der Holzplatten (Soll {}) und des Polycarbonats (Soll {}). Weicht das Holz '
          'mehr als 0,5 mm ab, zuerst das Modell anpassen (span_d) und alle Zeichnungen neu erzeugen: '
          'Stirn- und Heckbrett stehen auf dem Boden, viele Maße hängen an der Dicke.'.format(z(M.span), z(M.pc))),
         ('Zuschneiden', 'nach der Teileliste, rechtwinklig (Diagonalen gleich). Die zwei Oberholme und die '
@@ -521,7 +522,8 @@ def blatt_uebersicht(M, n, N):
         ('Oberfräse einrichten', '(Blatt 2): Maß a messen, Probenut in einem Rest, Breite mit einem Stück '
          'Polycarbonat prüfen.'),
         ('Alle Seitenwandnuten', 'mit einer Einstellung, Parallelanschlag s = {}: Boden, Oberholme, '
-         'Stirn- und Heckbrett (Blätter 3 bis 5).'.format(z(M.s))),
+         'Stirn- und Heckbrett (Blätter 3 bis 5). Ist der Boden schon gefräst (Stand 18.12.2026): s an seiner '
+         'Nut abnehmen, nicht neu messen (Blatt 2).'.format(z(M.s))),
         ('Dachnuten', 'in Stirn- und Heckbrett, an einer Leiste (Blatt 5).'),
         ('Spulennuten', 'für die Napfspule: erst im Boden, dann in beiden Oberholmen in einem Zug '
          '(Blätter 3 und 4). Nachmessen und eintragen, bevor der Wickelrahmen gedruckt wird.'),
@@ -543,7 +545,7 @@ def blatt_uebersicht(M, n, N):
 
     # rechte Spalte: Teile, Werkzeug, Sicherheit, Bezugskanten
     xr, br = 166, W - RAND - 4 - 166
-    y = titel(svg, xr, y0, 'Teile (Spanplatte {})'.format(z(M.span)))
+    y = titel(svg, xr, y0, 'Teile (Birke-Multiplex {})'.format(z(M.span)))
     teile = [
         ('Boden', '1', '{} × {}'.format(z(M.boden_L), z(M.boden_B)), '3'),
         ('Stirnbrett', '1', '{} × {}'.format(z(M.brett_B), z(M.brett_H)), '5'),
@@ -569,7 +571,7 @@ def blatt_uebersicht(M, n, N):
     y += 1.5
     y = titel(svg, xr, y, 'Sicherheit', g=2.8)
     y = liste(svg, xr, y, br, [
-        'Schutzbrille, Gehörschutz, FFP2-Maske und Absaugung: Spanplattenstaub ist schädlich.',
+        'Schutzbrille, Gehörschutz, FFP2-Maske und Absaugung: Holzstaub ist schädlich.',
         'Werkstück immer festspannen. Anschläge nur mit gezogenem Netzstecker einrichten.',
     ], g=2.15, abstand=0.4)
     y += 1.5
@@ -581,7 +583,7 @@ def blatt_uebersicht(M, n, N):
     ], g=2.15, abstand=0.4)
     pruefe_platz(y, SCHRIFTFELD_OBEN - 2, 'Übersicht rechts')
     schriftfeld(svg, 'Übersicht und Arbeitsfolge',
-                ['Spanplatte {} mm, beschichtet'.format(z(M.span)),
+                ['Birke-Multiplex {} mm'.format(z(M.span)),
                  'Erzeugt mit holzbearbeitung.py aus Kastenfalle.py', 'Maße in mm'], n, N)
     return svg.svg()
 
@@ -702,14 +704,17 @@ def blatt_fraese(M, n, N):
         ('Probenut', 'in einem Rest derselben Platte: Breite {} bis {} (ein Stück Polycarbonat {} gleitet '
          'mit Luft), Tiefe mit dem Tiefenmaß des Messschiebers.'.format(z(M.nut_b), z(M.nut_b + 0.3), z(M.pc))),
         ('s', '= Anschlag bis zur nahen Schneide des Fräsers. Alle Seitenwandnuten mit derselben '
-         'Einstellung s = {}, dann fluchten sie an allen Teilen.'.format(z(M.s))),
+         'Einstellung s = {}, dann fluchten sie an allen Teilen. Ist eine Nut schon gefräst (der Boden, '
+         'Rev. 42): Fräse stromlos, Fräser in diese Nut absenken und an ihre äußere Wand legen, Anschlag an '
+         'die Außenkante schieben, festziehen. So fluchten die anderen Nuten mit ihr, auch wenn s etwas '
+         'abweicht.'.format(z(M.s))),
         ('a', '= Fräsermitte bis Rand der Grundplatte: an einer Probenut entlang der Leiste die Leiste bis zur '
          'nahen Nutkante messen, plus {}. Immer dieselbe (markierte) Stelle der Grundplatte an der Leiste '
          'führen.'.format(z(FRAESER / 2))),
         ('Gestoppte Nuten:', 'Fräsermitte bis zum Maß fahren, das runde Ende liegt {} dahinter. '
          'Anschlagklötze stromlos setzen: Fräsermitte über die Endmarke, Klotz an die Grundplatte.'.format(
              z(FRAESER / 2))),
-        ('Zustellung:', 'erst {} (saubere Kante in der Beschichtung), dann höchstens {} je Durchgang. '
+        ('Zustellung:', 'erst {} (saubere Kante im Deckfurnier), dann höchstens {} je Durchgang. '
          'Hohe Drehzahl, gleichmäßig schieben, Späne absaugen.'.format(z(RITZ), z(ZUSTELLUNG_MAX))),
         ('Richtung:', 'Der Fräser dreht von oben gesehen im Uhrzeigersinn und zieht die Fräse nach links. '
          'Darum Parallelanschlag rechts, Leiste links in Vorschubrichtung: Die Fräse läuft an die Führung.'),
@@ -839,7 +844,7 @@ def blatt_boden(M, n, N):
     ], g=2.2, abstand=0.5)
     pruefe_platz(y, H_SEITE - RAND - 2, 'Blatt Boden')
     schriftfeld(svg, 'Boden · 1 Stück',
-                ['{} × {} × {}, Spanplatte'.format(z(L), z(B), z(M.span)),
+                ['{} × {} × {}, Multiplex'.format(z(L), z(B), z(M.span)),
                  'Draufsicht 1:5 (Oberseite), Schnitt A–A 2:1', 'Maße in mm, X ab V, Y ab A rechts'], n, N)
     return svg.svg()
 
@@ -949,7 +954,7 @@ def blatt_oberholme(M, n, N):
     ], g=2.1, abstand=0.45)
     pruefe_platz(y, SCHRIFTFELD_OBEN - 1.5, 'Blatt Oberholme')
     schriftfeld(svg, 'Oberholme · 2 Stück, spiegelbildlich',
-                ['je {} × {} × {}, Spanplatte'.format(z(L), z(M.holm_B), z(M.span)),
+                ['je {} × {} × {}, Multiplex'.format(z(L), z(M.holm_B), z(M.span)),
                  'Paar von unten 1:5, Schnitt B–B 2:1', 'Maße in mm, X ab V, Y ab A'], n, N)
     return svg.svg()
 
@@ -1068,7 +1073,7 @@ def blatt_bretter(M, n, N):
     ], g=2.15, abstand=0.4)
     pruefe_platz(y, H_SEITE - RAND - 2, 'Blatt Bretter')
     schriftfeld(svg, 'Stirnbrett und Heckbrett · je 1 Stück',
-                ['{} × {} × {}, Spanplatte'.format(z(B), z(H), z(M.span)),
+                ['{} × {} × {}, Multiplex'.format(z(B), z(H), z(M.span)),
                  'Ansicht von innen 1:5, Schnitt C–C 2:1', 'Maße in mm, X ab A links, Y ab U (symmetrisch)'], n, N)
     return svg.svg()
 
@@ -1192,7 +1197,7 @@ def blatt_leisten(M, n, N):
     zs.ordinaten(svg, [(0, a.y(0)), (b_, a.y(0))], 'unten', a.y(0), a.x)
     zs.ordinaten(svg, [(0, a.x(b_)), (h_, a.x(b_))], 'rechts', a.x(b_), a.y)
     schriftfeld(svg, 'Dachleisten · 4 Stück, Wickelbrett · 1',
-                ['Dachleiste {} × {} × {}, Spanplatte'.format(z(M.dl_L), z(M.dl_B), z(M.span)),
+                ['Dachleiste {} × {} × {}, Multiplex'.format(z(M.dl_L), z(M.dl_B), z(M.span)),
                  'D 1,4:1, Draufsicht 1:2,5, E 1:1, Brett 1:10', 'Maße in mm'], n, N)
     return svg.svg()
 
@@ -1230,7 +1235,7 @@ def blatt_kanten(M, n, N):
     y = titel(svg, x1, y, 'Kanten', g=2.8)
     y = liste(svg, x1, y, br, [
         ('Außenkanten', 'aller Teile mit dem Schleifklotz (Körnung 120) brechen, ca. 1 mm unter 45°. Die '
-         'Beschichtung splittert sonst, Splitter und scharfe Kanten verletzen Pfoten.'),
+         'Deckfurnier splittert sonst, Splitter und scharfe Kanten verletzen Pfoten.'),
         ('Türöffnungen', 'in Stirn- und Heckbrett auf beiden Seiten R 2–3 runden. Die Vorderkante und die '
          'Hinterkante des Bodens ebenso, über sie läuft die Katze.'),
         ('Nutkanten', 'nur entgraten (Faser abziehen), nicht runden: Sonst entsteht neben der Platte ein '
@@ -1239,8 +1244,8 @@ def blatt_kanten(M, n, N):
     y += 1.5
     y = titel(svg, x1, y, 'Versiegeln', g=2.8)
     y = liste(svg, x1, y, br, [
-        ('Was:', 'alle Schnittkanten, Nuten, Löcher und Ausschnitte. Spanplatte quillt bei Nässe (Regen, '
-         'Urin, Reinigen). Ist die Platte unbeschichtet, auch die Flächen.'),
+        ('Was:', 'alle Flächen, Schnittkanten, Nuten, Löcher und Ausschnitte. Birke-Multiplex ist '
+         'unbeschichtet und zieht vor allem an den Kanten Wasser (Regen, Urin, Reinigen).'),
         ('Womit:', 'wasserverdünnbarer Klarlack (Acryl- oder Parkettlack). Erste Schicht mit ca. 10 % Wasser '
          'verdünnt, sie zieht ein. Zwischenschliff Körnung 240, zwei weitere Schichten.'),
         ('In den Nuten', 'dünn mit einem schmalen Pinsel, keine Pfützen am Grund. Danach die Nuten noch einmal '
@@ -1274,7 +1279,7 @@ def blatt_kanten(M, n, N):
     ], g=2.15, abstand=0.5)
     pruefe_platz(y, SCHRIFTFELD_OBEN - 1.5, 'Blatt Kanten rechts')
     schriftfeld(svg, 'Kanten, Versiegeln, Trockenaufbau',
-                ['Alle Spanplattenteile', 'Skizzen 4:1', 'Maße in mm'], n, N)
+                ['Alle Holzteile', 'Skizzen 4:1', 'Maße in mm'], n, N)
     return svg.svg()
 
 

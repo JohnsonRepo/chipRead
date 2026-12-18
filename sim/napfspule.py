@@ -58,14 +58,15 @@ G_B, G_H, G_Z0 = 358, 363, -9.5
 # den Nuten der Oberholme, Seiten in der Vertiefung. Drahtmitte (CAD: nw_yi/nw_oi/nw_ui
 # + ns_w/2; Rev. 28 im Ring: 407 x 295, Mitte 125; Rev. 29: 406 x 294, Mitte 131;
 # Rev. 30 bis 32: 346 x 253,5, seit Rev. 33 ist der Wickelraum 3 statt 2 mm tief; Rev. 33
-# bis 40: 347 x 254,5, seit Rev. 41 23 mm breiter, Vorgabe des Entwicklers 17.12.2026)
+# bis 40: 347 x 254,5, Rev. 41 23 mm breiter, Vorgabe des Entwicklers 17.12.2026: 370 x 254,5;
+# seit Rev. 42 der gefrästen Seitenwandnut nach: 375 x 254,5)
 NS_X = 575                   # Ebene zwischen den Lüftungsspalten bei 550 und 600 mm
-NS_B, NS_H, NS_ZM = 370, 254.5, 115.25
+NS_B, NS_H, NS_ZM = 375, 254.5, 115.25
 NS_B_ALT = 347               # bis Rev. 40, zum Vergleich
 # Zweiter Wickelrahmen zum Testen (15.12.2026): innen 30 statt 25 cm hoch, so breit wie
-# der Rahmen der Falle (wickelrahmen_3mf.py --innen-h 300). Passt nicht in die Falle
-# (innen 25 cm hoch)
-TEST_H = NS_H + 50
+# der Rahmen der Falle (wickelrahmen_3mf.py --innen-h 300, seit Rev. 42 mit 18-mm-Holz
+# 51 mm höher als der Rahmen der Falle). Passt nicht in die Falle (innen 25 cm hoch)
+TEST_H = NS_H + 51
 TEST_B = NS_B
 
 TELEGRAMM_MS = 128 / (134.2e3 / 32) * 1e3
@@ -115,7 +116,7 @@ def varianten():
          nacken_fressen(INNEN_L + 19 + 70)),
         ('C  Innenrahmen 300 x 230 vor dem Napf (neu gewickelt)', rahmen(570, 300, 230, 123), nacken_fressen()),
         ('M  Mittelbrett mit gekaufter Spule, 150 mm vor dem Heckbrett', gekauft(600), nacken_fressen()),
-        ('D  Napfspule Rev. 41: Wickelrahmen um den Kasten bei x = {}'.format(NS_X), napfspule(), nacken_fressen()),
+        ('D  Napfspule Rev. 42: Wickelrahmen um den Kasten bei x = {}'.format(NS_X), napfspule(), nacken_fressen()),
         ('D29 zum Vergleich Rev. 29 (406 x 294, Mitte 131)', rahmen(NS_X, 406, 294, 131), nacken_fressen()),
     ]
 
@@ -155,7 +156,7 @@ def main():
     print('Feld auf der Achse relativ zur Mitte: ' + ', '.join(
         '{:.0f} cm {:.0f} %'.format(d, 100 * abs(g.feld(np.array([[d * 10 * MM, 0, zm]]))[0][0]) / b0)
         for d in (10, 15, 20)))
-    print('Napfspule Rev. 41: {} x {} mm Drahtmitte, Mitte {} mm hoch, N = {:.1f} für 570 µH '
+    print('Napfspule Rev. 42: {} x {} mm Drahtmitte, Mitte {} mm hoch, N = {:.1f} für 570 µH '
           '(mit dem LCR-Meter abgleichen)'.format(NS_B, NS_H, NS_ZM, napfspule().N))
     t, n = rahmen(0, TEST_B, TEST_H, 0), rahmen(0, NS_B, NS_H, 0)
     alt = rahmen(0, NS_B_ALT, NS_H, 0)

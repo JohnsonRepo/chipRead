@@ -6,7 +6,8 @@ CSG ein Netz (manifold3d), dreht es in Drucklage und verteilt alles auf Druckpla
 des Bambu Lab A1 (256 × 256 mm). Ergebnis:
 
   druck/Wickelrahmen_Druckteile.3mf   Bambu-Studio-Projekt mit Platten (PLATTEN):
-                                      1 vordere Lage, Abdeckstreifen, Stifte
+                                      1 vordere Lage, Abdeckstreifen, Stifte,
+                                        Klötze der Seitenschrauben (Rev. 42)
                                       2 hintere Lage und Bohrlehre (Rev. 38: wer
                                         die vordere Lage nach Rev. 37 schon hat,
                                         druckt nur diese Platte)
@@ -17,6 +18,7 @@ Drucklage (wie in pruefen.py geprüft, keine Stützen):
   Wickelrahmen_hinten_*     Rückseite (zum Heckbrett) auf dem Bett, 7,2 mm hoch
   Wickelrahmen_Stift_*      liegend auf einer Fläche des Achtkants, dazu Reserve
   Wickelrahmen_Abdeckung_*  Außenseite auf dem Bett, Rippe oben
+  Wickelrahmen_Klotz_*      Vorderseite auf dem Bett, Loch senkrecht (Rev. 42)
   Bohrlehre_Wickelrahmen    Oberseite auf dem Bett, Zapfen oben (Rev. 38)
 
 Nur echte Drehungen, nie gespiegelt (Schwalbenschwänze und Ecken sind links und rechts
@@ -25,20 +27,20 @@ verschieden). Auf der Platte werden die Teile nur um die senkrechte Achse gedreh
 Aufruf:  python3 wickelrahmen_3mf.py          (braucht: pip install manifold3d numpy)
          python3 wickelrahmen_3mf.py --innen-h 300
            zweiter Rahmen für eine Spule 5 cm höher (15.12.2026, Teststand): das Modell
-           mit innen_h = 300 statt 250 mm, nur der Rahmen wird ausgegeben, als
-           druck/Wickelrahmen_30cm_Druckteile.3mf und …_30cm_Platten.svg. Passt nicht in
-           die Falle (innen 25 cm hoch). Was länger ist als die Platte breit, liegt
-           diagonal; die Abdeckstreifen (278/270,5 mm) kommen dann auf eine eigene
-           dritte Platte (AUSLAGERN), damit jede Lage auf eine Platte passt. Seit Rev. 41
-           so breit wie der Rahmen der Falle (sr_breiter 23 mm im Modell).
-         python3 wickelrahmen_3mf.py --breiter 0
-           Rahmen so breit wie bis Rev. 40 (sr_breiter, je Seite die Hälfte weiter außen,
-           Stöße oben und unten um die Hälfte aus der Mitte); weicht der Wert vom Modell
-           ab, steht er im Dateinamen (z. B. Wickelrahmen_0mm_breiter_Druckteile.3mf).
+           mit innen_h = 300 statt 249 mm (bis Rev. 41 250), nur der Rahmen wird
+           ausgegeben, als druck/Wickelrahmen_30cm_Druckteile.3mf und …_30cm_Platten.svg.
+           Passt nicht in die Falle (innen 25 cm hoch). Was länger ist als die Platte
+           breit, liegt diagonal; die Abdeckstreifen (279/271,5 mm) kommen dann auf eine
+           eigene dritte Platte (AUSLAGERN), damit jede Lage auf eine Platte passt. So
+           breit wie der Rahmen der Falle (seit Rev. 42 aus der gefrästen Nut).
+         python3 wickelrahmen_3mf.py --breiter 10
+           Rahmen so viele mm breiter als im Modell (sr_breiter, je Seite die Hälfte
+           weiter außen); weicht der Wert vom Modell ab (seit Rev. 42 0, Rev. 41 23),
+           steht er im Dateinamen (z. B. Wickelrahmen_10mm_breiter_Druckteile.3mf).
 Nach jeder Änderung am Wickelrahmen neu erzeugen. Öffnen in Bambu Studio mit
 Datei > Projekt öffnen (oder Doppelklick), dann bleiben die Platten erhalten. Die Datei
 enthält keine Drucker- oder Filamenteinstellungen, nur je Objekt die Abweichungen in
-OBJEKT_EINSTELLUNGEN (Stifte 100 % Füllung).
+OBJEKT_EINSTELLUNGEN (Stifte und Klötze 100 % Füllung).
 
 Prüfungen: jedes Netz geschlossen (manifold), an Stichproben gleich dem Aufzeichner
 (im_teil), Maße gleich der Hülle aus pruefen.py, in Drucklage nichts flacher als 45°
@@ -89,16 +91,17 @@ PLATTEN_ABSTAND = BETT * 1.2
 # Platte derselben Gruppe. Die langen Abdeckstreifen zuerst an den Rand, dann
 # schachteln sich die Ecken daneben.
 PLATTEN = [
-    ('Vordere Lage', ['Wickelrahmen_Abdeckung_', 'Wickelrahmen_vorn_', 'Wickelrahmen_Stift_']),
+    ('Vordere Lage', ['Wickelrahmen_Abdeckung_', 'Wickelrahmen_vorn_', 'Wickelrahmen_Stift_',
+                      'Wickelrahmen_Klotz_']),
     ('Hintere Lage', ['Wickelrahmen_hinten_', 'Bohrlehre_Wickelrahmen']),
 ]
 # Kleinteile als Block zusammen setzen: Präfix -> Spalten
-BLOECKE = {'Wickelrahmen_Stift_': 4}
+BLOECKE = {'Wickelrahmen_Stift_': 4, 'Wickelrahmen_Klotz_': 2}
 # Teile, die eine eigene Platte bekommen, wenn sonst eine Lage nicht auf eine Platte passt
 AUSLAGERN = ('Wickelrahmen_Abdeckung_', 'Abdeckstreifen')
 # Einstellungen je Objekt (Schlüssel wie in Bambu Studio), der Rest kommt aus den
-# Voreinstellungen des Entwicklers. Stifte mit 100 % Füllung (docs/07).
-OBJEKT_EINSTELLUNGEN = {'stift': {'sparse_infill_density': '100%'}}
+# Voreinstellungen des Entwicklers. Stifte und Klötze (Rev. 42, auf Druck belastet) mit 100 % Füllung (docs/07).
+OBJEKT_EINSTELLUNGEN = {'stift': {'sparse_infill_density': '100%'}, 'klotz': {'sparse_infill_density': '100%'}}
 
 # Drehung in Drucklage: Zeilen = neue Achsen (x, y, z) aus den Modellachsen (x, y, z).
 # Alle mit Determinante +1.
@@ -107,6 +110,7 @@ DREHUNG = {
     'hinten': ((0, 1, 0), (0, 0, -1), (-1, 0, 0)),      # -x (nach vorn) wird oben
     'lehre': ((0, 1, 0), (0, 0, -1), (-1, 0, 0)),       # wie hinten: Oberseite aufs Bett, Zapfen oben
     'stift': ((1, 0, 0), (0, 1, 0), (0, 0, 1)),         # Achse waagerecht, Fläche unten
+    'klotz': ((0, 1, 0), (0, 0, 1), (1, 0, 0)),         # wie vorn: Loch senkrecht (Rev. 42)
     'abdeckung_links': ((0, 0, 1), (-1, 0, 0), (0, -1, 0)),
     'abdeckung_rechts': ((0, 0, 1), (1, 0, 0), (0, 1, 0)),
 }
@@ -203,6 +207,8 @@ def art(name):
         return 'hinten'
     if name.startswith('Wickelrahmen_Stift_'):
         return 'stift'
+    if name.startswith('Wickelrahmen_Klotz_'):
+        return 'klotz'
     if name.startswith('Wickelrahmen_Abdeckung_'):
         return 'abdeckung_' + ('links' if name.endswith('links') else 'rechts')
     if name == 'Bohrlehre_Wickelrahmen':
@@ -474,7 +480,7 @@ def vorschau(platten, pfad, titel):
              '<rect width="100%" height="100%" fill="#fff"/>',
              '<text x="20" y="24" font-size="15">{} – Druckplatten Bambu Lab A1 '
              '(256 × 256 mm, Draufsicht, vorn = unten)</text>'.format(escape(titel))]
-    farben = {'vorn': '#7fb3d5', 'hinten': '#f0b27a', 'stift': '#82e0aa',
+    farben = {'vorn': '#7fb3d5', 'hinten': '#f0b27a', 'stift': '#82e0aa', 'klotz': '#48c9b0',
               'abdeckung_links': '#c39bd3', 'abdeckung_rechts': '#c39bd3', 'lehre': '#f7dc6f'}
     for nr, p in enumerate(platten):
         ox = 20 + (nr % sp) * feld
@@ -506,6 +512,8 @@ def vorschau(platten, pfad, titel):
         zusatz = []
         if 'stift' in arten:
             zusatz.append('{} Steckstifte (grün)'.format(arten.count('stift')))
+        if 'klotz' in arten:
+            zusatz.append('{} Klötze der Seitenschrauben (türkis)'.format(arten.count('klotz')))
         if any(a.startswith('abdeckung') for a in arten):
             zusatz.append('2 Abdeckstreifen (violett)')
         if 'lehre' in arten:
@@ -744,8 +752,8 @@ def main():
                     help='Innenhöhe in mm, aus der der Rahmen folgt (Modell: innen_h = 250). '
                          'Für einen zweiten, höheren Rahmen außerhalb der Falle, z. B. 300')
     ap.add_argument('--breiter', type=float, default=None,
-                    help='Rahmen so viele mm breiter als bis Rev. 40 (sr_breiter, je Seite die Hälfte weiter '
-                         'außen in der Vertiefung; Modell seit Rev. 41: 23)')
+                    help='Rahmen so viele mm breiter als im Modell (sr_breiter, je Seite die Hälfte weiter '
+                         'außen in der Vertiefung; Modell seit Rev. 42: 0, Rev. 41: 23)')
     arg = ap.parse_args()
     kf = pruefen.laden()
 

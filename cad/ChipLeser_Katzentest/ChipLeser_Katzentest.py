@@ -135,6 +135,7 @@ MATERIALIEN = {
     'PETG':          (1.27, []),
     'Polycarbonat':  (1.20, []),
     'Spanplatte':    (0.65, []),
+    'Birke-Multiplex': (0.70, []),
     'GFK':           (1.90, []),
     'ABS Plastic':   (1.06, ['ABS Plastic', 'ABS-Kunststoff', 'Kunststoff ABS', 'Plastic ABS', 'ABS']),
     'Copper':        (8.96, ['Copper', 'Kupfer']),

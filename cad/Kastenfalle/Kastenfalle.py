@@ -3,7 +3,8 @@
 # Erzeugt ein neues Dokument. Jedes Teil ist eine eigene Komponente mit genau
 # einem Körper und lässt sich einzeln als STEP exportieren (STEP_EXPORT unten
 # oder in Fusion). Die Teile liegen in Gruppen (Komponenten im Browser):
-#   - Geruest_Spanplatte: Boden, Stirnbrett, Heckbrett, zwei Oberholme an
+#   - Geruest_Holz (bis Rev. 41 Geruest_Spanplatte; seit Rev. 42 Birke-Multiplex 18 mm):
+#     Boden, Stirnbrett, Heckbrett, zwei Oberholme an
 #     den oberen Längskanten und darauf die Dachleisten (Rev. 26). Stirn- und
 #     Heckbrett haben unten je eine Türöffnung und reichen nach oben weiter.
 #     Dort führen sie die angehobene Tür.
@@ -95,7 +96,7 @@
 import adsk.core, adsk.fusion, traceback, math, os
 
 SKRIPT_NAME = 'Kastenfalle'   # = Dateiname des Skripts
-REVISION = 41                 # bei jeder Änderung hochzählen
+REVISION = 42                 # bei jeder Änderung hochzählen
 # r2: Dach aus Polycarbonat statt Spanplatte, getragen von zwei Dachleisten
 #     (Spanplatte) oben innen. Lüftungslöcher nur noch in Polycarbonat
 #     (Seitenwände und Dach), Ø 10 statt 8, höchstens 30 mm. Rückwand ohne Löcher.
@@ -453,6 +454,26 @@ REVISION = 41                 # bei jeder Änderung hochzählen
 #     Oberholmnut je ein ca. 12 mm langes Stück frei (unten stünde Wasser darin): Füllstück
 #     außen (_Fuellung_aussen) wie die Füllstücke innen. Falle, Polycarbonat, Wicklung
 #     (23 Windungen) und Abdeckstreifen bleiben.
+# r42: Seitenwandnut wie gefräst, Birke-Multiplex 18 mm, Schrauben an allen vier Seiten
+#     (18.12.2026). Der Entwickler hat die Seitenwandnuten im Boden gefräst, laut seinen Fotos
+#     ca. 16,8 bis 23,6 mm von der Außenkante statt 30 bis 36 mm: Der Rahmen aus Rev. 41 wäre
+#     je Seite 1,5 bis 2 mm zu schmal gewesen. Auf Vorschlag folgt das Modell der Nut: nut_y0/1
+#     177/183 (innen_b 356 statt 330, Außenmaß 400 bleibt), nut_tol 1 mm zusätzlicher Abstand von
+#     Rahmen und Füllstücken zur Nut (Fotomaß). Holz ist Birke-Multiplex 18 mm (span_d, Boden
+#     822 x 400 wie geliefert); innen_h 249, damit die Unterseite der Oberholme bei 231 mm
+#     bleibt: Seitenwände, Tür (236 mm, halter_luft 1,5) und Dach (763 x 336) bleiben, das
+#     Polycarbonat ist bestellt. Führungen bleiben (schraube_y 151 fest). Schrauben: Dachleisten
+#     4 x 30 bei 191,5 mm (sonst in der Seitenwandnut), Gehäusefüße 4 x 40. Testbox 58 mm über
+#     dem Dach (Feld knapp unter 5 %). Röhrchen der Lichtschranken 17 statt 30 mm, die
+#     Abdeckungen stehen weiter 6 mm über das Holz. Wickelrahmen: sr_breiter 0, der Rahmen folgt
+#     der Nut (Drahtmitte 375 x 254,5, Wickelbrett 368 x 231), längste hintere Ecke bleibt
+#     243 mm (sr_hinten_l, Stöße oben und unten 13 mm aus der Mitte), Rippe 9 statt 10 mm
+#     (1 mm vor der Holzkante), Spulennut 6,5 mm vor der Außenkante, 3,5 mm Holz darunter bzw.
+#     darüber (Multiplex). Neu: je Seitenschenkel eine Senkschraube M3 x 12 mit Mutter durch
+#     beide Rippen über dem Abdeckstreifen (sr_schrauben() 'links'/'rechts', Tasche gedreht),
+#     dazwischen ein gedruckter Klotz im Schlitz (Wickelrahmen_Klotz_*, sr_klotz_*), eingesetzt
+#     nach Wickeln, Silikon und Abdeckstreifen. Material Birke-Multiplex im Standardblock,
+#     Gruppe Geruest_Holz. Alle acht Ecken neu drucken.
 
 BAURAUM_MM = 256.0            # Bambu Lab A1
 EPS = 1e-6                    # cm
@@ -481,7 +502,7 @@ ELEKTRONIK_REF = ['REF_Akku_NPF', 'REF_Akkuplatte', 'REF_HAT_SIM7600', 'REF_Pi_Z
                   'REF_IR_LED_links', 'REF_IR_LED_rechts', 'REF_Lesemodul',
                   'REF_Kabelkanal_']
 GRUPPEN = [
-    ('Geruest_Spanplatte', ['Boden', 'Stirnbrett', 'Heckbrett', 'Oberholm_', 'Dachleiste_']),
+    ('Geruest_Holz',       ['Boden', 'Stirnbrett', 'Heckbrett', 'Oberholm_', 'Dachleiste_']),
     ('Polycarbonat',       ['Dach', 'Seitenwand_', 'Tuer', 'Tuer_hinten']),
     ('Druckteile',         ['Fuehrung_', 'Magnethalter', 'Gehaeuse_', 'Deckel_', 'Klappe_',
                             'Fuss_', 'Kamerahaube', 'Wickelrahmen_', 'Abdeckung_LS_',
@@ -498,23 +519,23 @@ PARAMETER = [
     ('spiel_gleit', '0.2 mm', 'mm', 'Gleitpassung, diametral (Riegelstift im Magnethalter)'),
     # Innenraum (Vorgabe)
     ('innen_l', '750 mm', 'mm', 'Innenlänge, Stirnbrett bis Heckbrett'),
-    ('innen_b', '330 mm', 'mm', 'Innenbreite zwischen den Seitenwänden (seit Rev. 23, damals für die Eingangsspule)'),
-    ('innen_h', '250 mm', 'mm', 'Innenhöhe, Boden bis Dach'),
+    ('innen_b', '356 mm', 'mm', 'Innenbreite zwischen den Seitenwänden (Rev. 23 bis 41 330 mm; seit Rev. 42 356: die Seitenwandnuten im Boden sind 17 bis 23 mm von der Außenkante gefräst, Foto des Entwicklers 18.12.2026: 16,8 bis 23,6)'),
+    ('innen_h', '249 mm', 'mm', 'Innenhöhe, Boden bis Dach (seit Rev. 42 249 statt 250: Platten 18 statt 19 mm, die Unterseite der Oberholme bleibt auf 231 mm, Seitenwände und Wickelrahmen bleiben gleich)'),
     # Plattenmaterial
-    ('span_d', '19 mm', 'mm', 'Spanplatte (16 oder 19 mm; für Schrauben in die Kante besser 19)'),
+    ('span_d', '18 mm', 'mm', 'Holzplatten: Birke-Multiplex 18 mm (gekauft, Angabe des Entwicklers 18.12.2026; bis Rev. 41 Spanplatte 19 mm angenommen)'),
     ('pg_d',   '4 mm',  'mm', 'Polymerglas Seitenwände (Polycarbonat)'),
     ('dach_d', 'pg_d',  'mm', 'Dach (Polycarbonat)'),
-    # Nuten für das Polycarbonat (in Plattenflächen, nie in Spanplattenkanten)
+    # Nuten für das Polycarbonat (in Plattenflächen, nie in Plattenkanten)
     ('nut_t',       '8 mm',   'mm', 'Nuttiefe'),
     ('nut_spiel',   '2 mm',   'mm', 'Nut breiter als die Platte (Nutbreite = Plattendicke + nut_spiel): je Seite 1 mm Spiel, die Seitenwand sitzt nicht fest (Rev. 24)'),
     ('nut_luft',    '1.5 mm', 'mm', 'Luft am Nutgrund je Seite, Wärmedehnung des Polycarbonats'),
     ('sw_band',     '1.5 mm', 'mm', 'Seitenwand: weiches Dichtband (Zellkautschuk) je Seite am Plattenrand, füllt das Spiel in der Nut, nur für den Bericht'),
-    ('holm_b',      '62 mm',  'mm', 'Oberholm quer (Spanplattenstreifen, außen bündig), reicht 27 mm über die Seitenwandnut nach innen'),
+    ('holm_b',      '62 mm',  'mm', 'Oberholm quer (Plattenstreifen, außen bündig), reicht 27 mm über die Seitenwandnut nach innen'),
     ('holm_h',      'span_d', 'mm', 'Oberholm hoch'),
     ('dach_einzug', '32 mm',  'mm', 'Dach endet so weit vor den Außenkanten (seit Rev. 23)'),
     # Dachleisten (Rev. 26): bilden mit dem Oberholm die Nut für die Längsseiten des Daches
     ('dl_ueber',    '15 mm',  'mm', 'Dachleiste: Lippe greift so weit über die Dachkante'),
-    ('dl_h',        'span_d', 'mm', 'Dachleiste hoch (Spanplatte)'),
+    ('dl_h',        'span_d', 'mm', 'Dachleiste hoch (Plattenstärke)'),
     ('dl_luecke',   '15 mm',  'mm', 'Lücke vor, zwischen und hinter den Dachleisten: dort läuft Regenwasser vom Dach ab'),
     # Öffnung, Tür und Führung
     ('oeffnung_b',      '190 mm', 'mm', 'Türöffnung breit'),
@@ -545,7 +566,7 @@ PARAMETER = [
     # Magnethalter (PETG) auf dem Dach, an die Rückseite des Stirnbretts geschraubt
     ('halter_d',         '6 mm',   'mm', 'Magnethalter: Wand am Stirnbrett'),
     ('halter_boden',     '3 mm',   'mm', 'Magnethalter: Boden unter dem Magneten'),
-    ('halter_luft',      '0.5 mm', 'mm', 'Magnethalter schwebt so weit über dem ganz angehobenen Dach (Oberkante der Dachnut, Rev. 26)'),
+    ('halter_luft',      '1.5 mm', 'mm', 'Magnethalter schwebt so weit über dem ganz angehobenen Dach (Oberkante der Dachnut, Rev. 26; seit Rev. 42 1,5 statt 0,5 mm: das Dach liegt 1 mm tiefer, Riegel und Tür bleiben auf derselben Höhe)'),
     ('halter_rand',      '12 mm',  'mm', 'Magnethalter seitlich neben dem Magneten (dort die Schrauben)'),
     ('halter_oben',      '4 mm',   'mm', 'Wand am Stirnbrett reicht so weit über den Magneten'),
     ('halter_hinten',    '4 mm',   'mm', 'Boden reicht so weit hinter den Magneten'),
@@ -559,9 +580,9 @@ PARAMETER = [
     # Verschraubung (Spax; Seitenwände stecken in Nuten)
     ('spax_d',       '4 mm',   'mm', 'Spax Ø (Halbrund- oder Linsenkopf mit Unterlegscheibe)'),
     ('spax_l',       '25 mm',  'mm', 'Spax-Länge Führungsschienen'),
-    ('spax_l_leiste', '35 mm', 'mm', 'Spax-Länge Dachleisten in die Oberholme (Senkkopf, Rev. 26)'),
+    ('spax_l_leiste', '30 mm', 'mm', 'Spax-Länge Dachleisten in die Oberholme (Senkkopf, Rev. 26; seit Rev. 42 30 statt 35 mm, Holz 18 mm)'),
     ('spax_l_boden', '50 mm',  'mm', 'Spax-Länge Boden von unten in Stirn- und Heckbrett (Senkkopf)'),
-    ('vorbohr_kante', '2.5 mm', 'mm', 'Vorbohrung in der Spanplattenkante'),
+    ('vorbohr_kante', '2.5 mm', 'mm', 'Vorbohrung in der Plattenkante'),
     ('schraub_abst', '150 mm', 'mm', 'größter Schraubenabstand'),
     ('schraub_rand', '30 mm',  'mm', 'erste Schraube vom Ende des Trägers'),
     ('mag_l',            '30 mm',  'mm', 'Hubmagnet Länge in Stiftrichtung (Platzhalter)'),
@@ -579,7 +600,7 @@ PARAMETER = [
     ('ns_x',          '575 mm', 'mm', 'Napfspule: Mitte des Wickelkanals (x), Nacken der fressenden Katze, zwischen zwei Lochspalten'),
     ('ns_t',          '3 mm',   'mm', 'Napfspule: Wickelkanal breit (x)'),
     ('ns_w',          '3 mm',   'mm', 'Napfspule: Platz für die Wicklung am Kanalgrund, quer zur Kastenwand (23 Windungen CuL 0,4 mm: ca. 3,5 mm² Draht); seit Rev. 33 3 statt 2 mm, Spiel beim Wickeln'),
-    ('holz_ueber',    '31 mm',  'mm', 'Holz steht so weit über die Seitenwände (Rev. 23, bleibt): Platz für die Abdeckungen der Lichtschranken und die Kabel'),
+    ('holz_ueber',    '18 mm',  'mm', 'Holz steht so weit über die Seitenwände (Rev. 23 bis 41 31 mm; seit Rev. 42 18 mm, so liegen die gefrästen Nuten im Boden): Platz für die Abdeckungen der Lichtschranken und die Kabel'),
     ('boden_schraube_rand', '9 mm', 'mm', 'Bodenschrauben so weit von der Außenkante (Lage wie Rev. 23–26)'),
     ('bn_b',            '18 mm',   'mm', 'Spulennuten quer im Boden (von oben) und in den Oberholmen (von unten) breit, mittig um die Spule: seit Rev. 36 drei Gänge mit dem Fräser bn_fraeser (bis Rev. 35 6 mm, ein Gang), der Rahmen wird so viel stärker und steifer'),
     ('bn_fraeser',      '6 mm',    'mm', 'Fräser der Spulennuten (Oberfräse am Anschlag): bn_b ist ein Vielfaches davon, die Gänge liegen nebeneinander, jeder endet außen rund'),
@@ -587,10 +608,11 @@ PARAMETER = [
     ('sr_sil',          '1 mm',    'mm', 'Wickelrahmen: Silikon über der Wicklung bis zur Kanalkante'),
     ('sr_wand',         '1.2 mm',  'mm', 'Wickelrahmen: Auflage des Abdeckstreifens vor und hinter dem Kanal (bis Rev. 35 die ganze Kanalwand; seit Rev. 36 ist der Rahmen so stark wie die Spulennut)'),
     ('sr_spiel',        '0.3 mm',  'mm', 'Wickelrahmen in den Spulennuten: je Seite Luft in x (vorn und hinten)'),
-    ('sr_rippe',        '10 mm',   'mm', 'Rippe an den Seitenschenkeln (Rev. 36): steht vor dem Kanal so weit über die Außenseite des Rahmens nach außen in die Vertiefung, steift den Rahmen in seiner Ebene aus'),
+    ('sr_rippe',        '9 mm',    'mm', 'Rippe an den Seitenschenkeln (Rev. 36): steht vor dem Kanal so weit über die Außenseite des Rahmens nach außen in die Vertiefung, steift den Rahmen in seiner Ebene aus und trägt seit Rev. 42 die Seitenschraube (bis Rev. 41 10 mm; seit Rev. 42 9, bleibt 1 mm im Holz)'),
     ('sr_rippe_fase',   '3 mm',    'mm', 'Rippe: äußere Ecken oben und unten so weit gefast (keine Spitze für die Hand, Oberholm frei)'),
     ('sr_luft',         '0.5 mm',  'mm', 'Wickelrahmen: Luft zu Holz und Polycarbonat und zum Grund der Spulennuten in den Oberholmen'),
-    ('sr_breiter',      '23 mm',   'mm', 'Wickelrahmen so viel breiter (y) als bis Rev. 40, je Seite die Hälfte weiter außen in der Vertiefung (Rev. 41, 17.12.2026: Vorgabe des Entwicklers 23 mm; 0 = Rahmen bis Rev. 40)'),
+    ('sr_breiter',      '0 mm',    'mm', 'Wickelrahmen so viel breiter (y), je Seite die Hälfte weiter außen in der Vertiefung (nur für Versuche, wickelrahmen_3mf.py --breiter; Rev. 41 23 mm gegenüber der Nut aus Rev. 40, seit Rev. 42 0: der Rahmen folgt der gefrästen Seitenwandnut)'),
+    ('nut_tol',         '1 mm',    'mm', 'Seitenwandnut im Boden vom Foto gemessen (Rev. 42, ±0,5 mm): Rahmen und Füllstücke halten zusätzlich so viel Abstand zur Nut des Modells'),
     ('sr_radius',       '3 mm',    'mm', 'Wickelrahmen: Biegeradius der Wicklung an den Ecken (Kanalgrund gerundet)'),
     ('sr_steg_fase',    '1 mm',    'mm', 'Steg unter dem Dach: Unterkanten vorn und hinten gefast (liegen beim Druck auf dem Bett; bis Rev. 36 hinten R 1,5 an der Klebezunge)'),
     ('sr_ende_ab',      '6 mm',    'mm', 'Spulenenden verlassen den Kanal am rechten Schenkel so weit unter dem Oberholm'),
@@ -598,7 +620,8 @@ PARAMETER = [
     ('sr_feder_h',      '0.4 mm',  'mm', 'Wickelrahmen: Feder hoch (zwei Schichten), greift in die Nut der hinteren Lage'),
     ('sr_feder_spiel',  '0.15 mm', 'mm', 'Wickelrahmen: Spiel der Feder in der Nut je Seite (wie die Flachdübel aus Rev. 31)'),
     ('sr_versatz',      '30 mm',   'mm', 'Wickelrahmen: Stöße der hinteren Lage an den Seiten so weit neben denen der vorderen (oben und unten seit Rev. 38 sr_versatz_ou)'),
-    ('sr_versatz_ou',   '57 mm',   'mm', 'Wickelrahmen: Stöße der hinteren Lage oben und unten so weit neben denen der vorderen (Rev. 38, bis Rev. 37 sr_versatz): beide Stifte neben der Schraube liegen in der Überlappung; mehr passt nicht auf den A1 (längste hintere Ecke sr_ry + sr_versatz_ou)'),
+    ('sr_versatz_ou',   '57 mm',   'mm', 'Wickelrahmen: Stöße der hinteren Lage oben und unten so weit neben denen der vorderen (Rev. 38, bis Rev. 37 sr_versatz): beide Stifte neben der Schraube liegen in der Überlappung; mehr passt nicht auf den A1 (längste hintere Ecke sr_hinten_l)'),
+    ('sr_hinten_l',     '243 mm',  'mm', 'Wickelrahmen: längste hintere Ecke (unten rechts, oben links) so lang; die Stöße oben und unten liegen danach neben der Mitte (sr_ju, sr_jo), passt auf den A1 (Rev. 42, bis Rev. 41 über sr_breiter)'),
     ('sr_kl_spiel',     '0.2 mm',  'mm', 'Wickelrahmen: Klebespalt zwischen der Klebezunge der vorderen Lage und der hinteren Lage (Rev. 35), für 2K-Epoxid'),
     # Steckverbindungen (Rev. 37): Schwalbenschwanz an jedem Stoß, Steckstifte zwischen den Lagen
     ('sr_sw_l',         '6 mm',    'mm', 'Schwalbenschwanz an den Stößen (Rev. 37): so weit greift der Zapfen in die Nachbarecke'),
@@ -634,13 +657,19 @@ PARAMETER = [
     ('sr_abd_spiel',    '0.3 mm',  'mm', 'Abdeckstreifen: Rippe je Seite so viel schmaler als der Kanal'),
     ('sr_abd_luft',     '1.5 mm',  'mm', 'Abdeckstreifen: Enden so weit über dem Boden bzw. unter dem Oberholm'),
     ('sr_abd_ende',     '3 mm',    'mm', 'Abdeckstreifen auf der Seite der Spulenenden: endet so weit unter ihnen'),
+    # Schrauben an den Seiten (Rev. 42, Wunsch des Entwicklers 18.12.2026: alle vier Seiten
+    # verschraubt): quer durch beide Rippen über dem Abdeckstreifen, dazwischen ein Klotz
+    ('sr_klotz_l',      '12 mm',   'mm', 'Klotz zwischen den Rippen an der Seitenschraube: lang (z)'),
+    ('sr_klotz_luft',   '0.2 mm',  'mm', 'Klotz: so viel Luft über dem Abdeckstreifen (Silikon)'),
+    ('sr_klotz_wand',   '1.2 mm',  'mm', 'Klotz: Wand unter dem Schraubenloch, zum Abdeckstreifen (legt mit sr_rippe die Lage der Seitenschraube fest, Bohrung Ø sr_senk_d bleibt 1,6 mm in der Rippe)'),
+    ('sr_klotz_spiel',  '0.1 mm',  'mm', 'Klotz: je Seite so viel schmaler als der Schlitz zwischen den Rippen (x)'),
     # Lichtschranken A (Eingang) und B (Napf), Sender und Empfänger außen
     ('ls_abst',   '100 mm', 'mm', 'Lichtschranke B vor dem Heckbrett'),
     ('ls_a_x',    '175 mm', 'mm', 'Lichtschranke A hinter dem Stirnbrett, startet die Videoaufnahme (docs/10)'),
     ('ls_z',      '100 mm', 'mm', 'Lichtschranken A und B über Boden'),
     ('ls_loch',   '9 mm',   'mm', 'Bohrung für die M8-Fassung (Zuschnitt-Shop bohrt nur ganze mm)'),
     ('ls_rohr_d', '5 mm',   'mm', 'Lichtkanal Ø im Röhrchen (Abdeckung der Lichtschranke, ab Rev. 15)'),
-    ('ls_rohr_l', '30 mm',  'mm', 'Röhrchen Länge: Lichtkanal und Bauteil, das Bauteil sitzt am äußeren Ende'),
+    ('ls_rohr_l', '17 mm',  'mm', 'Röhrchen Länge: Lichtkanal und Bauteil, das Bauteil sitzt am äußeren Ende (bis Rev. 41 30 mm; seit Rev. 42 17, die Wand liegt 13 mm weiter außen, die Abdeckungen stehen weiter nur 6 mm über das Holz)'),
     ('ls_bauteil_d', '5.8 mm', 'mm', 'IR-LED bzw. Fototransistor 5 mm, Ø mit Kragen'),
     ('ls_bauteil_l', '8.7 mm', 'mm', 'IR-LED bzw. Fototransistor, Länge ohne Beinchen'),
     # Lüftung in Seitenwänden und Dach (beim Skriptlauf verteilt)
@@ -673,7 +702,7 @@ PARAMETER = [
     ('fuss_senk',       '10 mm',   'mm', 'Fuß: Senkung für Schraubenkopf und Bit'),
     ('fuss_unter',      '25 mm',   'mm', 'Fuß: Arm reicht so weit unter das Gehäuse (Rev. 23: die Oberholme liegen neben dem Gehäuse)'),
     ('fuss_arm',        '15 mm',   'mm', 'Fuß: Arm unter dem Gehäuse hoch, schwebt über den Dachlöchern'),
-    ('spax_l_fuss',     '45 mm',   'mm', 'Spax-Länge Fuß durch die Dachleiste in den Oberholm (ersetzt dort deren Schraube)'),
+    ('spax_l_fuss',     '40 mm',   'mm', 'Spax-Länge Fuß durch die Dachleiste in den Oberholm (ersetzt dort deren Schraube; seit Rev. 42 40 statt 45 mm, Holz 18 mm)'),
     ('stirn_schraube_z', '25 mm',  'mm', 'Schrauben Gehäuse ins Stirnbrett: so weit unter der Gehäuseoberkante'),
     ('spax_l_stirn',    '16 mm',   'mm', 'Spax-Länge Gehäuse ins Stirnbrett: Die Spitze bleibt vor der Vorderseite, dort läuft die Tür'),
     # Klappe des Akkufachs: Scharnier vorn, geöffnet lehnt sie am Stirnbrett. Griff hinten
@@ -821,6 +850,7 @@ TESTBOX_WERTE = {
     'geh_h':    ('105 mm', 'Testbox hoch ohne Deckel: Akkuplatte auf Stützen, darüber der Stecker 8 V (Rev. 40)'),
     'geh_wand': ('2.4 mm', 'Wand- und Bodenstärke der Testbox, 6 Linien zu 0,4 mm (Rev. 40)'),
     'trenn_d':  ('5 mm',   'Trennwand der Testbox, trägt Deckel und Klappe je zur Hälfte (Rev. 40)'),
+    'geh_luft': ('58 mm',  'Boden der Testbox über dem Dach (Rev. 42 58 statt 55 mm: unter ihrer Rückseite liegt das Feld der breiteren Napfspule sonst knapp über 5 %)'),
 }
 if TESTBOX:
     PARAMETER = [(e[0],) + TESTBOX_WERTE[e[0]][:1] + (e[2], TESTBOX_WERTE[e[0]][1]) if e[0] in TESTBOX_WERTE
@@ -864,12 +894,12 @@ ABGELEITET = [
     ('dl_y0',            'dach_y - dl_ueber',               'Dachleiste innen (|y|), ihre Lippe liegt über dem Dach'),
     ('dl_z1',            'innen_h + dl_h',                  'Oberseite Dachleisten (z)'),
     ('dl_falz_y',        'dach_y + nut_luft',               'Falz in der Dachleiste bis hier (|y|): Luft am Grund wie in den Nuten'),
-    ('dl_schraube_y',    '(dl_falz_y + aussen_y) / 2',      'Schrauben der Dachleisten (|y|): mitten im Holz neben dem Falz'),
+    ('dl_schraube_y',    '(nut_y1 + aussen_y) / 2',         'Schrauben der Dachleisten (|y|): mitten zwischen der Seitenwandnut unten im Oberholm und der Außenkante (bis Rev. 41 mitten neben dem Falz; die Nut liegt seit Rev. 42 darunter)'),
     ('dl_l',             '(innen_l - {} * dl_luecke) / {}'.format(DACHLEISTE_TEILE + 1, DACHLEISTE_TEILE),
                          'Länge einer Dachleiste (x)'),
     ('schlitz_y',        'tuer_b / 2 + tuer_seitenluft',    'Schlitzgrund in der Führungsschiene (y)'),
     ('fuehr_y0',         'tuer_b / 2 - fuehr_ueberlapp',    'Innenkante Führungsschiene (y)'),
-    ('schraube_y',       '(holm_y0 + nut_y0) / 2',          'Schrauben der Führungsschienen (y), auf Holmmitte innen: die lange trifft den Oberholm'),
+    ('schraube_y',       '151 mm',                          'Schrauben der Führungsschienen (y): die lange trifft den Oberholm zwischen Innenkante und Seitenwandnut (bis Rev. 41 auf dessen Mitte, (holm_y0 + nut_y0) / 2 = 151; seit Rev. 42 fest, damit die Führungen gleich bleiben)'),
     ('fuehr_y1',         'schraube_y + fuehr_rand',         'Außenkante Führungsschiene (y)'),
     ('mag_x0',           'halter_d + mag_luft',             'Magnet vorn (x), hinter dem Stirnbrett'),
     ('halter_x1',        'mag_x0 + mag_l + halter_hinten',  'Hinterkante Magnethalter (x)'),
@@ -932,11 +962,11 @@ ABGELEITET = [
     ('sr_kx0',      'ns_x - ns_t / 2',              'Wickelkanal vorn (x)'),
     ('sr_kx1',      'ns_x + ns_t / 2',              'Wickelkanal hinten (x), zugleich Trennfläche der beiden Lagen des Rahmens'),
     ('bn_t',        'nut_t + sr_d + 2 * sr_luft',   'Spulennuten tief (Boden von oben, Oberholme von unten): unter bzw. über der Seitenwandnut Platz für den Rahmen'),
-    ('sr_iy',       'nut_y1 + sr_luft + sr_breiter / 2', 'Wickelrahmen innen an den Seiten (|y|): in der Vertiefung, neben der Seitenwandnut (sr_breiter / 2 weiter außen)'),
+    ('sr_iy',       'nut_y1 + sr_luft + nut_tol + sr_breiter / 2', 'Wickelrahmen innen an den Seiten (|y|): in der Vertiefung, neben der Seitenwandnut (seit Rev. 42 nut_tol weiter außen, sr_breiter / 2 für Versuche)'),
     ('sr_y',        'sr_iy + sr_d',                 'Wickelrahmen außen (|y|)'),
     ('sr_ry',       'sr_y + sr_rippe',              'Rippe an den Seitenschenkeln außen (|y|), in der Vertiefung (Rev. 36)'),
     ('bn_y',        'sr_y + sr_luft',               'Spulennuten in voller Breite bis hier (|y|), dahinter das runde Ende (Fräser)'),
-    ('sr_fy',       'nut_y0 - sr_luft',             'Füllstücke in der Bodennut und unter den Oberholmen bis hier (|y|), vor der Seitenwandnut'),
+    ('sr_fy',       'nut_y0 - sr_luft - nut_tol',   'Füllstücke in der Bodennut und unter den Oberholmen bis hier (|y|), vor der Seitenwandnut (seit Rev. 42 nut_tol mehr Abstand)'),
     ('sr_hy',       'holm_y0 - sr_luft',            'Steg unter dem Dach bis hier (|y|), vor den Oberholmen'),
     ('sr_z0',       '-bn_t',                        'Unterkante Wickelrahmen (z): liegt auf dem Grund der Spulennut im Boden'),
     ('sr_ui',       'sr_z0 + sr_d',                 'Wickelrahmen unten, Innenseite (z): unter dem Grund der Seitenwandnut'),
@@ -957,8 +987,10 @@ ABGELEITET = [
     ('sr_stift_zo', '(sr_sz0 + nw_oi) / 2',         'Steckstifte oben (z): Mitte der Fläche unter dem Kanalgrund'),
     ('sr_stift_dl', 'sr_stift_d + 2 * sr_stift_spiel', 'Loch für die Steckstifte, Ø'),
     ('sr_schr_y',   '2 * sr_stift_a',               'Schrauben oben und unten (|y|, Rev. 38): mittig zwischen den beiden Stiften neben dem Stoß der vorderen Lage, unten links (+), oben rechts (-)'),
-    ('sr_ju',       '-sr_breiter / 2',              'Stoß der vorderen Lage unten (y): sr_breiter / 2 rechts der Mitte (seit Rev. 41 11,5 mm, bis Rev. 40 in der Mitte), damit die lange hintere Ecke unten rechts so lang bleibt wie bis Rev. 40 und auf den A1 passt (Stifte, Schraube und hinterer Stoß folgen)'),
-    ('sr_jo',       'sr_breiter / 2',               'Stoß der vorderen Lage oben (y): ebenso sr_breiter / 2 links der Mitte (lange hintere Ecke oben links)'),
+    ('sr_ju',       'sr_hinten_l - sr_versatz_ou - sr_ry', 'Stoß der vorderen Lage unten (y): rechts der Mitte (Rev. 41 11,5 mm, seit Rev. 42 aus sr_hinten_l, bis Rev. 40 in der Mitte), damit die lange hintere Ecke unten rechts sr_hinten_l lang bleibt und auf den A1 passt (Stifte, Schraube und hinterer Stoß folgen)'),
+    ('sr_jo',       '-sr_ju',                       'Stoß der vorderen Lage oben (y): ebenso links der Mitte (lange hintere Ecke oben links)'),
+    ('sr_schr_sy',  'sr_y + sr_abd_d + sr_klotz_luft + sr_klotz_wand + sr_schr_loch / 2', 'Schrauben an den Seiten (|y|, Rev. 42): in den Rippen über dem Abdeckstreifen und dem Klotz'),
+    ('sr_klotz_y0', 'sr_y + sr_abd_d + sr_klotz_luft', 'Klotz an der Seitenschraube unten (|y|): über dem Abdeckstreifen'),
     ('sr_mu_x0',    'sr_x1 - sr_mu_t',              'Grund der Mutterntasche (x), dort liegt die Mutter an'),
     ('sr_kopf_x',   'sr_mu_x0 + sr_mu_m + sr_schr_ueber - sr_schr_l', 'Oberseite des Schraubenkopfs (x, Rev. 39): Spitze sr_schr_ueber über der Mutter; M3 x 16 eine Schicht unter der Vorderseite, M3 x 12 4,2 mm'),
     ('sr_senk_x',   'sr_kopf_x - sr_schicht',       'Beginn der Senkung (x, Ø sr_senk_d), davor die Bohrung Ø sr_senk_d ab der Vorderseite (Rev. 39)'),
@@ -1042,9 +1074,9 @@ DAZU = adsk.fusion.FeatureOperations.JoinFeatureOperation
 WEG = adsk.fusion.FeatureOperations.CutFeatureOperation
 
 # Material je Körper. Dichten und Suchnamen stehen in MATERIALIEN (Standardblock).
-# Spanplatte und Polycarbonat entstehen wie PLA/PETG als Kopie von ABS mit eigener Dichte.
+# Holz (seit Rev. 42 Birke-Multiplex) und Polycarbonat entstehen wie PLA/PETG als Kopie von ABS mit eigener Dichte.
 MATERIAL_GRUPPEN = [
-    ('Spanplatte',   ['Boden', 'Stirnbrett', 'Heckbrett',
+    ('Birke-Multiplex', ['Boden', 'Stirnbrett', 'Heckbrett',
                       'Oberholm_links', 'Oberholm_rechts'] + alle_dachleisten()),
     ('Polycarbonat', ['Dach', 'Seitenwand_links', 'Seitenwand_rechts', 'Tuer', 'Tuer_hinten']),
     ('PETG',         ['Magnethalter', 'REF_LS_A_links', 'REF_LS_A_rechts',
@@ -1069,10 +1101,11 @@ MATERIAL_PRAEFIX = [('Fuehrung_', 'PETG'), ('Gehaeuse_', 'PETG'), ('Deckel_', 'P
                     ('Mutter_Wickelrahmen_', 'ABS Plastic'),
                     ('REF_', 'ABS Plastic'),
                     ('Daempfer_', 'ABS Plastic')]     # Moosgummi, nur als Platzhalter-Material
-# Holzoptik für die Spanplatte: erste Bibliotheks-Appearance, deren Name
+# Holzoptik für die Holzplatten: erste Bibliotheks-Appearance, deren Name
 # einen dieser Begriffe enthält. Nichts gefunden = Optik bleibt, kein Fehler.
-HOLZ_OPTIK = ['Particle', 'Chipboard', 'OSB', 'Pine', 'Oak', 'Wood',
-              'Eiche', 'Kiefer', 'Holz']
+# Seit Rev. 42 Birke-Multiplex zuerst (bis Rev. 41 Spanplatte).
+HOLZ_OPTIK = ['Birch', 'Birke', 'Plywood', 'Sperrholz', 'Maple', 'Ahorn', 'Particle', 'Chipboard',
+              'OSB', 'Pine', 'Oak', 'Wood', 'Eiche', 'Kiefer', 'Holz']
 
 
 def P(x_cm, y_cm):
@@ -1130,6 +1163,7 @@ MATERIALIEN = {
     'PETG':          (1.27, []),
     'Polycarbonat':  (1.20, []),
     'Spanplatte':    (0.65, []),
+    'Birke-Multiplex': (0.70, []),
     'GFK':           (1.90, []),
     'ABS Plastic':   (1.06, ['ABS Plastic', 'ABS-Kunststoff', 'Kunststoff ABS', 'Plastic ABS', 'ABS']),
     'Copper':        (8.96, ['Copper', 'Kupfer']),
@@ -1701,7 +1735,7 @@ class Bauer:
 # --- Teile des Modells (je Teil eine Komponente, siehe GRUPPEN) ---------------
 
 def geruest_bauen(b):
-    """Spanplatten-Gerüst mit eingenutetem Polycarbonat.
+    """Holzgerüst (seit Rev. 42 Birke-Multiplex) mit eingenutetem Polycarbonat.
     Boden, Stirnbrett, Heckbrett und Oberholme stehen holz_ueber über die
     Seitenwände (Rev. 23 für die Nut der Eingangsspule, seit Rev. 28 Platz für
     die Abdeckungen der Lichtschranken und Kabel). Die Seitenwände stecken ringsum in Nuten:
@@ -1712,7 +1746,7 @@ def geruest_bauen(b):
     oben und unten mit Dichtband, ohne Schrauben. Die Dachleisten sind je
     Seite geteilt, an den Lücken läuft Regenwasser ab. Stirn- und Heckbrett sind gleich: Öffnung
     unten, oben führen sie die angehobene Tür. Alle Nuten liegen in
-    Plattenflächen, keine in einer Spanplattenkante."""
+    Plattenflächen, keine in einer Plattenkante."""
     b.quader('Boden', 'x_vorn', 'x_hinten', '-aussen_y', 'aussen_y',
              '-span_d', '0 mm', NEU, 'Boden')
     for name, x0, x1, nut0, nut1 in (
@@ -2290,11 +2324,15 @@ def sr_stifte(b):
 
 
 def sr_schrauben(b):
-    """Schrauben an den Stößen oben und unten (Rev. 38): (Lage, y, z als
-    Ausdrücke, vordere Ecke, hintere Ecke). Mittig zwischen den beiden
-    Stiften neben dem Stoß der vorderen Lage, in der Überlappung mit der
-    hinteren Ecke, die ihn überbrückt, seit Rev. 39 sr_schr_dz neben der Höhe
-    der Stifte zum Kanal hin (unten tiefer, oben höher)."""
+    """Schrauben an den Stößen (Rev. 38): (Lage, y, z als Ausdrücke, vordere
+    Ecke, hintere Ecke). Oben und unten mittig zwischen den beiden Stiften
+    neben dem Stoß der vorderen Lage, in der Überlappung mit der hinteren
+    Ecke, die ihn überbrückt, seit Rev. 39 sr_schr_dz neben der Höhe der
+    Stifte zum Kanal hin (unten tiefer, oben höher). Seit Rev. 42 auch an den
+    Seiten ('links', 'rechts'): durch beide Rippen über dem Abdeckstreifen
+    (|y| = sr_schr_sy), mittig zwischen dem Stoß der vorderen und dem der
+    hinteren Lage; im Schlitz zwischen den Rippen sitzt ein Klotz
+    (sr_klotz()). Die Reihenfolge bleibt: unten zuerst (Bohrlehre)."""
     w = b.wert
     out = []
     for lage, y, z in (('unten', 'sr_ju + sr_schr_y', 'sr_stift_zu - sr_schr_dz'),
@@ -2303,15 +2341,41 @@ def sr_schrauben(b):
         jv, jh = w(sr_stoss(1, lage, False)[0]), w(sr_stoss(1, lage, True)[0])
         out.append((lage, y, z, 'Wickelrahmen_vorn_{}_{}'.format(lage, 'links' if wy > jv else 'rechts'),
                     'Wickelrahmen_hinten_{}_{}'.format(lage, 'links' if wy > jh else 'rechts')))
+    for seite, vz in (('links', 1), ('rechts', -1)):
+        y = 'sr_schr_sy' if vz > 0 else '-sr_schr_sy'
+        z = 'sr_zm {} sr_versatz / 2'.format('+' if vz > 0 else '-')
+        wz = w(z)
+        jv, jh = w(sr_stoss(vz, 'unten', False)[1]), w(sr_stoss(vz, 'unten', True)[1])
+        out.append((seite, y, z, 'Wickelrahmen_vorn_{}_{}'.format('oben' if wz > jv else 'unten', seite),
+                    'Wickelrahmen_hinten_{}_{}'.format('oben' if wz > jh else 'unten', seite)))
     return out
 
 
-def sr_sechskant(b, y, z, sw):
+def sr_seitlich(lage):
+    """True für die Schrauben an den Seitenschenkeln (Rev. 42)."""
+    return lage in ('links', 'rechts')
+
+
+def sr_klotz(b, lage, y, z):
+    """Klotz im Schlitz zwischen den Rippen unter einer Seitenschraube
+    (Rev. 42) als (x0, x1, y0, y1, z0, z1) in Ausdrücken: von Rippe zu Rippe
+    (je Seite sr_klotz_spiel Luft), quer von sr_klotz_y0 (sr_klotz_luft über
+    dem Abdeckstreifen) bis zur Außenkante der Rippen, sr_klotz_l lang."""
+    vz = 1 if lage == 'links' else -1
+    y0, y1 = sr_quer(vz, 'sr_klotz_y0', 'sr_ry')
+    return ('sr_rx1 + sr_klotz_spiel', 'sr_rx2 - sr_klotz_spiel', y0, y1,
+            '({}) - sr_klotz_l / 2'.format(z), '({}) + sr_klotz_l / 2'.format(z))
+
+
+def sr_sechskant(b, y, z, sw, seitlich=False):
     """Sechskant um (y, z) (Ausdrücke) mit der Schlüsselweite sw (Ausdruck),
-    Flächen quer zu z (oben und unten), Ecken in y. Punkte in cm."""
+    Flächen quer zu z (oben und unten), Ecken in y; seitlich=True (Rev. 42,
+    Seitenschenkel) um 90° gedreht: Flächen quer zu y, Ecken in z, so bleibt
+    in der schmalen Rippe mehr Wand. Punkte in cm."""
     w = b.wert
     r, cy, cz = w(sw) / math.sqrt(3), w(y), w(z)
-    return [{'y': cy + r * math.cos(math.radians(60 * k)), 'z': cz + r * math.sin(math.radians(60 * k))}
+    a0 = 90 if seitlich else 0
+    return [{'y': cy + r * math.cos(math.radians(a0 + 60 * k)), 'z': cz + r * math.sin(math.radians(a0 + 60 * k))}
             for k in range(6)]
 
 
@@ -2554,8 +2618,10 @@ def wickelrahmen_bauen(b):
     # auf dem Bett), hinten eine Tasche für die Mutter in der Rückseite (liegt beim Druck auf
     # dem Bett), darüber zwei Brückenschichten (erst ein Schlitz, dann ein Quadrat in
     # Lochbreite) und das Loch quadratisch bis zur Vorderseite der Lage
+    # Seit Rev. 42 auch an den Seiten: durch die Rippen über dem Abdeckstreifen, dazwischen ein
+    # Klotz im Schlitz (eigenes Druckteil), der Sechskant der Tasche gedreht (Flächen quer zu y)
     for lage, y, z, vorn, hinten_teil in sr_schrauben(b):
-        mitte, n = {'y': y, 'z': z}, '_Schraube_' + lage
+        mitte, n, seitlich = {'y': y, 'z': z}, '_Schraube_' + lage, sr_seitlich(lage)
         b.zylinder_achse(vorn + n + '_Loch', 'x', mitte, 'sr_schr_loch', 'sr_x0 - 1 mm', 'sr_kx1 + 1 mm', WEG, vorn)
         for k, d in sr_senkung_stufen(b):
             # Stufe 0 reicht von der Vorderseite: Bohrung Ø sr_senk_d bis zur Senkung (Rev. 39)
@@ -2563,9 +2629,9 @@ def wickelrahmen_bauen(b):
             b.zylinder_achse('{}{}_Senkung_{}'.format(vorn, n, k + 1), 'x', mitte, d, a0,
                              'sr_senk_x + {} * sr_schicht'.format(k + 1), WEG, vorn)
         h = 'sr_schr_loch / 2'
-        b.prisma(hinten_teil + n + '_Mutter', 'x', sr_sechskant(b, y, z, 'sr_mu_s'), 'sr_mu_x0', 'sr_x1 + 1 mm',
-                 WEG, hinten_teil)
-        schlitz = sr_abschneiden([(p['z'], p['y']) for p in sr_sechskant(b, y, z, 'sr_mu_s')],
+        b.prisma(hinten_teil + n + '_Mutter', 'x', sr_sechskant(b, y, z, 'sr_mu_s', seitlich), 'sr_mu_x0',
+                 'sr_x1 + 1 mm', WEG, hinten_teil)
+        schlitz = sr_abschneiden([(p['z'], p['y']) for p in sr_sechskant(b, y, z, 'sr_mu_s', seitlich)],
                                  b.wert('({}) - {}'.format(y, h)), b.wert('({}) + {}'.format(y, h)))
         b.prisma(hinten_teil + n + '_Bruecke', 'x', [{'y': u, 'z': t} for t, u in schlitz],
                  'sr_mu_x0 - sr_schicht', 'sr_mu_x0', WEG, hinten_teil)
@@ -2579,9 +2645,15 @@ def wickelrahmen_bauen(b):
             b.zylinder_achse('{}_Kopf_{}'.format(t, k), 'x', mitte, d, 'sr_senk_x + {} * sr_schicht'.format(k),
                              'sr_senk_x + {} * sr_schicht'.format(k + 1), DAZU, t)
         t = 'Mutter_Wickelrahmen_' + lage
-        b.prisma(t, 'x', sr_sechskant(b, y, z, 'sr_mu_sw'), 'sr_mu_x0', 'sr_mu_x0 + sr_mu_m', NEU, t)
+        b.prisma(t, 'x', sr_sechskant(b, y, z, 'sr_mu_sw', seitlich), 'sr_mu_x0', 'sr_mu_x0 + sr_mu_m', NEU, t)
         b.zylinder_achse(t + '_Gewinde', 'x', mitte, 'sr_schr_d', 'sr_mu_x0 - 1 mm', 'sr_mu_x0 + sr_mu_m + 1 mm',
                          WEG, t)
+        if seitlich:
+            # Klotz (Rev. 42): füllt den Schlitz zwischen den Rippen, damit die Schraube sie nicht
+            # zusammenzieht; kommt erst nach Wickeln, Silikon und Abdeckstreifen hinein
+            t = 'Wickelrahmen_Klotz_' + lage
+            b.quader(t, *sr_klotz(b, lage, y, z), NEU, t)
+            b.zylinder_achse(t + '_Loch', 'x', mitte, 'sr_schr_loch', 'sr_rx1', 'sr_rx2', WEG, t)
 
     # Abdeckstreifen der Seitenschenkel (Rev. 34): außen auf dem Kanal, die Rippe greift
     # in den Kanal. Auf der Seite der Spulenenden endet er unter ihrer Austrittsstelle
@@ -3371,7 +3443,7 @@ def hinweise_dach(b):
                  mm('sw_band'), druck, lippe))
     h.append('{}Luft am Nutgrund {:.1f} mm, Wärmedehnung des Daches bei 40 K je Ende längs ca. {:.1f} mm, quer '
              'ca. {:.1f} mm'.format(ok(mm('nut_luft') >= max(laengs, quer)), mm('nut_luft'), laengs, quer))
-    h.append('{}Dachleisten (Spanplatte {:.0f} mm): je Seite {} Stück {:.1f} x {:.0f} mm, Lücken {:.0f} mm vorn, '
+    h.append('{}Dachleisten (Birke-Multiplex {:.0f} mm): je Seite {} Stück {:.1f} x {:.0f} mm, Lücken {:.0f} mm vorn, '
              'dazwischen und hinten. Dort läuft Regenwasser über die Dachkante auf den Oberholm und nach außen ab, '
              'sonst stünde das Dach als Wanne zwischen Leisten, Stirn- und Heckbrett'.format(
                  ok(mm('dl_luecke') >= 10 and mm('dl_l') <= 2440), mm('dl_h'), DACHLEISTE_TEILE, mm('dl_l'),
@@ -3593,7 +3665,7 @@ def hinweise_elektronik(b):
 
 
 def materialien_und_optik(app, design, b):
-    """Material je Körper, Holzoptik für die Spanplatte, Durchsicht fürs Glas.
+    """Material je Körper, Holzoptik für die Holzplatten, Durchsicht fürs Glas.
     Was beim Material nicht klappt, meldet der Validierungsbericht (Standardblock)."""
     material = {n: mat for mat, namen in MATERIAL_GRUPPEN for n in namen}
     for name, k in b.alle_koerper():
@@ -3738,7 +3810,7 @@ def napfspule_masse(b):
 
 
 def wickelbrett(b):
-    """Wickelbrett in mm: (Breite, Höhe). Spanplatte, je Seite 0,5 mm kleiner
+    """Wickelbrett in mm: (Breite, Höhe). Plattenrest, je Seite 0,5 mm kleiner
     als die Öffnung des Wickelrahmens mit seinen Füllstücken, stützt die
     Schenkel beim Wickeln von innen. Seit Rev. 37 ein Rechteck: Der Steg reicht
     so tief wie die Füllstücke unter den Oberholmen (bis Rev. 36 oben an beiden
@@ -3798,13 +3870,13 @@ def hinweise_napfspule(b):
              'Ecken, {:.1f} mm stark, Kanal {:.0f} mm breit nach außen offen. Seit Rev. 36 überall {:.1f} mm lang '
              '(x), so breit wie die Spulennut, Kanal in der Mitte (bis Rev. 35 in den Nuten 5,4 mm, dort war er '
              'weich). In der Vertiefung {:.1f} mm neben der Seitenwand, an den Seitenschenkeln vorn und hinten '
-             '(seit Rev. 37) eine Rippe {:.0f} mm nach außen ({:.1f} mm bis zur Holzkante, seit Rev. 41 23 mm '
-             'breiter; sie bleibt im Holz, die Falle liegt auf dem Holz auf). Der Steg zwischen den '
+             '(seit Rev. 37) eine Rippe {:.1f} mm nach außen ({:.1f} mm bis zur Holzkante, seit Rev. 42 der '
+             'gefrästen Nut nach; sie bleibt im Holz, die Falle liegt auf dem Holz auf). Der Steg zwischen den '
              'Oberholmen ist {:.1f} mm hoch (seit Rev. 37 so tief wie die Füllstücke unter den Oberholmen, bis '
              'Rev. 36 {:.1f} mm), oben {:.0f} mm Luft zum Dach (Dichtband), Unterkanten vorn und hinten {:.0f} mm '
              'gefast. {:.1f} mm Luft zum nächsten Lüftungsloch in Seitenwand und Dach, kein Loch zugedeckt. '
              'Steifigkeit: sim/wickelrahmen.py'.format(
-                 ok(loch_frei >= 3 and mm('dach_z0 - sr_z2') >= 0.5 and mm('aussen_y - sr_ry') >= 2
+                 ok(loch_frei >= 3 and mm('dach_z0 - sr_z2') >= 0.5 and mm('aussen_y - sr_ry') >= 1 - 1e-6
                     and mm('sr_sz0') >= mm('holm_z0')),
                  mm('sr_x0'), mm('sr_x1'), mm('sr_d'), mm('ns_t'), mm('sr_x1 - sr_x0'), mm('sr_iy - pg_aussen'),
                  mm('sr_rippe'), mm('aussen_y - sr_ry'), mm('sr_z2 - sr_sz0'), mm('sr_z2 - sr_oi'),
@@ -3825,7 +3897,7 @@ def hinweise_napfspule(b):
                  mm('ns_w'), platz, draht, 100 * draht / platz, mm('sr_sil'), breite, hoehe, umfang, laenge,
                  widerstand, mm('sr_radius')))
     wb = wickelbrett(b)
-    h.append('{}Wickeln: Rahmen auf dem Wickelbrett zusammenstecken und verkleben (Spanplattenrest {:.0f} x {:.0f} '
+    h.append('{}Wickeln: Rahmen auf dem Wickelbrett zusammenstecken und verkleben (Plattenrest {:.0f} x {:.0f} '
              'mm, seit Rev. 37 ohne Ausklinkung, je Seite 0,5 mm kleiner als die Öffnung; siehe Lagen und '
              'Steckverbindungen), am besten auf einem Drehteller wickeln. '
              'Das Brett stützt die Schenkel gegen den Zug des Drahts. Induktivität messen, Windungen anpassen, '
@@ -3915,6 +3987,30 @@ def hinweise_napfspule(b):
                  ' in einer Bohrung Ø {:.0f}'.format(mm('sr_senk_d')) if kopf_t > 0.5 else '',
                  mm('sr_mu_s'), mm('sr_mu_t'), spitze - mm('sr_mu_x0 + sr_mu_m'), mm('sr_x1') - spitze,
                  mm('sr_spiel')))
+    seiten = [e for e in schr if sr_seitlich(e[0])]
+    if seiten:
+        wand_kl = mm('sr_klotz_wand')
+        wand_r = mm('sr_ry - sr_schr_sy - sr_senk_d / 2')
+        h.append('{}Schrauben an den Seiten (Rev. 42, Wunsch des Entwicklers 18.12.2026: alle vier Seiten '
+                 'verschraubt): je Seitenschenkel eine weitere M{:.0f} x {:.0f} mit Mutter, gleiche Lage in der '
+                 'Spulenachse wie oben und unten, quer durch die Rippe der vorderen Lage, einen Klotz und die Rippe '
+                 'der hinteren Lage, {:.2f} mm außen von der Mitte ({}): mittig zwischen dem Stoß der vorderen '
+                 'Lage bei {:.2f} mm und dem der hinteren ({:.0f} mm daneben), die vordere Ecke über bzw. unter dem '
+                 'Stoß, die hintere überbrückt ihn. Die Rippen sind dafür {:.1f} mm breit (bis Rev. 41 10, '
+                 '{:.1f} mm bis zur Holzkante), die Bohrung Ø {:.0f} behält {:.2f} mm Wand. Klotz '
+                 '(Wickelrahmen_Klotz_*, PETG, 100 % Füllung) {:.1f} x {:.1f} x {:.0f} mm im Schlitz zwischen den '
+                 'Rippen, je Seite {:.1f} mm Luft, {:.1f} mm über dem Abdeckstreifen, Loch Ø {:.1f} mit {:.1f} mm '
+                 'Wand zum Streifen: Ohne ihn zöge die Schraube die Rippen zusammen. Er kommt erst nach Wickeln, '
+                 'Silikon und Abdeckstreifen hinein (der Draht läuft durch den Schlitz in den Kanal), danach hält '
+                 'er den Streifen. Die Tasche der Mutter ist an den Seiten gedreht (Flächen quer zur Seite). '
+                 'Klotz mit der Vorderseite auf dem Bett drucken, Loch senkrecht'.format(
+                     ok(wand_r >= 1.6 and wand_kl >= 1.0 and mm('aussen_y - sr_ry') >= 1 - 1e-6),
+                     mm('sr_schr_d'), mm('sr_schr_l'), mm('sr_schr_sy'),
+                     '; '.join('{} {} z {:.2f}'.format(l, v.replace('Wickelrahmen_', ''), mm(z))
+                               for l, _, z, v, _ in seiten),
+                     mm('sr_zm'), mm('sr_versatz'), mm('sr_rippe'), mm('aussen_y - sr_ry'), mm('sr_senk_d'), wand_r,
+                     mm('sr_rx2 - sr_rx1 - 2 * sr_klotz_spiel'), mm('sr_ry - sr_klotz_y0'), mm('sr_klotz_l'),
+                     mm('sr_klotz_spiel'), mm('sr_klotz_luft'), mm('sr_schr_loch'), wand_kl))
     h.append('Zusammenstecken und verkleben (Rev. 37/38): Klebeflächen anschleifen (P120) und entfetten, langsam '
              'härtendes 2K-Epoxid. Seit Rev. 38 liegt die hintere Lage unten, damit die Schrauben von oben '
              'hineingehen. 1. Wickelbrett mit Paketband abkleben und auf eine ebene Unterlage legen. 2. Muttern in '
@@ -3923,16 +4019,21 @@ def hinweise_napfspule(b):
              'Aufnahme über ihren Zapfen (alle Schwalbenschwänze gehen nur senkrecht zur Rahmenebene zusammen), '
              'die letzte Ecke greift in zwei Stöße. Klemmt etwas, die Passprobe ansehen (docs/06), nicht mit '
              'Gewalt. 4. Die {} Stifte in die Löcher der hinteren Lage, vordere Ecken mit der Feder nach unten über '
-             'Stifte und Zungen senken, Schrauben von oben einsetzen und handfest anziehen. Passt alles, wieder '
+             'Stifte und Zungen senken, Schrauben oben und unten von oben einsetzen und handfest anziehen (die an '
+             'den Seiten erst nach dem Wickeln, Schritt 8). Passt alles, wieder '
              'zerlegen. 5. Epoxid dünn in die Aufnahmen und auf die Stoßflächen, hintere Lage in derselben '
              'Reihenfolge zusammensetzen, Stifte mit Epoxid einsetzen. 6. Epoxid auf die Vorderseite der hinteren '
              'Lage (Steg, Füllstücke, Falz), nicht an die Kanalseite; vordere Ecken einsetzen, ihre '
-             'Schwalbenschwänze greifen dabei ineinander. Schrauben handfest (Polyamid, nicht überdrehen), sie '
-             'pressen die Stöße oben und unten zusammen. 7. Beschweren, herausgedrücktes Epoxid sofort aus dem '
-             'Kanal holen, aushärten lassen, Schrauben bleiben drin. Danach wickeln. Beim Vergießen des Kanals die '
-             'Bohrungen über den Köpfen bündig mit neutralem Silikon füllen; den Krepp erst abziehen, wenn der '
-             'Rahmen vom Brett kommt, dann die Taschen auf der Rückseite ebenso füllen: Oben liegen sie im Steg und '
-             'sind vom Fallenraum aus zu sehen, so bleibt dort keine Vertiefung, und Muttern und Schrauben sitzen fest'.format(
+             'Schwalbenschwänze greifen dabei ineinander. Schrauben oben und unten handfest (Polyamid, nicht '
+             'überdrehen), sie pressen die Stöße zusammen. 7. Beschweren, herausgedrücktes Epoxid sofort aus dem '
+             'Kanal holen, aushärten lassen, Schrauben bleiben drin. Danach wickeln, messen, vergießen. 8. (Rev. 42) '
+             'Abdeckstreifen in das frische Silikon drücken, dann je Seite den Klotz über dem Streifen in den '
+             'Schlitz zwischen den Rippen schieben, Loch über den Löchern der Rippen, Schraube von oben durch '
+             'Rippe, Klotz und Rippe in die Mutter, handfest: Jetzt hängt der Rahmen an allen vier Seiten '
+             'zusammen, und der Klotz hält den Streifen. Die Bohrungen über den Köpfen bündig mit neutralem '
+             'Silikon füllen; den Krepp erst abziehen, wenn der Rahmen vom Brett kommt, dann die Taschen auf der '
+             'Rückseite ebenso füllen: Oben liegen sie im Steg und sind vom Fallenraum aus zu sehen, so bleibt '
+             'dort keine Vertiefung, und Muttern und Schrauben sitzen fest'.format(
                  ' und '.join(hh.replace('Wickelrahmen_hinten_', '').replace('_', ' ') for _, _, _, _, hh in schr),
                  len(stifte)))
     # Spulennuten
@@ -3947,7 +4048,7 @@ def hinweise_napfspule(b):
              'mm unter und {:.1f} mm über deren Grund, Boden und Oberholme behalten dort {:.1f} / {:.1f} mm Holz. '
              'Unten liegt der Rahmen auf dem Nutgrund, oben {:.1f} mm darunter, je Seite {:.1f} mm Spiel. Nuten '
              'vor dem Einbau versiegeln, den Rahmen unten in Silikon setzen. Nuten nur in Plattenflächen'.format(
-                 ok(min(rest_b, rest_h) >= 4.5 - 0.01 and spiel >= 0.2 and unten >= 0.5 and oben >= 0.5 and nutgrund >= 0.3),
+                 ok(min(rest_b, rest_h) >= 3.5 - 0.01 and spiel >= 0.2 and unten >= 0.5 and oben >= 0.5 and nutgrund >= 0.3),
                  mm('bn_b'), mm('bn_t'), mm('ns_x'), mm('bn_y + bn_fraeser / 2'), len(bn_gaenge(b)),
                  mm('bn_fraeser'), unten, oben, rest_b,
                  rest_h, nutgrund, spiel))
@@ -4034,13 +4135,13 @@ def hinweise_napfspule(b):
              '{:.1f} mm greift in den Kanal und richtet ihn aus (je Seite {:.1f} mm Luft, {:.1f} mm über dem '
              'Platz der Wicklung). Er sitzt außen in der Vertiefung, {:.1f} mm über dem Boden bis {:.1f} mm unter '
              'dem Oberholm: Unterkante {:.1f} mm über der Unterkante des Rahmens anzeichnen. Nach dem letzten '
-             'Messen den Kanal mit Silikon füllen, den Streifen mit der Rippe hineindrücken, mit Klebeband halten, '
-             'herausgedrücktes Silikon abziehen. Unten deckt die Bodennut den Kanal ab, oben die Oberholmnut, am '
+             'Messen den Kanal mit Silikon füllen, den Streifen mit der Rippe hineindrücken, mit Klebeband halten '
+             '(seit Rev. 42 hält ihn danach der Klotz der Seitenschraube), herausgedrücktes Silikon abziehen. Unten deckt die Bodennut den Kanal ab, oben die Oberholmnut, am '
              'Steg das Dach. Er liegt zwischen den Rippen der beiden Lagen (vorn {:.1f}, hinten {:.1f} mm Luft, seit '
              'Rev. 37 hat auch die hintere Lage eine). Flach drucken, Außenseite auf '
              'dem Bett, Rippe oben, ohne Stützen'.format(
                  ok(mm('sr_abd_spiel') > 0 and luft_draht >= 0.3 and mm('sr_ende_z - sr_abd_ze') >= 2
-                    and max(lang.values()) <= BAURAUM_MM - 6 and mm('aussen_y - sr_y - sr_abd_d') >= 10
+                    and max(lang.values()) <= BAURAUM_MM - 6 and mm('aussen_y - sr_ry') >= 1 - 1e-6
                     and mm('sr_wx0 - sr_rx1') > 0 and mm('sr_rx2 - sr_wx1') > 0),
                  mm('sr_wx1 - sr_wx0'), mm('sr_abd_d'), andere, lang[andere], ende, lang[ende], mm('sr_abd_ende'),
                  mm('ns_t - 2 * sr_abd_spiel'), mm('sr_abd_rippe'), mm('sr_abd_spiel'), luft_draht,

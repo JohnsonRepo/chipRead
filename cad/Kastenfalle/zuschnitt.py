@@ -1,4 +1,4 @@
-"""Zuschnitt-Zeichnungen für die Kastenfalle: Polycarbonat und Spanplatte.
+"""Zuschnitt-Zeichnungen für die Kastenfalle: Polycarbonat und Holz (seit Rev. 42 Birke-Multiplex).
 
 Liest Maße, Nuten, Ausschnitte und Bohrungen direkt aus Kastenfalle.py (ohne
 Fusion): Die Bau-Funktionen des Skripts laufen mit einem Aufzeichner statt mit
@@ -6,7 +6,8 @@ Fusion, die Zeichnungen passen also immer zum CAD-Modell. Ergebnis in
 zuschnitt/:
 
   Zuschnitt_Polycarbonat.html  Bestellung Polycarbonat (A4 quer)
-  Zuschnitt_Spanplatte.html    Zuschnitt, Nuten und Bohrungen der Spanplatte
+  Zuschnitt_Holz.html          Zuschnitt, Nuten und Bohrungen der Holzteile
+                               (bis Rev. 41 Zuschnitt_Spanplatte.html)
                                Beide im Browser öffnen und als PDF drucken,
                                Ränder "keine", Maßstab 100 %.
   <Teil>.dxf                   Polycarbonat: Kontur und Bohrungen 1:1 in mm,
@@ -43,8 +44,8 @@ OHNE_ZEICHNUNG = [r'^Spulennut_.*_Ende(_|$)']
 # Bedeutung nach dem Namen des Schnitts im Fusion-Skript (regulärer Ausdruck)
 ZWECK = [
     (r'^Lueftung_',       'Lüftung'),
-    (r'^Schrauben_Dachleiste', 'Durchgang für die Spax 4 × 35 in den Oberholm, oben ansenken (Senkkopf). Vorn unter den '
-                               'Gehäusefüßen geht stattdessen eine 4 × 45 durch Fuß und Leiste'),
+    (r'^Schrauben_Dachleiste', 'Durchgang für die Spax {spax_leiste} in den Oberholm, oben ansenken (Senkkopf). Vorn unter '
+                               'den Gehäusefüßen geht stattdessen eine {spax_fuss} durch Fuß und Leiste'),
     (r'^Falz_Dachleiste',  'Falz für die Längsseite des Daches, mit dem Oberholm darunter seine Nut'),
     (r'^Lichtschranke_',  'Lichtschranke (M8-Fassung), links und rechts fluchtend'),
     (r'^Tuer_Riegelloch', 'Riegelloch, nur Tür vorn. Beim Einbau durch die Stiftführung bohren, NICHT bestellen'),
@@ -60,10 +61,20 @@ ZWECK = [
 ]
 
 
+# Werte für Platzhalter {name} in festen Texten (ZWECK, Hinweise, Material, Schriftfeld),
+# in main() aus dem Modell gesetzt (Rev. 42: Schraubenlängen und Material hängen an span_d)
+TEXTWERTE = {}
+
+
+def tw(text):
+    """Text mit den Werten aus TEXTWERTE."""
+    return text.format(**TEXTWERTE) if TEXTWERTE else text
+
+
 def zweck_von(name):
     for muster, text in ZWECK:
         if re.search(muster, name):
-            return text
+            return tw(text)
     return name
 
 
@@ -176,14 +187,14 @@ BLAETTER_SP = [
          hinweise=['Alle vier gleich, Falz unten an der Innenkante über die ganze Länge.',
                    'Liegt außen bündig auf dem Oberholm, die Lippe über der Dachkante. Je Seite zwei Leisten '
                    'mit 15 mm Lücke vorn, dazwischen und hinten: dort läuft Regenwasser ab.',
-                   'Löcher oben ansenken, Spax 4 × 35 Edelstahl A2.']),
+                   'Löcher oben ansenken, Spax {spax_leiste} Edelstahl A2.']),
 ]
 
 
 def _allgemein_sp(b, ev):
     return [
-        'Spanplatte {} mm, möglichst melaminharzbeschichtet. Schnittkanten und Nuten versiegeln '
-        'oder lackieren, Spanplatte quillt bei Nässe.'.format(z(ev('span_d'))),
+        'Birke-Multiplex {} mm (seit Rev. 42, bis Rev. 41 Spanplatte 19 mm). Schnittkanten, Nuten und '
+        'Bohrungen versiegeln oder lackieren: an den Kanten zieht auch Multiplex Wasser.'.format(z(ev('span_d'))),
         'Maße in mm. Lage von Nuten, Ausschnitten und Bohrungen als Koordinaten ab dem Nullpunkt ⊕ '
         '(linke untere Ecke der Ansicht). Welche Seite die Ansicht zeigt, steht im Schriftfeld.',
         'Die Nuten für das Polycarbonat sind {} breit und {} tief. Die Nuten für die Seitenwände liegen in Boden, Stirnbrett, '
@@ -226,18 +237,18 @@ SAETZE = [
          summe='Summe: {stueck} Platten, {flaeche:.2f} m², {loecher} Bohrungen',
          allgemein=lambda b, ev: ALLGEMEIN_PC,
          schriftfeld=['Bestellliste', 'Polycarbonat massiv 4 mm, UV-geschützt',
-                      'Innenmaß der Falle 750 × 330 × 250 mm', 'Maße in mm']),
-    dict(datei='Zuschnitt_Spanplatte', blaetter=BLAETTER_SP, dxf=False,
-         kopf='Kastenfalle · Zuschnitt Spanplatte', fuellung='#f4ead8',
-         material_kurz='Spanplatte, beschichtet',
-         titel='Kastenfalle · Zuschnitt Spanplatte',
-         material_lang='Material: Spanplatte 19 mm, möglichst melaminharzbeschichtet. Sägen und '
+                      'Innenmaß der Falle {innen}', 'Maße in mm']),
+    dict(datei='Zuschnitt_Holz', blaetter=BLAETTER_SP, dxf=False,
+         kopf='Kastenfalle · Zuschnitt Holz', fuellung='#f4ead8',
+         material_kurz='Birke-Multiplex',
+         titel='Kastenfalle · Zuschnitt Holz (Birke-Multiplex)',
+         material_lang='Material: Birke-Multiplex {span} mm (bis Rev. 41 Spanplatte 19 mm). Sägen und '
                        'fräsen selbst, Bearbeitung wie auf den Blättern.',
          spalte_bearbeitung=('Bearbeitung je Stück', 124), einbau_in_liste=True,
          summe='Summe: {stueck} Teile, {flaeche:.2f} m² ohne Verschnitt',
          allgemein=_allgemein_sp,
-         schriftfeld=['Zuschnittliste', 'Spanplatte 19 mm, beschichtet',
-                      'Innenmaß der Falle 750 × 330 × 250 mm', 'Maße in mm']),
+         schriftfeld=['Zuschnittliste', 'Birke-Multiplex {span} mm',
+                      'Innenmaß der Falle {innen}', 'Maße in mm']),
 ]
 
 
@@ -1155,8 +1166,7 @@ def blatt_teil(satz, b, ev, cfg, blatt, n_blatt):
     svg.text(tx, ty, 'Hinweise', groesse=3.0, fett=True)
     ty += 4.6
     for hinweis in cfg.get('hinweise', []):
-        if callable(hinweis):
-            hinweis = hinweis(b, ev)
+        hinweis = hinweis(b, ev) if callable(hinweis) else tw(hinweis)
         for k, zeile in enumerate(umbrechen(hinweis, tb - 4, 2.5)):
             svg.text(tx + (0 if k == 0 else 2.5), ty, ('– ' if k == 0 else '') + zeile, groesse=2.5)
             ty += 3.6
@@ -1229,7 +1239,7 @@ def blatt_uebersicht(satz, b, ev, infos, n_blatt):
     x, y = RAND + 6, RAND + 14
     svg.text(x, y, satz['titel'], groesse=5.0, fett=True)
     y += 7
-    svg.text(x, y, satz['material_lang'], groesse=3.0)
+    svg.text(x, y, tw(satz['material_lang']), groesse=3.0)
     y += 10
     spalten = [('Pos.', 12), ('Teil', 46), ('Stück', 14), ('Maß (B × H × D)', 36),
                satz['spalte_bearbeitung'], ('Blatt', 13), ('Fläche', 18)]
@@ -1281,7 +1291,7 @@ def blatt_uebersicht(satz, b, ev, infos, n_blatt):
     if y > SCHRIFTFELD_OBEN - 2:
         raise ValueError('Übersicht: Text läuft ins Schriftfeld ({:.1f} > {:.1f})'.format(y, SCHRIFTFELD_OBEN - 2))
     schriftfeld(svg, [(satz['kopf'], True), (satz['schriftfeld'][0], True)] +
-                [(t, False) for t in satz['schriftfeld'][1:]], 1, n_blatt)
+                [(tw(t), False) for t in satz['schriftfeld'][1:]], 1, n_blatt)
     return svg.svg()
 
 
@@ -1349,6 +1359,10 @@ def main():
     kf = skript_laden()
     REVISION = kf.REVISION
     b, ev = modell_aufzeichnen(kf)
+    TEXTWERTE.update(
+        spax_leiste='4 × {}'.format(z(ev('spax_l_leiste'))), spax_fuss='4 × {}'.format(z(ev('spax_l_fuss'))),
+        span=z(ev('span_d')),
+        innen='{} × {} × {} mm'.format(z(ev('innen_l')), z(ev('innen_b')), z(ev('innen_h'))))
     os.makedirs(AUSGABE, exist_ok=True)
     for satz in SAETZE:
         satz_schreiben(satz, b, ev)

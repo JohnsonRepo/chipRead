@@ -729,7 +729,8 @@ def druck_lokal(teil, bett, richtung, mitte, halb, tiefe, BRUECKE=6.5):
 
 def verschraubung(kf, b, ev):
     """Verschraubung der Stöße oben und unten (Rev. 38, seit Rev. 39 für
-    Senkschrauben M3 x 12 mit dem Kopf in einer Bohrung).
+    Senkschrauben M3 x 12 mit dem Kopf in einer Bohrung), seit Rev. 42 auch an
+    den Seiten (durch beide Rippen, dazwischen ein Klotz im Schlitz).
       - Je Stoß eine Schraube durch die vordere Ecke und die hintere Ecke, die
         den Stoß überbrückt; neben ihr zwei Stifte in denselben Ecken.
         Berührungen mit Schraube und Mutter prüft ueberschneidungen().
@@ -743,28 +744,83 @@ def verschraubung(kf, b, ev):
       - Bohrlehre: liegt unten und oben (um 180° um ihre Mitte gedreht) auf
         der vorderen Ecke, ohne sie zu durchdringen, die Zapfen in den Löchern
         der Stifte, die Führung über der Schraube.
+      - An den Seiten (Rev. 42) statt der Stifte der Klotz: füllt den Schlitz
+        zwischen den Rippen (Luft zu Rippen und Abdeckstreifen, Loch über der
+        Schraube, Wand mindestens KLOTZ_MIN), die Rippen beider Ecken liegen
+        an ihm an; die hintere Ecke überbrückt den Stoß der vorderen in z.
     Gibt die Zahl der Fehler zurück."""
-    WAND_MIN, AUFLAGE_MIN = 1.6, 5.0
+    WAND_MIN, AUFLAGE_MIN, KLOTZ_MIN = 1.6, 5.0, 1.0
     if not hasattr(kf, 'sr_schrauben'):
         return 0
     teile, fehler = b.teile, 0
     x0, x1, kx1 = ev('sr_x0'), ev('sr_x1'), ev('sr_kx1')
-    print('\nVerschraubung der Stöße oben und unten (Rev. 38/39):')
+    print('\nVerschraubung der Stöße (oben und unten Rev. 38/39, an den Seiten Rev. 42):')
     stifte = kf.sr_stifte(b)
     schrauben = kf.sr_schrauben(b)
     for lage, y, z, vorn, hinten in schrauben:
+        seitlich = lage in ('links', 'rechts')
         cy, cz = ev(y), ev(z)
         sl, sh = aabb(teile['Schraube_Wickelrahmen_' + lage])
         ml, mh = aabb(teile['Mutter_Wickelrahmen_' + lage])
         tv, th = teile[vorn], teile[hinten]
-        # Die hintere Ecke überbrückt den Stoß der vorderen Lage (bei y = sr_ju bzw. sr_jo, 0
-        # außer beim breiteren Rahmen) auf Höhe der Schraube
-        jv = ev(kf.sr_stoss(1, lage, False)[0])
-        bruecke = all(im_teil(th, {'x': kx1 + 1.0, 'y': jv + dy, 'z': cz}) for dy in (-1.0, 1.0))
         senk_x = ev('sr_senk_x')
-        klemmt = im_teil(tv, {'x': senk_x + 2.0, 'y': cy, 'z': cz + 2.5}) and \
-            im_teil(th, {'x': kx1 + 1.0, 'y': cy, 'z': cz + 2.5})
-        paar = [n for n, _, _, v, h in stifte if v == vorn and h == hinten]
+        klotz, klotz_text = None, ''
+        if seitlich:
+            # An der Seite (Rev. 42): die hintere Ecke überbrückt den Stoß der vorderen Lage
+            # (bei z = sr_zm) in ihrer Rippe; der Kopf zieht die vordere Rippe über den Klotz
+            # gegen die hintere
+            vz = 1 if lage == 'links' else -1
+            jz = ev(kf.sr_stoss(vz, 'unten', False)[1])
+            rx1, rx2 = ev('sr_rx1'), ev('sr_rx2')
+            x_loch, x_hinten = rx1 - 0.15, rx2 + 0.75
+            bruecke = all(im_teil(th, {'x': x_hinten, 'y': cy, 'z': jz + dz}) for dz in (-1.0, 1.0))
+            klotz = teile.get('Wickelrahmen_Klotz_' + lage)
+            klemmt = klotz is not None and all(
+                im_teil(tv, {'x': senk_x + 1.0, 'y': cy, 'z': cz + dz}) and
+                im_teil(klotz, {'x': (rx1 + rx2) / 2, 'y': cy, 'z': cz + dz}) and
+                im_teil(th, {'x': x_hinten, 'y': cy, 'z': cz + dz}) for dz in (-2.5, 2.5))
+            paar = []
+            if klotz is not None:
+                kl, kh = aabb(klotz)
+                abd = teile['Wickelrahmen_Abdeckung_' + lage]
+                al, ah = aabb(abd)
+                luft_x = min(kl['x'] - rx1, rx2 - kh['x'])
+                luft_y = (kl['y'] - ah['y']) if vz > 0 else (al['y'] - kh['y'])
+                luft_rand = ev('aussen_y') - max(abs(kl['y']), abs(kh['y']))
+                # Loch des Klotzes über der Schraube, Rippen beider Ecken auf seiner ganzen Länge
+                loch = not im_teil(klotz, {'x': (rx1 + rx2) / 2, 'y': cy, 'z': cz})
+                anlage = all(im_teil(tv, {'x': rx1 - 0.15, 'y': cy + 2.8 * vz, 'z': zz}) and
+                             im_teil(th, {'x': rx2 + 0.15, 'y': cy + 2.8 * vz, 'z': zz})
+                             for zz in (kl['z'] + 0.3, cz, kh['z'] - 0.3))
+                k_wand = 1e9
+                for k in range(24):
+                    a = 2 * math.pi * k / 24
+                    r = 0.0
+                    p = lambda rr: {'x': (rx1 + rx2) / 2, 'y': cy + rr * math.cos(a), 'z': cz + rr * math.sin(a)}
+                    while r < 6 and not im_teil(klotz, p(r)):
+                        r += 0.05
+                    d = 0.0
+                    while d < 6 and im_teil(klotz, p(r + d)):
+                        d += 0.05
+                    k_wand = min(k_wand, d)
+                k_ok = (luft_x >= 0.05 and luft_y >= 0.1 and luft_rand >= 0.5 and loch and anlage
+                        and k_wand >= KLOTZ_MIN)
+                klemmt = klemmt and k_ok
+                klotz_text = ('; Klotz {:.1f} x {:.1f} x {:.0f} mm, Luft zu den Rippen {:.2f}, zum Abdeckstreifen '
+                              '{:.2f}, zur Holzkante {:.1f} mm, Rippen liegen an: {}, dünnste Wand {:.2f} mm'
+                              .format(kh['x'] - kl['x'], kh['y'] - kl['y'], kh['z'] - kl['z'], luft_x, luft_y,
+                                      luft_rand, 'ja' if anlage else 'NEIN', k_wand))
+            else:
+                klotz_text = '; Klotz fehlt'
+        else:
+            # Die hintere Ecke überbrückt den Stoß der vorderen Lage (bei y = sr_ju bzw. sr_jo, 0
+            # außer beim breiteren Rahmen) auf Höhe der Schraube
+            jv = ev(kf.sr_stoss(1, lage, False)[0])
+            x_loch, x_hinten = kx1 - 1.5, kx1 + 1.0
+            bruecke = all(im_teil(th, {'x': x_hinten, 'y': jv + dy, 'z': cz}) for dy in (-1.0, 1.0))
+            klemmt = im_teil(tv, {'x': senk_x + 2.0, 'y': cy, 'z': cz + 2.5}) and \
+                im_teil(th, {'x': x_hinten, 'y': cy, 'z': cz + 2.5})
+            paar = [n for n, _, _, v, h in stifte if v == vorn and h == hinten]
         kopf, spitze = sl['x'] - x0, sh['x']
         ok_l = kopf >= 0.1 and spitze >= mh['x'] - 0.05 and spitze <= x1 - 0.5
         # Auflage der Mutter: Material der hinteren Ecke direkt vor ihr, in ihrem Umriss
@@ -773,7 +829,8 @@ def verschraubung(kf, b, ev):
         for i in range(-70, 70):
             for k in range(-70, 70):
                 u, v = (i + 0.5) * 0.05, (k + 0.5) * 0.05
-                if u * u + v * v <= d_s ** 2 or abs(v) > r_m or abs(u) * math.sqrt(3) / 2 + abs(v) / 2 > r_m:
+                a, c = (v, u) if seitlich else (u, v)      # a längs der Ecken, c quer zu den Flächen
+                if u * u + v * v <= d_s ** 2 or abs(c) > r_m or abs(a) * math.sqrt(3) / 2 + abs(c) / 2 > r_m:
                     continue
                 if im_teil(th, {'x': ml['x'] - 0.05, 'y': cy + u, 'z': cz + v}):
                     auflage += 0.0025
@@ -782,8 +839,9 @@ def verschraubung(kf, b, ev):
         # des Lochs der hinteren Ecke nach außen
         wand, wo = 1e9, ''
         for t, x, name in ((tv, x0 + 0.7, 'Bohrung vorn'), (tv, (x0 + senk_x) / 2, 'Bohrung Mitte'),
-                           (tv, senk_x + 0.3, 'Senkung'), (tv, kx1 - 1.5, 'Loch am Kanal'),
-                           (th, kx1 + 1.0, 'Loch hinten'), (th, x1 - 2.0, 'Tasche')):
+                           (tv, senk_x + 0.3, 'Senkung'),
+                           (tv, x_loch, 'Loch vor dem Klotz' if seitlich else 'Loch am Kanal'),
+                           (th, x_hinten, 'Loch hinten'), (th, x1 - 2.0, 'Tasche')):
             for k in range(24):
                 a = 2 * math.pi * k / 24
                 r = 0.0
@@ -797,15 +855,17 @@ def verschraubung(kf, b, ev):
         # Druck: Senkung auf dem Bett der vorderen, Tasche und Brücken auf dem Bett der hinteren Ecke
         f_v = druck_lokal(tv, x0, 1, {'y': cy, 'z': cz}, 4.0, senk_x - x0 + 2.0)
         f_h = druck_lokal(th, x1, -1, {'y': cy, 'z': cz}, 4.5, ev('sr_mu_t') + 1.0)
-        ok = bruecke and klemmt and len(paar) >= 2 and ok_l and auflage >= AUFLAGE_MIN and wand >= WAND_MIN
+        ok = bruecke and klemmt and (seitlich or len(paar) >= 2) and ok_l and auflage >= AUFLAGE_MIN \
+            and wand >= WAND_MIN
         fehler += (not ok) + bool(f_v) + bool(f_h)
         kurz = lambda n: n.replace('Wickelrahmen_', '')
-        print('  {:5s} y {:+.0f} z {:.2f}: durch {} und {} (überbrückt den Stoß: {}), Stifte daneben: {}; Kopf '
+        print('  {:6s} y {:+.2f} z {:.2f}: durch {} und {} (überbrückt den Stoß: {}){}; Kopf '
               '{:.1f} mm unter der Vorderseite (Bohrung Ø {:.0f}), Spitze {:.1f} mm hinter der Mutter und {:.1f} mm '
-              'vor der Rückseite, Auflage der Mutter {:.1f} mm², dünnste Wand {:.2f} mm ({}){}'.format(
+              'vor der Rückseite, Auflage der Mutter {:.1f} mm², dünnste Wand {:.2f} mm ({}){}{}'.format(
                   lage, cy, cz, kurz(vorn), kurz(hinten), 'ja' if bruecke else 'NEIN',
-                  ', '.join(kurz(n) for n in paar) or '-', kopf, ev('sr_senk_d'), spitze - mh['x'], x1 - spitze,
-                  auflage, wand, wo, '' if ok else '  FEHLER'))
+                  '' if seitlich else ', Stifte daneben: ' + (', '.join(kurz(n) for n in paar) or '-'),
+                  kopf, ev('sr_senk_d'), spitze - mh['x'], x1 - spitze,
+                  auflage, wand, wo, klotz_text, '' if ok else '  FEHLER'))
         for titel, f in (('Bohrung und Senkung (Vorderseite auf dem Bett)', f_v), ('Tasche mit Brücken (Rückseite auf dem Bett)', f_h)):
             print('        Druck {}: {}'.format(titel, 'gestützt' if not f else
                                               '{} Punkte hängen über, z. B. {:.1f} mm über dem Bett bei y {:.1f}, '
@@ -822,6 +882,8 @@ def verschraubung(kf, b, ev):
     fuehrung = [f[2] for op, f, n in lehre.ops if n.endswith('_Fuehrung')]
     sym = all(abs((lo[m] + hi[m]) / 2 - mu[m]) < 1e-6 for m in 'yz')
     for lage, y, z, vorn, hinten in schrauben:
+        if lage not in ('unten', 'oben'):
+            continue                    # an den Seiten (Rev. 42) ohne Lehre: neue Ecken
         # Lage der Lehre an diesem Stoß: unten wie modelliert, oben um 180° um
         # ihre Mitte gedreht (y und z gespiegelt) auf Höhe der oberen Stifte
         c = {'y': ev(y), 'z': ev('sr_stift_zu' if lage == 'unten' else 'sr_stift_zo')}
