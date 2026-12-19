@@ -143,7 +143,7 @@ Bis die Steuerplatine da ist, steht an der Stelle des Elektronikgehäuses die Te
 
 | Menge | Teil | Status, Hinweis |
 |---|---|---|
-| 1 / 1 / 1 / 2 | Testbox 200 × 250 × 109 mm, Deckel, Klappe, Füße 160 mm lang | **drucken**, PETG oder ASA, ohne Stützen, alle in `cad/Kastenfalle/druck/Testbox_Druckteile.3mf`. Erst messen ([06](../docs/06-testplan.md), Schritt 29). Die Füße passen nicht unter das spätere Gehäuse (50 mm lang) |
+| 1 / 1 / 1 / 2 | Testbox 200 × 250 × 109 mm, Deckel, Klappe, Füße 160 mm lang | **drucken**, PETG oder ASA, ohne Stützen, alle in `cad/Kastenfalle/druck/Testbox_Druckteile.3mf`. Erst messen ([06](../docs/06-testplan.md), Schritt 33). Die Füße passen nicht unter das spätere Gehäuse (50 mm lang) |
 | 1 | Kamerahaube für die OV7670 (Rev. 40) | **drucken**, schwarz, gleiche Haube wie später am Gehäuse |
 | 9 / 7 | Gewindeeinsätze M3 / Zylinderschrauben M3 × 8 | **kaufen**. 7 im Deckel der Testbox, 2 in der Kamerahaube (deren Schrauben M3 × 8 von innen durch den Boden) |
 | 4 / 4 | Gewindeeinsätze M4 / Zylinderschrauben M4 × 10 | **kaufen**, Arme der Füße |

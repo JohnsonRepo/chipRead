@@ -1,0 +1,352 @@
+#!/usr/bin/env python3
+"""Nachgebaute Falle für den Fallenserver (server/README.md).
+
+Spricht dasselbe Protokoll wie die Firmware firmware/verbindungstest: koppeln, auf Befehle
+warten, Testbilder schicken (PNG mit Bildnummer und Uhrzeit), quittieren, Ereignisse und
+Chiplesungen melden, ein Firmware-Update laden, prüfen und „neu starten“ (nur nachgestellt).
+So lässt sich die Web-App auf iPhone und Android ohne ESP32 ausprobieren.
+
+    python3 server/simulator.py                          # Server auf diesem Mac
+    python3 server/simulator.py --server http://192.168.1.20:8090 --fang-nach 60
+    python3 server/simulator.py --chip-nach 10           # Testchip 999 000000000001
+    python3 server/simulator.py --version 1.0.0          # nimmt ein Paket für das Steckbrett (vortest) als Update
+
+Nur Standardbibliothek. Das Token der Kopplung liegt in ~/.chipread/simulator-<id>.token.
+"""
+
+from __future__ import annotations
+
+import argparse
+import http.client
+import secrets
+import sys
+import threading
+import time
+import urllib.parse
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from fallenserver import chip_gueltig, kv_lesen, kv_text, png_schreiben  # noqa: E402
+from firmware_paket import (KOPF_MAX, SCHLUESSEL_ORDNER, VERSION_MUSTER, PaketFehler, paket_lesen,  # noqa: E402
+                            signatur_stimmt, version_tupel)
+
+TEIL = 16384                    # wie die Firmware
+TEST_CHIP = "999000000000001"   # 999 = Testcode nach ISO 11784, kein echtes Tier
+
+# Ziffern 5 × 7, je Zeile 5 Bit
+SCHRIFT = {
+    "0": (14, 17, 19, 21, 25, 17, 14), "1": (4, 12, 4, 4, 4, 4, 14), "2": (14, 17, 1, 2, 4, 8, 31),
+    "3": (31, 2, 4, 2, 1, 17, 14), "4": (2, 6, 10, 18, 31, 2, 2), "5": (31, 16, 30, 1, 1, 17, 14),
+    "6": (6, 8, 16, 30, 17, 17, 14), "7": (31, 1, 2, 4, 8, 8, 8), "8": (14, 17, 17, 14, 17, 17, 14),
+    "9": (14, 17, 17, 15, 1, 2, 12), ":": (0, 12, 12, 0, 12, 12, 0), " ": (0,) * 7,
+}
+
+
+def rechteck(rgb: bytearray, breite: int, x0: int, y0: int, b: int, h: int, farbe: tuple) -> None:
+    zeile = bytes(farbe) * b
+    for y in range(max(0, y0), min(len(rgb) // (breite * 3), y0 + h)):
+        i = (y * breite + x0) * 3
+        rgb[i:i + b * 3] = zeile
+
+
+def text_zeichnen(rgb: bytearray, breite: int, x: int, y: int, text: str, groesse: int) -> None:
+    for z in text:
+        for zeile, bits in enumerate(SCHRIFT.get(z, SCHRIFT[" "])):
+            for spalte in range(5):
+                if bits & (16 >> spalte):
+                    rechteck(rgb, breite, x + spalte * groesse, y + zeile * groesse, groesse, groesse, (255, 255, 255))
+        x += 6 * groesse
+
+
+def testbild(breite: int, hoehe: int, nr: int) -> bytes:
+    """Verlauf, wandernder Balken, Bildnummer und Uhrzeit: zeigt, ob das Bild ruckelt oder steht."""
+    rgb = bytearray()
+    for y in range(hoehe):
+        g = 40 + 60 * y // hoehe
+        rgb += bytes((20, g, 40 + g // 2)) * breite
+    balken = breite // 10
+    x = (nr * balken // 2) % (breite - balken)
+    rechteck(rgb, breite, x, 0, balken, hoehe, (200, 120, 30))
+    g = max(2, breite // 80)
+    text_zeichnen(rgb, breite, 2 * g, 2 * g, str(nr), g)
+    text_zeichnen(rgb, breite, 2 * g, hoehe - 9 * g, time.strftime("%H:%M:%S"), g)
+    return png_schreiben(breite, hoehe, rgb)
+
+
+class Falle:
+    def __init__(self, server: str, fid: str, name: str, token_datei: Path | None, fps: float = 2.0,
+                 protokoll=print, geraet: str = "vortest", version: str = "1.2.0", schluessel: Path | None = None,
+                 update_scheitert: bool = False):
+        ziel = urllib.parse.urlsplit(server)
+        self.host = ziel.hostname or "localhost"
+        self.port = ziel.port or 80
+        self.id = fid
+        self.name = name
+        self.token_datei = token_datei
+        self.token = token_datei.read_text().strip() if token_datei and token_datei.exists() else ""
+        self.anfrage = secrets.token_hex(8)    # neu bei jedem Start, wie die Firmware
+        self.fps = fps
+        self.log = protokoll
+        self.halt = threading.Event()
+        self.start = time.time()
+        self.bild_nr = 0
+        self.sichtung = 0
+        self.geraet = geraet
+        self.version = version
+        self.schluessel = schluessel                # öffentlicher Schlüssel, None: Signatur nicht prüfen
+        self.update_scheitert = update_scheitert    # neue Firmware kommt nicht zurecht, Rückfall zur alten
+        self.neustart_s = 1.0
+        self.verbindung: http.client.HTTPConnection | None = None
+
+    # ---- HTTP mit Keep-Alive, bei Fehlern einmal neu verbinden
+
+    def anfrage_senden(self, pfad: str, daten: bytes = b"", typ: str = "text/plain", auth: bool = True,
+                       timeout: float = 40) -> tuple[int, dict]:
+        return self.roh_senden(pfad, daten, typ, auth, timeout, kv_lesen)
+
+    def roh_senden(self, pfad: str, daten: bytes, typ: str = "text/plain", auth: bool = True, timeout: float = 40,
+                   auswerten=bytes) -> tuple:
+        kopf = {"Content-Type": typ, "User-Agent": self.firmware}
+        if auth:
+            kopf["Authorization"] = f"Bearer {self.token}"
+        for versuch in range(2):
+            if not self.verbindung:
+                self.verbindung = http.client.HTTPConnection(self.host, self.port, timeout=timeout)
+            try:
+                self.verbindung.timeout = timeout
+                if self.verbindung.sock:
+                    self.verbindung.sock.settimeout(timeout)
+                self.verbindung.request("POST", pfad, body=daten, headers=kopf)
+                r = self.verbindung.getresponse()
+                antwort = r.read()
+                if r.getheader("Connection", "").lower() == "close":
+                    self.verbindung.close()
+                    self.verbindung = None
+                return r.status, auswerten(antwort)
+            except (OSError, http.client.HTTPException):
+                if self.verbindung:
+                    self.verbindung.close()
+                self.verbindung = None
+                if versuch:
+                    raise
+        raise OSError("keine Verbindung")
+
+    @property
+    def firmware(self) -> str:
+        return f"simulator {self.version}"
+
+    def schliessen(self) -> None:
+        if self.verbindung:
+            self.verbindung.close()
+            self.verbindung = None
+
+    # ---- Ablauf
+
+    def koppeln(self) -> bool:
+        gemeldet = False
+        while not self.halt.is_set():
+            daten = kv_text({"id": self.id, "name": self.name, "anfrage": self.anfrage, "firmware": self.firmware})
+            status, kv = self.anfrage_senden("/falle/anmelden", daten, auth=False, timeout=10)
+            zustand = kv.get("zustand")
+            if status == 200 and zustand == "gekoppelt" and kv.get("token"):
+                self.token = kv["token"]
+                if self.token_datei:
+                    self.token_datei.parent.mkdir(parents=True, exist_ok=True)
+                    self.token_datei.write_text(self.token)
+                    self.token_datei.chmod(0o600)
+                self.log("Gekoppelt.")
+                return True
+            if not gemeldet:
+                self.log(f"Kopplung: {zustand or status}. In der Web-App „Zulassen“ tippen (Falle {self.id}).")
+                gemeldet = True
+            self.halt.wait(2)
+        return False
+
+    def status(self) -> bytes:
+        return kv_text({"netz": "Simulator", "rssi": -50, "laufzeit": int(time.time() - self.start),
+                        "kamera": "Testbild", "firmware": self.firmware, "geraet": self.geraet,
+                        "version": self.version, "updates": "ja", "leser": "Simulator"})
+
+    def laufen(self, fang_nach: float | None = None, chip_nach: float | None = None,
+               chip: str = TEST_CHIP) -> None:
+        fang_um = time.time() + fang_nach if fang_nach else None
+        chip_um = time.time() + chip_nach if chip_nach else None
+        while not self.halt.is_set():
+            try:
+                if not self.token and not self.koppeln():
+                    return
+                status, kv = self.anfrage_senden("/falle/warten", self.status())
+                if status == 401:
+                    self.log("Server kennt die Falle nicht mehr, neu koppeln.")
+                    self.token = ""
+                    if self.token_datei and self.token_datei.exists():
+                        self.token_datei.unlink()
+                    continue
+                if status != 200:
+                    self.log(f"Server antwortet {status}, warte 5 s")
+                    self.halt.wait(5)
+                    continue
+                if fang_um and time.time() > fang_um:
+                    fang_um = None
+                    self.ereignis("fang", "Tür zu, Katze in der Falle (simuliert)")
+                if chip_um and time.time() > chip_um:
+                    chip_um = None
+                    self.chip(chip)
+                self.ausfuehren(kv)
+            except OSError as e:
+                self.log(f"Keine Verbindung zum Server ({e}), neuer Versuch in 3 s")
+                self.halt.wait(3)
+
+    def ausfuehren(self, kv: dict) -> None:
+        art = kv.get("befehl", "keiner")
+        if art == "keiner":
+            return
+        nr = int(kv.get("nr", "0") or 0)
+        self.log(f"Befehl {art} (Nr. {nr})")
+        if art == "live":
+            self.live(nr, int(kv.get("dauer", "60") or 60), kv.get("groesse", "qvga"))
+        elif art == "foto":
+            weiter = self.bild_senden("foto", kv.get("groesse", "qvga"))
+            self.quittung(nr, "ok", f"Bild {self.bild_nr}")
+            if weiter.get("befehl"):
+                self.ausfuehren(weiter)
+        elif art == "ping":
+            self.quittung(nr, "ok", "")
+        elif art == "ausloesen":
+            self.quittung(nr, "simuliert", "kein Hubmagnet, Türschranke frei angenommen")
+        elif art == "update":
+            self.update(nr, kv.get("version", ""))
+        else:
+            self.quittung(nr, "unbekannt", art)
+
+    # ---- Update, gleiche Schritte und Prüfungen wie src/fernupdate.cpp
+
+    def paket_holen(self, version: str) -> bytes:
+        """Holt das Paket in Teilen. Nach einem Verbindungsfehler geht es beim selben Stück weiter."""
+        daten, gesamt = b"", None
+        while gesamt is None or len(daten) < gesamt:
+            status, teil = self.roh_senden("/falle/firmware", kv_text(
+                {"version": version, "ab": len(daten), "laenge": KOPF_MAX + 1 if gesamt is None else TEIL}))
+            if status != 200:
+                raise PaketFehler(kv_lesen(teil).get("fehler", f"Server antwortet {status}"))
+            daten += teil
+            if gesamt is None:
+                kopf, leer, _ = daten.partition(b"\n\n")
+                if not leer:
+                    raise PaketFehler("Kopf des Pakets unlesbar")
+                gesamt = len(kopf) + 2 + int(kv_lesen(kopf).get("groesse", "0"))
+        return daten
+
+    def update(self, nr: int, version: str) -> None:
+        t0 = time.time()
+        try:
+            p = paket_lesen(self.paket_holen(version))
+            if self.schluessel and not signatur_stimmt(self.schluessel, p["signiert"], p["signatur"]):
+                raise PaketFehler("Signatur falsch, nicht mit deinem Schlüssel signiert")
+            if p["geraet"] != self.geraet:
+                raise PaketFehler("das Paket ist für ein anderes Gerät gebaut")
+            if p["version"] != version or version_tupel(version) <= version_tupel(self.version):
+                raise PaketFehler("das Paket ist nicht neuer als die laufende Firmware")
+        except PaketFehler as e:
+            self.log(f"Update abgebrochen: {e}")
+            self.quittung(nr, "fehler", str(e))
+            return
+        self.log(f"Update {version} geladen und geprüft{'' if self.schluessel else ' (ohne Signatur)'}, starte neu")
+        self.quittung(nr, "ok", f"geladen in {time.time() - t0:.1f} s".replace(".", ","))
+        self.schliessen()
+        self.halt.wait(self.neustart_s)
+        self.start = time.time()
+        self.anfrage = secrets.token_hex(8)
+        if self.update_scheitert:
+            self.update_melden(version, False, "kein Kontakt zum Server im Probelauf")
+        else:
+            self.version = version
+            self.update_melden(version, True)
+
+    def update_melden(self, version: str, ok: bool, text: str = "") -> int:
+        return self.anfrage_senden("/falle/update", kv_text(
+            {"version": version, "ergebnis": "ok" if ok else "zurueck", "text": text}))[0]
+
+    def bild_senden(self, art: str, groesse: str) -> dict:
+        self.bild_nr += 1
+        b, h = (640, 480) if groesse == "vga" else (320, 240)
+        status, kv = self.anfrage_senden(f"/falle/bild?art={art}", testbild(b, h, self.bild_nr), "image/png")
+        if status != 200:
+            raise OSError(f"Bild abgelehnt ({status})")
+        return kv
+
+    def live(self, nr: int, dauer: int, groesse: str) -> None:
+        ende = time.time() + min(dauer, 300) + 5    # eigene Grenze, falls der Server nicht mehr antwortet
+        erstes = True
+        while not self.halt.is_set() and time.time() < ende:
+            t0 = time.time()
+            kv = self.bild_senden("live", groesse)
+            if erstes:
+                self.quittung(nr, "ok", f"{groesse}, {self.fps:g} Bilder/s")
+                erstes = False
+            if kv.get("befehl") == "live":                 # andere Größe oder verlängert
+                groesse = kv.get("groesse", groesse)
+                ende = time.time() + min(int(kv.get("dauer", "60") or 60), 300) + 5
+                self.quittung(int(kv.get("nr", "0") or 0), "ok", f"{groesse}")
+            elif kv.get("befehl"):
+                self.ausfuehren(kv)
+            if kv.get("weiter") != "1":
+                self.log(f"Livebild beendet nach Bild {self.bild_nr}")
+                return
+            self.halt.wait(max(0.0, 1 / self.fps - (time.time() - t0)))
+
+    def quittung(self, nr: int, ergebnis: str, text: str) -> None:
+        self.anfrage_senden("/falle/quittung", kv_text({"nr": nr, "ergebnis": ergebnis, "text": text}))
+
+    def ereignis(self, art: str, text: str) -> None:
+        self.log(f"Ereignis {art}: {text}")
+        self.anfrage_senden("/falle/ereignis", kv_text({"art": art, "text": text}))
+
+    def chip(self, nummer: str, lesungen: int = 1, erste_ms: int = 0, letzte_ms: int = 0,
+             sichtung: int | None = None, test: bool = True) -> int:
+        """Chipsichtung melden. Mit derselben sichtung ein zweites Mal: Nachtrag. Rückgabe: HTTP-Status."""
+        if sichtung is None:
+            self.sichtung += 1
+            sichtung = self.sichtung
+        self.log(f"Chip {nummer}")
+        return self.anfrage_senden("/falle/chip", kv_text(
+            {"nummer": nummer, "tier": 1, "test": test, "lesungen": lesungen, "erste_ms": erste_ms,
+             "letzte_ms": letzte_ms, "start": self.anfrage, "sichtung": sichtung, "leser": "Simulator"}))[0]
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description="Nachgebaute Falle für den ChipRead-Fallenserver")
+    ap.add_argument("--server", default="http://localhost:8090")
+    ap.add_argument("--id", default="falle-simulator")
+    ap.add_argument("--name", default="Simulator")
+    ap.add_argument("--fps", type=float, default=2.0, help="Bilder pro Sekunde im Livebild (Standard 2)")
+    ap.add_argument("--fang-nach", type=float, help="nach so vielen Sekunden einen Fang melden")
+    ap.add_argument("--chip-nach", type=float, help="nach so vielen Sekunden (bis 25 s später) einen Chip melden")
+    ap.add_argument("--chip", default=TEST_CHIP, help=f"Chipnummer dafür, 15 Ziffern (Standard {TEST_CHIP})")
+    ap.add_argument("--geraet", default="vortest", help="gibt sich als dieses Gerät aus (Standard vortest)")
+    ap.add_argument("--version", default="1.2.0", help="laufende Version, ein neueres Paket ist dann ein Update")
+    ap.add_argument("--schluessel", type=Path, default=SCHLUESSEL_ORDNER / "oeffentlich.pem",
+                    help="prüft damit die Signatur eines Updates, falls die Datei da ist (%(default)s)")
+    ap.add_argument("--update-scheitert", action="store_true", help="Rückfall zur alten Firmware nachstellen")
+    ap.add_argument("--token-datei", type=Path)
+    a = ap.parse_args()
+    if not chip_gueltig(a.chip):
+        ap.error("--chip braucht 15 Ziffern")
+    if not VERSION_MUSTER.fullmatch(a.version):
+        ap.error("--version braucht drei Zahlen, z. B. 1.2.0")
+    datei = a.token_datei or Path.home() / ".chipread" / f"simulator-{a.id}.token"
+    falle = Falle(a.server, a.id, a.name, datei, a.fps,
+                  protokoll=lambda t: print(time.strftime("[%H:%M:%S] ") + t, flush=True), geraet=a.geraet,
+                  version=a.version, schluessel=a.schluessel if a.schluessel.exists() else None,
+                  update_scheitert=a.update_scheitert)
+    print(f"Simulator {a.id} an {a.server}. Beenden: Strg+C")
+    try:
+        falle.laufen(a.fang_nach, a.chip_nach, a.chip)
+    except KeyboardInterrupt:
+        print("\nBeendet.")
+    finally:
+        falle.schliessen()
+
+
+if __name__ == "__main__":
+    main()

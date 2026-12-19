@@ -1,0 +1,155 @@
+# Verbindungstest (Falle ↔ Server ↔ Handy, Stufe 1 über WLAN)
+
+Diese Testfirmware verbindet den ESP32 über WLAN mit dem Fallenserver ([`server/`](../../server/README.md)). Das Handy steuert die Falle über die Web-App des Servers: Livebild, Foto, Ping und Auslösen. Ein Chipleser WL-134/ZC-134 meldet gelesene Chipnummern an die Web-App. **Auslösen ist nur simuliert**, es hängt kein Hubmagnet daran.
+
+Plan in [`docs/15`](../../docs/15-steuerplatine.md#verbindung-zur-falle-stufe-1-wlan), Testablauf in [`docs/06`](../../docs/06-testplan.md) Schritt 29. Stufe 2 nimmt denselben Weg über das A7670E (LTE) und einen Server im Internet.
+
+## Aufbau
+
+- Steckbrett vom Vortest: Waveshare ESP32-S3-DEV-KIT-N8R8 mit OV7670. Die Pins kommen aus [`../kameratest/src/pins.h`](../kameratest/src/pins.h).
+- Ohne Kamera gehen Ping, Auslösen und Ereignisse trotzdem.
+- Das Modem wird nicht gebraucht. Ist es angeschlossen, hält die Firmware PWR und DTR auf Low (Pins aus [`../modemtest/src/pins.h`](../modemtest/src/pins.h)).
+- Der Taster **BOOT** des Boards meldet einen Fang (Test des Alarms).
+- Der Chipleser ist optional, siehe unten.
+
+## Chipleser WL-134 / ZC-134
+
+Das gekaufte Lesemodul ist der Übergang, bis die Steuerplatine mit dem EM4095 da ist. Es hängt an **GPIO 12** (Leiste links, Nr. 18). Auf der Platine ist das derselbe Pin (`LESER_RX`). Schaltplan mit Kamera, Modem und Leser: [`hardware/schaltplan_vortest.svg`](../../hardware/schaltplan_vortest.svg).
+
+| Lesemodul | nach | Hinweis |
+|---|---|---|
+| GND | GND-Schiene, dazu Akku − | gemeinsame Masse, sonst kommt kein Signal an |
+| VCC (5–9 V) | 8-V-Ausgang der NP-F-Platte über Schalter und Sicherung 0,5 A, oder 9-V-Block | nie der 12-V-Ausgang, kein Wandler, nicht die 5 V des Boards |
+| TXD | BAT85: Ring (Kathode) an TXD, andere Seite an GPIO 12. Dazu 10 kΩ von GPIO 12 nach 3V3 | **nie direkt**: TXD liegt in Ruhe bei ca. 4,5–4,7 V, der ESP32 verträgt 3,6 V |
+
+1. Beim ZC-134 ist nicht beschriftet, welches Ende von J1 Stift 1 ist. Vorher stromlos bestimmen ([Tischtest](../tischtest/README.md#verdrahtung)), verpolt geht das Modul kaputt.
+2. Alles verdrahten, GPIO 12 noch offen lassen. ESP32 und Modul einschalten und zwischen Diode und 10 kΩ gegen GND messen: ca. 3,3 V. Erst dann an GPIO 12 stecken.
+3. `chip roh an` in der Konsole, Testchip senkrecht zur Antennenfläche an die Mitte der Antenne halten: Es kommen 30 Bytes, dann „Chip gelesen“, die LED blitzt weiß, und die Nummer steht in der Web-App.
+4. Antenne mindestens 30 cm weg von Steckbrett, Kamera, Mac und Netzteilen und nicht auf Metall (Schätzwert, ausprobieren).
+
+**Ohne Modul** prüft `chip test` den Weg bis aufs Handy: Die Nummer 999 000000000001 (Testcode) erscheint dort mit dem Zusatz „Test“.
+
+**Was gemeldet wird:** Lesungen eines Chips mit weniger als 30 s Pause zählen als eine Sichtung. Die erste Lesung geht sofort an den Server, weitere höchstens alle 10 s als Nachtrag. Ohne Verbindung warten die letzten 16 Sichtungen im Arbeitsspeicher und gehen später mit ihrem Alter hinaus. Ein Neustart verliert sie, die Fallen-Firmware muss sie speichern.
+
+**Leser und Kamera gleichzeitig:** Das WL-134 sendet, solange es Strom hat. Für die Falle gilt: Livebild und Chiplesen nie gleichzeitig. Am Steckbrett geht beides zugleich, das ist zum Vergleichen gedacht (Bild und Reichweite mit und ohne den anderen).
+
+Mit dem EM4095 ändert sich nur `src/leser.cpp` (Auswertung von DEMOD_OUT im ESP32), alles andere bleibt. Bis dahin hält die Firmware auf der Platine den EM4095 aus und erwartet ein fertiges Modul an J10 (Lötbrücke JP1 auf 2-3).
+
+## Flashen
+
+Vor dem ersten Mal den Schlüssel für Updates anlegen, sonst nimmt die Firmware später keine an: `python3 server/firmware_paket.py schluessel` (im Hauptordner des Repos, Erklärung in [`server/README.md`](../../server/README.md#firmware-updates)).
+
+```bash
+cd firmware/verbindungstest
+pio run -e vortest -t upload
+```
+
+- Hochladen über den nativen USB-Port (303A:1001). Die Konsole läuft über den CH343: `pio device monitor -e vortest`, in diesem Ordner starten.
+- Die Firmware gibt getippte Zeichen nicht zurück, der Monitor zeigt sie selbst an (`monitor_echo`).
+- Für die Platine `-e platine`, dort läuft die Konsole über USB-CDC.
+- Ab 1.2.0 hat der Flash zwei Programmplätze (`default_8MB.csv`). WLAN-Daten und Kopplung liegen an derselben Stelle wie in 1.0 und 1.1 und sollten beim Flashen bleiben.
+- Tests ohne Hardware: `pio test -e native` (27 Tests: HTTP und Textformat in `lib/verbindung`, Chipsichtungen in `lib/sichtungen`, Firmware-Pakete in `lib/firmwarepaket`). Der Parser des Lesemoduls kommt aus `../tischtest/lib/fdxb`.
+
+## Updates über den Server
+
+Nach dem ersten Flashen kommen neue Versionen über den Fallenserver: Version in `src/version.h` erhöhen, packen, in der Web-App hochladen und starten (Schritte in [`server/README.md`](../../server/README.md#firmware-updates), Hintergrund in [`docs/15`](../../docs/15-steuerplatine.md#updates-über-den-server-17122026)).
+
+- Die Falle nimmt nur Pakete an, die mit deinem Schlüssel signiert, für dieses Gerät gebaut und neuer als die laufende Firmware sind.
+- Während des Ladens blinkt die LED türkis. Die alte Firmware bleibt im anderen Programmplatz liegen.
+- Nach dem Neustart läuft die neue 5 min auf Probe. Antwortet der Server, bleibt sie. Sonst, bei einem Absturz oder mit RST, startet wieder die alte.
+- `update` in der Konsole zeigt Version, Programmplatz und ob Updates gehen.
+- Kamera und Chipleser: Die Kamera steht während des Ladens. Noch nicht gemeldete Chipnummern schickt die Falle vor dem Neustart.
+
+## WLAN einrichten
+
+Das Passwort nicht in die Konsole tippen, sonst steht es im Terminal. Besser das Werkzeug der Teststation nehmen. Es fragt das Passwort verdeckt ab und schickt es über USB:
+
+```bash
+/opt/homebrew/opt/platformio/libexec/bin/python firmware/teststation/tools/wlan_einrichten.py /dev/cu.usbmodem5B900936271
+```
+
+- Der serielle Monitor darf dabei nicht laufen.
+- Der Port ist der des CH343 am Steckbrett. `ls /dev/cu.usbmodem*` zeigt die Ports.
+- Name und Passwort liegen danach nur im NVS des ESP32 (Namensraum `verbindung`). Die Firmware gibt das Passwort nie aus.
+- Nur 2,4 GHz.
+
+## Ablauf
+
+1. Server auf dem Mac starten: `python3 server/fallenserver.py`. Beim ersten Mal das Passwort der Web-App festlegen und die Firewall-Frage mit „Erlauben“ beantworten.
+2. Firmware flashen, WLAN einrichten, Monitor starten. Die Falle verbindet sich mit dem WLAN und sucht den Server per Bonjour.
+3. In der Web-App (Adresse zeigt der Server beim Start) erscheint „Neue Falle möchte sich verbinden“. „Zulassen“ tippen. Die Falle speichert ihren Schlüssel und bleibt gekoppelt, auch nach einem Neustart.
+4. Testen und in `docs/06` eintragen:
+   - **Ping:** Zeit vom Tippen bis zur Quittung (steht unter „Ereignisse“).
+   - **Livebild** 320 × 240 und 640 × 480: Bilder/s und kB/s unter dem Bild, Zusammenfassung in der Konsole.
+   - **Foto** in beiden Größen.
+   - **Auslösen (Test):** LED blinkt rot, die Meldung kommt in der Web-App an.
+   - **Taster BOOT:** „Fang“ erscheint rot in der Web-App. Wie lange dauert es?
+   - **Chip:** Testchip an die Antenne, Nummer und Zeit in der Web-App prüfen, Namen vergeben (`docs/06` Schritt 30).
+   - **Server neu starten** (Strg+C, wieder starten): Die Falle verbindet sich von selbst wieder, ohne neue Kopplung.
+   - **Handy sperren** während des Livebilds: Nach 30 s ohne Zuschauer endet es von selbst.
+   - **WLAN** kurz weg (Falle weit weg tragen oder Router neu starten): Die Falle verbindet sich wieder.
+
+## LED (RGB auf dem Board)
+
+| Farbe | Zustand |
+|---|---|
+| aus | kein WLAN eingerichtet |
+| blau | verbindet mit dem WLAN |
+| türkis | sucht den Fallenserver |
+| gelb | wartet auf „Zulassen“ in der Web-App |
+| grün | gekoppelt, wartet auf Befehle (dunkler bei Verbindungsfehlern) |
+| magenta | Livebild läuft |
+| türkis blinkend | lädt ein Update |
+| rot blinkend | Auslösen (nur simuliert) |
+| kurz weiß | Chip gelesen |
+
+## Konsole
+
+Befehle mit oder ohne `!`.
+
+| Befehl | Wirkung |
+|---|---|
+| `status` | WLAN, Server, Kopplung, Kamera, freier Speicher |
+| `wlan` | WLAN-Zustand (das Passwort wird nie angezeigt) |
+| `wlan name <SSID>`, `wlan passwort <…>` | WLAN-Daten speichern. Besser mit `wlan_einrichten.py`, siehe oben. |
+| `wlan suchen` | Netze in Reichweite mit Empfang |
+| `wlan loeschen` | WLAN-Daten löschen |
+| `server` | gefundenen Fallenserver anzeigen |
+| `server <Adresse> [Port]` | Server fest eintragen, falls Bonjour nicht geht, z. B. `server 192.168.1.20` |
+| `server auto` | wieder per Bonjour suchen |
+| `koppeln` | Schlüssel vergessen und neu koppeln (auch nach „Ablehnen“) |
+| `name <Text>` | Name in der Web-App, gilt ab der nächsten Kopplung |
+| `ereignis [art] [text]` | Ereignis melden, ohne Angabe ein Fang (wie Taster BOOT) |
+| `chip` | Chipleser: empfangene Bytes, Lesungen, Prüfsummenfehler, letzte Nummer, was noch zu melden ist |
+| `chip test [Nummer]` | Lesung nachmachen, ohne Modul. Erscheint in der Web-App als Test |
+| `chip roh an\|aus` | empfangene Bytes des Lesemoduls als Hex zeigen |
+| `update` | Firmware, Gerät, Programmplatz (app0 oder app1), Probelauf, ob Updates über den Server gehen |
+| `kamera [vga\|qvga]` | ein Bild holen und umwandeln, ohne Senden |
+| `testbild balken\|verlauf\|aus` | Testbild aus dem Sensor statt Kamerabild. Es entsteht digital im Sensor: Störungen darin kommen aus der Übertragung (Kabel, Takt), Rauschen nur im Kamerabild aus dem Sensor (wenig Licht). In den 8 Balken führen D5–D7, D3–D4 und D0–D2 je denselben Pegel, eine vertauschte oder lose Leitung darin fällt nicht auf; im Verlauf wechseln alle |
+| `leitungen` | wertet 5 Bilder aus: wie oft jede Datenleitung D0–D7 zur Zeile darüber wechselt und wie viele Pixel springen. Mit `testbild verlauf` sollten alle Werte klein sein, ein einzelner hoher Wert zeigt das Kabel mit Wackelkontakt |
+| `ruhig [an\|aus]` | Livebild nur aus Bildern, deren Aufnahme nach dem letzten Senden begann (Standard aus). Zum Vergleich, ob das Senden über WLAN die Kamera stört; am Steckbrett half es nicht (14.12.2026) und halbiert die Bildrate |
+
+Nach jedem Livebild steht in der Konsole eine Zusammenfassung: Bilder/s, kB je Bild, kB/s und die Zeiten je Bild für Holen, JPEG und Hochladen.
+
+## Fehlersuche
+
+| Meldung | Ursache, was tun |
+|---|---|
+| „Noch kein Fallenserver gefunden“ | Läuft `server/fallenserver.py` im selben WLAN? Bonjour kann im Gäste-WLAN oder hinter manchen Repeatern gesperrt sein, dann `server <IP des Macs>`. |
+| „keine Verbindung zum Server (läuft er? macOS-Firewall?)“ | In den Systemeinstellungen unter Netzwerk und Firewall Python erlauben. Oder der Server ist beendet. |
+| „Kopplung in der Web-App abgelehnt“ | Mit `koppeln` neu anfragen |
+| „Der Server kennt die Falle nicht (mehr)“ | Sie wurde in der Web-App entkoppelt, oder der Datenordner des Servers ist neu. Die Falle fragt von selbst neu an. |
+| „WLAN: keine Verbindung … Passwort falsch?“ | `wlan_einrichten.py` noch einmal laufen lassen, 2,4-GHz-Netz prüfen (`wlan suchen`) |
+| Kamera: „Start gescheitert“ | Verkabelung mit dem Kameratest prüfen (Leitungstest). Ping und Auslösen gehen trotzdem. |
+| „Chip … nicht gemeldet: Der Fallenserver ist zu alt“ | Es läuft noch der Server von vorher. Mit Strg+C beenden und neu starten, Passwort und Kopplung bleiben. Die Falle schickt die Nummer dann nach. |
+| `chip` zeigt „Leitung dauernd Low“ | Diode verpolt, oder das Modul hat keinen Strom und zieht die Leitung nach unten |
+| `chip` zeigt „noch keine Daten“, obwohl das Modul piept oder blinkt | TXD ist nicht verbunden, GND fehlt oder TXD sitzt am falschen Stift. „Leitung High“ zeigt der ESP32 auch ganz ohne Modul. |
+| Viele Prüfsummenfehler | Störungen auf der Leitung: Kabel kürzen, GND prüfen, Antenne weiter weg |
+| „Updates über den Server: nein (kein Schlüssel eingebaut)“ | `firmware_paket.py schluessel` fehlte beim Bauen. Schlüssel anlegen und einmal per USB flashen. |
+| Update „Signatur falsch“ | Das Paket ist mit einem anderen Schlüssel signiert oder verändert. Neu packen; wurde der Schlüssel neu angelegt, einmal per USB flashen. |
+| Update „Gescheitert: kein Kontakt zum Server im Probelauf“ | Die neue Firmware erreichte den Server 5 min lang nicht. Lief er? Sonst die neue Version per USB flashen und in der Konsole ansehen. |
+| Am Android-Handy öffnet `….local` nicht | Die IP-Adresse aus der Startmeldung des Servers nehmen |
+
+## Datenschutz
+
+Die Bilder gehen nur durchs eigene WLAN zum Mac. Der Server hält nur das letzte Bild im Arbeitsspeicher und speichert keine Bilder. Chipnummern und Namen der Katzen speichert er auf dem Mac außerhalb des Repos. Das WLAN-Passwort steht nur im NVS des ESP32, der Schlüssel der Falle im NVS und als Hash beim Server.

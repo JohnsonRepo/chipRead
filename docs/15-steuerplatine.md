@@ -270,10 +270,10 @@ Unterschiedliche Bauformen für Spule, Magnet und Akku, damit nichts vertauscht 
 
 Kamera und Modem lassen sich prüfen, bevor die Platinen da sind. Vorhanden (Angabe 10.12.2026): ein **Waveshare ESP32-S3-DEV-KIT-N8R8**, **zwei OV7670-Module**, das **SIM7600G-H 4G HAT (B)** und ein **Pi Zero 2 W**. Bestellt am 10.12.2026: das **SIM7600E LTE Cat-1 HAT** (normales HAT, siehe „Modem“). Vorhanden seit 11.12.2026: das **A7670E Cat-1/GNSS HAT** (siehe „Modem“).
 
-**Testbox an der Falle (17.12.2026, CAD Rev. 40):** Für den Test an der Kastenfalle, bis die Platinen da sind, gibt es eine eigene Box vorn auf dem Dach ([07](07-kastenfalle.md#testbox-für-den-vortest-rev-40)): Akkuplatte NP-F, ganzes Steckbrett mit diesem Board, A7670E-HAT, ZC-134 an der Napfspule, OV7670 in der Kamerahaube, Durchführungen für die Lichtschranken. Druckteile in `cad/Kastenfalle/druck/Testbox_Druckteile.3mf`, vorher messen ([06](06-testplan.md), Schritt 29). Eine Firmware für alles zusammen gibt es noch nicht.
+**Testbox an der Falle (17.12.2026, CAD Rev. 40):** Für den Test an der Kastenfalle, bis die Platinen da sind, gibt es eine eigene Box vorn auf dem Dach ([07](07-kastenfalle.md#testbox-für-den-vortest-rev-40)): Akkuplatte NP-F, ganzes Steckbrett mit diesem Board, A7670E-HAT, ZC-134 an der Napfspule, OV7670 in der Kamerahaube, Durchführungen für die Lichtschranken. Druckteile in `cad/Kastenfalle/druck/Testbox_Druckteile.3mf`, vorher messen ([06](06-testplan.md), Schritt 33). Eine Firmware für alles zusammen gibt es noch nicht.
 
 - **Board laut Schaltplan von Waveshare:** Modul ESP32-S3-WROOM-1-N8R8 mit Octal-PSRAM, GPIO 35–37 sind deshalb belegt, obwohl sie an der Leiste liegen. Der USB-Seriell-Wandler CH343 hängt über 0 Ω an GPIO 43/44, die RGB-LED (WS2812B) über R5 an GPIO 38, die Taste BOOT an GPIO 0. Eine USB-C-Buchse mit Hub (CH334), am Mac erscheinen zwei Ports (nativer USB und CH343). 3,3 V aus einem SGM2212 bzw. AMS1117. PlatformIO: `board = esp32-s3-devkitc-1`, `board_build.arduino.memory_type = qio_opi`, `build_flags = -DBOARD_HAS_PSRAM`.
-- Die Pins weichen deshalb von der Platine ab: SCCB nicht an 43/44, D0–D3 nicht an 35–38. Die Firmware hält die Pins in einer Liste (`firmware/kameratest/src/pins.h`), für die Platine wird nur diese getauscht. Übersicht zum Verdrahten (Board von oben mit beiden Stiftleisten, Kamera und Modem): [`hardware/pinbelegung_vortest.svg`](../hardware/pinbelegung_vortest.svg), erzeugt mit `python3 hardware/pinbelegung_vortest.py` (liest die Kamerapins aus `pins.h`, Modem wie die Tabelle unten).
+- Die Pins weichen deshalb von der Platine ab: SCCB nicht an 43/44, D0–D3 nicht an 35–38. Die Firmware hält die Pins in einer Liste (`firmware/kameratest/src/pins.h`), für die Platine wird nur diese getauscht. Übersicht zum Verdrahten (Board von oben mit beiden Stiftleisten, Kamera und Modem): [`hardware/pinbelegung_vortest.svg`](../hardware/pinbelegung_vortest.svg), und der **Schaltplan** mit Kamera, Modem, Chipleser, allen Widerständen und der Versorgung (A3): [`hardware/schaltplan_vortest.svg`](../hardware/schaltplan_vortest.svg). Beide erzeugt `python3 hardware/pinbelegung_vortest.py`, die Pins liest es aus der Firmware (`kameratest`, `modemtest`, `verbindungstest`).
 - **Kamera:** Nur Module mit 18 Pins (2 × 9) passen. 22 Pins und ein Chip AL422B auf der Rückseite bedeuten ein Modul mit FIFO (siehe „Kamera“). Belegung mit dem Aufdruck vergleichen. Das zweite Modul ist Ersatz, falls beim Verdrahten eines kaputtgeht.
 
   | OV7670 | Board |
@@ -320,8 +320,80 @@ Kamera und Modem lassen sich prüfen, bevor die Platinen da sind. Vorhanden (Ang
   | USB-C | USB-Netzteil 5 V, mindestens 2 A, nie vom Board |
 
   Mit dem SIM7600E-HAT: Pins am Board gleich, am HAT die Leiste H1 statt P2, PWR an Pi-Leiste Pin 31 (D6) mit PWR-Jumper auf PWR–D6, UART-Jumper ab (siehe „Modem“).
-- Kamera und Modem nutzen verschiedene Pins und können gleichzeitig angeschlossen sein.
+- **Chipleser: gekauftes Modul WL-134/ZC-134 am Board** (seit 16.12.2026, Entscheidung des Entwicklers: Übergang, bis PCBWay die Platine liefert). TXD über eine BAT85 (Kathode an TXD) an **GPIO 12**, dazu 10 kΩ von GPIO 12 nach 3V3, also Variante A der Napfstation. Versorgung aus eigenem Akku (8-V-Ausgang der NP-F-Platte oder 9-V-Block, nie 12 V), Massen verbunden. GPIO 12 ist auch auf der Platine `LESER_RX`. Schaltplan: [`hardware/schaltplan_vortest.svg`](../hardware/schaltplan_vortest.svg), Anleitung in der [README des Verbindungstests](../firmware/verbindungstest/README.md#chipleser-wl-134--zc-134).
+- Kamera, Modem und Chipleser nutzen verschiedene Pins und können gleichzeitig angeschlossen sein. Das WL-134 sendet, solange es Strom hat. Ob sein Feld Kamera oder Reichweite stört, ist zu messen (`docs/06` Schritt 30).
 - Messen und in `docs/06` eintragen (Kamera Schritt 26, Modem Schritt 27): Sensor erkannt, Leitungstest, Testbild, IR-Sperrfilter im Objektiv (Test mit der Fernbedienung), Bild mit dem 1,8-mm-Objektiv, höchster Pixeltakt ohne Fehler. Beim Modem Netz und Band (`AT+CPSI?`), Empfang (`AT+CSQ`), SMS senden und empfangen. Mit dem A7670E-HAT (oder SIM7600E-HAT): Strom am 5-V-Eingang in Bereitschaft (eingebucht, `AT+CSCLK=1`, DTR High; dafür 5 V über das Multimeter an P2 statt über USB-C), RI bei SMS und Anruf, Ein- und Ausschalten über PWR (am (B) misst man Pi und HAT nur zusammen).
+
+## Livebild über LTE
+
+**Frage des Entwicklers (13.12.2026): Geht ein Livebild der Falle aufs Handy, und braucht es dafür einen Raspberry Pi?** Antwort: Nein, der ESP32 kann Einzelbilder als MJPEG schicken (ruckelig, wenige Bilder pro Sekunde). Einen kleinen Server im Internet braucht es in jedem Fall: Die SIM steckt hinter der NAT des Anbieters, das Handy erreicht die Falle nicht direkt. Die Falle baut die Verbindung zum Server auf, das Handy schaut dort zu. Livebild und Chiplesen nie gleichzeitig (Störungen, Strom), Livebild nur auf Befehl und mit Zeitgrenze. Ein ESP32-P4 hätte H.264 in Hardware (für eine spätere Platine).
+
+Vor dem Bau wird gemessen, wo es klemmt: Testfirmware [`firmware/livetest`](../firmware/livetest/README.md) (13.12.2026, Env `vortest` und `platine`, Testplan `docs/06` Schritt 28). Sie misst Kamera mit JPEG ohne Senden (`!kamera`), den Upload über das Modem (`!netz`, HTTP-POST an Cloudflares Speedtest, der die angekommenen Byte zurückmeldet) und beides zusammen (`!live`). Statt der Bilder gehen Füllbytes gleicher Länge hinaus. Die Logik des Hochladens (`lib/hochladen`) ist am Mac gegen ein simuliertes Modem geprüft (`pio test -e native`, 13 Tests).
+
+**Messung am Steckbrett (14.12.2026, LTE Band 20, −67 bis −73 dBm, Werte in `docs/06` Schritt 28):**
+
+- **Livebild 320 × 240 farbig: 1,45 Bilder/s** (16 kB je Bild), **640 × 480 farbig: 0,58 Bilder/s** (48 kB je Bild). Ruckelig, aber genug, um zu sehen, welches Tier in der Falle ist. Ein Pi ist dafür nicht nötig.
+- **Grenze bei wenig Licht ist die Kamera:** Der OV7670 lieferte nur 1,7 statt 6 Bilder/s, vermutlich der Nachtmodus (Bildrate bei wenig Licht bis 1/4, COM11 0xC0). Nachts in der Falle bleibt das so, gleich wie schnell das Modem ist (Abwägung: Nachtmodus 1/2 gibt mehr Bilder, aber dunklere und verrauschtere).
+- **Upload:** Befehlsmodus bei 115200 Baud 9,7 kB/s (Grenze UART), bei 921600 Baud 33 kB/s (Grenze ist die Rückfrage je Paket, ca. 45 ms je 1500 Byte, davon 16 ms UART; einzelne Pakete hingen bis 1,9 s). Transparent bei 460800 Baud kamen alle Bytes an, **bis zum Server 38 kB/s** (0,3 Mbit/s, das Modem pufferte ca. 34 kB); bei 921600 Baud gingen Bytes verloren. Ob 38 kB/s die Grenze des Netzes oder des Modems ist, ist offen.
+- **3686400 Baud geht am Steckbrett nicht** (1 kΩ in Reihe, Dupont-Kabel, Pegelwandler auf dem HAT); das Modem bleibt dann bis zu seinem Neustart stumm. Auf der Platine noch prüfen.
+- **Für die Fallen-Firmware:** Befehlsmodus bei 921600 Baud ist sicher (jedes Paket bestätigt). Transparent ist schneller, aber ohne Flusskontrolle nur, wenn die Firmware selbst unter ca. 35 kB/s bleibt. Mehr Bilder/s brächten: JPEG und Senden auf beiden Kernen (laut Messung 1,9 statt 1,45 Bilder/s bei 320 × 240), Graustufen, bei Tag die volle Bildrate der Kamera.
+- Noch offen: 1842000 Baud, Graustufen, Messung bei Tageslicht, länger als 20 s.
+
+## Verbindung zur Falle (Stufe 1: WLAN)
+
+**Frage des Entwicklers (14.12.2026): Er braucht iOS und Android, bleibt dann nur eine Web-App?** Antwort: Nicht nur (Flutter, React Native oder zwei native Apps gingen auch), aber eine Web-App auf einem eigenen Server ist der einfachste Weg. Sie läuft auf beiden ohne App-Store, Updates kommen mit dem Server. Grenzen: Mitteilungen aufs gesperrte Handy (Web Push) gibt es auf dem iPhone nur für Web-Apps auf dem Home-Bildschirm (iOS 16.4+) und nur über HTTPS; Bluetooth aus dem Browser geht auf dem iPhone nicht. Deshalb bleibt die SMS für den Alarm, die Web-App ist für Livebild, Fotos und Befehle. Auslösen aus der Ferne nur nach Anmeldung, und die Falle prüft vorher selbst die Türschranke T.
+
+Aufbau in zwei Stufen. **Stufe 1 (gebaut 14.12.2026):** im eigenen WLAN, Server auf dem Mac. **Stufe 2 (offen):** über das A7670E, Server im Internet (kleiner Mietserver oder Tunnel, braucht ein Konto des Entwicklers), mit HTTPS. Das Protokoll bleibt gleich: Die Falle baut die Verbindung auf und fragt nach Befehlen (lange Abfrage), das Handy erreicht die Falle nie direkt. Über LTE geht es wegen der NAT des Anbieters nicht anders.
+
+Gebaut:
+
+- **Fallenserver** [`server/fallenserver.py`](../server/README.md), nur Python-Standardbibliothek, Port 8090, Bonjour `_chipread-falle._tcp`. Web-App (`server/web/`) auf Deutsch, für das Handy, hell und dunkel, ohne fremde Dateien. Passwort nur als Hash, Sitzung 30 Tage, Sperre nach 10 Fehlversuchen. Neue Fallen erscheinen in der Web-App und werden mit „Zulassen“ gekoppelt; ihr Schlüssel liegt beim Server nur als Hash. Das Livebild endet nach 60 s (verlängerbar) oder wenn 30 s niemand zuschaut. Bilder nur im Arbeitsspeicher (das letzte je Falle).
+- **Simulator** `server/simulator.py`: Falle ohne ESP32 mit Testbildern, damit sich die Web-App auf beiden Handys ausprobieren lässt. 55 Tests (`python3 -m unittest discover -s server`).
+- **Testfirmware** [`firmware/verbindungstest`](../firmware/verbindungstest/README.md) (Env `vortest`, `platine`, `native`): WLAN (Daten mit `wlan_einrichten.py` der Teststation), Server per Bonjour oder fest eingetragen, Kopplung, lange Abfrage, Livebild und Foto vom OV7670 als JPEG, Ping, Auslösen **nur simuliert** (LED blinkt rot), Fang-Ereignis mit dem Taster BOOT. HTTP und Textformat in `lib/verbindung`, Chipsichtungen in `lib/sichtungen`, Kopf der Firmware-Pakete in `lib/firmwarepaket`, zusammen 27 Tests am Mac. Kameracode aus `firmware/livetest`.
+- Protokoll der Falle: Text mit `name=wert` je Zeile über HTTP/1.1 (Tabelle in `server/README.md`), damit es auf dem ESP32 und später über `AT+CIPSEND` einfach bleibt.
+
+Geprüft (14.12.2026): Server und Simulator mit den Tests und im eingebauten Browser am Mac (Desktop und Handyformat, hell und dunkel): Kopplung, Livebild in beiden Größen, Umschalten, Stoppen, Foto, Ping, Auslösen, Neustart des Servers ohne neue Kopplung, Abmelden. Die Firmware baut für `vortest` und `platine` ohne Warnung.
+
+**Am ESP32 und am iPhone (14.12.2026, `docs/06` Schritt 29):** Kopplung, Livebild, Foto und neues Verbinden nach dem Flashen gehen über WLAN. Livebild 320 × 240 und 640 × 480 je ca. 1,4–1,6 Bilder/s. Bei 640 × 480 kostet je Bild das Umwandeln in JPEG 270–320 ms und das Hochladen 150–390 ms. Ein Android-Handy fehlt noch. **Offen: Das Livebild hat Farbfehler** (Falschfarben mit Höhenlinien, verschobene Zeilen), das Testbild mit Farbbalken ist sauber. Vermutlich ein Wackelkontakt an einer Kameraleitung am Steckbrett, nicht bewiesen. Das Senden über WLAN ist es nicht (`ruhig an` half nicht). Prüfen mit `testbild verlauf` und `leitungen`.
+
+### Chipnummer in der Web-App (16.12.2026)
+
+- **Weg:** Lesemodul → `src/leser.cpp` (UART, Parser `fdxb` aus dem Tischtest) → `lib/sichtungen` → `POST /falle/chip` → Server → Web-App. Für den EM4095 ändert sich nur `leser.cpp`.
+- **Bündeln:** Lesungen mit weniger als 30 s Pause sind eine Sichtung. Die erste geht sofort hinaus, weitere höchstens alle 10 s als Nachtrag. Das WL-134 meldet einen Chip einmal je Annäherung, der EM4095 wird ihn bis zu 30-mal je Sekunde liefern, über LTE wäre das zu viel.
+- **Nichts doppelt, wenig verloren:** Jede Meldung trägt eine Startnummer und die Nummer der Sichtung, der Server erkennt Wiederholungen. Ohne Verbindung warten 16 Sichtungen im Arbeitsspeicher, die Falle schickt ihr Alter mit (sie hat keine Uhr). **Die Fallen-Firmware muss sie im Flash sichern**, sonst gehen sie bei einem Neustart verloren.
+- **Web-App:** letzte Nummer groß über dem Bild, Herkunft aus den ersten drei Ziffern, Name je Nummer für alle Fallen, die letzten 10 Lesungen. Der Server speichert die letzten 500 Sichtungen und die Namen in `~/.chipread/fallenserver`, nicht im Repo, und fragt keine Register ab.
+- **Geprüft:** Tests (Server 36, Firmware 22) und die Web-App im eingebauten Browser mit dem Simulator (Breite 390 und 320, hell und dunkel, auch während des Livebilds). **Am Steckbrett mit echtem Modul noch nicht** (`docs/06` Schritt 30).
+- **Noch offen für die Falle:** Leser und Kamera abwechselnd (GPIO 11 schaltet auf der Platine das Feld), eine Lesung löst hier nichts aus (Regeln in `docs/08`).
+
+### Updates über den Server (17.12.2026)
+
+**Frage des Entwicklers:** Kann er die Firmware später über den Server auf die Falle bringen, wenn er sie jetzt einmal flasht? Ja, ab `verbindungstest` 1.2.0. Diese Version muss einmal per USB aufs Board, weil sie den Flash neu aufteilt: zwei Programmplätze zu 3264 kB (`default_8MB.csv`, die Firmware braucht ca. 890 kB) statt einem. WLAN-Daten und Kopplung liegen an derselben Stelle wie vorher und sollten bleiben.
+
+Ablauf:
+
+1. **Packen am Mac:** Version in `src/version.h` erhöhen, dann `python3 server/firmware_paket.py packen --bauen`. Das Werkzeug baut, prüft und signiert die Firmware (Datei `.chipfw`).
+2. **Hochladen und freigeben in der Web-App:** Das Paket erscheint nur bei Fallen mit dem gleichen Gerät und einer älteren Version. Geladen wird erst nach „Update starten“.
+3. **Die Falle** holt das Paket in Stücken zu 16 kB über die vorhandene Verbindung (`POST /falle/firmware`), prüft zuerst die Signatur, dann Gerät und Version, schreibt in den freien Platz und vergleicht am Ende die Prüfsumme. Geht ein Stück verloren, holt sie nur dieses noch einmal (bis zu 15 Versuche).
+4. **Probelauf:** Nach dem Neustart muss der Server der neuen Firmware antworten. Passiert das 5 min lang nicht, stürzt sie ab oder verliert sie den Strom, startet wieder die alte, und die Web-App zeigt „Gescheitert“ mit Grund.
+
+Sicherheit:
+
+- **Signatur (ECDSA P-256 mit SHA-256):** Der private Schlüssel liegt nur auf dem Mac des Entwicklers (`~/.chipread/firmware-schluessel`, auf Wunsch mit Passphrase), nicht im Repo und nicht auf dem Server. Der öffentliche steckt in der Firmware (`src/update_schluessel.h`). Wer den Server übernimmt, kann deshalb keine eigene Firmware aufspielen, auch keine ältere.
+- **Schlüssel sichern:** Geht er verloren, nimmt die Falle keine Updates mehr an, dann hilft nur USB.
+- **Gerät im signierten Teil:** Steckbrett (`vortest`) und Platine (`platine`) haben andere Pins und anderes PSRAM, jedes braucht sein eigenes Paket.
+- USB geht immer. Bootloader und Flash-Aufteilung ändert ein Update nicht.
+
+Geprüft (17.12.2026): 55 Servertests (u. a. falsche Signatur, falsches Gerät, ältere Version, Abbruch, Rückfall, Neustart des Servers mittendrin), 27 Firmware-Tests, beide Fassungen bauen, Web-App mit dem Simulator und einem echten Paket. Der Bootloader des Arduino-Pakets enthält den Rückfall (im Maschinencode nachgesehen). **Am Steckbrett läuft 1.2.0 seit 17.12.2026** (per USB geflasht, WLAN-Daten und Kopplung blieben, der Schlüssel wird gelesen). Das erste Update über den Server (1.2.1, 911 kB über WLAN) ging am selben Tag, ca. 15 s von der Freigabe bis zur laufenden neuen Firmware. Auch der Rückfall geht am Board (1.2.2 ohne Server, nach 5 min wieder 1.2.1), ebenso ein unterbrochenes Laden. Offen sind dort RST im Probelauf und ein verfälschtes Paket (`docs/06` Schritt 31).
+
+**Für die Fallen-Firmware:** Sie darf nur neu starten, wenn die Falle nicht scharf ist, keine Tür gespannt ist, kein Tier darin sitzt und der Akku reicht. Die Stelle dafür ist `updateHindernis()` in `src/main.cpp`, dort steht bisher nur die Prüfung auf Schlüssel und offene Ereignisse. Wer im Probelauf auch Kamera, Leser oder Lichtschranken prüfen will, tut das vor `fernupdate::bestaetigen()`.
+
+Für Stufe 2 und die Fallen-Firmware:
+
+- Updates über LTE: gleicher Weg. Ca. 900 kB je Update, Dauer offen (die Download-Geschwindigkeit des A7670E ist nicht gemessen, hochladen ging mit 33–38 kB/s). Die Umstellung auf LTE und HTTPS kann selbst als Update kommen, solange die Falle dabei im WLAN ist.
+- Die lange Abfrage kostet über LTE Datenvolumen: grob 0,5–1 kB je Abfrage mit TCP, alle 25 s also ca. 2–3 MB am Tag. Für einen Einsatz von 10 h passt das. Ob die NAT des Anbieters eine ruhige Verbindung nach weniger als 25 s trennt, ist zu messen.
+- Strom: Das Modem bleibt dafür eingebucht (Bereitschaft statt Schlaf). Wecken per SMS bleibt die Alternative.
+- HTTPS: Das A7670E kann TLS selbst (`AT+CSSLCFG`, `AT+CCH…`), oder der ESP32 macht es mit mbedTLS. Ist noch zu prüfen.
+- Web Push auf iPhone und Android, sobald HTTPS läuft (optional, SMS bleibt).
 
 ## Ablauf
 
@@ -338,4 +410,6 @@ Kamera und Modem lassen sich prüfen, bevor die Platinen da sind. Vorhanden (Ang
 - Kameramodul ohne FIFO kaufen: OV7725 mit NoIR-Objektiv 2,8 mm F1,2–F1,6 oder, weil kurzfristig lieferbar, OV7670 mit NoIR-Objektiv 1,7–1,8 mm (siehe „Kamera“). Belegung gegen J15 prüfen. IR-Strahler (Leistung, Anschluss).
 - Hubmagnet (6 V, Strom) noch nicht gewählt.
 - Ob Leser und Modem gleichzeitig laufen können (Test).
+- Livebild über LTE: gemessen 14.12.2026 (320 × 240 1,45 Bilder/s, siehe „Livebild über LTE“). Offen: Übertragungsart (Befehlsmodus oder transparent mit eigener Drosselung), Nachtmodus der Kamera.
+- Verbindung zur Falle: Stufe 1 (WLAN, Server auf dem Mac) gebaut 14.12.2026, am ESP32 und iPhone geprüft, Android und die Farbfehler im Livebild offen (`docs/06` Schritt 29). Chipnummer vom WL-134 in der Web-App gebaut 16.12.2026, am echten Modul noch testen (Schritt 30). Updates über den Server gebaut 17.12.2026, Update und Rückfall am ESP32 geprüft (Schritt 31). Stufe 2 (LTE, Server im Internet, HTTPS) offen, braucht ein Konto des Entwicklers bei einem Anbieter.
 - Ob die Falle ohne Netz scharf gehen darf (Verein, `CLAUDE.md`).
