@@ -939,6 +939,7 @@ def modell_pruefen(kf, ev, werte):
     fehler += verschraubung(kf, b, ev)
     fehler += klappe_pruefen(b, werte)
     fehler += akku_entnehmen(b, werte)
+    fehler += ls_bauteile_einsetzen(kf, b)
 
     print('\nDruckteile (AABB in mm):')
     for n in sorted(neu):
@@ -957,6 +958,40 @@ def modell_pruefen(kf, ev, werte):
         fehler += zeile.startswith('!')
         print('  -', zeile)
     print('\n{}: {}'.format(titel, 'alles passt.' if not fehler else '{} Fehler.'.format(fehler)))
+    return fehler
+
+
+def ls_bauteile_einsetzen(kf, b):
+    """Lichtschranken (Rev. 43): IR-LED bzw. Fototransistor (REF_LS_*) von außen in die
+    Fassung der Abdeckung schieben, in 0,5-mm-Schritten vom Rand der Abdeckung bis an den
+    Anschlag. Kein Punkt des Bauteils darf dabei in der Abdeckung liegen. Bis Rev. 42 schloss
+    die Rückwand die Fassung ganz ein, das Bauteil kam nicht hinein. Dazu: Der Lichtkanal ist
+    von der Bohrung in der Seitenwand bis zum Bauteil frei."""
+    fehler = 0
+    w = b.wert
+    print('\nLichtschranken: Bauteil von außen in die Fassung schieben:')
+    for name, x, z in kf.LICHTSCHRANKEN:
+        for seite, vz in (('links', 1), ('rechts', -1)):
+            bt, ab = b.teile['REF_LS_{}_{}'.format(name, seite)], b.teile['Abdeckung_LS_{}_{}'.format(name, seite)]
+            lo, hi = aabb(bt)
+            punkte = [p for p in raster(lo, hi, 0.5) if im_teil(bt, p)]
+            weg = w('lsh_y1') * 10 - w('lsh_y_b') * 10 + 1
+            stoss = 0
+            for k in range(int(math.ceil(weg / 0.5)) + 1):
+                dy = vz * k * 0.5
+                stoss += sum(im_teil(ab, {'x': p['x'], 'y': p['y'] + dy, 'z': p['z']}) for p in punkte)
+            # Achse des Lichtkanals von der Innenseite der Seitenwand bis zur Spitze des Bauteils
+            xm, zm = w(x) * 10, w(z) * 10
+            achse = [{'x': xm + dx, 'y': vz * yy, 'z': zm + dz}
+                     for yy in [w('innen_b / 2') * 10 + 0.25 * i for i in
+                                range(int((w('lsh_y_b') - w('innen_b / 2')) * 40))]
+                     for dx, dz in ((0, 0), (1.5, 0), (-1.5, 0), (0, 1.5), (0, -1.5))]
+            zu = [t.name for t in b.teile.values() if t.isLightBulbOn and t is not bt
+                  and any(im_teil(t, q) for q in achse)]
+            fehler += bool(stoss) + bool(zu)
+            print('  {} {:6s}: {} Punkte, {:.1f} mm Weg, {}; Lichtkanal {}'.format(
+                name, seite, len(punkte), weg, 'frei' if not stoss else 'stößt an ({} Treffer)  FEHLER'.format(stoss),
+                'frei' if not zu else 'verdeckt durch ' + ', '.join(zu) + '  FEHLER'))
     return fehler
 
 
