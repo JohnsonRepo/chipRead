@@ -608,6 +608,8 @@ def tabelle(kopf, zeilen):
 
 def inhalt(M):
     """Die ganze Anleitung als Liste aus Abschnitten und Schritten."""
+    leim_a = M.s + M.nut_b + 5      # Leim auf der Unterkante des Stirnbretts: 5 neben der Seitenwandnut
+    leim_b = M.oeff_x0 - 5          # ... bis 5 vor der Türöffnung
     s_txt = z(M.s)
     zt = zust_text(M.nut_t)
     zs_ = zust_text(M.bn_t)
@@ -1025,6 +1027,8 @@ def inhalt(M):
            'Dach von hinten in die Dachnut schieben, dann das Heckbrett ansetzen und die Oberholme hinten genauso '
            'festzwingen.',
            'Prüfen und messen (unten). Danach wieder zerlegen.'),
+        tipp('Hier noch **nicht leimen**. Beim Zusammenbau wird das Stirnbrett mit dem Boden verleimt und '
+             'verschraubt, das Heckbrett nur verschraubt (Abschnitt K).'),
         pruef(('Seitenwände und Dach gleiten mit Luft', 'ja', '–'),
               ('Innen zwischen Stirn- und Heckbrett', z(M.holm_L), '±0,5'),
               ('Spulennuten von Boden und Oberholmen genau übereinander (Lot oder Winkel)', '0', '±0,3'),
@@ -1036,10 +1040,15 @@ def inhalt(M):
            '**Womit:** wasserverdünnbarer Klarlack (Acryl- oder Parkettlack). Erste Schicht mit ca. 10 % Wasser '
            'verdünnt, sie zieht ein. Zwischenschliff Körnung 240, dann zwei weitere Schichten.',
            '**In den Nuten** dünn mit einem schmalen Pinsel, keine Pfützen am Grund.',
+           '**Leimflächen frei lassen:** Auf Lack hält Leim nicht. Vor dem Lackieren mit Kreppband abkleben: '
+           'die Unterkante U des Stirnbretts von {a} bis {b} ab jeder Kante A und auf dem Boden die Streifen '
+           'darunter ({v0} bis {v1} ab V, ebenfalls {a} bis {b} ab A). Das Heckbrett wird nur geschraubt und ganz '
+           'lackiert.'.format(a=z(leim_a), b=z(leim_b), v0=z(M.stirn_aussen), v1=z(M.stirn_innen)),
            '**Trocknen** nach Angabe auf der Dose. Vor dem ersten Einsatz mindestens eine Woche auslüften, bis '
            'nichts mehr riecht.'),
         pruef(('Nach dem Lack: Polycarbonat gleitet in allen Seitenwand- und Dachnuten', 'ja', '–'),
-              ('Nach dem Lack: Spulennuten überall mindestens', z(M.bn_b), '–'))))
+              ('Nach dem Lack: Spulennuten überall mindestens', z(M.bn_b), '–'),
+              ('Leimflächen von Stirnbrett und Boden ohne Lack', 'ja', '–'))))
     e.append(schritt(
         'Messwerte eintragen, dann weiter mit dem Wickelrahmen',
         ol('Die Messwerte der Spulennuten und alle Abweichungen über der Toleranz in docs/06 (Schritt 23) '
@@ -1052,8 +1061,18 @@ def inhalt(M):
         pruef(('Messwerte in docs/06 eingetragen', 'ja', '–'))))
 
     e.append(abschnitt('K  Erst beim Zusammenbau', 'Diese Bohrungen werden durch die angebauten Teile gebohrt, '
-                                                   'damit alles fluchtet (docs/07, Montage).'))
+                                                   'damit alles fluchtet, und das Stirnbrett wird geleimt '
+                                                   '(docs/07, Montage).'))
     e.append(('liste', [
+        '**Stirnbrett mit dem Boden verleimen und verschrauben** (Montage, Schritt 2): Seitenkanten bündig mit '
+        'dem Boden (dann fluchten die Nuten), Innenseite {v1} ab V. Durch die Bodenlöcher Ø 2,5 vorbohren, die '
+        'Spax 4 × 50 einmal trocken eindrehen und wieder heraus. Wasserfesten Holzleim (D3, bei Dauernässe D4) '
+        'dünn auf die Unterkante U, **nur {a} bis {b} ab jeder Kante A**. Kein Leim in die Seitenwandnut: Die '
+        'Bodennut läuft unter dem Stirnbrett durch, die Seitenwand steckt dort bis zu {t} tief. Nut mit Kreppband '
+        'abkleben, aufsetzen, sofort verschrauben, Winkel prüfen, ausgetretenen Leim gleich abwischen.'.format(
+            v1=z(M.stirn_innen), a=z(leim_a), b=z(leim_b), t=z(M.nut_t)),
+        '**Heckbrett nur schrauben, nicht leimen:** Es kommt zum Tausch einer Polycarbonatplatte und zum Ausbau '
+        'der Napfspule ab. Auch die Oberholme nicht leimen.',
         '**Vorbohrungen Ø 2,5** in die Unterkanten von Stirn- und Heckbrett, durch die Löcher im Boden.',
         '**Riegelbohrung Ø 5,5** im Stirnbrett, {} über U, durch die Stiftführung des Magnethalters.'.format(
             z(M.riegel_z)),

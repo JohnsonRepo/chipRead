@@ -1250,6 +1250,9 @@ def blatt_kanten(M, n, N):
          'verdünnt, sie zieht ein. Zwischenschliff Körnung 240, zwei weitere Schichten.'),
         ('In den Nuten', 'dünn mit einem schmalen Pinsel, keine Pfützen am Grund. Danach die Nuten noch einmal '
          'prüfen (Prüfliste, Zeilen „nach dem Lack“).'),
+        ('Leimflächen', 'frei lassen (Kreppband): Unterkante des Stirnbretts und der Streifen darunter auf dem '
+         'Boden, je {} bis {} ab A. Das Stirnbrett wird beim Zusammenbau geleimt und geschraubt, das Heckbrett '
+         'nur geschraubt (docs/07, Montage).'.format(z(M.s + M.nut_b + 5), z(M.oeff_x0 - 5))),
         ('Trocknen:', 'nach Angabe auf der Dose, vor dem ersten Einsatz mindestens eine Woche auslüften, bis '
          'nichts mehr riecht. Katzen riechen viel feiner als wir.'),
     ], g=2.15, abstand=0.5)
