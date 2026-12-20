@@ -4,8 +4,8 @@ Jede Abdeckung sitzt außen vor einer Bohrung Ø 9 der Seitenwand (docs/07, „A
 der Lichtschranken“) und ist zugleich das Röhrchen: Lichtkanal Ø 5 von der Wandseite,
 dahinter die Fassung für die 5-mm-IR-LED bzw. den Fototransistor, dahinter der Raum für
 Beinchen und Lötstellen. Seit Rev. 43 ist dieser Raum durch die Rückwand nach außen offen
-(Öffnung 8 × 13 mm): Dort wird das Bauteil eingesetzt, danach wird er mit schwarzem
-Heißkleber gefüllt. Bis Rev. 42 war er ganz geschlossen, das Bauteil kam nicht hinein.
+(Öffnung 8 × 13 mm): Dort wird das Bauteil eingesetzt, danach wird er mit schwarzem,
+neutral vernetzendem Silikon gefüllt. Bis Rev. 42 war er ganz geschlossen, das Bauteil kam nicht hinein.
 
 Baut das Modell wie pruefen.py mit dem Aufzeichner nach (Kastenfalle.py ist die einzige
 Quelle der Maße), macht aus jeder Abdeckung ein Netz (manifold3d, Funktionen aus

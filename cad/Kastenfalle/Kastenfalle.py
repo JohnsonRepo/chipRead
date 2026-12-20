@@ -480,8 +480,9 @@ REVISION = 43                 # bei jeder Änderung hochzählen
 #     bzw. der Fototransistor (Kragen Ø 5,8) passte weder durch den Lichtkanal Ø 5 noch durch die
 #     Kabelnut 4 x 4 hinein, und alle Öffnungen lagen auf der Wandseite, die beim Druck auf dem
 #     Bett liegt. Jetzt geht der Raum hinter der Fassung (_Hinten, 8 x 13 mm) durch die Rückwand
-#     nach außen: Bauteil von außen einsetzen, Raum danach mit schwarzem Heißkleber bündig
-#     füllen (hält das Bauteil, dichtet gegen Licht und Regen). Holz, Polycarbonat und alles
+#     nach außen: Bauteil von außen einsetzen, Raum danach mit schwarzem, neutral vernetzendem
+#     Silikon bündig füllen (hält das Bauteil, dichtet gegen Licht und Regen; am 20.12.2026 statt
+#     Heißkleber, nur Text, gleiche Geometrie, deshalb weiter Rev. 43). Holz, Polycarbonat und alles
 #     andere bleiben. Druckteile ohne Fusion: lichtschranken_3mf.py.
 
 BAURAUM_MM = 256.0            # Bambu Lab A1
@@ -3299,7 +3300,7 @@ def ls_abdeckungen_bauen(b):
     Kabel läuft über dem Lichtkanal zurück zur Wand und in einer Nut der
     Strebe nach oben zum Kabelkanal. Seit Rev. 43 ist der Raum hinter der
     Fassung nach außen offen: Dort wird das Bauteil eingesetzt, danach wird
-    der Raum mit schwarzem Heißkleber gefüllt."""
+    der Raum mit schwarzem, neutral vernetzendem Silikon gefüllt."""
     w = b.wert
     for name, x, z in LICHTSCHRANKEN:
         xs_cm = ls_strebe_x(b, w(x))
@@ -3329,7 +3330,7 @@ def ls_abdeckungen_bauen(b):
             b.zylinder_achse(ab + '_Fassung', 'y', mitte, 'ls_bauteil_d + lsh_spiel', a0, a1, WEG, ab)
             zk0, zk1 = '({}) + 5 mm'.format(z), '({}) + 5 mm + lsh_kabel'.format(z)
             # Raum für Beinchen und Lötstellen, seit Rev. 43 durch die Rückwand nach außen offen:
-            # dort wird das Bauteil eingesetzt, danach mit schwarzem Heißkleber gefüllt
+            # dort wird das Bauteil eingesetzt, danach mit schwarzem Silikon (neutral) gefüllt
             y0, y1 = yb('lsh_y_e - 0.5 mm', 'lsh_y1 + 1 mm')
             b.quader(ab + '_Hinten', '({}) - 4 mm'.format(x), '({}) + 4 mm'.format(x), y0, y1,
                      '({}) - 4 mm'.format(z), zk1, WEG, ab)
@@ -3378,7 +3379,7 @@ def hinweise_lichtschranken(b):
     ueber = mm('lsh_y1 - aussen_y')
     h.append('Die Abdeckungen stehen {:.0f} mm über das Holz (Röhrchen {:.0f} mm lang). Die Bohrungen Ø {:.1f} in '
              'der Seitenwand brauchen keine Fassung. Bauteil von außen durch die Öffnung {:.0f} × {:.0f} mm in '
-             'der Rückwand in die Fassung Ø {:.1f} (Rev. 43), Raum danach mit schwarzem Heißkleber füllen. Kabel '
+             'der Rückwand in die Fassung Ø {:.1f} (Rev. 43), Raum danach mit schwarzem, neutral vernetzendem Silikon füllen und vor dem Einbau aushärten lassen. Kabel '
              'durch den Kanal zur Wand und in der Nut der Strebe zum Kabelkanal'.format(
                  ueber, mm('ls_rohr_l'), mm('ls_loch'), 8, mm('lsh_kabel + 9 mm'), mm('ls_bauteil_d + lsh_spiel')))
     h.append('{}Druckteile Lichtschranken (PETG schwarz): größtes Maß {:.0f} mm, liegend auf der Wandseite '
