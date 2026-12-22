@@ -3,55 +3,257 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#1f5f45">
+  <meta name="theme-color" content="#f4f5f2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121513" media="(prefers-color-scheme: dark)">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="ChipRead">
+  <meta name="apple-mobile-web-app-title" content="Katzenfalle">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="/icon-180.png">
   <link rel="icon" href="/icon-180.png">
   <link rel="stylesheet" href="/stil.css">
-  <title>ChipRead Falle</title>
+  <title>Katzenfalle</title>
 </head>
 <body>
-  <header>
-    <h1>ChipRead</h1>
-    <button id="abmelden" class="flach" hidden>Abmelden</button>
-  </header>
-  <main>
-    <section id="login" class="karte" hidden>
-      <h2>Anmelden</h2>
-      <form id="login-form">
-        <label for="passwort">Passwort der Web-App</label>
-        <input id="passwort" type="password" autocomplete="current-password" required>
-        <button type="submit">Anmelden</button>
-        <p id="login-fehler" class="fehler" hidden></p>
-      </form>
-    </section>
+  <!-- Zeichen, eingebunden mit <use href="#z-…"> -->
+  <svg width="0" height="0" aria-hidden="true" focusable="false" class="zeichenvorrat">
+    <symbol id="z-falle" viewBox="0 0 24 24"><path d="M3 20h18M4 20V8.5L12 4l8 4.5V20M9 20v-7h6v7"/></symbol>
+    <symbol id="z-katze" viewBox="0 0 24 24"><path d="M5 4.5v8.2a7 7 0 0 0 14 0V4.5l-4 3a9 9 0 0 0-6 0z"/><path d="M9.3 12v.6M14.7 12v.6M10.8 15.4l1.2.9 1.2-.9"/></symbol>
+    <symbol id="z-verlauf" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.2l3.4 2"/></symbol>
+    <symbol id="z-hilfe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.6a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.1.9-1.1 1.8M12 16.6v.2"/></symbol>
+    <symbol id="z-haken" viewBox="0 0 24 24"><path d="M5 12.8l4.6 4.6L19.5 7"/></symbol>
+    <symbol id="z-achtung" viewBox="0 0 24 24"><path d="M12 4L2.8 19.8h18.4zM12 10v4.6M12 17.2v.2"/></symbol>
+    <symbol id="z-aus" viewBox="0 0 24 24"><path d="M12 3.5v8M7.2 6.6a7.5 7.5 0 1 0 9.6 0"/></symbol>
+    <symbol id="z-getrennt" viewBox="0 0 24 24"><path d="M3 3l18 18M8.4 14.9a5.2 5.2 0 0 1 5.6-1.1M5.2 11.6a9.8 9.8 0 0 1 4-2.4M12.6 8.6a9.8 9.8 0 0 1 6.2 3M12 18.6v.2"/></symbol>
+    <symbol id="z-warten" viewBox="0 0 24 24"><path d="M7 3.5h10M7 20.5h10M8 3.5c0 5 8 6 8 8.5s-8 3.5-8 8.5M16 3.5c0 5-8 6-8 8.5s8 3.5 8 8.5"/></symbol>
+    <symbol id="z-funk" viewBox="0 0 24 24"><path d="M5.2 11.6a9.8 9.8 0 0 1 13.6 0M8.4 14.9a5.2 5.2 0 0 1 7.2 0M12 18.6v.2"/></symbol>
+  </svg>
 
-    <section id="app" hidden>
-      <p id="verbindung" class="hinweis" hidden>Keine Verbindung zum Server, versuche es weiter …</p>
-      <div id="anfragen"></div>
-      <div id="fallen"></div>
-      <p id="keine-falle" class="karte leise" hidden>Noch keine Falle gekoppelt. Schalte die Falle ein, dann erscheint
-        hier eine Anfrage zum Koppeln.</p>
-      <section class="karte">
-        <h2>Ereignisse</h2>
-        <ul id="ereignisse" class="liste"></ul>
+  <!-- Anmelden -->
+  <main id="login" class="login" hidden>
+    <svg class="zeichen login-zeichen" aria-hidden="true"><use href="#z-katze"/></svg>
+    <h1>Katzenfalle</h1>
+    <form id="login-form" class="karte">
+      <label for="passwort">Passwort</label>
+      <input id="passwort" type="password" autocomplete="current-password" autocapitalize="none" required>
+      <label class="haekchen"><input id="passwort-zeigen" type="checkbox"> Passwort anzeigen</label>
+      <button type="submit" class="gross">Anmelden</button>
+      <p id="login-fehler" class="fehler" role="alert" hidden></p>
+    </form>
+    <p class="leise">Das Passwort bekommst du von der Person, die die Falle betreut. Danach bleibst du auf diesem
+      Handy 30 Tage angemeldet.</p>
+  </main>
+
+  <div id="app" hidden>
+    <main>
+      <p id="start" class="karte">Einen Moment …</p>
+      <!-- Auf jeder Seite, wenn eine andere Ansicht offen ist als die Falle mit dem Fang -->
+      <button id="alarm" class="alarm" hidden>
+        <svg class="zeichen" aria-hidden="true"><use href="#z-achtung"/></svg>
+        <span><b id="alarm-titel"></b><span>Hier tippen und nachsehen</span></span>
+      </button>
+
+      <!-- Falle -->
+      <section id="seite-falle" class="seite">
+        <div id="anfragen"></div>
+        <div id="wahl" class="wahl" role="group" aria-label="Falle auswählen" hidden></div>
+        <div id="keine-falle" class="karte" hidden>
+          <h1>Noch keine Falle da</h1>
+          <p>Lege einen geladenen Akku in die Falle. Nach etwa einer Minute erscheint sie hier, und du kannst sie
+            hinzufügen.</p>
+        </div>
+
+        <div id="falle" hidden>
+          <h1 id="falle-name" class="ortsname"></h1>
+
+          <section id="lage" class="lage">
+            <svg class="zeichen" aria-hidden="true"><use id="lage-zeichen" href="#z-falle"/></svg>
+            <div>
+              <h2 id="lage-titel" aria-live="polite"></h2>
+              <p id="lage-text"></p>
+            </div>
+            <button id="lage-hilfe" class="gross hell" hidden></button>
+          </section>
+
+          <section id="fang" class="karte" hidden>
+            <h2>Das ist jetzt zu tun</h2>
+            <p id="fang-getrennt" class="achtung" hidden>Die Falle hat gerade keine Verbindung. Ein neues Bild gibt es
+              deshalb nicht, fahr am besten gleich hin.</p>
+            <ol class="schritte">
+              <li><b>Nachsehen.</b> Sitzt wirklich eine Katze in der Falle?
+                <button id="fang-live" class="gross">In die Falle schauen</button></li>
+              <li><b>Hinfahren.</b> Hol die Katze so bald wie möglich ab. Sie soll nicht lange in der Falle sitzen.</li>
+              <li><b>Bescheid geben.</b> Tippe hier, wenn die Falle wieder leer ist:
+                <button id="fang-ende" class="gross zweit">Die Falle ist wieder leer</button></li>
+            </ol>
+            <div id="fang-chips" class="fang-chips"></div>
+          </section>
+
+          <p id="akku-warnung" class="achtung" hidden></p>
+
+          <section id="blick" class="karte">
+            <h2>Blick in die Falle</h2>
+            <div id="bildrahmen" class="bildrahmen">
+              <img id="bild" alt="Bild aus der Falle" hidden>
+              <p id="bild-leer" class="bild-leer"></p>
+              <span id="bild-live" class="live-marke" hidden>LIVE</span>
+            </div>
+            <p id="bild-text" class="bild-text"></p>
+            <p id="bild-technik" class="klein" hidden></p>
+            <div class="knoepfe">
+              <button id="live" class="gross"></button>
+              <button id="foto" class="gross zweit">Neues Foto</button>
+            </div>
+            <div id="tuer" class="tuer" hidden>
+              <button id="tuer-zu" class="gross gefahr">Tür jetzt schließen</button>
+              <p id="tuer-hinweis" class="klein"></p>
+            </div>
+            <p id="antwort" class="antwort" role="status" hidden></p>
+          </section>
+
+          <section id="erkannt" class="karte" hidden>
+            <h2>Zuletzt erkannt</h2>
+            <div id="erkannt-katze"></div>
+          </section>
+
+          <section id="zustand" class="karte" hidden>
+            <h2>Zustand der Falle</h2>
+            <dl id="zustand-liste" class="werte"></dl>
+          </section>
+        </div>
       </section>
-      <section class="karte">
-        <details id="firmware">
-          <summary>Firmware</summary>
+
+      <!-- Katzen -->
+      <section id="seite-katzen" class="seite" hidden>
+        <h1>Katzen</h1>
+        <p class="leise">Alle Katzen, deren Chip gelesen wurde. Tippe eine an, um ihr einen Namen zu geben.</p>
+        <div id="katzen"></div>
+      </section>
+
+      <!-- Verlauf -->
+      <section id="seite-verlauf" class="seite" hidden>
+        <h1>Verlauf</h1>
+        <div id="verlauf"></div>
+      </section>
+
+      <!-- Hilfe -->
+      <section id="seite-hilfe" class="seite" hidden>
+        <h1>Hilfe</h1>
+        <details id="hilfe-aufstellen" class="karte">
+          <summary>Falle aufstellen</summary>
+          <ol class="schritte">
+            <li><b>Akku einschieben.</b> Der Ring am Knopf leuchtet kurz auf.</li>
+            <li><b>Futter hineinstellen</b> und die Tür öffnen.</li>
+            <li><b>Schalter stellen.</b> „AUTO“: Die Tür geht von selbst zu. „FUNK“: Du schließt sie mit der
+              Fernbedienung.</li>
+            <li><b>Knopf drücken</b> und weggehen. Der Ring blinkt eine Minute lang.</li>
+          </ol>
+          <p>Danach steht hier in der App <b>„Falle ist bereit“</b>. Blinkt der Ring schnell, stimmt etwas nicht. Der
+            Grund steht dann in der App.</p>
+        </details>
+        <details id="hilfe-fang" class="karte">
+          <summary>Eine Katze ist in der Falle</summary>
+          <ol class="schritte">
+            <li>Tippe auf <b>„In die Falle schauen“</b>. Manchmal sitzt ein anderes Tier in der Falle.</li>
+            <li>Fahr so bald wie möglich hin.</li>
+            <li>Ist die Falle leer, tippe auf <b>„Die Falle ist wieder leer“</b>.</li>
+          </ol>
+          <p class="achtung">Die App schickt keine Mitteilung auf das gesperrte Handy. Schau regelmäßig hinein, solange
+            die Falle steht, damit keine Katze unbemerkt darin sitzt.</p>
+        </details>
+        <details id="hilfe-chip" class="karte">
+          <summary>Was sagt mir der Chip?</summary>
+          <p>Hat eine Katze einen Chip, gehört sie vermutlich jemandem. Auf dem Chip steht nur eine Nummer. Wem die Katze
+            gehört, wissen die Haustierregister <b>TASSO</b> und <b>FINDEFIX</b>: dort die Nummer angeben.</p>
+          <p>Wurde kein Chip gelesen, kann die Katze trotzdem einen haben. Lass das beim Tierarzt prüfen.</p>
+        </details>
+        <details id="hilfe-verbindung" class="karte">
+          <summary>Die Falle hat keine Verbindung</summary>
+          <ol class="schritte">
+            <li>Warte fünf Minuten. Oft meldet sie sich von selbst wieder.</li>
+            <li>Meldet sie sich nicht, fahr hin. <b>Es kann eine Katze darin sitzen</b>, ohne dass die App es weiß.</li>
+            <li>Nimm einen geladenen Akku mit und tausche ihn.</li>
+          </ol>
+        </details>
+        <details id="hilfe-symbol" class="karte">
+          <summary>App auf den Startbildschirm legen</summary>
+          <p><b>iPhone:</b> In Safari auf „Teilen“ tippen (Viereck mit Pfeil nach oben), dann auf „Zum
+            Home-Bildschirm“.</p>
+          <p><b>Android:</b> In Chrome oben rechts auf die drei Punkte tippen, dann auf „Zum Startbildschirm
+            hinzufügen“.</p>
+        </details>
+        <button id="abmelden" class="gross zweit">Dieses Handy abmelden</button>
+        <a href="#technik" class="technik-link">Technik (nur für die Betreuung der Falle)</a>
+      </section>
+
+      <!-- Technik: alles, was man nur zum Einrichten und Testen braucht (technik.js) -->
+      <section id="seite-technik" class="seite technik" hidden>
+        <a href="#hilfe" class="zurueck">‹ Zurück</a>
+        <h1>Technik</h1>
+        <p class="leise">Für die Person, die die Falle betreut. Zum Fangen braucht man hier nichts.</p>
+        <div id="technik-fallen"></div>
+        <section class="karte">
+          <h2>Dieses Handy</h2>
+          <label for="groesse">Bildgröße für Livebild und Foto</label>
+          <select id="groesse">
+            <option value="vga">640 × 480</option>
+            <option value="qvga">320 × 240</option>
+          </select>
+          <label class="haekchen"><input id="messwerte" type="checkbox"> Messwerte unter dem Bild zeigen</label>
+        </section>
+        <section class="karte">
+          <h2>Protokoll</h2>
+          <ul id="ereignisse" class="liste"></ul>
+        </section>
+        <section class="karte">
+          <h2>Firmware</h2>
           <ul id="pakete" class="liste"></ul>
           <p class="klein">Ein Paket (.chipfw) entsteht am Mac mit „firmware_paket.py packen“. Nach dem Hochladen
             erscheint es bei jeder passenden Falle als Update. Geladen wird erst nach „Update starten“.</p>
           <input id="paket-datei" type="file" accept=".chipfw" hidden>
           <button id="paket-hochladen" class="zweit">Paket hochladen</button>
-        </details>
+        </section>
       </section>
-    </section>
-    <p id="meldung" class="meldung" hidden></p>
-  </main>
-  <script src="/app.js"></script>
+    </main>
+
+    <nav aria-label="Bereiche">
+      <a href="#falle"><svg class="zeichen" aria-hidden="true"><use href="#z-falle"/></svg>Falle</a>
+      <a href="#katzen"><svg class="zeichen" aria-hidden="true"><use href="#z-katze"/></svg>Katzen</a>
+      <a href="#verlauf"><svg class="zeichen" aria-hidden="true"><use href="#z-verlauf"/></svg>Verlauf</a>
+      <a href="#hilfe"><svg class="zeichen" aria-hidden="true"><use href="#z-hilfe"/></svg>Hilfe</a>
+    </nav>
+  </div>
+
+  <!-- Nachfrage mit Ja und Nein -->
+  <dialog id="frage" aria-labelledby="frage-titel">
+    <h2 id="frage-titel"></h2>
+    <p id="frage-text"></p>
+    <div class="dialog-knoepfe">
+      <button id="frage-ja" class="gross"></button>
+      <button id="frage-nein" class="gross zweit"></button>
+    </div>
+  </dialog>
+
+  <!-- Eine Katze: Name und Nummer -->
+  <dialog id="katze" aria-labelledby="katze-titel">
+    <form id="katze-form">
+      <h2 id="katze-titel"></h2>
+      <p class="leise">Chipnummer</p>
+      <p id="katze-nummer" class="nummer-gross"></p>
+      <p id="katze-herkunft" class="leise"></p>
+      <button id="katze-kopieren" type="button" class="gross zweit">Nummer kopieren</button>
+      <p id="katze-register" class="klein">Wem die Katze gehört, wissen die Haustierregister TASSO und FINDEFIX. Dort die
+        Nummer angeben.</p>
+      <label for="katze-name">Name</label>
+      <input id="katze-name" type="text" maxlength="40" autocomplete="off" placeholder="zum Beispiel Minka">
+      <div class="dialog-knoepfe">
+        <button type="submit" class="gross">Speichern</button>
+        <button id="katze-zu" type="button" class="gross zweit">Schließen</button>
+      </div>
+    </form>
+  </dialog>
+
+  <p id="meldung" class="meldung" role="status" hidden></p>
+  <script type="module" src="/app.js"></script>
 </body>
 </html>

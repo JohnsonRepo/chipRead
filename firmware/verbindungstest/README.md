@@ -77,13 +77,13 @@ Das Passwort nicht in die Konsole tippen, sonst steht es im Terminal. Besser das
 
 1. Server auf dem Mac starten: `python3 server/fallenserver.py`. Beim ersten Mal das Passwort der Web-App festlegen und die Firewall-Frage mit „Erlauben“ beantworten.
 2. Firmware flashen, WLAN einrichten, Monitor starten. Die Falle verbindet sich mit dem WLAN und sucht den Server per Bonjour.
-3. In der Web-App (Adresse zeigt der Server beim Start) erscheint „Neue Falle möchte sich verbinden“. „Zulassen“ tippen. Die Falle speichert ihren Schlüssel und bleibt gekoppelt, auch nach einem Neustart.
+3. In der Web-App (Adresse zeigt der Server beim Start) erscheint „Neue Falle gefunden“. „Ja, hinzufügen“ tippen (die Konsole nennt den Knopf noch „Zulassen“). Die Falle speichert ihren Schlüssel und bleibt gekoppelt, auch nach einem Neustart.
 4. Testen und in `docs/06` eintragen:
-   - **Ping:** Zeit vom Tippen bis zur Quittung (steht unter „Ereignisse“).
-   - **Livebild** 320 × 240 und 640 × 480: Bilder/s und kB/s unter dem Bild, Zusammenfassung in der Konsole.
+   - **Ping:** Zeit vom Tippen bis zur Quittung (Hilfe → Technik → „Letzte Befehle“).
+   - **Livebild** 320 × 240 und 640 × 480: Bilder/s und kB/s unter dem Bild (vorher unter Hilfe → Technik einschalten, dort steht auch die Bildgröße), Zusammenfassung in der Konsole.
    - **Foto** in beiden Größen.
-   - **Auslösen (Test):** LED blinkt rot, die Meldung kommt in der Web-App an.
-   - **Taster BOOT:** „Fang“ erscheint rot in der Web-App. Wie lange dauert es?
+   - **Tür schließen:** erscheint nur während des Livebilds (ohne Bild: „Auslösen“ unter Technik). LED blinkt rot, die Web-App meldet „Test erfolgreich“.
+   - **Taster BOOT:** „Die Falle ist zu!“ erscheint rot in der Web-App. Wie lange dauert es?
    - **Chip:** Testchip an die Antenne, Nummer und Zeit in der Web-App prüfen, Namen vergeben (`docs/06` Schritt 30).
    - **Server neu starten** (Strg+C, wieder starten): Die Falle verbindet sich von selbst wieder, ohne neue Kopplung.
    - **Handy sperren** während des Livebilds: Nach 30 s ohne Zuschauer endet es von selbst.
@@ -96,7 +96,7 @@ Das Passwort nicht in die Konsole tippen, sonst steht es im Terminal. Besser das
 | aus | kein WLAN eingerichtet |
 | blau | verbindet mit dem WLAN |
 | türkis | sucht den Fallenserver |
-| gelb | wartet auf „Zulassen“ in der Web-App |
+| gelb | wartet auf „Ja, hinzufügen“ in der Web-App |
 | grün | gekoppelt, wartet auf Befehle (dunkler bei Verbindungsfehlern) |
 | magenta | Livebild läuft |
 | türkis blinkend | lädt ein Update |

@@ -4,11 +4,15 @@
 Spricht dasselbe Protokoll wie die Firmware firmware/verbindungstest: koppeln, auf Befehle
 warten, Testbilder schicken (PNG mit Bildnummer und Uhrzeit), quittieren, Ereignisse und
 Chiplesungen melden, ein Firmware-Update laden, prüfen und „neu starten“ (nur nachgestellt).
-So lässt sich die Web-App auf iPhone und Android ohne ESP32 ausprobieren.
+Dazu meldet er wie die spätere Fallen-Firmware, ob die Falle scharf ist, ob die Tür offen steht und wie
+voll der Akku ist. So lässt sich die Web-App auf iPhone und Android ohne ESP32 ausprobieren.
 
     python3 server/simulator.py                          # Server auf diesem Mac
     python3 server/simulator.py --server http://192.168.1.20:8090 --fang-nach 60
     python3 server/simulator.py --chip-nach 10           # Testchip 999 000000000001
+    python3 server/simulator.py --fang-nach 30 --leeren-nach 60   # Fang, 60 s später ist die Falle wieder scharf
+    python3 server/simulator.py --hinweis "Türschranke verdeckt"  # Falle ist nicht scharf, mit Grund
+    python3 server/simulator.py --steckbrett             # meldet nur, was firmware/verbindungstest meldet
     python3 server/simulator.py --version 1.0.0          # nimmt ein Paket für das Steckbrett (vortest) als Update
 
 Nur Standardbibliothek. Das Token der Kopplung liegt in ~/.chipread/simulator-<id>.token.
@@ -76,7 +80,8 @@ def testbild(breite: int, hoehe: int, nr: int) -> bytes:
 class Falle:
     def __init__(self, server: str, fid: str, name: str, token_datei: Path | None, fps: float = 2.0,
                  protokoll=print, geraet: str = "vortest", version: str = "1.2.0", schluessel: Path | None = None,
-                 update_scheitert: bool = False):
+                 update_scheitert: bool = False, steckbrett: bool = False, akku: int = 82, funk: bool = False,
+                 hinweis: str = "", tuer_belegt: bool = False):
         ziel = urllib.parse.urlsplit(server)
         self.host = ziel.hostname or "localhost"
         self.port = ziel.port or 80
@@ -96,6 +101,12 @@ class Falle:
         self.schluessel = schluessel                # öffentlicher Schlüssel, None: Signatur nicht prüfen
         self.update_scheitert = update_scheitert    # neue Firmware kommt nicht zurecht, Rückfall zur alten
         self.neustart_s = 1.0
+        self.steckbrett = steckbrett                # wie die Testfirmware: kein Zustand von Tür, Schalter und Akku
+        self.akku = akku
+        self.funk = funk
+        self.hinweis = hinweis                      # Grund, warum die Falle nicht scharf ist
+        self.tuer_belegt = tuer_belegt              # etwas steht in der Türschranke
+        self.tuer_zu = False
         self.verbindung: http.client.HTTPConnection | None = None
 
     # ---- HTTP mit Keep-Alive, bei Fehlern einmal neu verbinden
@@ -157,24 +168,37 @@ class Falle:
                 self.log("Gekoppelt.")
                 return True
             if not gemeldet:
-                self.log(f"Kopplung: {zustand or status}. In der Web-App „Zulassen“ tippen (Falle {self.id}).")
+                self.log(f"Kopplung: {zustand or status}. In der Web-App „Ja, hinzufügen“ tippen (Falle {self.id}).")
                 gemeldet = True
             self.halt.wait(2)
         return False
 
     def status(self) -> bytes:
-        return kv_text({"netz": "Simulator", "rssi": -50, "laufzeit": int(time.time() - self.start),
-                        "kamera": "Testbild", "firmware": self.firmware, "geraet": self.geraet,
-                        "version": self.version, "updates": "ja", "leser": "Simulator"})
+        werte = {"netz": "Simulator", "rssi": -50, "laufzeit": int(time.time() - self.start),
+                 "kamera": "Testbild", "firmware": self.firmware, "geraet": self.geraet,
+                 "version": self.version, "updates": "ja", "leser": "Simulator"}
+        if not self.steckbrett:
+            werte.update(scharf="nein" if self.tuer_zu or self.hinweis else "ja",
+                         tuer="zu" if self.tuer_zu else "offen",
+                         betrieb="funk" if self.funk else "auto",
+                         akku=self.akku, hinweis=self.hinweis or None)
+        return kv_text(werte)
 
     def laufen(self, fang_nach: float | None = None, chip_nach: float | None = None,
-               chip: str = TEST_CHIP) -> None:
+               chip: str = TEST_CHIP, leeren_nach: float | None = None) -> None:
         fang_um = time.time() + fang_nach if fang_nach else None
         chip_um = time.time() + chip_nach if chip_nach else None
+        leeren_um = None
         while not self.halt.is_set():
             try:
                 if not self.token and not self.koppeln():
                     return
+                if self.tuer_zu and leeren_nach and not leeren_um:
+                    leeren_um = time.time() + leeren_nach
+                if leeren_um and time.time() > leeren_um:
+                    leeren_um = None
+                    self.tuer_zu = False
+                    self.log("Falle geleert und wieder scharf (nachgestellt)")
                 status, kv = self.anfrage_senden("/falle/warten", self.status())
                 if status == 401:
                     self.log("Server kennt die Falle nicht mehr, neu koppeln.")
@@ -213,11 +237,22 @@ class Falle:
         elif art == "ping":
             self.quittung(nr, "ok", "")
         elif art == "ausloesen":
-            self.quittung(nr, "simuliert", "kein Hubmagnet, Türschranke frei angenommen")
+            self.ausloesen(nr)
         elif art == "update":
             self.update(nr, kv.get("version", ""))
         else:
             self.quittung(nr, "unbekannt", art)
+
+    def ausloesen(self, nr: int) -> None:
+        if self.steckbrett:
+            self.quittung(nr, "simuliert", "kein Hubmagnet, Türschranke frei angenommen")
+        elif self.tuer_zu:
+            self.quittung(nr, "fehler", "die Tür ist schon zu")
+        elif self.tuer_belegt:
+            self.quittung(nr, "belegt", "Türschranke belegt, Tür bleibt offen")
+        else:
+            self.quittung(nr, "ok", "Tür zu")
+            self.ereignis("fang", "Tür zu, aus der Ferne ausgelöst (simuliert)")
 
     # ---- Update, gleiche Schritte und Prüfungen wie src/fernupdate.cpp
 
@@ -300,6 +335,8 @@ class Falle:
 
     def ereignis(self, art: str, text: str) -> None:
         self.log(f"Ereignis {art}: {text}")
+        if art == "fang":
+            self.tuer_zu = True
         self.anfrage_senden("/falle/ereignis", kv_text({"art": art, "text": text}))
 
     def chip(self, nummer: str, lesungen: int = 1, erste_ms: int = 0, letzte_ms: int = 0,
@@ -328,6 +365,13 @@ def main() -> None:
     ap.add_argument("--schluessel", type=Path, default=SCHLUESSEL_ORDNER / "oeffentlich.pem",
                     help="prüft damit die Signatur eines Updates, falls die Datei da ist (%(default)s)")
     ap.add_argument("--update-scheitert", action="store_true", help="Rückfall zur alten Firmware nachstellen")
+    ap.add_argument("--leeren-nach", type=float, help="so viele Sekunden nach einem Fang ist die Falle wieder scharf")
+    ap.add_argument("--akku", type=int, default=82, help="Ladung des Akkus in Prozent (Standard 82)")
+    ap.add_argument("--funk", action="store_true", help="Schalter an der Falle steht auf FUNK statt AUTO")
+    ap.add_argument("--hinweis", default="", help="Falle ist nicht scharf, aus diesem Grund")
+    ap.add_argument("--tuer-belegt", action="store_true", help="etwas steht in der Tür, sie fällt nicht")
+    ap.add_argument("--steckbrett", action="store_true",
+                    help="nur melden, was die Testfirmware meldet (nichts über Tür, Schalter und Akku)")
     ap.add_argument("--token-datei", type=Path)
     a = ap.parse_args()
     if not chip_gueltig(a.chip):
@@ -338,10 +382,11 @@ def main() -> None:
     falle = Falle(a.server, a.id, a.name, datei, a.fps,
                   protokoll=lambda t: print(time.strftime("[%H:%M:%S] ") + t, flush=True), geraet=a.geraet,
                   version=a.version, schluessel=a.schluessel if a.schluessel.exists() else None,
-                  update_scheitert=a.update_scheitert)
+                  update_scheitert=a.update_scheitert, steckbrett=a.steckbrett, akku=a.akku, funk=a.funk,
+                  hinweis=a.hinweis, tuer_belegt=a.tuer_belegt)
     print(f"Simulator {a.id} an {a.server}. Beenden: Strg+C")
     try:
-        falle.laufen(a.fang_nach, a.chip_nach, a.chip)
+        falle.laufen(a.fang_nach, a.chip_nach, a.chip, a.leeren_nach)
     except KeyboardInterrupt:
         print("\nBeendet.")
     finally:

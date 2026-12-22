@@ -2,9 +2,10 @@
 """ChipRead Fallenserver: Web-App fürs Handy und Schnittstelle für die Falle (Stufe 1, im WLAN).
 
 Die Falle (Firmware firmware/verbindungstest oder server/simulator.py) meldet sich hier an,
-wartet auf Befehle und schickt Bilder. Das Handy öffnet die Web-App im Browser: Livebild,
-Foto, Ping, Auslösen (im Test nur simuliert), Chipnummern mit Namen, Ereignisse, neue Fallen koppeln,
-signierte Firmware hochladen und als Update für eine Falle freigeben (server/firmware_paket.py).
+wartet auf Befehle und schickt Bilder. Das Handy öffnet die Web-App im Browser: Zustand der Falle
+in einem Satz, Livebild, Foto, Tür schließen (im Test nur simuliert), Katzen mit Namen, Verlauf und Hilfe.
+Für die Betreuer gibt es darin den Bereich „Technik“: Ping, Messwerte, Protokoll, signierte Firmware
+hochladen und als Update für eine Falle freigeben (server/firmware_paket.py).
 Beschreibung in server/README.md, Plan in docs/15 „Verbindung zur Falle“.
 
     python3 server/fallenserver.py              # Port 8090, Daten in ~/.chipread/fallenserver
@@ -16,11 +17,11 @@ und braucht HTTPS davor.
 
 Protokoll der Falle (Text, eine Angabe je Zeile „name=wert“, HTTP/1.1 mit Keep-Alive):
     POST /falle/anmelden   id, name, anfrage, firmware      → zustand=wartet|abgelehnt|voll|gekoppelt (+token)
-    POST /falle/warten     Status der Falle (netz, rssi, …)  → befehl=keiner|live|foto|ping|ausloesen|update
+    POST /falle/warten     Status der Falle (netz, scharf, …) → befehl=keiner|live|foto|ping|ausloesen|update
                                                               (+nr, dauer, groesse, version)
     POST /falle/bild?art=live|foto   JPEG (oder PNG)         → weiter=0|1, rest (+ nächster Befehl)
     POST /falle/quittung   nr, ergebnis, text               → ok=1
-    POST /falle/ereignis   art, text                        → ok=1
+    POST /falle/ereignis   art, text, alter_ms              → ok=1
     POST /falle/chip       nummer, tier, test, lesungen, erste_ms, letzte_ms, start, sichtung, leser → ok=1
     POST /falle/firmware   version, ab, laenge              → dieser Teil des Pakets (nur nach Freigabe, sonst 409)
     POST /falle/update     version, ergebnis=ok|zurueck, text → ok=1 (nach dem Neustart)
@@ -67,8 +68,12 @@ CHIP_MUSTER = re.compile(r"[0-9]{15}")   # 3 Ziffern Land oder Hersteller, 12 Zi
 CHIP_ID_MAX = 2 ** 38 - 1                # Kennnummer nach ISO 11784
 CHIPS_MAX = 500                          # so viele Chipsichtungen bleiben gespeichert
 CHIPS_JE_FALLE = 10                      # so viele davon zeigt die Web-App je Falle
+FAENGE_MAX = 200                         # so viele Fänge bleiben gespeichert
+VERLAUF_MAX = 100                        # so viele Einträge zeigt der Verlauf der Web-App
+FANG_VORLAUF_S = 60                      # ein Chip, der so kurz vor dem Fang gelesen wurde, gehört dazu
 TEIL_MAX = 65536                         # so viel Firmware gibt es höchstens je Anfrage
 UPDATE_LAEUFT = ("freigegeben", "laedt", "neustart")
+NEUSTART_S = 360                         # so lange darf sie nach einem Update weg sein (Rückfall nach 5 min)
 
 
 def protokoll(text: str) -> None:
@@ -156,7 +161,7 @@ def symbol_png(g: int) -> bytes:
 
 # --------------------------------------------------------------------------------------------
 # Gespeicherte Daten: Passwort (gehasht), Sitzungen, gekoppelte Fallen (Token gehasht),
-# Chipsichtungen und Namen der Katzen (je Chipnummer)
+# Chipsichtungen, Namen der Katzen (je Chipnummer) und Fänge
 
 
 def hash_text(text: str) -> str:
@@ -168,7 +173,7 @@ class Speicher:
         self.ordner = ordner
         self.datei = ordner / "fallenserver.json"
         self.sperre = threading.Lock()
-        self.daten = {"passwort": None, "sitzungen": {}, "fallen": {}, "katzen": {}, "chips": []}
+        self.daten = {"passwort": None, "sitzungen": {}, "fallen": {}, "katzen": {}, "chips": [], "faenge": []}
         if self.datei.exists():
             self.daten.update(json.loads(self.datei.read_text()))
 
@@ -289,12 +294,14 @@ class Zentrale:
         self.pakete = Pakete(speicher.ordner)
         self.e = e or Einstellungen()
         self.cv = threading.Condition()
+        self.start = int(time.time() * 1000)   # daran erkennt die Web-App einen Neustart, Bilder zählen dann ab 1
         self.version = 1
         self.nr = 0
         self.fallen: dict[str, Falle] = {}
         self.anfragen: dict[str, dict] = {}
         self.ereignisse: deque[dict] = deque(maxlen=100)
         self.fehlversuche: dict[str, list] = {}
+        self.buch_stand = int(time.time() * 1000)   # ändert sich mit Chips, Namen und Fängen, siehe buch()
         for fid, f in speicher.daten["fallen"].items():
             self.fallen[fid] = Falle(fid, f.get("name") or fid)
 
@@ -303,6 +310,11 @@ class Zentrale:
     def _aendern(self) -> None:
         self.version += 1
         self.cv.notify_all()
+
+    def _buch_aendern(self) -> None:
+        self.speicher.sichern()
+        self.buch_stand = max(self.buch_stand + 1, int(time.time() * 1000))   # auch nach einem Neustart eine neue Zahl
+        self._aendern()
 
     def _ereignis(self, fid: str, art: str, text: str) -> None:
         name = self.fallen[fid].name if fid in self.fallen else (self.anfragen.get(fid) or {}).get("name", fid)
@@ -339,12 +351,59 @@ class Zentrale:
         self.cv.notify_all()
 
     def _naechster(self, f: Falle) -> dict | None:
-        if not f.befehle:
+        jetzt = time.time()
+        while f.befehle:
+            b = f.befehle.pop(0)
+            if b["befehl"] == "ausloesen" and jetzt - b["erstellt"] > self.e.quittung_s:
+                # Die Falle war weg, als jemand die Tür schließen wollte. Inzwischen kann alles anders aussehen.
+                b.update(erledigt=jetzt, ergebnis="verfallen")
+                self._ereignis(f.id, "ausloesen", "Auslösen verfallen, die Falle war nicht erreichbar")
+                continue
+            b["zugestellt"] = jetzt
+            self._aendern()
+            return b
+        return None
+
+    # ---- Fänge: Ein Fang bleibt offen, bis jemand in der Web-App „Falle ist wieder leer“ tippt oder die Falle
+    # wieder scharf ist. Er steht in der Datei, damit ein Neustart des Servers keine Katze vergisst.
+
+    def _fang_offen(self, fid: str) -> dict | None:
+        return next((x for x in reversed(self.speicher.daten["faenge"]) if x["falle"] == fid and not x["ende"]), None)
+
+    def _fang_schliessen(self, fid: str) -> bool:
+        fang = self._fang_offen(fid)
+        if not fang:
+            return False
+        fang["ende"] = time.time()
+        self._buch_aendern()
+        return True
+
+    def _fang_text(self, fid: str) -> dict | None:
+        """Der offene Fang für die Web-App, mit den Chips, die seither (oder kurz davor) gelesen wurden."""
+        fang = self._fang_offen(fid)
+        if not fang:
             return None
-        b = f.befehle.pop(0)
-        b["zugestellt"] = time.time()
-        self._aendern()
-        return b
+        chips: dict[str, dict] = {}
+        for c in sorted(self.speicher.daten["chips"], key=lambda c: c["letzte"], reverse=True):
+            if c["falle"] == fid and c["letzte"] >= fang["zeit"] - FANG_VORLAUF_S:
+                chips.setdefault(c["nummer"], {"nummer": c["nummer"], "test": c["test"],
+                                               "name": self.speicher.daten["katzen"].get(c["nummer"], "")})
+        return {"zeit": fang["zeit"], "text": fang["text"], "chips": list(chips.values())}
+
+    def _lage(self, f: Falle, jetzt: float) -> str:
+        """Der Zustand der Falle in einem Wort, danach richtet sich die Web-App.
+
+        fang: Tür zu, noch nicht geleert. update: Firmware wird getauscht. getrennt: keine Verbindung.
+        bereit, startet, aus: laut Falle (scharf=ja|gleich|nein). unbekannt: Sie meldet das nicht (Testfirmware)."""
+        if self._fang_offen(f.id):
+            return "fang"
+        online, u = self._online(f, jetzt), f.update
+        if u and u["zustand"] in UPDATE_LAEUFT and (online or u["zustand"] != "freigegeben"
+                                                    and jetzt - u["zeit"] < NEUSTART_S):
+            return "update"
+        if not online:
+            return "getrennt"
+        return {"ja": "bereit", "gleich": "startet", "nein": "aus"}.get(f.status.get("scharf", ""), "unbekannt")
 
     # ---- Kopplung
 
@@ -361,11 +420,15 @@ class Zentrale:
                 a["zuletzt"] = jetzt
                 if a["zustand"] in ("zugelassen", "zugestellt"):
                     token = secrets.token_hex(16)
-                    self.speicher.daten["fallen"][fid] = {"name": a["name"], "token": hash_text(token), "seit": jetzt}
+                    alt = self.speicher.daten["fallen"].get(fid, {})
+                    neu = {"name": a["name"], "token": hash_text(token), "seit": jetzt}
+                    if alt.get("umbenannt"):   # der Name aus der Web-App gilt auch nach neuem Koppeln
+                        neu.update(name=alt["name"], umbenannt=True)
+                    self.speicher.daten["fallen"][fid] = neu
                     self.speicher.sichern()
                     if fid not in self.fallen:
-                        self.fallen[fid] = Falle(fid, a["name"])
-                    self.fallen[fid].name = a["name"]
+                        self.fallen[fid] = Falle(fid, neu["name"])
+                    self.fallen[fid].name = neu["name"]
                     if a["zustand"] == "zugelassen":
                         self._ereignis(fid, "kopplung", "gekoppelt")
                     a["zustand"] = "zugestellt"
@@ -394,10 +457,17 @@ class Zentrale:
             if fid not in self.fallen:
                 raise KeyError(fid)
             self._ereignis(fid, "kopplung", "entkoppelt")
+            self._fang_schliessen(fid)
             del self.fallen[fid]
             self.speicher.daten["fallen"].pop(fid, None)
             self.speicher.sichern()
             self._aendern()
+
+    def umbenennen(self, fid: str, name: str) -> None:
+        with self.cv:
+            self.fallen[fid].name = name
+            self.speicher.daten["fallen"][fid].update(name=name, umbenannt=True)
+            self._buch_aendern()
 
     def falle_von_token(self, token: str) -> str | None:
         if not token:
@@ -423,6 +493,8 @@ class Zentrale:
             if not war_online:
                 self._ereignis(fid, "verbindung", f"verbunden ({status.get('netz', '?')})")
             self._update_abgleich(f)
+            if status.get("scharf") == "ja" and self._fang_schliessen(fid):
+                self._ereignis(fid, "geleert", "Falle ist wieder scharf, Fang abgeschlossen")
             self._aendern()
             try:
                 ende = time.time() + self.e.warten_falle_s
@@ -478,10 +550,25 @@ class Zentrale:
                                    f"({ergebnis}){zusatz}")
                     return
 
-    def ereignis(self, fid: str, art: str, text: str) -> None:
+    def ereignis(self, fid: str, art: str, text: str, alter_s: float = 0) -> None:
         with self.cv:
-            self._kontakt(self.fallen[fid])
+            f = self.fallen[fid]
+            self._kontakt(f)
+            if art == "fang" and "scharf" in f.status:
+                # Läuft gerade ein Livebild, kommt der neue Zustand erst danach. Bis dahin stünde dort „bereit“.
+                f.status = {**f.status, "scharf": "nein", "tuer": "zu"}
+            if art == "fang" and not self._fang_offen(fid):   # noch einmal gemeldet: Es bleibt derselbe Fang
+                faenge = self.speicher.daten["faenge"]
+                faenge.append({"falle": fid, "zeit": time.time() - alter_s, "text": text, "ende": None})
+                del faenge[:-FAENGE_MAX]
+                self._buch_aendern()
             self._ereignis(fid, art, text or art)
+
+    def fang_ende(self, fid: str) -> None:
+        with self.cv:
+            self.fallen[fid]   # unbekannt: KeyError
+            if self._fang_schliessen(fid):
+                self._ereignis(fid, "geleert", "Fang abgeschlossen (in der Web-App bestätigt)")
 
     def chip(self, fid: str, nummer: str, start: str, sichtung: int, lesungen: int = 1, erste_s: float = 0,
              letzte_s: float = 0, tier: bool = True, test: bool = False, leser: str = "") -> None:
@@ -496,14 +583,14 @@ class Zentrale:
                 if (c["falle"], c["start"], c["sichtung"], c["nummer"]) == (fid, start, sichtung, nummer):
                     if lesungen > c["lesungen"]:
                         c["lesungen"], c["letzte"] = lesungen, jetzt - letzte_s
-                        self.speicher.sichern()
+                        self._buch_aendern()
                     self._aendern()
                     return
             chips.append({"falle": fid, "nummer": nummer, "start": start, "sichtung": sichtung, "lesungen": lesungen,
                           "erste": jetzt - erste_s, "letzte": jetzt - letzte_s, "tier": tier, "test": test,
                           "leser": leser})
             del chips[:-CHIPS_MAX]
-            self.speicher.sichern()
+            self._buch_aendern()
             name = self.speicher.daten["katzen"].get(nummer)
             text = f"Chip gelesen: {name + ', ' if name else ''}{chip_text(nummer)}"
             if erste_s > 60:
@@ -644,8 +731,32 @@ class Zentrale:
                 katzen[nummer] = name
             else:
                 katzen.pop(nummer, None)
-            self.speicher.sichern()
-            self._aendern()
+            self._buch_aendern()
+
+    def buch(self) -> dict:
+        """Katzen und Verlauf für die Web-App. Eigene Abfrage, weil sich der Zustand mit jedem Bild ändert und dies
+        nicht: Sie holt es neu, wenn „buch“ im Zustand eine andere Zahl ist."""
+        with self.cv:
+            namen = self.speicher.daten["katzen"]
+
+            def ort(fid: str) -> str:
+                return self.fallen[fid].name if fid in self.fallen else "entfernte Falle"
+
+            katzen = {n: {"nummer": n, "name": name, "zuletzt": None, "ort": ""} for n, name in namen.items()}
+            verlauf = []
+            for c in self.speicher.daten["chips"]:
+                n = c["nummer"]
+                k = katzen.setdefault(n, {"nummer": n, "name": "", "zuletzt": None, "ort": ""})
+                if k["zuletzt"] is None or c["letzte"] >= k["zuletzt"]:
+                    k.update(zuletzt=c["letzte"], ort=ort(c["falle"]))
+                verlauf.append({"art": "chip", "zeit": c["erste"], "ort": ort(c["falle"]), "nummer": n,
+                                "name": namen.get(n, ""), "test": c["test"]})
+            for x in self.speicher.daten["faenge"]:
+                verlauf.append({"art": "fang", "zeit": x["zeit"], "ort": ort(x["falle"]), "text": x["text"],
+                                "ende": x["ende"]})
+            return {"buch": self.buch_stand,
+                    "katzen": sorted(katzen.values(), key=lambda k: k["zuletzt"] or 0, reverse=True),
+                    "verlauf": sorted(verlauf, key=lambda v: v["zeit"], reverse=True)[:VERLAUF_MAX]}
 
     def befehl_neu(self, fid: str, art: str, dauer: int = 60, groesse: str = "qvga") -> int | None:
         with self.cv:
@@ -671,6 +782,8 @@ class Zentrale:
                 if b["befehl"] == art:
                     if art == "live":
                         b["groesse"] = groesse
+                    if art == "ausloesen":
+                        b["erstellt"] = jetzt   # noch einmal bestätigt, die Frist beginnt neu
                     return b["nr"]
             self.nr += 1
             b = {"nr": self.nr, "befehl": art, "groesse": groesse, "erstellt": jetzt,
@@ -727,13 +840,14 @@ class Zentrale:
                 u, p = f.update, self._update_fuer(f)
                 fallen.append({
                     "id": f.id, "name": f.name, "online": self._online(f, jetzt),
+                    "lage": self._lage(f, jetzt), "fang": self._fang_text(f.id),
                     "zuletzt_s": round(jetzt - f.zuletzt, 1) if f.zuletzt else None,
                     "status": f.status,
                     "live": {"aktiv": f.live_bis > jetzt, "rest_s": max(0, round(f.live_bis - jetzt)),
                              "groesse": f.live_groesse, "fps": round(fps, 2), "kb": round(kb, 1),
                              "kbs": round(fps * kb, 1)},
                     "bild": {"nr": f.bild_nr, "alter_s": round(jetzt - f.bild_zeit, 1) if f.bild_zeit else None,
-                             "art": f.bild_art, "kb": round(len(f.bild) / 1000, 1)},
+                             "zeit": f.bild_zeit or None, "art": f.bild_art, "kb": round(len(f.bild) / 1000, 1)},
                     "befehle": list(reversed(befehle)),
                     "chips": [{"nummer": c["nummer"], "name": katzen.get(c["nummer"], ""), "zeit": c["erste"],
                                "alter_s": round(max(0, jetzt - c["letzte"]), 1), "lesungen": c["lesungen"],
@@ -755,8 +869,8 @@ class Zentrale:
             firmware = [{"geraet": p["geraet"], "programm": p["programm"], "version": p["version"],
                          "gebaut": p["gebaut"], "kb": round(p["groesse"] / 1000), "zeit": p["zeit"]}
                         for _, p in sorted(self.pakete.alle.items())]
-            return {"version": self.version, "jetzt": jetzt, "fallen": fallen, "anfragen": anfragen,
-                    "firmware": firmware,
+            return {"version": self.version, "start": self.start, "jetzt": jetzt, "fallen": fallen,
+                    "anfragen": anfragen, "firmware": firmware, "buch": self.buch_stand,
                     "ereignisse": list(reversed(self.ereignisse))[:50]}
 
     # ---- Anmeldung in der Web-App
@@ -807,6 +921,8 @@ STATISCH = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/index.html": ("index.html", "text/html; charset=utf-8"),
     "/app.js": ("app.js", "text/javascript; charset=utf-8"),
+    "/basis.js": ("basis.js", "text/javascript; charset=utf-8"),
+    "/technik.js": ("technik.js", "text/javascript; charset=utf-8"),
     "/stil.css": ("stil.css", "text/css; charset=utf-8"),
     "/manifest.webmanifest": ("manifest.webmanifest", "application/manifest+json"),
 }
@@ -918,7 +1034,8 @@ class Anfrage(http.server.BaseHTTPRequestHandler):
             raise Fehler(401, "unbekannt")
         try:
             if pfad == "/falle/warten":
-                status = {k: text_sauber(v, 40) for k, v in list(kv_lesen(self._koerper(4096)).items())[:20]}
+                status = {k: text_sauber(v, 120 if k == "hinweis" else 40)
+                          for k, v in list(kv_lesen(self._koerper(4096)).items())[:20]}
                 antwort = z.warten(fid, status, self._ip())
             elif pfad == "/falle/bild":
                 daten = self._koerper(BILD_MAX)
@@ -934,7 +1051,8 @@ class Anfrage(http.server.BaseHTTPRequestHandler):
                 antwort = {"ok": 1}
             elif pfad == "/falle/ereignis":
                 kv = kv_lesen(self._koerper(4096))
-                z.ereignis(fid, text_sauber(kv.get("art", "ereignis"), 20), text_sauber(kv.get("text", ""), 120))
+                z.ereignis(fid, text_sauber(kv.get("art", "ereignis"), 20), text_sauber(kv.get("text", ""), 120),
+                           max(0, int(kv.get("alter_ms", "0"))) / 1000)
                 antwort = {"ok": 1}
             elif pfad == "/falle/chip":
                 kv = kv_lesen(self._koerper(4096))
@@ -1011,6 +1129,8 @@ class Anfrage(http.server.BaseHTTPRequestHandler):
         try:
             if pfad == "/api/zustand" and methode == "GET":
                 self._json(z.zustand(int(frage.get("version", "0") or 0)))
+            elif pfad == "/api/buch" and methode == "GET":
+                self._json(z.buch())
             elif pfad == "/api/bild" and methode == "GET":
                 b = z.bild_holen(frage.get("falle", ""), int(frage.get("nach", "0") or 0))
                 if not b:
@@ -1034,6 +1154,15 @@ class Anfrage(http.server.BaseHTTPRequestHandler):
                 if not chip_gueltig(nummer):
                     raise Fehler(400, "Das ist keine Chipnummer (15 Ziffern)")
                 z.katze(nummer, text_sauber(str(daten.get("name") or ""), 40))
+                self._json({"ok": True})
+            elif pfad == "/api/fang-ende" and methode == "POST":
+                z.fang_ende(str(daten.get("falle", "")))
+                self._json({"ok": True})
+            elif pfad == "/api/falle-name" and methode == "POST":
+                name = text_sauber(str(daten.get("name") or ""), 40)
+                if not name:
+                    raise Fehler(400, "Der Name fehlt")
+                z.umbenennen(str(daten.get("id", "")), name)
                 self._json({"ok": True})
             elif pfad == "/api/update" and methode == "POST":
                 nr = z.update_freigeben(str(daten.get("falle", "")), str(daten.get("version", "")))
