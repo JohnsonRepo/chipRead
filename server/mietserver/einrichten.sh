@@ -29,10 +29,31 @@ export DEBIAN_FRONTEND=noninteractive
 # Ein frischer Server holt gerade selbst Updates: warten, bis er fertig ist
 apt-get() { command apt-get -o DPkg::Lock::Timeout=600 "$@"; }
 apt-get update -q
-if ! command -v caddy >/dev/null; then
-  apt-get -y -q -o Dpkg::Options::=--force-confold upgrade   # beim ersten Mal, danach macht es unattended-upgrades
+apt-get install -y -q ca-certificates curl gnupg python3 ufw unattended-upgrades
+# Caddy aus der eigenen Paketquelle (caddyserver.com/docs/install): Ubuntu liefert nur eine Fassung von 2022
+schluessel=/usr/share/keyrings/caddy-stable-archive-keyring.gpg
+curl -fsSL https://dl.cloudsmith.io/public/caddy/stable/gpg.key | gpg --batch --yes --dearmor -o "$schluessel.neu"
+if ! gpg --show-keys --with-colons "$schluessel.neu" 2>/dev/null | grep -q '^fpr:*65760C51EDEA2017CEA2CA15155B6D79CA56EA34:'; then
+  echo "Der Schlüssel der Caddy-Paketquelle ist nicht der bekannte. Abbruch, bitte prüfen."
+  exit 1
 fi
-apt-get install -y -q caddy ufw python3 curl
+mv "$schluessel.neu" "$schluessel"
+chmod 644 "$schluessel"
+echo "deb [signed-by=$schluessel] https://dl.cloudsmith.io/public/caddy/stable/deb/debian any-version main" \
+  > /etc/apt/sources.list.d/caddy-stable.list
+# Updates holt der Server jeden Tag selbst, auch die von Caddy. Braucht eins einen Neustart, dann nachts um 4:30 Uhr.
+cat > /etc/apt/apt.conf.d/52chipread <<'ENDE'
+APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Unattended-Upgrade "1";
+Unattended-Upgrade::Origins-Pattern:: "origin=cloudsmith/caddy/stable";
+Unattended-Upgrade::Automatic-Reboot "true";
+Unattended-Upgrade::Automatic-Reboot-Time "04:30";
+Dpkg::Options { "--force-confdef"; "--force-confold"; };
+ENDE
+apt-get update -q
+apt-get -y -q upgrade
+apt-get install -y -q caddy
+timedatectl set-timezone Europe/Berlin
 
 sagen "Firewall"
 # Zuerst SSH erlauben, dann einschalten: sonst sperrt man sich aus

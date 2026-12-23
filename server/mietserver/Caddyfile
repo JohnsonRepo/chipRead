@@ -12,7 +12,8 @@
 
 ADRESSE {
 	request_body {
-		max_size 5MB
+		# etwas mehr als das größte Firmware-Paket (DATEI_MAX in firmware_paket.py)
+		max_size 3500KB
 	}
 	reverse_proxy 127.0.0.1:8090 {
 		# Anfragen erst ganz annehmen: langsame Gegenstellen halten sonst den Fallenserver auf
