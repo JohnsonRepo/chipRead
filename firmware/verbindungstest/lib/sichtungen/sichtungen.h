@@ -31,6 +31,7 @@ struct Sichtung {
   uint32_t lesungen = 0;
   uint32_t gemeldet = 0;  // Zahl der Lesungen, die der Server kennt, 0 = noch nichts gemeldet
   uint32_t gemeldet_ms = 0;
+  bool sms = false;       // steht in einer SMS (oder braucht keine), der Server bekommt sie trotzdem noch
 };
 
 // 15 Ziffern, Ländercode und Kennnummer (38 Bit) im Bereich von ISO 11784?
@@ -45,6 +46,10 @@ class Liste {
   const Sichtung *faellig(uint32_t jetzt) const;
   // Der Server hat Sichtung nr mit so vielen Lesungen angenommen.
   void angenommen(uint32_t nr, uint32_t lesungen, uint32_t jetzt);
+  // Für den Ersatzweg per SMS (lib/smsweg): die nächste nach nach_nr, die weder der Server kennt noch in
+  // einer SMS stand. nullptr: keine mehr.
+  const Sichtung *offen_sms(uint32_t nach_nr) const;
+  void sms_erledigt(uint32_t nr);
   const Sichtung *letzte() const;  // zuletzt gelesene, nullptr = noch keine
   size_t offen() const;            // noch nie gemeldete
   uint32_t verloren() const { return verloren_; }  // nie gemeldet und überschrieben

@@ -564,7 +564,8 @@ class Zentrale:
                 faenge.append({"falle": fid, "zeit": time.time() - alter_s, "text": text, "ende": None})
                 del faenge[:-FAENGE_MAX]
                 self._buch_aendern()
-            self._ereignis(fid, art, text or art)
+            nachtrag = f" (vor {alter_text(alter_s)}, erst jetzt gemeldet)" if alter_s > 60 else ""
+            self._ereignis(fid, art, (text or art) + nachtrag)
 
     def fang_ende(self, fid: str) -> None:
         with self.cv:

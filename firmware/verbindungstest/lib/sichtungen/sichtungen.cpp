@@ -35,17 +35,19 @@ bool Liste::gelesen(const char *nummer, bool tier, bool test, uint32_t jetzt) {
   return true;
 }
 
-// Freier Platz, sonst die älteste gemeldete, sonst die älteste überhaupt (dann geht sie verloren)
+// Freier Platz, sonst die älteste gemeldete, sonst die älteste aus einer SMS, sonst die älteste überhaupt.
+// Die beiden letzten fehlen dann auf dem Server.
 Sichtung *Liste::platz() {
-  Sichtung *gemeldet = nullptr, *alt = nullptr;
+  Sichtung *gemeldet = nullptr, *sms = nullptr, *alt = nullptr;
   for (Sichtung &s : s_) {
     if (!s.nr) return &s;
     if (s.gemeldet && (!gemeldet || s.nr < gemeldet->nr)) gemeldet = &s;
+    if (s.sms && (!sms || s.nr < sms->nr)) sms = &s;
     if (!alt || s.nr < alt->nr) alt = &s;
   }
   if (gemeldet) return gemeldet;
   verloren_++;
-  return alt;
+  return sms ? sms : alt;
 }
 
 const Sichtung *Liste::faellig(uint32_t jetzt) const {
@@ -68,6 +70,18 @@ void Liste::angenommen(uint32_t nr, uint32_t lesungen, uint32_t jetzt) {
       s.gemeldet_ms = jetzt;
     }
   }
+}
+
+const Sichtung *Liste::offen_sms(uint32_t nach_nr) const {
+  const Sichtung *n = nullptr;
+  for (const Sichtung &s : s_)
+    if (s.nr > nach_nr && !s.gemeldet && !s.sms && (!n || s.nr < n->nr)) n = &s;
+  return n;
+}
+
+void Liste::sms_erledigt(uint32_t nr) {
+  for (Sichtung &s : s_)
+    if (nr && s.nr == nr) s.sms = true;
 }
 
 const Sichtung *Liste::letzte() const { return letzte_ < PLAETZE ? &s_[letzte_] : nullptr; }

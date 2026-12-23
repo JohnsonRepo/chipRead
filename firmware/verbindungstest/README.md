@@ -8,7 +8,7 @@ Plan in [`docs/15`](../../docs/15-steuerplatine.md#verbindung-zur-falle-stufe-1-
 
 - Steckbrett vom Vortest: Waveshare ESP32-S3-DEV-KIT-N8R8 mit OV7670. Die Pins kommen aus [`../kameratest/src/pins.h`](../kameratest/src/pins.h).
 - Ohne Kamera gehen Ping, Auslösen und Ereignisse trotzdem.
-- Das Modem wird nicht gebraucht. Ist es angeschlossen, hält die Firmware PWR und DTR auf Low (Pins aus [`../modemtest/src/pins.h`](../modemtest/src/pins.h)).
+- Das Modem (A7670E-HAT) ist der Ersatzweg ohne WLAN, siehe unten. Ohne Modem geht alles andere trotzdem. Pins aus [`../modemtest/src/pins.h`](../modemtest/src/pins.h).
 - Der Taster **BOOT** des Boards meldet einen Fang (Test des Alarms).
 - Der Chipleser ist optional, siehe unten.
 
@@ -37,6 +37,35 @@ Die Nummern der beiden Module nicht verwechseln: 8 V auf Pin 2 (Antenne) können
 
 Mit dem EM4095 ändert sich nur `src/leser.cpp` (Auswertung von DEMOD_OUT im ESP32), alles andere bleibt. Bis dahin hält die Firmware auf der Platine den EM4095 aus und erwartet ein fertiges Modul an J10 (Lötbrücke JP1 auf 2-3).
 
+## Ersatzweg SMS: kein WLAN, dann das Modem
+
+Findet die Falle 60 s lang kein WLAN, startet sie das Modem und meldet sich per SMS (seit Firmware 1.3.0, Hintergrund in [`docs/15`](../../docs/15-steuerplatine.md#ersatzweg-über-das-modem-23122026)).
+
+**Einrichten** (einmal, in der Konsole; die Nummer liegt danach nur im NVS des ESP32):
+
+```
+modem nummer +49...     deine Handynummer, auch 01... geht
+modem test              startet das Modem, schickt eine SMS, schaltet es wieder aus
+```
+
+Verdrahtung wie im Modemtest: P2 RX an GPIO 16, TX an 17, PWR an 11 (je über 1 kΩ), GND gemeinsam, eigener Strom am HAT. RI und DTR braucht der Ersatzweg nicht. SIM ohne PIN-Abfrage.
+
+**Was die Falle schickt** (nur an diese eine Nummer):
+
+| Anlass | SMS (Beispiel) |
+|---|---|
+| WLAN weg | `Testfalle: Kein WLAN, Meldungen kommen jetzt per SMS.` (höchstens alle 6 h) |
+| Fang, Chip | `Testfalle: Tuer zu (Test: Taster BOOT), gerade eben. Chip 276 098100123456, vor 1 min.` |
+| Du schickst `status` | `Testfalle: Kein WLAN. Handynetz gut. Laeuft seit 1 h 5 min. Letzter Chip …` |
+
+- **Zurück zum WLAN** geht sie erst, wenn der Fallenserver wieder antwortet, nicht schon mit dem WLAN allein. Dann fährt sie das Modem herunter. Der Server bekommt Fang und Chipnummern trotzdem, mit der richtigen Zeit.
+- **Kosten:** höchstens 12 SMS je Stunde, mit Fängen 20. Derselbe Chip kommt höchstens einmal je Stunde. Mehreres steht in einer SMS.
+- **Sicherheit:** Sie nimmt nur `status` an, und nur von der gespeicherten Nummer. Auslösen geht per SMS nicht. SMS anderer Absender bleiben auf der SIM liegen.
+- Klappt eine SMS nicht, versucht sie es nach 30 s, 1, 2, 5 und dann alle 10 min wieder.
+- **Grenzen:** Ist das WLAN da, aber der Server aus, kommt keine SMS. Ein Neustart verliert, was noch nicht gemeldet ist.
+
+**Testen, ohne den Router auszuschalten:** `wlan aus`, nach 60 s startet das Modem. Zurück mit `wlan an`.
+
 ## Flashen
 
 Vor dem ersten Mal den Schlüssel für Updates anlegen, sonst nimmt die Firmware später keine an: `python3 server/firmware_paket.py schluessel` (im Hauptordner des Repos, Erklärung in [`server/README.md`](../../server/README.md#firmware-updates)).
@@ -50,7 +79,7 @@ pio run -e vortest -t upload
 - Die Firmware gibt getippte Zeichen nicht zurück, der Monitor zeigt sie selbst an (`monitor_echo`).
 - Für die Platine `-e platine`, dort läuft die Konsole über USB-CDC.
 - Ab 1.2.0 hat der Flash zwei Programmplätze (`default_8MB.csv`). WLAN-Daten und Kopplung liegen an derselben Stelle wie in 1.0 und 1.1 und sollten beim Flashen bleiben.
-- Tests ohne Hardware: `pio test -e native` (27 Tests: HTTP und Textformat in `lib/verbindung`, Chipsichtungen in `lib/sichtungen`, Firmware-Pakete in `lib/firmwarepaket`). Der Parser des Lesemoduls kommt aus `../tischtest/lib/fdxb`.
+- Tests ohne Hardware: `pio test -e native` (73 Tests: HTTP und Textformat in `lib/verbindung`, Chipsichtungen in `lib/sichtungen`, Firmware-Pakete in `lib/firmwarepaket`, Modem gegen einen Nachbau in `lib/modemsms`, Umschalten und SMS-Texte in `lib/smsweg`). Der Parser des Lesemoduls kommt aus `../tischtest/lib/fdxb`.
 
 ## Updates über den Server
 
@@ -104,6 +133,8 @@ Das Passwort nicht in die Konsole tippen, sonst steht es im Terminal. Besser das
 | türkis blinkend | lädt ein Update |
 | rot blinkend | Auslösen (nur simuliert) |
 | kurz weiß | Chip gelesen |
+| orange blinkend | kein WLAN, Modem startet oder sucht ein Netz (langsam: Fehler, Pause) |
+| orange | kein WLAN, bereit für SMS |
 
 ## Konsole
 
@@ -116,6 +147,13 @@ Befehle mit oder ohne `!`.
 | `wlan name <SSID>`, `wlan passwort <…>` | WLAN-Daten speichern. Besser mit `wlan_einrichten.py`, siehe oben. |
 | `wlan suchen` | Netze in Reichweite mit Empfang |
 | `wlan loeschen` | WLAN-Daten löschen |
+| `wlan aus`, `wlan an` | WLAN abschalten, um den Ersatzweg zu testen. Gilt bis zum Neustart |
+| `modem` | Ersatzweg: Zustand, Empfang, letzter Fehler (die Handynummer nur gekürzt) |
+| `modem nummer <+49…>`, `modem nummer loeschen` | Handynummer für die SMS. Ohne Nummer bleibt das Modem aus |
+| `modem test` | Modem starten, eine SMS schicken, wieder ausschalten |
+| `modem an\|aus` | Ersatzweg erlauben oder abschalten, bleibt gespeichert |
+| `modem apn <Name>\|auto` | APN fest setzen. `auto`: `internet.telekom`, falls das Modem noch keinen hat |
+| `modem roh an\|aus` | alle Zeilen vom und zum Modem zeigen (enthält die Handynummer) |
 | `server` | gefundenen Fallenserver anzeigen |
 | `server <Adresse> [Port]` | Server fest eintragen, falls Bonjour nicht geht, z. B. `server 192.168.1.20` |
 | `server auto` | wieder per Bonjour suchen |
@@ -150,8 +188,11 @@ Nach jedem Livebild steht in der Konsole eine Zusammenfassung: Bilder/s, kB je B
 | „Updates über den Server: nein (kein Schlüssel eingebaut)“ | `firmware_paket.py schluessel` fehlte beim Bauen. Schlüssel anlegen und einmal per USB flashen. |
 | Update „Signatur falsch“ | Das Paket ist mit einem anderen Schlüssel signiert oder verändert. Neu packen; wurde der Schlüssel neu angelegt, einmal per USB flashen. |
 | Update „Gescheitert: kein Kontakt zum Server im Probelauf“ | Die neue Firmware erreichte den Server 5 min lang nicht. Lief er? Sonst die neue Version per USB flashen und in der Konsole ansehen. |
+| „Modem antwortet nicht“ | Hat das HAT Strom? RX und TX vertauscht? PWR an GPIO 11? Lief vorher der Livetest mit schnellerer UART (`!baud`), das HAT mit dessen `!aus` herunterfahren und neu starten |
+| „SIM nicht erkannt“, „Die SIM will die PIN“ | SIM nur stromlos stecken, Sitz und Richtung prüfen. PIN-Abfrage im Handy abschalten |
+| „Noch kein Mobilfunknetz“ | Antenne am LTE-Anschluss (nicht GNSS)? Ans Fenster stellen. Genauer mit `!test` im [Modemtest](../modemtest/README.md) |
 | Am Android-Handy öffnet `….local` nicht | Die IP-Adresse aus der Startmeldung des Servers nehmen |
 
 ## Datenschutz
 
-Die Bilder gehen nur durchs eigene WLAN zum Mac. Der Server hält nur das letzte Bild im Arbeitsspeicher und speichert keine Bilder. Chipnummern und Namen der Katzen speichert er auf dem Mac außerhalb des Repos. Das WLAN-Passwort steht nur im NVS des ESP32, der Schlüssel der Falle im NVS und als Hash beim Server.
+Die Bilder gehen nur durchs eigene WLAN zum Mac. Der Server hält nur das letzte Bild im Arbeitsspeicher und speichert keine Bilder. Chipnummern und Namen der Katzen speichert er auf dem Mac außerhalb des Repos. Das WLAN-Passwort und die Handynummer für die SMS stehen nur im NVS des ESP32, der Schlüssel der Falle im NVS und als Hash beim Server.

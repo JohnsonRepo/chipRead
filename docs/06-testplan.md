@@ -119,6 +119,17 @@ Zwei Testplatten mit von unten eingefräster Antenne: Platte R mit der gekauften
     - Simulator beenden: Verstehen sie „Keine Verbindung zur Falle“, und würden sie hinfahren?
     - Welche Wörter haben sie nicht verstanden? Aufschreiben und in `server/web/` ändern.
 
+### Ersatzweg per SMS ([15](15-steuerplatine.md#ersatzweg-über-das-modem-23122026), ab 23.12.2026)
+
+37. **Kein WLAN, dann das Modem** (Steckbrett mit A7670E-HAT und Chipleser, `firmware/verbindungstest` ab 1.3.0, Konsole mitschreiben). Kostet ca. 6 SMS:
+    - `modem nummer +49…` und `modem test`: Kommt die SMS an, wie lange dauert es? Ist das Modem danach aus (NET-LED dunkel)?
+    - `wlan aus`: Nach 60 s startet das Modem. Zeit bis „bereit für SMS“ (LED orange) und bis zur ersten SMS.
+    - Taster BOOT und Testchip an die Antenne: Kommen Fang und Nummer an, stimmen die Zeiten?
+    - `status` an die SIM schicken: Zeit bis zur Antwort. Dasselbe von einem anderen Handy: Es darf keine Antwort kommen.
+    - `wlan an` bei beendetem Server: Das Modem muss anbleiben, ein Fang noch per SMS kommen. Dann den Server starten: Modem aus, Fang und Chips stehen mit der richtigen Zeit in der Web-App.
+    - Einmal echt: Router aus oder Falle außer Reichweite tragen. Antenne des HATs abziehen: Meldet die Konsole „Noch kein Mobilfunknetz“, und geht es danach von selbst weiter?
+    - Liest der Chipleser, während das Modem sendet (Reichweite mit und ohne)? Schafft der USB-A-Ausgang der Akkuplatte die Stromspitzen, ohne dass der ESP32 neu startet?
+
 ## Moduldaten (gemessen)
 
 Aus der Inbetriebnahme, siehe [09](09-testbox.md).
@@ -479,6 +490,7 @@ Fallenserver ([`server/`](../server/README.md)) auf dem Mac, Falle mit `firmware
 | 23.12.2026 | Steckbrett, `verbindungstest` 1.2.1, FK-134H mit TXD (Pin 5) über BAT85 und 10 kΩ an GPIO 12, ESP32 am Mac, Konsole mitgeschrieben | – (Server lief nicht) | Chipleser am echten Modul (Schritt 30) | **Signal sauber:** 9 Lesungen, 0 Prüfsummenfehler, Testchip 901 021000239915, Pakete mit 30 Bytes von 02 bis 03, Prüfsumme und invertierte Prüfsumme von Hand nachgerechnet und richtig. 2 Bytes außerhalb der Pakete, vermutlich vom Einschalten | 2 Sichtungen warten auf den Server. Offen: Anzeige am Handy, Spannung am Knoten, Reichweite mit Kamera und Livebild. Kamera beim Start nicht gefunden (0x105) |
 | 23.12.2026 | wie oben, danach Fallenserver gestartet, Terminal des Servers | – | Chipnummer bis zum Server (Schritt 30) | **geht:** die zwei wartenden Sichtungen kamen nach dem Start des Servers nach (vor 9 und vor 8 min gelesen), eine neue Lesung wurde sofort gemeldet, alle 901 021000239915 | Offen: Anzeige am Handy und Zeit bis dahin. Danach riss die Verbindung einmal ab (`ConnectionResetError` im Terminal; das USB-Kabel zum Mac war danach ab, vermutlich umgesteckt), die Falle verband sich von selbst wieder. Der Server zeigt solche Abbrüche jetzt nicht mehr als Fehler |
 | 23.12.2026 | wie oben, nach dem Umstecken des ESP32 | – | Aussetzer: keine Chipnummer am ESP32 | ca. 11:43 bis 11:50 Uhr kein Paket an GPIO 12, obwohl das Modul selbst Lesungen anzeigte (Angabe des Entwicklers). Danach wieder eine saubere Lesung bis zum Server, 0 Prüfsummenfehler | Ursache nicht gefunden, vermutlich Wackelkontakt an TXD oder GND auf dem Steckbrett. Gleichzeitig ca. 4 min kein WLAN trotz −47 dBm, nach einem Neustart des ESP32 sofort wieder da. `chip` zeigt „Leitung High“ auch bei abgezogenem Kabel |
+| 23.12.2026 | Firmware 1.3.0, Ersatzweg per SMS, nachgebildetes A7670E am Rechner | – | WLAN weg, Fang und Chip per SMS, `status`, WLAN zurück mit und ohne Server, SIM fehlt, Netz weg, SMS abgelehnt oder unbestätigt, SMS-Grenze, Modem startet von selbst neu | alles geht im Nachbau, 46 neue Tests, baut für Steckbrett und Platine | nur Prüfung der Software, **am echten Modem noch nicht gelaufen** (Schritt 37) |
 | 23.12.2026 | Simulator mit `--kamera-defekt` (Anlass: Kamera beim Start nicht gefunden, 0x105) | Chromium ohne Bildschirm | Livebild und Foto ohne Kamera | gefunden und behoben: Der Server ließ das Livebild trotz Fehlermeldung der Falle weiterlaufen, am Handy hätte bis zu 2 min „Warte auf das nächste Bild …“ gestanden. Jetzt steht dort sofort, dass die Kamera gerade nicht geht | nur Prüfung der Software, am Steckbrett mit abgezogener Kamera ansehen (Schritt 29) |
 
 ## Kastenfalle: Testbox
