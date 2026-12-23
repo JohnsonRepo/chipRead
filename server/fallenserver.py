@@ -1074,6 +1074,12 @@ class Server(http.server.ThreadingHTTPServer):
     daemon_threads = True
     allow_reuse_address = True
 
+    def handle_error(self, request, client_address) -> None:
+        # Falle ohne Strom oder Handy aus dem WLAN: Die Verbindung reißt ab, während der Server auf die
+        # nächste Anfrage wartet. Das ist normal, die Gegenseite baut sie neu auf. Alles andere zeigen.
+        if not isinstance(sys.exc_info()[1], (ConnectionError, TimeoutError)):
+            super().handle_error(request, client_address)
+
 
 def starten(zentrale: Zentrale, port: int, adresse: str = "") -> Server:
     handler = type("AnfrageMitZentrale", (Anfrage,), {"zentrale": zentrale})
