@@ -5,9 +5,13 @@
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import http.client
+import io
 import json
+import socket
+import struct
 import sys
 import tempfile
 import threading
@@ -641,6 +645,35 @@ class TestSimulator(Basis):
         t.join(5)
         texte = [e["text"] for e in self.zustand(cookie)["ereignisse"]]
         self.assertTrue(any(x.startswith("Livebild gestartet nach") for x in texte), texte)
+
+
+class TestVerbindungsabbruch(Basis):
+    def ausgabe(self, fehler: Exception) -> str:
+        puffer = io.StringIO()
+        with contextlib.redirect_stderr(puffer):
+            try:
+                raise fehler
+            except Exception:
+                self.server.handle_error(None, ("127.0.0.1", 1))
+        return puffer.getvalue()
+
+    def test_abbruch_wird_nicht_als_fehler_gezeigt(self) -> None:
+        self.assertEqual(self.ausgabe(ConnectionResetError(54, "Connection reset by peer")), "")
+        self.assertEqual(self.ausgabe(BrokenPipeError()), "")
+
+    def test_andere_fehler_bleiben_sichtbar(self) -> None:
+        self.assertIn("ValueError", self.ausgabe(ValueError("kaputt")))
+
+    def test_harter_abbruch_zwischen_zwei_anfragen(self) -> None:
+        puffer = io.StringIO()
+        with contextlib.redirect_stderr(puffer):
+            s = socket.create_connection(self.server.server_address[:2], timeout=5)
+            s.sendall(b"GET / HTTP/1.1\r\nHost: x\r\n\r\n")
+            self.assertTrue(s.recv(100))
+            s.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("ii", 1, 0))
+            s.close()                      # schickt RST statt FIN, wie nach einem Stromausfall
+            time.sleep(0.5)
+        self.assertEqual(puffer.getvalue(), "")
 
 
 class TestPaket(unittest.TestCase):

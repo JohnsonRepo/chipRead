@@ -114,7 +114,7 @@ Den Schlüssel der Kopplung legt der Simulator in `~/.chipread/simulator-<id>.to
 python3 -m unittest discover -s server -v
 ```
 
-65 Tests. Sie brauchen das Programm `openssl` (bei macOS dabei), starten einen Server auf einem freien Port mit eigenem Ordner im Temp-Verzeichnis und prüfen:
+68 Tests. Sie brauchen das Programm `openssl` (bei macOS dabei), starten einen Server auf einem freien Port mit eigenem Ordner im Temp-Verzeichnis und prüfen:
 
 - Web: Anmeldung, Sperre nach Fehlversuchen, lange Abfrage
 - Kopplung: Zulassen, Ablehnen, fremde Anfrage, verlorene Antwort, Neustart

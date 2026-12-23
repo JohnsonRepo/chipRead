@@ -86,9 +86,10 @@ R("R1", "10k", "Q1_G", "GND", B)
 teil("D1", "Diode:SMAJ10A", "SMAJ10A", "Diode_SMD:D_SMA", {"1": "VBAT", "2": "GND"}, B,
      "SMAJ10A", "Littelfuse", "TVS-Diode 10 V unidirektional")
 teil("C1", "Device:C_Polarized", "100uF 25V", "Capacitor_SMD:CP_Elec_6.3x7.7",
-     {"1": "VBAT", "2": "GND"}, B, "EEE-FK1E101P", "Panasonic", "Elko 100 µF 25 V")
-teil("D2", "Diode:SS34", "SS34", "Diode_SMD:D_SMA", {"1": "VBAT", "2": "VBUS"}, B,
-     "SS34", "onsemi", "Schottky 40 V 3 A, USB speist VBAT (Tischbetrieb)")
+     {"1": "VBAT", "2": "GND"}, B, "EEE-FK1E101XP", "Panasonic", "Elko 100 µF 25 V")  # XP = 6,3 × 7,7 mm, P wäre 8 × 6,2 (PCBWay 19.12.2026)
+# SMA-Schottky: das SS34 von onsemi ist SMC und passt nicht auf D_SMA (PCBWay 19.12.2026)
+teil("D2", "Diode:SS34", "MBRA340T3G", "Diode_SMD:D_SMA", {"1": "VBAT", "2": "VBUS"}, B,
+     "MBRA340T3G", "onsemi", "Schottky 40 V 3 A, USB speist VBAT (Tischbetrieb)")
 R("R2", "1M", "VBAT", "VBAT_ADC", B, beschreibung="Akkuteiler oben")
 R("R3", "330k", "VBAT_ADC", "GND", B, beschreibung="Akkuteiler unten")
 C("C2", "100nF", "VBAT_ADC", "GND", B)
@@ -411,8 +412,8 @@ teil("J14", "Connector_Generic:Conn_01x06", "RESERVE", HDR.format(n=6),
 B = "Hubmagnet"
 teil("J3", "Connector:Screw_Terminal_01x02", "HUBMAGNET", MKDS2, {"1": "VBAT", "2": "MAG_K"}, B,
      "1729128", "Phoenix Contact", "Hubmagnet 6 V (1 = +, 2 = geschaltet)")
-teil("D4", "Diode:SS34", "SS34", "Diode_SMD:D_SMA", {"1": "VBAT", "2": "MAG_K"}, B,
-     "SS34", "onsemi", "Freilaufdiode")
+teil("D4", "Diode:SS34", "MBRA340T3G", "Diode_SMD:D_SMA", {"1": "VBAT", "2": "MAG_K"}, B,
+     "MBRA340T3G", "onsemi", "Freilaufdiode")
 teil("Q7", "Transistor_FET:AO3400A", "AO3400A", SOT23, {"1": "MAG_G", "2": "GND", "3": "MAG_K"}, B,
      "AO3400A", "Alpha & Omega", "Hubmagnet (zwei parallel)")
 teil("Q8", "Transistor_FET:AO3400A", "AO3400A", SOT23, {"1": "MAG_G", "2": "GND", "3": "MAG_K"}, B,

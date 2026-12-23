@@ -1,6 +1,6 @@
 # Verbindungstest (Falle ↔ Server ↔ Handy, Stufe 1 über WLAN)
 
-Diese Testfirmware verbindet den ESP32 über WLAN mit dem Fallenserver ([`server/`](../../server/README.md)). Das Handy steuert die Falle über die Web-App des Servers: Livebild, Foto, Ping und Auslösen. Ein Chipleser WL-134/ZC-134 meldet gelesene Chipnummern an die Web-App. **Auslösen ist nur simuliert**, es hängt kein Hubmagnet daran.
+Diese Testfirmware verbindet den ESP32 über WLAN mit dem Fallenserver ([`server/`](../../server/README.md)). Das Handy steuert die Falle über die Web-App des Servers: Livebild, Foto, Ping und Auslösen. Ein Chipleser FK-134H (oder WL-134/ZC-134) meldet gelesene Chipnummern an die Web-App. **Auslösen ist nur simuliert**, es hängt kein Hubmagnet daran.
 
 Plan in [`docs/15`](../../docs/15-steuerplatine.md#verbindung-zur-falle-stufe-1-wlan), Testablauf in [`docs/06`](../../docs/06-testplan.md) Schritt 29. Stufe 2 nimmt denselben Weg über das A7670E (LTE) und einen Server im Internet.
 
@@ -12,17 +12,19 @@ Plan in [`docs/15`](../../docs/15-steuerplatine.md#verbindung-zur-falle-stufe-1-
 - Der Taster **BOOT** des Boards meldet einen Fang (Test des Alarms).
 - Der Chipleser ist optional, siehe unten.
 
-## Chipleser WL-134 / ZC-134
+## Chipleser FK-134H
 
-Das gekaufte Lesemodul ist der Übergang, bis die Steuerplatine mit dem EM4095 da ist. Es hängt an **GPIO 12** (Leiste links, Nr. 18). Auf der Platine ist das derselbe Pin (`LESER_RX`). Schaltplan mit Kamera, Modem und Leser: [`hardware/schaltplan_vortest.svg`](../../hardware/schaltplan_vortest.svg).
+Das gekaufte Lesemodul ist der Übergang, bis die Steuerplatine mit dem EM4095 da ist. Seit 23.12.2026 ist es das FK-134H (liest laut Entwickler mit der neuen Antenne viel besser), das ZC-134 bleibt Ersatz. Beide geben dasselbe 30-Byte-Paket aus, die Firmware ist gleich. Es hängt an **GPIO 12** (Leiste links, Nr. 18). Auf der Platine ist das derselbe Pin (`LESER_RX`). Schaltplan mit Kamera, Modem und Leser: [`hardware/schaltplan_vortest.svg`](../../hardware/schaltplan_vortest.svg).
 
-| Lesemodul | nach | Hinweis |
-|---|---|---|
-| GND | GND-Schiene, dazu Akku − | gemeinsame Masse, sonst kommt kein Signal an |
-| VCC (5–9 V) | 8-V-Ausgang der NP-F-Platte über Schalter und Sicherung 0,5 A, oder 9-V-Block | nie der 12-V-Ausgang, kein Wandler, nicht die 5 V des Boards |
-| TXD | BAT85: Ring (Kathode) an TXD, andere Seite an GPIO 12. Dazu 10 kΩ von GPIO 12 nach 3V3 | **nie direkt**: TXD liegt in Ruhe bei ca. 4,5–4,7 V, der ESP32 verträgt 3,6 V |
+| Lesemodul | FK-134H | ZC-134 | nach | Hinweis |
+|---|---|---|---|---|
+| GND | Pin 8 | J1 Stift 1 | GND-Schiene, dazu Akku − | gemeinsame Masse, sonst kommt kein Signal an |
+| VCC (5–9 V) | Pin 9 | J1 Stift 2 | 8-V-Ausgang der NP-F-Platte (Stecker 5,5 × 2,1 mm) über Schalter und Sicherung 0,5 A, oder 9-V-Block | nie der 12-V-Ausgang, kein Wandler, nicht die 5 V des Boards. ESP32 und Modem können am selben Akku hängen ([docs/15](../../docs/15-steuerplatine.md#vortest-auf-dem-steckbrett-seit-10122026), „Ein Akku für alles“) |
+| TXD | Pin 5 | J1 Stift 4 | BAT85: Ring (Kathode) an TXD, andere Seite an GPIO 12. Dazu 10 kΩ von GPIO 12 nach 3V3 | **nie direkt**: TXD liegt in Ruhe bei ca. 4,5–4,7 V, der ESP32 verträgt 3,6 V |
 
-1. Beim ZC-134 ist nicht beschriftet, welches Ende von J1 Stift 1 ist. Vorher stromlos bestimmen ([Tischtest](../tischtest/README.md#verdrahtung)), verpolt geht das Modul kaputt.
+Die Nummern der beiden Module nicht verwechseln: 8 V auf Pin 2 (Antenne) können das FK-134H zerstören. Am FK-134H gehören dazu die Antenne an Pin 1 und 2, 2,2 nF und der Trimmer bis 120 pF parallel von Pin 2 nach Pin 8, 10 Ω vor Pin 9 und 1000 µF an Pin 9/8 ([docs/12](../../docs/12-napfstation.md#kondensatoren-einlöten)).
+
+1. FK-134H: Pin 1 ist am Pfeil „→ 1“, vor dem Einschalten Pin 8 und 9 auf eine Lötbrücke prüfen. Beim ZC-134 ist nicht beschriftet, welches Ende von J1 Stift 1 ist. Vorher stromlos bestimmen ([Tischtest](../tischtest/README.md#verdrahtung)), verpolt geht das Modul kaputt.
 2. Alles verdrahten, GPIO 12 noch offen lassen. ESP32 und Modul einschalten und zwischen Diode und 10 kΩ gegen GND messen: ca. 3,3 V. Erst dann an GPIO 12 stecken.
 3. `chip roh an` in der Konsole, Testchip senkrecht zur Antennenfläche an die Mitte der Antenne halten: Es kommen 30 Bytes, dann „Chip gelesen“, die LED blitzt weiß, und die Nummer steht in der Web-App.
 4. Antenne mindestens 30 cm weg von Steckbrett, Kamera, Mac und Netzteilen und nicht auf Metall (Schätzwert, ausprobieren).
@@ -31,7 +33,7 @@ Das gekaufte Lesemodul ist der Übergang, bis die Steuerplatine mit dem EM4095 d
 
 **Was gemeldet wird:** Lesungen eines Chips mit weniger als 30 s Pause zählen als eine Sichtung. Die erste Lesung geht sofort an den Server, weitere höchstens alle 10 s als Nachtrag. Ohne Verbindung warten die letzten 16 Sichtungen im Arbeitsspeicher und gehen später mit ihrem Alter hinaus. Ein Neustart verliert sie, die Fallen-Firmware muss sie speichern.
 
-**Leser und Kamera gleichzeitig:** Das WL-134 sendet, solange es Strom hat. Für die Falle gilt: Livebild und Chiplesen nie gleichzeitig. Am Steckbrett geht beides zugleich, das ist zum Vergleichen gedacht (Bild und Reichweite mit und ohne den anderen).
+**Leser und Kamera gleichzeitig:** Das Lesemodul sendet, solange es Strom hat. Für die Falle gilt: Livebild und Chiplesen nie gleichzeitig. Am Steckbrett geht beides zugleich, das ist zum Vergleichen gedacht (Bild und Reichweite mit und ohne den anderen).
 
 Mit dem EM4095 ändert sich nur `src/leser.cpp` (Auswertung von DEMOD_OUT im ESP32), alles andere bleibt. Bis dahin hält die Firmware auf der Platine den EM4095 aus und erwartet ein fertiges Modul an J10 (Lötbrücke JP1 auf 2-3).
 

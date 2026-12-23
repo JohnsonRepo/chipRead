@@ -27,7 +27,7 @@ ALLGEMEIN = {
     "AO3400A": "N-MOSFET 30 V 5,7 A, Logikpegel (IR-Strahler, Lichtschranken, Hubmagnet)",
     "2N7002LT1G": "N-MOSFET 60 V 0,3 A (SHD-Treiber, Leuchtring, Kamera-3,3 V)",
     "AO3401A": "P-MOSFET -30 V -4 A, Logikpegel (Sensorschiene, Kamera-3,3 V)",
-    "SS34": "Schottky 40 V 3 A (USB-Einspeisung, Freilauf Hubmagnet)",
+    "MBRA340T3G": "Schottky 40 V 3 A, SMA (USB-Einspeisung, Freilauf Hubmagnet)",
 }
 THT = ("TerminalBlock", "Connector_JST", "Connector_PinHeader", "Capacitor_THT", "MountingHole")
 
