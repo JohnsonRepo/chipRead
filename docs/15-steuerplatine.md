@@ -367,7 +367,7 @@ Aufbau in zwei Stufen. **Stufe 1 (gebaut 14.12.2026):** im eigenen WLAN, Server 
 Gebaut:
 
 - **Fallenserver** [`server/fallenserver.py`](../server/README.md), nur Python-Standardbibliothek, Port 8090, Bonjour `_chipread-falle._tcp`. Web-App (`server/web/`) auf Deutsch, für das Handy, hell und dunkel, ohne fremde Dateien. Passwort nur als Hash, Sitzung 30 Tage, Sperre nach 10 Fehlversuchen. Neue Fallen erscheinen in der Web-App und werden mit „Zulassen“ gekoppelt; ihr Schlüssel liegt beim Server nur als Hash. Das Livebild endet nach 60 s (verlängerbar) oder wenn 30 s niemand zuschaut. Bilder nur im Arbeitsspeicher (das letzte je Falle).
-- **Simulator** `server/simulator.py`: Falle ohne ESP32 mit Testbildern, damit sich die Web-App auf beiden Handys ausprobieren lässt. 58 Tests (`python3 -m unittest discover -s server`).
+- **Simulator** `server/simulator.py`: Falle ohne ESP32 mit Testbildern, damit sich die Web-App auf beiden Handys ausprobieren lässt. 69 Tests (`python3 -m unittest discover -s server`).
 - **Testfirmware** [`firmware/verbindungstest`](../firmware/verbindungstest/README.md) (Env `vortest`, `platine`, `native`): WLAN (Daten mit `wlan_einrichten.py` der Teststation), Server per Bonjour oder fest eingetragen, Kopplung, lange Abfrage, Livebild und Foto vom OV7670 als JPEG, Ping, Auslösen **nur simuliert** (LED blinkt rot), Fang-Ereignis mit dem Taster BOOT. HTTP und Textformat in `lib/verbindung`, Chipsichtungen in `lib/sichtungen`, Kopf der Firmware-Pakete in `lib/firmwarepaket`, zusammen 27 Tests am Mac. Kameracode aus `firmware/livetest`.
 - Protokoll der Falle: Text mit `name=wert` je Zeile über HTTP/1.1 (Tabelle in `server/README.md`), damit es auf dem ESP32 und später über `AT+CIPSEND` einfach bleibt.
 
@@ -383,6 +383,17 @@ Geprüft (14.12.2026): Server und Simulator mit den Tests und im eingebauten Bro
 - **Web-App:** letzte Nummer groß über dem Bild, Herkunft aus den ersten drei Ziffern, Name je Nummer für alle Fallen, die letzten 10 Lesungen. Der Server speichert die letzten 500 Sichtungen und die Namen in `~/.chipread/fallenserver`, nicht im Repo, und fragt keine Register ab.
 - **Geprüft:** Tests (Server 36, Firmware 22) und die Web-App im eingebauten Browser mit dem Simulator (Breite 390 und 320, hell und dunkel, auch während des Livebilds). **Am Steckbrett mit echtem Modul noch nicht** (`docs/06` Schritt 30).
 - **Noch offen für die Falle:** Leser und Kamera abwechselnd (GPIO 11 schaltet auf der Platine das Feld), eine Lesung löst hier nichts aus (Regeln in `docs/08`).
+
+### Oberfläche für die Vereinsmitglieder (22.12.2026)
+
+**Vorgabe des Entwicklers:** erst einmal bei der Web-App bleiben, aber die Oberfläche für die Falle neu machen. Die späteren Nutzer kennen sich mit der Technik nicht aus, alles muss einfach verständlich sein. Bis dahin war sie eine Messoberfläche (dBm, kB/s, Ping, Protokoll), und ob es der Falle gut geht, musste man sich zusammenreimen.
+
+- **Eine Aussage oben:** „Falle ist bereit“, „Die Falle ist zu!“, „Falle ist nicht bereit“ mit Grund oder „Keine Verbindung zur Falle“, jeweils mit dem, was zu tun ist. Vier Bereiche: Falle, Katzen, Verlauf, Hilfe. Alles Technische steht unter Hilfe → Technik. Beschreibung in [`server/README.md`](../server/README.md#am-handy).
+- **Ein Fang geht nicht verloren:** Der Server speichert ihn, bis jemand „Die Falle ist wieder leer“ tippt oder die Falle wieder scharf ist. Vorher stand er nur in der Ereignisliste im Arbeitsspeicher.
+- **Tür schließen nur mit Blick ins Livebild** und mit Nachfrage. Der Befehl verfällt nach 30 s, wenn die Falle ihn nicht abholt. Vorher hätte er beliebig lange gewartet und die Tür später ohne Aufsicht fallen lassen.
+- **Die Web-App behauptet nichts, was die Falle nicht meldet.** Die Testfirmware kennt weder Tür noch Schalter noch Akku, dort steht nur „Falle ist verbunden“ und „Testversion“. **Die Fallen-Firmware muss `scharf`, `tuer`, `betrieb`, `akku` und `hinweis` melden** (Tabelle in `server/README.md`), der Simulator macht es vor.
+- **Geprüft:** 65 Servertests und die Web-App in Chromium mit dem Simulator (Breite 390 und 320, hell und dunkel, große Schrift): Fang, Tür schließen und belegt, Name, mehrere Fallen, Neustart des Servers, Handy ohne Netz. **Auf echten Handys, mit der Testfirmware und mit Vereinsmitgliedern noch nicht** (`docs/06` Schritt 36).
+- **Offen:** Die Hilfe „Falle aufstellen“ folgt der geplanten Bedienung in `docs/10` (Akku, AUTO/FUNK, Knopf mit Leuchtring), an der fertigen Falle prüfen. Grenzen für Akku (25 und 10 %) und Empfang sind Startwerte. Bildgröße für LTE neu festlegen (640 × 480 schafft dort nur 0,58 Bilder/s). Alle Handys teilen sich ein Passwort, auch für den Bereich Technik.
 
 ### Updates über den Server (17.12.2026)
 

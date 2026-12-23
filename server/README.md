@@ -20,7 +20,7 @@ python3 server/fallenserver.py
 ```
 
 - Beim ersten Start fragt der Server nach einem **Passwort für die Web-App** (mindestens 8 Zeichen, wird nicht angezeigt). Gespeichert wird nur ein Hash (PBKDF2). Neues Passwort: `--passwort`, dabei werden alle Handys abgemeldet.
-- Daten liegen in `~/.chipread/fallenserver/fallenserver.json`, also außerhalb des Repos: Passwort-Hash, Sitzungen, gekoppelte Fallen (deren Schlüssel nur als Hash), die letzten 500 Chipsichtungen und die Namen der Katzen. Bilder speichert der Server nicht, er hält nur das letzte Bild jeder Falle im Arbeitsspeicher.
+- Daten liegen in `~/.chipread/fallenserver/fallenserver.json`, also außerhalb des Repos: Passwort-Hash, Sitzungen, gekoppelte Fallen (deren Schlüssel nur als Hash), die letzten 500 Chipsichtungen, die Namen der Katzen und die letzten 200 Fänge. Bilder speichert der Server nicht, er hält nur das letzte Bild jeder Falle im Arbeitsspeicher.
 - Port 8090 (`--port`). Der Server meldet sich per Bonjour als `_chipread-falle._tcp`, so findet ihn die Falle von selbst (`--ohne-bonjour` schaltet das ab).
 - **macOS-Firewall:** Beim ersten Start fragt macOS eventuell, ob Python eingehende Verbindungen annehmen darf. Ohne „Erlauben“ erreichen Handy und Falle den Server nicht.
 - Beim Start zeigt der Server die Adresse für das Handy, z. B. `http://192.168.1.20:8090`. Android-Handys kennen oft keine `.local`-Namen, deshalb die IP-Adresse nehmen.
@@ -31,23 +31,38 @@ python3 server/fallenserver.py
 
 1. Im gleichen WLAN die angezeigte Adresse öffnen und mit dem Passwort anmelden. Die Anmeldung gilt 30 Tage.
 2. Optional als Symbol auf den Startbildschirm legen: iPhone in Safari über „Teilen“ und „Zum Home-Bildschirm“, Android in Chrome über das Menü und „Zum Startbildschirm hinzufügen“. Über HTTP ist das nur ein Lesezeichen mit Symbol. Eine echte installierte Web-App mit Mitteilungen (Web Push) braucht HTTPS, das kommt mit Stufe 2.
-3. Meldet sich eine neue Falle an, erscheint oben eine gelbe Karte. Mit „Zulassen“ wird die Falle gekoppelt.
+3. Meldet sich eine neue Falle an, erscheint „Neue Falle gefunden“. Mit „Ja, hinzufügen“ wird die Falle gekoppelt.
 
-Je Falle zeigt die Web-App:
+Die Web-App ist für Vereinsmitglieder gedacht, die sich mit der Technik nicht auskennen (Vorgabe 22.12.2026). Deshalb stehen in den vier Bereichen unten keine Messwerte und keine Fachwörter. Alles, was man nur zum Einrichten und Testen braucht, steht getrennt davon unter **Hilfe → Technik**.
 
-| Knopf | Was passiert |
+| Bereich | Was dort steht |
 |---|---|
-| Livebild | Die Falle schickt Bilder, bis „Stoppen“ gedrückt wird, 60 s um sind oder 30 s lang niemand zuschaut (Seite im Hintergrund, Handy gesperrt). Größe 320 × 240 oder 640 × 480, umschaltbar, während es läuft. Unter dem Bild stehen Bilder/s und kB/s. |
-| Foto | Ein Bild in der gewählten Größe |
-| Ping | Die Falle antwortet sofort. Die Zeit vom Tippen bis zur Antwort steht unter „Ereignisse“. |
-| Auslösen (Test) | **Im Test nur simuliert:** Die Falle meldet, dass sie ausgelöst hätte. Die LED blinkt rot. Ein Hubmagnet hängt nicht daran. Die echte Firmware prüft vorher die Türschranke T. |
-| Befehle und Verbindung | Die letzten Befehle mit Zustand und Zeit, dazu die Werte der Falle (WLAN-Empfang, Laufzeit, Kamera) und „Falle entkoppeln“ |
+| **Falle** | Oben in einem Satz, wie es der Falle geht (Tabelle unten). Darunter der Blick in die Falle (Livebild oder Foto), die zuletzt erkannte Katze und Akku, Tür, Schalter und Empfang in Worten. Bei mehreren Fallen wählt man oben eine aus. |
+| **Katzen** | Alle Katzen, deren Chip gelesen wurde, die letzte zuerst. Antippen: Name geben, Nummer kopieren, Hinweis auf TASSO und FINDEFIX. Der Name gilt für alle Fallen. |
+| **Verlauf** | Fänge und Chiplesungen nach Tagen |
+| **Hilfe** | Falle aufstellen, was bei einem Fang zu tun ist, was der Chip sagt, keine Verbindung, Symbol auf dem Startbildschirm, Handy abmelden |
 
-**Chip:** Über dem Bild steht die zuletzt gelesene Chipnummer mit Zeit und Herkunft (die ersten drei Ziffern: Land oder Hersteller). Das Feld ist 15 s lang grün. Mit „Name geben“ bekommt die Nummer einen Namen, er gilt für alle Fallen und erscheint bei jeder weiteren Lesung. Antippen markiert die ganze Nummer, kopiert werden 15 Ziffern ohne Leerzeichen. Darunter stehen die letzten 10 Lesungen der Falle. Über die Konsole oder den Simulator nachgemachte Lesungen tragen den Zusatz „Test“.
+**Lage der Falle.** Der Server leitet sie her (`_lage()` in `fallenserver.py`), die Web-App zeigt sie mit Farbe, Zeichen und Text:
 
-**Update:** Liegt eine neuere Firmware für das Gerät dieser Falle bereit, erscheint oben in der Karte „Update … liegt bereit“. Wie sie dorthin kommt, steht unter [Firmware-Updates](#firmware-updates).
+| Lage | Anzeige | Wann |
+|---|---|---|
+| `fang` | rot, „Die Falle ist zu!“ mit den nächsten drei Schritten | nach dem Ereignis `fang`, bis jemand „Die Falle ist wieder leer“ tippt oder die Falle wieder scharf ist. Steht in der Datei, ein Neustart des Servers vergisst sie nicht. Auf allen anderen Seiten erscheint oben ein roter Balken. |
+| `bereit` | grün, „Falle ist bereit“ | die Falle meldet `scharf=ja` |
+| `startet` | gelb, „Falle ist gleich bereit“ | `scharf=gleich` (60 s nach dem Knopf) |
+| `aus` | gelb, „Falle ist nicht bereit“ mit Grund (`hinweis`) | `scharf=nein` |
+| `getrennt` | grau, „Keine Verbindung zur Falle“, nach 5 min die Bitte hinzufahren | 40 s kein Kontakt |
+| `update` | weiß, „Falle wird aktualisiert“ | Update läuft |
+| `unbekannt` | weiß, „Falle ist verbunden“, Testversion | die Falle meldet `scharf` nicht. So ist es bei `firmware/verbindungstest`. |
 
-Ereignisse der Falle, z. B. ein Fang (Taster BOOT am Steckbrett), stehen unten in der Liste. Ein Fang erscheint rot. Mitteilungen aufs gesperrte Handy gibt es in Stufe 1 nicht, dafür ist später die SMS da.
+Erreicht das Handy den Server nicht, steht dort „Dein Handy ist nicht verbunden“. Ein altes „bereit“ bleibt dann nicht stehen.
+
+**Livebild und Tür schließen:** Das Livebild läuft 2 min oder endet, wenn 30 s niemand zuschaut. Der Knopf „Tür jetzt schließen“ erscheint **nur, solange das Livebild läuft**, und fragt noch einmal nach. Kommt der Befehl nicht innerhalb von 30 s bei der Falle an, verfällt er, damit die Tür nicht später fällt, wenn niemand mehr hinsieht. **Mit der Testfirmware ist das Auslösen nur simuliert:** Die LED blinkt rot, ein Hubmagnet hängt nicht daran. Die Web-App sagt das dazu.
+
+**Keine Mitteilungen:** Aufs gesperrte Handy kommt in Stufe 1 nichts, die Hilfe weist darauf hin. Dafür ist später die SMS da.
+
+**Technik** (Hilfe → „Technik“): je Falle Messwerte, Ping, Auslösen ohne Bild, Update, Name ändern, Falle entfernen, letzte Befehle mit Zeiten. Dazu für dieses Handy die Bildgröße (Standard 640 × 480) und „Messwerte unter dem Bild zeigen“ (Bilder/s, kB/s), das Protokoll mit allen Ereignissen seit dem Start des Servers und die Firmware-Pakete.
+
+Die Dateien: `web/app.js` (einfache Ansichten), `web/technik.js` (Technik), `web/basis.js` (gemeinsame Hilfen), `web/stil.css`. Kein Framework, keine fremden Dateien.
 
 ## Firmware-Updates
 
@@ -71,8 +86,8 @@ python3 server/firmware_paket.py schluessel
    python3 server/firmware_paket.py packen --bauen
    ```
 
-3. In der Web-App ganz unten „Firmware“ aufklappen und die Datei aus `firmware/verbindungstest/updates` hochladen. Der Server behält je Gerät das letzte Paket.
-4. Bei der Falle auf „Update starten“ tippen. Solange sie lädt, sind die anderen Knöpfe gesperrt, „Abbrechen“ geht bis zum Neustart.
+3. In der Web-App unter Hilfe → Technik → „Firmware“ die Datei aus `firmware/verbindungstest/updates` hochladen. Der Server behält je Gerät das letzte Paket.
+4. Dort bei der Falle auf „Update starten“ tippen. Solange sie lädt, sind die anderen Knöpfe gesperrt, „Abbrechen“ geht bis zum Neustart.
 
 Die Falle prüft Signatur, Gerät und Version selbst. Antwortet der Server der neuen Firmware nicht innerhalb von 5 min, startet wieder die alte, und die Web-App zeigt „Gescheitert“. Der Server kann eine falsche Signatur nicht erkennen, er hat keinen Schlüssel: So ein Paket lehnt erst die Falle ab.
 
@@ -86,7 +101,8 @@ python3 server/simulator.py
 
 - `--server http://192.168.1.20:8090` nimmt einen Server auf einem anderen Rechner.
 - `--fps 2` stellt die Bilder pro Sekunde ein.
-- `--fang-nach 60` meldet nach 60 s einen Fang.
+- `--fang-nach 60` meldet nach 60 s einen Fang, mit `--leeren-nach 60` ist die Falle 60 s später wieder scharf.
+- Er meldet wie die spätere Fallen-Firmware auch Tür, Schalter und Akku. `--akku 15`, `--funk`, `--hinweis "Türschranke verdeckt"` (nicht scharf, mit Grund) und `--tuer-belegt` (die Tür fällt nicht) und `--kamera-defekt` (Livebild und Foto scheitern) zeigen die übrigen Fälle. `--steckbrett` lässt das alles weg wie `firmware/verbindungstest`.
 - `--chip-nach 10` meldet nach 10 s (bis 25 s später) einen Chip, mit `--chip 999000000000002` einen bestimmten.
 - `--version 1.0.0` gibt sich als ältere Firmware aus, ein hochgeladenes Paket für das Steckbrett ist dann ein Update. Der Simulator lädt und prüft es wie die Falle (samt Signatur, wenn dein Schlüssel da ist) und stellt den Neustart nach. Mit `--geraet platine` spielt er die Steuerplatine, mit `--update-scheitert` den Rückfall.
 
@@ -98,7 +114,7 @@ Den Schlüssel der Kopplung legt der Simulator in `~/.chipread/simulator-<id>.to
 python3 -m unittest discover -s server -v
 ```
 
-58 Tests. Sie brauchen das Programm `openssl` (bei macOS dabei), starten einen Server auf einem freien Port mit eigenem Ordner im Temp-Verzeichnis und prüfen:
+69 Tests. Sie brauchen das Programm `openssl` (bei macOS dabei), starten einen Server auf einem freien Port mit eigenem Ordner im Temp-Verzeichnis und prüfen:
 
 - Web: Anmeldung, Sperre nach Fehlversuchen, lange Abfrage
 - Kopplung: Zulassen, Ablehnen, fremde Anfrage, verlorene Antwort, Neustart
@@ -106,7 +122,10 @@ python3 -m unittest discover -s server -v
 - Chip: erste Lesung und Nachtrag, doppelte und verspätete Meldungen, Namen, Neustart, ungültige Nummern
 - Firmware-Pakete: Aufbau, Signatur, Rechte des privaten Schlüssels, Prüfungen vor dem Signieren
 - Updates: Freigabe, falsches Gerät, ältere Version, fremde Signatur, Abbruch, verlorener Befehl, Rückfall, Neustart des Servers mittendrin
+- Lage der Falle, Fang bis zur Bestätigung (auch über einen Neustart), Fang während des Livebilds, Katzen und Verlauf, Name der Falle, verfallenes Auslösen
 - einmal den ganzen Weg mit dem Simulator
+
+Schneller geht es je Klasse und nebeneinander, z. B. `cd server && python3 -m unittest test_fallenserver.TestLage`.
 
 ## Protokoll der Falle
 
@@ -115,14 +134,26 @@ Die Falle spricht Text mit einer Angabe je Zeile, `name=wert`, über HTTP/1.1 mi
 | Anfrage | Körper | Antwort |
 |---|---|---|
 | `POST /falle/anmelden` | `id`, `name`, `anfrage` (Zufallszahl, 16 Hex), `firmware` | `zustand=wartet`, `abgelehnt`, `voll` oder `gekoppelt` mit `token`. Den Schlüssel bekommt nur, wer dieselbe `anfrage` schickt. |
-| `POST /falle/warten` | Werte der Falle (`netz`, `rssi`, `laufzeit`, …). Für Updates: `geraet`, `version`, `updates=ja` | `befehl=keiner`, `live` (mit `nr`, `dauer`, `groesse`), `foto` (mit `nr`, `groesse`), `ping` oder `ausloesen` (mit `nr`), `update` (mit `nr`, `version`). Lange Abfrage: Die Antwort kommt sofort, wenn ein Befehl wartet, sonst nach 25 s. |
+| `POST /falle/warten` | Werte der Falle (`netz`, `rssi`, `laufzeit`, …, höchstens 20). Zustand für die Web-App: siehe unten. Für Updates: `geraet`, `version`, `updates=ja` | `befehl=keiner`, `live` (mit `nr`, `dauer`, `groesse`), `foto` (mit `nr`, `groesse`), `ping` oder `ausloesen` (mit `nr`), `update` (mit `nr`, `version`). Lange Abfrage: Die Antwort kommt sofort, wenn ein Befehl wartet, sonst nach 25 s. |
 | `POST /falle/bild?art=live\|foto` | JPEG (oder PNG) | `weiter=1` oder `weiter=0`, `rest` in s, dazu der nächste Befehl, falls einer wartet |
 | `POST /falle/quittung` | `nr`, `ergebnis`, `text` | `ok=1` |
-| `POST /falle/ereignis` | `art` (z. B. `fang`), `text` | `ok=1` |
+| `POST /falle/ereignis` | `art` (z. B. `fang`), `text`, `alter_ms` (freiwillig: so lange ist es her, falls die Falle keine Verbindung hatte) | `ok=1` |
 | `POST /falle/chip` | `nummer` (15 Ziffern), `tier`, `test`, `lesungen`, `erste_ms` und `letzte_ms` (Alter der ersten und letzten Lesung), `start`, `sichtung`, `leser` | `ok=1`. `start` (Zufallszahl je Start der Falle) und `sichtung` machen die Meldung eindeutig: Noch einmal geschickt, ändert sie den Eintrag, statt einen neuen anzulegen. |
 | `POST /falle/firmware` | `version`, `ab`, `laenge` (höchstens 65536) | dieser Teil des Pakets als Bytes. Ohne Freigabe in der Web-App 409. Aufbau des Pakets: Kopf von `firmware_paket.py` |
 | `POST /falle/update` | `version`, `ergebnis=ok` oder `zurueck`, `text` | `ok=1`. Nach dem Neustart: Die neue Firmware läuft, oder die Falle ist zur alten zurückgekehrt. |
 
+**Zustand für die Web-App (für die Fallen-Firmware, die Testfirmware schickt ihn nicht):** Diese Werte gehören in jede Anfrage `/falle/warten`. Fehlt `scharf`, behauptet die Web-App nichts über die Falle.
+
+| Wert | Bedeutung |
+|---|---|
+| `scharf` | `ja`, `nein` oder `gleich` (die 60 s nach dem Knopf). `ja` beendet auch einen offenen Fang. |
+| `tuer` | `offen` oder `zu` (Türkontakt) |
+| `betrieb` | `auto` oder `funk` (Kippschalter) |
+| `akku` | Ladung in Prozent. Unter 26 warnt die Web-App. |
+| `hinweis` | Grund, warum sie nicht scharf ist, in einfachen Worten, ohne Punkt am Ende, höchstens 120 Zeichen, z. B. `Etwas verdeckt den Sensor an der Tür` |
+
+- **Während des Livebilds** schickt die Falle nur Bilder, kein `/falle/warten`. Einen Fang meldet sie trotzdem sofort als Ereignis, der Server setzt dann selbst `scharf=nein` und `tuer=zu`. Ändert sich etwas anderes (Knopf, Schalter), das Livebild beenden und den neuen Zustand melden.
+- **Quittung von `ausloesen`:** `ok` (Tür ist zu), `belegt` (etwas steht in der Tür, sie bleibt offen) oder `simuliert` (Testfirmware). Bei allem anderen zeigt die Web-App „Die Tür wurde nicht geschlossen“ mit `text`. Nach `ok` folgt das Ereignis `fang`.
 - **401 mit `fehler=unbekannt`:** Der Server kennt die Falle nicht mehr. Sie vergisst dann ihren Schlüssel und koppelt neu.
 - **Neue Anfrage:** Jede Anfrage der Falle beendet ihre ältere lange Abfrage. Die Falle hat nur eine Verbindung; schickt sie etwas anderes, hat sie die Abfrage aufgegeben.
 

@@ -120,7 +120,8 @@ class TestWeb(Basis):
         self.assertEqual(status, 200)
         self.assertIn("default-src 'self'", r.getheader("Content-Security-Policy"))
         self.assertIn(b"app.js", inhalt)
-        self.assertEqual(self.web("GET", "/app.js")[0], 200)
+        for datei in ("/app.js", "/basis.js", "/technik.js", "/stil.css", "/manifest.webmanifest"):
+            self.assertEqual(self.web("GET", datei)[0], 200, datei)
         status, r, inhalt = self.web("GET", "/icon-180.png")
         self.assertEqual((status, inhalt[:8]), (200, b"\x89PNG\r\n\x1a\n"))
         self.assertEqual(self.web("GET", "/api/zustand")[0], 401)
@@ -227,6 +228,25 @@ class TestBefehle(Basis):
         z = self.zustand(cookie)
         self.assertTrue(z["fallen"][0]["online"])
         self.assertEqual(z["fallen"][0]["status"]["netz"], "Simulator")
+
+    def test_kamera_geht_nicht(self) -> None:
+        """Meldet die Falle einen Fehler der Kamera, ist das Livebild sofort zu Ende statt nach dauer."""
+        cookie = self.login()
+        f = self.gekoppelt(cookie)
+        live = {"falle": f.id, "befehl": "live", "dauer": 120}
+        self.web("POST", "/api/befehl", live, cookie)
+        nr = int(f.anfrage_senden("/falle/warten", f.status())[1]["nr"])
+        self.assertTrue(self.zustand(cookie)["fallen"][0]["live"]["aktiv"])
+        f.quittung(nr, "fehler", "Kamera nicht gefunden")
+        z = self.zustand(cookie)["fallen"][0]
+        self.assertFalse(z["live"]["aktiv"])
+        self.assertEqual((z["befehle"][0]["nr"], z["befehle"][0]["ergebnis"]), (nr, "fehler"))
+        # ein neuer Versuch, der noch wartet, bleibt bestehen
+        self.web("POST", "/api/befehl", live, cookie)
+        nr = int(f.anfrage_senden("/falle/warten", f.status())[1]["nr"])
+        self.web("POST", "/api/befehl", live, cookie)
+        f.quittung(nr, "fehler", "Kamera nicht gefunden")
+        self.assertTrue(self.zustand(cookie)["fallen"][0]["live"]["aktiv"])
 
     def test_live_ablauf(self) -> None:
         cookie = self.login()
@@ -454,7 +474,173 @@ class TestChip(Basis):
         self.assertIsNone(f.verbindung)   # sonst läse der Server den Körper als nächste Anfrage
 
 
+class TestLage(Basis):
+    """Zustand der Falle in einem Wort, Fänge, Katzen und Verlauf: das, was die einfachen Ansichten zeigen."""
+    A = "999000000000001"
+
+    def lage(self, cookie: str) -> str:
+        return self.zustand(cookie)["fallen"][0]["lage"]
+
+    def melden(self, f: sim.Falle, **werte) -> None:
+        """Die Falle meldet ihren Zustand und fragt nach Befehlen."""
+        self.assertEqual(f.anfrage_senden("/falle/warten", fs.kv_text({"netz": "WLAN", **werte}))[0], 200)
+
+    def buch(self, cookie: str) -> dict:
+        status, _, inhalt = self.web("GET", "/api/buch", cookie=cookie)
+        self.assertEqual(status, 200)
+        return json.loads(inhalt)
+
+    def test_lage(self) -> None:
+        self.e.warten_falle_s = 0
+        cookie = self.login()
+        f = self.gekoppelt(cookie)
+        self.assertEqual(self.lage(cookie), "getrennt")          # gekoppelt, aber noch nie gemeldet
+        self.melden(f)
+        self.assertEqual(self.lage(cookie), "unbekannt")         # Testfirmware sagt nichts über die Tür
+        for scharf, lage in (("ja", "bereit"), ("gleich", "startet"), ("nein", "aus")):
+            self.melden(f, scharf=scharf)
+            self.assertEqual(self.lage(cookie), lage)
+        self.melden(f, scharf="nein", hinweis="x" * 100)
+        self.assertEqual(self.zustand(cookie)["fallen"][0]["status"]["hinweis"], "x" * 100)
+        self.e.online_s = 0
+        self.assertEqual(self.lage(cookie), "getrennt")
+
+    def test_update_verdeckt_getrennt_nur_kurz(self) -> None:
+        self.e.warten_falle_s = 0
+        cookie = self.login()
+        f = self.gekoppelt(cookie)
+        self.melden(f, scharf="ja")
+        falle = self.z.fallen[f.id]
+        falle.update = {"version": "1.0.0", "zustand": "neustart", "zeit": time.time(), "text": "", "empfangen": 0,
+                        "paket": None, "befehl": None, "versuche": 0}
+        self.e.online_s = 0
+        self.assertEqual(self.lage(cookie), "update")
+        falle.update["zeit"] -= fs.NEUSTART_S
+        self.assertEqual(self.lage(cookie), "getrennt")
+        falle.update.update(zustand="freigegeben", zeit=time.time())   # noch gar nicht geholt
+        self.assertEqual(self.lage(cookie), "getrennt")
+
+    def test_fang_bleibt_bis_zur_bestaetigung(self) -> None:
+        self.e.warten_falle_s = 0
+        cookie = self.login()
+        f = self.gekoppelt(cookie)
+        f.anfrage_senden("/falle/ereignis", fs.kv_text({"art": "fang", "text": "Tür zu", "alter_ms": 600_000}))
+        f.ereignis("fang", "Tür zu")                             # noch einmal gemeldet: derselbe Fang
+        self.assertEqual(len(self.z.speicher.daten["faenge"]), 1)
+        self.anhalten()
+        self.starten()
+        f.schliessen()
+        z = self.zustand(cookie)["fallen"][0]                    # auch nach einem Neustart und ohne Verbindung
+        self.assertEqual((z["lage"], z["online"], z["fang"]["text"]), ("fang", False, "Tür zu"))
+        self.assertAlmostEqual(time.time() - z["fang"]["zeit"], 600, delta=3)
+        self.assertEqual(self.web("POST", "/api/fang-ende", {"falle": "gibtsnicht"}, cookie)[0], 404)
+        self.assertEqual(self.web("POST", "/api/fang-ende", {"falle": f.id})[0], 401)
+        self.assertEqual(self.lage(cookie), "fang")
+        for _ in range(2):                                       # zwei Leute tippen gleichzeitig
+            self.assertEqual(self.web("POST", "/api/fang-ende", {"falle": f.id}, cookie)[0], 200)
+        self.assertEqual(self.lage(cookie), "getrennt")
+        self.assertIsNotNone(self.buch(cookie)["verlauf"][0]["ende"])
+
+    def test_fang_waehrend_des_livebilds(self) -> None:
+        """Im Livebild meldet die Falle keinen Zustand. Ist die Warnung weg, darf nicht das alte „bereit“ stehen."""
+        self.e.warten_falle_s = 0
+        cookie = self.login()
+        f = self.gekoppelt(cookie)
+        self.melden(f, scharf="ja", tuer="offen")
+        f.ereignis("fang", "Tür zu")
+        self.web("POST", "/api/fang-ende", {"falle": f.id}, cookie)
+        self.assertEqual(self.lage(cookie), "aus")
+        self.assertEqual(self.zustand(cookie)["fallen"][0]["status"]["tuer"], "zu")
+
+    def test_fang_endet_wenn_die_falle_wieder_scharf_ist(self) -> None:
+        self.e.warten_falle_s = 0
+        cookie = self.login()
+        f = self.gekoppelt(cookie)
+        self.melden(f, scharf="ja")
+        f.ereignis("fang", "Tür zu")
+        self.melden(f, scharf="nein", tuer="zu")
+        self.assertEqual(self.lage(cookie), "fang")
+        self.melden(f, scharf="ja", tuer="offen")
+        self.assertEqual(self.lage(cookie), "bereit")
+
+    def test_chips_zum_fang(self) -> None:
+        cookie = self.login()
+        f = self.gekoppelt(cookie)
+        f.chip("999000000000003", erste_ms=300_000, letzte_ms=290_000)   # lange vorher, gehört nicht dazu
+        f.chip(self.A, erste_ms=20_000, letzte_ms=10_000)
+        f.ereignis("fang", "Tür zu")
+        f.chip("999000000000002")
+        f.chip(self.A)
+        self.web("POST", "/api/katze", {"nummer": self.A, "name": "Minka"}, cookie)
+        self.assertEqual([(c["nummer"], c["name"]) for c in self.zustand(cookie)["fallen"][0]["fang"]["chips"]],
+                         [(self.A, "Minka"), ("999000000000002", "")])
+
+    def test_buch(self) -> None:
+        cookie = self.login()
+        self.assertEqual(self.web("GET", "/api/buch")[0], 401)
+        f = self.gekoppelt(cookie)
+        stand = self.zustand(cookie)["buch"]
+        f.chip(self.A, erste_ms=60_000, letzte_ms=60_000)
+        f.chip(self.A)
+        self.web("POST", "/api/katze", {"nummer": "999000000000009", "name": "Carlo"}, cookie)   # nie gesehen
+        f.ereignis("fang", "Tür zu")
+        b = self.buch(cookie)
+        self.assertGreater(b["buch"], stand)
+        self.assertEqual(b["buch"], self.zustand(cookie)["buch"])
+        self.assertEqual([(k["nummer"], k["name"], k["ort"]) for k in b["katzen"]],
+                         [(self.A, "", "Testfalle"), ("999000000000009", "Carlo", "")])
+        self.assertEqual([v["art"] for v in b["verlauf"]], ["fang", "chip", "chip"])
+        f.anfrage_senden("/falle/bild?art=foto", b"bild", "image/jpeg")
+        self.assertEqual(self.zustand(cookie)["buch"], b["buch"])   # Bilder ändern Katzen und Verlauf nicht
+        self.web("POST", "/api/entkoppeln", {"id": f.id}, cookie)
+        b = self.buch(cookie)
+        self.assertEqual(b["verlauf"][0]["ort"], "entfernte Falle")
+        self.assertIsNotNone(b["verlauf"][0]["ende"])
+
+    def test_umbenennen(self) -> None:
+        cookie = self.login()
+        f = self.gekoppelt(cookie)
+        self.assertEqual(self.web("POST", "/api/falle-name", {"id": f.id, "name": " \n"}, cookie)[0], 400)
+        self.assertEqual(self.web("POST", "/api/falle-name", {"id": "gibtsnicht", "name": "x"}, cookie)[0], 404)
+        self.assertEqual(self.web("POST", "/api/falle-name", {"id": f.id, "name": " Falle Gartenweg "}, cookie)[0], 200)
+        f.schliessen()
+        self.gekoppelt(cookie)                                   # neu gekoppelt, meldet sich als „Testfalle“
+        self.anhalten()
+        self.starten()
+        self.assertEqual(self.zustand(cookie)["fallen"][0]["name"], "Falle Gartenweg")
+
+    def test_ausloesen_verfaellt(self) -> None:
+        """War die Falle weg, darf die Tür nicht Minuten später fallen, wenn niemand mehr hinsieht."""
+        self.e.warten_falle_s = 0
+        cookie = self.login()
+        f = self.gekoppelt(cookie)
+        self.melden(f)
+        nr = json.loads(self.web("POST", "/api/befehl", {"falle": f.id, "befehl": "ausloesen"}, cookie)[2])["nr"]
+        befehl = self.z.fallen[f.id].befehle[0]
+        befehl["erstellt"] -= self.e.quittung_s + 1
+        self.assertEqual(f.anfrage_senden("/falle/warten")[1]["befehl"], "keiner")
+        b = self.zustand(cookie)["fallen"][0]["befehle"][0]
+        self.assertEqual((b["nr"], b["zustand"], b["ergebnis"]), (nr, "erledigt", "verfallen"))
+        # noch einmal bestätigt, bevor die Falle wieder da ist: Die Frist beginnt neu
+        self.web("POST", "/api/befehl", {"falle": f.id, "befehl": "ausloesen"}, cookie)
+        self.z.fallen[f.id].befehle[0]["erstellt"] -= self.e.quittung_s + 1
+        self.web("POST", "/api/befehl", {"falle": f.id, "befehl": "ausloesen"}, cookie)
+        self.assertEqual(f.anfrage_senden("/falle/warten")[1]["befehl"], "ausloesen")
+
+
 class TestSimulator(Basis):
+    def test_tuer_schliessen(self) -> None:
+        self.e.warten_falle_s = 0
+        cookie = self.login()
+        f = self.gekoppelt(cookie)
+        for belegt, ergebnis, lage in ((True, "belegt", "bereit"), (False, "ok", "fang"), (False, "fehler", "fang")):
+            f.tuer_belegt = belegt
+            f.anfrage_senden("/falle/warten", f.status())
+            self.web("POST", "/api/befehl", {"falle": f.id, "befehl": "ausloesen"}, cookie)
+            f.ausfuehren(f.anfrage_senden("/falle/warten", f.status())[1])
+            z = self.zustand(cookie)["fallen"][0]
+            self.assertEqual((z["befehle"][0]["ergebnis"], z["lage"]), (ergebnis, lage))
+
     def test_ende_zu_ende(self) -> None:
         cookie = self.login()
         f = self.falle("falle-sim")
