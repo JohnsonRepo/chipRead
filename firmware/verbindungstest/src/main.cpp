@@ -14,7 +14,8 @@
 // Taster BOOT (Steckbrett) oder „ereignis“ in der Konsole melden einen Fang (Test des Alarms).
 // Chipleser: ein fertiges Lesemodul (WL-134/ZC-134) an GPIO 12, bis die Steuerplatine mit dem EM4095
 // da ist (src/leser.h). Lesungen werden zu Sichtungen gebündelt (lib/sichtungen) und gehen an
-// /falle/chip. Ohne Verbindung warten die letzten 16 im Arbeitsspeicher.
+// /falle/chip. Ohne Verbindung warten die letzten 16 im Arbeitsspeicher, dazu die letzten 8 Ereignisse.
+// Ersatzweg: 60 s ohne WLAN, dann startet das Modem und schickt Fang und Chipnummer per SMS (src/notweg.h).
 // Protokoll in server/fallenserver.py, Teil ohne Arduino in lib/verbindung (mit Tests).
 
 #include <Arduino.h>
@@ -29,11 +30,13 @@
 
 #include <firmwarepaket.h>
 #include <sichtungen.h>
+#include <smsweg.h>
 #include <verbindung.h>
 
 #include "fernupdate.h"
 #include "kamera.h"
 #include "leser.h"
+#include "notweg.h"
 #include "pins_leser.h"
 #include "version.h"
 
@@ -156,10 +159,10 @@ static bool abbrechen = false;  // lange Abfrage abbrechen, weil etwas anderes a
 
 // Aufgaben aus der Konsole und vom Taster. Die Konsole läuft auch während einer Anfrage,
 // deshalb setzt sie nur Merker, die Hauptschleife erledigt sie.
-static bool ereignis_offen = false;
-static char ereignis_art[16] = "";
-static char ereignis_text[100] = "";
+static smsweg::Ereignisse ereignisse;    // bis der Server sie hat
 static bool wlan_neu = false;
+static bool wlan_abschalten = false;
+static bool wlan_gesperrt = false;       // „wlan aus“: bis „wlan an“ oder zum Neustart
 static bool wlan_suchen = false;
 static int kamera_test = -1;  // -1 nichts, 0 QVGA, 1 VGA
 static bool leitungen_test = false;
@@ -195,6 +198,12 @@ static void ledZeigen() {
   }
   if (live_an) return led(16, 0, 16);  // magenta
   if (update_an) return millis() / 300 % 2 ? led(0, 16, 16) : led(0, 0, 0);  // türkis blinkend
+  switch (notweg::anzeige()) {  // orange: Modem statt WLAN
+    case notweg::Anzeige::BEREIT: return led(24, 6, 0);
+    case notweg::Anzeige::STARTET: return millis() / 500 % 2 ? led(24, 6, 0) : led(0, 0, 0);
+    case notweg::Anzeige::FEHLER: return millis() / 2000 % 2 ? led(24, 6, 0) : led(0, 0, 0);
+    case notweg::Anzeige::KEINE: break;
+  }
   switch (phase) {
     case Phase::OHNE_WLAN: return led(0, 0, 0);
     case Phase::WLAN: return led(0, 0, 20);        // blau
@@ -211,6 +220,7 @@ static void konsoleLesen();
 static void tasterPruefen();
 static void chipBefehl(const char *a);
 static void updateZeigen();
+static void ereignisNeu(const char *art, const char *text);
 
 static void hilfe() {
   zeile("Befehle (mit oder ohne !):");
@@ -219,6 +229,12 @@ static void hilfe() {
   zeile("  wlan name <SSID>           WLAN-Name speichern (2,4 GHz)");
   zeile("  wlan passwort <Passwort>   besser mit ../teststation/tools/wlan_einrichten.py (README)");
   zeile("  wlan suchen | wlan loeschen");
+  zeile("  wlan aus|an                WLAN abschalten (Ersatzweg SMS testen), bis zum Neustart");
+  zeile("  modem                      Ersatzweg SMS: Zustand");
+  zeile("  modem nummer <+49...>      Handynummer für die SMS speichern (modem nummer loeschen)");
+  zeile("  modem test                 Modem starten, eine SMS schicken, wieder ausschalten");
+  zeile("  modem an|aus               Ersatzweg erlauben oder abschalten (bleibt gespeichert)");
+  zeile("  modem apn <Name>|auto, modem roh an|aus");
   zeile("  server                     Fallenserver anzeigen");
   zeile("  server <Adresse> [Port]    Server fest eintragen (IP, Name oder name.local)");
   zeile("  server auto                Server wieder per Bonjour suchen");
@@ -237,7 +253,8 @@ static void hilfe() {
 
 static const char *phaseText() {
   switch (phase) {
-    case Phase::OHNE_WLAN: return wlan_name[0] ? "WLAN getrennt" : "kein WLAN eingerichtet";
+    case Phase::OHNE_WLAN:
+      return wlan_gesperrt ? "WLAN abgeschaltet (wlan an)" : wlan_name[0] ? "WLAN getrennt" : "kein WLAN eingerichtet";
     case Phase::WLAN: return "verbinde mit dem WLAN";
     case Phase::SUCHEN: return "suche den Fallenserver";
     case Phase::KOPPELN: return "koppeln";
@@ -265,6 +282,7 @@ static void status() {
   zeile("Kamera: %s, %s, Livebild ruhig %s%s", kamera::sensor(), kamera::vga() ? "640 × 480" : "320 × 240",
         ruhig ? "an" : "aus", kamera::testbild() != kamera::Muster::AUS ? ", Testbild" : "");
   chipBefehl("");
+  notweg::zeigen();
   updateZeigen();
   zeile("Speicher frei: %u kB, PSRAM %u kB", ESP.getFreeHeap() / 1024, ESP.getFreePsram() / 1024);
 }
@@ -328,7 +346,13 @@ static void befehl(char *z) {
     status();
   } else if (!strcmp(z, "wlan")) {
     wlanZeigen();
-    if (wlan_name[0] && WiFi.getMode() == WIFI_OFF) wlan_neu = true;  // läuft schon ein Versuch, bleibt er
+    if (wlan_gesperrt) zeile("Mit „wlan aus“ abgeschaltet, wieder an: wlan an");
+    else if (wlan_name[0] && WiFi.getMode() == WIFI_OFF) wlan_neu = true;  // läuft schon ein Versuch, bleibt er
+  } else if (!strcmp(z, "wlan aus")) {
+    wlan_abschalten = true;
+    abfrageAbbrechen();
+  } else if (!strcmp(z, "wlan an")) {
+    wlan_neu = true;
   } else if (!strncmp(z, "wlan name ", 10)) {
     snprintf(wlan_name, sizeof wlan_name, "%s", z + 10);
     merken("wname", wlan_name);
@@ -388,13 +412,12 @@ static void befehl(char *z) {
       snprintf(art, sizeof art, "%.*s", (int)l, a);
       text = leer ? leer + 1 : "";
     }
-    snprintf(ereignis_art, sizeof ereignis_art, "%s", art);
-    snprintf(ereignis_text, sizeof ereignis_text, "%s",
-             text[0] ? text : (!strcmp(art, "fang") ? "Tür zu (Test über die Konsole)" : art));
-    ereignis_offen = true;
-    abfrageAbbrechen();
+    ereignisNeu(art, text[0] ? text : (!strcmp(art, "fang") ? "Tür zu (Test über die Konsole)" : art));
   } else if (!strcmp(z, "chip") || !strncmp(z, "chip ", 5)) {
     chipBefehl(z[4] ? z + 5 : "");
+  } else if (!strcmp(z, "modem") || !strncmp(z, "modem ", 6)) {
+    notweg::befehl(z[5] ? z + 6 : "");
+    abfrageAbbrechen();
   } else if (!strcmp(z, "testbild") || !strncmp(z, "testbild ", 9)) {
     const char *a = z[8] ? z + 9 : "";
     kamera::Muster m;
@@ -467,11 +490,8 @@ static void tasterPruefen() {
     gedrueckt = jetzt;
     seit = millis();
     if (jetzt) {
-      snprintf(ereignis_art, sizeof ereignis_art, "fang");
-      snprintf(ereignis_text, sizeof ereignis_text, "Tür zu (Test: Taster BOOT)");
-      ereignis_offen = true;
-      abfrageAbbrechen();
       zeile("Taster BOOT: melde einen Fang");
+      ereignisNeu("fang", "Tür zu (Test: Taster BOOT)");
     }
   }
 #endif
@@ -565,6 +585,7 @@ static const char *grundText(uint8_t g) {
 static void wlanStarten() {
   WiFi.disconnect(true);
   wlan_verbunden = false;
+  wlan_gesperrt = false;
   wlan_grund = 0;
   if (!wlan_name[0]) {
     WiFi.mode(WIFI_OFF);
@@ -582,8 +603,19 @@ static void wlanStarten() {
   zeile("WLAN: verbinde mit \"%s\" ...", wlan_name);
 }
 
+// Zum Testen des Ersatzwegs, ohne den Router auszuschalten
+static void wlanAbschalten() {
+  wlan_gesperrt = true;
+  wlan_verbunden = false;
+  client.stop();
+  WiFi.disconnect(true);
+  WiFi.mode(WIFI_OFF);
+  phase = Phase::OHNE_WLAN;
+  zeile("WLAN abgeschaltet, wieder an mit „wlan an“ oder einem Neustart");
+}
+
 static void wlanPruefen() {
-  if (!wlan_name[0]) return;
+  if (!wlan_name[0] || wlan_gesperrt) return;
   const bool da = WiFi.status() == WL_CONNECTED;
   if (da && !wlan_verbunden) {
     wlan_verbunden = true;
@@ -634,7 +666,9 @@ static void wlanSuchen() {
   if (n > 0)
     zeile(gefunden ? "* = gespeichertes WLAN. Unter ca. -80 dBm wird es knapp."
                    : "Das gespeicherte WLAN ist nicht dabei: Name genau prüfen (Groß- und Kleinschreibung, Bindestriche)");
-  if (!verbunden && wlan_name[0]) {  // weiter verbinden
+  if (wlan_gesperrt) {
+    WiFi.mode(WIFI_OFF);
+  } else if (!verbunden && wlan_name[0]) {  // weiter verbinden
     WiFi.begin(wlan_name, wlan_pw);
     wlan_seit = millis();
   }
@@ -792,6 +826,7 @@ static int senden(const char *pfad, const char *typ, const void *daten, size_t l
                   bool darf_abbrechen = false, char *ziel = koerper, size_t ziel_max = sizeof koerper) {
   const int st = sendenRoh(pfad, typ, daten, len, warten_ms, darf_abbrechen, ziel, ziel_max);
   funk_ruhig_ab = esp_timer_get_time();
+  if (st == 200 && token[0]) notweg::server_antwortet();  // ungekoppelt nimmt er keinen Fang an
   if (st > 0 && fernupdate::probelauf()) {  // der Server antwortet dieser Firmware, sie darf bleiben
     fernupdate::bestaetigen();
     zeile("Update: Der Server antwortet, Firmware %s bleibt", FW_VERSION);
@@ -869,17 +904,29 @@ static void quittung(long nr, const char *ergebnis, const char *text) {
   antwortPruefen(senden("/falle/quittung", "text/plain", k, (size_t)l, ANTWORT_MS), "Quittung");
 }
 
+static void ereignisNeu(const char *art, const char *text) {
+  ereignisse.neu(art, text, millis());
+  if (!token[0] || !server_da) zeile("Ereignis „%s“ gemerkt, geht hinaus, sobald der Server erreichbar ist", art);
+  abfrageAbbrechen();
+}
+
+// Das älteste Ereignis schicken, das der Server noch nicht hat. Es bleibt gemerkt, bis er es bestätigt.
 static void ereignisSenden() {
-  ereignis_offen = false;
-  if (!token[0] || !server_da) {
-    zeile("Ereignis „%s“ nicht gemeldet: noch nicht mit dem Server gekoppelt", ereignis_art);
+  const smsweg::Ereignis *f = ereignisse.offen_server();
+  if (!f) return;
+  const smsweg::Ereignis e = *f;  // Kopie: während der Anfrage kommt vielleicht ein weiteres
+  char k[200];
+  const uint32_t t0 = millis();
+  const int l = snprintf(k, sizeof k, "art=%s\ntext=%s\nalter_ms=%lu\n", e.art, e.text, (unsigned long)(t0 - e.ms));
+  const int st = senden("/falle/ereignis", "text/plain", k, (size_t)l, ANTWORT_MS);
+  if (st == 400) {  // wiederholen hilft nicht
+    zeile("Ereignis „%s“ vom Server abgelehnt: %.80s", e.art, koerper);
+    ereignisse.server_hat(e.nr);
     return;
   }
-  char k[160];
-  const int l = snprintf(k, sizeof k, "art=%s\ntext=%s\n", ereignis_art, ereignis_text);
-  const uint32_t t0 = millis();
-  if (antwortPruefen(senden("/falle/ereignis", "text/plain", k, (size_t)l, ANTWORT_MS), "Ereignis"))
-    zeile("Ereignis „%s“ gemeldet (%lu ms)", ereignis_art, (unsigned long)(millis() - t0));
+  if (!antwortPruefen(st, "Ereignis")) return;
+  ereignisse.server_hat(e.nr);
+  zeile("Ereignis „%s“ gemeldet (%lu ms)", e.art, (unsigned long)(millis() - t0));
 }
 
 // Die älteste noch nicht gemeldete Chipsichtung schicken. start und sichtung machen sie eindeutig: Geht
@@ -1009,7 +1056,7 @@ static void live(const Befehl &b) {
     konsoleLesen();
     tasterPruefen();
     leserPruefen();
-    if (ereignis_offen) ereignisSenden();
+    if (ereignisse.offen_server()) ereignisSenden();
     if (token[0] && chipFaellig()) chipSenden();
     if (!token[0]) {
       grund = "nicht mehr gekoppelt";
@@ -1112,7 +1159,8 @@ static void updateZeigen() {
 // darin sitzt oder der Akku schwach ist: Während des Neustarts liest und meldet sie nichts.
 static const char *updateHindernis() {
   if (!fernupdate::moeglich()) return fernupdate::grund();
-  if (ereignis_offen) return "erst das Ereignis melden";
+  if (ereignisse.offen_server()) return "erst das Ereignis melden";
+  if (!notweg::modem_aus()) return "das Modem fährt noch herunter";  // Strom weg ohne AT+CPOF schadet ihm
   return nullptr;
 }
 
@@ -1313,6 +1361,10 @@ static void leitungenPruefen() {
 }
 
 static void aufgaben() {
+  if (wlan_abschalten) {
+    wlan_abschalten = false;
+    wlanAbschalten();
+  }
   if (wlan_neu) {
     wlan_neu = false;
     client.stop();
@@ -1336,12 +1388,21 @@ static void aufgaben() {
 
 // ---------------------------------------------------------------------------------------------
 
+// Läuft weiter, während die Falle auf das Modem wartet
+static void bedienen() {
+  konsoleLesen();
+  tasterPruefen();
+  leserPruefen();
+  wlanPruefen();
+  ledZeigen();
+}
+
 void setup() {
   Serial.begin(115200);
 #if ARDUINO_USB_CDC_ON_BOOT
   for (uint32_t t0 = millis(); !Serial && millis() - t0 < 3000;) delay(10);
 #endif
-  // Modem in Ruhe lassen (wird hier nicht benutzt)
+  // Modem in Ruhe, bis der Ersatzweg es braucht (src/notweg.cpp)
 #if PIN_MODEM_PWR >= 0
   digitalWrite(PIN_MODEM_PWR, LOW);  // nicht gedrückt
   pinMode(PIN_MODEM_PWR, OUTPUT);
@@ -1381,24 +1442,20 @@ void setup() {
                ARDUINO_EVENT_WIFI_STA_DISCONNECTED);
   wlanStarten();
   start_nr = esp_random();  // erst mit laufendem Funkteil wirklich zufällig
+  notweg::starten(&ereignisse, &chips, falle_name, bedienen);
 }
 
 void loop() {
-  konsoleLesen();
-  tasterPruefen();
-  leserPruefen();
+  bedienen();
   aufgaben();
-  wlanPruefen();
-  ledZeigen();
-  if (WiFi.status() != WL_CONNECTED) {
-    if (ereignis_offen) ereignisSenden();  // meldet, dass es nicht geht
+  notweg::takt(WiFi.status() == WL_CONNECTED);
+  if (WiFi.status() != WL_CONNECTED || notweg::testet()) {
     delay(10);
     return;
   }
   if (!server_da) {
     phase = Phase::SUCHEN;
     if (millis() - gesucht_ms >= SUCHE_MS) serverSuchen();
-    if (ereignis_offen) ereignisSenden();
     delay(10);
     return;
   }
@@ -1408,14 +1465,13 @@ void loop() {
   }
   if (!token[0]) {
     phase = Phase::KOPPELN;
-    if (ereignis_offen) ereignisSenden();
     if (!koppeln_pause && millis() - koppeln_ms >= KOPPELN_MS) koppelnSchritt();
     delay(10);
     return;
   }
   phase = Phase::BEREIT;
   if (fernupdate::meldung().offen) return updateMelden();
-  if (ereignis_offen) return ereignisSenden();
+  if (ereignisse.offen_server()) return ereignisSenden();
   if (chipFaellig()) return chipSenden();
   if (naechster_da) {
     naechster_da = false;

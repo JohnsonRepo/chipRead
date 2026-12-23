@@ -525,6 +525,7 @@ class TestLage(Basis):
         cookie = self.login()
         f = self.gekoppelt(cookie)
         f.anfrage_senden("/falle/ereignis", fs.kv_text({"art": "fang", "text": "Tür zu", "alter_ms": 600_000}))
+        self.assertIn("Tür zu (vor 10 min, erst jetzt gemeldet)", [e["text"] for e in self.zustand(cookie)["ereignisse"]])
         f.ereignis("fang", "Tür zu")                             # noch einmal gemeldet: derselbe Fang
         self.assertEqual(len(self.z.speicher.daten["faenge"]), 1)
         self.anhalten()
