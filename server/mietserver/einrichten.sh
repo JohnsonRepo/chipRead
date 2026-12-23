@@ -26,6 +26,8 @@ fi
 
 sagen "Programme"
 export DEBIAN_FRONTEND=noninteractive
+# Ein frischer Server holt gerade selbst Updates: warten, bis er fertig ist
+apt-get() { command apt-get -o DPkg::Lock::Timeout=600 "$@"; }
 apt-get update -q
 if ! command -v caddy >/dev/null; then
   apt-get -y -q -o Dpkg::Options::=--force-confold upgrade   # beim ersten Mal, danach macht es unattended-upgrades
