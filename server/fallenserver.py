@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ChipRead Fallenserver: Web-App fürs Handy und Schnittstelle für die Falle (Stufe 1, im WLAN).
+"""ChipRead Fallenserver: Web-App fürs Handy und Schnittstelle für die Falle, im WLAN oder im Internet.
 
 Die Falle (Firmware firmware/verbindungstest oder server/simulator.py) meldet sich hier an,
 wartet auf Befehle und schickt Bilder. Das Handy öffnet die Web-App im Browser: Zustand der Falle
@@ -10,13 +10,16 @@ Beschreibung in server/README.md, Plan in docs/15 „Verbindung zur Falle“.
 
     python3 server/fallenserver.py              # Port 8090, Daten in ~/.chipread/fallenserver
     python3 server/fallenserver.py --passwort   # Passwort der Web-App ändern
+    python3 server/fallenserver.py --internet   # auf dem Mietserver, siehe server/mietserver
 
 Nur Standardbibliothek. Bonjour (damit die Falle den Server findet) über dns-sd (macOS).
-Stufe 1 läuft nur im eigenen WLAN über HTTP. Für Stufe 2 (LTE) muss der Server ins Internet
-und braucht HTTPS davor.
+Ohne --internet nur im eigenen WLAN benutzen, dort läuft er über HTTP. Mit --internet lauscht er nur an
+127.0.0.1, davor steht Caddy und macht HTTPS. Neue Fallen dürfen sich dann nur anmelden, wenn jemand in der
+Web-App „Neue Falle hinzufügen“ getippt hat, sonst könnte das jeder im Internet.
 
 Protokoll der Falle (Text, eine Angabe je Zeile „name=wert“, HTTP/1.1 mit Keep-Alive):
-    POST /falle/anmelden   id, name, anfrage, firmware      → zustand=wartet|abgelehnt|voll|gekoppelt (+token)
+    POST /falle/anmelden   id, name, anfrage, firmware      → zustand=wartet|abgelehnt|voll|geschlossen|gekoppelt
+                                                              (+token)
     POST /falle/warten     Status der Falle (netz, scharf, …) → befehl=keiner|live|foto|ping|ausloesen|update
                                                               (+nr, dauer, groesse, version)
     POST /falle/bild?art=live|foto   JPEG (oder PNG)         → weiter=0|1, rest (+ nächster Befehl)
@@ -36,6 +39,7 @@ import getpass
 import hashlib
 import hmac
 import http.server
+import ipaddress
 import json
 import math
 import os
@@ -263,6 +267,8 @@ class Einstellungen:
     sitzung_s: float = 30 * 86400
     anfragen_max: int = 5           # offene Kopplungsanfragen zugleich
     zugestellt_s: float = 120.0     # so lange bekommt eine Falle ihr Token noch einmal (Antwort verloren)
+    internet: bool = False          # hinter Caddy im Internet (--internet)
+    kopplung_s: float = 600.0       # im Internet: so lange dürfen sich nach dem Tippen neue Fallen anmelden
 
 
 class Falle:
@@ -301,6 +307,8 @@ class Zentrale:
         self.anfragen: dict[str, dict] = {}
         self.ereignisse: deque[dict] = deque(maxlen=100)
         self.fehlversuche: dict[str, list] = {}
+        self.login_sperre = threading.Lock()        # ein Passwort nach dem anderen prüfen, das kostet Rechenzeit
+        self.kopplung_bis = 0.0
         self.buch_stand = int(time.time() * 1000)   # ändert sich mit Chips, Namen und Fängen, siehe buch()
         for fid, f in speicher.daten["fallen"].items():
             self.fallen[fid] = Falle(fid, f.get("name") or fid)
@@ -435,6 +443,8 @@ class Zentrale:
                     self._aendern()
                     return {"zustand": "gekoppelt", "token": token}
                 return {"zustand": a["zustand"]}
+            if self.e.internet and jetzt > self.kopplung_bis:
+                return {"zustand": "geschlossen"}
             offen = sum(1 for x in self.anfragen.values() if x["zustand"] == "wartet")
             if not a and offen >= self.e.anfragen_max:
                 return {"zustand": "voll"}
@@ -444,12 +454,19 @@ class Zentrale:
             self._ereignis(fid, "kopplung", f"möchte sich {neu}koppeln ({ip}, {firmware or 'Firmware unbekannt'})")
             return {"zustand": "wartet"}
 
+    def kopplung_oeffnen(self) -> None:
+        with self.cv:
+            self.kopplung_bis = time.time() + self.e.kopplung_s
+            self._ereignis("Server", "kopplung", f"Neue Fallen dürfen sich {self.e.kopplung_s / 60:.0f} min lang anmelden")
+
     def kopplung(self, fid: str, zulassen: bool) -> None:
         with self.cv:
             a = self.anfragen.get(fid)
             if not a or a["zustand"] != "wartet":
                 raise KeyError(fid)
             a["zustand"] = "zugelassen" if zulassen else "abgelehnt"
+            if zulassen:
+                self.kopplung_bis = 0.0   # für jede Falle neu öffnen
             self._ereignis(fid, "kopplung", "zugelassen, wartet auf die Falle" if zulassen else "abgelehnt")
 
     def entkoppeln(self, fid: str) -> None:
@@ -874,17 +891,27 @@ class Zentrale:
                         for _, p in sorted(self.pakete.alle.items())]
             return {"version": self.version, "start": self.start, "jetzt": jetzt, "fallen": fallen,
                     "anfragen": anfragen, "firmware": firmware, "buch": self.buch_stand,
+                    "kopplung": {"noetig": self.e.internet, "rest_s": max(0, round(self.kopplung_bis - jetzt))},
                     "ereignisse": list(reversed(self.ereignisse))[:50]}
 
     # ---- Anmeldung in der Web-App
 
     def login(self, ip: str, passwort: str) -> str | None:
         jetzt = time.time()
-        with self.cv:
-            fehl = self.fehlversuche.get(ip)
-            if fehl and fehl[0] >= self.e.fehl_sperre and jetzt - fehl[1] < self.e.sperre_s:
-                return None
-        if self.speicher.passwort_pruefen(passwort):
+        with self.login_sperre:   # sonst kämen viele Versuche zugleich an der Sperre vorbei
+            with self.cv:
+                for k in [k for k, v in self.fehlversuche.items() if jetzt - v[1] >= self.e.sperre_s]:
+                    del self.fehlversuche[k]
+                if self.fehlversuche.get(ip, [0])[0] >= self.e.fehl_sperre:
+                    raise Fehler(429, "Zu oft das falsche Passwort. Warte ein paar Minuten und versuche es dann noch einmal.")
+            richtig = self.speicher.passwort_pruefen(passwort)
+            if not richtig:
+                with self.cv:
+                    fehl = self.fehlversuche.setdefault(ip, [0, 0.0])
+                    fehl[0] += 1
+                    fehl[1] = jetzt
+                    protokoll(f"Web-App: falsches Passwort von {ip} ({fehl[0]}.)")
+        if richtig:
             with self.cv:
                 self.fehlversuche.pop(ip, None)
                 token = secrets.token_urlsafe(32)
@@ -895,11 +922,6 @@ class Zentrale:
                 self.speicher.sichern()
                 protokoll(f"Web-App: angemeldet von {ip}")
                 return token
-        with self.cv:
-            fehl = self.fehlversuche.setdefault(ip, [0, 0.0])
-            fehl[0] += 1
-            fehl[1] = jetzt
-            protokoll(f"Web-App: falsches Passwort von {ip} ({fehl[0]}.)")
         time.sleep(self.e.fehl_pause_s)
         return None
 
@@ -935,7 +957,12 @@ SICHERHEIT = {
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "no-referrer",
 }
+SICHERHEIT_INTERNET = {
+    "Strict-Transport-Security": "max-age=31536000",
+    "X-Robots-Tag": "noindex, nofollow",
+}
 COOKIE = "chipread"
+COOKIE_INTERNET = "__Host-chipread"   # den nimmt der Browser nur über HTTPS und nur von genau diesem Namen an
 
 
 class Anfrage(http.server.BaseHTTPRequestHandler):
@@ -998,7 +1025,7 @@ class Anfrage(http.server.BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(daten)))
         self.send_header("Cache-Control", "no-store")
         if web:
-            for k, v in SICHERHEIT.items():
+            for k, v in {**SICHERHEIT, **(SICHERHEIT_INTERNET if self.zentrale.e.internet else {})}.items():
                 self.send_header(k, v)
         for k, v in (extra or {}).items():
             self.send_header(k, v)
@@ -1012,7 +1039,23 @@ class Anfrage(http.server.BaseHTTPRequestHandler):
                      extra, web=True)
 
     def _ip(self) -> str:
-        return self.client_address[0]
+        """Adresse der Gegenseite. Hinter Caddy steht sie im Kopf, den Caddy selbst setzt (letzter Eintrag)."""
+        ip = self.client_address[0]
+        if self.zentrale.e.internet and ip == "127.0.0.1":
+            try:
+                ip = str(ipaddress.ip_address(self.headers.get("X-Forwarded-For", "").split(",")[-1].strip()))
+            except ValueError:
+                pass
+        return ip
+
+    def _ip_sperre(self) -> str:
+        """Wofür die Sperre nach falschen Passwörtern gilt: bei IPv6 das ganze /64, das hat ein Anschluss für sich."""
+        ip = ipaddress.ip_address(self._ip().split("%")[0])
+        return str(ipaddress.ip_network(f"{ip}/64", strict=False)) if ip.version == 6 else str(ip)
+
+    def _cookie(self, wert: str, dauer_s: float) -> dict:
+        name, sicher = (COOKIE_INTERNET, "Secure; ") if self.zentrale.e.internet else (COOKIE, "")
+        return {"Set-Cookie": f"{name}={wert}; {sicher}HttpOnly; SameSite=Strict; Path=/; Max-Age={int(dauer_s)}"}
 
     # ---- Falle
 
@@ -1092,7 +1135,7 @@ class Anfrage(http.server.BaseHTTPRequestHandler):
     def _sitzung(self) -> str:
         for teil in self.headers.get("Cookie", "").split(";"):
             name, _, wert = teil.strip().partition("=")
-            if name == COOKIE:
+            if name == (COOKIE_INTERNET if self.zentrale.e.internet else COOKIE):
                 return wert
         return ""
 
@@ -1119,11 +1162,12 @@ class Anfrage(http.server.BaseHTTPRequestHandler):
             raise Fehler(400, "kein JSON-Objekt")
 
         if pfad == "/api/login" and methode == "POST":
-            token = z.login(self._ip(), str(daten.get("passwort", "")))
+            if not z.speicher.daten.get("passwort"):
+                raise Fehler(503, "Auf dem Server ist noch kein Passwort festgelegt")
+            token = z.login(self._ip_sperre(), str(daten.get("passwort", "")))
             if not token:
                 raise Fehler(401, "Passwort falsch")
-            cookie = f"{COOKIE}={token}; HttpOnly; SameSite=Strict; Path=/; Max-Age={int(z.e.sitzung_s)}"
-            self._json({"ok": True}, extra={"Set-Cookie": cookie})
+            self._json({"ok": True}, extra=self._cookie(token, z.e.sitzung_s))
             return
         sitzung = self._sitzung()
         if not z.sitzung_gueltig(sitzung):
@@ -1151,6 +1195,9 @@ class Anfrage(http.server.BaseHTTPRequestHandler):
                 self._json({"ok": True, "nr": nr})
             elif pfad == "/api/kopplung" and methode == "POST":
                 z.kopplung(str(daten.get("id", "")), bool(daten.get("zulassen")))
+                self._json({"ok": True})
+            elif pfad == "/api/kopplung-oeffnen" and methode == "POST":
+                z.kopplung_oeffnen()
                 self._json({"ok": True})
             elif pfad == "/api/katze" and methode == "POST":
                 nummer = str(daten.get("nummer", ""))
@@ -1181,7 +1228,7 @@ class Anfrage(http.server.BaseHTTPRequestHandler):
                 self._json({"ok": True})
             elif pfad == "/api/logout" and methode == "POST":
                 z.logout(sitzung)
-                self._json({"ok": True}, extra={"Set-Cookie": f"{COOKIE}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0"})
+                self._json({"ok": True}, extra=self._cookie("", 0))
             else:
                 raise Fehler(404, "unbekannt")
         except KeyError:
@@ -1232,18 +1279,20 @@ def lan_adresse() -> str:
         s.close()
 
 
-def passwort_abfragen(speicher: Speicher, datei: Path | None) -> None:
+def passwort_abfragen(speicher: Speicher, datei: Path | None, mindestens: int = 8) -> None:
     if datei:
         passwort = datei.read_text().splitlines()[0].strip() if datei.exists() else ""
     elif sys.stdin.isatty():
-        print("Passwort für die Web-App festlegen (mindestens 8 Zeichen, wird nicht angezeigt).")
+        print(f"Passwort für die Web-App festlegen (mindestens {mindestens} Zeichen, wird nicht angezeigt).")
+        if mindestens > 8:
+            print("Im Internet darf es jeder versuchen. Gut sind vier zufällige Wörter hintereinander.")
         passwort = getpass.getpass("Passwort: ")
         if passwort != getpass.getpass("Noch einmal: "):
             sys.exit("Die beiden Eingaben sind verschieden.")
     else:
         sys.exit("Noch kein Passwort für die Web-App. Einmal im Terminal starten oder --passwort-datei angeben.")
-    if len(passwort) < 8:
-        sys.exit("Das Passwort braucht mindestens 8 Zeichen.")
+    if len(passwort) < mindestens:
+        sys.exit(f"Das Passwort braucht mindestens {mindestens} Zeichen.")
     speicher.passwort_setzen(passwort)
     print("Passwort gespeichert (nur als Hash).")
 
@@ -1256,12 +1305,20 @@ def main() -> None:
     ap.add_argument("--passwort", action="store_true", help="Passwort der Web-App neu festlegen")
     ap.add_argument("--passwort-datei", type=Path, help="Passwort aus der ersten Zeile dieser Datei (ohne Abfrage)")
     ap.add_argument("--ohne-bonjour", action="store_true")
+    ap.add_argument("--internet", action="store_true",
+                    help="auf dem Mietserver hinter Caddy: lauscht nur an 127.0.0.1, ohne Bonjour, Kopplung nur auf Anfrage")
+    ap.add_argument("--nur-passwort", action="store_true", help="Passwort festlegen und beenden")
     a = ap.parse_args()
 
     speicher = Speicher(a.daten)
-    if a.passwort or not speicher.daten.get("passwort"):
-        passwort_abfragen(speicher, a.passwort_datei)
-    zentrale = Zentrale(speicher)
+    # Auf dem Mietserver startet er auch ohne Passwort. Anmelden kann sich dann niemand.
+    if a.passwort or a.nur_passwort or (not a.internet and not speicher.daten.get("passwort")):
+        passwort_abfragen(speicher, a.passwort_datei, 12 if a.internet else 8)
+    if a.nur_passwort:
+        return
+    if a.internet:
+        a.adresse, a.ohne_bonjour = "127.0.0.1", True
+    zentrale = Zentrale(speicher, Einstellungen(internet=a.internet))
     try:
         server = starten(zentrale, a.port, a.adresse)
     except OSError as e:
@@ -1274,14 +1331,18 @@ def main() -> None:
         except FileNotFoundError:
             print("dns-sd fehlt (kein macOS?): Die Falle findet den Server dann nur über „server <Adresse>“.")
     print(f"ChipRead Fallenserver läuft auf Port {a.port}.")
-    if a.adresse in ("", "0.0.0.0"):
+    if a.internet:
+        print("  Betrieb im Internet: nur über Caddy (HTTPS) erreichbar.")
+        if not speicher.daten.get("passwort"):
+            print("  Noch kein Passwort festgelegt, niemand kann sich anmelden. Auf dem Server: chipread-passwort")
+    elif a.adresse in ("", "0.0.0.0"):
         print(f"  Web-App im Handy (gleiches WLAN): http://{lan_adresse()}:{a.port}")
         print(f"  oder am Mac:                     http://localhost:{a.port}")
     else:
         print(f"  Web-App: http://{a.adresse}:{a.port} (nur an dieser Adresse)")
     if bonjour:
         print(f"  Die Falle findet den Server per Bonjour ({DIENST}).")
-    print(f"  Daten: {a.daten}   Beenden: Strg+C")
+    print(f"  Daten: {a.daten}" + ("" if a.internet else "   Beenden: Strg+C"), flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

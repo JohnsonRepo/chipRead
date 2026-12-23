@@ -1,0 +1,7 @@
+#!/bin/sh
+# Passwort der Web-App festlegen oder ändern, vom Mac aus: ssh -t root@<Server> chipread-passwort
+# Der Dienst steht dabei kurz, sonst überschriebe er die Datei wieder. Alle Handys müssen sich neu anmelden.
+systemctl stop chipread-fallenserver
+trap 'systemctl start chipread-fallenserver' EXIT
+trap 'exit 1' INT TERM HUP
+runuser -u chipread -- /usr/bin/python3 -B /opt/chipread/fallenserver.py --internet --nur-passwort --daten /var/lib/chipread

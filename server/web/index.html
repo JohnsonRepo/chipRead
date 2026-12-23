@@ -59,8 +59,9 @@
         <div id="wahl" class="wahl" role="group" aria-label="Falle auswählen" hidden></div>
         <div id="keine-falle" class="karte" hidden>
           <h1>Noch keine Falle da</h1>
-          <p>Lege einen geladenen Akku in die Falle. Nach etwa einer Minute erscheint sie hier, und du kannst sie
+          <p id="keine-falle-text">Lege einen geladenen Akku in die Falle. Nach etwa einer Minute erscheint sie hier, und du kannst sie
             hinzufügen.</p>
+          <div class="neue-falle"></div>
         </div>
 
         <div id="falle" hidden>
@@ -192,6 +193,10 @@
         <h1>Technik</h1>
         <p class="leise">Für die Person, die die Falle betreut. Zum Fangen braucht man hier nichts.</p>
         <div id="technik-fallen"></div>
+        <section id="technik-neu" class="karte">
+          <h2>Weitere Falle</h2>
+          <div class="neue-falle"></div>
+        </section>
         <section class="karte">
           <h2>Dieses Handy</h2>
           <label for="groesse">Bildgröße für Livebild und Foto</label>
