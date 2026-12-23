@@ -608,6 +608,8 @@ def tabelle(kopf, zeilen):
 
 def inhalt(M):
     """Die ganze Anleitung als Liste aus Abschnitten und Schritten."""
+    leim_a = M.s + M.nut_b + 5      # Leim auf der Unterkante des Stirnbretts: 5 neben der Seitenwandnut
+    leim_b = M.oeff_x0 - 5          # ... bis 5 vor der Türöffnung
     s_txt = z(M.s)
     zt = zust_text(M.nut_t)
     zs_ = zust_text(M.bn_t)
@@ -644,7 +646,7 @@ def inhalt(M):
             ['An- und Auslaufklötze für den Falz', '4', '{} × ca. 60'.format(z(2 * M.dl_B)), 'Rest'],
             ['Probestücke', '3', 'ca. 300 × 150', 'Rest'],
         ]),
-        'Alle Reste aus derselben Spanplatte ({} mm), damit sie gleich dick sind wie die Teile.'.format(
+        'Alle Reste aus derselben Multiplexplatte ({} mm), damit sie gleich dick sind wie die Teile.'.format(
             z(M.span)),
         ul('**Oberfräse** mit Parallelanschlag und Tiefenanschlag (am besten mit Revolveranschlag), '
            '**Nutfräser Ø {}** (Hartmetall), Schneide mindestens {} lang.'.format(
@@ -655,18 +657,18 @@ def inhalt(M):
            '**Messen:** Messschieber mit Tiefenmaß, Stahllineal 1 m, Anschlagwinkel, Bleistift, Kreppband.',
            '**Kanten und Lack:** Schleifklotz Körnung 120 und 240, wasserverdünnbarer Klarlack, schmaler Pinsel.',
            'Ein Stück **Polycarbonat {}** (Rest), sobald es da ist.'.format(z(M.pc))),
-        achtung('Schutzbrille, Gehörschutz, FFP2-Maske und Absaugung: Spanplattenstaub ist schädlich. '
+        achtung('Schutzbrille, Gehörschutz, FFP2-Maske und Absaugung: Holzstaub ist schädlich. '
                 'Werkstücke immer festlegen. Fräser, Anschläge und Leisten nur bei gezogenem Netzstecker '
                 'einrichten.')))
     e.append(schritt(
         'Plattendicke messen',
         'Mit dem Messschieber an vier Stellen jeder Platte messen, mindestens 20 mm vom Rand (die Kanten '
         'können aufgequollen sein).',
-        'Weicht die Spanplatte mehr als 0,5 mm von {} ab: **hier aufhören.** Erst `span_d` in '
+        'Weicht eine Platte mehr als 0,5 mm von {} ab: **hier aufhören.** Erst `span_d` in '
         'Kastenfalle.py ändern, dann pruefen.py, zuschnitt.py, holzbearbeitung.py und holz_schritte.py laufen '
         'lassen. Stirn- und Heckbrett stehen auf dem Boden, viele Höhen hängen an der Dicke.'.format(
             z(M.span)),
-        pruef(('Spanplatte, Dicke (kleinster und größter Wert)', z(M.span), '±0,5'),
+        pruef(('Birke-Multiplex, Dicke (kleinster und größter Wert)', z(M.span), '±0,5'),
               ('Polycarbonat, Dicke', z(M.pc), '±0,3'))))
     e.append(schritt(
         'Zuschnitt prüfen',
@@ -686,7 +688,7 @@ def inhalt(M):
     e.append(schritt(
         'Seiten wählen und beschriften',
         'Jetzt festlegen, welche Seite wohin kommt, und es auf **Kreppband** schreiben (Bleistift auf der '
-        'Beschichtung hält nicht). Das Band bleibt bis zum Lack drauf.',
+        'Holz verschmiert beim Schleifen). Das Band bleibt bis zum Lack drauf.',
         ul('**Boden:** schönere Seite nach oben („oben“), darauf läuft die Katze. **V** an eine Querkante, '
            '**A** an beide Längskanten. Mehr braucht es nicht, der Boden ist links und rechts gleich.',
            '**Stirn- und Heckbrett:** schönere Seite nach außen. Auf die andere Seite **I** (innen) und '
@@ -718,6 +720,13 @@ def inhalt(M):
         'Parallelanschlag auf s = {}'.format(s_txt),
         bild(bild_s_a(M), 'Bild 2: s wird vom Parallelanschlag bis zur nahen Schneide gemessen, a von der '
                           'Leiste bis zur Fräsermitte.'),
+        achtung('**Boden schon gefräst (18.12.2026):** s nicht mit dem Lineal einstellen, sondern an der '
+                'Bodennut abnehmen. Netzstecker ziehen, Fräse mit dem Anschlag an die Kante A des Bodens, '
+                'Fräser in die Seitenwandnut absenken und an ihre äußere Wand (zur Kante A) legen, Anschlag '
+                'an die Kante schieben und festziehen. Dann eine Probenut wie unten und mit der Bodennut '
+                'vergleichen: Beide müssen gleich weit von der Kante liegen. So fluchten Oberholme, Stirn- und '
+                'Heckbrett mit dem Boden (gemessen am Foto ca. 17 bis 23,5 mm von der Kante, das Modell rechnet '
+                'mit {} bis {}).'.format(s_txt, z(M.s + M.nut_b))),
         ol('Fräser so drehen, dass eine Schneide zum Anschlag zeigt. Mit dem Stahllineal von der '
            'Anschlagfläche bis zu dieser Schneide **{}** einstellen.'.format(s_txt),
            'Probenut fräsen (Tiefe {} reicht), dann die Kante bis zur nahen Nutkante messen.'.format(
@@ -748,6 +757,7 @@ def inhalt(M):
                                               'derselben Einstellung.'.format(s_txt, z(M.nut_b), z(M.nut_t), zt)))
     e.append(schritt(
         'Boden: zwei Seitenwandnuten, durchgehend',
+        'Am 18.12.2026 schon gefräst: nur die Prüfwerte unten eintragen und weiter mit Schritt 9.',
         bild(bild_boden_sw(M), 'Bild 3: Boden von oben, Maßstab 1:8. Die Kante A bei dir steht ca. 40 mm über '
                                'die Werkbank, damit der Parallelanschlag daran entlang gleiten kann.'),
         ol('Boden mit der Oberseite nach oben auf die Werkbank, V links, eine Kante A zu dir. Sie steht ca. '
@@ -999,7 +1009,7 @@ def inhalt(M):
     e.append(schritt(
         'Kanten brechen',
         ul('**Außenkanten** aller Teile mit dem Schleifklotz (Körnung 120) ca. 1 mm unter 45° brechen. Die '
-           'Beschichtung splittert sonst, Splitter verletzen Pfoten.',
+           'Deckfurnier splittert sonst, Splitter verletzen Pfoten.',
            '**Türöffnungen** auf beiden Seiten R 2–3 runden, ebenso die obere Vorder- und Hinterkante des Bodens: '
            'Darüber läuft die Katze.',
            '**Nutkanten** nur entgraten, nicht runden. Sonst entsteht neben der Platte ein Spalt, in dem sich eine '
@@ -1017,21 +1027,28 @@ def inhalt(M):
            'Dach von hinten in die Dachnut schieben, dann das Heckbrett ansetzen und die Oberholme hinten genauso '
            'festzwingen.',
            'Prüfen und messen (unten). Danach wieder zerlegen.'),
+        tipp('Hier noch **nicht leimen**. Beim Zusammenbau wird das Stirnbrett mit dem Boden verleimt und '
+             'verschraubt, das Heckbrett nur verschraubt (Abschnitt K).'),
         pruef(('Seitenwände und Dach gleiten mit Luft', 'ja', '–'),
               ('Innen zwischen Stirn- und Heckbrett', z(M.holm_L), '±0,5'),
               ('Spulennuten von Boden und Oberholmen genau übereinander (Lot oder Winkel)', '0', '±0,3'),
               ('Grund Bodennut bis Grund Oberholmnut (senkrecht)', z(M.hoehe_nutgrund), '−0,3 / +0,5'))))
     e.append(schritt(
         'Versiegeln',
-        ul('**Was:** alle Schnittkanten, Nuten, Löcher und Ausschnitte. Spanplatte quillt bei Nässe (Regen, Urin, '
-           'Reinigen). Ist die Platte unbeschichtet, auch die Flächen.',
+        ul('**Was:** alle Schnittkanten, Nuten, Löcher und Ausschnitte. Multiplex zieht an den Kanten Wasser (Regen, Urin, '
+           'Reinigen). Birke-Multiplex ist unbeschichtet: auch die Flächen.',
            '**Womit:** wasserverdünnbarer Klarlack (Acryl- oder Parkettlack). Erste Schicht mit ca. 10 % Wasser '
            'verdünnt, sie zieht ein. Zwischenschliff Körnung 240, dann zwei weitere Schichten.',
            '**In den Nuten** dünn mit einem schmalen Pinsel, keine Pfützen am Grund.',
+           '**Leimflächen frei lassen:** Auf Lack hält Leim nicht. Vor dem Lackieren mit Kreppband abkleben: '
+           'die Unterkante U des Stirnbretts von {a} bis {b} ab jeder Kante A und auf dem Boden die Streifen '
+           'darunter ({v0} bis {v1} ab V, ebenfalls {a} bis {b} ab A). Das Heckbrett wird nur geschraubt und ganz '
+           'lackiert.'.format(a=z(leim_a), b=z(leim_b), v0=z(M.stirn_aussen), v1=z(M.stirn_innen)),
            '**Trocknen** nach Angabe auf der Dose. Vor dem ersten Einsatz mindestens eine Woche auslüften, bis '
            'nichts mehr riecht.'),
         pruef(('Nach dem Lack: Polycarbonat gleitet in allen Seitenwand- und Dachnuten', 'ja', '–'),
-              ('Nach dem Lack: Spulennuten überall mindestens', z(M.bn_b), '–'))))
+              ('Nach dem Lack: Spulennuten überall mindestens', z(M.bn_b), '–'),
+              ('Leimflächen von Stirnbrett und Boden ohne Lack', 'ja', '–'))))
     e.append(schritt(
         'Messwerte eintragen, dann weiter mit dem Wickelrahmen',
         ol('Die Messwerte der Spulennuten und alle Abweichungen über der Toleranz in docs/06 (Schritt 23) '
@@ -1044,8 +1061,18 @@ def inhalt(M):
         pruef(('Messwerte in docs/06 eingetragen', 'ja', '–'))))
 
     e.append(abschnitt('K  Erst beim Zusammenbau', 'Diese Bohrungen werden durch die angebauten Teile gebohrt, '
-                                                   'damit alles fluchtet (docs/07, Montage).'))
+                                                   'damit alles fluchtet, und das Stirnbrett wird geleimt '
+                                                   '(docs/07, Montage).'))
     e.append(('liste', [
+        '**Stirnbrett mit dem Boden verleimen und verschrauben** (Montage, Schritt 2): Seitenkanten bündig mit '
+        'dem Boden (dann fluchten die Nuten), Innenseite {v1} ab V. Durch die Bodenlöcher Ø 2,5 vorbohren, die '
+        'Spax 4 × 50 einmal trocken eindrehen und wieder heraus. Wasserfesten Holzleim (D3, bei Dauernässe D4) '
+        'dünn auf die Unterkante U, **nur {a} bis {b} ab jeder Kante A**. Kein Leim in die Seitenwandnut: Die '
+        'Bodennut läuft unter dem Stirnbrett durch, die Seitenwand steckt dort bis zu {t} tief. Nut mit Kreppband '
+        'abkleben, aufsetzen, sofort verschrauben, Winkel prüfen, ausgetretenen Leim gleich abwischen.'.format(
+            v1=z(M.stirn_innen), a=z(leim_a), b=z(leim_b), t=z(M.nut_t)),
+        '**Heckbrett nur schrauben, nicht leimen:** Es kommt zum Tausch einer Polycarbonatplatte und zum Ausbau '
+        'der Napfspule ab. Auch die Oberholme nicht leimen.',
         '**Vorbohrungen Ø 2,5** in die Unterkanten von Stirn- und Heckbrett, durch die Löcher im Boden.',
         '**Riegelbohrung Ø 5,5** im Stirnbrett, {} über U, durch die Stiftführung des Magnethalters.'.format(
             z(M.riegel_z)),
@@ -1065,7 +1092,7 @@ def inhalt(M):
         'Modell anpassen, bevor der Wickelrahmen gedruckt wird.',
         '**Spulennut tiefer als {}:** darunter bleiben weniger als {} mm Holz. In docs/06 eintragen.'.format(
             z(M.bn_t + 0.5), z(M.span - M.bn_t)),
-        '**Ausriss an der Beschichtung:** beim Kantenbrechen glatt schleifen und gut versiegeln.',
+        '**Ausriss im Deckfurnier:** beim Kantenbrechen glatt schleifen und gut versiegeln.',
     ]))
     return e
 
@@ -1176,7 +1203,7 @@ def seite(M, rev):
         '<p>Diese Anleitung führt durch jeden Handgriff vom zugeschnittenen Brett bis zum geprüften Teil. Die '
         'Reihenfolge folgt den Einstellungen der Oberfräse: Was mit derselben Einstellung geht, kommt '
         'nacheinander. Nach jedem Schritt die Messwerte in die Felder „Ist“ schreiben. Dieselben Maße als '
-        'Zeichnung: <b>Holzbearbeitung.pdf</b> (Werkstattblätter) und <b>Zuschnitt_Spanplatte.pdf</b> (jedes '
+        'Zeichnung: <b>Holzbearbeitung.pdf</b> (Werkstattblätter) und <b>Zuschnitt_Holz.pdf</b> (jedes '
         'Teil einzeln).</p>').format(rev=rev)
     begriffe = [
         ('A', 'Außenkante. Boden: beide Längskanten. Oberholm und Dachleiste: die äußere Längskante. Stirn- und '
@@ -1193,7 +1220,7 @@ def seite(M, rev):
                      'dahinter.'.format(z(FRAESER / 2))),
         ('Gang', 'eine Fräserbreite ({}). Die Spulennut ist {} breit, also {} Gänge nebeneinander.'.format(
             z(FRAESER), z(M.bn_b), M.bn_n)),
-        ('Durch­gang', 'eine Fahrt in einer Tiefe. Erst {} tief (saubere Kante in der Beschichtung), dann höchstens '
+        ('Durch­gang', 'eine Fahrt in einer Tiefe. Erst {} tief (saubere Kante im Deckfurnier), dann höchstens '
                        '{} mehr je Durchgang.'.format(z(hb.RITZ), z(hb.ZUSTELLUNG_MAX))),
     ]
     kasten = ('<div class="kasten"><h4>Begriffe</h4><dl class="begriffe">{}</dl></div>'.format(

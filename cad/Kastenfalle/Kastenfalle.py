@@ -3,7 +3,8 @@
 # Erzeugt ein neues Dokument. Jedes Teil ist eine eigene Komponente mit genau
 # einem Körper und lässt sich einzeln als STEP exportieren (STEP_EXPORT unten
 # oder in Fusion). Die Teile liegen in Gruppen (Komponenten im Browser):
-#   - Geruest_Spanplatte: Boden, Stirnbrett, Heckbrett, zwei Oberholme an
+#   - Geruest_Holz (bis Rev. 41 Geruest_Spanplatte; seit Rev. 42 Birke-Multiplex 18 mm):
+#     Boden, Stirnbrett, Heckbrett, zwei Oberholme an
 #     den oberen Längskanten und darauf die Dachleisten (Rev. 26). Stirn- und
 #     Heckbrett haben unten je eine Türöffnung und reichen nach oben weiter.
 #     Dort führen sie die angehobene Tür.
@@ -55,10 +56,12 @@
 #   Dach, kein Teil deckt ein Lüftungsloch zu. Die Füße sind durch die
 #   Dachleisten in die Oberholme geschraubt (Rev. 26), das Gehäuse zusätzlich
 #   ins Stirnbrett. Darunter sitzen der Magnethalter und die Kamerahaube direkt
-#   hinter dem Stirnbrett: Die Kamera (Arducam B0423, Rev. 18) blickt schräg
-#   nach hinten durch das Dach in die Falle, die Dachlöcher unter der Haube
-#   entfallen. Das Lesemodul sitzt im Elektronikfach (Rev. 23), die
-#   Zuleitung der Napfspule kommt im rechten Kabelkanal (Rev. 28).
+#   hinter dem Stirnbrett: Die Kamera (Rev. 18, seit Rev. 40 ein Modul
+#   OV7670/OV7725 mit Stiftleiste) blickt schräg nach hinten durch das Dach
+#   in die Falle, die Dachlöcher unter der Haube entfallen. Das Lesemodul
+#   sitzt im Elektronikfach (Rev. 23), die Zuleitung der Napfspule kommt im
+#   rechten Kabelkanal (Rev. 28). Mit TESTBOX = True (Rev. 40) steht an
+#   derselben Stelle die Testbox für den Vortest bis zur Steuerplatine.
 #
 # Antenne (Rev. 28, Entscheidung des Entwicklers 04.12.2026): die Napfspule,
 #   eine selbst gewickelte Rahmenspule außen um den Kasten, auf Höhe des
@@ -93,7 +96,7 @@
 import adsk.core, adsk.fusion, traceback, math, os
 
 SKRIPT_NAME = 'Kastenfalle'   # = Dateiname des Skripts
-REVISION = 39                 # bei jeder Änderung hochzählen
+REVISION = 43                 # bei jeder Änderung hochzählen
 # r2: Dach aus Polycarbonat statt Spanplatte, getragen von zwei Dachleisten
 #     (Spanplatte) oben innen. Lüftungslöcher nur noch in Polycarbonat
 #     (Seitenwände und Dach), Ø 10 statt 8, höchstens 30 mm. Rückwand ohne Löcher.
@@ -406,12 +409,93 @@ REVISION = 39                 # bei jeder Änderung hochzählen
 #     Zusammenbau bleiben.
 #     Nachtrag 16.12.2026: Kabelkanal 15 x 15 mm bestellt (kanal_t 15 statt 12, kanal_b
 #     bleibt 15); pruefen.py ohne Befund, sonst nichts geändert.
+# r40: Testbox für den Vortest (17.12.2026, Wunsch des Entwicklers: eine Elektronikbox für
+#     den Test mit dem jetzigen Aufbau, bis die Steuerplatine von PCBWay da ist). Schalter
+#     TESTBOX (True): Statt des Elektronikgehäuses steht an derselben Stelle auf denselben
+#     Füßen eine Box 200 x 250 x 105 mm (TESTBOX_WERTE, Wand 2,4, Trennwand 5). Links das
+#     Akkufach: die gemessene Akkuplatte NP-F 92 x 52 x 23 längs hochkant an der Trennwand auf
+#     zwei Stützen, mit M6 x 10 durch die Trennwand, Platz für gerade USB-Stecker an beiden
+#     Enden und den Stecker 8 V oben (Buchsen laut Entwickler: USB-C/USB-A an den Enden, 8 V an
+#     beiden Seiten). Rechts das Elektronikfach mit einem ganzen Steckbrett (830 Kontakte) auf
+#     Schienen, darauf das Waveshare ESP32-S3-DEV-KIT-N8R8, das A7670E-HAT auf vier Säulen,
+#     das Lesemodul ZC-134 im Rahmen (es treibt die Napfspule), FPC-Antenne an der Rückwand,
+#     GNSS-Antenne unter dem Deckel; Kabelverschraubungen M12 für Napfspule und
+#     Lichtschranken, Druckausgleich, sieben Schrauben im Deckel (TB_DOM_EXTRA), keine
+#     Bedienelemente. Platzhalter für Stecker, Gegenmuttern und Schraubenköpfe (pruefen.py).
+#     gehaeuse_bauen() ist dafür in Bausteine geteilt (gehaeuse_schale, magnet_saeule,
+#     stirnbrett_schrauben, deckel_bauen, klappe_bauen, fuesse_bauen); mit TESTBOX = False
+#     entsteht das Gehäuse wie in Rev. 39, bis auf drei Punkte, die für beide gelten:
+#     Kamerahaube für das Kameramodul OV7670/OV7725 mit Stiftleiste 2 x 9 statt der Arducam
+#     B0423 (kam_stift_*, Halteplatte endet unter der Stiftleiste, Schlitz für die
+#     Dupont-Kabel aus kamera_schlitz(), filterloser Block entfällt, Bildfeld 65° x 51°;
+#     die Halteplatte geht von Wand zu Wand, kam_kabel entfällt, eine Rippe kam_rippe
+#     verbindet sie mit Kopfplatte und Vorderwand), die Scharnierachse der Klappe an deren
+#     Unterseite (sch_z), die Platte beginnt an der Achse, und unter den Gelenkaugen am
+#     Gehäuse je ein Keil unter 45° zur Vorderwand (scharnier_stuetze). Damit drucken
+#     Gehäuse (Boden unten), Klappe (Oberseite unten), Kamerahaube (Kopfplatte unten) und
+#     Füße (Oberseite unten) ohne Stützen; die Durchlässe der Testbox sind oben spitz.
+#     testbox_3mf.py schreibt die Druckteile der Testbox als Bambu-Studio-Projekt und prüft
+#     Überhang und Halt Schicht für Schicht.
+#     Nachtrag 17.12.2026 (Vorgabe des Entwicklers: der 30-cm-Wickelrahmen 23 mm breiter, die
+#     Falle bleibt): Parameter sr_breiter (Standard 0), die Seitenschenkel rücken je Seite
+#     sr_breiter / 2 nach außen. Damit die lange hintere Ecke oben und unten auf den A1 passt
+#     (sonst 254,5 mm), liegen die Stöße oben und unten bei sr_jo bzw. sr_ju (= ±sr_breiter / 2)
+#     statt in der Mitte, Stifte, Schraube und hinterer Stoß gehen mit. Mit sr_breiter = 0
+#     ändert sich nichts. wickelrahmen_3mf.py --innen-h 300 --breiter 23.
+# r41: Wickelrahmen der Falle 23 mm breiter (17.12.2026, Vorgabe des Entwicklers: der Rahmen,
+#     der in die Falle kommt, 23 mm breiter; die Falle nicht 30 cm hoch, die Polycarbonatplatten
+#     sind bestellt, also der Rahmen wieder 25 cm). sr_breiter ist jetzt 23 mm: Seitenschenkel
+#     je Seite 11,5 mm weiter außen in der Vertiefung, Stöße oben und unten 11,5 mm aus der
+#     Mitte, Drahtmitte 370 x 254,5 statt 347 x 254,5 mm, Wickelbrett 363 x 231. Am Holz werden
+#     nur die Spulennuten in Boden und Oberholmen je Seite 11,5 mm länger (bn_y). Die Rippe an
+#     den Seitenschenkeln endet 2,5 statt 14 mm vor der Holzkante; der Bericht verlangt jetzt
+#     nur noch, dass sie im Holz bleibt (2 mm), damit liegt die Falle auf dem Holz auf, nicht
+#     auf der Rippe. Zwischen Seitenwandnut und Seitenschenkel läge in Boden- und
+#     Oberholmnut je ein ca. 12 mm langes Stück frei (unten stünde Wasser darin): Füllstück
+#     außen (_Fuellung_aussen) wie die Füllstücke innen. Falle, Polycarbonat, Wicklung
+#     (23 Windungen) und Abdeckstreifen bleiben.
+# r42: Seitenwandnut wie gefräst, Birke-Multiplex 18 mm, Schrauben an allen vier Seiten
+#     (18.12.2026). Der Entwickler hat die Seitenwandnuten im Boden gefräst, laut seinen Fotos
+#     ca. 16,8 bis 23,6 mm von der Außenkante statt 30 bis 36 mm: Der Rahmen aus Rev. 41 wäre
+#     je Seite 1,5 bis 2 mm zu schmal gewesen. Auf Vorschlag folgt das Modell der Nut: nut_y0/1
+#     177/183 (innen_b 356 statt 330, Außenmaß 400 bleibt), nut_tol 1 mm zusätzlicher Abstand von
+#     Rahmen und Füllstücken zur Nut (Fotomaß). Holz ist Birke-Multiplex 18 mm (span_d, Boden
+#     822 x 400 wie geliefert); innen_h 249, damit die Unterseite der Oberholme bei 231 mm
+#     bleibt: Seitenwände, Tür (236 mm, halter_luft 1,5) und Dach (763 x 336) bleiben, das
+#     Polycarbonat ist bestellt. Führungen bleiben (schraube_y 151 fest). Schrauben: Dachleisten
+#     4 x 30 bei 191,5 mm (sonst in der Seitenwandnut), Gehäusefüße 4 x 40. Testbox 58 mm über
+#     dem Dach (Feld knapp unter 5 %). Röhrchen der Lichtschranken 17 statt 30 mm, die
+#     Abdeckungen stehen weiter 6 mm über das Holz. Wickelrahmen: sr_breiter 0, der Rahmen folgt
+#     der Nut (Drahtmitte 375 x 254,5, Wickelbrett 368 x 231), längste hintere Ecke bleibt
+#     243 mm (sr_hinten_l, Stöße oben und unten 13 mm aus der Mitte), Rippe 9 statt 10 mm
+#     (1 mm vor der Holzkante), Spulennut 6,5 mm vor der Außenkante, 3,5 mm Holz darunter bzw.
+#     darüber (Multiplex). Neu: je Seitenschenkel eine Senkschraube M3 x 12 mit Mutter durch
+#     beide Rippen über dem Abdeckstreifen (sr_schrauben() 'links'/'rechts', Tasche gedreht),
+#     dazwischen ein gedruckter Klotz im Schlitz (Wickelrahmen_Klotz_*, sr_klotz_*), eingesetzt
+#     nach Wickeln, Silikon und Abdeckstreifen. Material Birke-Multiplex im Standardblock,
+#     Gruppe Geruest_Holz. Alle acht Ecken neu drucken.
+# r43: Abdeckungen der Lichtschranken hinten offen (20.12.2026, Frage des Entwicklers, wie die
+#     Dioden zu befestigen sind; in Bambu Studio sah er nur volle Körper). Seit Rev. 15 schloss
+#     eine 3 mm starke Rückwand (lsh_wand) Fassung und Raum für die Beinchen ganz ein: Die LED
+#     bzw. der Fototransistor (Kragen Ø 5,8) passte weder durch den Lichtkanal Ø 5 noch durch die
+#     Kabelnut 4 x 4 hinein, und alle Öffnungen lagen auf der Wandseite, die beim Druck auf dem
+#     Bett liegt. Jetzt geht der Raum hinter der Fassung (_Hinten, 8 x 13 mm) durch die Rückwand
+#     nach außen: Bauteil von außen einsetzen, Raum danach mit schwarzem, neutral vernetzendem
+#     Silikon bündig füllen (hält das Bauteil, dichtet gegen Licht und Regen; am 20.12.2026 statt
+#     Heißkleber, nur Text, gleiche Geometrie, deshalb weiter Rev. 43). Holz, Polycarbonat und alles
+#     andere bleiben. Druckteile ohne Fusion: lichtschranken_3mf.py.
 
 BAURAUM_MM = 256.0            # Bambu Lab A1
 EPS = 1e-6                    # cm
 G = 9.81                      # m/s²
 ALPHA_PC = 65e-6              # Wärmedehnung Polycarbonat, 1/K
 DACHLEISTE_TEILE = 2          # Dachleisten je Seite (Rev. 26), dazwischen und an den Enden Ablauflücken
+# Testbox für den Vortest (Rev. 40, 17.12.2026): True baut statt des Elektronikgehäuses
+# eine Testbox für den Aufbau bis zur Steuerplatine (ESP32-S3-DEV-KIT auf einem Steckbrett,
+# Kamera OV7670, Modem A7670E-HAT, Lesemodul ZC-134 an der Napfspule, Akkuplatte NP-F).
+# Gleiche Füße, Klappe und Kamerahaube, Maße in TESTBOX_WERTE und den Parametern tb_*.
+# False baut das Elektronikgehäuse für die Steuerplatine (Rev. 12 bis 39).
+TESTBOX = True
 
 # STEP-Export: True schreibt je Teil eine Datei (Dateiname = Teilname) und die
 # ganze Falle nach EXPORT_ORDNER. Die REF_-Platzhalter bekommen keine eigene Datei.
@@ -421,12 +505,14 @@ EXPORT_ORDNER = os.path.expanduser('~/Desktop/FusionExport/' + SKRIPT_NAME)
 # Gliederung im Browser: Gruppe -> Teile. Jedes Teil ist eine Komponente mit
 # genau einem Körper. Einträge mit '_' am Ende sind Präfixe.
 ELEKTRONIK_REF = ['REF_Akku_NPF', 'REF_Akkuplatte', 'REF_HAT_SIM7600', 'REF_Pi_Zero',
+                  'REF_Steckbrett', 'REF_ESP32_DevKit', 'REF_HAT_A7670E', 'REF_ZC134',
+                  'REF_LTE_FPC', 'REF_GNSS_Antenne', 'REF_Stecker_', 'REF_Mutter_', 'REF_Kopf_',
                   'REF_Lochraster', 'REF_ESP32_Board', 'REF_Wandler_5V', 'REF_Funkempfaenger',
-                  'REF_LTE_Antenne', 'REF_Taster', 'REF_Kippschalter', 'REF_Kamera',
+                  'REF_LTE_Antenne', 'REF_Taster', 'REF_Kippschalter', 'REF_Kamera', 'REF_Kamera_Stecker',
                   'REF_IR_LED_links', 'REF_IR_LED_rechts', 'REF_Lesemodul',
                   'REF_Kabelkanal_']
 GRUPPEN = [
-    ('Geruest_Spanplatte', ['Boden', 'Stirnbrett', 'Heckbrett', 'Oberholm_', 'Dachleiste_']),
+    ('Geruest_Holz',       ['Boden', 'Stirnbrett', 'Heckbrett', 'Oberholm_', 'Dachleiste_']),
     ('Polycarbonat',       ['Dach', 'Seitenwand_', 'Tuer', 'Tuer_hinten']),
     ('Druckteile',         ['Fuehrung_', 'Magnethalter', 'Gehaeuse_', 'Deckel_', 'Klappe_',
                             'Fuss_', 'Kamerahaube', 'Wickelrahmen_', 'Abdeckung_LS_',
@@ -443,23 +529,23 @@ PARAMETER = [
     ('spiel_gleit', '0.2 mm', 'mm', 'Gleitpassung, diametral (Riegelstift im Magnethalter)'),
     # Innenraum (Vorgabe)
     ('innen_l', '750 mm', 'mm', 'Innenlänge, Stirnbrett bis Heckbrett'),
-    ('innen_b', '330 mm', 'mm', 'Innenbreite zwischen den Seitenwänden (seit Rev. 23, damals für die Eingangsspule)'),
-    ('innen_h', '250 mm', 'mm', 'Innenhöhe, Boden bis Dach'),
+    ('innen_b', '356 mm', 'mm', 'Innenbreite zwischen den Seitenwänden (Rev. 23 bis 41 330 mm; seit Rev. 42 356: die Seitenwandnuten im Boden sind 17 bis 23 mm von der Außenkante gefräst, Foto des Entwicklers 18.12.2026: 16,8 bis 23,6)'),
+    ('innen_h', '249 mm', 'mm', 'Innenhöhe, Boden bis Dach (seit Rev. 42 249 statt 250: Platten 18 statt 19 mm, die Unterseite der Oberholme bleibt auf 231 mm, Seitenwände und Wickelrahmen bleiben gleich)'),
     # Plattenmaterial
-    ('span_d', '19 mm', 'mm', 'Spanplatte (16 oder 19 mm; für Schrauben in die Kante besser 19)'),
+    ('span_d', '18 mm', 'mm', 'Holzplatten: Birke-Multiplex 18 mm (gekauft, Angabe des Entwicklers 18.12.2026; bis Rev. 41 Spanplatte 19 mm angenommen)'),
     ('pg_d',   '4 mm',  'mm', 'Polymerglas Seitenwände (Polycarbonat)'),
     ('dach_d', 'pg_d',  'mm', 'Dach (Polycarbonat)'),
-    # Nuten für das Polycarbonat (in Plattenflächen, nie in Spanplattenkanten)
+    # Nuten für das Polycarbonat (in Plattenflächen, nie in Plattenkanten)
     ('nut_t',       '8 mm',   'mm', 'Nuttiefe'),
     ('nut_spiel',   '2 mm',   'mm', 'Nut breiter als die Platte (Nutbreite = Plattendicke + nut_spiel): je Seite 1 mm Spiel, die Seitenwand sitzt nicht fest (Rev. 24)'),
     ('nut_luft',    '1.5 mm', 'mm', 'Luft am Nutgrund je Seite, Wärmedehnung des Polycarbonats'),
     ('sw_band',     '1.5 mm', 'mm', 'Seitenwand: weiches Dichtband (Zellkautschuk) je Seite am Plattenrand, füllt das Spiel in der Nut, nur für den Bericht'),
-    ('holm_b',      '62 mm',  'mm', 'Oberholm quer (Spanplattenstreifen, außen bündig), reicht 27 mm über die Seitenwandnut nach innen'),
+    ('holm_b',      '62 mm',  'mm', 'Oberholm quer (Plattenstreifen, außen bündig), reicht 27 mm über die Seitenwandnut nach innen'),
     ('holm_h',      'span_d', 'mm', 'Oberholm hoch'),
     ('dach_einzug', '32 mm',  'mm', 'Dach endet so weit vor den Außenkanten (seit Rev. 23)'),
     # Dachleisten (Rev. 26): bilden mit dem Oberholm die Nut für die Längsseiten des Daches
     ('dl_ueber',    '15 mm',  'mm', 'Dachleiste: Lippe greift so weit über die Dachkante'),
-    ('dl_h',        'span_d', 'mm', 'Dachleiste hoch (Spanplatte)'),
+    ('dl_h',        'span_d', 'mm', 'Dachleiste hoch (Plattenstärke)'),
     ('dl_luecke',   '15 mm',  'mm', 'Lücke vor, zwischen und hinter den Dachleisten: dort läuft Regenwasser vom Dach ab'),
     # Öffnung, Tür und Führung
     ('oeffnung_b',      '190 mm', 'mm', 'Türöffnung breit'),
@@ -490,7 +576,7 @@ PARAMETER = [
     # Magnethalter (PETG) auf dem Dach, an die Rückseite des Stirnbretts geschraubt
     ('halter_d',         '6 mm',   'mm', 'Magnethalter: Wand am Stirnbrett'),
     ('halter_boden',     '3 mm',   'mm', 'Magnethalter: Boden unter dem Magneten'),
-    ('halter_luft',      '0.5 mm', 'mm', 'Magnethalter schwebt so weit über dem ganz angehobenen Dach (Oberkante der Dachnut, Rev. 26)'),
+    ('halter_luft',      '1.5 mm', 'mm', 'Magnethalter schwebt so weit über dem ganz angehobenen Dach (Oberkante der Dachnut, Rev. 26; seit Rev. 42 1,5 statt 0,5 mm: das Dach liegt 1 mm tiefer, Riegel und Tür bleiben auf derselben Höhe)'),
     ('halter_rand',      '12 mm',  'mm', 'Magnethalter seitlich neben dem Magneten (dort die Schrauben)'),
     ('halter_oben',      '4 mm',   'mm', 'Wand am Stirnbrett reicht so weit über den Magneten'),
     ('halter_hinten',    '4 mm',   'mm', 'Boden reicht so weit hinter den Magneten'),
@@ -504,9 +590,9 @@ PARAMETER = [
     # Verschraubung (Spax; Seitenwände stecken in Nuten)
     ('spax_d',       '4 mm',   'mm', 'Spax Ø (Halbrund- oder Linsenkopf mit Unterlegscheibe)'),
     ('spax_l',       '25 mm',  'mm', 'Spax-Länge Führungsschienen'),
-    ('spax_l_leiste', '35 mm', 'mm', 'Spax-Länge Dachleisten in die Oberholme (Senkkopf, Rev. 26)'),
+    ('spax_l_leiste', '30 mm', 'mm', 'Spax-Länge Dachleisten in die Oberholme (Senkkopf, Rev. 26; seit Rev. 42 30 statt 35 mm, Holz 18 mm)'),
     ('spax_l_boden', '50 mm',  'mm', 'Spax-Länge Boden von unten in Stirn- und Heckbrett (Senkkopf)'),
-    ('vorbohr_kante', '2.5 mm', 'mm', 'Vorbohrung in der Spanplattenkante'),
+    ('vorbohr_kante', '2.5 mm', 'mm', 'Vorbohrung in der Plattenkante'),
     ('schraub_abst', '150 mm', 'mm', 'größter Schraubenabstand'),
     ('schraub_rand', '30 mm',  'mm', 'erste Schraube vom Ende des Trägers'),
     ('mag_l',            '30 mm',  'mm', 'Hubmagnet Länge in Stiftrichtung (Platzhalter)'),
@@ -524,7 +610,7 @@ PARAMETER = [
     ('ns_x',          '575 mm', 'mm', 'Napfspule: Mitte des Wickelkanals (x), Nacken der fressenden Katze, zwischen zwei Lochspalten'),
     ('ns_t',          '3 mm',   'mm', 'Napfspule: Wickelkanal breit (x)'),
     ('ns_w',          '3 mm',   'mm', 'Napfspule: Platz für die Wicklung am Kanalgrund, quer zur Kastenwand (23 Windungen CuL 0,4 mm: ca. 3,5 mm² Draht); seit Rev. 33 3 statt 2 mm, Spiel beim Wickeln'),
-    ('holz_ueber',    '31 mm',  'mm', 'Holz steht so weit über die Seitenwände (Rev. 23, bleibt): Platz für die Abdeckungen der Lichtschranken und die Kabel'),
+    ('holz_ueber',    '18 mm',  'mm', 'Holz steht so weit über die Seitenwände (Rev. 23 bis 41 31 mm; seit Rev. 42 18 mm, so liegen die gefrästen Nuten im Boden): Platz für die Abdeckungen der Lichtschranken und die Kabel'),
     ('boden_schraube_rand', '9 mm', 'mm', 'Bodenschrauben so weit von der Außenkante (Lage wie Rev. 23–26)'),
     ('bn_b',            '18 mm',   'mm', 'Spulennuten quer im Boden (von oben) und in den Oberholmen (von unten) breit, mittig um die Spule: seit Rev. 36 drei Gänge mit dem Fräser bn_fraeser (bis Rev. 35 6 mm, ein Gang), der Rahmen wird so viel stärker und steifer'),
     ('bn_fraeser',      '6 mm',    'mm', 'Fräser der Spulennuten (Oberfräse am Anschlag): bn_b ist ein Vielfaches davon, die Gänge liegen nebeneinander, jeder endet außen rund'),
@@ -532,9 +618,11 @@ PARAMETER = [
     ('sr_sil',          '1 mm',    'mm', 'Wickelrahmen: Silikon über der Wicklung bis zur Kanalkante'),
     ('sr_wand',         '1.2 mm',  'mm', 'Wickelrahmen: Auflage des Abdeckstreifens vor und hinter dem Kanal (bis Rev. 35 die ganze Kanalwand; seit Rev. 36 ist der Rahmen so stark wie die Spulennut)'),
     ('sr_spiel',        '0.3 mm',  'mm', 'Wickelrahmen in den Spulennuten: je Seite Luft in x (vorn und hinten)'),
-    ('sr_rippe',        '10 mm',   'mm', 'Rippe an den Seitenschenkeln (Rev. 36): steht vor dem Kanal so weit über die Außenseite des Rahmens nach außen in die Vertiefung, steift den Rahmen in seiner Ebene aus'),
+    ('sr_rippe',        '9 mm',    'mm', 'Rippe an den Seitenschenkeln (Rev. 36): steht vor dem Kanal so weit über die Außenseite des Rahmens nach außen in die Vertiefung, steift den Rahmen in seiner Ebene aus und trägt seit Rev. 42 die Seitenschraube (bis Rev. 41 10 mm; seit Rev. 42 9, bleibt 1 mm im Holz)'),
     ('sr_rippe_fase',   '3 mm',    'mm', 'Rippe: äußere Ecken oben und unten so weit gefast (keine Spitze für die Hand, Oberholm frei)'),
     ('sr_luft',         '0.5 mm',  'mm', 'Wickelrahmen: Luft zu Holz und Polycarbonat und zum Grund der Spulennuten in den Oberholmen'),
+    ('sr_breiter',      '0 mm',    'mm', 'Wickelrahmen so viel breiter (y), je Seite die Hälfte weiter außen in der Vertiefung (nur für Versuche, wickelrahmen_3mf.py --breiter; Rev. 41 23 mm gegenüber der Nut aus Rev. 40, seit Rev. 42 0: der Rahmen folgt der gefrästen Seitenwandnut)'),
+    ('nut_tol',         '1 mm',    'mm', 'Seitenwandnut im Boden vom Foto gemessen (Rev. 42, ±0,5 mm): Rahmen und Füllstücke halten zusätzlich so viel Abstand zur Nut des Modells'),
     ('sr_radius',       '3 mm',    'mm', 'Wickelrahmen: Biegeradius der Wicklung an den Ecken (Kanalgrund gerundet)'),
     ('sr_steg_fase',    '1 mm',    'mm', 'Steg unter dem Dach: Unterkanten vorn und hinten gefast (liegen beim Druck auf dem Bett; bis Rev. 36 hinten R 1,5 an der Klebezunge)'),
     ('sr_ende_ab',      '6 mm',    'mm', 'Spulenenden verlassen den Kanal am rechten Schenkel so weit unter dem Oberholm'),
@@ -542,7 +630,8 @@ PARAMETER = [
     ('sr_feder_h',      '0.4 mm',  'mm', 'Wickelrahmen: Feder hoch (zwei Schichten), greift in die Nut der hinteren Lage'),
     ('sr_feder_spiel',  '0.15 mm', 'mm', 'Wickelrahmen: Spiel der Feder in der Nut je Seite (wie die Flachdübel aus Rev. 31)'),
     ('sr_versatz',      '30 mm',   'mm', 'Wickelrahmen: Stöße der hinteren Lage an den Seiten so weit neben denen der vorderen (oben und unten seit Rev. 38 sr_versatz_ou)'),
-    ('sr_versatz_ou',   '57 mm',   'mm', 'Wickelrahmen: Stöße der hinteren Lage oben und unten so weit neben denen der vorderen (Rev. 38, bis Rev. 37 sr_versatz): beide Stifte neben der Schraube liegen in der Überlappung; mehr passt nicht auf den A1 (längste hintere Ecke sr_ry + sr_versatz_ou)'),
+    ('sr_versatz_ou',   '57 mm',   'mm', 'Wickelrahmen: Stöße der hinteren Lage oben und unten so weit neben denen der vorderen (Rev. 38, bis Rev. 37 sr_versatz): beide Stifte neben der Schraube liegen in der Überlappung; mehr passt nicht auf den A1 (längste hintere Ecke sr_hinten_l)'),
+    ('sr_hinten_l',     '243 mm',  'mm', 'Wickelrahmen: längste hintere Ecke (unten rechts, oben links) so lang; die Stöße oben und unten liegen danach neben der Mitte (sr_ju, sr_jo), passt auf den A1 (Rev. 42, bis Rev. 41 über sr_breiter)'),
     ('sr_kl_spiel',     '0.2 mm',  'mm', 'Wickelrahmen: Klebespalt zwischen der Klebezunge der vorderen Lage und der hinteren Lage (Rev. 35), für 2K-Epoxid'),
     # Steckverbindungen (Rev. 37): Schwalbenschwanz an jedem Stoß, Steckstifte zwischen den Lagen
     ('sr_sw_l',         '6 mm',    'mm', 'Schwalbenschwanz an den Stößen (Rev. 37): so weit greift der Zapfen in die Nachbarecke'),
@@ -578,13 +667,19 @@ PARAMETER = [
     ('sr_abd_spiel',    '0.3 mm',  'mm', 'Abdeckstreifen: Rippe je Seite so viel schmaler als der Kanal'),
     ('sr_abd_luft',     '1.5 mm',  'mm', 'Abdeckstreifen: Enden so weit über dem Boden bzw. unter dem Oberholm'),
     ('sr_abd_ende',     '3 mm',    'mm', 'Abdeckstreifen auf der Seite der Spulenenden: endet so weit unter ihnen'),
+    # Schrauben an den Seiten (Rev. 42, Wunsch des Entwicklers 18.12.2026: alle vier Seiten
+    # verschraubt): quer durch beide Rippen über dem Abdeckstreifen, dazwischen ein Klotz
+    ('sr_klotz_l',      '12 mm',   'mm', 'Klotz zwischen den Rippen an der Seitenschraube: lang (z)'),
+    ('sr_klotz_luft',   '0.2 mm',  'mm', 'Klotz: so viel Luft über dem Abdeckstreifen (Silikon)'),
+    ('sr_klotz_wand',   '1.2 mm',  'mm', 'Klotz: Wand unter dem Schraubenloch, zum Abdeckstreifen (legt mit sr_rippe die Lage der Seitenschraube fest, Bohrung Ø sr_senk_d bleibt 1,6 mm in der Rippe)'),
+    ('sr_klotz_spiel',  '0.1 mm',  'mm', 'Klotz: je Seite so viel schmaler als der Schlitz zwischen den Rippen (x)'),
     # Lichtschranken A (Eingang) und B (Napf), Sender und Empfänger außen
     ('ls_abst',   '100 mm', 'mm', 'Lichtschranke B vor dem Heckbrett'),
     ('ls_a_x',    '175 mm', 'mm', 'Lichtschranke A hinter dem Stirnbrett, startet die Videoaufnahme (docs/10)'),
     ('ls_z',      '100 mm', 'mm', 'Lichtschranken A und B über Boden'),
     ('ls_loch',   '9 mm',   'mm', 'Bohrung für die M8-Fassung (Zuschnitt-Shop bohrt nur ganze mm)'),
     ('ls_rohr_d', '5 mm',   'mm', 'Lichtkanal Ø im Röhrchen (Abdeckung der Lichtschranke, ab Rev. 15)'),
-    ('ls_rohr_l', '30 mm',  'mm', 'Röhrchen Länge: Lichtkanal und Bauteil, das Bauteil sitzt am äußeren Ende'),
+    ('ls_rohr_l', '17 mm',  'mm', 'Röhrchen Länge: Lichtkanal und Bauteil, das Bauteil sitzt am äußeren Ende (bis Rev. 41 30 mm; seit Rev. 42 17, die Wand liegt 13 mm weiter außen, die Abdeckungen stehen weiter nur 6 mm über das Holz)'),
     ('ls_bauteil_d', '5.8 mm', 'mm', 'IR-LED bzw. Fototransistor 5 mm, Ø mit Kragen'),
     ('ls_bauteil_l', '8.7 mm', 'mm', 'IR-LED bzw. Fototransistor, Länge ohne Beinchen'),
     # Lüftung in Seitenwänden und Dach (beim Skriptlauf verteilt)
@@ -617,7 +712,7 @@ PARAMETER = [
     ('fuss_senk',       '10 mm',   'mm', 'Fuß: Senkung für Schraubenkopf und Bit'),
     ('fuss_unter',      '25 mm',   'mm', 'Fuß: Arm reicht so weit unter das Gehäuse (Rev. 23: die Oberholme liegen neben dem Gehäuse)'),
     ('fuss_arm',        '15 mm',   'mm', 'Fuß: Arm unter dem Gehäuse hoch, schwebt über den Dachlöchern'),
-    ('spax_l_fuss',     '45 mm',   'mm', 'Spax-Länge Fuß durch die Dachleiste in den Oberholm (ersetzt dort deren Schraube)'),
+    ('spax_l_fuss',     '40 mm',   'mm', 'Spax-Länge Fuß durch die Dachleiste in den Oberholm (ersetzt dort deren Schraube; seit Rev. 42 40 statt 45 mm, Holz 18 mm)'),
     ('stirn_schraube_z', '25 mm',  'mm', 'Schrauben Gehäuse ins Stirnbrett: so weit unter der Gehäuseoberkante'),
     ('spax_l_stirn',    '16 mm',   'mm', 'Spax-Länge Gehäuse ins Stirnbrett: Die Spitze bleibt vor der Vorderseite, dort läuft die Tür'),
     # Klappe des Akkufachs: Scharnier vorn, geöffnet lehnt sie am Stirnbrett. Griff hinten
@@ -665,12 +760,13 @@ PARAMETER = [
     ('taster_tief',     '32 mm',   'mm', 'Taster: Einbautiefe unter dem Deckel (Platzhalter)'),
     ('kipp_y',          '-12 mm',  'mm', 'Kippschalter AUTO/FUNK: Mitte (y)'),
     ('kipp_loch',       '6.5 mm',  'mm', 'Kippschalter mit Schutzkappe, Gewinde M6 (Platzhalter)'),
-    # Kamerahaube unter dem Gehäuse (Rev. 18: Arducam B0423 mit IMX462, hochkant;
-    # IR-LEDs 940 nm). Kameramaße sind Platzhalter, bis die Kamera da ist.
+    # Kamerahaube unter dem Gehäuse (Rev. 18, damals für die Arducam B0423; seit Rev. 40
+    # Kameramodul OV7670 bzw. OV7725 ohne FIFO mit Stiftleiste 2 x 9, docs/15; IR-LEDs
+    # 940 nm). Kameramaße sind Platzhalter, bis das Modul gemessen ist.
     ('kam_x0',          '1 mm',    'mm', 'Kamerahaube vorn (x), hinter dem Stirnbrett'),
     ('kam_x1',          '72 mm',   'mm', 'Kamerahaube hinten (x); die Dachlöcher unter ihr entfallen'),
     ('kam_y1',          '-26 mm',  'mm', 'Kamerahaube zur Mitte hin (y), neben dem Magnethalter'),
-    ('kam_fach',        '42 mm',   'mm', 'Kamerafach quer: Platine und Spalt für das Flachbandkabel'),
+    ('kam_fach',        '42 mm',   'mm', 'Kamerafach quer: Platine und Luft (bis Rev. 39 Spalt für das Flachbandkabel der B0423)'),
     ('ir_fach',         '10 mm',   'mm', 'IR-Fach quer, je eins links und rechts der Kamera'),
     ('kam_wand',        '2 mm',    'mm', 'Wände der Kamerahaube, bis aufs Dach: keine Spiegelung der IR-LEDs'),
     ('kam_deckel',      '8 mm',    'mm', 'Kopfplatte der Kamerahaube (Gewindeeinsätze M3)'),
@@ -678,16 +774,18 @@ PARAMETER = [
     ('kam_neigung',     '45 deg',  'deg', 'Kamera und IR-Strahler nach hinten geneigt (0 = senkrecht nach unten); Lage beim Skriptlauf fest'),
     ('kam_ox',          '41 mm',   'mm', 'Mitte der Objektivfront (x): weiter vorn sieht die Kamera weiter nach hinten'),
     ('kam_luft',        '1 mm',    'mm', 'tiefste Stelle von Kamera und IR-Strahlern über dem Dach'),
-    ('kam_pl',          '38 mm',   'mm', 'Kamera: Platine in der Neigungsebene (B0423: 38 x 38)'),
-    ('kam_pb',          '38 mm',   'mm', 'Kamera: Platine quer'),
+    ('kam_pl',          '35 mm',   'mm', 'Kamera: Platine in der Neigungsebene, Stiftleiste an der oberen Kante (OV7670 ohne FIFO, ca. 35 x 34; Platzhalter, messen)'),
+    ('kam_pb',          '35 mm',   'mm', 'Kamera: Platine quer (Platzhalter, messen)'),
     ('kam_pd',          '3 mm',    'mm', 'Kamera: Platine mit Bauteilen (Platzhalter)'),
-    ('kam_fb',          '30 mm',   'mm', 'Kamera: Block des IR-Sperrfilters mit Motor, Kantenlänge (Platzhalter)'),
-    ('kam_fh',          '11 mm',   'mm', 'Kamera: Gesamthöhe Platine und Filterblock (Platzhalter)'),
-    ('kam_ob',          '15 mm',   'mm', 'Kamera: Objektivhalter M12 mit Objektiv, Kantenlänge (Platzhalter)'),
-    ('kam_oh',          '27 mm',   'mm', 'Kamera: Gesamthöhe Platine, Filterblock und Objektiv (Platzhalter)'),
+    ('kam_ob',          '14 mm',   'mm', 'Kamera: Objektivhalter M12, Kantenlänge (Platzhalter)'),
+    ('kam_oh',          '25 mm',   'mm', 'Kamera: Gesamthöhe Platine und Objektiv (NoIR M12 1,7–1,8 mm; Platzhalter)'),
+    ('kam_stift_ein',   '7 mm',    'mm', 'Kamera: Stiftleiste 2 x 9 beginnt so weit innerhalb der Platinenkante (Rev. 40, angenommen: Stifte in der Platinenebene)'),
+    ('kam_stift_t',     '24 mm',   'mm', 'Kamera: Dupont-Stecker mit Kabelbogen ragen so weit über die Platinenkante (Rev. 40)'),
+    ('kam_stift_b',     '24 mm',   'mm', 'Kamera: Stecker der Stiftleiste quer (9 x 2,54 mm und Gehäuse)'),
+    ('kam_stift_h',     '9 mm',    'mm', 'Kamera: Raum der Stecker senkrecht zur Platine, von der Vorderseite der Platine bis zur Halteplatte'),
     ('kam_halter_abst', '3 mm',    'mm', 'Halteplatte hinter der Platine (M2-Abstandshülsen)'),
     ('kam_halter_d',    '3 mm',    'mm', 'Halteplatte dick'),
-    ('kam_kabel',       '2 mm',    'mm', 'Spalt zwischen Halteplatte und linker Fachwand für das Flachbandkabel'),
+    ('kam_rippe',       '2 mm',    'mm', 'Rippe hinter der Halteplatte der Kamera, in der Mitte (Rev. 40, Druck ohne Stützen)'),
     ('ir_l',            '14 mm',   'mm', 'IR-Strahler: Platine mit zwei 5-mm-LEDs in der Neigungsebene (Platzhalter)'),
     ('ir_b',            '8 mm',    'mm', 'IR-Strahler: Platine quer (Platzhalter)'),
     ('ir_d',            '10.5 mm', 'mm', 'IR-Strahler: Platine mit LEDs hoch, TSAL6400 8,7 mm (Platzhalter)'),
@@ -707,11 +805,66 @@ PARAMETER = [
     ('sh_klemm',        '1 mm',    'mm', 'Abdeckung Lichtschranke: Luft an den Strebenenden für Moosgummi'),
     ('lsh_b',           '24 mm',   'mm', 'Abdeckung Lichtschranke: Gehäuse um das Röhrchen, breit und hoch'),
     ('lsh_hinten',      '4 mm',    'mm', 'Abdeckung Lichtschranke: Raum hinter dem Bauteil für Beinchen und Kabel'),
-    ('lsh_wand',        '3 mm',    'mm', 'Abdeckung Lichtschranke: Rückwand'),
+    ('lsh_wand',        '3 mm',    'mm', 'Abdeckung Lichtschranke: Rückwand (seit Rev. 43 mit Öffnung über Fassung und Beinchenraum)'),
     ('lsh_spiel',       '0.4 mm',  'mm', 'Abdeckung Lichtschranke: Bauteil in der Fassung (Montagespiel)'),
     ('lsh_strebe_b',    '10 mm',   'mm', 'Abdeckung Lichtschranke: Strebe breit'),
     ('lsh_kabel',       '4 mm',    'mm', 'Abdeckung Lichtschranke: Kabelnut breit und tief'),
+    # Testbox für den Vortest (Rev. 40, TESTBOX): sitzt statt des Elektronikgehäuses auf
+    # dessen Füßen, bis die Steuerplatine da ist. Kaufteilmaße: gemessen, wo es dabei steht,
+    # sonst Händlerangaben oder Platzhalter (messen, bevor gedruckt wird)
+    ('tb_platte_l',     '92 mm',   'mm', 'Testbox: Akkuplatte NP-F lang (gemessen 27.11.2026), liegt längs (x) an der Trennwand'),
+    ('tb_platte_h',     '52 mm',   'mm', 'Testbox: Akkuplatte breit, steht hochkant (gemessen 27.11.2026)'),
+    ('tb_platte_d',     '23 mm',   'mm', 'Testbox: Akkuplatte dick ohne Akku (gemessen 27.11.2026)'),
+    ('tb_stapel',       '71 mm',   'mm', 'Testbox: Akkuplatte mit NP-F750 dick (gemessen 27.11.2026)'),
+    ('tb_platte_z',     '12 mm',   'mm', 'Testbox: Akkuplatte steht so weit über dem Boden auf zwei Stützen an den Enden'),
+    ('tb_stuetze',      '8 mm',    'mm', 'Testbox: Stützen unter der Akkuplatte, längs'),
+    ('tb_m6_loch',      '6.6 mm',  'mm', 'Testbox: Durchgang M6 in der Trennwand, Akkuplatte mit M6 x 10 und Scheibe'),
+    ('tb_usb',          '50 mm',   'mm', 'Testbox: Platz für gerade USB-Stecker mit Kabelbogen an beiden Enden der Akkuplatte (Platzhalter)'),
+    ('tb_8v',           '35 mm',   'mm', 'Testbox: Platz für den Stecker 8 V oben auf der Akkuplatte, besser gewinkelt (Platzhalter)'),
+    ('tb_durchlass_l',  '28 mm',   'mm', 'Testbox: Kabeldurchlässe vorn und hinten in der Trennwand, lang (x)'),
+    ('tb_durchlass_h',  '72 mm',   'mm', 'Testbox: Kabeldurchlässe in der Trennwand, hoch, ab 8 mm über dem Boden'),
+    ('tb_steck_l',      '165.5 mm', 'mm', 'Testbox: Steckbrett 830 Kontakte lang (Händler ca. 165 x 55 x 10, messen)'),
+    ('tb_steck_b',      '55 mm',   'mm', 'Testbox: Steckbrett breit'),
+    ('tb_steck_h',      '9.5 mm',  'mm', 'Testbox: Steckbrett hoch'),
+    ('tb_steck_y0',     '-40 mm',  'mm', 'Testbox: Steckbrett rechte Kante (y), längs (x) mittig'),
+    ('tb_schiene',      '5 mm',    'mm', 'Testbox: Steckbrett liegt auf zwei Schienen so hoch, darunter Schraubenköpfe und IR-Leitung'),
+    ('tb_schiene_b',    '3 mm',    'mm', 'Testbox: Schienen unter dem Steckbrett breit'),
+    ('tb_esp_l',        '63.3 mm', 'mm', 'Testbox: Waveshare ESP32-S3-DEV-KIT-N8R8 lang (Händlerangabe 63,3 x 25,4)'),
+    ('tb_esp_b',        '25.4 mm', 'mm', 'Testbox: ESP32-S3-DEV-KIT breit'),
+    ('tb_esp_h',        '8 mm',    'mm', 'Testbox: ESP32-S3-DEV-KIT über dem Steckbrett, mit Leisten und Bauteilen (Platzhalter)'),
+    ('tb_esp_x0',       '22 mm',   'mm', 'Testbox: ESP32-S3-DEV-KIT vorn (x), USB-C hinten'),
+    ('tb_hat_l',        '65 mm',   'mm', 'Testbox: A7670E Cat-1/GNSS HAT lang (Größe Pi Zero, Händlerangabe)'),
+    ('tb_hat_b',        '30.5 mm', 'mm', 'Testbox: A7670E-HAT breit (Händlerangabe)'),
+    ('tb_hat_h',        '8 mm',    'mm', 'Testbox: A7670E-HAT Bauteile über der Platine (Platzhalter)'),
+    ('tb_hat_leiste',   '8.5 mm',  'mm', 'Testbox: A7670E-HAT 40-polige Buchsenleiste unter der Platine (Platzhalter)'),
+    ('tb_hat_bolzen',   '14 mm',   'mm', 'Testbox: Säulen unter dem HAT, die Buchsenleiste bleibt über den Schraubenköpfen im Boden'),
+    ('tb_hat_loch',     '2.2 mm',  'mm', 'Testbox: Bohrung der Säulen für Schrauben M2,5 (Lochbild Pi Zero 58 x 23)'),
+    ('tb_hat_x0',       '120 mm',  'mm', 'Testbox: A7670E-HAT vorn (x), USB-C zeigt nach vorn'),
+    ('tb_hat_y0',       '-120 mm', 'mm', 'Testbox: A7670E-HAT rechte Kante (y)'),
+    ('tb_zc',           '33 mm',   'mm', 'Testbox: Lesemodul ZC-134 (Bauart WL-134) lang und breit (gemessen 24.11.2026)'),
+    ('tb_zc_h',         '12 mm',   'mm', 'Testbox: ZC-134 hoch mit Bauteilen (gemessen 24.11.2026)'),
+    ('tb_zc_x0',        '42 mm',   'mm', 'Testbox: ZC-134 vorn (x), nah an der Verschraubung der Napfspule'),
+    ('tb_zc_y0',        '-109 mm', 'mm', 'Testbox: ZC-134 rechte Kante (y)'),
+    ('tb_zc_auflage',   '2 mm',    'mm', 'Testbox: ZC-134 liegt auf vier Eckauflagen so hoch, Lötstellen darunter frei'),
+    ('tb_zc_rand',      '6 mm',    'mm', 'Testbox: Rahmen um das ZC-134 hoch, Wand 1,6 mm, 0,3 mm Luft je Seite'),
+    ('tb_mutter',       '20 mm',   'mm', 'Testbox: Gegenmutter der Kabelverschraubung M12 über Eck (Platzhalter)'),
+    ('tb_mutter_d',     '6 mm',    'mm', 'Testbox: Gegenmutter dick (Platzhalter)'),
+    ('tb_gnss',         '25 mm',   'mm', 'Testbox: GNSS-Antenne (liegt dem HAT bei) Kantenlänge, mit Klebepad unter dem Deckel (Platzhalter)'),
+    ('tb_gnss_h',       '8 mm',    'mm', 'Testbox: GNSS-Antenne hoch (Platzhalter)'),
 ]
+
+# Mit TESTBOX gelten für das Gehäuse diese Werte statt der Werte oben (Ausdruck,
+# Kommentar). Alles andere (Füße, Klappe, Kamerahaube, Bohrlehre) leitet sich davon ab.
+TESTBOX_WERTE = {
+    'geh_l':    ('200 mm', 'Testbox längs (x): Akkuplatte 92 mm längs mit geraden USB-Steckern an beiden Enden, ganzes Steckbrett (Rev. 40)'),
+    'geh_h':    ('105 mm', 'Testbox hoch ohne Deckel: Akkuplatte auf Stützen, darüber der Stecker 8 V (Rev. 40)'),
+    'geh_wand': ('2.4 mm', 'Wand- und Bodenstärke der Testbox, 6 Linien zu 0,4 mm (Rev. 40)'),
+    'trenn_d':  ('5 mm',   'Trennwand der Testbox, trägt Deckel und Klappe je zur Hälfte (Rev. 40)'),
+    'geh_luft': ('58 mm',  'Boden der Testbox über dem Dach (Rev. 42 58 statt 55 mm: unter ihrer Rückseite liegt das Feld der breiteren Napfspule sonst knapp über 5 %)'),
+}
+if TESTBOX:
+    PARAMETER = [(e[0],) + TESTBOX_WERTE[e[0]][:1] + (e[2], TESTBOX_WERTE[e[0]][1]) if e[0] in TESTBOX_WERTE
+                 else e for e in PARAMETER]
 
 # Abgeleitete Größen – nicht direkt ändern, sie folgen den Parametern oben.
 ABGELEITET = [
@@ -751,12 +904,12 @@ ABGELEITET = [
     ('dl_y0',            'dach_y - dl_ueber',               'Dachleiste innen (|y|), ihre Lippe liegt über dem Dach'),
     ('dl_z1',            'innen_h + dl_h',                  'Oberseite Dachleisten (z)'),
     ('dl_falz_y',        'dach_y + nut_luft',               'Falz in der Dachleiste bis hier (|y|): Luft am Grund wie in den Nuten'),
-    ('dl_schraube_y',    '(dl_falz_y + aussen_y) / 2',      'Schrauben der Dachleisten (|y|): mitten im Holz neben dem Falz'),
+    ('dl_schraube_y',    '(nut_y1 + aussen_y) / 2',         'Schrauben der Dachleisten (|y|): mitten zwischen der Seitenwandnut unten im Oberholm und der Außenkante (bis Rev. 41 mitten neben dem Falz; die Nut liegt seit Rev. 42 darunter)'),
     ('dl_l',             '(innen_l - {} * dl_luecke) / {}'.format(DACHLEISTE_TEILE + 1, DACHLEISTE_TEILE),
                          'Länge einer Dachleiste (x)'),
     ('schlitz_y',        'tuer_b / 2 + tuer_seitenluft',    'Schlitzgrund in der Führungsschiene (y)'),
     ('fuehr_y0',         'tuer_b / 2 - fuehr_ueberlapp',    'Innenkante Führungsschiene (y)'),
-    ('schraube_y',       '(holm_y0 + nut_y0) / 2',          'Schrauben der Führungsschienen (y), auf Holmmitte innen: die lange trifft den Oberholm'),
+    ('schraube_y',       '151 mm',                          'Schrauben der Führungsschienen (y): die lange trifft den Oberholm zwischen Innenkante und Seitenwandnut (bis Rev. 41 auf dessen Mitte, (holm_y0 + nut_y0) / 2 = 151; seit Rev. 42 fest, damit die Führungen gleich bleiben)'),
     ('fuehr_y1',         'schraube_y + fuehr_rand',         'Außenkante Führungsschiene (y)'),
     ('mag_x0',           'halter_d + mag_luft',             'Magnet vorn (x), hinter dem Stirnbrett'),
     ('halter_x1',        'mag_x0 + mag_l + halter_hinten',  'Hinterkante Magnethalter (x)'),
@@ -787,7 +940,7 @@ ABGELEITET = [
     ('fuss_ya',     'geh_y - fuss_unter',           'Arm des Fußes innen (|y|), unter dem Gehäuse'),
     ('fuss_ey',     'geh_y - fuss_unter / 2',       'Gewindeeinsätze M4 in den Armen der Füße (|y|), unter dem Gehäuseboden'),
     ('sch_x',       'sch_d / 2',                    'Scharnierachse der Klappe (x), über der Vorderwand'),
-    ('sch_z',       'geh_z1 + deckel_d / 2',        'Scharnierachse der Klappe (z)'),
+    ('sch_z',       'geh_z1 + deckel_d - sch_d / 2', 'Scharnierachse der Klappe (z): Gelenkaugen oben bündig mit der Klappe, die Klappe liegt beim Druck mit der Oberseite auf dem Bett (Rev. 40, bis Rev. 39 mitten in der Klappe)'),
     ('magnet_y',    '(akku_y0 + geh_y) / 2',        'Magnet der Klappe (y)'),
     ('kam_y0',      'kam_y1 - 4 * kam_wand - 2 * ir_fach - kam_fach', 'Kamerahaube außen (y)'),
     ('kam_fy0',     'kam_y0 + 2 * kam_wand + ir_fach', 'Kamerafach rechts (y)'),
@@ -819,11 +972,11 @@ ABGELEITET = [
     ('sr_kx0',      'ns_x - ns_t / 2',              'Wickelkanal vorn (x)'),
     ('sr_kx1',      'ns_x + ns_t / 2',              'Wickelkanal hinten (x), zugleich Trennfläche der beiden Lagen des Rahmens'),
     ('bn_t',        'nut_t + sr_d + 2 * sr_luft',   'Spulennuten tief (Boden von oben, Oberholme von unten): unter bzw. über der Seitenwandnut Platz für den Rahmen'),
-    ('sr_iy',       'nut_y1 + sr_luft',             'Wickelrahmen innen an den Seiten (|y|): in der Vertiefung, neben der Seitenwandnut'),
+    ('sr_iy',       'nut_y1 + sr_luft + nut_tol + sr_breiter / 2', 'Wickelrahmen innen an den Seiten (|y|): in der Vertiefung, neben der Seitenwandnut (seit Rev. 42 nut_tol weiter außen, sr_breiter / 2 für Versuche)'),
     ('sr_y',        'sr_iy + sr_d',                 'Wickelrahmen außen (|y|)'),
     ('sr_ry',       'sr_y + sr_rippe',              'Rippe an den Seitenschenkeln außen (|y|), in der Vertiefung (Rev. 36)'),
     ('bn_y',        'sr_y + sr_luft',               'Spulennuten in voller Breite bis hier (|y|), dahinter das runde Ende (Fräser)'),
-    ('sr_fy',       'nut_y0 - sr_luft',             'Füllstücke in der Bodennut und unter den Oberholmen bis hier (|y|), vor der Seitenwandnut'),
+    ('sr_fy',       'nut_y0 - sr_luft - nut_tol',   'Füllstücke in der Bodennut und unter den Oberholmen bis hier (|y|), vor der Seitenwandnut (seit Rev. 42 nut_tol mehr Abstand)'),
     ('sr_hy',       'holm_y0 - sr_luft',            'Steg unter dem Dach bis hier (|y|), vor den Oberholmen'),
     ('sr_z0',       '-bn_t',                        'Unterkante Wickelrahmen (z): liegt auf dem Grund der Spulennut im Boden'),
     ('sr_ui',       'sr_z0 + sr_d',                 'Wickelrahmen unten, Innenseite (z): unter dem Grund der Seitenwandnut'),
@@ -844,6 +997,10 @@ ABGELEITET = [
     ('sr_stift_zo', '(sr_sz0 + nw_oi) / 2',         'Steckstifte oben (z): Mitte der Fläche unter dem Kanalgrund'),
     ('sr_stift_dl', 'sr_stift_d + 2 * sr_stift_spiel', 'Loch für die Steckstifte, Ø'),
     ('sr_schr_y',   '2 * sr_stift_a',               'Schrauben oben und unten (|y|, Rev. 38): mittig zwischen den beiden Stiften neben dem Stoß der vorderen Lage, unten links (+), oben rechts (-)'),
+    ('sr_ju',       'sr_hinten_l - sr_versatz_ou - sr_ry', 'Stoß der vorderen Lage unten (y): rechts der Mitte (Rev. 41 11,5 mm, seit Rev. 42 aus sr_hinten_l, bis Rev. 40 in der Mitte), damit die lange hintere Ecke unten rechts sr_hinten_l lang bleibt und auf den A1 passt (Stifte, Schraube und hinterer Stoß folgen)'),
+    ('sr_jo',       '-sr_ju',                       'Stoß der vorderen Lage oben (y): ebenso links der Mitte (lange hintere Ecke oben links)'),
+    ('sr_schr_sy',  'sr_y + sr_abd_d + sr_klotz_luft + sr_klotz_wand + sr_schr_loch / 2', 'Schrauben an den Seiten (|y|, Rev. 42): in den Rippen über dem Abdeckstreifen und dem Klotz'),
+    ('sr_klotz_y0', 'sr_y + sr_abd_d + sr_klotz_luft', 'Klotz an der Seitenschraube unten (|y|): über dem Abdeckstreifen'),
     ('sr_mu_x0',    'sr_x1 - sr_mu_t',              'Grund der Mutterntasche (x), dort liegt die Mutter an'),
     ('sr_kopf_x',   'sr_mu_x0 + sr_mu_m + sr_schr_ueber - sr_schr_l', 'Oberseite des Schraubenkopfs (x, Rev. 39): Spitze sr_schr_ueber über der Mutter; M3 x 16 eine Schicht unter der Vorderseite, M3 x 12 4,2 mm'),
     ('sr_senk_x',   'sr_kopf_x - sr_schicht',       'Beginn der Senkung (x, Ø sr_senk_d), davor die Bohrung Ø sr_senk_d ab der Vorderseite (Rev. 39)'),
@@ -901,20 +1058,35 @@ STIRN_SCHRAUBEN_Y = ('-100 mm', '20 mm')
 FUSS_EINSATZ_X = ('fuss_x0 + 10 mm', 'fuss_x1 - 13 mm')
 # Gewindeeinsätze M3 in der Kopfplatte der Kamerahaube (x, y)
 KAM_EINSATZ = (('kam_x0 + 6 mm', 'ir_y_r'), ('kam_x1 - 6 mm', 'ir_y_l'))
-# Bildfeld der Arducam B0423 (Objektiv M12, 4,3 mm), hochkant eingebaut: die
-# lange Bildseite längs der Falle. Laut Arducam-Doku 80° x 45°, die
-# Produktseite nennt 90° x 74°. Ungeprüft, mit der kleineren Angabe gerechnet.
-KAMERA_BILDFELD = 80          # Grad in der Neigungsebene (längs der Falle)
-KAMERA_QUER = 45              # Grad quer zur Falle
+# Testbox (Rev. 40): weitere Schraubdome des Deckels, an der rechten Wand und an der
+# Trennwand (deren Mitte trägt den Kopf der M6 der Akkuplatte)
+TB_DOM_EXTRA = (('geh_x1 / 2', DOM_Y[0]), ('60 mm', DOM_Y[1]), ('geh_x1 - 60 mm', DOM_Y[1]))
+# Testbox: Kabelverschraubungen M12 im Boden des Elektronikfachs (Name, x, y), neben dem
+# Steckbrett an der Trennwand. Rechts bleiben Napfspule und rechte Kabel wie im Gehäuse
+TB_BODEN_LOECHER = [('Verschraubung_links', '30 mm', '(tb_steck_y0 + tb_steck_b + elek_y1) / 2'),
+                    ('Druckausgleich', 'geh_x1 - 40 mm', '(tb_steck_y0 + tb_steck_b + elek_y1) / 2')]
+# Testbox: Kabeldurchlässe in der Trennwand (x vorn), je tb_durchlass_l lang
+TB_DURCHLASS_X = ('12 mm', 'geh_x1 - 12 mm - tb_durchlass_l')
+# Testbox: Mitte der Akkuplatte (z) und Steckbrett vorn (x)
+TB_PLATTE_Z = 'geh_boden_z + tb_platte_z + tb_platte_h / 2'
+TB_STECK_X0 = '(geh_x1 - tb_steck_l) / 2'
+# Testbox: Säulen des HAT relativ zu seiner Ecke (Lochbild Pi Zero 58 x 23)
+TB_HAT_LOECHER = (('3.5 mm', '3.5 mm'), ('61.5 mm', '3.5 mm'), ('3.5 mm', '26.5 mm'), ('61.5 mm', '26.5 mm'))
+# Bildfeld der Kamera (Rev. 40): OV7670 (1/6 Zoll, 640 x 480 Pixel à 3,6 µm, also
+# 2,30 x 1,73 mm) mit NoIR-Objektiv M12 1,8 mm, die lange Bildseite längs der Falle
+# angenommen: 2 atan(1,15 / 1,8) = 65°, quer 2 atan(0,865 / 1,8) = 51°. Gerechnet, nicht
+# gemessen; hängt am Objektiv. Bis Rev. 39 Arducam B0423 (80° x 45°).
+KAMERA_BILDFELD = 65          # Grad in der Neigungsebene (längs der Falle)
+KAMERA_QUER = 51              # Grad quer zur Falle
 
 NEU = adsk.fusion.FeatureOperations.NewBodyFeatureOperation
 DAZU = adsk.fusion.FeatureOperations.JoinFeatureOperation
 WEG = adsk.fusion.FeatureOperations.CutFeatureOperation
 
 # Material je Körper. Dichten und Suchnamen stehen in MATERIALIEN (Standardblock).
-# Spanplatte und Polycarbonat entstehen wie PLA/PETG als Kopie von ABS mit eigener Dichte.
+# Holz (seit Rev. 42 Birke-Multiplex) und Polycarbonat entstehen wie PLA/PETG als Kopie von ABS mit eigener Dichte.
 MATERIAL_GRUPPEN = [
-    ('Spanplatte',   ['Boden', 'Stirnbrett', 'Heckbrett',
+    ('Birke-Multiplex', ['Boden', 'Stirnbrett', 'Heckbrett',
                       'Oberholm_links', 'Oberholm_rechts'] + alle_dachleisten()),
     ('Polycarbonat', ['Dach', 'Seitenwand_links', 'Seitenwand_rechts', 'Tuer', 'Tuer_hinten']),
     ('PETG',         ['Magnethalter', 'REF_LS_A_links', 'REF_LS_A_rechts',
@@ -939,10 +1111,11 @@ MATERIAL_PRAEFIX = [('Fuehrung_', 'PETG'), ('Gehaeuse_', 'PETG'), ('Deckel_', 'P
                     ('Mutter_Wickelrahmen_', 'ABS Plastic'),
                     ('REF_', 'ABS Plastic'),
                     ('Daempfer_', 'ABS Plastic')]     # Moosgummi, nur als Platzhalter-Material
-# Holzoptik für die Spanplatte: erste Bibliotheks-Appearance, deren Name
+# Holzoptik für die Holzplatten: erste Bibliotheks-Appearance, deren Name
 # einen dieser Begriffe enthält. Nichts gefunden = Optik bleibt, kein Fehler.
-HOLZ_OPTIK = ['Particle', 'Chipboard', 'OSB', 'Pine', 'Oak', 'Wood',
-              'Eiche', 'Kiefer', 'Holz']
+# Seit Rev. 42 Birke-Multiplex zuerst (bis Rev. 41 Spanplatte).
+HOLZ_OPTIK = ['Birch', 'Birke', 'Plywood', 'Sperrholz', 'Maple', 'Ahorn', 'Particle', 'Chipboard',
+              'OSB', 'Pine', 'Oak', 'Wood', 'Eiche', 'Kiefer', 'Holz']
 
 
 def P(x_cm, y_cm):
@@ -1000,6 +1173,7 @@ MATERIALIEN = {
     'PETG':          (1.27, []),
     'Polycarbonat':  (1.20, []),
     'Spanplatte':    (0.65, []),
+    'Birke-Multiplex': (0.70, []),
     'GFK':           (1.90, []),
     'ABS Plastic':   (1.06, ['ABS Plastic', 'ABS-Kunststoff', 'Kunststoff ABS', 'Plastic ABS', 'ABS']),
     'Copper':        (8.96, ['Copper', 'Kupfer']),
@@ -1571,7 +1745,7 @@ class Bauer:
 # --- Teile des Modells (je Teil eine Komponente, siehe GRUPPEN) ---------------
 
 def geruest_bauen(b):
-    """Spanplatten-Gerüst mit eingenutetem Polycarbonat.
+    """Holzgerüst (seit Rev. 42 Birke-Multiplex) mit eingenutetem Polycarbonat.
     Boden, Stirnbrett, Heckbrett und Oberholme stehen holz_ueber über die
     Seitenwände (Rev. 23 für die Nut der Eingangsspule, seit Rev. 28 Platz für
     die Abdeckungen der Lichtschranken und Kabel). Die Seitenwände stecken ringsum in Nuten:
@@ -1582,7 +1756,7 @@ def geruest_bauen(b):
     oben und unten mit Dichtband, ohne Schrauben. Die Dachleisten sind je
     Seite geteilt, an den Lücken läuft Regenwasser ab. Stirn- und Heckbrett sind gleich: Öffnung
     unten, oben führen sie die angehobene Tür. Alle Nuten liegen in
-    Plattenflächen, keine in einer Spanplattenkante."""
+    Plattenflächen, keine in einer Plattenkante."""
     b.quader('Boden', 'x_vorn', 'x_hinten', '-aussen_y', 'aussen_y',
              '-span_d', '0 mm', NEU, 'Boden')
     for name, x0, x1, nut0, nut1 in (
@@ -1963,10 +2137,12 @@ def sr_stoss(vz, lage, hinten):
     """Stöße einer Rahmenecke als Ausdrücke: (y des Stoßes oben bzw. unten, z
     des Stoßes an der Seite). Vordere Lage in der Mitte bzw. bei sr_zm,
     hintere daneben (Rev. 32): an den Seiten um sr_versatz, oben und unten
-    seit Rev. 38 um sr_versatz_ou (bis Rev. 37 auch sr_versatz)."""
+    seit Rev. 38 um sr_versatz_ou (bis Rev. 37 auch sr_versatz). Oben und unten
+    liegt der Stoß der vorderen Lage bei sr_jo bzw. sr_ju (um sr_breiter / 2
+    neben der Mitte, 17.12.2026; seit Rev. 41 11,5 mm, bis Rev. 40 in der Mitte)."""
     if not hinten:
-        return '0 mm', 'sr_zm'
-    return ('-sr_versatz_ou' if lage == 'oben' else 'sr_versatz_ou',
+        return 'sr_jo' if lage == 'oben' else 'sr_ju', 'sr_zm'
+    return ('sr_jo - sr_versatz_ou' if lage == 'oben' else 'sr_ju + sr_versatz_ou',
             'sr_zm + sr_versatz' if vz > 0 else 'sr_zm - sr_versatz')
 
 
@@ -2144,10 +2320,10 @@ def sr_stifte(b):
     dem Steg bzw. den Oberholmen."""
     w = b.wert
     out = []
-    for lage, z, ys in (('unten', 'sr_stift_zu', ['-sr_stift_e', '-sr_stift_a', 'sr_stift_a',
-                                                   'sr_schr_y + sr_stift_a', 'sr_stift_e']),
-                        ('oben', 'sr_stift_zo', ['-sr_stift_e', '-(sr_schr_y + sr_stift_a)', '-sr_stift_a',
-                                                 'sr_stift_a', 'sr_stift_e'])):
+    for lage, z, ys in (('unten', 'sr_stift_zu', ['-sr_stift_e', 'sr_ju - sr_stift_a', 'sr_ju + sr_stift_a',
+                                                   'sr_ju + sr_schr_y + sr_stift_a', 'sr_stift_e']),
+                        ('oben', 'sr_stift_zo', ['-sr_stift_e', 'sr_jo - (sr_schr_y + sr_stift_a)', 'sr_jo - sr_stift_a',
+                                                 'sr_jo + sr_stift_a', 'sr_stift_e'])):
         jv, jh = w(sr_stoss(1, lage, False)[0]), w(sr_stoss(1, lage, True)[0])
         for k, y in enumerate(ys):
             wy = w(y)
@@ -2158,27 +2334,58 @@ def sr_stifte(b):
 
 
 def sr_schrauben(b):
-    """Schrauben an den Stößen oben und unten (Rev. 38): (Lage, y, z als
-    Ausdrücke, vordere Ecke, hintere Ecke). Mittig zwischen den beiden
-    Stiften neben dem Stoß der vorderen Lage, in der Überlappung mit der
-    hinteren Ecke, die ihn überbrückt, seit Rev. 39 sr_schr_dz neben der Höhe
-    der Stifte zum Kanal hin (unten tiefer, oben höher)."""
+    """Schrauben an den Stößen (Rev. 38): (Lage, y, z als Ausdrücke, vordere
+    Ecke, hintere Ecke). Oben und unten mittig zwischen den beiden Stiften
+    neben dem Stoß der vorderen Lage, in der Überlappung mit der hinteren
+    Ecke, die ihn überbrückt, seit Rev. 39 sr_schr_dz neben der Höhe der
+    Stifte zum Kanal hin (unten tiefer, oben höher). Seit Rev. 42 auch an den
+    Seiten ('links', 'rechts'): durch beide Rippen über dem Abdeckstreifen
+    (|y| = sr_schr_sy), mittig zwischen dem Stoß der vorderen und dem der
+    hinteren Lage; im Schlitz zwischen den Rippen sitzt ein Klotz
+    (sr_klotz()). Die Reihenfolge bleibt: unten zuerst (Bohrlehre)."""
     w = b.wert
     out = []
-    for lage, y, z in (('unten', 'sr_schr_y', 'sr_stift_zu - sr_schr_dz'), ('oben', '-sr_schr_y', 'sr_stift_zo + sr_schr_dz')):
+    for lage, y, z in (('unten', 'sr_ju + sr_schr_y', 'sr_stift_zu - sr_schr_dz'),
+                       ('oben', 'sr_jo - sr_schr_y', 'sr_stift_zo + sr_schr_dz')):
         wy = w(y)
         jv, jh = w(sr_stoss(1, lage, False)[0]), w(sr_stoss(1, lage, True)[0])
         out.append((lage, y, z, 'Wickelrahmen_vorn_{}_{}'.format(lage, 'links' if wy > jv else 'rechts'),
                     'Wickelrahmen_hinten_{}_{}'.format(lage, 'links' if wy > jh else 'rechts')))
+    for seite, vz in (('links', 1), ('rechts', -1)):
+        y = 'sr_schr_sy' if vz > 0 else '-sr_schr_sy'
+        z = 'sr_zm {} sr_versatz / 2'.format('+' if vz > 0 else '-')
+        wz = w(z)
+        jv, jh = w(sr_stoss(vz, 'unten', False)[1]), w(sr_stoss(vz, 'unten', True)[1])
+        out.append((seite, y, z, 'Wickelrahmen_vorn_{}_{}'.format('oben' if wz > jv else 'unten', seite),
+                    'Wickelrahmen_hinten_{}_{}'.format('oben' if wz > jh else 'unten', seite)))
     return out
 
 
-def sr_sechskant(b, y, z, sw):
+def sr_seitlich(lage):
+    """True für die Schrauben an den Seitenschenkeln (Rev. 42)."""
+    return lage in ('links', 'rechts')
+
+
+def sr_klotz(b, lage, y, z):
+    """Klotz im Schlitz zwischen den Rippen unter einer Seitenschraube
+    (Rev. 42) als (x0, x1, y0, y1, z0, z1) in Ausdrücken: von Rippe zu Rippe
+    (je Seite sr_klotz_spiel Luft), quer von sr_klotz_y0 (sr_klotz_luft über
+    dem Abdeckstreifen) bis zur Außenkante der Rippen, sr_klotz_l lang."""
+    vz = 1 if lage == 'links' else -1
+    y0, y1 = sr_quer(vz, 'sr_klotz_y0', 'sr_ry')
+    return ('sr_rx1 + sr_klotz_spiel', 'sr_rx2 - sr_klotz_spiel', y0, y1,
+            '({}) - sr_klotz_l / 2'.format(z), '({}) + sr_klotz_l / 2'.format(z))
+
+
+def sr_sechskant(b, y, z, sw, seitlich=False):
     """Sechskant um (y, z) (Ausdrücke) mit der Schlüsselweite sw (Ausdruck),
-    Flächen quer zu z (oben und unten), Ecken in y. Punkte in cm."""
+    Flächen quer zu z (oben und unten), Ecken in y; seitlich=True (Rev. 42,
+    Seitenschenkel) um 90° gedreht: Flächen quer zu y, Ecken in z, so bleibt
+    in der schmalen Rippe mehr Wand. Punkte in cm."""
     w = b.wert
     r, cy, cz = w(sw) / math.sqrt(3), w(y), w(z)
-    return [{'y': cy + r * math.cos(math.radians(60 * k)), 'z': cz + r * math.sin(math.radians(60 * k))}
+    a0 = 90 if seitlich else 0
+    return [{'y': cy + r * math.cos(math.radians(a0 + 60 * k)), 'z': cz + r * math.sin(math.radians(a0 + 60 * k))}
             for k in range(6)]
 
 
@@ -2338,6 +2545,14 @@ def wickelrahmen_bauen(b):
                 # Füllstück: schließt die Bodennut zwischen den Seitenwänden bis knapp unter die Oberfläche
                 yf = sr_bis(vz, jy, 'sr_fy')
                 b.quader(t + '_Fuellung', xa, xb, yf[0], yf[1], 'sr_ui - sr_grund / 2', 'sr_fz0', DAZU, t)
+            # Füllstück außen (Rev. 41): Seit der Rahmen breiter ist (sr_breiter), liegt zwischen
+            # Seitenwandnut und Seitenschenkel ein Stück Spulennut frei (bei 23 mm ca. 12 mm lang).
+            # Es wird so hoch gefüllt wie innen, sonst stünde unten Wasser darin. Die Seitenwand
+            # geht weiter frei vorbei (sr_luft neben ihrer Nut)
+            if w('sr_iy - nut_y1 - sr_luft') > 0.05:
+                yq = sr_quer(vz, 'nut_y1 + sr_luft', 'sr_iy + 0.1 mm')
+                zf = ('sr_sz0', 'sr_oi + sr_grund / 2') if oben else ('sr_ui - sr_grund / 2', 'sr_fz0')
+                b.quader(t + '_Fuellung_aussen', xa, xb, yq[0], yq[1], zf[0], zf[1], DAZU, t)
             # Klebefalz an den Seitenschenkeln in der Vertiefung (Rev. 35): Der Kanalgrund der
             # vorderen Lage läuft hinter dem Kanal als Klebezunge weiter bis sr_x1, die hintere
             # Lage liegt dort außen an der Zunge (Klebespalt sr_kl_spiel)
@@ -2413,8 +2628,10 @@ def wickelrahmen_bauen(b):
     # auf dem Bett), hinten eine Tasche für die Mutter in der Rückseite (liegt beim Druck auf
     # dem Bett), darüber zwei Brückenschichten (erst ein Schlitz, dann ein Quadrat in
     # Lochbreite) und das Loch quadratisch bis zur Vorderseite der Lage
+    # Seit Rev. 42 auch an den Seiten: durch die Rippen über dem Abdeckstreifen, dazwischen ein
+    # Klotz im Schlitz (eigenes Druckteil), der Sechskant der Tasche gedreht (Flächen quer zu y)
     for lage, y, z, vorn, hinten_teil in sr_schrauben(b):
-        mitte, n = {'y': y, 'z': z}, '_Schraube_' + lage
+        mitte, n, seitlich = {'y': y, 'z': z}, '_Schraube_' + lage, sr_seitlich(lage)
         b.zylinder_achse(vorn + n + '_Loch', 'x', mitte, 'sr_schr_loch', 'sr_x0 - 1 mm', 'sr_kx1 + 1 mm', WEG, vorn)
         for k, d in sr_senkung_stufen(b):
             # Stufe 0 reicht von der Vorderseite: Bohrung Ø sr_senk_d bis zur Senkung (Rev. 39)
@@ -2422,9 +2639,9 @@ def wickelrahmen_bauen(b):
             b.zylinder_achse('{}{}_Senkung_{}'.format(vorn, n, k + 1), 'x', mitte, d, a0,
                              'sr_senk_x + {} * sr_schicht'.format(k + 1), WEG, vorn)
         h = 'sr_schr_loch / 2'
-        b.prisma(hinten_teil + n + '_Mutter', 'x', sr_sechskant(b, y, z, 'sr_mu_s'), 'sr_mu_x0', 'sr_x1 + 1 mm',
-                 WEG, hinten_teil)
-        schlitz = sr_abschneiden([(p['z'], p['y']) for p in sr_sechskant(b, y, z, 'sr_mu_s')],
+        b.prisma(hinten_teil + n + '_Mutter', 'x', sr_sechskant(b, y, z, 'sr_mu_s', seitlich), 'sr_mu_x0',
+                 'sr_x1 + 1 mm', WEG, hinten_teil)
+        schlitz = sr_abschneiden([(p['z'], p['y']) for p in sr_sechskant(b, y, z, 'sr_mu_s', seitlich)],
                                  b.wert('({}) - {}'.format(y, h)), b.wert('({}) + {}'.format(y, h)))
         b.prisma(hinten_teil + n + '_Bruecke', 'x', [{'y': u, 'z': t} for t, u in schlitz],
                  'sr_mu_x0 - sr_schicht', 'sr_mu_x0', WEG, hinten_teil)
@@ -2438,9 +2655,15 @@ def wickelrahmen_bauen(b):
             b.zylinder_achse('{}_Kopf_{}'.format(t, k), 'x', mitte, d, 'sr_senk_x + {} * sr_schicht'.format(k),
                              'sr_senk_x + {} * sr_schicht'.format(k + 1), DAZU, t)
         t = 'Mutter_Wickelrahmen_' + lage
-        b.prisma(t, 'x', sr_sechskant(b, y, z, 'sr_mu_sw'), 'sr_mu_x0', 'sr_mu_x0 + sr_mu_m', NEU, t)
+        b.prisma(t, 'x', sr_sechskant(b, y, z, 'sr_mu_sw', seitlich), 'sr_mu_x0', 'sr_mu_x0 + sr_mu_m', NEU, t)
         b.zylinder_achse(t + '_Gewinde', 'x', mitte, 'sr_schr_d', 'sr_mu_x0 - 1 mm', 'sr_mu_x0 + sr_mu_m + 1 mm',
                          WEG, t)
+        if seitlich:
+            # Klotz (Rev. 42): füllt den Schlitz zwischen den Rippen, damit die Schraube sie nicht
+            # zusammenzieht; kommt erst nach Wickeln, Silikon und Abdeckstreifen hinein
+            t = 'Wickelrahmen_Klotz_' + lage
+            b.quader(t, *sr_klotz(b, lage, y, z), NEU, t)
+            b.zylinder_achse(t + '_Loch', 'x', mitte, 'sr_schr_loch', 'sr_rx1', 'sr_rx2', WEG, t)
 
     # Abdeckstreifen der Seitenschenkel (Rev. 34): außen auf dem Kanal, die Rippe greift
     # in den Kanal. Auf der Seite der Spulenenden endet er unter ihrer Austrittsstelle
@@ -2568,21 +2791,28 @@ def kamera_lage(b):
     boden = w('dach_oben + kam_luft')
     h0, h1 = -w('kam_halter_abst + kam_halter_d'), -w('kam_halter_abst')
     pl, pd, ob, oh = w('kam_pl'), w('kam_pd'), w('kam_ob'), w('kam_oh')
-    fb, fh = w('kam_fb'), w('kam_fh')
-    # Kamera, Ursprung = Mitte der Platinenrückseite. Auf der Platine der Block
-    # des IR-Sperrfilters, darauf Objektivhalter und Objektiv.
+    se, st = w('kam_stift_ein'), w('kam_stift_t')
+    # Kamera, Ursprung = Mitte der Platinenrückseite. Auf der Platine Objektivhalter
+    # und Objektiv. An der oberen Kante (+e) die Stiftleiste 2 x 9 mit den
+    # Dupont-Steckern (Rev. 40), hinter der Platine oder in ihrer Ebene, bis
+    # kam_stift_h tief: Die Halteplatte endet unter ihr.
     bloecke = [(-pl / 2, pl / 2, 0, pd), (-ob / 2, ob / 2, pd, oh)]
-    if fh > pd:
-        bloecke.append((-fb / 2, fb / 2, pd, fh))
     ox = w('kam_ox') - oh * a[0]
     oz = boden - min(tiefste(*k) for k in bloecke)
     lage = {'platine': ecken(-pl / 2, pl / 2, 0, pd, ox, oz),
             'objektiv': ecken(-ob / 2, ob / 2, pd - 0.05, oh, ox, oz),
-            'halter': ecken(-pl / 2, pl / 2, h0, h1, ox, oz),
+            'halter': ecken(-pl / 2, pl / 2 - se - 0.1, h0, h1, ox, oz),
+            'stecker': [{'x': ox + s * e[0] + t * a[0], 'z': oz + s * e[1] + t * a[1]}
+                        for s, t in ((pl / 2 - se, pd - w('kam_stift_h')), (pl / 2 + st, pd - w('kam_stift_h')),
+                                     (pl / 2 + st, pd), (pl / 2, pd), (pl / 2, 0), (pl / 2 - se, 0))],
             'linse': (ox + oh * a[0], oz + oh * a[1]),
             'neigung': th}
-    if fh > pd:
-        lage['filter'] = ecken(-fb / 2, fb / 2, pd - 0.05, fh, ox, oz)
+    # Rippe hinter der Halteplatte (Rev. 40): von ihrer Rückseite bis an Kopfplatte und
+    # Vorderwand, je 0,5 mm hinein
+    hp = lage['halter']
+    zk = w('geh_z0 - kam_deckel') + 0.05
+    xv = w('kam_x0 + kam_wand') - 0.05
+    lage['rippe'] = [hp[0], hp[1], {'x': hp[1]['x'], 'z': zk}, {'x': xv, 'z': zk}, {'x': xv, 'z': hp[0]['z']}]
     # IR-Strahler, gleich geneigt
     il, idk = w('ir_l'), w('ir_d')
     ix = w('kam_ox') - idk * a[0]
@@ -2592,62 +2822,79 @@ def kamera_lage(b):
     return lage
 
 
-def gehaeuse_bauen(b):
-    """Elektronikgehäuse vorn auf dem Dach, direkt hinter dem Stirnbrett (docs/07,
-    Elektronik auf dem Dach). Links das Akkufach mit Klappe: Scharnier vorn,
-    geöffnet lehnt die Klappe am Stirnbrett, ein Magnet hält sie zu. Rechts das
-    Elektronikfach mit verschraubtem Deckel, darauf Taster und Kippschalter.
-    Das Gehäuse steht auf zwei Füßen, geh_luft über dem Dach: Die
-    Lüftungslöcher bleiben frei, darunter sitzen Magnethalter und Kamerahaube.
-    Die Füße stehen über den Oberholmen neben dem Gehäuse (die Falle ist ab
-    Rev. 23 breiter als das Gehäuse) und greifen mit einem Arm unter seinen
-    Boden. Sie sind durch vorhandene Dachlöcher in die Oberholme geschraubt,
-    das Gehäuse zusätzlich ins Stirnbrett."""
-    geh, deckel, klappe = 'Gehaeuse_Elektronik', 'Deckel_Elektronik', 'Klappe_Akkufach'
+def dom_lagen():
+    """Mitten der Schraubdome des Deckels (x, y) als Ausdrücke: die vier Ecken des
+    Elektronikfachs, in der Testbox (Rev. 40) dazu TB_DOM_EXTRA."""
+    lagen = [(x, y) for x in DOM_X for y in DOM_Y]
+    return lagen + (list(TB_DOM_EXTRA) if TESTBOX else [])
+
+
+def gehaeuse_schale(b):
+    """Schale des Gehäuses mit Trennwand und den Schraubdomen des Deckels."""
+    geh = 'Gehaeuse_Elektronik'
     b.quader(geh, '0 mm', 'geh_x1', '-geh_y', 'geh_y', 'geh_z0', 'geh_z1', NEU, geh)
     b.quader(geh + '_Innenraum', 'geh_wand', 'geh_x1 - geh_wand', '-geh_y + geh_wand',
              'geh_y - geh_wand', 'geh_boden_z', 'geh_z1 + 1 mm', WEG, geh)
     b.quader(geh + '_Trennwand', '0 mm', 'geh_x1', 'elek_y1', 'akku_y0', 'geh_z0', 'geh_z1', DAZU, geh)
     # Schraubdome für den Deckel in den Ecken des Elektronikfachs
-    for k, (x, y) in enumerate((x, y) for x in DOM_X for y in DOM_Y):
+    for k, (x, y) in enumerate(dom_lagen()):
         b.quader('Dom_{}'.format(k + 1), '({}) - dom_a / 2'.format(x), '({}) + dom_a / 2'.format(x),
                  '({}) - dom_a / 2'.format(y), '({}) + dom_a / 2'.format(y),
                  'geh_boden_z - 0.5 mm', 'geh_z1', DAZU, geh)
         b.zylinder('Dom_Einsatz_{}'.format(k + 1), x, y, 'm3_einsatz',
                    'geh_z1 - m3_tief', 'geh_z1 + 1 mm', WEG, geh)
-    # Säule mit Magnettasche an der Rückwand des Akkufachs, Gegenstück in der Klappe
+
+
+def magnet_saeule(b):
+    """Säule mit Magnettasche an der Rückwand des Akkufachs, Gegenstück in der Klappe."""
+    geh = 'Gehaeuse_Elektronik'
     b.quader('Magnetsaeule', 'geh_x1 - geh_wand - 10 mm', 'geh_x1 - geh_wand + 0.5 mm',
              'magnet_y - 6 mm', 'magnet_y + 6 mm', 'geh_boden_z - 0.5 mm', 'geh_z1', DAZU, geh)
     b.zylinder('Magnettasche_Gehaeuse', 'geh_x1 - geh_wand - 5 mm', 'magnet_y', 'magnet_d',
                'geh_z1 - magnet_t', 'geh_z1 + 1 mm', WEG, geh)
-    # Kabel: Verschraubungen im Boden und in der rechten Stirnseite, Akkuleitung
-    # durch die Trennwand, Ablauf im Akkufach
-    unten = ('geh_z0 - 1 mm', 'geh_boden_z + 1 mm')
-    for name, x, y in GEH_BODEN_LOECHER:
-        b.zylinder(name, x, y, 'verschr_loch', unten[0], unten[1], WEG, geh)
-    b.zylinder_achse('Verschraubung_rechts', 'y', {'x': GEH_SEITE_LOCH[0], 'z': GEH_SEITE_LOCH[1]},
-                     'verschr_loch', '-geh_y - 1 mm', '-geh_y + geh_wand + 1 mm', WEG, geh)
-    b.zylinder_achse('Durchfuehrung_Akkuleitung', 'y', {'x': 'geh_x1 / 2', 'z': 'geh_boden_z + 6 mm'},
-                     '8 mm', 'elek_y1 - 1 mm', 'akku_y0 + 1 mm', WEG, geh)
-    b.zylinder('Ablauf_Akkufach', 'geh_x1 / 2 - 5 mm', '(akku_y0 + fuss_ya) / 2', '5 mm',
-               unten[0], unten[1], WEG, geh)
-    # Zwei Schrauben von innen ins Stirnbrett (Bohrlehre_Gehaeuse)
+
+
+def stirnbrett_schrauben(b):
+    """Zwei Schrauben von innen ins Stirnbrett (Bohrlehre_Gehaeuse)."""
     for k, y in enumerate(STIRN_SCHRAUBEN_Y):
         b.zylinder_achse('Schraube_Stirnbrett_{}'.format(k + 1), 'x',
                          {'y': y, 'z': 'geh_z1 - stirn_schraube_z'}, 'schraube_loch',
-                         '-1 mm', 'geh_wand + 1 mm', WEG, geh)
+                         '-1 mm', 'geh_wand + 1 mm', WEG, 'Gehaeuse_Elektronik')
 
-    # Deckel des Elektronikfachs mit Taster und Kippschalter
+
+def deckel_bauen(b, bedienung=True):
+    """Deckel des Elektronikfachs, mit Taster und Kippschalter (bedienung)."""
+    deckel = 'Deckel_Elektronik'
     oben = ('geh_z1 - 1 mm', 'geh_z1 + deckel_d + 1 mm')
     b.quader(deckel, '0 mm', 'geh_x1', '-geh_y', 'trenn_y - deckel_spalt / 2',
              'geh_z1', 'geh_z1 + deckel_d', NEU, deckel)
-    for k, (x, y) in enumerate((x, y) for x in DOM_X for y in DOM_Y):
+    for k, (x, y) in enumerate(dom_lagen()):
         b.zylinder('Deckel_Schraube_{}'.format(k + 1), x, y, 'm3_loch', oben[0], oben[1], WEG, deckel)
-    b.zylinder('Deckel_Taster', 'bedien_x', 'taster_y', 'taster_loch', oben[0], oben[1], WEG, deckel)
-    b.zylinder('Deckel_Kippschalter', 'bedien_x', 'kipp_y', 'kipp_loch', oben[0], oben[1], WEG, deckel)
+    if bedienung:
+        b.zylinder('Deckel_Taster', 'bedien_x', 'taster_y', 'taster_loch', oben[0], oben[1], WEG, deckel)
+        b.zylinder('Deckel_Kippschalter', 'bedien_x', 'kipp_y', 'kipp_loch', oben[0], oben[1], WEG, deckel)
 
-    # Klappe des Akkufachs mit Scharnier vorn und Regenschürze links
-    b.quader(klappe, '0 mm', 'geh_x1 + klappe_griff', 'trenn_y + deckel_spalt / 2', 'geh_y + geh_wand',
+
+def scharnier_stuetze(b):
+    """Stütze unter den Gelenkaugen am Gehäuse (Rev. 40), Vieleck x-z in cm: von der
+    Vorderwand unter 45° bis an das Auge, damit es beim Druck nicht in der Luft beginnt
+    (das Auge ragt über die Vorderwand nach innen)."""
+    w = b.wert
+    r, cx, cz, xw = w('sch_d') / 2, w('sch_x'), w('sch_z'), w('geh_wand')
+    xt, zt = cx + r * math.sqrt(0.5), cz - r * math.sqrt(0.5)
+    zw = zt - (xt - xw)
+    return [{'x': xw - 0.05, 'z': zw - 0.05}, {'x': xt, 'z': zt}, {'x': cx, 'z': cz},
+            {'x': xw - 0.05, 'z': cz}]
+
+
+def klappe_bauen(b):
+    """Klappe des Akkufachs mit Scharnier vorn und Regenschürze links. Die Klappe wird
+    mit der Oberseite auf dem Bett gedruckt (Rev. 40), die Gelenkaugen am Gehäuse
+    stützt je ein Keil unter 45° (scharnier_stuetze)."""
+    geh, klappe = 'Gehaeuse_Elektronik', 'Klappe_Akkufach'
+    # Vorn endet die Platte an der Scharnierachse, davor rundet das Gelenkauge die Kante
+    # (Rev. 40): Mit der Achse an der Unterseite schwenkt sonst die Kante ins Stirnbrett
+    b.quader(klappe, 'sch_x', 'geh_x1 + klappe_griff', 'trenn_y + deckel_spalt / 2', 'geh_y + geh_wand',
              'geh_z1', 'geh_z1 + deckel_d', NEU, klappe)
     b.quader('Klappe_Schuerze', 'sch_d + sch_spiel', 'geh_x1 + klappe_griff', 'geh_y + 0.5 mm',
              'geh_y + geh_wand', 'geh_z1 - klappe_schuerze', 'geh_z1 + 0.5 mm', DAZU, klappe)
@@ -2658,8 +2905,10 @@ def gehaeuse_bauen(b):
     achse = {'x': 'sch_x', 'z': 'sch_z'}
     augen = (('akku_y0', 'akku_y0 + sch_auge', 'trenn_y', 'akku_y0 + sch_auge + sch_spiel'),
              ('geh_y - sch_auge', 'geh_y', 'geh_y - sch_auge - sch_spiel', 'geh_y + geh_wand + 1 mm'))
+    stuetze = scharnier_stuetze(b)
     for k, (y0, y1, a0, a1) in enumerate(augen):
         b.zylinder_achse('Scharnier_Gehaeuse_{}'.format(k + 1), 'y', achse, 'sch_d', y0, y1, DAZU, geh)
+        b.prisma('Scharnier_Gehaeuse_Stuetze_{}'.format(k + 1), 'y', stuetze, y0, y1, DAZU, geh)
         b.quader('Klappe_Aussparung_{}'.format(k + 1), '-1 mm', 'sch_d + sch_spiel', a0, a1,
                  'geh_z1 - 1 mm', 'geh_z1 + deckel_d + 1 mm', WEG, klappe)
     y0, y1 = 'akku_y0 + sch_auge + sch_spiel', 'geh_y - sch_auge - sch_spiel'
@@ -2672,9 +2921,13 @@ def gehaeuse_bauen(b):
     b.zylinder_achse('Scharnierstift', 'y', achse, 'sch_stift', 'akku_y0 + 0.5 mm', 'geh_y - 0.5 mm',
                      NEU, 'Scharnierstift')
 
-    # Füße auf den Dachleisten, mit einem Arm unter dem Gehäuseboden. Die
-    # Schraube der Dachleiste darunter wird durch eine längere ersetzt, die
-    # durch den Fuß geht. Das Gehäuse ist mit M4 auf die Arme geschraubt.
+
+def fuesse_bauen(b):
+    """Füße auf den Dachleisten, mit einem Arm unter dem Gehäuseboden. Die
+    Schraube der Dachleiste darunter wird durch eine längere ersetzt, die
+    durch den Fuß geht. Das Gehäuse ist mit M4 auf die Arme geschraubt."""
+    geh = 'Gehaeuse_Elektronik'
+    unten = ('geh_z0 - 1 mm', 'geh_boden_z + 1 mm')
     fs = fuss_schrauben(b)
     arme = dict((seite, (y0, y1)) for seite, y0, y1 in seiten('fuss_ya', 'fuss_y0 + 1 mm'))
     for seite, y0, y1 in seiten('fuss_y0', 'fuss_y1'):
@@ -2693,6 +2946,41 @@ def gehaeuse_bauen(b):
                        'geh_z0 - m4_tief', 'geh_z0 + 1 mm', WEG, fuss)
             b.zylinder('Loch_{}_{}'.format(fuss, k + 1), x, y, 'm4_loch',
                        unten[0], unten[1], WEG, geh)
+
+
+def gehaeuse_bauen(b):
+    """Elektronikgehäuse vorn auf dem Dach, direkt hinter dem Stirnbrett (docs/07,
+    Elektronik auf dem Dach). Links das Akkufach mit Klappe: Scharnier vorn,
+    geöffnet lehnt die Klappe am Stirnbrett, ein Magnet hält sie zu. Rechts das
+    Elektronikfach mit verschraubtem Deckel, darauf Taster und Kippschalter.
+    Das Gehäuse steht auf zwei Füßen, geh_luft über dem Dach: Die
+    Lüftungslöcher bleiben frei, darunter sitzen Magnethalter und Kamerahaube.
+    Die Füße stehen über den Oberholmen neben dem Gehäuse (die Falle ist ab
+    Rev. 23 breiter als das Gehäuse) und greifen mit einem Arm unter seinen
+    Boden. Sie sind durch vorhandene Dachlöcher in die Oberholme geschraubt,
+    das Gehäuse zusätzlich ins Stirnbrett. Mit TESTBOX (Rev. 40) baut
+    testbox_bauen() an derselben Stelle die Testbox für den Vortest."""
+    if TESTBOX:
+        testbox_bauen(b)
+        return
+    geh = 'Gehaeuse_Elektronik'
+    gehaeuse_schale(b)
+    magnet_saeule(b)
+    # Kabel: Verschraubungen im Boden und in der rechten Stirnseite, Akkuleitung
+    # durch die Trennwand, Ablauf im Akkufach
+    unten = ('geh_z0 - 1 mm', 'geh_boden_z + 1 mm')
+    for name, x, y in GEH_BODEN_LOECHER:
+        b.zylinder(name, x, y, 'verschr_loch', unten[0], unten[1], WEG, geh)
+    b.zylinder_achse('Verschraubung_rechts', 'y', {'x': GEH_SEITE_LOCH[0], 'z': GEH_SEITE_LOCH[1]},
+                     'verschr_loch', '-geh_y - 1 mm', '-geh_y + geh_wand + 1 mm', WEG, geh)
+    b.zylinder_achse('Durchfuehrung_Akkuleitung', 'y', {'x': 'geh_x1 / 2', 'z': 'geh_boden_z + 6 mm'},
+                     '8 mm', 'elek_y1 - 1 mm', 'akku_y0 + 1 mm', WEG, geh)
+    b.zylinder('Ablauf_Akkufach', 'geh_x1 / 2 - 5 mm', '(akku_y0 + fuss_ya) / 2', '5 mm',
+               unten[0], unten[1], WEG, geh)
+    stirnbrett_schrauben(b)
+    deckel_bauen(b)
+    klappe_bauen(b)
+    fuesse_bauen(b)
 
     # Platzhalter der Elektronik, nur zur Kontrolle der Lage (docs/10)
     b.quader('REF_Akkuplatte', 'geh_x1 / 2 - platte_b / 2', 'geh_x1 / 2 + platte_b / 2',
@@ -2730,13 +3018,174 @@ def gehaeuse_bauen(b):
                'geh_z1 - 1 mm', 'geh_z1 + deckel_d + 14 mm', DAZU, 'REF_Kippschalter')
 
 
+def testbox_bauen(b):
+    """Testbox für den Vortest (Rev. 40, TESTBOX), bis die Steuerplatine da ist: an der
+    Stelle des Elektronikgehäuses, auf denselben Füßen, mit derselben Klappe und
+    Kamerahaube, aber 200 statt 90 mm tief (TESTBOX_WERTE).
+    Links das Akkufach: Die gemessene Akkuplatte NP-F steht längs (x) hochkant an der
+    Trennwand auf zwei Stützen, mit M6 x 10 durch die Trennwand geschraubt, der Akku
+    schiebt längs auf. An ihren Enden Platz für gerade USB-Stecker, oben für den
+    Stecker 8 V; die Kabel gehen vorn und hinten durch Durchlässe in der Trennwand.
+    Rechts das Elektronikfach: ein ganzes Steckbrett (830 Kontakte) auf zwei Schienen
+    längs an der Trennwand mit dem ESP32-S3-DEV-KIT, dahinter das A7670E-HAT auf vier
+    Säulen, vorn das Lesemodul ZC-134 in einem Rahmen nah an der Verschraubung der
+    Napfspule, FPC-Antenne an der Rückwand, GNSS-Antenne unter dem Deckel. Deckel ohne
+    Bedienelemente, sieben Schrauben M3."""
+    geh = 'Gehaeuse_Elektronik'
+    gehaeuse_schale(b)
+    magnet_saeule(b)
+    unten = ('geh_z0 - 1 mm', 'geh_boden_z + 1 mm')
+    # Kabelverschraubungen M12: rechts Napfspule und rechte Lichtschranken (wie im
+    # Gehäuse), im Boden linke Lichtschranken und Druckausgleich. Ablauf im Akkufach
+    for name, x, y in TB_BODEN_LOECHER:
+        b.zylinder(name, x, y, 'verschr_loch', unten[0], unten[1], WEG, geh)
+    for name, (x, z) in (('Verschraubung_Spule', GEH_SPULE_LOCH), ('Verschraubung_rechts', GEH_SEITE_LOCH)):
+        b.zylinder_achse(name, 'y', {'x': x, 'z': z}, 'verschr_loch', '-geh_y - 1 mm',
+                         '-geh_y + geh_wand + 1 mm', WEG, geh)
+    b.zylinder('Ablauf_Akkufach', 'geh_x1 / 2 - 5 mm', '(akku_y0 + fuss_ya) / 2', '5 mm',
+               unten[0], unten[1], WEG, geh)
+    # oben spitz unter 45°, damit beim Druck keine Brücke entsteht
+    for k, x in enumerate(TB_DURCHLASS_X):
+        x0, x1 = b.wert(x), b.wert('{} + tb_durchlass_l'.format(x))
+        z0, z1 = b.wert('geh_boden_z + 8 mm'), b.wert('geh_boden_z + 8 mm + tb_durchlass_h')
+        spitze = [{'x': x0, 'z': z0}, {'x': x1, 'z': z0}, {'x': x1, 'z': z1},
+                  {'x': (x0 + x1) / 2, 'z': z1 + (x1 - x0) / 2}, {'x': x0, 'z': z1}]
+        b.prisma('Durchlass_Trennwand_{}'.format(k + 1), 'y', spitze, 'elek_y1 - 1 mm', 'akku_y0 + 1 mm',
+                 WEG, geh)
+    # Akkuplatte: zwei Stützen unter ihren Enden, M6 durch die Trennwand in ihre Mitte
+    px0, px1 = 'geh_x1 / 2 - tb_platte_l / 2', 'geh_x1 / 2 + tb_platte_l / 2'
+    for k, x in enumerate((px0 + ' + 2 mm', px1 + ' - 2 mm - tb_stuetze')):
+        b.quader('Stuetze_Akkuplatte_{}'.format(k + 1), x, x + ' + tb_stuetze', 'akku_y0 - 0.5 mm',
+                 'akku_y0 + 12 mm', 'geh_boden_z - 0.5 mm', 'geh_boden_z + tb_platte_z', DAZU, geh)
+    b.zylinder_achse('Loch_M6_Akkuplatte', 'y', {'x': 'geh_x1 / 2', 'z': TB_PLATTE_Z}, 'tb_m6_loch',
+                     'elek_y1 - 1 mm', 'akku_y0 + 1 mm', WEG, geh)
+    # Steckbrett auf zwei Schienen
+    sy = (('tb_steck_y0', 'tb_steck_y0 + tb_schiene_b'),
+          ('tb_steck_y0 + tb_steck_b - tb_schiene_b', 'tb_steck_y0 + tb_steck_b'))
+    for k, (y0, y1) in enumerate(sy):
+        b.quader('Schiene_Steckbrett_{}'.format(k + 1), TB_STECK_X0, TB_STECK_X0 + ' + tb_steck_l', y0, y1,
+                 'geh_boden_z - 0.5 mm', 'geh_boden_z + tb_schiene', DAZU, geh)
+    # Säulen für das HAT (Lochbild Pi Zero 58 x 23, 3,5 mm vom Rand)
+    for k, (dx, dy) in enumerate(TB_HAT_LOECHER):
+        x, y = 'tb_hat_x0 + {}'.format(dx), 'tb_hat_y0 + {}'.format(dy)
+        b.zylinder('Saeule_HAT_{}'.format(k + 1), x, y, '6 mm', 'geh_boden_z - 0.5 mm',
+                   'geh_boden_z + tb_hat_bolzen', DAZU, geh)
+        b.zylinder('Saeule_HAT_Loch_{}'.format(k + 1), x, y, 'tb_hat_loch', 'geh_boden_z + 2 mm',
+                   'geh_boden_z + tb_hat_bolzen + 1 mm', WEG, geh)
+    # Rahmen für das ZC-134 mit Eckauflagen und Durchlässen für die Kabel in der Mitte jeder Seite
+    zx0, zx1 = 'tb_zc_x0', 'tb_zc_x0 + tb_zc'
+    zy0, zy1 = 'tb_zc_y0', 'tb_zc_y0 + tb_zc'
+    b.quader('Rahmen_ZC134', zx0 + ' - 1.9 mm', zx1 + ' + 1.9 mm', zy0 + ' - 1.9 mm', zy1 + ' + 1.9 mm',
+             'geh_boden_z - 0.5 mm', 'geh_boden_z + tb_zc_rand', DAZU, geh)
+    b.quader('Rahmen_ZC134_innen', zx0 + ' - 0.3 mm', zx1 + ' + 0.3 mm', zy0 + ' - 0.3 mm', zy1 + ' + 0.3 mm',
+             'geh_boden_z', 'geh_boden_z + tb_zc_rand + 1 mm', WEG, geh)
+    for k, (x, y) in enumerate((x, y) for x in (zx0, zx1 + ' - 4 mm') for y in (zy0, zy1 + ' - 4 mm')):
+        b.quader('Auflage_ZC134_{}'.format(k + 1), x + ' - 0.5 mm', x + ' + 4 mm', y + ' - 0.5 mm',
+                 y + ' + 4 mm', 'geh_boden_z - 0.5 mm', 'geh_boden_z + tb_zc_auflage', DAZU, geh)
+    mx, my = 'tb_zc_x0 + tb_zc / 2', 'tb_zc_y0 + tb_zc / 2'
+    for k, (x0, x1, y0, y1) in enumerate(((mx + ' - 6 mm', mx + ' + 6 mm', zy0 + ' - 2.5 mm', zy0 + ' + 1 mm'),
+                                          (mx + ' - 6 mm', mx + ' + 6 mm', zy1 + ' - 1 mm', zy1 + ' + 2.5 mm'),
+                                          (zx0 + ' - 2.5 mm', zx0 + ' + 1 mm', my + ' - 6 mm', my + ' + 6 mm'),
+                                          (zx1 + ' - 1 mm', zx1 + ' + 2.5 mm', my + ' - 6 mm', my + ' + 6 mm'))):
+        b.quader('Rahmen_ZC134_Durchlass_{}'.format(k + 1), x0, x1, y0, y1, 'geh_boden_z',
+                 'geh_boden_z + tb_zc_rand + 1 mm', WEG, geh)
+    stirnbrett_schrauben(b)
+    deckel_bauen(b, bedienung=False)
+    klappe_bauen(b)
+    fuesse_bauen(b)
+    testbox_platzhalter(b)
+
+
+def testbox_platzhalter(b):
+    """Platzhalter der Testbox: Kaufteile, Stecker mit Kabelbogen, Gegenmuttern und
+    Schraubenköpfe im Innenraum, damit pruefen.py Überschneidungen findet."""
+    def ref(name, x0, x1, y0, y1, z0, z1):
+        b.quader(name, x0, x1, y0, y1, z0, z1, NEU, name)
+
+    bz = 'geh_boden_z'
+    pz0, pz1 = bz + ' + tb_platte_z', bz + ' + tb_platte_z + tb_platte_h'
+    px0, px1 = 'geh_x1 / 2 - tb_platte_l / 2', 'geh_x1 / 2 + tb_platte_l / 2'
+    py0, py1 = 'akku_y0', 'akku_y0 + tb_platte_d'
+    ref('REF_Akkuplatte', px0, px1, py0, py1, pz0, pz1)
+    ref('REF_Akku_NPF', 'geh_x1 / 2 - akku_l / 2', 'geh_x1 / 2 + akku_l / 2', py1, 'akku_y0 + tb_stapel',
+        TB_PLATTE_Z + ' - akku_b / 2', TB_PLATTE_Z + ' + akku_b / 2')
+    sy0, sy1, sz0, sz1 = py0 + ' + 0.5 mm', py1 + ' - 0.5 mm', pz0 + ' + 4 mm', pz1 + ' - 4 mm'
+    ref('REF_Stecker_USB_vorn', px0 + ' - tb_usb', px0, sy0, sy1, sz0, sz1)
+    ref('REF_Stecker_USB_hinten', px1, px1 + ' + tb_usb', sy0, sy1, sz0, sz1)
+    ref('REF_Stecker_8V', px0 + ' + 4 mm', px1 + ' - 4 mm', sy0, sy1, pz1, pz1 + ' + tb_8v')
+    ref('REF_Kopf_M6', 'geh_x1 / 2 - 6 mm', 'geh_x1 / 2 + 6 mm', 'elek_y1 - 7.6 mm', 'elek_y1',
+        TB_PLATTE_Z + ' - 6 mm', TB_PLATTE_Z + ' + 6 mm')
+    # Steckbrett mit ESP32-S3-DEV-KIT über der Mittelrinne, USB-C-Kabel liegt hinten auf
+    oben = bz + ' + tb_schiene + tb_steck_h'
+    my = 'tb_steck_y0 + tb_steck_b / 2'
+    ref('REF_Steckbrett', TB_STECK_X0, TB_STECK_X0 + ' + tb_steck_l', 'tb_steck_y0',
+        'tb_steck_y0 + tb_steck_b', bz + ' + tb_schiene', oben)
+    ref('REF_ESP32_DevKit', 'tb_esp_x0', 'tb_esp_x0 + tb_esp_l', my + ' - tb_esp_b / 2', my + ' + tb_esp_b / 2',
+        oben, oben + ' + tb_esp_h')
+    ref('REF_Stecker_ESP32', 'tb_esp_x0 + tb_esp_l', 'tb_esp_x0 + tb_esp_l + 45 mm', my + ' - 6 mm',
+        my + ' + 6 mm', oben + ' + 1 mm', oben + ' + 10 mm')
+    # A7670E-HAT: Platine mit Bauteilen, darunter die Buchsenleiste zur Mitte hin, USB-C vorn
+    hz = bz + ' + tb_hat_bolzen'
+    hx1, hy1 = 'tb_hat_x0 + tb_hat_l', 'tb_hat_y0 + tb_hat_b'
+    ref('REF_HAT_A7670E', 'tb_hat_x0', hx1, 'tb_hat_y0', hy1, hz, hz + ' + 1.6 mm + tb_hat_h')
+    b.quader('REF_HAT_A7670E_Leiste', 'tb_hat_x0 + 7 mm', 'tb_hat_x0 + 58 mm', hy1 + ' - 6 mm',
+             hy1 + ' - 0.5 mm', hz + ' - tb_hat_leiste', hz, DAZU, 'REF_HAT_A7670E')
+    hm = 'tb_hat_y0 + tb_hat_b / 2'
+    ref('REF_Stecker_HAT', 'tb_hat_x0 - 43 mm', 'tb_hat_x0', hm + ' - 6 mm', hm + ' + 6 mm', hz, hz + ' + 10 mm')
+    # Lesemodul ZC-134, Antennen und Gegenmuttern der Verschraubungen
+    ref('REF_ZC134', 'tb_zc_x0', 'tb_zc_x0 + tb_zc', 'tb_zc_y0', 'tb_zc_y0 + tb_zc',
+        bz + ' + tb_zc_auflage', bz + ' + tb_zc_auflage + tb_zc_h')
+    ref('REF_LTE_FPC', 'geh_x1 - geh_wand - 1 mm', 'geh_x1 - geh_wand', '-geh_y + geh_wand + 15 mm',
+        '-geh_y + geh_wand + 15 mm + lte_l', 'geh_z1 - 35 mm', 'geh_z1 - 35 mm + lte_b')
+    ref('REF_GNSS_Antenne', '20 mm', '20 mm + tb_gnss', '-geh_y + geh_wand + 10 mm',
+        '-geh_y + geh_wand + 10 mm + tb_gnss', 'geh_z1 - 1 mm - tb_gnss_h', 'geh_z1 - 1 mm')
+    for name, x, y in TB_BODEN_LOECHER:
+        n = 'REF_Mutter_' + name.replace('Verschraubung_', '')
+        b.zylinder(n, x, y, 'tb_mutter', bz, bz + ' + tb_mutter_d', NEU, n)
+    for name, (x, z) in (('Spule', GEH_SPULE_LOCH), ('rechts', GEH_SEITE_LOCH)):
+        n = 'REF_Mutter_' + name
+        b.zylinder_achse(n, 'y', {'x': x, 'z': z}, 'tb_mutter', '-geh_y + geh_wand',
+                         '-geh_y + geh_wand + tb_mutter_d', NEU, n)
+    # Köpfe der Schrauben durch den Boden (Füße M4, Kamerahaube M3) und ins Stirnbrett
+    for seite, vz in (('links', ''), ('rechts', '-')):
+        for k, x in enumerate(FUSS_EINSATZ_X):
+            n = 'REF_Kopf_Fuss_{}_{}'.format(seite, k + 1)
+            b.zylinder(n, x, vz + 'fuss_ey', '8 mm', bz, bz + ' + 3.1 mm', NEU, n)
+    for k, (x, y) in enumerate(KAM_EINSATZ):
+        n = 'REF_Kopf_Kamerahaube_{}'.format(k + 1)
+        b.zylinder(n, x, y, '6 mm', bz, bz + ' + 3 mm', NEU, n)
+    for k, y in enumerate(STIRN_SCHRAUBEN_Y):
+        n = 'REF_Kopf_Stirnbrett_{}'.format(k + 1)
+        b.zylinder_achse(n, 'x', {'y': y, 'z': 'geh_z1 - stirn_schraube_z'}, '8 mm', 'geh_wand',
+                         'geh_wand + 3 mm', NEU, n)
+
+
+def kamera_schlitz(b):
+    """x-Bereich (cm) des Schlitzes für die Kamerakabel (Rev. 40): wo die Stecker der
+    Stiftleiste über die Unterseite der Kopfplatte der Kamerahaube ragen, je Seite
+    1,5 mm Luft. Ragen sie nicht hinein, über ihrem oberen Ende."""
+    lage = kamera_lage(b)
+    zk = b.wert('geh_z0 - kam_deckel')
+    pts = lage['stecker']
+    xs = [p['x'] for p in pts if p['z'] >= zk]
+    for p, q in zip(pts, pts[1:] + pts[:1]):
+        if (p['z'] - zk) * (q['z'] - zk) < 0:
+            xs.append(p['x'] + (zk - p['z']) / (q['z'] - p['z']) * (q['x'] - p['x']))
+    if not xs:
+        oben = max(p['z'] for p in pts)
+        xs = [p['x'] for p in pts if p['z'] >= oben - 0.6]
+    return min(xs) - 0.15, max(xs) + 0.15
+
+
 def kamera_bauen(b):
     """Kamerahaube unter dem Gehäuse, hinter dem Stirnbrett neben dem
     Magnethalter: in der Mitte das Kamerafach, links und rechts je ein IR-Fach.
     Die Dachlöcher unter der Haube entfallen (dachloecher). Die Wände gehen bis
     aufs Dach (Moosgummi), damit sich die IR-LEDs nicht im Dach spiegeln.
-    Kamera (Arducam B0423, hochkant) und IR-Strahler sind um kam_neigung nach
-    hinten geneigt und blicken schräg durch das Dach in die Falle. Die Haube
+    Kamera (seit Rev. 40 Modul OV7670/OV7725 mit Stiftleiste 2 x 9 an der oberen
+    Kante, bis Rev. 39 Arducam B0423) und IR-Strahler sind um kam_neigung nach
+    hinten geneigt und blicken schräg durch das Dach in die Falle. Die Dupont-
+    Kabel gehen durch einen Schlitz in Kopfplatte und Gehäuseboden. Die Haube
     ist von innen an den Gehäuseboden geschraubt."""
     haube, geh = 'Kamerahaube', 'Gehaeuse_Elektronik'
     b.quader(haube, 'kam_x0', 'kam_x1', 'kam_y0', 'kam_y1', 'kam_z0', 'geh_z0', NEU, haube)
@@ -2746,30 +3195,34 @@ def kamera_bauen(b):
     for fach, y0, y1, _ in faecher:
         b.quader('Kamerahaube_Fach_' + fach, 'kam_x0 + kam_wand', 'kam_x1 - kam_wand', y0, y1,
                  'kam_z0 - 1 mm', 'geh_z0 - kam_deckel', WEG, haube)
-    # Geneigte Halteplatten, seitlich an den Fachwänden angebunden. Im Kamerafach
-    # bleibt an der linken Wand ein Spalt für das Flachbandkabel: Die Kamera
-    # wird so eingebaut, dass ihr Stecker zu diesem Spalt zeigt.
+    # Geneigte Halteplatten, seitlich an beiden Fachwänden angebunden (bis Rev. 39 im
+    # Kamerafach mit einem Spalt an der linken Wand für das Flachbandkabel der B0423).
+    # Die Halteplatte der Kamera endet unter der Stiftleiste, eine Rippe in der Mitte
+    # verbindet sie mit Kopfplatte und Vorderwand (Rev. 40): Die Haube liegt beim Druck
+    # mit der Kopfplatte auf dem Bett, die Platte beginnt dann nicht frei in der Luft.
     lage = kamera_lage(b)
     for fach, y0, y1, teil in faecher:
-        ende = 'kam_fy1 - kam_kabel' if fach == 'Kamera' else '({}) + 0.5 mm'.format(y1)
         b.prisma('Kamerahaube_Halter_' + fach, 'y', lage[teil], '({}) - 0.5 mm'.format(y0),
-                 ende, DAZU, haube)
+                 '({}) + 0.5 mm'.format(y1), DAZU, haube)
+    b.prisma('Kamerahaube_Rippe', 'y', lage['rippe'], 'kam_cy - kam_rippe / 2', 'kam_cy + kam_rippe / 2',
+             DAZU, haube)
     # Kamera und IR-Strahler (Platzhalter)
     b.prisma('REF_Kamera', 'y', lage['platine'], 'kam_cy - kam_pb / 2', 'kam_cy + kam_pb / 2',
              NEU, 'REF_Kamera')
-    if 'filter' in lage:
-        b.prisma('REF_Kamera_Filter', 'y', lage['filter'], 'kam_cy - kam_fb / 2',
-                 'kam_cy + kam_fb / 2', DAZU, 'REF_Kamera')
     b.prisma('REF_Kamera_Objektiv', 'y', lage['objektiv'], 'kam_cy - kam_ob / 2',
              'kam_cy + kam_ob / 2', DAZU, 'REF_Kamera')
     for seite, y in (('rechts', 'ir_y_r'), ('links', 'ir_y_l')):
         name = 'REF_IR_LED_' + seite
         b.prisma(name, 'y', lage['ir'], '{} - ir_b / 2'.format(y), '{} + ir_b / 2'.format(y), NEU, name)
-    # Schlitz für das Kamerakabel (an der linken Fachwand, über dem Spalt) und
-    # Löcher für die IR-Leitungen durch Kopfplatte und Gehäuseboden
+    # Stecker auf der Stiftleiste (Platzhalter, Rev. 40). Schlitz für die Dupont-Kabel
+    # durch Kopfplatte und Gehäuseboden, so weit, wie die Stecker hineinragen
+    b.prisma('REF_Kamera_Stecker', 'y', lage['stecker'], 'kam_cy - kam_stift_b / 2',
+             'kam_cy + kam_stift_b / 2', NEU, 'REF_Kamera_Stecker')
     z0, z1 = 'geh_z0 - kam_deckel - 1 mm', 'geh_boden_z + 1 mm'
-    b.quader('Schlitz_Kamerakabel', 'kam_x0 + kam_wand', 'kam_x0 + kam_wand + 24 mm', 'kam_fy1 - 3 mm',
-             'kam_fy1', z0, z1, WEG, [haube, geh])
+    sx0, sx1 = kamera_schlitz(b)
+    b.quader('Schlitz_Kamerakabel', mm_text(sx0), mm_text(sx1), 'kam_cy - kam_stift_b / 2 - 1 mm',
+             'kam_cy + kam_stift_b / 2 + 1 mm', z0, z1, WEG, [haube, geh])
+    # Löcher für die IR-Leitungen durch Kopfplatte und Gehäuseboden
     for seite, y in (('rechts', 'ir_y_r'), ('links', 'ir_y_l')):
         b.zylinder('Loch_IR_' + seite, 'kam_ox - 4 mm', y, '4 mm', z0, z1, WEG, [haube, geh])
     # Verschraubung mit dem Gehäuseboden: Gewindeeinsätze M3 in der Kopfplatte
@@ -2785,7 +3238,10 @@ def lesemodul_bauen(b):
     Leser auf der Platine) im Elektronikfach auf Abstandsbolzen, vorn neben der
     Trennwand (Rev. 23). Die Zuleitung der Napfspule (Rev. 28) kommt im rechten
     Kabelkanal vom Wickelrahmen nach vorn und durch eine eigene
-    Kabelverschraubung M12 in der rechten Stirnseite ins Gehäuse."""
+    Kabelverschraubung M12 in der rechten Stirnseite ins Gehäuse. Die Testbox
+    (TESTBOX) baut Verschraubung und ZC-134 selbst."""
+    if TESTBOX:
+        return
     geh = 'Gehaeuse_Elektronik'
     b.zylinder_achse('Verschraubung_Spule', 'y', {'x': GEH_SPULE_LOCH[0], 'z': GEH_SPULE_LOCH[1]},
                      'verschr_loch', '-geh_y - 1 mm', '-geh_y + geh_wand + 1 mm', WEG, geh)
@@ -2842,7 +3298,9 @@ def ls_abdeckungen_bauen(b):
     Schrauben. Liegt die Lichtschranke in einer Lochspalte (B), sitzt die
     Strebe in der Lücke davor, ein Steg verbindet sie mit dem Gehäuse. Das
     Kabel läuft über dem Lichtkanal zurück zur Wand und in einer Nut der
-    Strebe nach oben zum Kabelkanal."""
+    Strebe nach oben zum Kabelkanal. Seit Rev. 43 ist der Raum hinter der
+    Fassung nach außen offen: Dort wird das Bauteil eingesetzt, danach wird
+    der Raum mit schwarzem, neutral vernetzendem Silikon gefüllt."""
     w = b.wert
     for name, x, z in LICHTSCHRANKEN:
         xs_cm = ls_strebe_x(b, w(x))
@@ -2871,7 +3329,9 @@ def ls_abdeckungen_bauen(b):
             a0, a1 = yb('lsh_y_b', 'lsh_y_e')
             b.zylinder_achse(ab + '_Fassung', 'y', mitte, 'ls_bauteil_d + lsh_spiel', a0, a1, WEG, ab)
             zk0, zk1 = '({}) + 5 mm'.format(z), '({}) + 5 mm + lsh_kabel'.format(z)
-            y0, y1 = yb('lsh_y_e - 0.5 mm', 'lsh_y_e + lsh_hinten')
+            # Raum für Beinchen und Lötstellen, seit Rev. 43 durch die Rückwand nach außen offen:
+            # dort wird das Bauteil eingesetzt, danach mit schwarzem Silikon (neutral) gefüllt
+            y0, y1 = yb('lsh_y_e - 0.5 mm', 'lsh_y1 + 1 mm')
             b.quader(ab + '_Hinten', '({}) - 4 mm'.format(x), '({}) + 4 mm'.format(x), y0, y1,
                      '({}) - 4 mm'.format(z), zk1, WEG, ab)
             # Kabel: über dem Lichtkanal zurück zur Wand, dort zur Strebe und in ihr nach oben
@@ -2918,8 +3378,10 @@ def hinweise_lichtschranken(b):
                                     len(zu)))
     ueber = mm('lsh_y1 - aussen_y')
     h.append('Die Abdeckungen stehen {:.0f} mm über das Holz (Röhrchen {:.0f} mm lang). Die Bohrungen Ø {:.1f} in '
-             'der Seitenwand brauchen keine Fassung. Kabel in der Nut der Strebe zum Kabelkanal'.format(
-                 ueber, mm('ls_rohr_l'), mm('ls_loch')))
+             'der Seitenwand brauchen keine Fassung. Bauteil von außen durch die Öffnung {:.0f} × {:.0f} mm in '
+             'der Rückwand in die Fassung Ø {:.1f} (Rev. 43), Raum danach mit schwarzem, neutral vernetzendem Silikon füllen und vor dem Einbau aushärten lassen. Kabel '
+             'durch den Kanal zur Wand und in der Nut der Strebe zum Kabelkanal'.format(
+                 ueber, mm('ls_rohr_l'), mm('ls_loch'), 8, mm('lsh_kabel + 9 mm'), mm('ls_bauteil_d + lsh_spiel')))
     h.append('{}Druckteile Lichtschranken (PETG schwarz): größtes Maß {:.0f} mm, liegend auf der Wandseite '
              'drucken'.format(ok(groesst <= BAURAUM_MM - 6), groesst))
     return h
@@ -2963,12 +3425,13 @@ def bohrlehre_gehaeuse(app, design, b):
 
 
 def druckteile_elektronik(b):
-    """Druckmaße der neuen Druckteile (Name, L, B, H in mm) für den Bauraum-Check."""
+    """Druckmaße der neuen Druckteile (Name, L, B, H in mm) für den Bauraum-Check. Seit Rev. 40 enden
+    die Gelenkaugen oben bündig mit Deckel und Klappe (sch_z)."""
     mm = b.mm
-    return [('Gehaeuse_Elektronik', mm('geh_l'), mm('geh_b'), mm('geh_h + sch_d / 2 + deckel_d / 2')),
+    return [('Gehaeuse_Elektronik', mm('geh_l'), mm('geh_b'), mm('geh_h + deckel_d')),
             ('Deckel_Elektronik', mm('geh_l'), mm('geh_y + trenn_y'), mm('deckel_d')),
             ('Klappe_Akkufach', mm('geh_l + klappe_griff'), mm('geh_y + geh_wand - trenn_y'),
-             mm('klappe_schuerze + sch_d / 2 + deckel_d / 2')),
+             mm('klappe_schuerze + deckel_d')),
             ('Fuss_Gehaeuse', mm('fuss_x1 - fuss_x0'), mm('fuss_y1 - fuss_ya'), mm('geh_z0 - dl_z1')),
             ('Kamerahaube', mm('kam_x1 - kam_x0'), mm('kam_y1 - kam_y0'), mm('geh_z0 - kam_z0'))]
 
@@ -2996,7 +3459,7 @@ def hinweise_dach(b):
                  mm('sw_band'), druck, lippe))
     h.append('{}Luft am Nutgrund {:.1f} mm, Wärmedehnung des Daches bei 40 K je Ende längs ca. {:.1f} mm, quer '
              'ca. {:.1f} mm'.format(ok(mm('nut_luft') >= max(laengs, quer)), mm('nut_luft'), laengs, quer))
-    h.append('{}Dachleisten (Spanplatte {:.0f} mm): je Seite {} Stück {:.1f} x {:.0f} mm, Lücken {:.0f} mm vorn, '
+    h.append('{}Dachleisten (Birke-Multiplex {:.0f} mm): je Seite {} Stück {:.1f} x {:.0f} mm, Lücken {:.0f} mm vorn, '
              'dazwischen und hinten. Dort läuft Regenwasser über die Dachkante auf den Oberholm und nach außen ab, '
              'sonst stünde das Dach als Wanne zwischen Leisten, Stirn- und Heckbrett'.format(
                  ok(mm('dl_luecke') >= 10 and mm('dl_l') <= 2440), mm('dl_h'), DACHLEISTE_TEILE, mm('dl_l'),
@@ -3008,6 +3471,60 @@ def hinweise_dach(b):
     return h
 
 
+def hinweise_testbox(b):
+    """Bericht zur Testbox (Rev. 40, TESTBOX): Akkufach, Stecker, Elektronikfach, Kabel."""
+    mm = b.mm
+    ok = lambda bedingung: '' if bedingung else '! '
+    h = []
+    ax, ay, az = mm('geh_x1 - 2 * geh_wand'), mm('geh_y - geh_wand - akku_y0'), mm('geh_z1 - geh_boden_z')
+    px0, px1 = mm('geh_x1 / 2 - tb_platte_l / 2'), mm('geh_x1 / 2 + tb_platte_l / 2')
+    daneben = mm('geh_y - geh_wand - akku_y0 - tb_stapel')
+    darueber = mm('geh_z1') - mm(TB_PLATTE_Z + ' + akku_b / 2')
+    gewinde = 10 - mm('trenn_d') - 1.6
+    h.append('{}Akkufach innen {:.0f} x {:.0f} x {:.0f} mm: Akkuplatte {:.0f} x {:.0f} x {:.0f} mm (gemessen) längs '
+             'hochkant an der Trennwand, auf zwei Stützen {:.0f} mm über dem Boden, mit M6 x 10 und Scheibe durch die '
+             'Trennwand ({:.1f} mm im Gewinde; Gewindetiefe messen, ab 7 mm M6 x 12). Der NP-F750 (Stapel {:.0f} mm, '
+             'gemessen) schiebt längs auf; daneben {:.1f} mm, darüber {:.0f} mm zum Greifen. Klappe, Scharnier und '
+             'Magnet wie am Gehäuse, Ablauf Ø 5 im Boden'.format(
+                 ok(daneben >= 5 and darueber >= mm('akku_griff') and gewinde >= 3), ax, ay, az,
+                 mm('tb_platte_l'), mm('tb_platte_h'), mm('tb_platte_d'), mm('tb_platte_z'), gewinde,
+                 mm('tb_stapel'), daneben, darueber))
+    vorn, hinten = px0 - mm('geh_wand'), mm('geh_x1 - geh_wand') - px1
+    oben_8v = mm('geh_z1') - mm('geh_boden_z + tb_platte_z + tb_platte_h')
+    h.append('{}Stecker an der Akkuplatte (Lage der Buchsen messen): an den Enden vorn {:.0f} und hinten {:.0f} mm '
+             'für gerade USB-Stecker mit Kabelbogen (gebraucht {:.0f}), oben {:.0f} mm für den Stecker 8 V (gebraucht '
+             '{:.0f}, gewinkelt besser), unten {:.0f} mm (zweiter 8-V-Ausgang nur gewinkelt). Kabel ins '
+             'Elektronikfach durch zwei Durchlässe {:.0f} x {:.0f} mm (oben spitz, ohne Brücke beim Druck) vorn '
+             'und hinten in der Trennwand'.format(
+                 ok(vorn >= mm('tb_usb') and hinten >= mm('tb_usb') and oben_8v >= mm('tb_8v')), vorn, hinten,
+                 mm('tb_usb'), oben_8v, mm('tb_8v'), mm('tb_platte_z'), mm('tb_durchlass_l'),
+                 mm('tb_durchlass_h')))
+    ey = mm('elek_y1 + geh_y - geh_wand')
+    leiste = mm('tb_hat_bolzen - tb_hat_leiste') - 3.1
+    steck_x0 = mm(TB_STECK_X0)
+    h.append('{}Elektronikfach innen {:.0f} x {:.0f} x {:.0f} mm: Steckbrett {:.1f} x {:.0f} mm längs an der '
+             'Trennwand auf zwei Schienen {:.0f} mm hoch (darunter Schraubenköpfe der Kamerahaube und die Leitung '
+             'des linken IR-Strahlers), je {:.1f} mm zu den Wänden; darauf das ESP32-S3-DEV-KIT über der Mittelrinne, '
+             'USB-C nach hinten (das Kabel liegt auf dem Steckbrett). Dahinter das A7670E-HAT auf vier Säulen {:.0f} '
+             'mm (Schrauben M2,5, Buchsenleiste {:.1f} mm über den Köpfen M4 der Füße), USB-C nach vorn. Vorn das '
+             'ZC-134 in einem Rahmen auf Eckauflagen {:.0f} mm. FPC-Antenne innen an der Rückwand, GNSS-Antenne '
+             'unter dem Deckel. Deckel ohne Bedienelemente, {} x M3 in Gewindeeinsätze'.format(
+                 ok(leiste >= 1 and steck_x0 - mm('geh_wand') >= 3), ax, ey, az, mm('tb_steck_l'), mm('tb_steck_b'),
+                 mm('tb_schiene'), steck_x0 - mm('geh_wand'), mm('tb_hat_bolzen'), leiste, mm('tb_zc_auflage'),
+                 len(dom_lagen())))
+    zs = mm(GEH_SPULE_LOCH[1])
+    v = mm('verschr_loch / 2')
+    zc = abs(mm('tb_zc_x0 + tb_zc / 2') - mm(GEH_SPULE_LOCH[0])) + mm('tb_zc_y0 + tb_zc / 2 + geh_y')
+    h.append('{}Kabel: Verschraubungen M12 in der rechten Stirnseite für die Zuleitung der Napfspule (x = {:.0f} mm, '
+             'bis zum ZC-134 ca. {:.0f} mm) und die rechten Lichtschranken (x = {:.0f} mm), im Boden für die linken '
+             'Lichtschranken und den Druckausgleich. Strom aus der Akkuplatte: ESP32 über USB-C, HAT über USB-A '
+             '(mindestens 2 A), ZC-134 über 8 V (laut Händler 5–9 V, kein Wandler). Die Firmware für diesen Aufbau '
+             'gibt es noch nicht'.format(
+                 ok(mm('geh_boden_z') + 3 <= zs - v and zs + v <= mm('geh_z1') - 3),
+                 mm(GEH_SPULE_LOCH[0]), zc, mm(GEH_SEITE_LOCH[0])))
+    return h
+
+
 def hinweise_elektronik(b):
     """Bericht zur Elektronik (Rev. 12). Nutzt nur Parameter und Lagen, läuft
     also auch ohne Fusion."""
@@ -3015,10 +3532,12 @@ def hinweise_elektronik(b):
     ok = lambda bedingung: '' if bedingung else '! '
     h = []
     oben = mm('geh_z1 + deckel_d')
-    h.append('{}Elektronikgehäuse {:.0f} x {:.0f} x {:.0f} mm vorn auf dem Dach, auf zwei Füßen {:.0f} mm über '
+    h.append('{}{} {:.0f} x {:.0f} x {:.0f} mm vorn auf dem Dach, auf zwei Füßen {:.0f} mm über '
              'dem Dach. Oberkante mit Deckel {:.0f} mm über dem Boden, {:.0f} mm unter der Oberkante des '
              'Stirnbretts: von vorn nicht zu sehen'.format(
-                 ok(oben + 2 <= mm('portal_h')), mm('geh_l'), mm('geh_b'), mm('geh_h'), mm('geh_luft'),
+                 ok(oben + 2 <= mm('portal_h')),
+                 'Testbox für den Vortest (Rev. 40, TESTBOX), statt des Elektronikgehäuses,' if TESTBOX
+                 else 'Elektronikgehäuse', mm('geh_l'), mm('geh_b'), mm('geh_h'), mm('geh_luft'),
                  oben, mm('portal_h') - oben))
     xs, _ = lueft_raster(b)
     dach, weg = dachloecher(b), dach_ausnahmen(b)
@@ -3037,24 +3556,27 @@ def hinweise_elektronik(b):
     unter = sum(1 for x, y in dach if x - r < w('geh_x1') and abs(y) - r < w('geh_y'))
     h.append('{}Dachlöcher: {}; {} liegen unter dem Gehäuse mit {:.0f} mm Luft darüber'.format(
         ok(not zu), 'keins zugedeckt' if not zu else 'ZUGEDECKT von ' + ', '.join(zu), unter, mm('geh_luft')))
-    # Akkufach und Elektronikfach
-    ax, ay, az = mm('geh_x1 - 2 * geh_wand'), mm('geh_y - geh_wand - akku_y0'), mm('geh_z1 - geh_boden_z')
-    quer = mm('platte_d + akku_h')
-    ueber = az - mm('platte_z + 2 mm + akku_l')
-    h.append('{}Akkufach innen {:.0f} x {:.0f} x {:.0f} mm: Akkuplatte {:.0f} x {:.0f} x {:.0f} an der Trennwand, '
-             'NP-F-Akku bis {:.1f} mm dick senkrecht eingeschoben, darüber {:.0f} mm und daneben je {:.0f} mm '
-             'zum Greifen. Ablauf Ø 5 im Boden'.format(
-                 ok(quer + 3 <= ay and ueber >= mm('akku_griff') and mm('platte_b') + 10 <= ax),
-                 ax, ay, az, mm('platte_b'), mm('platte_l'), mm('platte_d'), mm('akku_h'), ueber,
-                 (ax - mm('akku_b')) / 2))
-    h.append('Elektronikfach innen {:.0f} x {:.0f} x {:.0f} mm: HAT und Pi nebeneinander auf {:.0f} mm Bolzen, '
-             'darüber in {:.0f} mm die Lochrasterplatine mit ESP32-Board, Wandler und Funkempfänger, '
-             'LTE-Antenne innen an der Rückwand. Deckel mit 4 x M3 in Gewindeeinsätze'.format(
-                 ax, mm('elek_y1 + geh_y - geh_wand'), az, mm('bolzen_h'), mm('raster_z')))
-    h.append('Bedienung auf dem Deckel: Taster mit Leuchtring Ø {:.0f} und Kippschalter AUTO/FUNK Ø {:.1f}. '
-             'Daneben die Klappe des Akkufachs: Scharnier vorn, offen lehnt sie am Stirnbrett, ein Magnet 6 x 3 '
-             'hält sie zu. Scharnierstift Ø {:.0f} x {:.0f}'.format(
-                 mm('taster_loch'), mm('kipp_loch'), mm('sch_stift'), mm('geh_y - akku_y0 - 1 mm')))
+    if TESTBOX:
+        h += hinweise_testbox(b)
+    else:
+        # Akkufach und Elektronikfach
+        ax, ay, az = mm('geh_x1 - 2 * geh_wand'), mm('geh_y - geh_wand - akku_y0'), mm('geh_z1 - geh_boden_z')
+        quer = mm('platte_d + akku_h')
+        ueber = az - mm('platte_z + 2 mm + akku_l')
+        h.append('{}Akkufach innen {:.0f} x {:.0f} x {:.0f} mm: Akkuplatte {:.0f} x {:.0f} x {:.0f} an der Trennwand, '
+                 'NP-F-Akku bis {:.1f} mm dick senkrecht eingeschoben, darüber {:.0f} mm und daneben je {:.0f} mm '
+                 'zum Greifen. Ablauf Ø 5 im Boden'.format(
+                     ok(quer + 3 <= ay and ueber >= mm('akku_griff') and mm('platte_b') + 10 <= ax),
+                     ax, ay, az, mm('platte_b'), mm('platte_l'), mm('platte_d'), mm('akku_h'), ueber,
+                     (ax - mm('akku_b')) / 2))
+        h.append('Elektronikfach innen {:.0f} x {:.0f} x {:.0f} mm: HAT und Pi nebeneinander auf {:.0f} mm Bolzen, '
+                 'darüber in {:.0f} mm die Lochrasterplatine mit ESP32-Board, Wandler und Funkempfänger, '
+                 'LTE-Antenne innen an der Rückwand. Deckel mit 4 x M3 in Gewindeeinsätze'.format(
+                     ax, mm('elek_y1 + geh_y - geh_wand'), az, mm('bolzen_h'), mm('raster_z')))
+        h.append('Bedienung auf dem Deckel: Taster mit Leuchtring Ø {:.0f} und Kippschalter AUTO/FUNK Ø {:.1f}. '
+                 'Daneben die Klappe des Akkufachs: Scharnier vorn, offen lehnt sie am Stirnbrett, ein Magnet 6 x 3 '
+                 'hält sie zu. Scharnierstift Ø {:.0f} x {:.0f}'.format(
+                     mm('taster_loch'), mm('kipp_loch'), mm('sch_stift'), mm('geh_y - akku_y0 - 1 mm')))
     # Befestigung
     fs = fuss_schrauben(b)
     tief = mm('spax_l_fuss - fuss_steg - dl_h')
@@ -3086,18 +3608,23 @@ def hinweise_elektronik(b):
     th = math.degrees(lage['neigung'])
     ab, bis = max(0.0, th - KAMERA_BILDFELD / 2.0), min(grenze, th + KAMERA_BILDFELD / 2.0)
     kopf = math.degrees(math.atan2(mm('napf_x') - lx, lz - 100))
-    teile = (lage['platine'] + lage.get('filter', []) + lage['objektiv'] + lage['halter'] + lage['ir'] +
-             lage['ir_halter'])
+    teile = lage['platine'] + lage['objektiv'] + lage['halter'] + lage['ir'] + lage['ir_halter']
     drin = all(w('kam_x0') <= p['x'] <= w('kam_x1 - kam_wand') and
                w('dach_oben') < p['z'] <= w('geh_z0 - kam_deckel') for p in teile)
-    seitlich = mm('(kam_fach - kam_pb) / 2')
-    quer_ok = (seitlich >= mm('kam_kabel') and mm('kam_fb') <= mm('kam_fach') and
+    sx0, sx1 = kamera_schlitz(b)
+    zk = w('geh_z0 - kam_deckel')
+    stecker_ok = all(w('kam_x0 + kam_wand') <= p['x'] <= w('kam_x1 - kam_wand') and p['z'] <= w('geh_boden_z')
+                     and (p['z'] <= zk or sx0 <= p['x'] <= sx1) for p in lage['stecker'])
+    quer_ok = (mm('kam_pb') + 2 <= mm('kam_fach') and mm('kam_stift_b') + 2 <= mm('kam_fach') and
                mm('kam_ob') <= mm('kam_fach') and mm('ir_b') <= mm('ir_fach'))
-    h.append('{}Kamera Arducam B0423 (IMX462) hochkant: Platine {:.0f} x {:.0f} mm im Fach {:.0f} mm breit, {:.0f} mm '
-             'Spalt an der linken Fachwand für das Flachbandkabel (Stecker zum Spalt), Schlitz 24 x 3 mm durch '
-             'Kopfplatte und Gehäuseboden. IR-Strahler {:.0f} mm breit in Fächern von {:.0f} mm. Kamerahaube '
-             '{:.0f} x {:.0f} x {:.0f} mm'.format(
-                 ok(quer_ok), mm('kam_pl'), mm('kam_pb'), mm('kam_fach'), mm('kam_kabel'), mm('ir_b'),
+    h.append('{}Kamera OV7670 bzw. OV7725 ohne FIFO (Modul mit Stiftleiste 2 x 9 an der oberen Kante, Platzhalter '
+             '{:.0f} x {:.0f} mm, Objektiv {:.0f} mm hoch) im Fach {:.0f} mm breit. Die Dupont-Stecker ragen {:.0f} mm '
+             'über die Platine, die Halteplatte endet unter der Stiftleiste (von Wand zu Wand, Rippe zur '
+             'Kopfplatte), die Kabel gehen durch einen Schlitz '
+             '{:.1f} x {:.0f} mm in Kopfplatte und Gehäuseboden. IR-Strahler {:.0f} mm breit in Fächern von {:.0f} mm. '
+             'Kamerahaube {:.0f} x {:.0f} x {:.0f} mm'.format(
+                 ok(quer_ok and stecker_ok), mm('kam_pl'), mm('kam_pb'), mm('kam_oh'), mm('kam_fach'),
+                 mm('kam_stift_t'), (sx1 - sx0) * 10, mm('kam_stift_b + 2 mm'), mm('ir_b'),
                  mm('ir_fach'), mm('kam_x1 - kam_x0'), mm('kam_y1 - kam_y0'), mm('geh_z0 - kam_z0')))
     h.append('{}Kamera {:.0f}° nach hinten geneigt, Objektiv {:.1f} mm über dem Dach bei x = {:.0f} mm. Sicht '
              'durch das Dach von {:.0f}° bis {:.0f}° gegen die Senkrechte (Bildfeld {}°, Haubenwand {:.0f}°): '
@@ -3116,19 +3643,20 @@ def hinweise_elektronik(b):
              'Kamera. Quer ({}°) sieht sie dort ca. {:.0f} von {:.0f} mm Breite, am Boden {:.0f} mm'.format(
                  ok(ab <= a_winkel <= bis), a_winkel, KAMERA_QUER, min(quer(mm('ls_a_x'), mm('ls_z')), mm('innen_b')),
                  mm('innen_b'), min(quer(mm('ls_a_x'), 0.0), mm('innen_b'))))
-    # Lesemodul im Elektronikfach (Rev. 23), Zuleitung der Napfspule (Rev. 28)
-    zs = mm(GEH_SPULE_LOCH[1])
-    v = mm('verschr_loch / 2')
-    abst_v = abs(mm(GEH_SEITE_LOCH[0]) - mm(GEH_SPULE_LOCH[0])) - 2 * v
-    im_fach = (mm('mod_y + mod_b / 2') <= mm('elek_y1') - mm('dom_a') - 0.5
-               and mm('geh_boden_z') + 3 <= zs - v and zs + v <= mm('geh_z1') - 3
-               and mm(GEH_SPULE_LOCH[0]) - v >= mm('geh_wand + dom_a') + 1)
-    h.append('{}Lesemodul (Platzhalter {:.0f} x {:.0f} x {:.0f} mm, Typ offen; mit der Steuerplatine liest die '
-             'Platine selbst) im Elektronikfach auf {:.0f} mm Bolzen, vorn neben der Trennwand. Die Zuleitung der '
-             'Napfspule kommt im rechten Kabelkanal und durch eine eigene Kabelverschraubung M12 in der rechten '
-             'Stirnseite (x = {:.0f} mm, {:.0f} mm neben der Verschraubung der rechten Kabel)'.format(
-                 ok(im_fach and abst_v >= 8), mm('mod_l'), mm('mod_b'), mm('mod_h'), mm('mod_bolzen'),
-                 mm(GEH_SPULE_LOCH[0]), abst_v))
+    if not TESTBOX:
+        # Lesemodul im Elektronikfach (Rev. 23), Zuleitung der Napfspule (Rev. 28)
+        zs = mm(GEH_SPULE_LOCH[1])
+        v = mm('verschr_loch / 2')
+        abst_v = abs(mm(GEH_SEITE_LOCH[0]) - mm(GEH_SPULE_LOCH[0])) - 2 * v
+        im_fach = (mm('mod_y + mod_b / 2') <= mm('elek_y1') - mm('dom_a') - 0.5
+                   and mm('geh_boden_z') + 3 <= zs - v and zs + v <= mm('geh_z1') - 3
+                   and mm(GEH_SPULE_LOCH[0]) - v >= mm('geh_wand + dom_a') + 1)
+        h.append('{}Lesemodul (Platzhalter {:.0f} x {:.0f} x {:.0f} mm, Typ offen; mit der Steuerplatine liest die '
+                 'Platine selbst) im Elektronikfach auf {:.0f} mm Bolzen, vorn neben der Trennwand. Die Zuleitung der '
+                 'Napfspule kommt im rechten Kabelkanal und durch eine eigene Kabelverschraubung M12 in der rechten '
+                 'Stirnseite (x = {:.0f} mm, {:.0f} mm neben der Verschraubung der rechten Kabel)'.format(
+                     ok(im_fach and abst_v >= 8), mm('mod_l'), mm('mod_b'), mm('mod_h'), mm('mod_bolzen'),
+                     mm(GEH_SPULE_LOCH[0]), abst_v))
     # Türschranke
     d_tuer = mm('ls_t_x - tuer_x1')
     loch = min(math.hypot(mm('ls_t_x') - x * 10, mm('ls_t_z') - z)
@@ -3137,20 +3665,23 @@ def hinweise_elektronik(b):
              'hoch (docs/10: 30–50 und 50–100 mm), {:.0f} mm zum nächsten Lüftungsloch'.format(
                  ok(30 <= d_tuer <= 50 and 50 <= mm('ls_t_z') <= 100 and loch >= mm('(lueft_d + ls_loch) / 2 + 5 mm')),
                  mm('ls_t_x'), d_tuer, mm('ls_t_z'), loch))
-    h.append('Kabel: Verschraubungen M12 im Gehäuseboden (Hubmagnet, links) und in der rechten Stirnseite '
-             '(rechte Kabel, Napfspule), Druckausgleich M12, Kabelkanäle außen an den Oberholmen bis {:.0f} mm, '
-             'durchgehend (Rev. 30). Links und rechts nur über das Gehäuse verbinden, keine Schleife um den '
-             'Kasten'.format(mm('ls_x + 20 mm')))
+    if not TESTBOX:
+        h.append('Kabel: Verschraubungen M12 im Gehäuseboden (Hubmagnet, links) und in der rechten Stirnseite '
+                 '(rechte Kabel, Napfspule), Druckausgleich M12, Kabelkanäle außen an den Oberholmen bis {:.0f} mm, '
+                 'durchgehend (Rev. 30). Links und rechts nur über das Gehäuse verbinden, keine Schleife um den '
+                 'Kasten'.format(mm('ls_x + 20 mm')))
     druck = druckteile_elektronik(b)
     gross = max(max(l, br, ho) for _, l, br, ho in druck)
-    h.append('{}Druckteile Elektronik (PETG, besser ASA in der Sonne): {}. Größtes Maß {:.0f} mm'.format(
+    h.append('{}Druckteile Elektronik (PETG, besser ASA in der Sonne): {}. Größtes Maß {:.0f} mm. Ohne Stützen: '
+             'Gehäuse mit dem Boden, Klappe, Füße und Kamerahaube mit der Oberseite auf dem Bett (Rev. 40{})'.format(
         ok(gross <= BAURAUM_MM - 6), ', '.join('{} {:.0f} x {:.0f} x {:.0f}'.format(n, l, br, ho)
-                                               for n, l, br, ho in druck), gross))
+                                               for n, l, br, ho in druck), gross,
+        ', als 3MF: testbox_3mf.py' if TESTBOX else ''))
     return h
 
 
 def materialien_und_optik(app, design, b):
-    """Material je Körper, Holzoptik für die Spanplatte, Durchsicht fürs Glas.
+    """Material je Körper, Holzoptik für die Holzplatten, Durchsicht fürs Glas.
     Was beim Material nicht klappt, meldet der Validierungsbericht (Standardblock)."""
     material = {n: mat for mat, namen in MATERIAL_GRUPPEN for n in namen}
     for name, k in b.alle_koerper():
@@ -3295,7 +3826,7 @@ def napfspule_masse(b):
 
 
 def wickelbrett(b):
-    """Wickelbrett in mm: (Breite, Höhe). Spanplatte, je Seite 0,5 mm kleiner
+    """Wickelbrett in mm: (Breite, Höhe). Plattenrest, je Seite 0,5 mm kleiner
     als die Öffnung des Wickelrahmens mit seinen Füllstücken, stützt die
     Schenkel beim Wickeln von innen. Seit Rev. 37 ein Rechteck: Der Steg reicht
     so tief wie die Füllstücke unter den Oberholmen (bis Rev. 36 oben an beiden
@@ -3319,6 +3850,16 @@ def abstand_wicklung(b, x, y, z0, z1):
         d = math.hypot(dx, d2)
         best = d if best is None else min(best, d)
     return best - mm('ns_w / 2')
+
+
+def akku_punkt(b):
+    """Punkt des NP-F-Akkus, der der Napfspule am nächsten liegt (mm): Mitte seiner
+    Rückseite. In der Testbox liegt er längs, im Gehäuse steht er senkrecht."""
+    mm = b.mm
+    if TESTBOX:
+        return (mm('geh_x1 / 2 + akku_l / 2'), mm('akku_y0 + (tb_platte_d + tb_stapel) / 2'), mm(TB_PLATTE_Z))
+    return (mm('geh_x1 / 2 + akku_b / 2'), mm('akku_y0 + platte_d + akku_h / 2'),
+            mm('geh_boden_z + platte_z + 2 mm + akku_l / 2'))
 
 
 def hinweise_napfspule(b):
@@ -3345,12 +3886,13 @@ def hinweise_napfspule(b):
              'Ecken, {:.1f} mm stark, Kanal {:.0f} mm breit nach außen offen. Seit Rev. 36 überall {:.1f} mm lang '
              '(x), so breit wie die Spulennut, Kanal in der Mitte (bis Rev. 35 in den Nuten 5,4 mm, dort war er '
              'weich). In der Vertiefung {:.1f} mm neben der Seitenwand, an den Seitenschenkeln vorn und hinten '
-             '(seit Rev. 37) eine Rippe {:.0f} mm nach außen ({:.0f} mm bis zur Holzkante). Der Steg zwischen den '
+             '(seit Rev. 37) eine Rippe {:.1f} mm nach außen ({:.1f} mm bis zur Holzkante, seit Rev. 42 der '
+             'gefrästen Nut nach; sie bleibt im Holz, die Falle liegt auf dem Holz auf). Der Steg zwischen den '
              'Oberholmen ist {:.1f} mm hoch (seit Rev. 37 so tief wie die Füllstücke unter den Oberholmen, bis '
              'Rev. 36 {:.1f} mm), oben {:.0f} mm Luft zum Dach (Dichtband), Unterkanten vorn und hinten {:.0f} mm '
              'gefast. {:.1f} mm Luft zum nächsten Lüftungsloch in Seitenwand und Dach, kein Loch zugedeckt. '
              'Steifigkeit: sim/wickelrahmen.py'.format(
-                 ok(loch_frei >= 3 and mm('dach_z0 - sr_z2') >= 0.5 and mm('aussen_y - sr_ry') >= 10
+                 ok(loch_frei >= 3 and mm('dach_z0 - sr_z2') >= 0.5 and mm('aussen_y - sr_ry') >= 1 - 1e-6
                     and mm('sr_sz0') >= mm('holm_z0')),
                  mm('sr_x0'), mm('sr_x1'), mm('sr_d'), mm('ns_t'), mm('sr_x1 - sr_x0'), mm('sr_iy - pg_aussen'),
                  mm('sr_rippe'), mm('aussen_y - sr_ry'), mm('sr_z2 - sr_sz0'), mm('sr_z2 - sr_oi'),
@@ -3371,7 +3913,7 @@ def hinweise_napfspule(b):
                  mm('ns_w'), platz, draht, 100 * draht / platz, mm('sr_sil'), breite, hoehe, umfang, laenge,
                  widerstand, mm('sr_radius')))
     wb = wickelbrett(b)
-    h.append('{}Wickeln: Rahmen auf dem Wickelbrett zusammenstecken und verkleben (Spanplattenrest {:.0f} x {:.0f} '
+    h.append('{}Wickeln: Rahmen auf dem Wickelbrett zusammenstecken und verkleben (Plattenrest {:.0f} x {:.0f} '
              'mm, seit Rev. 37 ohne Ausklinkung, je Seite 0,5 mm kleiner als die Öffnung; siehe Lagen und '
              'Steckverbindungen), am besten auf einem Drehteller wickeln. '
              'Das Brett stützt die Schenkel gegen den Zug des Drahts. Induktivität messen, Windungen anpassen, '
@@ -3461,6 +4003,30 @@ def hinweise_napfspule(b):
                  ' in einer Bohrung Ø {:.0f}'.format(mm('sr_senk_d')) if kopf_t > 0.5 else '',
                  mm('sr_mu_s'), mm('sr_mu_t'), spitze - mm('sr_mu_x0 + sr_mu_m'), mm('sr_x1') - spitze,
                  mm('sr_spiel')))
+    seiten = [e for e in schr if sr_seitlich(e[0])]
+    if seiten:
+        wand_kl = mm('sr_klotz_wand')
+        wand_r = mm('sr_ry - sr_schr_sy - sr_senk_d / 2')
+        h.append('{}Schrauben an den Seiten (Rev. 42, Wunsch des Entwicklers 18.12.2026: alle vier Seiten '
+                 'verschraubt): je Seitenschenkel eine weitere M{:.0f} x {:.0f} mit Mutter, gleiche Lage in der '
+                 'Spulenachse wie oben und unten, quer durch die Rippe der vorderen Lage, einen Klotz und die Rippe '
+                 'der hinteren Lage, {:.2f} mm außen von der Mitte ({}): mittig zwischen dem Stoß der vorderen '
+                 'Lage bei {:.2f} mm und dem der hinteren ({:.0f} mm daneben), die vordere Ecke über bzw. unter dem '
+                 'Stoß, die hintere überbrückt ihn. Die Rippen sind dafür {:.1f} mm breit (bis Rev. 41 10, '
+                 '{:.1f} mm bis zur Holzkante), die Bohrung Ø {:.0f} behält {:.2f} mm Wand. Klotz '
+                 '(Wickelrahmen_Klotz_*, PETG, 100 % Füllung) {:.1f} x {:.1f} x {:.0f} mm im Schlitz zwischen den '
+                 'Rippen, je Seite {:.1f} mm Luft, {:.1f} mm über dem Abdeckstreifen, Loch Ø {:.1f} mit {:.1f} mm '
+                 'Wand zum Streifen: Ohne ihn zöge die Schraube die Rippen zusammen. Er kommt erst nach Wickeln, '
+                 'Silikon und Abdeckstreifen hinein (der Draht läuft durch den Schlitz in den Kanal), danach hält '
+                 'er den Streifen. Die Tasche der Mutter ist an den Seiten gedreht (Flächen quer zur Seite). '
+                 'Klotz mit der Vorderseite auf dem Bett drucken, Loch senkrecht'.format(
+                     ok(wand_r >= 1.6 and wand_kl >= 1.0 and mm('aussen_y - sr_ry') >= 1 - 1e-6),
+                     mm('sr_schr_d'), mm('sr_schr_l'), mm('sr_schr_sy'),
+                     '; '.join('{} {} z {:.2f}'.format(l, v.replace('Wickelrahmen_', ''), mm(z))
+                               for l, _, z, v, _ in seiten),
+                     mm('sr_zm'), mm('sr_versatz'), mm('sr_rippe'), mm('aussen_y - sr_ry'), mm('sr_senk_d'), wand_r,
+                     mm('sr_rx2 - sr_rx1 - 2 * sr_klotz_spiel'), mm('sr_ry - sr_klotz_y0'), mm('sr_klotz_l'),
+                     mm('sr_klotz_spiel'), mm('sr_klotz_luft'), mm('sr_schr_loch'), wand_kl))
     h.append('Zusammenstecken und verkleben (Rev. 37/38): Klebeflächen anschleifen (P120) und entfetten, langsam '
              'härtendes 2K-Epoxid. Seit Rev. 38 liegt die hintere Lage unten, damit die Schrauben von oben '
              'hineingehen. 1. Wickelbrett mit Paketband abkleben und auf eine ebene Unterlage legen. 2. Muttern in '
@@ -3469,16 +4035,21 @@ def hinweise_napfspule(b):
              'Aufnahme über ihren Zapfen (alle Schwalbenschwänze gehen nur senkrecht zur Rahmenebene zusammen), '
              'die letzte Ecke greift in zwei Stöße. Klemmt etwas, die Passprobe ansehen (docs/06), nicht mit '
              'Gewalt. 4. Die {} Stifte in die Löcher der hinteren Lage, vordere Ecken mit der Feder nach unten über '
-             'Stifte und Zungen senken, Schrauben von oben einsetzen und handfest anziehen. Passt alles, wieder '
+             'Stifte und Zungen senken, Schrauben oben und unten von oben einsetzen und handfest anziehen (die an '
+             'den Seiten erst nach dem Wickeln, Schritt 8). Passt alles, wieder '
              'zerlegen. 5. Epoxid dünn in die Aufnahmen und auf die Stoßflächen, hintere Lage in derselben '
              'Reihenfolge zusammensetzen, Stifte mit Epoxid einsetzen. 6. Epoxid auf die Vorderseite der hinteren '
              'Lage (Steg, Füllstücke, Falz), nicht an die Kanalseite; vordere Ecken einsetzen, ihre '
-             'Schwalbenschwänze greifen dabei ineinander. Schrauben handfest (Polyamid, nicht überdrehen), sie '
-             'pressen die Stöße oben und unten zusammen. 7. Beschweren, herausgedrücktes Epoxid sofort aus dem '
-             'Kanal holen, aushärten lassen, Schrauben bleiben drin. Danach wickeln. Beim Vergießen des Kanals die '
-             'Bohrungen über den Köpfen bündig mit neutralem Silikon füllen; den Krepp erst abziehen, wenn der '
-             'Rahmen vom Brett kommt, dann die Taschen auf der Rückseite ebenso füllen: Oben liegen sie im Steg und '
-             'sind vom Fallenraum aus zu sehen, so bleibt dort keine Vertiefung, und Muttern und Schrauben sitzen fest'.format(
+             'Schwalbenschwänze greifen dabei ineinander. Schrauben oben und unten handfest (Polyamid, nicht '
+             'überdrehen), sie pressen die Stöße zusammen. 7. Beschweren, herausgedrücktes Epoxid sofort aus dem '
+             'Kanal holen, aushärten lassen, Schrauben bleiben drin. Danach wickeln, messen, vergießen. 8. (Rev. 42) '
+             'Abdeckstreifen in das frische Silikon drücken, dann je Seite den Klotz über dem Streifen in den '
+             'Schlitz zwischen den Rippen schieben, Loch über den Löchern der Rippen, Schraube von oben durch '
+             'Rippe, Klotz und Rippe in die Mutter, handfest: Jetzt hängt der Rahmen an allen vier Seiten '
+             'zusammen, und der Klotz hält den Streifen. Die Bohrungen über den Köpfen bündig mit neutralem '
+             'Silikon füllen; den Krepp erst abziehen, wenn der Rahmen vom Brett kommt, dann die Taschen auf der '
+             'Rückseite ebenso füllen: Oben liegen sie im Steg und sind vom Fallenraum aus zu sehen, so bleibt '
+             'dort keine Vertiefung, und Muttern und Schrauben sitzen fest'.format(
                  ' und '.join(hh.replace('Wickelrahmen_hinten_', '').replace('_', ' ') for _, _, _, _, hh in schr),
                  len(stifte)))
     # Spulennuten
@@ -3493,17 +4064,19 @@ def hinweise_napfspule(b):
              'mm unter und {:.1f} mm über deren Grund, Boden und Oberholme behalten dort {:.1f} / {:.1f} mm Holz. '
              'Unten liegt der Rahmen auf dem Nutgrund, oben {:.1f} mm darunter, je Seite {:.1f} mm Spiel. Nuten '
              'vor dem Einbau versiegeln, den Rahmen unten in Silikon setzen. Nuten nur in Plattenflächen'.format(
-                 ok(min(rest_b, rest_h) >= 4.5 - 0.01 and spiel >= 0.2 and unten >= 0.5 and oben >= 0.5 and nutgrund >= 0.3),
+                 ok(min(rest_b, rest_h) >= 3.5 - 0.01 and spiel >= 0.2 and unten >= 0.5 and oben >= 0.5 and nutgrund >= 0.3),
                  mm('bn_b'), mm('bn_t'), mm('ns_x'), mm('bn_y + bn_fraeser / 2'), len(bn_gaenge(b)),
                  mm('bn_fraeser'), unten, oben, rest_b,
                  rest_h, nutgrund, spiel))
     # Füllstücke: keine offene Nut im Fallenraum
     h.append('{}Füllstücke: Zwischen den Seitenwänden ist die Bodennut bis {:.1f} mm unter der Oberfläche '
              'geschlossen, unter den Oberholmen der Schlitz bis {:.1f} mm über ihrer Unterseite ({:.1f} mm vor '
-             'der Seitenwandnut, {:.1f} mm vor der Innenkante der Oberholme, dort beginnt der Steg). Fugen mit '
-             'Silikon abziehen: kein offener Spalt, keine Kante, kein Kabel im Fallenraum'.format(
+             'der Seitenwandnut, {:.1f} mm vor der Innenkante der Oberholme, dort beginnt der Steg). Außen '
+             'zwischen Seitenwandnut und Seitenschenkel ({:.1f} mm, seit Rev. 41) ebenso, damit unten kein Wasser '
+             'steht. Fugen mit Silikon abziehen: kein offener Spalt, keine Kante, kein Kabel im Fallenraum'.format(
                  ok(mm('sr_luft') <= 1 and mm('sr_fy') < mm('nut_y0') and mm('sr_hy') < mm('holm_y0')),
-                 mm('-sr_fz0'), mm('sr_fz1 - holm_z0'), mm('nut_y0 - sr_fy'), mm('holm_y0 - sr_hy')))
+                 mm('-sr_fz0'), mm('sr_fz1 - holm_z0'), mm('nut_y0 - sr_fy'), mm('holm_y0 - sr_hy'),
+                 mm('sr_iy - nut_y1 - sr_luft')))
     # Zusammenbau
     durch = min(mm('sr_iy - nut_y1'), mm('nut_y0 - sr_fy'), unten, oben)
     h.append('{}Zusammenbau (Spule vor Seitenwänden und Oberholmen): 1. Boden und Stirnbrett verschrauben, Nuten '
@@ -3535,8 +4108,7 @@ def hinweise_napfspule(b):
     geh = max(spulenfeld(b, mm('geh_x1'), y, z) for y in (-mm('geh_y'), 0.0, mm('geh_y'))
               for z in (mm('geh_z0'), (mm('geh_z0') + oben_g) / 2, oben_g))
     mag = spulenfeld(b, mm('mag_x0 + mag_l'), 0.0, mm('stift_z'))
-    akku = spulenfeld(b, mm('geh_x1 / 2 + akku_b / 2'), mm('akku_y0 + platte_d + akku_h / 2'),
-                      mm('geh_boden_z + platte_z + 2 mm + akku_l / 2'))
+    akku = spulenfeld(b, *akku_punkt(b))
     h.append('{}Elektronik weit weg von der Spule (Gehäuse und Hubmagnet vorn): Gehäuse {:.0f} mm vor der '
              'Spulenebene, Feld dort höchstens {:.1f} % der Spulenmitte, Hubmagnet {:.0f} mm ({:.1f} %), NP-F-Akku '
              '({:.1f} %). Grenze 5 %'.format(
@@ -3579,13 +4151,13 @@ def hinweise_napfspule(b):
              '{:.1f} mm greift in den Kanal und richtet ihn aus (je Seite {:.1f} mm Luft, {:.1f} mm über dem '
              'Platz der Wicklung). Er sitzt außen in der Vertiefung, {:.1f} mm über dem Boden bis {:.1f} mm unter '
              'dem Oberholm: Unterkante {:.1f} mm über der Unterkante des Rahmens anzeichnen. Nach dem letzten '
-             'Messen den Kanal mit Silikon füllen, den Streifen mit der Rippe hineindrücken, mit Klebeband halten, '
-             'herausgedrücktes Silikon abziehen. Unten deckt die Bodennut den Kanal ab, oben die Oberholmnut, am '
+             'Messen den Kanal mit Silikon füllen, den Streifen mit der Rippe hineindrücken, mit Klebeband halten '
+             '(seit Rev. 42 hält ihn danach der Klotz der Seitenschraube), herausgedrücktes Silikon abziehen. Unten deckt die Bodennut den Kanal ab, oben die Oberholmnut, am '
              'Steg das Dach. Er liegt zwischen den Rippen der beiden Lagen (vorn {:.1f}, hinten {:.1f} mm Luft, seit '
              'Rev. 37 hat auch die hintere Lage eine). Flach drucken, Außenseite auf '
              'dem Bett, Rippe oben, ohne Stützen'.format(
                  ok(mm('sr_abd_spiel') > 0 and luft_draht >= 0.3 and mm('sr_ende_z - sr_abd_ze') >= 2
-                    and max(lang.values()) <= BAURAUM_MM - 6 and mm('aussen_y - sr_y - sr_abd_d') >= 10
+                    and max(lang.values()) <= BAURAUM_MM - 6 and mm('aussen_y - sr_ry') >= 1 - 1e-6
                     and mm('sr_wx0 - sr_rx1') > 0 and mm('sr_rx2 - sr_wx1') > 0),
                  mm('sr_wx1 - sr_wx0'), mm('sr_abd_d'), andere, lang[andere], ende, lang[ende], mm('sr_abd_ende'),
                  mm('ns_t - 2 * sr_abd_spiel'), mm('sr_abd_rippe'), mm('sr_abd_spiel'), luft_draht,
@@ -3817,7 +4389,7 @@ def run(context):
         doc = app.documents.add(
             adsk.core.DocumentTypes.FusionDesignDocumentType)
         try:
-            doc.name = '{}_r{}'.format(SKRIPT_NAME, REVISION)        # rein kosmetisch
+            doc.name = '{}_r{}{}'.format(SKRIPT_NAME, REVISION, '_Testbox' if TESTBOX else '')   # rein kosmetisch
         except RuntimeError:
             pass
 
