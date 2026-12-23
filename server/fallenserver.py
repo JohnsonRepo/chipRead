@@ -539,6 +539,8 @@ class Zentrale:
                 if b["nr"] == nr and not b["erledigt"]:
                     b["erledigt"] = time.time()
                     b["ergebnis"], b["text"] = ergebnis, text
+                    if b["befehl"] == "live" and ergebnis != "ok" and not any(x["befehl"] == "live" for x in f.befehle):
+                        f.live_bis = 0   # Kamera geht nicht: Es kommt kein Bild, nicht bis zum Ende darauf warten
                     dauer = zeit_text(b["erledigt"] - b["erstellt"])
                     if b["befehl"] == "update":
                         self._update_quittung(f, b, dauer)

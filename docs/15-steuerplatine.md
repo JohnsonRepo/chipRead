@@ -367,7 +367,7 @@ Aufbau in zwei Stufen. **Stufe 1 (gebaut 14.12.2026):** im eigenen WLAN, Server 
 Gebaut:
 
 - **Fallenserver** [`server/fallenserver.py`](../server/README.md), nur Python-Standardbibliothek, Port 8090, Bonjour `_chipread-falle._tcp`. Web-App (`server/web/`) auf Deutsch, für das Handy, hell und dunkel, ohne fremde Dateien. Passwort nur als Hash, Sitzung 30 Tage, Sperre nach 10 Fehlversuchen. Neue Fallen erscheinen in der Web-App und werden mit „Zulassen“ gekoppelt; ihr Schlüssel liegt beim Server nur als Hash. Das Livebild endet nach 60 s (verlängerbar) oder wenn 30 s niemand zuschaut. Bilder nur im Arbeitsspeicher (das letzte je Falle).
-- **Simulator** `server/simulator.py`: Falle ohne ESP32 mit Testbildern, damit sich die Web-App auf beiden Handys ausprobieren lässt. 68 Tests (`python3 -m unittest discover -s server`).
+- **Simulator** `server/simulator.py`: Falle ohne ESP32 mit Testbildern, damit sich die Web-App auf beiden Handys ausprobieren lässt. 69 Tests (`python3 -m unittest discover -s server`).
 - **Testfirmware** [`firmware/verbindungstest`](../firmware/verbindungstest/README.md) (Env `vortest`, `platine`, `native`): WLAN (Daten mit `wlan_einrichten.py` der Teststation), Server per Bonjour oder fest eingetragen, Kopplung, lange Abfrage, Livebild und Foto vom OV7670 als JPEG, Ping, Auslösen **nur simuliert** (LED blinkt rot), Fang-Ereignis mit dem Taster BOOT. HTTP und Textformat in `lib/verbindung`, Chipsichtungen in `lib/sichtungen`, Kopf der Firmware-Pakete in `lib/firmwarepaket`, zusammen 27 Tests am Mac. Kameracode aus `firmware/livetest`.
 - Protokoll der Falle: Text mit `name=wert` je Zeile über HTTP/1.1 (Tabelle in `server/README.md`), damit es auf dem ESP32 und später über `AT+CIPSEND` einfach bleibt.
 

@@ -81,7 +81,7 @@ class Falle:
     def __init__(self, server: str, fid: str, name: str, token_datei: Path | None, fps: float = 2.0,
                  protokoll=print, geraet: str = "vortest", version: str = "1.2.0", schluessel: Path | None = None,
                  update_scheitert: bool = False, steckbrett: bool = False, akku: int = 82, funk: bool = False,
-                 hinweis: str = "", tuer_belegt: bool = False):
+                 hinweis: str = "", tuer_belegt: bool = False, kamera_defekt: bool = False):
         ziel = urllib.parse.urlsplit(server)
         self.host = ziel.hostname or "localhost"
         self.port = ziel.port or 80
@@ -106,6 +106,7 @@ class Falle:
         self.funk = funk
         self.hinweis = hinweis                      # Grund, warum die Falle nicht scharf ist
         self.tuer_belegt = tuer_belegt              # etwas steht in der Türschranke
+        self.kamera_defekt = kamera_defekt          # Kamera nicht gefunden, wie bei losem Kabel
         self.tuer_zu = False
         self.verbindung: http.client.HTTPConnection | None = None
 
@@ -175,7 +176,7 @@ class Falle:
 
     def status(self) -> bytes:
         werte = {"netz": "Simulator", "rssi": -50, "laufzeit": int(time.time() - self.start),
-                 "kamera": "Testbild", "firmware": self.firmware, "geraet": self.geraet,
+                 "kamera": "keine" if self.kamera_defekt else "Testbild", "firmware": self.firmware, "geraet": self.geraet,
                  "version": self.version, "updates": "ja", "leser": "Simulator"}
         if not self.steckbrett:
             werte.update(scharf="nein" if self.tuer_zu or self.hinweis else "ja",
@@ -227,7 +228,9 @@ class Falle:
             return
         nr = int(kv.get("nr", "0") or 0)
         self.log(f"Befehl {art} (Nr. {nr})")
-        if art == "live":
+        if art in ("live", "foto") and self.kamera_defekt:
+            self.quittung(nr, "fehler", "Kamera nicht gefunden (nachgestellt)")
+        elif art == "live":
             self.live(nr, int(kv.get("dauer", "60") or 60), kv.get("groesse", "qvga"))
         elif art == "foto":
             weiter = self.bild_senden("foto", kv.get("groesse", "qvga"))
@@ -370,6 +373,7 @@ def main() -> None:
     ap.add_argument("--funk", action="store_true", help="Schalter an der Falle steht auf FUNK statt AUTO")
     ap.add_argument("--hinweis", default="", help="Falle ist nicht scharf, aus diesem Grund")
     ap.add_argument("--tuer-belegt", action="store_true", help="etwas steht in der Tür, sie fällt nicht")
+    ap.add_argument("--kamera-defekt", action="store_true", help="Kamera nicht gefunden, Livebild und Foto scheitern")
     ap.add_argument("--steckbrett", action="store_true",
                     help="nur melden, was die Testfirmware meldet (nichts über Tür, Schalter und Akku)")
     ap.add_argument("--token-datei", type=Path)
@@ -383,7 +387,7 @@ def main() -> None:
                   protokoll=lambda t: print(time.strftime("[%H:%M:%S] ") + t, flush=True), geraet=a.geraet,
                   version=a.version, schluessel=a.schluessel if a.schluessel.exists() else None,
                   update_scheitert=a.update_scheitert, steckbrett=a.steckbrett, akku=a.akku, funk=a.funk,
-                  hinweis=a.hinweis, tuer_belegt=a.tuer_belegt)
+                  hinweis=a.hinweis, tuer_belegt=a.tuer_belegt, kamera_defekt=a.kamera_defekt)
     print(f"Simulator {a.id} an {a.server}. Beenden: Strg+C")
     try:
         falle.laufen(a.fang_nach, a.chip_nach, a.chip, a.leeren_nach)

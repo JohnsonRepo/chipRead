@@ -229,6 +229,25 @@ class TestBefehle(Basis):
         self.assertTrue(z["fallen"][0]["online"])
         self.assertEqual(z["fallen"][0]["status"]["netz"], "Simulator")
 
+    def test_kamera_geht_nicht(self) -> None:
+        """Meldet die Falle einen Fehler der Kamera, ist das Livebild sofort zu Ende statt nach dauer."""
+        cookie = self.login()
+        f = self.gekoppelt(cookie)
+        live = {"falle": f.id, "befehl": "live", "dauer": 120}
+        self.web("POST", "/api/befehl", live, cookie)
+        nr = int(f.anfrage_senden("/falle/warten", f.status())[1]["nr"])
+        self.assertTrue(self.zustand(cookie)["fallen"][0]["live"]["aktiv"])
+        f.quittung(nr, "fehler", "Kamera nicht gefunden")
+        z = self.zustand(cookie)["fallen"][0]
+        self.assertFalse(z["live"]["aktiv"])
+        self.assertEqual((z["befehle"][0]["nr"], z["befehle"][0]["ergebnis"]), (nr, "fehler"))
+        # ein neuer Versuch, der noch wartet, bleibt bestehen
+        self.web("POST", "/api/befehl", live, cookie)
+        nr = int(f.anfrage_senden("/falle/warten", f.status())[1]["nr"])
+        self.web("POST", "/api/befehl", live, cookie)
+        f.quittung(nr, "fehler", "Kamera nicht gefunden")
+        self.assertTrue(self.zustand(cookie)["fallen"][0]["live"]["aktiv"])
+
     def test_live_ablauf(self) -> None:
         cookie = self.login()
         f = self.gekoppelt(cookie)

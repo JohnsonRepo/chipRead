@@ -102,7 +102,7 @@ python3 server/simulator.py
 - `--server http://192.168.1.20:8090` nimmt einen Server auf einem anderen Rechner.
 - `--fps 2` stellt die Bilder pro Sekunde ein.
 - `--fang-nach 60` meldet nach 60 s einen Fang, mit `--leeren-nach 60` ist die Falle 60 s später wieder scharf.
-- Er meldet wie die spätere Fallen-Firmware auch Tür, Schalter und Akku. `--akku 15`, `--funk`, `--hinweis "Türschranke verdeckt"` (nicht scharf, mit Grund) und `--tuer-belegt` (die Tür fällt nicht) zeigen die übrigen Fälle. `--steckbrett` lässt das alles weg wie `firmware/verbindungstest`.
+- Er meldet wie die spätere Fallen-Firmware auch Tür, Schalter und Akku. `--akku 15`, `--funk`, `--hinweis "Türschranke verdeckt"` (nicht scharf, mit Grund) und `--tuer-belegt` (die Tür fällt nicht) und `--kamera-defekt` (Livebild und Foto scheitern) zeigen die übrigen Fälle. `--steckbrett` lässt das alles weg wie `firmware/verbindungstest`.
 - `--chip-nach 10` meldet nach 10 s (bis 25 s später) einen Chip, mit `--chip 999000000000002` einen bestimmten.
 - `--version 1.0.0` gibt sich als ältere Firmware aus, ein hochgeladenes Paket für das Steckbrett ist dann ein Update. Der Simulator lädt und prüft es wie die Falle (samt Signatur, wenn dein Schlüssel da ist) und stellt den Neustart nach. Mit `--geraet platine` spielt er die Steuerplatine, mit `--update-scheitert` den Rückfall.
 
@@ -114,7 +114,7 @@ Den Schlüssel der Kopplung legt der Simulator in `~/.chipread/simulator-<id>.to
 python3 -m unittest discover -s server -v
 ```
 
-68 Tests. Sie brauchen das Programm `openssl` (bei macOS dabei), starten einen Server auf einem freien Port mit eigenem Ordner im Temp-Verzeichnis und prüfen:
+69 Tests. Sie brauchen das Programm `openssl` (bei macOS dabei), starten einen Server auf einem freien Port mit eigenem Ordner im Temp-Verzeichnis und prüfen:
 
 - Web: Anmeldung, Sperre nach Fehlversuchen, lange Abfrage
 - Kopplung: Zulassen, Ablehnen, fremde Anfrage, verlorene Antwort, Neustart

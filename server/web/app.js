@@ -22,7 +22,7 @@ let abfrage = null;                // AbortController der langen Abfrage
 let weckruf = false;               // Abfrage absichtlich abgebrochen, keine Störung
 let gewaehlt = einstellung.lesen("falle", "");
 const bild = { falle: "", nr: 0, url: null, laeuft: false };
-let warteBild = null;              // { falle, art, nr, um }: Livebild oder Foto angefordert, noch kein Bild da
+let warteBild = null;              // { falle, art, nr, um, befehl }: Livebild oder Foto angefordert, noch kein Bild da
 let antwort = null;                // { falle, text, schlecht, nr, um }: was unter dem Bild steht
 
 // ---- Anmelden
@@ -316,6 +316,12 @@ function bildZeichnen(f) {
   const live = f.live.aktiv && f.live.rest_s - (jetzt() - zustand.jetzt) > 0;
   const liveBild = live && f.bild.art === "live" && alter < 10;
   if (warteBild && (warteBild.falle !== f.id || f.bild.nr > warteBild.nr || !f.online)) warteBild = null;
+  const befehl = warteBild?.befehl && f.befehle.find((b) => b.nr === warteBild.befehl);
+  if (befehl && befehl.zustand === "erledigt" && befehl.ergebnis !== "ok") {
+    warteBild = null;
+    antwort = { falle: f.id, schlecht: true, um: Date.now(),
+                text: "Die Kamera in der Falle geht gerade nicht. Versuche es in einer Minute noch einmal." };
+  }
   if (warteBild && Date.now() - warteBild.um > ANTWORT_S * 1000) {
     warteBild = null;
     antwort = { falle: f.id, schlecht: true, um: Date.now(),
@@ -366,10 +372,11 @@ function bildZeichnen(f) {
 function bildAnfordern(art) {
   const f = dieFalle();
   antwort = null;
-  warteBild = { falle: f.id, art, nr: f.bild.nr, um: Date.now() };
+  const warte = warteBild = { falle: f.id, art, nr: f.bild.nr, um: Date.now(), befehl: null };
   zeichnen();
   const groesse = einstellung.lesen("groesse", "vga");
   api("/api/befehl", { falle: f.id, befehl: art, groesse, dauer: LIVE_DAUER_S })
+    .then((r) => { warte.befehl = r.nr; zeichnen(); })
     .catch((e) => { warteBild = null; zeichnen(); fehlerZeigen(e); });
 }
 
