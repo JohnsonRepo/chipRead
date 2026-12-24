@@ -1,0 +1,10 @@
+{
+    "autodeskProduct": "Fusion360",
+    "type": "script",
+    "author": "Johnson",
+    "description": {
+        "": "Halter mit Höhenskala für die geschlossenen Chipdosen: Säule mit gravierter Skala 14 bis 200 mm, Schieber mit Blattfeder (hält jede Höhe ohne Schraube), je ein aufsteckbarer Halter für die Dosen 2x12 und 1,4x8 in 30°-Schritten drehbar, komplett gedruckt und ohne Metall"
+    },
+    "supportedOS": "windows|mac",
+    "editEnabled": true
+}

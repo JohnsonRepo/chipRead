@@ -134,6 +134,30 @@ Zwei kleine Dosen für die Test-Transponder 2 × 12 mm und 1,4 × 8 mm (Rev. 1, 
 - **Messen mit Chip in der Dose:** Kunststoff dämpft 134,2 kHz nicht. Der lange Strich der Gravur zeigt Lage und Länge des Chips, der Querstrich die Chipmitte. Chipmitte 2,6 mm (2 × 12) bzw. 2,3 mm (1,4 × 8) über der Unterseite. Für die Kreuznut des Prüfstands den Chip herausnehmen.
 - **Öse Ø 3** für eine Schnur, z. B. am Holzstab. Beim Messen keinen Schlüsselring aus Metall daran.
 - **Vor dem Druck:** Chips mit der Schieblehre messen. Viele „2 × 12“ sind 2,12 × 12 mm, manche 12,5 mm lang; die Tasche (Ø + 0,6, Länge + 1,5) deckt das ab. Andere Maße in `CHIPS` oben im Skript eintragen.
+- **Halter mit Höhenskala** für die geschlossenen Dosen: [Messstativ](#messstativ). Ändern sich Außenmaße, Deckel oder Chiplage, dort `DOSEN` mitziehen (das Skript vergleicht).
+
+## Messstativ
+
+Halter für die geschlossenen [Chipdosen](#chipdosen), senkrecht verschiebbar, mit Skala (Rev. 1, Wunsch 24.12.2026: Dosen fixieren und zum Testen in der Höhe verschieben). Komplett gedruckt, **ohne Schrauben und ohne Metall**, ohne Stützen, zusammen ca. 130 g PETG.
+
+![Vorderansicht und Schnitte](Messstativ/ansichten.svg)
+
+| Körper | Maße | Druck |
+|---|---|---|
+| `Saeule` | 86 × 12 × 240 mm, Skala 14 bis 200 mm, Strich alle 2 mm, Zahl alle 10 mm | liegend, Skala oben (Platte 2 allein) |
+| `Fuss` | 102 × 100 × 14 mm, Schlitz mit Klemmrippen für den Balken der Säule | flach, **100 % Füllung** (Gewicht) |
+| `Schieber` | 128 × 56 × 17,5 mm, mit Arm, Zapfen und Blattfeder | Rückwand auf dem Bett |
+| `Halter_2x12`, `Halter_1_4x8` | je ca. 30 × 25 × 26 mm | hochkant, geschlossenes Ende unten, **4 mm Rand** (Brim) |
+| `REF_Chipdose_…` | nur Ansicht | nicht drucken |
+
+**Drucken:** [`Messstativ/druck/Messstativ_Druckteile.3mf`](Messstativ/druck/Messstativ_Druckteile.3mf) in Bambu Studio öffnen (zwei A1-Platten, PETG, 0,2 mm, ohne Stützen). Füllung des Fußes und Rand der Halter sind darin schon eingestellt. Mit 100 % Füllung kippt das Stativ rechnerisch erst beim 3,3-fachen Gewicht vorn, mit 15 % schon beim 1,9-fachen. Für eine gut lesbare Skala auf Platte 2 vor Schicht 58 (11,4 mm) das Filament wechseln: Striche und Zahlen bleiben in der ersten Farbe. Oder die Gravur mit einem Lackstift auslegen.
+
+- **Höhe ablesen:** an der Unterkante des Schiebers. Die Zahl ist die Höhe der **Chipmitte** über dem Tisch, für beide Dosen und in jeder Drehung gleich, denn die Zapfenachse geht durch die Chipmitte.
+- **Verschieben:** Fuß festhalten, Schieber direkt an der Säule fassen. Er hält durch die Reibung seiner Blattfeder in jeder Höhe (gerechnet ca. 1,8 N, Schieber mit Dose wiegt 0,3 N).
+- **Dose fixieren:** mit der Kerbe voran bis zum Anschlag einschieben. Eine Blattfeder drückt sie gegen zwei Lippen über dem Deckelrand, der Deckel kann nicht aufgehen. Herausziehen an der Öse.
+- **Chip ausrichten:** Halter abziehen und in 30°-Schritten gedreht wieder aufstecken. **Liegt die Antenne flach, muss der Chip senkrecht stehen** (90°, geschlossenes Ende unten), waagerecht ist das Feld längs zum Chip über der Mitte null. Steht die Antenne (Napfspule in der Falle), 0° und der Arm längs durch den Ring.
+- **Platz:** Die Chipmitte liegt 80 mm vor der Vorderkante des Fußes (Pfeil und Kerbe). Das Stativ passt in die Kastenfalle (240 mm hoch, innen 249) und in die flach liegende Napfspule, mit dem Chip in der Spulenmitte.
+- **Skripte:** `python3 cad/Messstativ/Messstativ.py` prüft Maße, Federn und Standsicherheit und vergleicht die Dosenmaße mit `Chipdosen.py`; `trockenlauf.py` führt den Fusion-Teil gegen eine Attrappe aus; `messstativ_3mf.py` (braucht `pip install manifold3d numpy`) prüft Passungen, alle zwölf Drehstellungen und den Überhang mit Netzen und schreibt 3MF, Plattenvorschau und Ansichten. Die fünf Teile aus der 3MF wurden zur Probe mit PrusaSlicer 2.7.2 geschnitten (PETG, ohne Stützen, keine Warnung). **Noch nicht in Fusion und Bambu Studio gelaufen, noch nicht gedruckt.** Passprobe und Messablauf in [`docs/06`](../docs/06-testplan.md#messstativ-passprobe-und-höhe-messen).
 
 ## Spulenhalterung
 
