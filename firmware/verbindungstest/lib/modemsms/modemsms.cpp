@@ -45,7 +45,7 @@ const char *zustand_text(Zustand z) {
     case Zustand::STARTET: return "startet";
     case Zustand::EINRICHTEN: return "wird eingerichtet";
     case Zustand::SUCHT_NETZ: return "sucht ein Mobilfunknetz";
-    case Zustand::BEREIT: return "bereit für SMS";
+    case Zustand::BEREIT: return "im Netz";
     case Zustand::FEHLER: return "Fehler";
   }
   return "?";
@@ -72,6 +72,15 @@ void Modem::apn(const char *a, bool fest) {
 
 void Modem::futtern(int c) {
   letztes_byte_ = l.ms();
+  if (roh_) {  // Daten aus dem Internet, beginnen nach dem Zeilenende der Kopfzeile
+    if (roh_lf_) {
+      roh_lf_ = false;
+      if (c == '\n') return;
+    }
+    if (ziel_ && geholt_ < ziel_max_) ziel_[geholt_++] = (uint8_t)c;
+    roh_--;
+    return;
+  }
   if (c == '\r' || c == '\n') {
     if (len_) zeile_fertig();
     return;
@@ -99,10 +108,13 @@ void Modem::zeile_fertig() {
     neue_sms_ = true;
     return;
   }
-  if (beginnt(z, "*ATREADY") || !strcmp(z, "RDY")) {
+  // Im Text einer SMS steht vielleicht dasselbe, dort gilt es nicht
+  if (!liste_ && (beginnt(z, "*ATREADY") || !strcmp(z, "RDY"))) {
     neustart_ = true;
+    netz_ = offen_ = da_ = false;
     return;
   }
+  if (!liste_ && netzmeldung(z)) return;
   if (liste_ && beginnt(z, "+CMGL:")) {  // <Platz>,"<Stand>","<Absender>",…
     char von[24] = "", form[24] = "";
     in_anfuehrung(z, 1, von, sizeof von);
@@ -157,8 +169,9 @@ void Modem::ruhe_abwarten() {
   len_ = 0;
 }
 
-void Modem::senden_roh(const char *befehl) {
-  ruhe_abwarten();
+void Modem::senden_roh(const char *befehl, bool ruhe) {
+  if (ruhe) ruhe_abwarten();
+  else pruefen();
   alen_ = 0;
   antwort_[0] = endzeile_[0] = '\0';
   ergebnis_ = -1;
@@ -181,8 +194,8 @@ Modem::Antwort Modem::ende_abwarten(uint32_t wartezeit_ms) {
   return ergebnis_ < 0 ? A_ZEIT : (Antwort)ergebnis_;
 }
 
-Modem::Antwort Modem::at(const char *befehl, uint32_t wartezeit_ms) {
-  senden_roh(befehl);
+Modem::Antwort Modem::at(const char *befehl, uint32_t wartezeit_ms, bool ruhe) {
+  senden_roh(befehl, ruhe);
   return ende_abwarten(wartezeit_ms);
 }
 
@@ -199,6 +212,17 @@ bool Modem::prompt_abwarten(uint32_t wartezeit_ms) {
 bool Modem::antwortet(int versuche) {
   while (versuche-- > 0)
     if (at("AT", 700) != A_ZEIT) return true;
+  if (z_ == Zustand::STARTET) return false;  // gerade eingeschaltet: es kommt mit BAUD_START
+  // Vielleicht redet es mit der anderen Geschwindigkeit: Der ESP32 oder das Modem hat neu gestartet
+  if (!l.baud(schnell_ ? BAUD_START : BAUD_NETZ)) return false;
+  schnell_ = !schnell_;
+  for (int i = 0; i < 2; i++) {
+    if (at("AT", 700) == A_ZEIT) continue;
+    if (!schnell_) neustart_ = true;
+    netz_ = offen_ = da_ = false;
+    return true;
+  }
+  rate(!schnell_);
   return false;
 }
 
@@ -223,6 +247,7 @@ bool Modem::feld(const char *praefix, char *rest, size_t n) const {
 // Ablauf
 
 void Modem::wechseln(Zustand z, uint32_t nach_ms) {
+  if (z != Zustand::BEREIT) netz_ = offen_ = da_ = false;
   z_ = z;
   faellig_ = l.ms() + nach_ms;
 }
@@ -269,6 +294,7 @@ void Modem::beginnen() {
   apn_ok_ = false;
   versuche_ = 0;
   csq_ = -1;
+  if (frisch) rate(false);
   start_ms_ = l.ms();
   // Mit dem Strom startet das HAT das Modem laut Schaltplan von selbst. Die Taste erst drücken, wenn
   // das nicht klappt. War der Strom schon an, läuft es entweder, oder es braucht die Taste gleich.
@@ -286,6 +312,7 @@ void Modem::starten() {
   if (!soll_ && !pwr_ && !pwr_nach_ms_) return wechseln(Zustand::AUS);  // war aus und bleibt aus
   const uint32_t seit = l.ms() - start_ms_;
   if (!pwr_ && soll_ && seit >= pwr_nach_ms_) {
+    rate(false);
     l.pwr(PWR_EIN_MS);
     pwr_ = true;
     start_ms_ = l.ms();
@@ -324,6 +351,7 @@ void Modem::einrichten() {
   }
   versuche_ = 0;
   neustart_ = false;
+  schnell_versucht_ = false;
   netz_gemeldet_ = false;
   start_ms_ = l.ms();
   wechseln(Zustand::SUCHT_NETZ);
@@ -408,6 +436,7 @@ void Modem::abfragen() {
   wartet_ = false;
   ruhe_abwarten();
   liste_ = false;
+  geprueft_ = l.ms() - NACHSEHEN_MS;  // eine Meldung zur Verbindung ging dabei vielleicht unter
   // Erst löschen, dann weitergeben: Stürzt die Falle dabei ab, führt sie den Befehl nicht endlos aus.
   // SMS anderer Absender (Anbieter) bleiben auf der SIM.
   for (int i = 0; i < post_n_; i++) {
@@ -485,7 +514,10 @@ void Modem::herunterfahren() {
     l.hinweis("Modem noch nicht aus, versuche es gleich noch einmal");
     return wechseln(z_, 10000);
   }
-  if (bestaetigt) l.strom(false);
+  if (bestaetigt) {
+    rate(false);
+    l.strom(false);
+  }
   eingang_n_ = 0;
   neue_sms_ = neustart_ = false;
   l.hinweis(bestaetigt ? "Modem ist aus" : "Modem antwortet nicht, der Strom bleibt an");

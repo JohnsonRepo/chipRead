@@ -6,6 +6,7 @@
 #include <string.h>
 #include <unity.h>
 
+#include <algorithm>
 #include <deque>
 #include <map>
 #include <string>
@@ -37,6 +38,13 @@ class SimModem : public Leitung {
   bool kein_prompt = false;
   bool prompt_als_zeile = true;
   bool cpof_geht = true;
+  bool kann_baud = false;         // der ESP32 stellt seine UART um
+  bool schnell_kaputt = false;    // bei 921600 Baud kommt nichts Brauchbares an
+  int cipopen_fehler = 0;         // „+CIPOPEN: 0,10“
+  bool netopen_fehler = false;
+  int sendepuffer = 1 << 20;      // so viel nimmt das Modem an, dann „+CIPSEND: 0,n,0“
+  bool meldung_verschluckt = false;  // „+CIPRXGET: 1,0“ geht verloren
+  bool ok_nach_cipsend = false;   // Reihenfolge vertauscht
 
   // Zustand
   bool an = false, hoch = false;
@@ -48,17 +56,30 @@ class SimModem : public Leitung {
   int cfun = 1, apn_gesetzt = 0;
   bool strom_hart_weg = false;    // Strom weg, während es lief: das darf nie passieren
   std::string an_nummer;
+  uint32_t modem_baud = 115200, esp_baud = 115200;
+  bool netz_offen = false, socket = false, holen_selbst = false;
+  int netopen_n = 0, cipopen_n = 0;
+  std::string ziel, hoch_daten;       // was beim Server ankam
+  std::string runter;                 // liegt im Modem, noch nicht abgeholt
+  bool echo_server = false;           // schickt alles zurück
 
   // Leitung
   void schreiben(const char *p, size_t n) override {
-    for (size_t i = 0; i < n; i++) byte(p[i]);
+    for (size_t i = 0; i < n; i++)
+      if (lesbar()) byte(p[i]);
   }
+  bool baud(uint32_t rate) override {
+    if (!kann_baud) return false;
+    esp_baud = rate;
+    return true;
+  }
+  bool lesbar() const { return esp_baud == modem_baud && !(schnell_kaputt && modem_baud != 115200); }
   int lesen() override {
     takt();
     if (aus.empty() || aus.front().first > jetzt) return -1;
     const int c = (uint8_t)aus.front().second;
     aus.pop_front();
-    return c;
+    return lesbar() ? c : 0x7F;
   }
   uint32_t ms() override { return (uint32_t)jetzt; }
   void ruhen(uint32_t ms) override {
@@ -88,6 +109,14 @@ class SimModem : public Leitung {
     sim[platz] = {von, text};
     if (hoch) antwort("+CMTI: \"SM\"," + std::to_string(platz));
   }
+  void server_schickt(const std::string &d) {
+    runter += d;
+    if (!meldung_verschluckt) antwort("+CIPRXGET: 1,0");
+  }
+  void server_legt_auf() {
+    socket = false;
+    antwort("+IPCLOSE: 0,1");
+  }
   void neustart() {  // von sich aus, z. B. nach einem Spannungseinbruch
     an = false;
     einschalten();
@@ -110,6 +139,8 @@ class SimModem : public Leitung {
   std::deque<std::pair<uint64_t, char>> aus;
   std::string zeile;
   bool sms_text = false, sms_done = false;
+  int netz_rest = 0, netz_soll = 0;
+  std::string paket;
 
   void einschalten() {
     an = true;
@@ -117,6 +148,10 @@ class SimModem : public Leitung {
     echo = true;
     textmodus = false;
     sms_text = sms_done = false;
+    modem_baud = 115200;
+    netz_offen = socket = holen_selbst = false;
+    netz_rest = 0;
+    runter.clear();
     zeile.clear();
     aus.clear();
     start = ms();
@@ -140,6 +175,18 @@ class SimModem : public Leitung {
 
   void byte(char c) {
     if (!an || !hoch || ms() - start < 9000 || taub) return;
+    if (netz_rest) {
+      paket += c;
+      if (--netz_rest) return;
+      const int an_genommen = std::min(netz_soll, sendepuffer);
+      sendepuffer -= an_genommen;
+      hoch_daten += paket.substr(0, an_genommen);
+      const std::string q = "+CIPSEND: 0," + std::to_string(netz_soll) + "," + std::to_string(an_genommen);
+      if (ok_nach_cipsend) antwort(q, 40), antwort("OK", 60);
+      else antwort("OK", 5), antwort(q, 40);
+      if (echo_server) server_schickt(paket.substr(0, an_genommen));
+      return;
+    }
     if (sms_text) {
       if (c == 0x1B) {
         sms_text = false;
@@ -222,6 +269,61 @@ class SimModem : public Leitung {
       if (prompt_als_zeile) return antwort("> ", 20);
       for (char x : std::string("\r\n> ")) aus.push_back({jetzt + 20, x});
       return;
+    }
+    if (b.rfind("AT+IPR=", 0) == 0) {
+      antwort("OK", 0);
+      modem_baud = (uint32_t)atoi(b.c_str() + 7);
+      return;
+    }
+    if (b == "AT+CIPMODE=0") return antwort(netz_offen ? "ERROR" : "OK");
+    if (b == "AT+CIPRXGET=1") return holen_selbst = true, antwort("OK");
+    if (b == "AT+NETOPEN?") return antwort(netz_offen ? "+NETOPEN: 1" : "+NETOPEN: 0"), antwort("OK");
+    if (b == "AT+NETOPEN") {
+      netopen_n++;
+      if (netz_offen) return antwort("+IP ERROR: Network is already opened"), antwort("ERROR");
+      antwort("OK");
+      if (netopen_fehler) return antwort("+NETOPEN: 1", 3000);
+      netz_offen = true;
+      return antwort("+NETOPEN: 0", 300);
+    }
+    if (b == "AT+NETCLOSE") {
+      if (!netz_offen) return antwort("+NETCLOSE: 2"), antwort("ERROR");
+      netz_offen = socket = false;
+      return antwort("OK"), antwort("+NETCLOSE: 0", 200);
+    }
+    if (b.rfind("AT+CIPOPEN=0,\"TCP\",", 0) == 0) {
+      cipopen_n++;
+      if (!netz_offen || socket || !holen_selbst) return antwort("+CIPOPEN: 0,4"), antwort("ERROR");
+      antwort("OK");
+      if (cipopen_fehler) return antwort("+CIPOPEN: 0," + std::to_string(cipopen_fehler), 5000);
+      ziel = b.substr(19);
+      socket = true;
+      runter.clear();
+      return antwort("+CIPOPEN: 0,0", 150);
+    }
+    if (b == "AT+CIPCLOSE=0") {
+      if (!socket) return antwort("+CIPCLOSE: 0,4"), antwort("ERROR");
+      socket = false;
+      return antwort("OK"), antwort("+CIPCLOSE: 0,0", 100);
+    }
+    if (b.rfind("AT+CIPSEND=0,", 0) == 0) {
+      if (!socket) return antwort("+CIPERROR: 4"), antwort("ERROR");
+      if (kein_prompt) return;
+      netz_soll = netz_rest = atoi(b.c_str() + 13);
+      paket.clear();
+      return antwort("> ", 3);
+    }
+    if (b == "AT+CIPRXGET=4,0") {
+      if (!socket) return antwort("+IP ERROR: Invalid parameter"), antwort("ERROR");
+      return antwort("+CIPRXGET: 4,0," + std::to_string(runter.size())), antwort("OK");
+    }
+    if (b.rfind("AT+CIPRXGET=2,0,", 0) == 0) {
+      if (runter.empty()) return antwort("+IP ERROR: No data"), antwort("ERROR");
+      const std::string d = runter.substr(0, atoi(b.c_str() + 16));
+      runter.erase(0, d.size());
+      antwort("+CIPRXGET: 2,0," + std::to_string(d.size()) + "," + std::to_string(runter.size()));
+      for (char x : d) aus.push_back({jetzt + 2, x});
+      return antwort("OK");
     }
     if (b == "AT+CPOF") {
       if (!cpof_geht) return antwort("ERROR");
@@ -602,6 +704,220 @@ void test_an_aus_an() {
   TEST_ASSERT_EQUAL(3, a.s.gesendet.size());
 }
 
+// ---- Internet
+
+// Beliebige Bytes, auch 0, OK, Zeilenenden, ESC, Strg+Z und was wie eine Meldung des Modems aussieht
+std::string bytes(size_t n) {
+  std::string d = "\r\nOK\r\n+IPCLOSE: 0,1\r\n> \x1A\x1B\r\nERROR\r\n+CIPRXGET: 2,0,9,9\r\n*ATREADY: 1\r\n";
+  d.push_back('\0');
+  uint32_t z = 1;
+  while (d.size() < n) d.push_back((char)((z = z * 1103515245 + 12345) >> 16));
+  return d.substr(0, n);
+}
+
+struct Online : Aufbau {
+  explicit Online(bool baud = true) {
+    s.kann_baud = baud;
+    m.soll(true);
+    TEST_ASSERT_TRUE(bis(Zustand::BEREIT, 40000));
+  }
+  bool verbinden() { return m.verbinden("falle.example.org", 443); }
+  std::string holen(size_t n, uint32_t max_ms, size_t stueck = 1460) {
+    std::string d;
+    uint8_t p[2000];
+    for (const uint64_t ende = s.jetzt + max_ms; d.size() < n && s.jetzt < ende; s.ruhen(5)) {
+      m.schritt();
+      const int k = m.holen(p, stueck);
+      if (k < 0) break;
+      d.append((const char *)p, (size_t)k);
+    }
+    return d;
+  }
+  bool schicken(const std::string &d) { return m.schicken((const uint8_t *)d.data(), d.size()); }
+};
+
+void test_verbinden_senden_empfangen() {
+  Online a;
+  TEST_ASSERT_TRUE(a.verbinden());
+  TEST_ASSERT_TRUE(a.m.verbunden());
+  TEST_ASSERT_NOT_NULL(strstr(a.s.befehle.back().c_str(), "AT+CIPOPEN=0,\"TCP\",\"falle.example.org\",443"));
+  TEST_ASSERT_EQUAL(921600, a.s.modem_baud);
+  uint8_t p[10];
+  TEST_ASSERT_EQUAL(0, a.m.holen(p, sizeof p));  // noch nichts da
+  a.s.echo_server = true;
+  const std::string d = bytes(10000);
+  TEST_ASSERT_TRUE(a.schicken(d));
+  TEST_ASSERT_TRUE(a.s.hoch_daten == d);
+  TEST_ASSERT_TRUE(a.holen(d.size(), 10000) == d);
+  TEST_ASSERT_TRUE(a.m.verbunden());
+}
+
+void test_langsame_uart_geht_auch() {
+  for (int fall = 0; fall < 2; fall++) {
+    Online a(fall == 1);
+    a.s.schnell_kaputt = true;
+    a.s.echo_server = true;
+    if (fall == 1) {  // Das Modem versteht nach AT+IPR nichts mehr: aus und wieder ein, dann langsam
+      TEST_ASSERT_FALSE(a.verbinden());
+      TEST_ASSERT_TRUE(a.bis(Zustand::BEREIT, 60000));
+      TEST_ASSERT_EQUAL(3, a.s.pwr_ms.size());
+    }
+    TEST_ASSERT_TRUE(a.verbinden());
+    TEST_ASSERT_EQUAL(115200, a.s.modem_baud);
+    TEST_ASSERT_EQUAL(115200, a.s.esp_baud);
+    const std::string d = bytes(3000);
+    TEST_ASSERT_TRUE(a.schicken(d));
+    TEST_ASSERT_TRUE(a.holen(d.size(), 10000, 100) == d);
+  }
+}
+
+void test_sms_neben_der_verbindung() {
+  Online a;
+  a.s.echo_server = true;
+  TEST_ASSERT_TRUE(a.verbinden());
+  const std::string d = bytes(5000);
+  TEST_ASSERT_TRUE(a.schicken(d));
+  TEST_ASSERT_TRUE(a.m.senden("Testfalle: Fang") == Senden::OK);
+  a.s.sms_kommt(ICH, "status");
+  a.s.sms_kommt("+4915111111111", "+IPCLOSE: 0,1\r\n+CIPEVENT: X\r\n*ATREADY: 1\r\nRDY");  // stört nicht
+  TEST_ASSERT_TRUE(a.holen(d.size(), 10000) == d);
+  a.laufen(2 * ABFRAGE_MS + 1000);
+  char t[40];
+  TEST_ASSERT_TRUE(a.m.eingang(t, sizeof t));
+  TEST_ASSERT_EQUAL_STRING("status", t);
+  TEST_ASSERT_TRUE(a.m.verbunden());
+  TEST_ASSERT_EQUAL(1, a.s.gesendet.size());
+  TEST_ASSERT_TRUE(a.schicken(d));
+  TEST_ASSERT_TRUE(a.holen(d.size(), 10000) == d);
+  TEST_ASSERT_EQUAL(1, a.s.cipopen_n);
+}
+
+void test_meldung_geht_verloren() {
+  Online a;
+  TEST_ASSERT_TRUE(a.verbinden());
+  a.s.meldung_verschluckt = true;
+  a.s.server_schickt("Hallo");
+  TEST_ASSERT_TRUE(a.holen(5, NACHSEHEN_MS + 500) == "Hallo");
+}
+
+void test_server_legt_auf() {
+  Online a;
+  TEST_ASSERT_TRUE(a.verbinden());
+  a.s.server_legt_auf();
+  uint8_t p[10];
+  a.s.ruhen(100);
+  TEST_ASSERT_EQUAL(-1, a.m.holen(p, sizeof p));
+  TEST_ASSERT_FALSE(a.schicken("x"));
+  TEST_ASSERT_TRUE(a.verbinden());  // ohne neue Datenverbindung
+  TEST_ASSERT_TRUE(a.schicken("x"));
+  TEST_ASSERT_EQUAL(1, a.s.netopen_n);
+  // Meldung verloren: Das Nachsehen merkt es
+  a.s.socket = false;
+  a.s.ruhen(NACHSEHEN_MS);
+  TEST_ASSERT_EQUAL(-1, a.m.holen(p, sizeof p));
+}
+
+void test_server_nicht_erreichbar() {
+  Online a;
+  a.s.cipopen_fehler = 10;
+  TEST_ASSERT_FALSE(a.verbinden());
+  TEST_ASSERT_NOT_NULL(strstr(a.m.netz_fehler(), "Fehler 10"));
+  TEST_ASSERT_FALSE(a.s.netz_offen);
+  a.s.cipopen_fehler = 0;
+  a.s.netopen_fehler = true;
+  TEST_ASSERT_FALSE(a.verbinden());
+  TEST_ASSERT_NOT_NULL(strstr(a.m.netz_fehler(), "Datenverbindung"));
+  a.s.netopen_fehler = false;
+  TEST_ASSERT_TRUE(a.verbinden());
+  TEST_ASSERT_EQUAL(0, a.m.netz_fehler()[0]);
+  TEST_ASSERT_TRUE(a.m.senden("SMS gehen weiter") == Senden::OK);
+}
+
+void test_sendepuffer_voll() {
+  Online a;
+  TEST_ASSERT_TRUE(a.verbinden());
+  a.s.sendepuffer = 2000;  // danach nimmt es nichts mehr an
+  const std::string d = bytes(4000);
+  const uint64_t t0 = a.s.jetzt;
+  TEST_ASSERT_FALSE(a.schicken(d));
+  TEST_ASSERT_TRUE(a.s.jetzt - t0 < 40000);
+  TEST_ASSERT_TRUE(a.s.hoch_daten == d.substr(0, 2000));  // angenommen und nichts doppelt
+  TEST_ASSERT_FALSE(a.m.verbunden());
+}
+
+void test_reihenfolge_nach_cipsend_egal() {
+  Online a;
+  a.s.ok_nach_cipsend = a.s.echo_server = true;
+  TEST_ASSERT_TRUE(a.verbinden());
+  const std::string d = bytes(4000);
+  TEST_ASSERT_TRUE(a.schicken(d));
+  TEST_ASSERT_TRUE(a.holen(d.size(), 10000) == d);
+}
+
+void test_kein_prompt_beim_senden() {
+  Online a;
+  TEST_ASSERT_TRUE(a.verbinden());
+  a.s.kein_prompt = true;
+  TEST_ASSERT_FALSE(a.schicken("abc"));
+  TEST_ASSERT_FALSE(a.m.verbunden());
+  a.s.kein_prompt = false;
+  TEST_ASSERT_TRUE(a.verbinden());
+  TEST_ASSERT_TRUE(a.schicken("abc"));
+}
+
+// Das Modem startet von selbst neu und redet wieder mit 115200 Baud
+void test_modem_neustart_waehrend_der_verbindung() {
+  Online a;
+  TEST_ASSERT_TRUE(a.verbinden());
+  a.s.neustart();
+  uint8_t p[10];
+  for (int i = 0; i < 4000 && a.m.verbunden(); i++) {
+    a.m.schritt();
+    a.m.holen(p, sizeof p);
+    a.s.ruhen(10);
+  }
+  TEST_ASSERT_FALSE(a.m.verbunden());
+  TEST_ASSERT_TRUE(a.bis(Zustand::BEREIT, 300000));
+  TEST_ASSERT_TRUE(a.s.textmodus);
+  TEST_ASSERT_TRUE(a.verbinden());
+  TEST_ASSERT_TRUE(a.schicken("abc"));
+  TEST_ASSERT_EQUAL(921600, a.s.modem_baud);
+}
+
+// Der ESP32 startet neu, das Modem läuft weiter: schnelle UART, Verbindung noch offen
+void test_esp_neustart_waehrend_der_verbindung() {
+  Online a;
+  TEST_ASSERT_TRUE(a.verbinden());
+  a.s.esp_baud = 115200;
+  Modem neu(a.s);
+  neu.nummer(ICH);
+  neu.apn("internet.telekom", false);
+  neu.soll(true);
+  for (int i = 0; i < 4000 && !neu.bereit(); i++) {
+    neu.schritt();
+    a.s.ruhen(10);
+  }
+  TEST_ASSERT_TRUE(neu.bereit());
+  TEST_ASSERT_EQUAL(1, a.s.pwr_ms.size());  // nur vom ersten Start
+  TEST_ASSERT_TRUE(neu.verbinden("falle.example.org", 443));
+  TEST_ASSERT_TRUE(neu.schicken((const uint8_t *)"abc", 3));
+}
+
+void test_aus_waehrend_der_verbindung() {
+  Online a;
+  TEST_ASSERT_TRUE(a.verbinden());
+  a.m.soll(false);
+  TEST_ASSERT_TRUE(a.bis(Zustand::AUS, 30000));
+  TEST_ASSERT_FALSE(a.m.verbunden());
+  TEST_ASSERT_EQUAL(115200, a.s.esp_baud);
+  uint8_t p[4];
+  TEST_ASSERT_EQUAL(-1, a.m.holen(p, sizeof p));
+  TEST_ASSERT_FALSE(a.verbinden());
+  a.m.soll(true);
+  TEST_ASSERT_TRUE(a.bis(Zustand::BEREIT, 40000));
+  TEST_ASSERT_TRUE(a.verbinden());
+}
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_bleibt_aus_ohne_auftrag);
@@ -633,5 +949,17 @@ int main() {
   RUN_TEST(test_aus_waehrend_es_noch_startet);
   RUN_TEST(test_ohne_cpof_bleibt_der_strom_an);
   RUN_TEST(test_an_aus_an);
+  RUN_TEST(test_verbinden_senden_empfangen);
+  RUN_TEST(test_langsame_uart_geht_auch);
+  RUN_TEST(test_sms_neben_der_verbindung);
+  RUN_TEST(test_meldung_geht_verloren);
+  RUN_TEST(test_server_legt_auf);
+  RUN_TEST(test_server_nicht_erreichbar);
+  RUN_TEST(test_sendepuffer_voll);
+  RUN_TEST(test_reihenfolge_nach_cipsend_egal);
+  RUN_TEST(test_kein_prompt_beim_senden);
+  RUN_TEST(test_modem_neustart_waehrend_der_verbindung);
+  RUN_TEST(test_esp_neustart_waehrend_der_verbindung);
+  RUN_TEST(test_aus_waehrend_der_verbindung);
   return UNITY_END();
 }

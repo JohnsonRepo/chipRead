@@ -1,10 +1,11 @@
 // Verbindungstest für die Kastenfalle (docs/15 „Verbindung zur Falle“, docs/06 Schritt 29):
 // Die Falle verbindet sich mit dem Fallenserver (server/fallenserver.py), das Handy steuert sie
-// über die Web-App des Servers. Stufe 1: über WLAN, der Server läuft auf dem Mac. Stufe 2 nimmt
-// denselben Weg über das A7670E (LTE) und einen Server im Internet.
+// über die Web-App des Servers. Der Server läuft auf dem Mac im selben WLAN oder im Internet
+// (server/mietserver, verschlüsselt). Ist er im Internet und fällt das WLAN aus, nimmt die Falle das
+// Handynetz über das A7670E (src/strecke.h).
 //
-// Ablauf: WLAN verbinden → Fallenserver per Bonjour (_chipread-falle._tcp) suchen → koppeln (in
-// der Web-App „Zulassen“) → lange Abfrage /falle/warten → Befehle ausführen:
+// Ablauf: WLAN verbinden → Fallenserver per Bonjour (_chipread-falle._tcp) suchen, wenn in der Konsole keiner
+// eingetragen ist („server https://...“) → koppeln (in der Web-App „Zulassen“) → lange Abfrage /falle/warten → Befehle ausführen:
 //   live       Livebild: Bild holen, JPEG, hochladen, bis der Server „weiter=0“ sagt
 //   foto       ein Bild
 //   ping       nur quittieren (Zeit vom Tippen bis zur Quittung zeigt die Web-App)
@@ -15,7 +16,8 @@
 // Chipleser: ein fertiges Lesemodul (WL-134/ZC-134) an GPIO 12, bis die Steuerplatine mit dem EM4095
 // da ist (src/leser.h). Lesungen werden zu Sichtungen gebündelt (lib/sichtungen) und gehen an
 // /falle/chip. Ohne Verbindung warten die letzten 16 im Arbeitsspeicher, dazu die letzten 8 Ereignisse.
-// Ersatzweg: 60 s ohne WLAN, dann startet das Modem und schickt Fang und Chipnummer per SMS (src/notweg.h).
+// Ersatzweg: 60 s ohne WLAN, dann startet das Modem. Es schickt Fang und Chipnummer per SMS (src/notweg.h),
+// mit einem Server im Internet läuft darüber auch die Web-App weiter.
 // Protokoll in server/fallenserver.py, Teil ohne Arduino in lib/verbindung (mit Tests).
 
 #include <Arduino.h>
@@ -38,6 +40,7 @@
 #include "leser.h"
 #include "notweg.h"
 #include "pins_leser.h"
+#include "strecke.h"
 #include "version.h"
 
 // Eine Quelle für die Pins: Kamera wie im Kameratest, Modem wie im Modemtest
@@ -61,10 +64,17 @@ static const char *DIENST = "_chipread-falle";       // Bonjour: _chipread-falle
 static const uint16_t STANDARD_PORT = 8090;
 static const uint32_t WARTEN_MS = 35000;   // lange Abfrage, der Server antwortet spätestens nach 25 s
 static const uint32_t ANTWORT_MS = 10000;  // übrige Anfragen
+static const uint32_t ANTWORT_LTE_MS = 25000;
+static const int WLAN_FEHLER_MAX = 3;            // so oft kein Server im Internet: Das WLAN taugt nicht
+static const uint32_t PROBE_MS = 5 * 60000UL;    // im Handynetz so oft versuchen, ob es über WLAN wieder geht
+static const uint32_t PROBE_NEU_MS = 10000;      // so lange nach einer neuen WLAN-Verbindung
+static const uint32_t LTE_PAUSE_MS = 5000;       // nach einem Fehler, verdoppelt sich bis LTE_PAUSE_MAX_MS
+static const uint32_t LTE_PAUSE_MAX_MS = 300000;
 static const uint32_t WLAN_VERSUCH_MS = 20000;
 static const uint32_t SUCHE_MS = 5000;
 static const uint32_t MDNS_MS = 1500;
 static const uint32_t KOPPELN_MS = 2000;
+static const uint32_t KOPPELN_ZU_MS = 10000;  // der Server nimmt gerade keine neue Falle an
 static const long LIVE_MAX_S = 300;
 static const uint32_t CHIP_PAUSE_MS = 60000;  // Server kennt /falle/chip nicht: so lange warten
 static const size_t TEIL = 16384;            // so viel Firmware je Anfrage (Server: höchstens 65536)
@@ -102,6 +112,7 @@ static char wlan_pw[65] = "";
 static char token[65] = "";
 static char server_name[64] = "";  // leer = per Bonjour suchen
 static uint16_t server_port_fest = STANDARD_PORT;
+static bool server_tls = false;    // im Internet, verschlüsselt („server https://...“)
 static char falle_name[41] = "Testfalle";
 static char falle_id[16] = "";
 
@@ -113,6 +124,7 @@ static void laden() {
   if (nvs.isKey("token")) nvs.getString("token", token, sizeof token);
   if (nvs.isKey("server")) nvs.getString("server", server_name, sizeof server_name);
   if (nvs.isKey("port")) server_port_fest = nvs.getUShort("port", STANDARD_PORT);
+  if (nvs.isKey("tls")) server_tls = nvs.getBool("tls", false) && server_name[0];
   if (nvs.isKey("name")) nvs.getString("name", falle_name, sizeof falle_name);
 }
 
@@ -128,13 +140,12 @@ static bool wlan_verbunden = false;  // gemeldet
 static uint32_t wlan_seit = 0;
 static volatile uint8_t wlan_grund = 0;
 
-static WiFiClient client;  // eine Verbindung zum Server, Keep-Alive
 static IPAddress server_ip;
 static uint16_t server_port = 0;
 static bool server_da = false;
 static bool server_bonjour = false;
-static char server_text[32] = "";  // „192.168.1.20:8090“, auch für den Host-Kopf
-static char host_text[20] = "";
+static char server_text[80] = "";  // „192.168.1.20:8090“ oder „https://falle.example.org“
+static char host_text[64] = "";    // für den Host-Kopf und die Prüfung des Zertifikats
 static uint32_t gesucht_ms = 0;
 static uint32_t suche_seit = 0;
 static bool suche_gemeldet = false;
@@ -144,9 +155,24 @@ static uint32_t koppeln_ms = 0;
 static bool koppeln_pause = false;  // abgelehnt: erst wieder mit „koppeln“
 static char kopplung_zuletzt[16] = "";
 
-static uint32_t naechster_versuch = 0;
+// Gespeichert ist der Beginn, nicht das Ende: Ein altes Ende läge nach 25 Tagen scheinbar in der Zukunft
+struct Frist {
+  uint32_t seit = 0, dauer = 0;
+  void setzen(uint32_t ms) {
+    seit = millis();
+    dauer = ms;
+  }
+  bool laeuft() const { return millis() - seit < dauer; }
+};
+static Frist wlan_pause;  // nach Fehlern über das WLAN
+static Frist lte_pause;   // nach Fehlern über das Handynetz
 static int fehler_in_folge = 0;
 static bool server_erreicht = false;  // gemeldet
+
+// Welcher Weg zum Server im Internet, siehe wegWaehlen()
+static int wlan_fehler = 0;        // so oft in Folge kam über das WLAN nichts
+static bool probe = false;         // im Handynetz: gerade ein Versuch über das WLAN
+static Frist probe_pause;          // bis zum nächsten Versuch
 
 static bool live_an = false;
 static bool update_an = false;
@@ -166,6 +192,8 @@ static bool wlan_gesperrt = false;       // „wlan aus“: bis „wlan an“ od
 static bool wlan_suchen = false;
 static int kamera_test = -1;  // -1 nichts, 0 QVGA, 1 VGA
 static bool leitungen_test = false;
+static Adresse server_wunsch;            // host leer = wieder per Bonjour suchen
+static bool server_neu = false;
 static Befehl naechster;
 static bool naechster_da = false;
 
@@ -229,14 +257,15 @@ static void hilfe() {
   zeile("  wlan name <SSID>           WLAN-Name speichern (2,4 GHz)");
   zeile("  wlan passwort <Passwort>   besser mit ../teststation/tools/wlan_einrichten.py (README)");
   zeile("  wlan suchen | wlan loeschen");
-  zeile("  wlan aus|an                WLAN abschalten (Ersatzweg SMS testen), bis zum Neustart");
-  zeile("  modem                      Ersatzweg SMS: Zustand");
+  zeile("  wlan aus|an                WLAN abschalten (Ersatzweg testen), bis zum Neustart");
+  zeile("  modem                      Ersatzweg über das Modem: Zustand");
   zeile("  modem nummer <+49...>      Handynummer für die SMS speichern (modem nummer loeschen)");
   zeile("  modem test                 Modem starten, eine SMS schicken, wieder ausschalten");
   zeile("  modem an|aus               Ersatzweg erlauben oder abschalten (bleibt gespeichert)");
   zeile("  modem apn <Name>|auto, modem roh an|aus");
   zeile("  server                     Fallenserver anzeigen");
-  zeile("  server <Adresse> [Port]    Server fest eintragen (IP, Name oder name.local)");
+  zeile("  server https://<Name>      Server im Internet eintragen (verschlüsselt, auch über das Handynetz)");
+  zeile("  server <Adresse> [Port]    Server im eigenen WLAN fest eintragen (IP, Name oder name.local)");
   zeile("  server auto                Server wieder per Bonjour suchen");
   zeile("  koppeln                    Schlüssel vergessen, neu koppeln (in der Web-App zulassen)");
   zeile("  name <Text>                Name der Falle in der Web-App (gilt ab der nächsten Kopplung)");
@@ -251,7 +280,10 @@ static void hilfe() {
   zeile("  ruhig [an|aus]             Livebild nur aus Bildern, die nach dem Senden aufgenommen wurden");
 }
 
+static bool ueberLte() { return strecke::weg() == strecke::Weg::LTE; }
+
 static const char *phaseText() {
+  if (ueberLte()) return token[0] ? "über das Handynetz verbunden, wartet auf Befehle" : "koppeln über das Handynetz";
   switch (phase) {
     case Phase::OHNE_WLAN:
       return wlan_gesperrt ? "WLAN abgeschaltet (wlan an)" : wlan_name[0] ? "WLAN getrennt" : "kein WLAN eingerichtet";
@@ -273,7 +305,8 @@ static void status() {
     zeile("WLAN \"%s\", Passwort %s, nicht verbunden", wlan_name[0] ? wlan_name : "(keins)",
           wlan_pw[0] ? "gespeichert" : "fehlt");
   if (server_da)
-    zeile("Fallenserver %s (%s)", server_text, server_bonjour ? "per Bonjour gefunden" : "fest eingetragen");
+    zeile("Fallenserver %s (%s)%s%s", server_text, server_bonjour ? "per Bonjour gefunden" : "fest eingetragen",
+          server_tls && strecke::aufbau()[0] ? ", letzter Aufbau " : "", server_tls ? strecke::aufbau() : "");
   else if (server_name[0])
     zeile("Fallenserver fest eingetragen: %s:%u (noch nicht erreicht)", server_name, server_port_fest);
   else
@@ -302,6 +335,13 @@ static void tokenLoeschen() {
   kopplung_zuletzt[0] = '\0';
   anfrage_nr[0] = '\0';
   naechster_da = false;
+}
+
+// Während einer Anfrage läuft nur die Konsole weiter, den Wechsel macht aufgaben()
+static void serverMerken(const Adresse &a) {
+  server_wunsch = a;
+  server_neu = true;
+  abfrageAbbrechen();
 }
 
 static void serverVergessen() {
@@ -375,25 +415,14 @@ static void befehl(char *z) {
     if (server_da) zeile("Fallenserver %s (%s)", server_text, server_bonjour ? "per Bonjour" : "fest eingetragen");
     else zeile("Kein Fallenserver gefunden. %s", server_name[0] ? server_name : "Suche per Bonjour.");
   } else if (!strcmp(z, "server auto")) {
-    server_name[0] = '\0';
-    merken("server", "");
-    serverVergessen();
-    abfrageAbbrechen();
-    zeile("Suche den Fallenserver wieder per Bonjour");
+    serverMerken(Adresse());
   } else if (!strncmp(z, "server ", 7)) {
-    char name[64];
-    unsigned port = STANDARD_PORT;
-    if (sscanf(z + 7, "%63s %u", name, &port) < 1 || port == 0 || port > 65535) {
-      zeile("Form: server <Adresse> [Port]");
+    Adresse a;
+    if (!adresse_lesen(z + 7, STANDARD_PORT, a)) {
+      zeile("Form: server https://<Name> (im Internet) oder server <Adresse> [Port] (im eigenen WLAN)");
       return;
     }
-    snprintf(server_name, sizeof server_name, "%s", name);
-    server_port_fest = port;
-    merken("server", server_name);
-    nvs.putUShort("port", server_port_fest);
-    serverVergessen();
-    abfrageAbbrechen();
-    zeile("Fallenserver fest eingetragen: %s:%u", server_name, port);
+    serverMerken(a);
   } else if (!strcmp(z, "koppeln") || !strcmp(z, "entkoppeln")) {
     tokenLoeschen();
     abfrageAbbrechen();
@@ -582,6 +611,11 @@ static const char *grundText(uint8_t g) {
   }
 }
 
+// Nicht über strecke::zu(), wenn die Falle gerade das Handynetz benutzt
+static void wlanStreckeZu() {
+  if (!ueberLte()) strecke::zu();
+}
+
 static void wlanStarten() {
   WiFi.disconnect(true);
   wlan_verbunden = false;
@@ -607,7 +641,7 @@ static void wlanStarten() {
 static void wlanAbschalten() {
   wlan_gesperrt = true;
   wlan_verbunden = false;
-  client.stop();
+  wlanStreckeZu();
   WiFi.disconnect(true);
   WiFi.mode(WIFI_OFF);
   phase = Phase::OHNE_WLAN;
@@ -619,6 +653,8 @@ static void wlanPruefen() {
   const bool da = WiFi.status() == WL_CONNECTED;
   if (da && !wlan_verbunden) {
     wlan_verbunden = true;
+    wlan_fehler = 0;
+    probe_pause.setzen(PROBE_NEU_MS);
     zeile("WLAN verbunden, IP %s, %d dBm (Hostname %s.local)", WiFi.localIP().toString().c_str(), WiFi.RSSI(),
           falle_id);
     static bool mdns_an = false;
@@ -630,7 +666,7 @@ static void wlanPruefen() {
   } else if (!da && wlan_verbunden) {
     wlan_verbunden = false;
     wlan_seit = millis();
-    client.stop();
+    wlanStreckeZu();
     zeile("WLAN getrennt (%s), verbinde neu ...", grundText(wlan_grund));
   } else if (!da && millis() - wlan_seit > WLAN_VERSUCH_MS) {
     zeile("WLAN: keine Verbindung mit \"%s\" (%s), neuer Versuch. \"wlan suchen\" zeigt die Netze.", wlan_name,
@@ -640,7 +676,7 @@ static void wlanPruefen() {
     WiFi.begin(wlan_name, wlan_pw);
     wlan_seit = millis();
   }
-  if (!da) phase = Phase::WLAN;
+  if (!da && !ueberLte()) phase = Phase::WLAN;
 }
 
 static void wlanSuchen() {
@@ -714,6 +750,18 @@ static bool namenAufloesen(const char *name, IPAddress &ip) {
 
 static void serverSuchen() {
   gesucht_ms = millis();
+  if (server_tls) {  // im Internet: nichts zu suchen, den Namen löst der Verbindungsaufbau auf
+    snprintf(host_text, sizeof host_text, "%s", server_name);
+    server_port = server_port_fest;
+    if (server_port == 443) snprintf(server_text, sizeof server_text, "https://%s", host_text);
+    else snprintf(server_text, sizeof server_text, "https://%s:%u", host_text, server_port);
+    server_bonjour = false;
+    server_da = true;
+    server_erreicht = false;
+    fehler_in_folge = 0;
+    zeile("Fallenserver im Internet: %s", server_text);
+    return;
+  }
   IPAddress ip;
   uint16_t port = 0;
   bool ok;
@@ -746,7 +794,41 @@ static void serverSuchen() {
 }
 
 // ---------------------------------------------------------------------------------------------
-// HTTP über eine Keep-Alive-Verbindung (client steht oben bei „Zustand“)
+// Welcher Weg zum Server? Ist er auf dem Mac, immer das WLAN. Ist er im Internet, nimmt die Falle das
+// Handynetz, sobald src/notweg.cpp auf den Ersatzweg umgeschaltet hat und das Modem im Netz ist. Besteht dabei
+// ein WLAN, versucht sie es alle 5 min darüber. Antwortet der Server, geht das Modem aus (notweg).
+
+static bool wlanTaugt() {
+  return WiFi.status() == WL_CONNECTED && !(server_tls && wlan_fehler >= WLAN_FEHLER_MAX);
+}
+
+// false: Zurzeit gibt es keinen Weg
+static bool wegWaehlen() {
+  const bool wlan = WiFi.status() == WL_CONNECTED;
+  strecke::Weg w = strecke::Weg::WLAN;
+  if (server_tls && notweg::lte()) {
+    if (!wlan) {
+      probe = false;
+    } else if (!probe && ueberLte() && !probe_pause.laeuft()) {
+      probe = true;
+      wlan_pause.setzen(0);
+    }
+    if (!probe) w = strecke::Weg::LTE;
+  } else {
+    probe = false;
+  }
+  if (w != strecke::weg()) {
+    if (w == strecke::Weg::LTE && !probe_pause.laeuft()) probe_pause.setzen(PROBE_MS);
+    strecke::weg_setzen(w);
+    server_erreicht = false;
+  }
+  return w == strecke::Weg::LTE || wlan;
+}
+
+static bool wegPause() { return ueberLte() ? lte_pause.laeuft() : wlan_pause.laeuft(); }
+
+// ---------------------------------------------------------------------------------------------
+// HTTP über eine Keep-Alive-Verbindung (strecke)
 
 static char kopf[400];
 static char koerper[1024];
@@ -754,24 +836,29 @@ static Antwort antwort;
 static const char *letzter_fehler = "";
 enum { FEHLER_VERBINDUNG = -1, FEHLER_ANTWORT = -2, FEHLER_ZEIT = -3, ABGEBROCHEN = -4 };
 
+// Konsole, Taster, Chipleser und LED: läuft auch, während die Falle auf den Server wartet
+static void nebenbei() {
+  konsoleLesen();
+  tasterPruefen();
+  leserPruefen();
+  ledZeigen();
+}
+
 static int lesen(uint32_t warten_ms, bool darf_abbrechen) {
   uint8_t stueck[512];
   const uint32_t start = millis();
   for (;;) {
-    const int da = client.available();
-    if (da > 0) {
-      const int n = client.read(stueck, da < (int)sizeof stueck ? da : (int)sizeof stueck);
-      if (n > 0) {
-        const Antwort::Zustand z = antwort.futtern(stueck, (size_t)n);
-        if (z == Antwort::FERTIG) return 0;
-        if (z == Antwort::FEHLER) {
-          letzter_fehler = antwort.fehler();
-          return FEHLER_ANTWORT;
-        }
-        continue;
+    const int n = strecke::lesen(stueck, sizeof stueck);
+    if (n > 0) {
+      const Antwort::Zustand z = antwort.futtern(stueck, (size_t)n);
+      if (z == Antwort::FERTIG) return 0;
+      if (z == Antwort::FEHLER) {
+        letzter_fehler = antwort.fehler();
+        return FEHLER_ANTWORT;
       }
+      continue;
     }
-    if (!client.connected()) {
+    if (n < 0) {
       if (antwort.geschlossen() == Antwort::FERTIG) return 0;
       letzter_fehler = antwort.fehler();
       return FEHLER_ANTWORT;
@@ -780,10 +867,8 @@ static int lesen(uint32_t warten_ms, bool darf_abbrechen) {
       letzter_fehler = "Server antwortet nicht";
       return FEHLER_ZEIT;
     }
-    konsoleLesen();
-    tasterPruefen();
-    leserPruefen();
-    ledZeigen();
+    nebenbei();
+    if (ueberLte()) notweg::takt(wlanTaugt());  // SMS gehen auch während der langen Abfrage hinaus
     if (darf_abbrechen && (abbrechen || chipFaellig())) return ABGEBROCHEN;
     delay(2);
   }
@@ -791,28 +876,27 @@ static int lesen(uint32_t warten_ms, bool darf_abbrechen) {
 
 static int sendenRoh(const char *pfad, const char *typ, const void *daten, size_t len, uint32_t warten_ms,
                      bool darf_abbrechen, char *ziel, size_t ziel_max) {
+  if (ueberLte() && warten_ms < ANTWORT_LTE_MS) warten_ms = ANTWORT_LTE_MS;
+  const uint16_t port = server_tls && server_port == 443 ? 0 : server_port;
   for (int versuch = 0; versuch < 2; versuch++) {
-    const bool neu = !client.connected();
-    if (neu) {
-      client.stop();
-      if (!client.connect(server_ip, server_port, 3000)) {
-        letzter_fehler = "keine Verbindung zum Server (läuft er? macOS-Firewall?)";
-        return FEHLER_VERBINDUNG;
-      }
-      client.setNoDelay(true);
+    const bool neu = !strecke::offen();
+    if (neu &&
+        !(server_tls ? strecke::verbinden_tls(host_text, server_port) : strecke::verbinden(server_ip, server_port))) {
+      letzter_fehler = strecke::fehler();
+      return FEHLER_VERBINDUNG;
     }
-    const size_t k = kopf_bauen(kopf, sizeof kopf, pfad, host_text, server_port, token, typ, len, FIRMWARE);
+    const size_t k = kopf_bauen(kopf, sizeof kopf, pfad, host_text, port, token, typ, len, FIRMWARE);
     antwort.beginnen(ziel, ziel_max);
     int r = FEHLER_ANTWORT;
     letzter_fehler = "Senden abgebrochen";
-    if (k && client.write((const uint8_t *)kopf, k) == k &&
-        (len == 0 || client.write((const uint8_t *)daten, len) == len))
+    if (k && strecke::schreiben((const uint8_t *)kopf, k) &&
+        (len == 0 || strecke::schreiben((const uint8_t *)daten, len)))
       r = lesen(warten_ms, darf_abbrechen);
     if (r == 0) {
-      if (antwort.schliessen()) client.stop();
+      if (antwort.schliessen()) strecke::zu();
       return antwort.status();
     }
-    client.stop();
+    strecke::zu();
     if (r == ABGEBROCHEN || r == FEHLER_ZEIT) return r;
     // Eine alte Keep-Alive-Verbindung, die der Server schon geschlossen hatte: einmal neu verbinden
     if (neu || antwort.angefangen()) break;
@@ -826,7 +910,10 @@ static int senden(const char *pfad, const char *typ, const void *daten, size_t l
                   bool darf_abbrechen = false, char *ziel = koerper, size_t ziel_max = sizeof koerper) {
   const int st = sendenRoh(pfad, typ, daten, len, warten_ms, darf_abbrechen, ziel, ziel_max);
   funk_ruhig_ab = esp_timer_get_time();
-  if (st == 200 && token[0]) notweg::server_antwortet();  // ungekoppelt nimmt er keinen Fang an
+  if (st == 200 && token[0]) {  // ungekoppelt nimmt er keinen Fang an
+    if (ueberLte()) notweg::server_ueber_lte();
+    else notweg::server_antwortet();
+  }
   if (st > 0 && fernupdate::probelauf()) {  // der Server antwortet dieser Firmware, sie darf bleiben
     fernupdate::bestaetigen();
     zeile("Update: Der Server antwortet, Firmware %s bleibt", FW_VERSION);
@@ -838,9 +925,20 @@ static int senden(const char *pfad, const char *typ, const void *daten, size_t l
 static bool antwortPruefen(int st, const char *was) {
   if (st == 200) {
     fehler_in_folge = 0;
+    if (ueberLte()) {
+      lte_pause.setzen(0);
+    } else {
+      wlan_fehler = 0;
+      if (probe) probe_pause.setzen(PROBE_MS);
+      probe = false;
+    }
     if (!server_erreicht) {
       server_erreicht = true;
-      zeile("Mit dem Fallenserver verbunden (%s)", server_text);
+      if (server_tls)
+        zeile("Mit dem Fallenserver verbunden (%s über %s, %s)", server_text, strecke::name(strecke::weg()),
+              strecke::aufbau());
+      else
+        zeile("Mit dem Fallenserver verbunden (%s)", server_text);
     }
     return true;
   }
@@ -854,7 +952,18 @@ static bool antwortPruefen(int st, const char *was) {
   server_erreicht = false;
   if (st < 0) zeile("%s: %s (%s)", was, letzter_fehler, server_text);
   else zeile("%s: Server antwortet %d: %.80s", was, st, koerper);
-  naechster_versuch = millis() + 2000UL * (fehler_in_folge < 5 ? fehler_in_folge : 5);
+  if (ueberLte()) {  // jeder Aufbau kostet Datenvolumen
+    lte_pause.setzen(!lte_pause.dauer                          ? LTE_PAUSE_MS
+                     : lte_pause.dauer < LTE_PAUSE_MAX_MS / 2 ? lte_pause.dauer * 2
+                                                              : LTE_PAUSE_MAX_MS);
+    return false;
+  }
+  if (st < 0 || st >= 500) wlan_fehler++;
+  if (probe) {
+    probe = false;
+    probe_pause.setzen(PROBE_MS);
+  }
+  wlan_pause.setzen(2000UL * (fehler_in_folge < 5 ? fehler_in_folge : 5));
   if (fehler_in_folge >= 3 && server_bonjour) {
     zeile("Suche den Fallenserver neu (Adresse geändert?)");
     serverVergessen();
@@ -890,6 +999,8 @@ static void koppelnSchritt() {
       zeile("Kopplung angefragt: In der Web-App bei „%s (%s)“ auf „Zulassen“ tippen.", falle_name, falle_id);
     else if (!strcmp(zustand, "abgelehnt"))
       zeile("Kopplung in der Web-App abgelehnt. Neue Anfrage mit „koppeln“.");
+    else if (!strcmp(zustand, "geschlossen"))
+      zeile("Der Server nimmt gerade keine neue Falle an: In der Web-App auf „Neue Falle hinzufügen“ tippen.");
     else if (!strcmp(zustand, "voll"))
       zeile("Kopplung: zu viele offene Anfragen am Server, versuche es weiter");
     else
@@ -906,6 +1017,7 @@ static void quittung(long nr, const char *ergebnis, const char *text) {
 
 static void ereignisNeu(const char *art, const char *text) {
   ereignisse.neu(art, text, millis());
+  if (!strcmp(art, "fang")) lte_pause.setzen(0);  // gleich versuchen, auch nach Fehlern
   if (!token[0] || !server_da) zeile("Ereignis „%s“ gemerkt, geht hinaus, sobald der Server erreichbar ist", art);
   abfrageAbbrechen();
 }
@@ -925,7 +1037,8 @@ static void ereignisSenden() {
     return;
   }
   if (!antwortPruefen(st, "Ereignis")) return;
-  ereignisse.server_hat(e.nr);
+  // Über das Handynetz geht ein Fang zusätzlich per SMS hinaus: Die Web-App klingelt nicht
+  ereignisse.server_hat(e.nr, ueberLte() && !strcmp(e.art, "fang") && notweg::sms_geht());
   zeile("Ereignis „%s“ gemeldet (%lu ms)", e.art, (unsigned long)(millis() - t0));
 }
 
@@ -945,7 +1058,7 @@ static void chipSenden() {
                          s.test ? "Konsole" : leser::NAME);
   const int st = senden("/falle/chip", "text/plain", k, (size_t)l, ANTWORT_MS);
   if (st == 404) {
-    client.stop();  // ein alter Server hat den Körper nicht gelesen, Verbindung nicht weiter benutzen
+    strecke::zu();  // ein alter Server hat den Körper nicht gelesen, Verbindung nicht weiter benutzen
     chip_pause = true;
     chip_pause_bis = millis() + CHIP_PAUSE_MS;
     zeile("Chip %s nicht gemeldet: Der Fallenserver ist zu alt. fallenserver.py beenden und neu starten, die Falle "
@@ -964,9 +1077,10 @@ static void chipSenden() {
 
 static size_t statusText(char *p, size_t n) {
   const int l = snprintf(p, n,
-                         "netz=WLAN\nrssi=%d\nlaufzeit=%lu\nfrei=%u kB\nkamera=%s\nfirmware=%s\ngeraet=%s\n"
+                         "netz=%s\nrssi=%d\nlaufzeit=%lu\nfrei=%u kB\nkamera=%s\nfirmware=%s\ngeraet=%s\n"
                          "version=%s\nupdates=%s\nleser=%s%s\n",
-                         WiFi.RSSI(), (unsigned long)(millis() / 1000), ESP.getFreeHeap() / 1024,
+                         ueberLte() ? "LTE" : "WLAN", ueberLte() ? notweg::rssi() : WiFi.RSSI(),
+                         (unsigned long)(millis() / 1000), ESP.getFreeHeap() / 1024,
                          kamera::sensor_kurz(), FIRMWARE, FW_GERAET, FW_VERSION, fernupdate::moeglich() ? "ja" : "nein",
                          leser::NAME, leser::zustand().bytes ? "" : " (noch keine Daten)");
   return l > 0 && (size_t)l < n ? (size_t)l : 0;
@@ -1159,6 +1273,7 @@ static void updateZeigen() {
 // darin sitzt oder der Akku schwach ist: Während des Neustarts liest und meldet sie nichts.
 static const char *updateHindernis() {
   if (!fernupdate::moeglich()) return fernupdate::grund();
+  if (ueberLte()) return "Updates gehen nur über WLAN";
   if (ereignisse.offen_server()) return "erst das Ereignis melden";
   if (!notweg::modem_aus()) return "das Modem fährt noch herunter";  // Strom weg ohne AT+CPOF schadet ihm
   return nullptr;
@@ -1242,7 +1357,7 @@ static void updateLaden(const Befehl &b) {
   zeile("Update %s, geprüft. Starte neu mit %s.", text, b.version);
   for (size_t i = 0; i < sichtungen::PLAETZE && chips.offen(); i++) chipSenden();  // gehen beim Neustart verloren
   quittung(b.nr, "ok", text);
-  client.stop();
+  strecke::zu();
   delay(300);
   ESP.restart();
 }
@@ -1254,7 +1369,7 @@ static void updateMelden() {
   const int l = snprintf(k, sizeof k, "version=%s\nergebnis=%s\ntext=%s\n", m.version, m.ok ? "ok" : "zurueck", m.text);
   const int st = senden("/falle/update", "text/plain", k, (size_t)l, ANTWORT_MS);
   if (st != 400 && st != 404 && !antwortPruefen(st, "Update")) return;  // sonst: wiederholen hilft nicht
-  if (st == 404) client.stop();  // Körper nicht gelesen
+  if (st == 404) strecke::zu();  // Körper nicht gelesen
   fernupdate::gemeldet();
   if (m.ok) zeile("Update auf %s fertig", m.version);
   else zeile("Update auf %s gescheitert (%s), Firmware %s läuft wieder", m.version, m.text, FW_VERSION);
@@ -1360,15 +1475,44 @@ static void leitungenPruefen() {
           "(eine lose Leitung, die den Nachbarn annimmt). Dann zeigt der Verlauf Stufen oder falsche Farben.");
 }
 
+static void serverWechseln() {
+  const Adresse a = server_wunsch;
+  strecke::zu();
+  // Der Schlüssel für einen Server im Internet darf nie unverschlüsselt an einen anderen gehen
+  const bool derselbe = server_tls == a.tls && server_port_fest == a.port && !strcasecmp(server_name, a.host);
+  if (token[0] && (server_tls || a.tls) && !derselbe) {
+    tokenLoeschen();
+    zeile("Anderer Fallenserver: Schlüssel vergessen, dort neu koppeln");
+  }
+  snprintf(server_name, sizeof server_name, "%s", a.host);
+  server_port_fest = a.host[0] ? a.port : STANDARD_PORT;
+  server_tls = a.tls;
+  merken("server", server_name);
+  nvs.putUShort("port", server_port_fest);
+  nvs.putBool("tls", server_tls);
+  koppeln_pause = false;
+  kopplung_zuletzt[0] = '\0';
+  wlan_fehler = 0;
+  lte_pause.setzen(0);
+  wlan_pause.setzen(0);
+  serverVergessen();
+  if (!server_name[0]) zeile("Suche den Fallenserver wieder per Bonjour");
+  else zeile("Fallenserver fest eingetragen: %s%s:%u", server_tls ? "https://" : "", server_name, server_port_fest);
+}
+
 static void aufgaben() {
+  if (server_neu) {
+    server_neu = false;
+    serverWechseln();
+  }
   if (wlan_abschalten) {
     wlan_abschalten = false;
     wlanAbschalten();
   }
   if (wlan_neu) {
     wlan_neu = false;
-    client.stop();
-    serverVergessen();
+    wlanStreckeZu();
+    if (!server_tls) serverVergessen();
     wlanStarten();
   }
   if (wlan_suchen) {
@@ -1390,11 +1534,8 @@ static void aufgaben() {
 
 // Läuft weiter, während die Falle auf das Modem wartet
 static void bedienen() {
-  konsoleLesen();
-  tasterPruefen();
-  leserPruefen();
+  nebenbei();
   wlanPruefen();
-  ledZeigen();
 }
 
 void setup() {
@@ -1440,6 +1581,7 @@ void setup() {
 
   WiFi.onEvent([](WiFiEvent_t, WiFiEventInfo_t info) { wlan_grund = info.wifi_sta_disconnected.reason; },
                ARDUINO_EVENT_WIFI_STA_DISCONNECTED);
+  strecke::starten(nebenbei);
   wlanStarten();
   start_nr = esp_random();  // erst mit laufendem Funkteil wirklich zufällig
   notweg::starten(&ereignisse, &chips, falle_name, bedienen);
@@ -1448,8 +1590,9 @@ void setup() {
 void loop() {
   bedienen();
   aufgaben();
-  notweg::takt(WiFi.status() == WL_CONNECTED);
-  if (WiFi.status() != WL_CONNECTED || notweg::testet()) {
+  notweg::internet(server_tls);
+  notweg::takt(wlanTaugt());
+  if (notweg::testet() || !wegWaehlen()) {
     delay(10);
     return;
   }
@@ -1459,13 +1602,14 @@ void loop() {
     delay(10);
     return;
   }
-  if ((int32_t)(millis() - naechster_versuch) < 0) {
+  if (wegPause()) {
     delay(10);
     return;
   }
   if (!token[0]) {
     phase = Phase::KOPPELN;
-    if (!koppeln_pause && millis() - koppeln_ms >= KOPPELN_MS) koppelnSchritt();
+    const bool zu = !strcmp(kopplung_zuletzt, "geschlossen");
+    if (!koppeln_pause && millis() - koppeln_ms >= (zu ? KOPPELN_ZU_MS : KOPPELN_MS)) koppelnSchritt();
     delay(10);
     return;
   }

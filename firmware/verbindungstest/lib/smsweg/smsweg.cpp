@@ -129,7 +129,7 @@ void Ereignisse::neu(const char *art, const char *text, uint32_t jetzt) {
   // Freier oder erledigter Platz, sonst das älteste aus einer SMS, sonst das älteste
   Ereignis *frei = nullptr, *sms = nullptr, *alt = nullptr;
   for (Ereignis &e : e_) {
-    if (!e.nr || e.server) {
+    if (!e.nr || (e.server && (e.sms || !e.sms_noch))) {
       if (!frei || e.nr < frei->nr) frei = &e;
       continue;
     }
@@ -154,13 +154,20 @@ const Ereignis *Ereignisse::offen_server() const {
 const Ereignis *Ereignisse::offen_sms(uint32_t nach_nr) const {
   const Ereignis *n = nullptr;
   for (const Ereignis &e : e_)
-    if (e.nr > nach_nr && !e.server && !e.sms && (!n || e.nr < n->nr)) n = &e;
+    if (e.nr > nach_nr && (!e.server || e.sms_noch) && !e.sms && (!n || e.nr < n->nr)) n = &e;
   return n;
 }
 
-void Ereignisse::server_hat(uint32_t nr) {
-  for (Ereignis &e : e_)
-    if (nr && e.nr == nr) e.server = true;
+void Ereignisse::server_hat(uint32_t nr, bool sms_noch) {
+  for (Ereignis &e : e_) {
+    if (!nr || e.nr != nr) continue;
+    e.server = true;
+    e.sms_noch = sms_noch;
+  }
+}
+
+void Ereignisse::sms_vorbei() {
+  for (Ereignis &e : e_) e.sms_noch = false;
 }
 
 void Ereignisse::sms_erledigt(uint32_t nr) {
@@ -196,7 +203,7 @@ bool Meldung::kuerzlich(const char *nummer, uint32_t jetzt) const {
   return false;
 }
 
-int Meldung::offenes(uint32_t jetzt) {
+int Meldung::offenes(uint32_t jetzt, bool chips_auch) {
   char s[200], alter[32];
   for (const Ereignis *e = e_.offen_sms(0); e; e = e_.offen_sms(e->nr)) {
     alter_text(alter, sizeof alter, jetzt - e->ms);
@@ -209,6 +216,7 @@ int Meldung::offenes(uint32_t jetzt) {
     }
     nr_e_[n_e_++] = e->nr;
   }
+  if (!n_e_ && !chips_auch) return 0;
   for (const sichtungen::Sichtung *c = c_.offen_sms(0); c; c = c_.offen_sms(c->nr)) {
     if (kuerzlich(c->nummer, jetzt)) {
       c_.sms_erledigt(c->nr);

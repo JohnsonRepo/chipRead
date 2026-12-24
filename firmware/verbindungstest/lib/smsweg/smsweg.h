@@ -75,6 +75,7 @@ struct Ereignis {
   uint32_t ms = 0;
   bool server = false;  // der Server hat es
   bool sms = false;     // stand in einer SMS
+  bool sms_noch = false;  // der Server hat es über das Handynetz bekommen, der Alarm geht trotzdem per SMS
 };
 
 class Ereignisse {
@@ -83,8 +84,9 @@ class Ereignisse {
   void neu(const char *art, const char *text, uint32_t jetzt);
   const Ereignis *offen_server() const;                  // ältestes, nullptr = keins
   const Ereignis *offen_sms(uint32_t nach_nr) const;     // wie sichtungen::Liste::offen_sms
-  void server_hat(uint32_t nr);
+  void server_hat(uint32_t nr, bool sms_noch = false);
   void sms_erledigt(uint32_t nr);
+  void sms_vorbei();  // das WLAN ist wieder da: Was der Server hat, braucht keine SMS mehr
 
  private:
   Ereignis e_[PLAETZE];
@@ -98,8 +100,9 @@ class Meldung {
 
   void beginnen(const char *name);
   // Alle offenen Ereignisse, dann die offenen Chips, soweit der Platz reicht (der Rest kommt in der
-  // nächsten SMS). Rückgabe: wie viele. Chips aus den letzten 60 min fallen weg.
-  int offenes(uint32_t jetzt);
+  // nächsten SMS). Rückgabe: wie viele. Chips aus den letzten 60 min fallen weg. chips_auch = false: nur
+  // zusammen mit einem Ereignis, sonst bekommt sie der Server gleich über das Handynetz.
+  int offenes(uint32_t jetzt, bool chips_auch = true);
   bool satz(const char *text);  // hängt an, wenn es passt
   bool fang() const { return n_e_ > 0; }
   const char *text() const { return text_; }

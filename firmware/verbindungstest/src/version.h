@@ -2,7 +2,7 @@
 
 // Version dieser Firmware. Für jedes Update über den Server erhöhen: Die Falle nimmt nur eine
 // neuere an (drei Zahlen, 1.2.9 → 1.2.10). Danach: python3 server/firmware_paket.py packen --bauen
-#define FW_VERSION "1.3.0"
+#define FW_VERSION "1.4.0"
 
 #define FW_PROGRAMM "verbindungstest"
 

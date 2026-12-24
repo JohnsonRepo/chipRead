@@ -592,7 +592,7 @@ function akkuText(prozent) {
 function empfangText(s) {
   const dbm = Number(s.rssi);
   if (!dbm) return "";
-  const [gut, mittel] = s.netz === "LTE" ? [-90, -105] : [-67, -77];
+  const [gut, mittel] = s.netz === "LTE" ? [-83, -93] : [-67, -77];
   return dbm >= gut ? "gut" : dbm >= mittel ? "mittel" : "schwach";
 }
 

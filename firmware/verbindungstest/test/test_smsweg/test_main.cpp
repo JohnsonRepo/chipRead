@@ -166,6 +166,35 @@ void test_was_der_server_weiss_braucht_keine_sms() {
   TEST_ASSERT_EQUAL(0, a.m.offenes(3000));
 }
 
+// Der Fallenserver ist über das Handynetz erreichbar: Chips hat er, ein Fang geht zusätzlich per SMS hinaus
+void test_fang_ueber_lte_geht_auch_per_sms() {
+  Aufbau a;
+  a.m.beginnen("Falle");
+  a.c.gelesen("276098100123456", true, false, 1000);
+  TEST_ASSERT_EQUAL(0, a.m.offenes(2000, false));  // Chips allein nicht
+  a.e.neu("fang", "Tür zu", 2000);
+  const uint32_t nr = a.e.offen_server()->nr;
+  a.e.server_hat(nr, true);
+  TEST_ASSERT_NULL(a.e.offen_server());
+  TEST_ASSERT_NOT_NULL(a.e.offen_sms(0));
+  for (int i = 0; i < 7; i++) a.e.neu("x", "voll", 2100);  // der offene Fang behält seinen Platz
+  TEST_ASSERT_EQUAL(nr, a.e.offen_sms(0)->nr);
+  a.m.beginnen("Falle");
+  TEST_ASSERT_TRUE(a.m.offenes(3000, false) >= 2);  // mit dem Chip zusammen
+  TEST_ASSERT_TRUE(a.m.fang());
+  TEST_ASSERT_NOT_NULL(strstr(a.m.text(), "Tuer zu"));
+  a.m.erledigt(3000);
+  TEST_ASSERT_TRUE(!a.e.offen_sms(0) || a.e.offen_sms(0)->nr != nr);
+}
+
+void test_nach_dem_ausfall_keine_sms_mehr_fuer_bekanntes() {
+  Aufbau a;
+  a.e.neu("fang", "Tür zu", 1000);
+  a.e.server_hat(a.e.offen_server()->nr, true);
+  a.e.sms_vorbei();
+  TEST_ASSERT_NULL(a.e.offen_sms(0));
+}
+
 void test_derselbe_chip_hoechstens_einmal_je_stunde() {
   Aufbau a;
   uint32_t t = 1000;
@@ -263,6 +292,8 @@ int main() {
   RUN_TEST(test_fang_und_chip_in_einer_sms);
   RUN_TEST(test_nicht_gesendet_bleibt_offen);
   RUN_TEST(test_was_der_server_weiss_braucht_keine_sms);
+  RUN_TEST(test_fang_ueber_lte_geht_auch_per_sms);
+  RUN_TEST(test_nach_dem_ausfall_keine_sms_mehr_fuer_bekanntes);
   RUN_TEST(test_derselbe_chip_hoechstens_einmal_je_stunde);
   RUN_TEST(test_viele_chips_verteilen_sich_auf_mehrere_sms);
   RUN_TEST(test_langer_name_und_langer_text);

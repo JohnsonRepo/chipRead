@@ -1,4 +1,4 @@
-// modemsms.h – das A7670E einschalten, einbuchen, SMS senden und empfangen, wieder ausschalten
+// modemsms.h – das A7670E einschalten, einbuchen, SMS und Internet, wieder ausschalten
 //
 // Der Ersatzweg der Falle, wenn sie kein WLAN findet (src/notweg.cpp). schritt() läuft in der
 // Hauptschleife und erledigt jedes Mal nur das Nächste:
@@ -10,6 +10,10 @@
 // Am echten A7670E gemessen (11.12.2026, docs/06 Schritt 27): antwortet ca. 9 s nach PWR, ohne APN
 // nur 2G, der Prompt „> “ kommt als ganze Zeile, +CMGS 0,7 s nach dem Text.
 //
+// Internet (modemnetz.cpp): eine TCP-Verbindung über die Socket-Befehle des Modems, die Verschlüsselung
+// macht der ESP32 (lib/tls). Im Befehlsmodus statt transparent, damit SMS daneben weitergehen, und weil dabei
+// am echten Modem bei 921600 Baud kein Byte verloren ging (docs/06 Schritt 28).
+//
 // Ohne Arduino, Tests gegen ein nachgebildetes Modem: pio test -e native (test/test_modemsms)
 
 #pragma once
@@ -20,12 +24,17 @@
 namespace modemsms {
 
 constexpr uint32_t PWR_EIN_MS = 1000;        // ab 50 ms schaltet ein, ab 2,5 s schaltet aus
+constexpr uint32_t PWR_AUS_MS = 3000;
 constexpr uint32_t START_MAX_MS = 20000;     // so lange nach dem Einschalten auf Antwort warten
 constexpr uint32_t PAUSE_MS = 120000;        // nach einem Fehler, verdoppelt sich
 constexpr uint32_t PAUSE_MAX_MS = 960000;
 constexpr uint32_t NETZ_TAKT_MS = 3000;
 constexpr uint32_t ABFRAGE_MS = 60000;       // neue SMS und Netz auch ohne Meldung des Modems prüfen
 constexpr int SIM_VERSUCHE = 15;             // je 2 s, die SIM ist erst nach dem Start bereit
+constexpr uint32_t BAUD_START = 115200;      // so startet das Modem immer, AT+IPR speichert es nicht
+constexpr uint32_t BAUD_NETZ = 921600;
+constexpr size_t PAKET = 1460;               // Byte je AT+CIPSEND und AT+CIPRXGET (höchstens 1500)
+constexpr uint32_t NACHSEHEN_MS = 4000;      // so oft nach Daten fragen, falls eine Meldung verloren ging
 
 // Verbindung zum Modem. Auf dem ESP32 UART und Pins (src/notweg.cpp), in den Tests ein Nachbau.
 class Leitung {
@@ -37,6 +46,7 @@ class Leitung {
   virtual void ruhen(uint32_t ms) = 0;   // die Falle liest derweil Konsole, Taster und Chipleser
   virtual bool strom(bool an) = 0;       // 5 V des HATs. true: eben erst eingeschaltet
   virtual void pwr(uint32_t ms) = 0;     // so lange die Taste drücken, kehrt danach zurück
+  virtual bool baud(uint32_t rate) { return false; }    // false: geht nicht, es bleibt bei BAUD_START
   virtual void zeile(const char *z, bool vom_modem) {}  // jede Zeile (Konsole „modem roh an“)
   virtual void hinweis(const char *text) {}             // was gerade passiert, im Klartext
 };
@@ -61,6 +71,14 @@ class Modem {
   // Nächster Befehl per SMS von der gespeicherten Nummer (erste Zeile). false: keiner da
   bool eingang(char *text, size_t n);
 
+  // Internet, nur im Zustand BEREIT. host: Name oder IP-Adresse, den Namen löst das Modem auf.
+  bool verbinden(const char *host, uint16_t port);  // meist 1–3 s, höchstens ca. 80 s
+  bool verbunden() const { return offen_; }
+  int holen(uint8_t *p, size_t n);                  // Zahl der Bytes, 0 = gerade nichts da, -1 = zu
+  bool schicken(const uint8_t *p, size_t n);        // false: Verbindung zu
+  void trennen();
+  const char *netz_fehler() const { return netz_fehler_; }
+
   Zustand zustand() const { return z_; }
   bool bereit() const { return z_ == Zustand::BEREIT; }
   bool aus() const { return z_ == Zustand::AUS; }
@@ -74,16 +92,24 @@ class Modem {
     char text[40];
   };
 
-  void senden_roh(const char *befehl);
-  Antwort at(const char *befehl, uint32_t wartezeit_ms = 3000);
+  void senden_roh(const char *befehl, bool ruhe = true);
+  Antwort at(const char *befehl, uint32_t wartezeit_ms = 3000, bool ruhe = true);
   Antwort ende_abwarten(uint32_t wartezeit_ms);
   bool prompt_abwarten(uint32_t wartezeit_ms);
   bool antwortet(int versuche);
   bool feld(const char *praefix, char *rest, size_t n) const;
   void futtern(int c);
   void zeile_fertig();
+  bool netzmeldung(const char *z);
   void pruefen();
   void ruhe_abwarten();
+
+  void rate(bool schnell);
+  bool schneller();
+  bool netz_oeffnen();
+  void netz_schliessen();
+  bool code_abwarten(const int &code, uint32_t wartezeit_ms);
+  bool netz_gescheitert(const char *grund);
 
   void beginnen();
   void starten();
@@ -126,6 +152,21 @@ class Modem {
   uint32_t letztes_byte_ = 0;
   bool neue_sms_ = false;
   bool neustart_ = false;    // das Modem hat von sich aus neu gestartet
+
+  // Internet
+  static constexpr int OFFEN = -99;  // Meldung steht noch aus
+  bool netz_ = false;        // AT+NETOPEN gilt
+  bool offen_ = false;       // Verbindung steht
+  bool benutzt_ = false;     // Socket 0 vor dem nächsten Mal schließen
+  bool da_ = false;          // Daten liegen im Modem
+  bool schnell_ = false, schnell_versucht_ = false, nie_schnell_ = false;
+  uint32_t geprueft_ = 0;
+  int netopen_ = OFFEN, netclose_ = OFFEN, cipopen_ = OFFEN, cipclose_ = OFFEN, bestaetigt_ = OFFEN;
+  uint8_t *ziel_ = nullptr;  // AT+CIPRXGET=2 läuft: hierhin
+  size_t ziel_max_ = 0, geholt_ = 0, roh_ = 0;  // roh_: so viele Bytes kommen noch, keine Zeilen
+  bool roh_lf_ = false;      // davor noch das \n der Kopfzeile
+  int rest_ = 0;             // danach liegt noch so viel im Modem
+  char netz_fehler_[80] = "";
 
   // Beim Lesen der SMS (AT+CMGL) gleich je Zeile ausgewertet, die Liste kann mehrere kB lang sein
   static constexpr int POST = 4;
