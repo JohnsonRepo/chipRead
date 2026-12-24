@@ -1,7 +1,9 @@
 // Bereich „Technik“ der Web-App: Messwerte, Ping, Auslösen zum Test, Updates, Name und Kopplung der Fallen, Protokoll,
 // Firmware-Pakete. Für die Person, die die Falle betreut. Die einfachen Ansichten stehen in app.js.
 
-import { $, api, einstellung, el, fehlerZeigen, fragen, jetzt, melden, neuBauen, setzen } from "./basis.js";
+import {
+  $, api, chipNummer, einstellung, el, fehlerZeigen, fragen, jetzt, melden, neuBauen, setzen, tagText, vonBisText,
+} from "./basis.js";
 
 const ansichten = new Map();   // Falle-ID → Elemente
 let letzter = null;            // letzter Zustand, für die Knöpfe
@@ -52,6 +54,7 @@ function anlegen(id) {
   a.name = el("button", "zweit", "Name ändern");
   a.entfernen = el("button", "zweit", "Falle entfernen");
 
+  a.chips = el("ul", "liste");
   a.befehle = el("ul", "liste");
   a.werte = el("p", "klein");
   a.nameFeld = el("input");
@@ -61,6 +64,7 @@ function anlegen(id) {
   a.nameForm.hidden = true;
   a.karte = el("section", "karte", a.titel, a.info, a.update,
                el("div", "knoepfe", a.ping, a.ausloesen, a.name, a.entfernen), a.nameForm,
+               el("details", null, el("summary", null, "Letzte Chiplesungen"), a.chips),
                el("details", null, el("summary", null, "Letzte Befehle"), a.befehle),
                el("details", null, el("summary", null, "Meldung der Falle"), a.werte));
 
@@ -151,6 +155,11 @@ function falleZeichnen(a) {
 
   const update = updateZeichnen(a, vergangen);
   a.ping.disabled = a.ausloesen.disabled = !f.online || update;
+
+  // Mit weniger als 30 s Pause zählen Lesungen desselben Chips als ein Besuch (lib/sichtungen der Firmware)
+  neuBauen(a.chips, f.chips.map((c) => [c.nummer, c.name, c.zeit, c.lesungen, tagText(c.erste)]), () => f.chips.length ? f.chips.map((c) => el("li", null,
+    `${tagText(c.erste)}, ${vonBisText(c.erste, c.zeit, true)}: ${c.name ? `${c.name}, ` : ""}`, chipNummer(c.nummer),
+    `, ${c.lesungen}-mal gelesen${c.test ? " (Test)" : ""}`)) : [el("li", "leise", "Noch keine Lesungen.")]);
 
   neuBauen(a.befehle, f.befehle, () => f.befehle.length ? f.befehle.map((b) => el("li", null,
     `${BEFEHL_TEXT[b.befehl] || b.befehl}: ${b.zustand}`

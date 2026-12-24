@@ -380,7 +380,7 @@ Geprüft (14.12.2026): Server und Simulator mit den Tests und im eingebauten Bro
 - **Weg:** Lesemodul → `src/leser.cpp` (UART, Parser `fdxb` aus dem Tischtest) → `lib/sichtungen` → `POST /falle/chip` → Server → Web-App. Für den EM4095 ändert sich nur `leser.cpp`.
 - **Bündeln:** Lesungen mit weniger als 30 s Pause sind eine Sichtung. Die erste geht sofort hinaus, weitere höchstens alle 10 s als Nachtrag. Das WL-134 meldet einen Chip einmal je Annäherung, der EM4095 wird ihn bis zu 30-mal je Sekunde liefern, über LTE wäre das zu viel.
 - **Nichts doppelt, wenig verloren:** Jede Meldung trägt eine Startnummer und die Nummer der Sichtung, der Server erkennt Wiederholungen. Ohne Verbindung warten 16 Sichtungen im Arbeitsspeicher, die Falle schickt ihr Alter mit (sie hat keine Uhr). **Die Fallen-Firmware muss sie im Flash sichern**, sonst gehen sie bei einem Neustart verloren.
-- **Web-App:** letzte Nummer groß über dem Bild, Herkunft aus den ersten drei Ziffern, Name je Nummer für alle Fallen, die letzten 10 Lesungen. Der Server speichert die letzten 500 Sichtungen und die Namen in `~/.chipread/fallenserver`, nicht im Repo, und fragt keine Register ab.
+- **Web-App:** letzte Nummer groß über dem Bild, Herkunft aus den ersten drei Ziffern, Name je Nummer für alle Fallen, die letzten 10 Sichtungen (seit 22.12.2026 unter „Zuletzt erkannt“, „Verlauf“ und „Hilfe → Technik“). „Zuletzt erkannt“ zeigt seit 24.12.2026 die Uhrzeit der letzten Lesung statt der ersten, vorher sah es beim Testen so aus, als kämen weitere Lesungen nicht an. Der Server speichert die letzten 500 Sichtungen und die Namen in `~/.chipread/fallenserver`, nicht im Repo, und fragt keine Register ab.
 - **Geprüft:** Tests (Server 36, Firmware 22) und die Web-App im eingebauten Browser mit dem Simulator (Breite 390 und 320, hell und dunkel, auch während des Livebilds). **Am Steckbrett mit echtem Modul noch nicht** (`docs/06` Schritt 30).
 - **Noch offen für die Falle:** Leser und Kamera abwechselnd (GPIO 11 schaltet auf der Platine das Feld), eine Lesung löst hier nichts aus (Regeln in `docs/08`).
 
@@ -446,7 +446,8 @@ Für die Fallen-Firmware offen: Ereignisse und Sichtungen im Flash sichern, mehr
 
 Offen:
 
-- Am ESP32: Dauer des TLS-Aufbaus, freier Speicher mit Kamera und TLS, 921600 Baud am Steckbrett, Strom.
+- Am ESP32 über WLAN gemessen (24.12.2026, `docs/06` Schritt 38): erster TLS-Aufbau 3,4 s, fortgesetzt ca. 1 s, dazu TCP 0,15–1,3 s, 188 kB Arbeitsspeicher frei (Kamera dabei nicht gestartet).
+- Am ESP32 offen: freier Speicher mit Kamera und TLS, 921600 Baud am Steckbrett, Strom, alles über das echte Modem (LTE-Antenne defekt, Ersatz wird bestellt).
 - Ob die NAT des Anbieters eine ruhige Verbindung nach weniger als 25 s trennt.
 - Updates über LTE (gleicher Weg, ca. 1 MB je Update, bisher gesperrt).
 - Web Push auf iPhone und Android (optional, SMS bleibt). HTTPS dafür ist jetzt da.

@@ -89,8 +89,16 @@ export function tagText(zeit) {
                                          year: d.getFullYear() === heute.getFullYear() ? undefined : "numeric" });
 }
 
-export function uhrText(zeit) {
-  return `${new Date(zeit * 1000).toLocaleTimeString("de-DE", { hour: "numeric", minute: "2-digit" })} Uhr`;
+function uhr(zeit, sekunden) {
+  return new Date(zeit * 1000).toLocaleTimeString("de-DE", { hour: "numeric", minute: "2-digit", second: sekunden ? "2-digit" : undefined });
+}
+
+export function uhrText(zeit) { return `${uhr(zeit)} Uhr`; }
+
+// „4:44 bis 4:45 Uhr“, in derselben Minute nur „4:44 Uhr“
+export function vonBisText(von, bis, sekunden = false) {
+  const a = uhr(von, sekunden), b = uhr(bis, sekunden);
+  return a === b ? `${a} Uhr` : `${a} bis ${b} Uhr`;
 }
 
 export function wannText(zeit) { return `${tagText(zeit)}, ${uhrText(zeit)}`; }
