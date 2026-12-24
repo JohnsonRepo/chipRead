@@ -12,8 +12,10 @@
 #define FW_GERAET "vortest"
 #elif defined(PINS_PLATINE)
 #define FW_GERAET "platine"
+#elif defined(PINS_IDEASPARK)
+#define FW_GERAET "ideaspark"  // ESP-WROOM-32 statt ESP32-S3
 #else
-#error "PINS_VORTEST oder PINS_PLATINE fehlt (platformio.ini)"
+#error "PINS_VORTEST, PINS_PLATINE oder PINS_IDEASPARK fehlt (platformio.ini)"
 #endif
 
 // Steht so in der firmware.bin, daraus liest firmware_paket.py Programm, Gerät und Version.

@@ -14,6 +14,24 @@
 
 #include "../../kameratest/src/pins.h"
 
+#if PIN_XCLK < 0
+
+// Board ohne Kamera (ideaspark, kein PSRAM): Livebild und Foto melden das, alles andere läuft.
+namespace kamera {
+bool starten(bool) { return false; }
+bool bereit() { return false; }
+void anhalten() {}
+bool vga() { return false; }
+const char *sensor() { return "an diesem Board nicht vorhanden"; }
+const char *sensor_kurz() { return "keine"; }
+bool testbild_setzen(Muster) { return false; }
+Muster testbild() { return Muster::AUS; }
+bool leitungen_pruefen(Pruefung *) { return false; }
+bool jpeg(const uint8_t **, size_t *, uint32_t *, uint32_t *, int64_t, int *) { return false; }
+}  // namespace kamera
+
+#else
+
 // Registerzugriff des Kameratreibers (öffentlich, Header liegt dem Arduino-Paket nicht bei)
 extern "C" {
 uint8_t SCCB_Read(uint8_t slv_addr, uint8_t reg);
@@ -352,3 +370,5 @@ bool jpeg(const uint8_t **daten, size_t *len, uint32_t *holen_ms, uint32_t *umwa
 }
 
 }  // namespace kamera
+
+#endif  // PIN_XCLK

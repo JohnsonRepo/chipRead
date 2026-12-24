@@ -830,7 +830,8 @@ class TestPaket(unittest.TestCase):
 
     def test_vor_dem_signieren(self) -> None:
         self.assertEqual(fp.firmware_pruefen(self.bild(), self.pem), ("verbindungstest", "vortest", "1.2.1"))
-        for schlecht in (b"", b"\xe9" * 10, self.bild(chip=0), self.bild(version="1.2"), self.bild()[:-40] + bytes(40),
+        self.assertEqual(fp.firmware_pruefen(self.bild("ideaspark", chip=0), self.pem)[1], "ideaspark")   # ESP32 ohne S3
+        for schlecht in (b"", b"\xe9" * 10, self.bild(chip=0), self.bild("ideaspark"), self.bild(version="1.2"), self.bild()[:-40] + bytes(40),
                          self.bild(pem=""), self.bild().replace(b"CHIPREAD-FW", b"CHIPREAD-XX")):
             with self.assertRaises(fp.PaketFehler):
                 fp.firmware_pruefen(schlecht, self.pem)

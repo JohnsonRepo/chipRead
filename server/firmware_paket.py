@@ -12,7 +12,7 @@ Signatur dazu passt. Der Server verteilt sie nur, er kennt den privaten Schlüss
 Aufbau eines Pakets: Kopf als Text, Leerzeile, Firmware wie von PlatformIO gebaut.
     format=chipread-firmware-1
     programm=verbindungstest
-    geraet=vortest              (vortest oder platine: andere Pins, anderes PSRAM)
+    geraet=vortest              (vortest, platine oder ideaspark: andere Pins, anderer Speicher)
     version=1.2.1
     groesse=880000
     sha256=<64 Hex>             (der Firmware)
@@ -48,6 +48,9 @@ GERAET_MUSTER = re.compile(r"[a-z][a-z0-9-]{0,14}")
 VERSION_MUSTER = re.compile(r"(0|[1-9][0-9]{0,2})(\.(0|[1-9][0-9]{0,2})){2}")
 FELDER = ("format", "programm", "geraet", "version", "groesse", "sha256", "gebaut")
 # Steht so in der Firmware (src/main.cpp, KENNUNG). Gerät und Version kommen damit aus der Datei selbst.
+# Chipnummer im Kopf der firmware.bin (Byte 12 und 13), Geräte ohne Eintrag haben den ESP32-S3
+CHIP_STANDARD = (9, "ESP32-S3")
+CHIPS = {"ideaspark": (0, "ESP32")}
 KENNUNG = re.compile(rb"CHIPREAD-FW\|programm=([a-z0-9-]{1,31})\|geraet=([a-z0-9-]{1,15})\|version=([0-9.]{5,11})\|")
 
 
@@ -180,11 +183,9 @@ def c_kopf(pem: str) -> str:
 
 
 def firmware_pruefen(firmware: bytes, pem: str) -> tuple[str, str, str]:
-    """Ist das eine Firmware für den ESP32-S3 mit Kennung und unserem Schlüssel? Rückgabe: programm, geraet, version."""
+    """Ist das eine Firmware für den Chip des Geräts, mit Kennung und unserem Schlüssel? Rückgabe: programm, geraet, version."""
     if len(firmware) < 64 or firmware[0] != 0xE9:
         raise PaketFehler("Das ist keine ESP32-Firmware")
-    if int.from_bytes(firmware[12:14], "little") != 9:
-        raise PaketFehler("Die Firmware ist nicht für den ESP32-S3 gebaut")
     if len(firmware) > FIRMWARE_MAX:
         raise PaketFehler(f"Zu groß: {len(firmware)} Byte, Platz ist für {FIRMWARE_MAX}")
     if firmware[23] == 1 and hashlib.sha256(firmware[:-32]).digest() != firmware[-32:]:
@@ -193,6 +194,9 @@ def firmware_pruefen(firmware: bytes, pem: str) -> tuple[str, str, str]:
     if len(treffer) != 1:
         raise PaketFehler("In der Firmware fehlt die Kennung mit Gerät und Version (src/main.cpp)")
     programm, geraet, version = (x.decode() for x in treffer.pop())
+    nummer, chip = CHIPS.get(geraet, CHIP_STANDARD)
+    if int.from_bytes(firmware[12:14], "little") != nummer:
+        raise PaketFehler(f"Die Firmware ist nicht für den {chip} gebaut")
     if not VERSION_MUSTER.fullmatch(version):
         raise PaketFehler(f"Version „{version}“ in src/version.h ungültig, Form: 1.2.3")
     if pem.strip().encode() not in firmware:
@@ -275,7 +279,7 @@ def main() -> None:
     unter = ap.add_subparsers(dest="befehl", required=True)
     unter.add_parser("schluessel", help="Schlüsselpaar anlegen und in die Firmware eintragen")
     p = unter.add_parser("packen", help="Firmware signieren")
-    p.add_argument("--env", default="vortest", help="vortest oder platine (Standard vortest)")
+    p.add_argument("--env", default="vortest", help="vortest, platine oder ideaspark (Standard vortest)")
     p.add_argument("--bauen", action="store_true", help="vorher pio run")
     p.add_argument("--datei", type=Path, help="andere firmware.bin")
     p.add_argument("--ausgabe", type=Path, help="Ordner für das Paket (Standard: updates im Projekt)")

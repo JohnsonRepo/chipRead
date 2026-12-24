@@ -119,7 +119,7 @@ python3 server/firmware_paket.py schluessel
 **Für jedes Update:**
 
 1. In `firmware/verbindungstest/src/version.h` die Version erhöhen. Die Falle nimmt nur eine neuere an.
-2. Bauen und signieren. Für die Steuerplatine `--env platine` anhängen:
+2. Bauen und signieren. Für die Steuerplatine `--env platine`, für das Ersatzboard `--env ideaspark` anhängen:
 
    ```bash
    python3 server/firmware_paket.py packen --bauen
