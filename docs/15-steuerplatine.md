@@ -362,12 +362,12 @@ Vor dem Bau wird gemessen, wo es klemmt: Testfirmware [`firmware/livetest`](../f
 
 **Frage des Entwicklers (14.12.2026): Er braucht iOS und Android, bleibt dann nur eine Web-App?** Antwort: Nicht nur (Flutter, React Native oder zwei native Apps gingen auch), aber eine Web-App auf einem eigenen Server ist der einfachste Weg. Sie läuft auf beiden ohne App-Store, Updates kommen mit dem Server. Grenzen: Mitteilungen aufs gesperrte Handy (Web Push) gibt es auf dem iPhone nur für Web-Apps auf dem Home-Bildschirm (iOS 16.4+) und nur über HTTPS; Bluetooth aus dem Browser geht auf dem iPhone nicht. Deshalb bleibt die SMS für den Alarm, die Web-App ist für Livebild, Fotos und Befehle. Auslösen aus der Ferne nur nach Anmeldung, und die Falle prüft vorher selbst die Türschranke T.
 
-Aufbau in zwei Stufen. **Stufe 1 (gebaut 14.12.2026):** im eigenen WLAN, Server auf dem Mac. **Stufe 2 (offen):** über das A7670E, Server im Internet (kleiner Mietserver, entschieden 23.12.2026, braucht ein Konto des Entwicklers), mit HTTPS. Dazwischen: ohne WLAN per SMS, siehe „Ersatzweg über das Modem“. Das Protokoll bleibt gleich: Die Falle baut die Verbindung auf und fragt nach Befehlen (lange Abfrage), das Handy erreicht die Falle nie direkt. Über LTE geht es wegen der NAT des Anbieters nicht anders.
+Aufbau in zwei Stufen. **Stufe 1 (gebaut 14.12.2026):** im eigenen WLAN, Server auf dem Mac. **Stufe 2 (gebaut 24.12.2026):** über das A7670E, Server im Internet auf einem kleinen Mietserver, mit HTTPS, am echten Modem noch zu prüfen, siehe „Stufe 2: Web-App über LTE“. Dazwischen: ohne WLAN per SMS, siehe „Ersatzweg über das Modem“. Das Protokoll bleibt gleich: Die Falle baut die Verbindung auf und fragt nach Befehlen (lange Abfrage), das Handy erreicht die Falle nie direkt. Über LTE geht es wegen der NAT des Anbieters nicht anders.
 
 Gebaut:
 
 - **Fallenserver** [`server/fallenserver.py`](../server/README.md), nur Python-Standardbibliothek, Port 8090, Bonjour `_chipread-falle._tcp`. Web-App (`server/web/`) auf Deutsch, für das Handy, hell und dunkel, ohne fremde Dateien. Passwort nur als Hash, Sitzung 30 Tage, Sperre nach 10 Fehlversuchen. Neue Fallen erscheinen in der Web-App und werden mit „Zulassen“ gekoppelt; ihr Schlüssel liegt beim Server nur als Hash. Das Livebild endet nach 60 s (verlängerbar) oder wenn 30 s niemand zuschaut. Bilder nur im Arbeitsspeicher (das letzte je Falle).
-- **Simulator** `server/simulator.py`: Falle ohne ESP32 mit Testbildern, damit sich die Web-App auf beiden Handys ausprobieren lässt. 69 Tests (`python3 -m unittest discover -s server`).
+- **Simulator** `server/simulator.py`: Falle ohne ESP32 mit Testbildern, damit sich die Web-App auf beiden Handys ausprobieren lässt. 75 Tests (`python3 -m unittest discover -s server`).
 - **Testfirmware** [`firmware/verbindungstest`](../firmware/verbindungstest/README.md) (Env `vortest`, `platine`, `native`): WLAN (Daten mit `wlan_einrichten.py` der Teststation), Server per Bonjour oder fest eingetragen, Kopplung, lange Abfrage, Livebild und Foto vom OV7670 als JPEG, Ping, Auslösen **nur simuliert** (LED blinkt rot), Fang-Ereignis mit dem Taster BOOT. HTTP und Textformat in `lib/verbindung`, Chipsichtungen in `lib/sichtungen`, Kopf der Firmware-Pakete in `lib/firmwarepaket`, zusammen 27 Tests am Mac. Kameracode aus `firmware/livetest`.
 - Protokoll der Falle: Text mit `name=wert` je Zeile über HTTP/1.1 (Tabelle in `server/README.md`), damit es auf dem ESP32 und später über `AT+CIPSEND` einfach bleibt.
 
@@ -421,7 +421,7 @@ Geprüft (17.12.2026): 55 Servertests (u. a. falsche Signatur, falsches Gerät, 
 
 **Wunsch des Entwicklers:** Findet die Falle kein WLAN, soll das Modem starten. Auf Rückfrage gewählt: zuerst per SMS, danach die Web-App über LTE mit einem kleinen Mietserver. Der erste Schritt ist gebaut (Firmware 1.3.0, [README](../firmware/verbindungstest/README.md#ersatzweg-sms-kein-wlan-dann-das-modem)), am echten Modem noch nicht geprüft (`docs/06` Schritt 37).
 
-SMS zuerst, weil der Fallenserver auf dem Mac im Heimnetz läuft: Über LTE erreicht ihn die Falle nicht, eine SMS geht ohne Server.
+SMS zuerst, weil der Fallenserver auf dem Mac im Heimnetz läuft: Über LTE erreicht ihn die Falle nicht, eine SMS geht ohne Server. Mit einem Server im Internet geht seit Firmware 1.4.0 auch die Web-App über LTE (nächster Abschnitt).
 
 - **Umschalten** (`lib/smsweg`): 60 s ohne WLAN, auch direkt nach dem Start oder ganz ohne WLAN-Daten. Ein WLAN, das nur wenige Sekunden da ist, zählt nicht. Zurück erst, wenn der Server der gekoppelten Falle antwortet. Bis dahin käme ein Fang auf keinem anderen Weg an.
 - **Modem** (`lib/modemsms`): PWR 1 s (auf der Platine startet es zuerst mit 5V_MODEM, PWR nur, wenn es dann nicht antwortet), SIM, APN, SMS-Textmodus, Netz. Aus nur mit `AT+CPOF`, der Strom geht erst weg, wenn es bestätigt hat und schweigt. Antwortet es nicht, bleibt der Strom an.
@@ -431,15 +431,26 @@ SMS zuerst, weil der Fallenserver auf dem Mac im Heimnetz läuft: Über LTE erre
 - **Nichts geht dem Server verloren:** Bisher ging ein Ereignis verloren, wenn der Server gerade nicht da war. Jetzt warten die letzten 8 (und 16 Chipsichtungen) im Arbeitsspeicher und kommen mit ihrem Alter nach.
 - **Neustart und Update:** Solange das Modem läuft, nimmt die Falle kein Update an, im Probelauf einer neuen Firmware bleibt das Modem aus. Ein Absturz schaltet 5V_MODEM auf der Platine trotzdem hart ab (siehe „Prüfung vor der Bestellung“, Punkt 8).
 
-Für die Fallen-Firmware offen: Ereignisse und Sichtungen im Flash sichern, mehrere Handynummern (alle Mitglieder), Wecken aus dem Deep Sleep über RI. Und die Frage, ob auch ein WLAN ohne erreichbaren Server den Ersatzweg starten soll (bisher nicht: Auf dem Schreibtisch ist der Mac oft aus, das kostete jedes Mal SMS).
+Für die Fallen-Firmware offen: Ereignisse und Sichtungen im Flash sichern, mehrere Handynummern (alle Mitglieder), Wecken aus dem Deep Sleep über RI. Ein WLAN ohne erreichbaren Server startet den Ersatzweg nur mit dem Mietserver, nicht mit dem Mac: Der ist auf dem Schreibtisch oft aus, das kostete jedes Mal SMS.
 
-### Für Stufe 2 und die Fallen-Firmware
+### Stufe 2: Web-App über LTE (24.12.2026)
 
-- Updates über LTE: gleicher Weg. Ca. 900 kB je Update, Dauer offen (die Download-Geschwindigkeit des A7670E ist nicht gemessen, hochladen ging mit 33–38 kB/s). Die Umstellung auf LTE und HTTPS kann selbst als Update kommen, solange die Falle dabei im WLAN ist.
-- Die lange Abfrage kostet über LTE Datenvolumen: grob 0,5–1 kB je Abfrage mit TCP, alle 25 s also ca. 2–3 MB am Tag. Für einen Einsatz von 10 h passt das. Ob die NAT des Anbieters eine ruhige Verbindung nach weniger als 25 s trennt, ist zu messen.
-- Strom: Das Modem bleibt dafür eingebucht (Bereitschaft statt Schlaf). Wecken per SMS bleibt die Alternative.
-- HTTPS: Das A7670E kann TLS selbst (`AT+CSSLCFG`, `AT+CCH…`), oder der ESP32 macht es mit mbedTLS. Ist noch zu prüfen.
-- Web Push auf iPhone und Android, sobald HTTPS läuft (optional, SMS bleibt).
+**Auftrag des Entwicklers:** die Web-App über LTE mit einem Mietserver vorbereiten. Auf Rückfrage gewählt: zuerst eine Testadresse (`<IP>.sslip.io`), später eine eigene Domain, und der Server wird mit einem Skript aus dem Repo eingerichtet. Anleitungen: [`server/README.md`](../server/README.md#auf-dem-mietserver) und [`firmware/verbindungstest`](../firmware/verbindungstest/README.md#mietserver-web-app-auch-über-das-handynetz). **Am echten Modem noch nicht geprüft** (`docs/06` Schritt 38).
+
+- **Server** (`server/mietserver/`): Caddy mit HTTPS vor dem Fallenserver, der nur lokal erreichbar ist und ohne root-Rechte läuft. Firewall, Updates von selbst. Im Internet gilt: ohne Passwort keine Anmeldung, neue Fallen nur 10 min lang nach „Neue Falle hinzufügen“.
+- **Verschlüsselung im ESP32** mit mbedTLS, nicht im Modem (`AT+CCH…`): So gilt dieselbe Prüfung für WLAN und LTE, das Modem sieht den Schlüssel der Falle nie, und alles lässt sich ohne Modem testen. TLS 1.2, Name und Zertifikatskette werden geprüft, erlaubt sind nur die vier Stammzertifikate von Let's Encrypt. Ein Aufbau kostet beim ersten Mal ca. 3,8 kB, danach (Sitzung fortgesetzt) ca. 0,3 kB.
+- **Modem** im Befehlsmodus (`AT+CIPSEND`, `AT+CIPRXGET`) bei 921600 Baud, weil SMS daneben weitergehen müssen. Laut Messung vom 14.12.2026 bremst das auf 33 statt 38 kB/s, dafür gehen keine Bytes verloren. Klappt die schnelle UART nicht, bleibt es bei 115200 Baud.
+- **Umschalten:** wie beim Ersatzweg nach 60 s, hier auch, wenn das WLAN kein Internet hat. Nach Fehlern über LTE wartet die Falle 5 s bis 5 min (verdoppelnd), ein Fang wird sofort versucht. Zurück ins WLAN, sobald der Server darüber antwortet.
+- **Fang** immer auch per SMS, solange die Falle über LTE läuft. **Im WLAN kommt weiter keine SMS** (das Modem ist dort aus). Ob ein Fang immer eine SMS schicken soll, ist mit der Fallen-Firmware zu klären.
+- **Datenmenge** in Ruhe, am Rechner mit nachgebautem Modem gemessen: 1,8–2,2 MB am Tag zwischen ESP32 und Modem, mit TCP/IP geschätzt ca. 3 MB. Livebild 320 × 240 ca. 1 MB je Minute.
+
+Offen:
+
+- Am ESP32: Dauer des TLS-Aufbaus, freier Speicher mit Kamera und TLS, 921600 Baud am Steckbrett, Strom.
+- Ob die NAT des Anbieters eine ruhige Verbindung nach weniger als 25 s trennt.
+- Updates über LTE (gleicher Weg, ca. 1 MB je Update, bisher gesperrt).
+- Web Push auf iPhone und Android (optional, SMS bleibt). HTTPS dafür ist jetzt da.
+- Das Ablaufdatum des Zertifikats prüft die Falle nicht. Wechselt Let's Encrypt die Stammzertifikate, braucht sie vorher ein Update.
 
 ## Ablauf
 
@@ -457,5 +468,5 @@ Für die Fallen-Firmware offen: Ereignisse und Sichtungen im Flash sichern, mehr
 - Hubmagnet (6 V, Strom) noch nicht gewählt.
 - Ob Leser und Modem gleichzeitig laufen können (Test).
 - Livebild über LTE: gemessen 14.12.2026 (320 × 240 1,45 Bilder/s, siehe „Livebild über LTE“). Offen: Übertragungsart (Befehlsmodus oder transparent mit eigener Drosselung), Nachtmodus der Kamera.
-- Verbindung zur Falle: Stufe 1 (WLAN, Server auf dem Mac) gebaut 14.12.2026, am ESP32 und iPhone geprüft, Android und die Farbfehler im Livebild offen (`docs/06` Schritt 29). Chipnummer vom Lesemodul in der Web-App gebaut 16.12.2026, das FK-134H liest seit 23.12.2026 fehlerfrei am ESP32, Anzeige am Handy noch testen (Schritt 30). Updates über den Server gebaut 17.12.2026, Update und Rückfall am ESP32 geprüft (Schritt 31). Ersatzweg per SMS ohne WLAN gebaut 23.12.2026, am echten Modem noch zu prüfen (Schritt 37). Stufe 2 (LTE, HTTPS) offen: entschieden ist ein kleiner Mietserver (23.12.2026), braucht ein Konto des Entwicklers bei einem Anbieter.
+- Verbindung zur Falle: Stufe 1 (WLAN, Server auf dem Mac) gebaut 14.12.2026, am ESP32 und iPhone geprüft, Android und die Farbfehler im Livebild offen (`docs/06` Schritt 29). Chipnummer vom Lesemodul in der Web-App gebaut 16.12.2026, das FK-134H liest seit 23.12.2026 fehlerfrei am ESP32, Anzeige am Handy noch testen (Schritt 30). Updates über den Server gebaut 17.12.2026, Update und Rückfall am ESP32 geprüft (Schritt 31). Ersatzweg per SMS ohne WLAN gebaut 23.12.2026, am echten Modem noch zu prüfen (Schritt 37). Stufe 2 (Web-App über LTE, Mietserver mit HTTPS) gebaut 24.12.2026, am echten Modem noch zu prüfen (Schritt 38), eigene Domain offen.
 - Ob die Falle ohne Netz scharf gehen darf (Verein, `CLAUDE.md`).

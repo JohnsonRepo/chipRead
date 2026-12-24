@@ -1,4 +1,4 @@
-# Fallenserver mit Web-App (Stufe 1: im WLAN)
+# Fallenserver mit Web-App
 
 Der Fallenserver verbindet die Falle mit dem Handy, auf iPhone und Android gleich, ohne App aus dem Store. Hintergrund und Plan stehen in [`docs/15`](../docs/15-steuerplatine.md#verbindung-zur-falle-stufe-1-wlan), der Testablauf in [`docs/06`](../docs/06-testplan.md) Schritt 29.
 
@@ -7,9 +7,18 @@ Handy (Browser) ──HTTP──▶ Fallenserver (Mac) ◀──HTTP── Falle
                           server/fallenserver.py         oder server/simulator.py
 ```
 
-Die Falle baut die Verbindung zum Server auf und fragt dort nach Befehlen. Das Handy erreicht die Falle nie direkt. So geht es später auch über LTE, wo die SIM hinter der NAT des Anbieters steckt (Stufe 2: Server im Internet, gleiches Protokoll).
+Die Falle baut die Verbindung zum Server auf und fragt dort nach Befehlen. Das Handy erreicht die Falle nie direkt. So geht es auch über LTE, wo die SIM hinter der NAT des Anbieters steckt.
 
-**Stufe 1 läuft nur im eigenen WLAN und über HTTP, ohne Verschlüsselung.** Den Port nie im Router nach außen freigeben. Für Stufe 2 kommt HTTPS dazu.
+Es gibt zwei Orte für den Server, Protokoll und Web-App sind gleich:
+
+| | Im eigenen WLAN (Stufe 1) | Auf dem Mietserver (Stufe 2) |
+|---|---|---|
+| Läuft auf | Mac, solange das Programm offen ist | Server im Internet, immer |
+| Web-App | nur im selben WLAN, HTTP ohne Verschlüsselung | von überall, HTTPS |
+| Falle | WLAN | WLAN, und über LTE, wenn das WLAN ausfällt (Firmware ab 1.4.0) |
+| Anleitung | „Starten“ | „Auf dem Mietserver“ |
+
+**Den Port des Servers auf dem Mac nie im Router nach außen freigeben**, dort ist nichts verschlüsselt.
 
 ## Starten
 
@@ -29,9 +38,9 @@ python3 server/fallenserver.py
 
 ## Am Handy
 
-1. Im gleichen WLAN die angezeigte Adresse öffnen und mit dem Passwort anmelden. Die Anmeldung gilt 30 Tage.
-2. Optional als Symbol auf den Startbildschirm legen: iPhone in Safari über „Teilen“ und „Zum Home-Bildschirm“, Android in Chrome über das Menü und „Zum Startbildschirm hinzufügen“. Über HTTP ist das nur ein Lesezeichen mit Symbol. Eine echte installierte Web-App mit Mitteilungen (Web Push) braucht HTTPS, das kommt mit Stufe 2.
-3. Meldet sich eine neue Falle an, erscheint „Neue Falle gefunden“. Mit „Ja, hinzufügen“ wird die Falle gekoppelt.
+1. Im gleichen WLAN die angezeigte Adresse öffnen (Mietserver: von überall die Adresse mit `https://`) und mit dem Passwort anmelden. Die Anmeldung gilt 30 Tage.
+2. Optional als Symbol auf den Startbildschirm legen: iPhone in Safari über „Teilen“ und „Zum Home-Bildschirm“, Android in Chrome über das Menü und „Zum Startbildschirm hinzufügen“. Über HTTP ist das nur ein Lesezeichen mit Symbol. Eine echte installierte Web-App mit Mitteilungen (Web Push) braucht HTTPS, also den Mietserver, und ist noch nicht gebaut.
+3. Mietserver: zuerst auf „Neue Falle hinzufügen“ tippen (bei der ersten Falle auf der Startseite, danach unter Hilfe → Technik). Meldet sich eine neue Falle an, erscheint „Neue Falle gefunden“. Mit „Ja, hinzufügen“ wird die Falle gekoppelt.
 
 Die Web-App ist für Vereinsmitglieder gedacht, die sich mit der Technik nicht auskennen (Vorgabe 22.12.2026). Deshalb stehen in den vier Bereichen unten keine Messwerte und keine Fachwörter. Alles, was man nur zum Einrichten und Testen braucht, steht getrennt davon unter **Hilfe → Technik**.
 
@@ -58,11 +67,41 @@ Erreicht das Handy den Server nicht, steht dort „Dein Handy ist nicht verbunde
 
 **Livebild und Tür schließen:** Das Livebild läuft 2 min oder endet, wenn 30 s niemand zuschaut. Der Knopf „Tür jetzt schließen“ erscheint **nur, solange das Livebild läuft**, und fragt noch einmal nach. Kommt der Befehl nicht innerhalb von 30 s bei der Falle an, verfällt er, damit die Tür nicht später fällt, wenn niemand mehr hinsieht. **Mit der Testfirmware ist das Auslösen nur simuliert:** Die LED blinkt rot, ein Hubmagnet hängt nicht daran. Die Web-App sagt das dazu.
 
-**Keine Mitteilungen:** Aufs gesperrte Handy kommt in Stufe 1 nichts, die Hilfe weist darauf hin. Dafür ist später die SMS da.
+**Keine Mitteilungen:** Aufs gesperrte Handy kommt von der Web-App nichts, die Hilfe weist darauf hin. Dafür ist die SMS da (bisher nur, wenn die Falle über das Handynetz läuft).
 
 **Technik** (Hilfe → „Technik“): je Falle Messwerte, Ping, Auslösen ohne Bild, Update, Name ändern, Falle entfernen, letzte Befehle mit Zeiten. Dazu für dieses Handy die Bildgröße (Standard 640 × 480) und „Messwerte unter dem Bild zeigen“ (Bilder/s, kB/s), das Protokoll mit allen Ereignissen seit dem Start des Servers und die Firmware-Pakete.
 
 Die Dateien: `web/app.js` (einfache Ansichten), `web/technik.js` (Technik), `web/basis.js` (gemeinsame Hilfen), `web/stil.css`. Kein Framework, keine fremden Dateien.
+
+## Auf dem Mietserver
+
+Auf dem Server laufen zwei Programme: **Caddy** nimmt HTTPS an und holt das Zertifikat (Let's Encrypt) selbst, dahinter läuft der Fallenserver ohne root-Rechte, von außen nicht direkt erreichbar. Offen sind nur SSH, HTTP (leitet auf HTTPS um) und HTTPS.
+
+**Einrichten** (Ubuntu, SSH-Zugang als root, vom Mac aus):
+
+```bash
+bash server/mietserver/hochladen.sh root@<Server> falle.example.org
+ssh -t root@<Server> chipread-passwort
+```
+
+- Der Name muss schon auf die IP-Adresse des Servers zeigen. Ohne eigene Domain geht zum Testen `<IP mit Bindestrichen>.sslip.io`, z. B. `192-0-2-1.sslip.io` (ein kostenloser Dienst, der nur den Namen auflöst).
+- `chipread-passwort` fragt das Passwort der Web-App verdeckt ab. Vorher kann sich niemand anmelden. Später ändert derselbe Befehl es, dabei werden alle Handys abgemeldet.
+
+**Neue Fassung aufspielen:** `bash server/mietserver/hochladen.sh root@<Server>`. Passwort, Kopplungen, Namen und Fänge bleiben.
+
+**Auf eine eigene Domain umziehen:** beim Anbieter der Domain einen A-Eintrag auf die IP-Adresse des Servers setzen, `hochladen.sh` mit dem neuen Namen aufrufen, dann an jeder Falle in der Konsole `server https://<Name>`. Weil der Schlüssel zum Server gehört, danach neu koppeln. Eine Falle, die weit weg steht, also vor dem Umzug holen. Die alte Adresse geht nach dem Umzug nicht mehr.
+
+**Neue Falle koppeln:** Im Internet nimmt der Server nur dann eine neue Falle an, wenn jemand in der Web-App auf „Neue Falle hinzufügen“ getippt hat, für 10 min. Der Knopf steht bei der ersten Falle auf der Startseite, danach unter Hilfe → Technik. Sonst könnte sich jeder Fremde als Falle melden.
+
+**Gut zu wissen**
+
+- Der Server holt Sicherheitsupdates selbst. Braucht eins einen Neustart, startet er nachts um 4:30 Uhr neu. Die Falle verbindet sich danach von selbst.
+- Alle Daten liegen in `/var/lib/chipread/fallenserver.json` (Bilder speichert er nicht). Sicherung: `scp root@<Server>:/var/lib/chipread/fallenserver.json <Ordner außerhalb des Repos>`.
+- Nachsehen, was los ist: `ssh root@<Server> journalctl -u chipread-fallenserver -n 50`.
+- Der private Schlüssel für Firmware-Updates gehört **nicht** auf den Server. Wer den Server übernimmt, könnte sonst der Falle eigene Firmware unterschieben.
+- Adresse und Zugang des Servers nicht ins Repo schreiben, es ist öffentlich.
+
+Dateien in `mietserver/`: `hochladen.sh` (vom Mac), `einrichten.sh` (auf dem Server, beliebig oft), `Caddyfile`, `chipread-fallenserver.service`, `chipread-passwort`.
 
 ## Firmware-Updates
 
@@ -114,7 +153,7 @@ Den Schlüssel der Kopplung legt der Simulator in `~/.chipread/simulator-<id>.to
 python3 -m unittest discover -s server -v
 ```
 
-69 Tests. Sie brauchen das Programm `openssl` (bei macOS dabei), starten einen Server auf einem freien Port mit eigenem Ordner im Temp-Verzeichnis und prüfen:
+75 Tests. Sie brauchen das Programm `openssl` (bei macOS dabei), starten einen Server auf einem freien Port mit eigenem Ordner im Temp-Verzeichnis und prüfen:
 
 - Web: Anmeldung, Sperre nach Fehlversuchen, lange Abfrage
 - Kopplung: Zulassen, Ablehnen, fremde Anfrage, verlorene Antwort, Neustart
@@ -123,17 +162,18 @@ python3 -m unittest discover -s server -v
 - Firmware-Pakete: Aufbau, Signatur, Rechte des privaten Schlüssels, Prüfungen vor dem Signieren
 - Updates: Freigabe, falsches Gerät, ältere Version, fremde Signatur, Abbruch, verlorener Befehl, Rückfall, Neustart des Servers mittendrin
 - Lage der Falle, Fang bis zur Bestätigung (auch über einen Neustart), Fang während des Livebilds, Katzen und Verlauf, Name der Falle, verfallenes Auslösen
+- Betrieb im Internet: Anmeldung nur mit Passwort, Kopplung nur im offenen Fenster, Cookie nur über HTTPS
 - einmal den ganzen Weg mit dem Simulator
 
 Schneller geht es je Klasse und nebeneinander, z. B. `cd server && python3 -m unittest test_fallenserver.TestLage`.
 
 ## Protokoll der Falle
 
-Die Falle spricht Text mit einer Angabe je Zeile, `name=wert`, über HTTP/1.1 mit Keep-Alive. So bleibt es auf dem ESP32 und später über die AT-Befehle des Modems einfach. Alles außer `/falle/anmelden` braucht `Authorization: Bearer <Schlüssel>`.
+Die Falle spricht Text mit einer Angabe je Zeile, `name=wert`, über HTTP/1.1 mit Keep-Alive. So bleibt es auf dem ESP32 und über die AT-Befehle des Modems einfach. Alles außer `/falle/anmelden` braucht `Authorization: Bearer <Schlüssel>`.
 
 | Anfrage | Körper | Antwort |
 |---|---|---|
-| `POST /falle/anmelden` | `id`, `name`, `anfrage` (Zufallszahl, 16 Hex), `firmware` | `zustand=wartet`, `abgelehnt`, `voll` oder `gekoppelt` mit `token`. Den Schlüssel bekommt nur, wer dieselbe `anfrage` schickt. |
+| `POST /falle/anmelden` | `id`, `name`, `anfrage` (Zufallszahl, 16 Hex), `firmware` | `zustand=wartet`, `abgelehnt`, `voll`, `geschlossen` (Mietserver, niemand hat „Neue Falle hinzufügen“ getippt) oder `gekoppelt` mit `token`. Den Schlüssel bekommt nur, wer dieselbe `anfrage` schickt. |
 | `POST /falle/warten` | Werte der Falle (`netz`, `rssi`, `laufzeit`, …, höchstens 20). Zustand für die Web-App: siehe unten. Für Updates: `geraet`, `version`, `updates=ja` | `befehl=keiner`, `live` (mit `nr`, `dauer`, `groesse`), `foto` (mit `nr`, `groesse`), `ping` oder `ausloesen` (mit `nr`), `update` (mit `nr`, `version`). Lange Abfrage: Die Antwort kommt sofort, wenn ein Befehl wartet, sonst nach 25 s. |
 | `POST /falle/bild?art=live\|foto` | JPEG (oder PNG) | `weiter=1` oder `weiter=0`, `rest` in s, dazu der nächste Befehl, falls einer wartet |
 | `POST /falle/quittung` | `nr`, `ergebnis`, `text` | `ok=1` |

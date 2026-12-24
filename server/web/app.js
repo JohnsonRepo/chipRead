@@ -59,7 +59,7 @@ $("#login-form").addEventListener("submit", async (ev) => {
   } catch (e) {
     fehler.textContent = e instanceof Abgemeldet
       ? "Das Passwort stimmt nicht. Achte auf große und kleine Buchstaben."
-      : "Keine Verbindung. Prüfe WLAN oder Internet an deinem Handy.";
+      : e.vomServer ? e.message : "Keine Verbindung. Prüfe WLAN oder Internet an deinem Handy.";
     fehler.hidden = false;
   }
 });
@@ -154,6 +154,7 @@ function zeichnen() {
   if (s === "falle") {
     $("#seite-falle").classList.toggle("fang-zuerst", f?.lage === "fang");
     anfragenZeichnen();
+    neueFalleZeichnen();
     wahlZeichnen(f);
     $("#keine-falle").hidden = zustand.fallen.length > 0 || zustand.anfragen.length > 0;
     $("#falle").hidden = !f;
@@ -161,7 +162,7 @@ function zeichnen() {
   }
   if (s === "katzen") katzenZeichnen();
   if (s === "verlauf") verlaufZeichnen();
-  if (s === "technik") technikZeichnen(zustand);
+  if (s === "technik") { neueFalleZeichnen(); technikZeichnen(zustand); }
 }
 
 function alarmZeichnen(s, f) {
@@ -189,6 +190,27 @@ function anfragenZeichnen() {
               el("div", "knoepfe", ja, nein),
               el("p", "klein", `Kennung: ${a.id}`));
   }));
+}
+
+// Im Internet dürfen sich neue Fallen nur kurz nach diesem Tipp melden, sonst könnte das jeder. Im WLAN immer.
+function neueFalleZeichnen() {
+  const k = zustand.kopplung, rest = k.rest_s - (jetzt() - zustand.jetzt);
+  $("#technik-neu").hidden = !k.noetig;
+  $("#keine-falle-text").hidden = k.noetig;
+  for (const feld of document.querySelectorAll(".neue-falle")) {
+    feld.hidden = !k.noetig;
+    neuBauen(feld, [k.noetig, rest > 0], () => {
+      if (rest > 0) {
+        return [el("p", null, el("b", null, "Die App wartet jetzt auf die neue Falle. "),
+                   "Lege einen geladenen Akku in die Falle. Nach etwa einer Minute erscheint sie unter „Falle“.")];
+      }
+      const knopf = el("button", "gross", "Neue Falle hinzufügen");
+      knopf.addEventListener("click", () => {
+        api("/api/kopplung-oeffnen", {}).then(() => melden("Lege jetzt den Akku in die neue Falle.")).catch(fehlerZeigen);
+      });
+      return [el("p", null, "Tippe zuerst hier. Lege danach einen geladenen Akku in die neue Falle."), knopf];
+    });
+  }
 }
 
 const LAGE_KURZ = {
@@ -374,7 +396,8 @@ function bildAnfordern(art) {
   antwort = null;
   const warte = warteBild = { falle: f.id, art, nr: f.bild.nr, um: Date.now(), befehl: null };
   zeichnen();
-  const groesse = einstellung.lesen("groesse", "vga");
+  // Über das Handynetz ruckelt das große Bild stark (gemessen 0,6 statt 1,5 Bilder/s), ein Foto darf groß sein
+  const groesse = art === "live" && f.status.netz === "LTE" ? "qvga" : einstellung.lesen("groesse", "vga");
   api("/api/befehl", { falle: f.id, befehl: art, groesse, dauer: LIVE_DAUER_S })
     .then((r) => { warte.befehl = r.nr; zeichnen(); })
     .catch((e) => { warteBild = null; zeichnen(); fehlerZeigen(e); });
@@ -569,7 +592,7 @@ function akkuText(prozent) {
 function empfangText(s) {
   const dbm = Number(s.rssi);
   if (!dbm) return "";
-  const [gut, mittel] = s.netz === "LTE" ? [-90, -105] : [-67, -77];
+  const [gut, mittel] = s.netz === "LTE" ? [-83, -93] : [-67, -77];
   return dbm >= gut ? "gut" : dbm >= mittel ? "mittel" : "schwach";
 }
 

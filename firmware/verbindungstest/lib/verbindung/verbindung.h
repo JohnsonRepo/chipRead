@@ -23,9 +23,19 @@ long kv_zahl(const char *text, size_t len, const char *name, long standard);
 // ---- Anfrage
 
 // Kopf eines POST nach puffer (n Byte, mit Nullbyte). token leer oder nullptr: ohne Authorization.
+// port 0: nicht im Host-Kopf nennen (Standardport von https).
 // Rückgabe: Länge ohne Nullbyte, 0 = passt nicht.
 size_t kopf_bauen(char *puffer, size_t n, const char *pfad, const char *host, uint16_t port, const char *token,
                   const char *typ, size_t laenge, const char *programm);
+
+// Adresse des Fallenservers aus der Konsole: „https://falle.example.org“ (verschlüsselt, Port 443),
+// „192.168.1.20“, „mac.local 8090“ oder „http://name:8090/“. false: keine brauchbare Adresse.
+struct Adresse {
+  char host[64] = "";
+  uint16_t port = 0;
+  bool tls = false;
+};
+bool adresse_lesen(const char *text, uint16_t standard_port, Adresse &a);
 
 // ---- Antwort
 

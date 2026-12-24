@@ -59,20 +59,55 @@ size_t kopf_bauen(char *puffer, size_t n, const char *pfad, const char *host, ui
     const int a = snprintf(auth, sizeof auth, "Authorization: Bearer %s\r\n", token);
     if (a < 0 || (size_t)a >= sizeof auth) return 0;
   }
+  char p[8] = "";
+  if (port) snprintf(p, sizeof p, ":%u", (unsigned)port);
   const int l = snprintf(puffer, n,
                          "POST %s HTTP/1.1\r\n"
-                         "Host: %s:%u\r\n"
+                         "Host: %s%s\r\n"
                          "User-Agent: %s\r\n"
                          "Content-Type: %s\r\n"
                          "Content-Length: %u\r\n"
                          "%s"
                          "\r\n",
-                         pfad, host, (unsigned)port, programm, typ, (unsigned)laenge, auth);
+                         pfad, host, p, programm, typ, (unsigned)laenge, auth);
   if (l < 0 || (size_t)l >= n) {
     puffer[0] = '\0';
     return 0;
   }
   return (size_t)l;
+}
+
+// ---------------------------------------------------------------------------------------------
+
+bool adresse_lesen(const char *text, uint16_t standard_port, Adresse &a) {
+  a = Adresse();
+  while (leer(*text)) text++;
+  if (!strncasecmp(text, "https://", 8)) {
+    a.tls = true;
+    text += 8;
+  } else if (!strncasecmp(text, "http://", 7)) {
+    text += 7;
+  }
+  size_t n = 0;
+  for (; isalnum((unsigned char)*text) || *text == '.' || *text == '-'; text++) {
+    if (n + 1 >= sizeof a.host) return false;
+    a.host[n++] = *text;
+  }
+  if (!n) return false;
+  long port = a.tls ? 443 : standard_port;
+  if (*text == ':' || leer(*text)) {
+    while (*text == ':' || leer(*text)) text++;
+    if (*text) {
+      if (!isdigit((unsigned char)*text)) return false;
+      char *ende = nullptr;
+      port = strtol(text, &ende, 10);
+      text = ende;
+    }
+  }
+  if (*text == '/') text++;
+  if (*text || port < 1 || port > 65535) return false;
+  a.port = (uint16_t)port;
+  return true;
 }
 
 // ---------------------------------------------------------------------------------------------

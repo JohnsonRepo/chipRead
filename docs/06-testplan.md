@@ -130,6 +130,19 @@ Zwei Testplatten mit von unten eingefräster Antenne: Platte R mit der gekauften
     - Einmal echt: Router aus oder Falle außer Reichweite tragen. Antenne des HATs abziehen: Meldet die Konsole „Noch kein Mobilfunknetz“, und geht es danach von selbst weiter?
     - Liest der Chipleser, während das Modem sendet (Reichweite mit und ohne)? Schafft der USB-A-Ausgang der Akkuplatte die Stromspitzen, ohne dass der ESP32 neu startet?
 
+### Web-App über das Handynetz ([15](15-steuerplatine.md#stufe-2-web-app-über-lte-24122026), ab 24.12.2026)
+
+38. **Mietserver, WLAN weg, Web-App geht weiter** (Aufbau wie Schritt 37, Firmware ab 1.4.0, Konsole mitschreiben, Handy im Mobilfunk statt im WLAN). Zuerst Schritt 37:
+    - Passwort setzen (`ssh -t root@<Server> chipread-passwort`), Web-App mit `https://` öffnen, anmelden.
+    - `server https://<Adresse>`, in der Web-App „Neue Falle hinzufügen“. Zeile „Mit dem Fallenserver verbunden (…)“ notieren: Zeit für TCP und TLS. `status`: freier Speicher.
+    - Livebild und Ping über WLAN, zum Vergleich mit dem Mac (Schritt 29).
+    - `wlan aus`: Zeit, bis die Web-App die Falle wieder zeigt. Zeile mit „über das Handynetz“ notieren, `modem` zeigt die Baudrate (921600 oder 115200).
+    - Über LTE: Ping, Foto, Livebild 320 × 240 und 640 × 480, „Tür jetzt schließen“ (simuliert).
+    - Taster BOOT: Fang in der Web-App **und** per SMS. Testchip: Nummer in der Web-App, keine SMS.
+    - 30 min ruhig stehen lassen: Bleibt die Verbindung, oder baut die Falle sie dauernd neu auf (NAT)? Verbrauchte Daten beim Anbieter ansehen.
+    - `wlan an`: Zeit bis zurück im WLAN, Modem danach aus?
+    - Einmal echt: Router vom Internet trennen, WLAN an lassen. Nach ca. 2 min muss die Falle über LTE da sein.
+
 ## Moduldaten (gemessen)
 
 Aus der Inbetriebnahme, siehe [09](09-testbox.md).
@@ -492,6 +505,7 @@ Fallenserver ([`server/`](../server/README.md)) auf dem Mac, Falle mit `firmware
 | 23.12.2026 | wie oben, nach dem Umstecken des ESP32 | – | Aussetzer: keine Chipnummer am ESP32 | ca. 11:43 bis 11:50 Uhr kein Paket an GPIO 12, obwohl das Modul selbst Lesungen anzeigte (Angabe des Entwicklers). Danach wieder eine saubere Lesung bis zum Server, 0 Prüfsummenfehler | Ursache nicht gefunden, vermutlich Wackelkontakt an TXD oder GND auf dem Steckbrett. Gleichzeitig ca. 4 min kein WLAN trotz −47 dBm, nach einem Neustart des ESP32 sofort wieder da. `chip` zeigt „Leitung High“ auch bei abgezogenem Kabel |
 | 23.12.2026 | Firmware 1.3.0, Ersatzweg per SMS, nachgebildetes A7670E am Rechner | – | WLAN weg, Fang und Chip per SMS, `status`, WLAN zurück mit und ohne Server, SIM fehlt, Netz weg, SMS abgelehnt oder unbestätigt, SMS-Grenze, Modem startet von selbst neu | alles geht im Nachbau, 46 neue Tests, baut für Steckbrett und Platine | nur Prüfung der Software, **am echten Modem noch nicht gelaufen** (Schritt 37) |
 | 23.12.2026 | Simulator mit `--kamera-defekt` (Anlass: Kamera beim Start nicht gefunden, 0x105) | Chromium ohne Bildschirm | Livebild und Foto ohne Kamera | gefunden und behoben: Der Server ließ das Livebild trotz Fehlermeldung der Falle weiterlaufen, am Handy hätte bis zu 2 min „Warte auf das nächste Bild …“ gestanden. Jetzt steht dort sofort, dass die Kamera gerade nicht geht | nur Prüfung der Software, am Steckbrett mit abgezogener Kamera ansehen (Schritt 29) |
+| 24.12.2026 | Firmware 1.4.0 (Web-App über LTE), ganze Firmware am Rechner mit nachgebautem A7670E, gegen den echten Mietserver über HTTPS | Chromium ohne Bildschirm | Kopplung, Ping, Livebild, WLAN weg, LTE, Fang, Chip, `status` | geht: Zertifikat geprüft, TLS 464 ms, Web-App nach 47 s wieder da, Ping 0,9 s (WLAN) und 1,2 s (LTE), Livebild 1,6 Bilder/s über das nachgebaute Modem, Fang in der App und per SMS, in Ruhe 2,2 MB am Tag | Zeiten vom Rechner, nicht vom ESP32. **Am echten Modem noch nicht gelaufen** (Schritt 38) |
 
 ## Kastenfalle: Testbox
 

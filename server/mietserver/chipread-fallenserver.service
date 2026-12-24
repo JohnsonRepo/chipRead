@@ -1,0 +1,44 @@
+[Unit]
+Description=ChipRead Fallenserver (Web-App und Schnittstelle der Falle)
+After=network.target
+
+[Service]
+User=chipread
+Group=chipread
+Environment=TZ=Europe/Berlin
+ExecStart=/usr/bin/python3 -B -u /opt/chipread/fallenserver.py --internet --daten /var/lib/chipread
+Restart=always
+RestartSec=3
+StateDirectory=chipread
+StateDirectoryMode=0700
+UMask=0077
+MemoryMax=512M
+TasksMax=300
+
+# Der Dienst braucht nur seinen Ordner und 127.0.0.1. Alles andere bleibt zu, falls doch einmal jemand einbricht.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectProc=invisible
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+IPAddressDeny=any
+IPAddressAllow=localhost
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+CapabilityBoundingSet=
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+
+[Install]
+WantedBy=multi-user.target

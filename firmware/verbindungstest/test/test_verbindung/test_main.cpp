@@ -60,6 +60,39 @@ static void test_kopf() {
   TEST_ASSERT_NULL(strstr(p, "Authorization"));
   TEST_ASSERT_EQUAL(0, kopf_bauen(p, 40, "/falle/warten", "h", 80, nullptr, "text/plain", 0, "t"));
   TEST_ASSERT_EQUAL_STRING("", p);
+  kopf_bauen(p, sizeof p, "/falle/warten", "falle.example.org", 0, "abc", "text/plain", 42, "test/1");
+  TEST_ASSERT_NOT_NULL(strstr(p, "\r\nHost: falle.example.org\r\n"));  // Standardport
+}
+
+static void test_adresse() {
+  Adresse a;
+  TEST_ASSERT_TRUE(adresse_lesen("https://falle.example.org", 8090, a));
+  TEST_ASSERT_EQUAL_STRING("falle.example.org", a.host);
+  TEST_ASSERT_EQUAL(443, a.port);
+  TEST_ASSERT_TRUE(a.tls);
+  TEST_ASSERT_TRUE(adresse_lesen("HTTPS://falle.example.org:8443/", 8090, a));
+  TEST_ASSERT_EQUAL(8443, a.port);
+  TEST_ASSERT_TRUE(a.tls);
+  TEST_ASSERT_TRUE(adresse_lesen("192.168.1.20", 8090, a));
+  TEST_ASSERT_EQUAL_STRING("192.168.1.20", a.host);
+  TEST_ASSERT_EQUAL(8090, a.port);
+  TEST_ASSERT_FALSE(a.tls);
+  TEST_ASSERT_TRUE(adresse_lesen("mac.local 8091", 8090, a));
+  TEST_ASSERT_EQUAL(8091, a.port);
+  TEST_ASSERT_TRUE(adresse_lesen("http://mac.local:8092/", 8090, a));
+  TEST_ASSERT_EQUAL(8092, a.port);
+  TEST_ASSERT_FALSE(a.tls);
+  static const char *const FALSCH[] = {"",    "https://", "https://a.b/web", "a b",  "a:0",
+                                       "a:70000", "a_b",  "ftp://a",         "a:80x"};
+  for (const char *x : FALSCH)
+    TEST_ASSERT_FALSE_MESSAGE(adresse_lesen(x, 8090, a), x);
+  char lang[90];
+  memset(lang, 'a', sizeof lang);
+  lang[63] = '\0';
+  TEST_ASSERT_TRUE(adresse_lesen(lang, 8090, a));
+  lang[63] = 'a';
+  lang[64] = '\0';
+  TEST_ASSERT_FALSE(adresse_lesen(lang, 8090, a));
 }
 
 // ---- Antwort
@@ -216,6 +249,7 @@ int main(int, char **) {
   RUN_TEST(test_kv);
   RUN_TEST(test_kv_kurzer_puffer_und_laenge);
   RUN_TEST(test_kopf);
+  RUN_TEST(test_adresse);
   RUN_TEST(test_antwort_ganz);
   RUN_TEST(test_antwort_byteweise);
   RUN_TEST(test_antwort_danach_weitere_bytes);

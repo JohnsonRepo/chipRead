@@ -144,7 +144,9 @@ class TestWeb(Basis):
         self.e.fehl_sperre = 3
         for _ in range(3):
             self.assertEqual(self.web("POST", "/api/login", {"passwort": "falsch"})[0], 401)
-        self.assertEqual(self.web("POST", "/api/login", {"passwort": PASSWORT})[0], 401)
+        self.assertEqual(self.web("POST", "/api/login", {"passwort": PASSWORT})[0], 429)   # auch das richtige nicht
+        self.e.sperre_s = 0
+        self.assertEqual(self.web("POST", "/api/login", {"passwort": PASSWORT})[0], 200)
 
     def test_lange_abfrage_kommt_bei_aenderung_sofort(self) -> None:
         cookie = self.login()
@@ -665,6 +667,86 @@ class TestSimulator(Basis):
         t.join(5)
         texte = [e["text"] for e in self.zustand(cookie)["ereignisse"]]
         self.assertTrue(any(x.startswith("Livebild gestartet nach") for x in texte), texte)
+
+
+class TestInternet(Basis):
+    """Betrieb auf dem Mietserver: hinter Caddy (127.0.0.1), das die Adresse der Gegenseite in den Kopf schreibt."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.e.internet = True
+
+    def anfrage(self, pfad: str, daten: dict, von: str, cookie: str = "") -> http.client.HTTPResponse:
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
+        self.addCleanup(c.close)
+        kopf = {"X-Forwarded-For": von, "X-ChipRead": "1", "Cookie": cookie}
+        c.request("POST", pfad, body=json.dumps(daten), headers=kopf)
+        r = c.getresponse()
+        r.read()
+        return r
+
+    def test_cookie_und_koepfe(self) -> None:
+        _, r, _ = self.web("POST", "/api/login", {"passwort": PASSWORT})
+        cookie = r.getheader("Set-Cookie")
+        self.assertTrue(cookie.startswith("__Host-chipread="))
+        for teil in ("; Secure", "; HttpOnly", "; SameSite=Strict", "; Path=/"):
+            self.assertIn(teil, cookie)
+        self.assertNotIn("Domain", cookie)
+        self.assertIn("max-age=", r.getheader("Strict-Transport-Security"))
+        self.assertIn("noindex", self.web("GET", "/")[1].getheader("X-Robots-Tag"))
+        cookie = cookie.split(";")[0]
+        self.assertEqual(self.zustand(cookie)["fallen"], [])
+        self.assertEqual(self.web("GET", "/api/zustand", cookie=cookie.removeprefix("__Host-"))[0], 401)
+        _, r, _ = self.web("POST", "/api/logout", {}, cookie)
+        self.assertIn("__Host-chipread=; Secure; ", r.getheader("Set-Cookie"))
+
+    def test_ohne_internet_bleibt_alles_wie_im_wlan(self) -> None:
+        self.e.internet = False
+        _, r, _ = self.web("POST", "/api/login", {"passwort": PASSWORT})
+        self.assertTrue(r.getheader("Set-Cookie").startswith("chipread="))
+        self.assertNotIn("Secure", r.getheader("Set-Cookie"))   # über http nähme der Browser es sonst nicht an
+        self.assertIsNone(r.getheader("Strict-Transport-Security"))
+
+    def test_sperre_gilt_je_adresse(self) -> None:
+        self.e.fehl_sperre = 2
+        falsch, richtig = {"passwort": "falsch"}, {"passwort": PASSWORT}
+        for _ in range(2):
+            self.assertEqual(self.anfrage("/api/login", falsch, "203.0.113.5").status, 401)
+        self.assertEqual(self.anfrage("/api/login", richtig, "203.0.113.5").status, 429)
+        # Was der Absender selbst in den Kopf schreibt, steht vor dem Eintrag von Caddy und zählt nicht
+        self.assertEqual(self.anfrage("/api/login", richtig, "198.51.100.1, 203.0.113.5").status, 429)
+        self.assertEqual(self.anfrage("/api/login", richtig, "203.0.113.6").status, 200)
+        for adresse in ("2001:db8:1:2::1", "2001:db8:1:2:ffff::9"):   # ein Anschluss, viele Adressen
+            self.assertEqual(self.anfrage("/api/login", falsch, adresse).status, 401)
+        self.assertEqual(self.anfrage("/api/login", richtig, "2001:db8:1:2::77").status, 429)
+        self.assertEqual(self.anfrage("/api/login", richtig, "2001:db8:1:3::77").status, 200)
+        self.assertEqual(self.anfrage("/api/login", richtig, "Unsinn").status, 200)
+
+    def test_kopf_zaehlt_im_wlan_nicht(self) -> None:
+        self.e.internet, self.e.fehl_sperre = False, 1
+        self.assertEqual(self.anfrage("/api/login", {"passwort": "falsch"}, "203.0.113.5").status, 401)
+        self.assertEqual(self.anfrage("/api/login", {"passwort": PASSWORT}, "203.0.113.6").status, 429)
+
+    def test_neue_falle_nur_auf_anfrage(self) -> None:
+        cookie = self.login()
+        f = self.falle()
+        self.assertEqual(self.anmelden(f), {"zustand": "geschlossen"})
+        z = self.zustand(cookie)
+        self.assertEqual((z["anfragen"], z["kopplung"]), ([], {"noetig": True, "rest_s": 0}))
+        self.assertEqual(self.web("POST", "/api/kopplung-oeffnen", {})[0], 401)
+        self.assertEqual(self.web("POST", "/api/kopplung-oeffnen", {}, cookie)[0], 200)
+        self.assertGreater(self.zustand(cookie)["kopplung"]["rest_s"], 500)
+        f = self.gekoppelt(cookie)
+        self.assertEqual(f.anfrage_senden("/falle/warten", f.status())[0], 200)
+        # Danach ist wieder zu, auch für jemanden, der die Kennung der Falle kennt
+        self.assertEqual(self.anmelden(self.falle())["zustand"], "geschlossen")
+        self.assertEqual(self.anmelden(self.falle("falle-fremd"))["zustand"], "geschlossen")
+
+    def test_ohne_passwort_kommt_niemand_hinein(self) -> None:
+        self.z.speicher.daten["passwort"] = None
+        status, _, inhalt = self.web("POST", "/api/login", {"passwort": ""})
+        self.assertEqual(status, 503)
+        self.assertIn("noch kein Passwort", json.loads(inhalt)["fehler"])
 
 
 class TestVerbindungsabbruch(Basis):

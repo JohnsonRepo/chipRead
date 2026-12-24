@@ -1,0 +1,26 @@
+# Von server/mietserver/einrichten.sh geschrieben, Änderungen hier überschreibt der nächste Lauf.
+{
+	# Nur Let's Encrypt: Die Falle kennt nur dessen Stammzertifikate (firmware/verbindungstest/src/stammzertifikate.h)
+	cert_issuer acme
+	servers {
+		timeouts {
+			read_header 10s
+			read_body 120s
+		}
+	}
+}
+
+ADRESSE {
+	request_body {
+		# etwas mehr als das größte Firmware-Paket (DATEI_MAX in firmware_paket.py)
+		max_size 3500KB
+	}
+	reverse_proxy 127.0.0.1:8090 {
+		# Anfragen erst ganz annehmen: langsame Gegenstellen halten sonst den Fallenserver auf
+		request_buffers 64KiB
+		transport http {
+			# kürzer als die 90 s des Fallenservers, sonst träfe eine Anfrage auf eine schon geschlossene Verbindung
+			keepalive 60s
+		}
+	}
+}

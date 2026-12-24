@@ -23,6 +23,7 @@ from __future__ import annotations
 import argparse
 import http.client
 import secrets
+import ssl
 import sys
 import threading
 import time
@@ -84,7 +85,8 @@ class Falle:
                  hinweis: str = "", tuer_belegt: bool = False, kamera_defekt: bool = False):
         ziel = urllib.parse.urlsplit(server)
         self.host = ziel.hostname or "localhost"
-        self.port = ziel.port or 80
+        self.tls = ssl.create_default_context() if ziel.scheme == "https" else None
+        self.port = ziel.port or (443 if self.tls else 80)
         self.id = fid
         self.name = name
         self.token_datei = token_datei
@@ -123,7 +125,9 @@ class Falle:
             kopf["Authorization"] = f"Bearer {self.token}"
         for versuch in range(2):
             if not self.verbindung:
-                self.verbindung = http.client.HTTPConnection(self.host, self.port, timeout=timeout)
+                self.verbindung = (
+                    http.client.HTTPSConnection(self.host, self.port, timeout=timeout, context=self.tls) if self.tls
+                    else http.client.HTTPConnection(self.host, self.port, timeout=timeout))
             try:
                 self.verbindung.timeout = timeout
                 if self.verbindung.sock:
@@ -155,7 +159,7 @@ class Falle:
     # ---- Ablauf
 
     def koppeln(self) -> bool:
-        gemeldet = False
+        gemeldet = ""
         while not self.halt.is_set():
             daten = kv_text({"id": self.id, "name": self.name, "anfrage": self.anfrage, "firmware": self.firmware})
             status, kv = self.anfrage_senden("/falle/anmelden", daten, auth=False, timeout=10)
@@ -168,9 +172,10 @@ class Falle:
                     self.token_datei.chmod(0o600)
                 self.log("Gekoppelt.")
                 return True
-            if not gemeldet:
-                self.log(f"Kopplung: {zustand or status}. In der Web-App „Ja, hinzufügen“ tippen (Falle {self.id}).")
-                gemeldet = True
+            if gemeldet != zustand:
+                self.log("Kopplung: In der Web-App auf „Neue Falle hinzufügen“ tippen." if zustand == "geschlossen" else
+                         f"Kopplung: {zustand or status}. In der Web-App „Ja, hinzufügen“ tippen (Falle {self.id}).")
+                gemeldet = zustand
             self.halt.wait(2)
         return False
 
