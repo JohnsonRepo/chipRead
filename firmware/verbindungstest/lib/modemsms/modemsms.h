@@ -27,6 +27,7 @@ constexpr uint32_t PWR_EIN_MS = 1000;        // ab 50 ms schaltet ein, ab 2,5 s 
 constexpr uint32_t PWR_AUS_MS = 3000;
 constexpr uint32_t START_MAX_MS = 20000;     // so lange nach dem Einschalten auf Antwort warten
 constexpr uint32_t PAUSE_MS = 120000;        // nach einem Fehler, verdoppelt sich
+constexpr uint32_t PAUSE_KURZ_MS = 10000;   // ging es gerade noch, startet das Modem wohl von selbst neu
 constexpr uint32_t PAUSE_MAX_MS = 960000;
 constexpr uint32_t NETZ_TAKT_MS = 3000;
 constexpr uint32_t ABFRAGE_MS = 60000;       // neue SMS und Netz auch ohne Meldung des Modems prüfen
@@ -35,6 +36,7 @@ constexpr uint32_t BAUD_START = 115200;      // so startet das Modem immer, AT+I
 constexpr uint32_t BAUD_NETZ = 921600;
 constexpr size_t PAKET = 1460;               // Byte je AT+CIPSEND und AT+CIPRXGET (höchstens 1500)
 constexpr uint32_t NACHSEHEN_MS = 4000;      // so oft nach Daten fragen, falls eine Meldung verloren ging
+constexpr uint32_t NACHFRAGEN_MS = 8000;     // kommt eine Meldung so lange nicht: Ist das Modem noch da?
 
 // Verbindung zum Modem. Auf dem ESP32 UART und Pins (src/notweg.cpp), in den Tests ein Nachbau.
 class Leitung {
@@ -109,6 +111,7 @@ class Modem {
   bool netz_oeffnen();
   void netz_schliessen();
   bool code_abwarten(const int &code, uint32_t wartezeit_ms);
+  bool nachfragen(uint32_t &zuletzt);
   bool netz_gescheitert(const char *grund);
 
   void beginnen();

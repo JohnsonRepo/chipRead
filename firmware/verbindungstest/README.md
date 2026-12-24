@@ -1,8 +1,8 @@
-# Verbindungstest (Falle ↔ Server ↔ Handy, Stufe 1 über WLAN)
+# Verbindungstest (Falle ↔ Server ↔ Handy, über WLAN und LTE)
 
-Diese Testfirmware verbindet den ESP32 über WLAN mit dem Fallenserver ([`server/`](../../server/README.md)). Das Handy steuert die Falle über die Web-App des Servers: Livebild, Foto, Ping und Auslösen. Ein Chipleser FK-134H (oder WL-134/ZC-134) meldet gelesene Chipnummern an die Web-App. **Auslösen ist nur simuliert**, es hängt kein Hubmagnet daran.
+Diese Testfirmware verbindet den ESP32 über WLAN, bei Ausfall über das Modem, mit dem Fallenserver ([`server/`](../../server/README.md)). Das Handy steuert die Falle über die Web-App des Servers: Livebild, Foto, Ping und Auslösen. Ein Chipleser FK-134H (oder WL-134/ZC-134) meldet gelesene Chipnummern an die Web-App. **Auslösen ist nur simuliert**, es hängt kein Hubmagnet daran.
 
-Plan in [`docs/15`](../../docs/15-steuerplatine.md#verbindung-zur-falle-stufe-1-wlan), Testablauf in [`docs/06`](../../docs/06-testplan.md) Schritt 29. Stufe 2 nimmt denselben Weg über das A7670E (LTE) und einen Server im Internet.
+Plan in [`docs/15`](../../docs/15-steuerplatine.md#verbindung-zur-falle-stufe-1-wlan), Testablauf in [`docs/06`](../../docs/06-testplan.md) Schritt 29. Steht der Server im Internet, geht derselbe Weg über das A7670E (LTE), Schritt 38.
 
 ## Aufbau
 
@@ -39,6 +39,8 @@ Mit dem EM4095 ändert sich nur `src/leser.cpp` (Auswertung von DEMOD_OUT im ESP
 
 ## Ersatzweg SMS: kein WLAN, dann das Modem
 
+Dieser Abschnitt gilt, solange der Fallenserver im WLAN steht (Mac). Mit dem Mietserver kommt der nächste Abschnitt dazu.
+
 Findet die Falle 60 s lang kein WLAN, startet sie das Modem und meldet sich per SMS (seit Firmware 1.3.0, Hintergrund in [`docs/15`](../../docs/15-steuerplatine.md#ersatzweg-über-das-modem-23122026)).
 
 **Einrichten** (einmal, in der Konsole; die Nummer liegt danach nur im NVS des ESP32):
@@ -66,6 +68,27 @@ Verdrahtung wie im Modemtest: P2 RX an GPIO 16, TX an 17, PWR an 11 (je über 1 
 
 **Testen, ohne den Router auszuschalten:** `wlan aus`, nach 60 s startet das Modem. Zurück mit `wlan an`.
 
+## Mietserver: Web-App auch über das Handynetz
+
+Seit Firmware 1.4.0. Der Server muss dafür im Internet stehen ([`server/README.md`](../../server/README.md#auf-dem-mietserver)). Hintergrund in [`docs/15`](../../docs/15-steuerplatine.md#stufe-2-web-app-über-lte-24122026), Test in [`docs/06`](../../docs/06-testplan.md) Schritt 38.
+
+**Umstellen** (einmal, in der Konsole):
+
+```
+server https://falle.example.org
+```
+
+Dann in der Web-App „Neue Falle hinzufügen“ (bei der ersten Falle auf der Startseite, danach unter Hilfe → Technik) und kurz darauf „Ja, hinzufügen“ tippen. Zurück zum Mac: `server auto`, dann neu koppeln.
+
+- **Weg:** Zuerst immer das WLAN. Fehlt es 60 s oder antwortet der Server darüber nicht (WLAN ohne Internet), startet das Modem, und die Web-App geht über LTE weiter: Livebild, Foto, Ping, Tür schließen, Chipnummern. Alle 5 min und nach jeder neuen WLAN-Verbindung probiert die Falle das WLAN wieder. Antwortet der Server, geht sie zurück und schaltet das Modem aus.
+- **SMS:** Ein Fang geht über LTE **zusätzlich** per SMS hinaus, weil die Web-App das gesperrte Handy nicht weckt. Chipnummern kommen nur dann per SMS, wenn auch über LTE länger als 2 min kein Server antwortet. Ohne gespeicherte Handynummer geht nur die Web-App.
+- **Verschlüsselung:** TLS 1.2, auch im WLAN. Die Falle prüft Name und Zertifikat des Servers gegen die Stammzertifikate von Let's Encrypt (`src/stammzertifikate.h`), andere nimmt sie nicht an. Das Ablaufdatum prüft sie nicht.
+- **Schlüssel:** Wechselt die Falle von oder zu einem Server im Internet, vergisst sie ihren Schlüssel und muss neu gekoppelt werden.
+- **Datenmenge:** in Ruhe ca. 2–3 MB am Tag, ein Livebild mit 320 × 240 ca. 1 MB je Minute (am Rechner gemessen, siehe `docs/06`).
+- **Updates** nur über WLAN.
+
+Aufbau: `src/strecke.cpp` ist der eine Weg zum Server (WLAN oder Modem, mit und ohne TLS), `lib/tls` die Verschlüsselung (mbedTLS im ESP32), `lib/modemsms/modemnetz.cpp` die Verbindung über die Socket-Befehle des A7670E.
+
 ## Flashen
 
 Vor dem ersten Mal den Schlüssel für Updates anlegen, sonst nimmt die Firmware später keine an: `python3 server/firmware_paket.py schluessel` (im Hauptordner des Repos, Erklärung in [`server/README.md`](../../server/README.md#firmware-updates)).
@@ -79,7 +102,7 @@ pio run -e vortest -t upload
 - Die Firmware gibt getippte Zeichen nicht zurück, der Monitor zeigt sie selbst an (`monitor_echo`).
 - Für die Platine `-e platine`, dort läuft die Konsole über USB-CDC.
 - Ab 1.2.0 hat der Flash zwei Programmplätze (`default_8MB.csv`). WLAN-Daten und Kopplung liegen an derselben Stelle wie in 1.0 und 1.1 und sollten beim Flashen bleiben.
-- Tests ohne Hardware: `pio test -e native` (73 Tests: HTTP und Textformat in `lib/verbindung`, Chipsichtungen in `lib/sichtungen`, Firmware-Pakete in `lib/firmwarepaket`, Modem gegen einen Nachbau in `lib/modemsms`, Umschalten und SMS-Texte in `lib/smsweg`). Der Parser des Lesemoduls kommt aus `../tischtest/lib/fdxb`.
+- Tests ohne Hardware: `pio test -e native` (89 Tests: HTTP, Adressen und Textformat in `lib/verbindung`, Chipsichtungen in `lib/sichtungen`, Firmware-Pakete in `lib/firmwarepaket`, SMS und Internet des Modems gegen einen Nachbau in `lib/modemsms`, Umschalten und SMS-Texte in `lib/smsweg`). Der Parser des Lesemoduls kommt aus `../tischtest/lib/fdxb`.
 
 ## Updates über den Server
 
@@ -156,6 +179,7 @@ Befehle mit oder ohne `!`.
 | `modem roh an\|aus` | alle Zeilen vom und zum Modem zeigen (enthält die Handynummer) |
 | `server` | gefundenen Fallenserver anzeigen |
 | `server <Adresse> [Port]` | Server fest eintragen, falls Bonjour nicht geht, z. B. `server 192.168.1.20` |
+| `server https://<Name>[:Port]` | Server im Internet, siehe „Mietserver“ |
 | `server auto` | wieder per Bonjour suchen |
 | `koppeln` | Schlüssel vergessen und neu koppeln (auch nach „Ablehnen“) |
 | `name <Text>` | Name in der Web-App, gilt ab der nächsten Kopplung |
@@ -178,6 +202,9 @@ Nach jedem Livebild steht in der Konsole eine Zusammenfassung: Bilder/s, kB je B
 | „Noch kein Fallenserver gefunden“ | Läuft `server/fallenserver.py` im selben WLAN? Bonjour kann im Gäste-WLAN oder hinter manchen Repeatern gesperrt sein, dann `server <IP des Macs>`. |
 | „keine Verbindung zum Server (läuft er? macOS-Firewall?)“ | In den Systemeinstellungen unter Netzwerk und Firewall Python erlauben. Oder der Server ist beendet. |
 | „Kopplung in der Web-App abgelehnt“ | Mit `koppeln` neu anfragen |
+| „Der Server nimmt gerade keine neue Falle an“ | Mietserver: in der Web-App auf „Neue Falle hinzufügen“ tippen (Startseite oder Hilfe → Technik), das gilt 10 min |
+| „Name des Servers nicht gefunden (WLAN ohne Internet?)“ | Adresse prüfen (`server`). Stimmt sie, hat das WLAN kein Internet, nach 60 s übernimmt das Modem |
+| „nicht der richtige Server“, „Verschlüsselung gescheitert“ | Adresse prüfen. Der Server braucht ein Zertifikat von Let's Encrypt für genau diesen Namen |
 | „Der Server kennt die Falle nicht (mehr)“ | Sie wurde in der Web-App entkoppelt, oder der Datenordner des Servers ist neu. Die Falle fragt von selbst neu an. |
 | „WLAN: keine Verbindung … Passwort falsch?“ | `wlan_einrichten.py` noch einmal laufen lassen, 2,4-GHz-Netz prüfen (`wlan suchen`) |
 | Kamera: „Start gescheitert“ | Verkabelung mit dem Kameratest prüfen (Leitungstest). Ping und Auslösen gehen trotzdem. |
@@ -195,4 +222,4 @@ Nach jedem Livebild steht in der Konsole eine Zusammenfassung: Bilder/s, kB je B
 
 ## Datenschutz
 
-Die Bilder gehen nur durchs eigene WLAN zum Mac. Der Server hält nur das letzte Bild im Arbeitsspeicher und speichert keine Bilder. Chipnummern und Namen der Katzen speichert er auf dem Mac außerhalb des Repos. Das WLAN-Passwort und die Handynummer für die SMS stehen nur im NVS des ESP32, der Schlüssel der Falle im NVS und als Hash beim Server.
+Mit dem Server auf dem Mac gehen die Bilder nur durchs eigene WLAN. Mit dem Mietserver gehen sie verschlüsselt durchs Internet und kurz über diesen Server. Der Server hält nur das letzte Bild im Arbeitsspeicher und speichert keine Bilder. Chipnummern und Namen der Katzen speichert er bei sich, außerhalb des Repos. Das WLAN-Passwort und die Handynummer für die SMS stehen nur im NVS des ESP32, der Schlüssel der Falle im NVS und als Hash beim Server.

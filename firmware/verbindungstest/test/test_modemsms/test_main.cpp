@@ -42,6 +42,8 @@ class SimModem : public Leitung {
   bool schnell_kaputt = false;    // bei 921600 Baud kommt nichts Brauchbares an
   int cipopen_fehler = 0;         // „+CIPOPEN: 0,10“
   bool netopen_fehler = false;
+  bool stirbt_beim_senden = false;  // startet zwischen „OK“ und „+CIPSEND: …“ von selbst neu
+  bool stirbt_beim_verbinden = false;
   int sendepuffer = 1 << 20;      // so viel nimmt das Modem an, dann „+CIPSEND: 0,n,0“
   bool meldung_verschluckt = false;  // „+CIPRXGET: 1,0“ geht verloren
   bool ok_nach_cipsend = false;   // Reihenfolge vertauscht
@@ -140,6 +142,7 @@ class SimModem : public Leitung {
   std::string zeile;
   bool sms_text = false, sms_done = false;
   int netz_rest = 0, netz_soll = 0;
+  uint64_t stirbt_um = 0;
   std::string paket;
 
   void einschalten() {
@@ -158,6 +161,11 @@ class SimModem : public Leitung {
     netz_ab = start + 9000 + netz_nach_ms;
   }
   void takt() {
+    if (stirbt_um && jetzt >= stirbt_um) {
+      stirbt_um = 0;
+      stirbt_beim_senden = stirbt_beim_verbinden = false;
+      neustart();
+    }
     if (an && !hoch && ms() - start >= 8000) {
       hoch = true;
       if (!taub) antwort("*ATREADY: 1");
@@ -184,6 +192,7 @@ class SimModem : public Leitung {
       const std::string q = "+CIPSEND: 0," + std::to_string(netz_soll) + "," + std::to_string(an_genommen);
       if (ok_nach_cipsend) antwort(q, 40), antwort("OK", 60);
       else antwort("OK", 5), antwort(q, 40);
+      if (stirbt_beim_senden) stirbt_um = jetzt + 20;
       if (echo_server) server_schickt(paket.substr(0, an_genommen));
       return;
     }
@@ -295,6 +304,7 @@ class SimModem : public Leitung {
       cipopen_n++;
       if (!netz_offen || socket || !holen_selbst) return antwort("+CIPOPEN: 0,4"), antwort("ERROR");
       antwort("OK");
+      if (stirbt_beim_verbinden) stirbt_um = jetzt + 20;
       if (cipopen_fehler) return antwort("+CIPOPEN: 0," + std::to_string(cipopen_fehler), 5000);
       ziel = b.substr(19);
       socket = true;
@@ -877,11 +887,28 @@ void test_modem_neustart_waehrend_der_verbindung() {
     a.s.ruhen(10);
   }
   TEST_ASSERT_FALSE(a.m.verbunden());
-  TEST_ASSERT_TRUE(a.bis(Zustand::BEREIT, 300000));
+  TEST_ASSERT_TRUE(a.bis(Zustand::BEREIT, 60000));
   TEST_ASSERT_TRUE(a.s.textmodus);
   TEST_ASSERT_TRUE(a.verbinden());
   TEST_ASSERT_TRUE(a.schicken("abc"));
   TEST_ASSERT_EQUAL(921600, a.s.modem_baud);
+}
+
+// Es stirbt mitten im Senden bzw. Verbinden: Die Falle darf nicht minutenlang auf die Antwort warten
+void test_modem_neustart_mitten_im_befehl() {
+  for (const bool senden : {true, false}) {
+    Online a;
+    TEST_ASSERT_TRUE(a.verbinden());
+    (senden ? a.s.stirbt_beim_senden : a.s.stirbt_beim_verbinden) = true;
+    const uint32_t t0 = a.s.ms();
+    if (senden) TEST_ASSERT_FALSE(a.schicken("abc"));
+    else TEST_ASSERT_FALSE(a.verbinden());
+    a.m.trennen();
+    TEST_ASSERT_LESS_THAN(25000, a.s.ms() - t0);
+    TEST_ASSERT_TRUE(a.bis(Zustand::BEREIT, 60000));
+    TEST_ASSERT_TRUE(a.verbinden());
+    TEST_ASSERT_TRUE(a.schicken("abc"));
+  }
 }
 
 // Der ESP32 startet neu, das Modem läuft weiter: schnelle UART, Verbindung noch offen
@@ -959,6 +986,7 @@ int main() {
   RUN_TEST(test_reihenfolge_nach_cipsend_egal);
   RUN_TEST(test_kein_prompt_beim_senden);
   RUN_TEST(test_modem_neustart_waehrend_der_verbindung);
+  RUN_TEST(test_modem_neustart_mitten_im_befehl);
   RUN_TEST(test_esp_neustart_waehrend_der_verbindung);
   RUN_TEST(test_aus_waehrend_der_verbindung);
   return UNITY_END();

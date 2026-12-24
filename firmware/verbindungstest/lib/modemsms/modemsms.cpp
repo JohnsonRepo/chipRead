@@ -262,6 +262,11 @@ void Modem::soll(bool an) {
 void Modem::scheitern(const char *grund) {
   if (grund != fehler_) snprintf(fehler_, sizeof fehler_, "%s", grund);
   char t[160];
+  if (z_ == Zustand::BEREIT) {  // es ging gerade noch, vermutlich startet es neu
+    snprintf(t, sizeof t, "%s. Neuer Versuch in %lu s", fehler_, (unsigned long)(PAUSE_KURZ_MS / 1000));
+    l.hinweis(t);
+    return wechseln(Zustand::FEHLER, PAUSE_KURZ_MS);
+  }
   snprintf(t, sizeof t, "%s. Nächster Versuch in %lu min", fehler_, (unsigned long)(pause_ / 60000));
   l.hinweis(t);
   wechseln(Zustand::FEHLER, pause_);

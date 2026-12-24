@@ -55,11 +55,24 @@ bool Modem::netzmeldung(const char *z) {
   return true;
 }
 
+// Beim Warten auf eine Meldung ab und zu fragen, ob das Modem noch da ist: Startet es gerade jetzt neu, kommt
+// sie nie. false: Es ist weg oder hat neu gestartet
+bool Modem::nachfragen(uint32_t &zuletzt) {
+  if (l.ms() - zuletzt < NACHFRAGEN_MS) return true;
+  if (!antwortet(3)) {
+    scheitern("Modem antwortet nicht mehr");
+    return false;
+  }
+  zuletzt = l.ms();
+  return !neustart_;
+}
+
 bool Modem::code_abwarten(const int &code, uint32_t wartezeit_ms) {
-  for (const uint32_t t0 = l.ms();; l.ruhen(2)) {
+  const uint32_t t0 = l.ms();
+  for (uint32_t gefragt = t0;; l.ruhen(2)) {
     pruefen();
     if (code != OFFEN) return true;
-    if (l.ms() - t0 >= wartezeit_ms || neustart_) return false;
+    if (l.ms() - t0 >= wartezeit_ms || neustart_ || !nachfragen(gefragt)) return code != OFFEN;
   }
 }
 
@@ -143,14 +156,15 @@ bool Modem::verbinden(const char *host, uint16_t port) {
   cipopen_ = OFFEN;
   benutzt_ = true;
   const Antwort a = at(b, 10000);
-  if (a != A_FEHLER) code_abwarten(cipopen_, 30000);
+  if (a == A_ZEIT && !antwortet(3)) scheitern("Modem antwortet nicht mehr");
+  else if (a != A_FEHLER) code_abwarten(cipopen_, 30000);
   const int code = cipopen_;
   cipopen_ = 0;
   if (code != 0) {
     char g[64];
     if (code == OFFEN) snprintf(g, sizeof g, "Server über das Handynetz nicht erreichbar");
     else snprintf(g, sizeof g, "Server über das Handynetz nicht erreichbar (Fehler %d)", code);
-    if (z_ == Zustand::BEREIT) netz_schliessen();  // beim nächsten Mal ganz von vorn
+    if (z_ == Zustand::BEREIT && !neustart_) netz_schliessen();  // beim nächsten Mal ganz von vorn
     return netz_gescheitert(g);
   }
   offen_ = true;
@@ -234,10 +248,14 @@ bool Modem::schicken(const uint8_t *p, size_t n) {
     }
     l.schreiben((const char *)p, k);
     // Erst „OK“, dann „+CIPSEND: 0,<Länge>,<angenommen>“
-    for (uint32_t t0 = l.ms(), seit = 0; l.ms() - t0 < 30000; l.ruhen(1)) {
+    const uint32_t t0 = l.ms();
+    for (uint32_t seit = 0, gefragt = t0; l.ms() - t0 < 30000; l.ruhen(1)) {
       pruefen();
       if (ergebnis_ == A_FEHLER) break;
-      if (bestaetigt_ == OFFEN) continue;
+      if (bestaetigt_ == OFFEN) {
+        if (neustart_ || !nachfragen(gefragt)) break;
+        continue;
+      }
       if (ergebnis_ >= 0) break;
       if (!seit) seit = l.ms() | 1;
       if (l.ms() - seit > 500) {  // ohne „OK“: Käme es noch, gälte es sonst als Antwort auf das Nächste
@@ -248,7 +266,6 @@ bool Modem::schicken(const uint8_t *p, size_t n) {
     wartet_ = false;
     if (bestaetigt_ < 0 || ergebnis_ == A_FEHLER || bestaetigt_ > (int)k) {
       offen_ = false;
-      if (ergebnis_ < 0 && bestaetigt_ == OFFEN && !antwortet(3)) scheitern("Modem antwortet nicht mehr");
       netz_gescheitert("Verbindung über das Handynetz abgerissen");
       return false;
     }
