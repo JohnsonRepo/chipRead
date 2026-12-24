@@ -3,11 +3,11 @@
 <rect width="420" height="297" fill="#ffffff"/>
 <text x="12.00" y="14.00" font-size="7" text-anchor="start" font-weight="bold" fill="#212121">Vortest am Steckbrett: Schaltplan</text>
 <text x="408.00" y="14.00" font-size="2.8" text-anchor="end" fill="#757575">Stand 24.12.2026</text>
-<text x="12.00" y="21.00" font-size="3.2" text-anchor="start" fill="#757575">ESP32-S3 mit Kamera OV7670, Modem A7670E Cat-1/GNSS HAT und Chipleser FK-134H, alles aus dem 8-V-Ausgang eines NP-F-Akkus · Lage der Pins am Board: pinbelegung_vortest.svg</text>
+<text x="12.00" y="21.00" font-size="3.2" text-anchor="start" fill="#757575">ESP32-S3 mit Kamera OV7670, Modem A7670E Cat-1/GNSS HAT und Chipleser FK-134H, alles aus einem NP-F-Akku · Lage der Pins am Board: pinbelegung_vortest.svg</text>
 <line x1="80.00" y1="33.00" x2="262.00" y2="33.00" stroke="#c62828" stroke-width="1.0"/>
 <text x="81.00" y="31.00" font-size="2.8" text-anchor="start" font-weight="bold" fill="#c62828">3V3-Schiene (nur aus dem ESP32-Board)</text>
 <line x1="80.00" y1="192.00" x2="410.00" y2="192.00" stroke="#263238" stroke-width="1.0"/>
-<text x="81.00" y="196.60" font-size="2.8" text-anchor="start" font-weight="bold" fill="#263238">GND-Schiene (gemeinsame Masse von Board, Kamera, Modem, Lesemodul, Wandler und Akku)</text>
+<text x="81.00" y="196.60" font-size="2.8" text-anchor="start" font-weight="bold" fill="#263238">GND-Schiene (gemeinsame Masse von Board, Kamera, Modem, Lesemodul, Regler und Akku)</text>
 <text x="410.00" y="196.60" font-size="2.5" text-anchor="end" fill="#757575">Punkt = verbunden, Bogen = nicht verbunden</text>
 <rect x="178.00" y="45.00" width="60.00" height="133.00" rx="2" fill="#f7f7f2" stroke="#616161" stroke-width="0.5"/>
 <text x="208.00" y="51.80" font-size="3.0" text-anchor="middle" font-weight="bold" fill="#212121">Waveshare</text>
@@ -266,33 +266,42 @@
 <rect x="376.50" y="76.50" width="3.00" height="3.00" rx="0" fill="#ffffff" stroke="#263238" stroke-width="0.4"/>
 <text x="381.00" y="79.00" font-size="2.8" text-anchor="start" font-weight="bold" fill="#263238">8 V −</text>
 <line x1="337.50" y1="78.00" x2="376.50" y2="78.00" stroke="#263238" stroke-width="0.5"/>
-<path d="M370,78 V151.9 a1.6,1.6 0 0 1 0,3.2 V192" fill="none" stroke="#263238" stroke-width="0.5"/>
+<path d="M370,78 V108.4 a1.6,1.6 0 0 1 0,3.2 V151.9 a1.6,1.6 0 0 1 0,3.2 V192" fill="none" stroke="#263238" stroke-width="0.5"/>
 <circle cx="370.00" cy="78.00" r="0.9" fill="#263238" stroke="#263238" stroke-width="0.25"/>
 <circle cx="370.00" cy="192.00" r="0.9" fill="#263238" stroke="#263238" stroke-width="0.25"/>
 <rect x="380.00" y="84.00" width="28.00" height="15.50" rx="1.2" fill="#ffffff" stroke="#c62828" stroke-width="0.4" stroke-dasharray="1.2 0.8"/>
 <text x="394.00" y="88.80" font-size="2.8" text-anchor="middle" font-weight="bold" fill="#c62828">12 V: frei lassen</text>
 <text x="394.00" y="93.00" font-size="2.3" text-anchor="middle" fill="#212121">Buchse DC 5525</text>
 <text x="394.00" y="96.20" font-size="2.2" text-anchor="middle" fill="#212121">5,5 × 2,5 mm, abkleben</text>
-<text x="394.00" y="104.60" font-size="2.3" text-anchor="middle" fill="#757575">USB-A und USB-C: frei</text>
-<text x="394.00" y="107.80" font-size="2.3" text-anchor="middle" fill="#757575">(USB-C nur zum Laden)</text>
-<path d="M375,62 V76.4 a1.6,1.6 0 0 0 0,3.2 V146 H376.5" fill="none" stroke="#ad1457" stroke-width="0.5"/>
+<rect x="376.50" y="108.50" width="3.00" height="3.00" rx="0" fill="#ffffff" stroke="#e65100" stroke-width="0.4"/>
+<text x="381.00" y="111.00" font-size="2.8" text-anchor="start" font-weight="bold" fill="#e65100">USB-A</text>
+<text x="391.50" y="111.00" font-size="2.3" text-anchor="start" fill="#757575">5 V, 2,6 A</text>
+<text x="394.00" y="104.40" font-size="2.3" text-anchor="middle" fill="#757575">USB-C: nur zum Laden</text>
+<path d="M375,62 V76.4 a1.6,1.6 0 0 0 0,3.2 V108.4 a1.6,1.6 0 0 0 0,3.2 V146 H376.5" fill="none" stroke="#ad1457" stroke-width="0.5"/>
 <circle cx="375.00" cy="62.00" r="0.9" fill="#ad1457" stroke="#ad1457" stroke-width="0.25"/>
 <rect x="373.40" y="117.50" width="3.20" height="8.00" rx="0" fill="#ffffff" stroke="#212121" stroke-width="0.4"/>
 <line x1="375.00" y1="117.50" x2="375.00" y2="125.50" stroke="#212121" stroke-width="0.3"/>
 <text x="368.00" y="120.60" font-size="2.2" text-anchor="end" fill="#212121">Sicherung</text>
-<text x="368.00" y="124.20" font-size="2.4" text-anchor="end" fill="#212121">3 A</text>
+<text x="368.00" y="124.20" font-size="2.4" text-anchor="end" fill="#212121">1 A</text>
+<line x1="370.00" y1="137.00" x2="371.90" y2="137.00" stroke="#263238" stroke-width="0.5"/>
+<line x1="373.10" y1="137.00" x2="375.00" y2="137.00" stroke="#ad1457" stroke-width="0.5"/>
+<line x1="371.90" y1="134.60" x2="371.90" y2="139.40" stroke="#212121" stroke-width="0.6"/>
+<line x1="373.10" y1="134.60" x2="373.10" y2="139.40" stroke="#212121" stroke-width="0.6"/>
+<circle cx="370.00" cy="137.00" r="0.9" fill="#263238" stroke="#263238" stroke-width="0.25"/>
+<circle cx="375.00" cy="137.00" r="0.9" fill="#ad1457" stroke="#ad1457" stroke-width="0.25"/>
+<text x="368.00" y="137.20" font-size="2.5" text-anchor="end" font-weight="bold" fill="#212121">0,47 µF</text>
+<text x="368.00" y="140.40" font-size="2.0" text-anchor="end" fill="#757575">am Regler</text>
 <rect x="378.00" y="130.00" width="32.00" height="48.00" rx="2" fill="#fffdf3" stroke="#616161" stroke-width="0.5"/>
-<text x="394.00" y="136.00" font-size="3.2" text-anchor="middle" font-weight="bold" fill="#212121">5-V-Wandler</text>
-<text x="394.00" y="140.00" font-size="2.6" text-anchor="middle" fill="#757575">Pololu D36V28F5</text>
+<text x="394.00" y="136.00" font-size="3.2" text-anchor="middle" font-weight="bold" fill="#212121">Linearregler 5 V</text>
+<text x="394.00" y="140.00" font-size="2.6" text-anchor="middle" fill="#757575">LM2940CT-5.0</text>
 <rect x="376.50" y="144.50" width="3.00" height="3.00" rx="0" fill="#ffffff" stroke="#ad1457" stroke-width="0.4"/>
-<text x="381.00" y="147.00" font-size="2.8" text-anchor="start" font-weight="bold" fill="#ad1457">VIN</text>
+<text x="381.00" y="147.00" font-size="2.8" text-anchor="start" font-weight="bold" fill="#ad1457">1 IN</text>
 <rect x="376.50" y="152.00" width="3.00" height="3.00" rx="0" fill="#ffffff" stroke="#9e7700" stroke-width="0.4"/>
-<text x="381.00" y="154.50" font-size="2.8" text-anchor="start" font-weight="bold" fill="#9e7700">VOUT 5 V</text>
+<text x="381.00" y="154.50" font-size="2.8" text-anchor="start" font-weight="bold" fill="#9e7700">3 OUT 5 V</text>
 <rect x="376.50" y="163.00" width="3.00" height="3.00" rx="0" fill="#ffffff" stroke="#263238" stroke-width="0.4"/>
-<text x="381.00" y="165.50" font-size="2.8" text-anchor="start" font-weight="bold" fill="#263238">GND</text>
-<text x="381.00" y="170.60" font-size="2.3" text-anchor="start" fill="#757575">EN und PG frei</text>
-<text x="381.00" y="173.80" font-size="2.3" text-anchor="start" fill="#757575">30 cm weg von Antenne</text>
-<line x1="351.50" y1="153.50" x2="376.50" y2="153.50" stroke="#9e7700" stroke-width="0.8"/>
+<text x="381.00" y="165.50" font-size="2.8" text-anchor="start" font-weight="bold" fill="#263238">2 GND</text>
+<text x="381.00" y="170.60" font-size="2.3" text-anchor="start" fill="#757575">Fahne = GND, mit</text>
+<text x="381.00" y="173.80" font-size="2.3" text-anchor="start" fill="#757575">kleinem Kühlkörper</text>
 <line x1="362.00" y1="153.50" x2="362.00" y2="158.30" stroke="#9e7700" stroke-width="0.5"/>
 <line x1="362.00" y1="159.70" x2="362.00" y2="164.50" stroke="#263238" stroke-width="0.5"/>
 <line x1="359.40" y1="158.30" x2="364.60" y2="158.30" stroke="#212121" stroke-width="0.6"/>
@@ -301,11 +310,12 @@
 <line x1="362.00" y1="164.50" x2="376.50" y2="164.50" stroke="#263238" stroke-width="0.5"/>
 <circle cx="362.00" cy="153.50" r="0.9" fill="#9e7700" stroke="#9e7700" stroke-width="0.25"/>
 <circle cx="370.00" cy="164.50" r="0.9" fill="#263238" stroke="#263238" stroke-width="0.25"/>
-<text x="362.00" y="168.70" font-size="2.5" text-anchor="middle" font-weight="bold" fill="#212121">1000 µF</text>
-<text x="362.00" y="172.10" font-size="2.0" text-anchor="middle" fill="#757575">low ESR, 16 V</text>
-<text x="362.00" y="175.10" font-size="2.0" text-anchor="middle" fill="#757575">nah am HAT</text>
-<path d="M354.5,153.5 V185 H284 V170 H239.5" fill="none" stroke="#9e7700" stroke-width="0.8"/>
-<circle cx="354.50" cy="153.50" r="0.9" fill="#9e7700" stroke="#9e7700" stroke-width="0.25"/>
+<text x="362.00" y="168.70" font-size="2.5" text-anchor="middle" font-weight="bold" fill="#212121">100 µF</text>
+<text x="362.00" y="172.10" font-size="2.0" text-anchor="middle" fill="#757575">ab 16 V, Elko</text>
+<text x="362.00" y="175.10" font-size="2.0" text-anchor="middle" fill="#757575">am Regler</text>
+<path d="M376.5,153.5 H354.5 V185 H284 V170 H239.5" fill="none" stroke="#9e7700" stroke-width="0.8"/>
+<path d="M376.5,110 H354.5 V129.5 H351.5" fill="none" stroke="#e65100" stroke-width="0.8"/>
+<text x="356.00" y="113.20" font-size="2.2" text-anchor="start" fill="#e65100">USB-Kabel</text>
 <path d="M264,167 v6 l-6,-3 z" fill="none" stroke="#212121" stroke-width="0.45"/>
 <path d="M258,167 v6" fill="none" stroke="#212121" stroke-width="0.8"/>
 <text x="261.00" y="165.40" font-size="2.8" text-anchor="middle" font-weight="bold" fill="#212121">1N5822</text>
@@ -314,7 +324,7 @@
 <text x="347.00" y="118.20" font-size="3.2" text-anchor="end" font-weight="bold" fill="#212121">Modem A7670E</text>
 <text x="347.00" y="121.80" font-size="2.6" text-anchor="end" fill="#757575">Cat-1/GNSS HAT</text>
 <text x="347.00" y="169.80" font-size="2.3" text-anchor="end" fill="#757575">LTE-Antenne vor dem Einschalten</text>
-<text x="347.00" y="173.00" font-size="2.3" text-anchor="end" fill="#757575">USB-C und P2 VBAT frei</text>
+<text x="347.00" y="173.00" font-size="2.3" text-anchor="end" fill="#757575">P2 5V und P2 VBAT frei</text>
 <rect x="236.50" y="124.00" width="3.00" height="3.00" rx="0" fill="#ffffff" stroke="#e65100" stroke-width="0.4"/>
 <text x="235.00" y="126.50" font-size="2.8" text-anchor="end" font-weight="bold" fill="#e65100">GPIO 16</text>
 <text x="221.00" y="126.50" font-size="2.3" text-anchor="end" fill="#757575">links 9</text>
@@ -364,33 +374,33 @@
 <text x="309.00" y="166.50" font-size="2.8" text-anchor="start" font-weight="bold" fill="#263238">P2 GND</text>
 <path d="M304.5,165.5 H294 V183.4 a1.6,1.6 0 0 1 0,3.2 V192" fill="none" stroke="#263238" stroke-width="0.5"/>
 <circle cx="294.00" cy="192.00" r="0.9" fill="#263238" stroke="#263238" stroke-width="0.25"/>
-<rect x="348.50" y="152.00" width="3.00" height="3.00" rx="0" fill="#ffffff" stroke="#9e7700" stroke-width="0.4"/>
-<text x="347.00" y="154.50" font-size="2.8" text-anchor="end" font-weight="bold" fill="#9e7700">P2 5V</text>
+<rect x="348.50" y="128.00" width="3.00" height="3.00" rx="0" fill="#ffffff" stroke="#e65100" stroke-width="0.4"/>
+<text x="347.00" y="130.50" font-size="2.8" text-anchor="end" font-weight="bold" fill="#e65100">USB-C</text>
 <line x1="12.00" y1="202.00" x2="408.00" y2="202.00" stroke="#bdbdbd" stroke-width="0.25"/>
-<text x="14.00" y="209.00" font-size="3.8" text-anchor="start" font-weight="bold" fill="#212121">Alles am 8-V-Ausgang, in dieser Reihenfolge umbauen</text>
+<text x="14.00" y="209.00" font-size="3.8" text-anchor="start" font-weight="bold" fill="#212121">ESP32 über Linearregler, in dieser Reihenfolge</text>
 <text x="14.00" y="215.00" font-size="2.9" text-anchor="start" fill="#212121">1.</text>
-<text x="18.50" y="215.00" font-size="2.9" text-anchor="start" fill="#212121">Erst prüfen: Ist der ESP32 ausgegangen, müssen am 8-V-Ausgang noch gut 8 V</text>
-<text x="18.50" y="219.00" font-size="2.9" text-anchor="start" fill="#212121">anliegen. Sonst schaltet die ganze Platte ab und der Umbau hilft nicht.</text>
+<text x="18.50" y="215.00" font-size="2.9" text-anchor="start" fill="#212121">Kein Schaltregler (Step-down, Buck): Damit war die Reichweite des Lesers viel</text>
+<text x="18.50" y="219.00" font-size="2.9" text-anchor="start" fill="#212121">kleiner. Ein Linearregler schaltet nicht und stört deshalb nicht.</text>
 <text x="14.00" y="224.30" font-size="2.9" text-anchor="start" fill="#212121">2.</text>
-<text x="18.50" y="224.30" font-size="2.9" text-anchor="start" fill="#212121">Stecker mit 2,1 mm Innenloch (einer mit 2,5 mm passt auch auf die 12-V-Buchse).</text>
-<text x="18.50" y="228.30" font-size="2.9" text-anchor="start" fill="#212121">Messen: höchstens 8,4 V, Plus innen. Die Buchse liefert bis 5 A, deshalb je Zweig</text>
-<text x="18.50" y="232.30" font-size="2.9" text-anchor="start" fill="#212121">eine Sicherung.</text>
-<text x="14.00" y="237.60" font-size="2.9" text-anchor="start" fill="#212121">3.</text>
-<text x="18.50" y="237.60" font-size="2.9" text-anchor="start" fill="#212121">Wandler allein anschließen und an VOUT messen: 4,8 bis 5,2 V. Erst dann weiter.</text>
-<text x="14.00" y="242.90" font-size="2.9" text-anchor="start" fill="#212121">4.</text>
-<text x="18.50" y="242.90" font-size="2.9" text-anchor="start" fill="#212121">HAT: Modem ausschalten, USB-C abziehen. 5 V und GND mit Litze 0,5 mm² direkt vom</text>
-<text x="18.50" y="246.90" font-size="2.9" text-anchor="start" fill="#212121">Wandler an P2, nicht über das Steckbrett. Nie USB-C und P2 5V zugleich.</text>
-<text x="14.00" y="252.20" font-size="2.9" text-anchor="start" fill="#212121">5.</text>
-<text x="18.50" y="252.20" font-size="2.9" text-anchor="start" fill="#212121">ESP32: USB-Kabel zur Platte abziehen, 5 V über die Diode an 5V0. Nie 8 V an 5V0</text>
-<text x="18.50" y="256.20" font-size="2.9" text-anchor="start" fill="#212121">oder P2.</text>
-<text x="14.00" y="261.50" font-size="2.9" text-anchor="start" fill="#212121">6.</text>
-<text x="18.50" y="261.50" font-size="2.9" text-anchor="start" fill="#212121">Der Mac darf dazu ans USB-C des ESP32: Die Diode verhindert, dass er Modem und</text>
-<text x="18.50" y="265.50" font-size="2.9" text-anchor="start" fill="#212121">Wandler speist.</text>
-<text x="14.00" y="270.80" font-size="2.9" text-anchor="start" fill="#212121">7.</text>
-<text x="18.50" y="270.80" font-size="2.9" text-anchor="start" fill="#212121">Ausschalten: erst das Modem, dann den 8-V-Stecker ziehen. Nicht laden, solange der</text>
-<text x="18.50" y="274.80" font-size="2.9" text-anchor="start" fill="#212121">Leser läuft.</text>
-<text x="14.00" y="280.10" font-size="2.9" text-anchor="start" fill="#212121">8.</text>
-<text x="18.50" y="280.10" font-size="2.9" text-anchor="start" fill="#212121">Reichweite des Lesers mit und ohne Wandler vergleichen.</text>
+<text x="18.50" y="224.30" font-size="2.9" text-anchor="start" fill="#212121">Erst prüfen: Ist der ESP32 ausgegangen, müssen am 8-V-Ausgang noch gut 8 V</text>
+<text x="18.50" y="228.30" font-size="2.9" text-anchor="start" fill="#212121">anliegen. Sonst schaltet die ganze Platte ab und der Umbau hilft nicht.</text>
+<text x="14.00" y="233.60" font-size="2.9" text-anchor="start" fill="#212121">3.</text>
+<text x="18.50" y="233.60" font-size="2.9" text-anchor="start" fill="#212121">Stecker mit 2,1 mm Innenloch (einer mit 2,5 mm passt auch auf die 12-V-Buchse).</text>
+<text x="18.50" y="237.60" font-size="2.9" text-anchor="start" fill="#212121">Messen: höchstens 8,4 V, Plus innen. Die Buchse liefert bis 5 A, deshalb je Zweig</text>
+<text x="18.50" y="241.60" font-size="2.9" text-anchor="start" fill="#212121">eine Sicherung.</text>
+<text x="14.00" y="246.90" font-size="2.9" text-anchor="start" fill="#212121">4.</text>
+<text x="18.50" y="246.90" font-size="2.9" text-anchor="start" fill="#212121">Regler mit beiden Kondensatoren allein anschließen, an OUT messen: 4,8 bis 5,2 V.</text>
+<text x="18.50" y="250.90" font-size="2.9" text-anchor="start" fill="#212121">Erst dann weiter.</text>
+<text x="14.00" y="256.20" font-size="2.9" text-anchor="start" fill="#212121">5.</text>
+<text x="18.50" y="256.20" font-size="2.9" text-anchor="start" fill="#212121">ESP32: USB-Kabel zur Platte abziehen, 5 V über die Diode an 5V0. Nie 8 V an 5V0.</text>
+<text x="18.50" y="260.20" font-size="2.9" text-anchor="start" fill="#212121">Der Mac darf dazu ans USB-C: Die Diode verhindert, dass er in Regler und Leser</text>
+<text x="18.50" y="264.20" font-size="2.9" text-anchor="start" fill="#212121">speist.</text>
+<text x="14.00" y="269.50" font-size="2.9" text-anchor="start" fill="#212121">6.</text>
+<text x="18.50" y="269.50" font-size="2.9" text-anchor="start" fill="#212121">Modem: bleibt an USB-A (Spitzen bis ca. 2 A, zu viel für den Regler). Bleibt USB-A</text>
+<text x="18.50" y="273.50" font-size="2.9" text-anchor="start" fill="#212121">an, wenn das Modem aus ist? Beim Reichweitentest auch einmal abziehen.</text>
+<text x="14.00" y="278.80" font-size="2.9" text-anchor="start" fill="#212121">7.</text>
+<text x="18.50" y="278.80" font-size="2.9" text-anchor="start" fill="#212121">Ausschalten: erst das Modem, dann den 8-V-Stecker ziehen. Nicht laden, solange der</text>
+<text x="18.50" y="282.80" font-size="2.9" text-anchor="start" fill="#212121">Leser läuft.</text>
 <text x="146.00" y="209.00" font-size="3.8" text-anchor="start" font-weight="bold" fill="#212121">Anschlüsse der Lesemodule</text>
 <rect x="146.00" y="212.00" width="98.00" height="6.00" rx="0" fill="#eeeeee" stroke="none" stroke-width="0.25"/>
 <text x="147.20" y="216.20" font-size="3.0" text-anchor="start" font-weight="bold" fill="#212121"></text>
@@ -453,5 +463,5 @@
 <text x="260.50" y="279.90" font-size="2.9" text-anchor="start" fill="#212121">PWR nie ohne die 1 kΩ anschließen. TP1 und TP2 sind Lötpunkte auf dem HAT, Lage in docs/15.</text>
 <text x="256.00" y="285.20" font-size="2.9" text-anchor="start" fill="#212121">•</text>
 <text x="260.50" y="285.20" font-size="2.9" text-anchor="start" fill="#212121">Die Web-App läuft über WLAN und braucht das Modem nicht. Es darf angeschlossen bleiben.</text>
-<text x="12.00" y="291.00" font-size="2.3" text-anchor="start" fill="#757575">Pins aus der Firmware: kameratest/src/pins.h, modemtest/src/pins.h, verbindungstest/src/pins_leser.h. Chipleser wie in der Napfstation (Variante A), Stiftbelegung der Module laut Händler, Ausgänge der Akkuplatte laut Aufdruck, Wandler laut Pololu. Erzeugt mit hardware/pinbelegung_vortest.py.</text>
+<text x="12.00" y="291.00" font-size="2.3" text-anchor="start" fill="#757575">Pins aus der Firmware: kameratest/src/pins.h, modemtest/src/pins.h, verbindungstest/src/pins_leser.h. Chipleser wie in der Napfstation (Variante A), Stiftbelegung der Module laut Händler, Ausgänge der Akkuplatte laut Aufdruck, Regler laut Datenblatt von TI. Erzeugt mit hardware/pinbelegung_vortest.py.</text>
 </svg>

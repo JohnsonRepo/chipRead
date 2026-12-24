@@ -4,9 +4,10 @@
 Waveshare ESP32-S3-DEV-KIT-N8R8 von oben (Antenne oben, USB-C unten), Kamera OV7670 ohne FIFO,
 Modem A7670E Cat-1/GNSS HAT. Schreibt pinbelegung_vortest.svg im Format A4 quer (nicht maßstäblich)
 und schaltplan_vortest.svg (A3 quer): die ganze Schaltung mit Kamera, Modem und Chipleser FK-134H,
-versorgt aus dem 8-V-Ausgang einer NP-F-Akkuplatte (Ausgänge laut Aufdruck der Platte, Foto vom
-17.12.2026). ESP32 und Modem hängen seit 24.12.2026 an einem eigenen 5-V-Wandler statt an den
-USB-Ausgängen: Der USB-Ausgang schaltet vermutlich ab, wenn der ESP32 zu wenig Strom zieht.
+versorgt aus einem NP-F-Akku mit Akkuplatte (Ausgänge laut Aufdruck der Platte, Foto vom
+17.12.2026). Der ESP32 hängt seit 24.12.2026 über einen Linearregler am 8-V-Ausgang statt an USB:
+Der USB-Ausgang schaltet vermutlich ab, wenn er zu wenig Strom zieht. Kein Schaltregler, mit einem
+Step-down-Wandler war die Reichweite des Lesers viel kleiner (Angabe des Entwicklers, 24.12.2026).
 
     cd hardware && python3 pinbelegung_vortest.py
 
@@ -56,7 +57,7 @@ FARBE = {  # Linie, Fläche
 }
 LEGENDE = [("3v3", "3V3"), ("gnd", "GND"), ("sccb", "SCCB (wie I²C)"), ("takt", "Takt: XCLK, PCLK"),
            ("sync", "VSYNC, HREF"), ("daten", "Daten D0–D7"), ("modem", "Modem A7670-HAT"),
-           ("leser", "Chipleser FK-134H"), ("5v", "5 V vom Wandler"),
+           ("leser", "Chipleser FK-134H"), ("5v", "5 V vom Regler"),
            ("belegt", "belegt, frei lassen")]
 
 # Vom Board belegt (Schaltplan Waveshare) oder Strapping-Pins
@@ -123,7 +124,7 @@ def belegung(pins):
     setzen(("links", 22), "gnd", "GND", " → Schiene")
     setzen(("rechts", 1), "gnd", "GND", " → Schiene")
     setzen(MODEM_GND, "gnd", "GND", " · Modem", True)
-    setzen(("links", 21), "5v", "5 V", " · vom Wandler, über Diode", True)
+    setzen(("links", 21), "5v", "5 V", " · vom Regler, über Diode", True)
     for s in MODUL:
         if pins.get(s, -1) >= 0:
             rest = " · Kamera, Pull-up" if GRUPPE[s] == "sccb" else " · Kamera"
@@ -316,8 +317,8 @@ def modem(svg, y0):
         s, nr = lage(gpio)
         zeilen.append([hat, f"{s} {nr}", str(gpio), hinweis])
         farben.append("modem")
-    zeilen.append(["P2 5V", "–", "–", "direkt vom 5-V-Wandler, USB-C am HAT dann frei"])
-    farben.append("5v")
+    zeilen.append(["USB-C am HAT", "–", "–", "USB-A der Akkuplatte, Kabel A auf C; P2 5V frei"])
+    farben.append("modem")
     spalten = [("HAT", 40), ("am Board", 21), ("GPIO", 9), ("Hinweis", 65)]
     return tabelle(svg, 152, y0 + 6.0, spalten, zeilen, farben)
 
@@ -351,7 +352,7 @@ def hinweise(svg, y):
         "und die zwei Pull-ups (Skizze rechts). SIOC an GPIO 2 genauso wie SIOD an GPIO 1.",
         "Nicht benutzen: GPIO 35–37 (PSRAM), 43/44 (Konsole über den CH343), 19/20 (USB), 38 (RGB-LED), "
         "0 (BOOT-Taste), 45/46 (Strapping-Pins).",
-        f"Chipleser an GPIO {leserpin()} nur über Diode und Widerstand, 5V0 nur vom 5-V-Wandler über eine Diode, "
+        f"Chipleser an GPIO {leserpin()} nur über Diode und Widerstand, 5V0 nur vom Linearregler über eine Diode, "
         "nie 8 V: schaltplan_vortest.svg.",
         "Kabel kurz halten, vor allem XCLK und PCLK. Leitungstest: firmware/kameratest.",
     ]
@@ -375,7 +376,7 @@ def hinweise(svg, y):
 # ------------------------------------------------------------------ Schaltplan (A3)
 
 PLUS = "#ad1457"  # 8 V vom Akku, bewusst anders als 3V3
-V5 = FARBE["5v"][0]  # 5 V vom Wandler
+V5 = FARBE["5v"][0]  # 5 V vom Linearregler
 
 
 def schaltplan(pins):
@@ -385,7 +386,7 @@ def schaltplan(pins):
     rot, schwarz, braun, orange = (FARBE[g][0] for g in ("3v3", "gnd", "leser", "modem"))
     svg.text(12, 14, "Vortest am Steckbrett: Schaltplan", 7, fett=True)
     svg.text(408, 14, f"Stand {STAND}", 2.8, "end", farbe=GRAU)
-    svg.text(12, 21, "ESP32-S3 mit Kamera OV7670, Modem A7670E Cat-1/GNSS HAT und Chipleser FK-134H, alles aus dem 8-V-Ausgang eines NP-F-Akkus · "
+    svg.text(12, 21, "ESP32-S3 mit Kamera OV7670, Modem A7670E Cat-1/GNSS HAT und Chipleser FK-134H, alles aus einem NP-F-Akku · "
                      "Lage der Pins am Board: pinbelegung_vortest.svg", 3.2, farbe=GRAU)
 
     Y3, YG = 33, 192                      # Schienen
@@ -420,7 +421,7 @@ def schaltplan(pins):
     svg.linie(80, Y3, 262, Y3, rot, 1.0)
     svg.text(81, Y3 - 2, "3V3-Schiene (nur aus dem ESP32-Board)", 2.8, fett=True, farbe=rot)
     svg.linie(80, YG, 410, YG, schwarz, 1.0)
-    svg.text(81, YG + 4.6, "GND-Schiene (gemeinsame Masse von Board, Kamera, Modem, Lesemodul, Wandler und Akku)", 2.8,
+    svg.text(81, YG + 4.6, "GND-Schiene (gemeinsame Masse von Board, Kamera, Modem, Lesemodul, Regler und Akku)", 2.8,
              fett=True, farbe=schwarz)
     svg.text(410, YG + 4.6, "Punkt = verbunden, Bogen = nicht verbunden", 2.5, "end", farbe=GRAU)
 
@@ -558,8 +559,9 @@ def schaltplan(pins):
     svg.text(LR + 3, 90.4, "Vorsicht, ca. 100 V", 2.4, fett=True, farbe=rot)
     # ---- Akkuplatte ganz rechts: der einzige Akku
     AL, AR, AO, AU = 378, 410, 42, 113
-    WO, WU = 130, 178                            # 5-V-Wandler darunter
-    yin, ya, ygw = 146, 153.5, 164.5             # VIN, VOUT (auch P2 5V am Modem), GND
+    WO, WU = 130, 178                            # 5-V-Linearregler darunter
+    yin, ya, ygw = 146, 153.5, 164.5             # IN, OUT, GND
+    yusb = 110                                   # USB-A zum Modem
     yu = 185                                     # 5 V zum ESP32, unter dem Modem
     svg.rect(AL, AO, AR - AL, AU - AO, fill="#fffdf3", stroke="#616161", sw=0.5, rx=2)
     svg.text((AL + AR) / 2, 48.5, "NP-F-Akku", 3.2, "middle", fett=True)
@@ -590,49 +592,64 @@ def schaltplan(pins):
     svg.text(AL + 3, yv + 8.2, "Stecker 5,5 × 2,1 mm", 2.3, farbe=GRAU)
     pin(AL, yl, schwarz)
     svg.text(AL + 3, yl + 1, "8 V −", 2.8, fett=True, farbe=schwarz)
-    # Masse: Minus der Platte, GND des Lesers und des Wandlers zur GND-Schiene, über die 5-V-Leitung hinweg
+    # Masse: Minus der Platte, GND des Lesers und des Reglers zur GND-Schiene, über USB und 5 V hinweg
     xg = 370
     svg.linie(LR + 1.5, yl, AL - 1.5, yl, schwarz, 0.5)
-    svg.pfad(f"M{xg},{yl} V{ya - 1.6} a1.6,1.6 0 0 1 0,3.2 V{YG}", schwarz, 0.5)
+    svg.pfad(f"M{xg},{yl} V{yusb - 1.6} a1.6,1.6 0 0 1 0,3.2 V{ya - 1.6} a1.6,1.6 0 0 1 0,3.2 V{YG}", schwarz, 0.5)
     knoten(xg, yl, schwarz)
     knoten(xg, YG, schwarz)
-    # 12 V und USB: bleiben frei
+    # 12 V und USB-C bleiben frei, USB-A versorgt das Modem
     svg.rect(AL + 2, 84, AR - AL - 4, 15.5, fill="#ffffff", stroke=rot, sw=0.4, rx=1.2, gestrichelt=True)
     svg.text((AL + AR) / 2, 88.8, "12 V: frei lassen", 2.8, "middle", fett=True, farbe=rot)
     svg.text((AL + AR) / 2, 93, "Buchse DC 5525", 2.3, "middle")
     svg.text((AL + AR) / 2, 96.2, "5,5 × 2,5 mm, abkleben", 2.2, "middle")
-    svg.text((AL + AR) / 2, 104.6, "USB-A und USB-C: frei", 2.3, "middle", farbe=GRAU)
-    svg.text((AL + AR) / 2, 107.8, "(USB-C nur zum Laden)", 2.3, "middle", farbe=GRAU)
-    # 8 V über eine eigene Sicherung zum 5-V-Wandler, Abzweig vor der Sicherung des Lesers
+    pin(AL, yusb, orange)
+    svg.text(AL + 3, yusb + 1, "USB-A", 2.8, fett=True, farbe=orange)
+    svg.text(AL + 13.5, yusb + 1, "5 V, 2,6 A", 2.3, farbe=GRAU)
+    svg.text((AL + AR) / 2, 104.4, "USB-C: nur zum Laden", 2.3, "middle", farbe=GRAU)
+    # 8 V über eine eigene Sicherung zum Linearregler, Abzweig vor der Sicherung des Lesers
     xw = 375
-    svg.pfad(f"M{xw},{yv} V{yl - 1.6} a1.6,1.6 0 0 0 0,3.2 V{yin} H{AL - 1.5}", PLUS, 0.5)
+    svg.pfad(f"M{xw},{yv} V{yl - 1.6} a1.6,1.6 0 0 0 0,3.2 V{yusb - 1.6} a1.6,1.6 0 0 0 0,3.2 V{yin} H{AL - 1.5}",
+             PLUS, 0.5)
     knoten(xw, yv, PLUS)
     svg.rect(xw - 1.6, 117.5, 3.2, 8, fill="#ffffff", stroke=TEXT, sw=0.4)
     svg.linie(xw, 117.5, xw, 125.5, TEXT, 0.3)
     svg.text(xg - 2, 120.6, "Sicherung", 2.2, "end")
-    svg.text(xg - 2, 124.2, "3 A", 2.4, "end")
+    svg.text(xg - 2, 124.2, "1 A", 2.4, "end")
+    # Eingangskondensator liegend zwischen 8 V und Masse
+    yci = 137
+    svg.linie(xg, yci, 371.9, yci, schwarz, 0.5)
+    svg.linie(373.1, yci, xw, yci, PLUS, 0.5)
+    for x in (371.9, 373.1):
+        svg.linie(x, yci - 2.4, x, yci + 2.4, TEXT, 0.6)
+    knoten(xg, yci, schwarz)
+    knoten(xw, yci, PLUS)
+    svg.text(xg - 2, yci + 0.2, "0,47 µF", 2.5, "end", fett=True)
+    svg.text(xg - 2, yci + 3.4, "am Regler", 2.0, "end", farbe=GRAU)
     svg.rect(AL, WO, AR - AL, WU - WO, fill="#fffdf3", stroke="#616161", sw=0.5, rx=2)
-    svg.text((AL + AR) / 2, 136, "5-V-Wandler", 3.2, "middle", fett=True)
-    svg.text((AL + AR) / 2, 140, "Pololu D36V28F5", 2.6, "middle", farbe=GRAU)
-    for y, name, farbe in ((yin, "VIN", PLUS), (ya, "VOUT 5 V", V5), (ygw, "GND", schwarz)):
+    svg.text((AL + AR) / 2, 136, "Linearregler 5 V", 3.2, "middle", fett=True)
+    svg.text((AL + AR) / 2, 140, "LM2940CT-5.0", 2.6, "middle", farbe=GRAU)
+    for y, name, farbe in ((yin, "1 IN", PLUS), (ya, "3 OUT 5 V", V5), (ygw, "2 GND", schwarz)):
         pin(AL, y, farbe)
         svg.text(AL + 3, y + 1, name, 2.8, fett=True, farbe=farbe)
-    svg.text(AL + 3, 170.6, "EN und PG frei", 2.3, farbe=GRAU)
-    svg.text(AL + 3, 173.8, "30 cm weg von Antenne", 2.3, farbe=GRAU)
-    # 5 V direkt zum Modem (P2), Elko nah am HAT, Abzweig über die Diode zum ESP32
+    svg.text(AL + 3, 170.6, "Fahne = GND, mit", 2.3, farbe=GRAU)
+    svg.text(AL + 3, 173.8, "kleinem Kühlkörper", 2.3, farbe=GRAU)
+    # 5 V über die Diode zum ESP32, Elko nah am Regler
     ML, MR, MO, MU = 306, 350, 113, 178
     xc5, xe5, xb = 362, 354.5, 284
-    svg.linie(MR + 1.5, ya, AL - 1.5, ya, V5, 0.8)
     kondensator_v(xc5, ya, ygw, V5, schwarz)
     svg.text(xc5 - 2.6, (ya + ygw) / 2 - 2, "+", 2.8, "middle", fett=True)
     svg.linie(xc5, ygw, AL - 1.5, ygw, schwarz, 0.5)
     knoten(xc5, ya, V5)
     knoten(xg, ygw, schwarz)
-    svg.text(xc5, ygw + 4.2, "1000 µF", 2.5, "middle", fett=True)
-    svg.text(xc5, ygw + 7.6, "low ESR, 16 V", 2.0, "middle", farbe=GRAU)
-    svg.text(xc5, ygw + 10.6, "nah am HAT", 2.0, "middle", farbe=GRAU)
-    svg.pfad(f"M{xe5},{ya} V{yu} H{xb} V{y5} H{ER + 1.5}", V5, 0.8)
-    knoten(xe5, ya, V5)
+    svg.text(xc5, ygw + 4.2, "100 µF", 2.5, "middle", fett=True)
+    svg.text(xc5, ygw + 7.6, "ab 16 V, Elko", 2.0, "middle", farbe=GRAU)
+    svg.text(xc5, ygw + 10.6, "am Regler", 2.0, "middle", farbe=GRAU)
+    svg.pfad(f"M{AL - 1.5},{ya} H{xe5} V{yu} H{xb} V{y5} H{ER + 1.5}", V5, 0.8)
+    # USB-Kabel von der Akkuplatte zum Modem (GND läuft im Kabel mit)
+    yum = 129.5
+    svg.pfad(f"M{AL - 1.5},{yusb} H{xe5} V{yum} H{MR + 1.5}", orange, 0.8)
+    svg.text(xe5 + 1.5, yusb + 3.2, "USB-Kabel", 2.2, farbe=orange)
     xd = 258                                     # Kathode zum ESP32
     svg.pfad(f"M{xd + 6},{y5 - 3} v6 l-6,-3 z", TEXT, 0.45)
     svg.pfad(f"M{xd},{y5 - 3} v6", TEXT, 0.8)
@@ -644,7 +661,7 @@ def schaltplan(pins):
     svg.text(MR - 3, MO + 5.2, "Modem A7670E", 3.2, "end", fett=True)
     svg.text(MR - 3, MO + 8.8, "Cat-1/GNSS HAT", 2.6, "end", farbe=GRAU)
     svg.text(MR - 3, MU - 8.2, "LTE-Antenne vor dem Einschalten", 2.3, "end", farbe=GRAU)
-    svg.text(MR - 3, MU - 5.0, "USB-C und P2 VBAT frei", 2.3, "end", farbe=GRAU)
+    svg.text(MR - 3, MU - 5.0, "P2 5V und P2 VBAT frei", 2.3, "end", farbe=GRAU)
     beschr = {"P2 RX": "Modem empfängt", "P2 TX": "Modem sendet", "P2 PWR": "High = Taste gedrückt",
               "TP1 RI": "Litze anlöten", "TP2 DTR": "Litze anlöten"}
     for i, (hat, g, _, _) in enumerate(MODEM):
@@ -663,8 +680,8 @@ def schaltplan(pins):
     svg.text(ML + 3, yg + 1, "P2 GND", 2.8, fett=True, farbe=schwarz)
     svg.pfad(f"M{ML - 1.5},{yg} H294 V{yu - 1.6} a1.6,1.6 0 0 1 0,3.2 V{YG}", schwarz, 0.5)
     knoten(294, YG, schwarz)
-    pin(MR, ya, V5)
-    svg.text(MR - 3, ya + 1, "P2 5V", 2.8, "end", fett=True, farbe=V5)
+    pin(MR, yum, orange)
+    svg.text(MR - 3, yum + 1, "USB-C", 2.8, "end", fett=True, farbe=orange)
 
     # ---- unten: Hinweise, Module, Reihenfolge
     def liste(x, y, titel, punkte, breite, nummern=False):
@@ -680,18 +697,19 @@ def schaltplan(pins):
         return y
 
     svg.linie(12, 202, 408, 202, "#bdbdbd", 0.25)
-    liste(14, 209, "Alles am 8-V-Ausgang, in dieser Reihenfolge umbauen", [
+    liste(14, 209, "ESP32 über Linearregler, in dieser Reihenfolge", [
+        "Kein Schaltregler (Step-down, Buck): Damit war die Reichweite des Lesers viel kleiner. Ein Linearregler "
+        "schaltet nicht und stört deshalb nicht.",
         "Erst prüfen: Ist der ESP32 ausgegangen, müssen am 8-V-Ausgang noch gut 8 V anliegen. Sonst schaltet die "
         "ganze Platte ab und der Umbau hilft nicht.",
         "Stecker mit 2,1 mm Innenloch (einer mit 2,5 mm passt auch auf die 12-V-Buchse). Messen: höchstens 8,4 V, "
         "Plus innen. Die Buchse liefert bis 5 A, deshalb je Zweig eine Sicherung.",
-        "Wandler allein anschließen und an VOUT messen: 4,8 bis 5,2 V. Erst dann weiter.",
-        "HAT: Modem ausschalten, USB-C abziehen. 5 V und GND mit Litze 0,5 mm² direkt vom Wandler an P2, nicht "
-        "über das Steckbrett. Nie USB-C und P2 5V zugleich.",
-        "ESP32: USB-Kabel zur Platte abziehen, 5 V über die Diode an 5V0. Nie 8 V an 5V0 oder P2.",
-        "Der Mac darf dazu ans USB-C des ESP32: Die Diode verhindert, dass er Modem und Wandler speist.",
+        "Regler mit beiden Kondensatoren allein anschließen, an OUT messen: 4,8 bis 5,2 V. Erst dann weiter.",
+        "ESP32: USB-Kabel zur Platte abziehen, 5 V über die Diode an 5V0. Nie 8 V an 5V0. Der Mac darf dazu ans "
+        "USB-C: Die Diode verhindert, dass er in Regler und Leser speist.",
+        "Modem: bleibt an USB-A (Spitzen bis ca. 2 A, zu viel für den Regler). Bleibt USB-A an, wenn das Modem "
+        "aus ist? Beim Reichweitentest auch einmal abziehen.",
         "Ausschalten: erst das Modem, dann den 8-V-Stecker ziehen. Nicht laden, solange der Leser läuft.",
-        "Reichweite des Lesers mit und ohne Wandler vergleichen.",
     ], 82, True)
     svg.text(146, 209, "Anschlüsse der Lesemodule", 3.8, fett=True)
     zeilen = [["Masse", "GND", "Pin 8", "J1 Stift 1"],
@@ -726,7 +744,7 @@ def schaltplan(pins):
         "Die Web-App läuft über WLAN und braucht das Modem nicht. Es darf angeschlossen bleiben.",
     ], 100)
     svg.text(12, 291, "Pins aus der Firmware: kameratest/src/pins.h, modemtest/src/pins.h, verbindungstest/src/pins_leser.h. "
-                      "Chipleser wie in der Napfstation (Variante A), Stiftbelegung der Module laut Händler, Ausgänge der Akkuplatte laut Aufdruck, Wandler laut Pololu. "
+                      "Chipleser wie in der Napfstation (Variante A), Stiftbelegung der Module laut Händler, Ausgänge der Akkuplatte laut Aufdruck, Regler laut Datenblatt von TI. "
                       "Erzeugt mit hardware/pinbelegung_vortest.py.", 2.3, farbe=GRAU)
     return svg
 
