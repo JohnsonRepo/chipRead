@@ -399,7 +399,8 @@ class TestChip(Basis):
         c = self.chips(cookie)
         self.assertEqual([x["nummer"] for x in c], [self.A, self.B])
         self.assertAlmostEqual(c[1]["alter_s"], 290, delta=2)
-        self.assertAlmostEqual(time.time() - c[1]["zeit"], 300, delta=2)
+        self.assertAlmostEqual(time.time() - c[1]["erste"], 300, delta=2)
+        self.assertAlmostEqual(time.time() - c[1]["zeit"], 290, delta=2)   # „Zuletzt erkannt“: die letzte Lesung
         self.assertEqual(self.zustand(cookie)["ereignisse"][0]["text"],
                          "Chip gelesen: 999\u00a0000000000002 (vor 5 min, erst jetzt gemeldet)")
 
@@ -583,7 +584,8 @@ class TestLage(Basis):
         self.assertEqual(self.web("GET", "/api/buch")[0], 401)
         f = self.gekoppelt(cookie)
         stand = self.zustand(cookie)["buch"]
-        f.chip(self.A, erste_ms=60_000, letzte_ms=60_000)
+        f.chip(self.A, erste_ms=60_000, letzte_ms=60_000, sichtung=7)
+        f.chip(self.A, lesungen=5, erste_ms=60_000, letzte_ms=5_000, sichtung=7)   # Nachtrag
         f.chip(self.A)
         self.web("POST", "/api/katze", {"nummer": "999000000000009", "name": "Carlo"}, cookie)   # nie gesehen
         f.ereignis("fang", "Tür zu")
@@ -593,6 +595,7 @@ class TestLage(Basis):
         self.assertEqual([(k["nummer"], k["name"], k["ort"]) for k in b["katzen"]],
                          [(self.A, "", "Testfalle"), ("999000000000009", "Carlo", "")])
         self.assertEqual([v["art"] for v in b["verlauf"]], ["fang", "chip", "chip"])
+        self.assertAlmostEqual(b["verlauf"][2]["bis"] - b["verlauf"][2]["zeit"], 55, delta=2)
         f.anfrage_senden("/falle/bild?art=foto", b"bild", "image/jpeg")
         self.assertEqual(self.zustand(cookie)["buch"], b["buch"])   # Bilder ändern Katzen und Verlauf nicht
         self.web("POST", "/api/entkoppeln", {"id": f.id}, cookie)

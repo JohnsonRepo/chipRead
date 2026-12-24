@@ -5,7 +5,7 @@
 
 import {
   $, Abgemeldet, api, chipNummer, einstellung, el, fehlerZeigen, fragen, gross, jetzt, kopieren, melden, neuBauen, pause,
-  setzen, tagText, uhrStellen, uhrText, vorText, wannText, zeichen,
+  setzen, tagText, uhrStellen, uhrText, vonBisText, vorText, wannText, zeichen,
 } from "./basis.js";
 import { technikZeichnen } from "./technik.js";
 
@@ -570,7 +570,7 @@ function verlaufZeichnen() {
       if (t !== tag) teile.push(el("h2", "tag", gross(tag = t)));
       const ort = mehrere ? `, ${v.ort}` : "";
       if (v.art === "chip") {
-        teile.push(katzenReihe(v, `${uhrText(v.zeit)}${ort}${v.test ? " (Test)" : ""}`, " war da"));
+        teile.push(katzenReihe(v, `${vonBisText(v.zeit, v.bis)}${ort}${v.test ? " (Test)" : ""}`, " war da"));
       } else {
         const ende = !v.ende ? "noch nicht geleert" : `leer seit ${tagText(v.ende) === t ? "" : `${tagText(v.ende)}, `}${uhrText(v.ende)}`;
         teile.push(el("div", "reihe fang", zeichen("falle"),

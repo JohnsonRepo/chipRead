@@ -48,7 +48,7 @@ Die Web-App ist für Vereinsmitglieder gedacht, die sich mit der Technik nicht a
 |---|---|
 | **Falle** | Oben in einem Satz, wie es der Falle geht (Tabelle unten). Darunter der Blick in die Falle (Livebild oder Foto), die zuletzt erkannte Katze und Akku, Tür, Schalter und Empfang in Worten. Bei mehreren Fallen wählt man oben eine aus. |
 | **Katzen** | Alle Katzen, deren Chip gelesen wurde, die letzte zuerst. Antippen: Name geben, Nummer kopieren, Hinweis auf TASSO und FINDEFIX. Der Name gilt für alle Fallen. |
-| **Verlauf** | Fänge und Chiplesungen nach Tagen |
+| **Verlauf** | Fänge und Chiplesungen nach Tagen. Wird ein Chip mit weniger als 30 s Pause wieder gelesen, ist das ein Eintrag mit „von … bis“. Wie oft gelesen wurde und die genaue Zeit stehen unter **Hilfe → Technik → Letzte Chiplesungen** |
 | **Hilfe** | Falle aufstellen, was bei einem Fang zu tun ist, was der Chip sagt, keine Verbindung, Symbol auf dem Startbildschirm, Handy abmelden |
 
 **Lage der Falle.** Der Server leitet sie her (`_lage()` in `fallenserver.py`), die Web-App zeigt sie mit Farbe, Zeichen und Text:

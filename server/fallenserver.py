@@ -769,7 +769,7 @@ class Zentrale:
                 k = katzen.setdefault(n, {"nummer": n, "name": "", "zuletzt": None, "ort": ""})
                 if k["zuletzt"] is None or c["letzte"] >= k["zuletzt"]:
                     k.update(zuletzt=c["letzte"], ort=ort(c["falle"]))
-                verlauf.append({"art": "chip", "zeit": c["erste"], "ort": ort(c["falle"]), "nummer": n,
+                verlauf.append({"art": "chip", "zeit": c["erste"], "bis": c["letzte"], "ort": ort(c["falle"]), "nummer": n,
                                 "name": namen.get(n, ""), "test": c["test"]})
             for x in self.speicher.daten["faenge"]:
                 verlauf.append({"art": "fang", "zeit": x["zeit"], "ort": ort(x["falle"]), "text": x["text"],
@@ -869,8 +869,9 @@ class Zentrale:
                     "bild": {"nr": f.bild_nr, "alter_s": round(jetzt - f.bild_zeit, 1) if f.bild_zeit else None,
                              "zeit": f.bild_zeit or None, "art": f.bild_art, "kb": round(len(f.bild) / 1000, 1)},
                     "befehle": list(reversed(befehle)),
-                    "chips": [{"nummer": c["nummer"], "name": katzen.get(c["nummer"], ""), "zeit": c["erste"],
-                               "alter_s": round(max(0, jetzt - c["letzte"]), 1), "lesungen": c["lesungen"],
+                    "chips": [{"nummer": c["nummer"], "name": katzen.get(c["nummer"], ""), "erste": c["erste"],
+                               "zeit": c["letzte"], "alter_s": round(max(0, jetzt - c["letzte"]), 1),
+                               "lesungen": c["lesungen"],
                                "tier": c["tier"], "test": c["test"]}
                               for c in sorted(chips.get(f.id, []), key=lambda c: c["letzte"],
                                               reverse=True)[:CHIPS_JE_FALLE]],
