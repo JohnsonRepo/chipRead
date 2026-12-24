@@ -11,6 +11,7 @@ Plan in [`docs/15`](../../docs/15-steuerplatine.md#verbindung-zur-falle-stufe-1-
 - Das Modem (A7670E-HAT) ist der Ersatzweg ohne WLAN, siehe unten. Ohne Modem geht alles andere trotzdem. Pins aus [`../modemtest/src/pins.h`](../modemtest/src/pins.h).
 - Der Taster **BOOT** des Boards meldet einen Fang (Test des Alarms).
 - Der Chipleser ist optional, siehe unten.
+- Ersatz für das Waveshare-Board ist ein ideaspark ESP32 mit anderen Pins und ohne Kamera, siehe „Ersatzboard ideaspark“.
 
 ## Chipleser FK-134H
 
@@ -19,7 +20,7 @@ Das gekaufte Lesemodul ist der Übergang, bis die Steuerplatine mit dem EM4095 d
 | Lesemodul | FK-134H | ZC-134 | nach | Hinweis |
 |---|---|---|---|---|
 | GND | Pin 8 | J1 Stift 1 | GND-Schiene, dazu Akku − | gemeinsame Masse, sonst kommt kein Signal an |
-| VCC (5–9 V) | Pin 9 | J1 Stift 2 | 8-V-Ausgang der NP-F-Platte (Stecker 5,5 × 2,1 mm) über Schalter und Sicherung 0,5 A, oder 9-V-Block | nie der 12-V-Ausgang, kein Wandler, nicht die 5 V des Boards. ESP32 und Modem können am selben Akku hängen ([docs/15](../../docs/15-steuerplatine.md#vortest-auf-dem-steckbrett-seit-10122026), „Ein Akku für alles“) |
+| VCC (5–9 V) | Pin 9 | J1 Stift 2 | 8-V-Ausgang der NP-F-Platte (Stecker 5,5 × 2,1 mm) über Schalter und Sicherung 0,5 A, oder 9-V-Block | nie der 12-V-Ausgang, kein Wandler, nicht die 5 V des Boards. Der ESP32 hängt am selben Ausgang über einen Linearregler, nie über einen Schaltregler (der kostet viel Reichweite), das Modem an USB-A ([docs/15](../../docs/15-steuerplatine.md#vortest-auf-dem-steckbrett-seit-10122026), „Ein Akku für alles“) |
 | TXD | Pin 5 | J1 Stift 4 | BAT85: Ring (Kathode) an TXD, andere Seite an GPIO 12. Dazu 10 kΩ von GPIO 12 nach 3V3 | **nie direkt**: TXD liegt in Ruhe bei ca. 4,5–4,7 V, der ESP32 verträgt 3,6 V |
 
 Die Nummern der beiden Module nicht verwechseln: 8 V auf Pin 2 (Antenne) können das FK-134H zerstören. Am FK-134H gehören dazu die Antenne an Pin 1 und 2, 2,2 nF und der Trimmer bis 120 pF parallel von Pin 2 nach Pin 8, 10 Ω vor Pin 9 und 1000 µF an Pin 9/8 ([docs/12](../../docs/12-napfstation.md#kondensatoren-einlöten)).
@@ -36,6 +37,33 @@ Die Nummern der beiden Module nicht verwechseln: 8 V auf Pin 2 (Antenne) können
 **Leser und Kamera gleichzeitig:** Das Lesemodul sendet, solange es Strom hat. Für die Falle gilt: Livebild und Chiplesen nie gleichzeitig. Am Steckbrett geht beides zugleich, das ist zum Vergleichen gedacht (Bild und Reichweite mit und ohne den anderen).
 
 Mit dem EM4095 ändert sich nur `src/leser.cpp` (Auswertung von DEMOD_OUT im ESP32), alles andere bleibt. Bis dahin hält die Firmware auf der Platine den EM4095 aus und erwartet ein fertiges Modul an J10 (Lötbrücke JP1 auf 2-3).
+
+## Ersatzboard ideaspark
+
+Seit 24.12.2026, weil das Waveshare-Board nicht mehr startet ([`docs/06`](../../docs/06-testplan.md), Protokoll). Das ideaspark ESP32 (ESP-WROOM-32, 0,96″-OLED, Micro-USB) hat kein PSRAM: **kein Livebild und kein Foto**. WLAN, Server, Chipleser, Modem, Fang per Taster BOOT und Updates sind eingebaut. Die Firmware ist gebaut, am Board aber noch nicht gelaufen. Das Display bleibt dunkel, diese Firmware benutzt es nicht.
+
+**Die Kabel des Waveshare-Boards nicht einfach übernehmen, die Pins sind andere:**
+
+| Signal | Waveshare | ideaspark (Aufdruck) | warum |
+|---|---|---|---|
+| TXD des Lesers, über BAT85 und 10 kΩ nach 3V3 | GPIO 12 | **D26** | GPIO 12 legt beim älteren ESP32 die Spannung des Flash fest. Liegt dort beim Einschalten High, startet das Board nicht |
+| Modem, P2 RX, über 1 kΩ | GPIO 16 | TX2 (GPIO 17) | wie aufgedruckt |
+| Modem, P2 TX, über 1 kΩ | GPIO 17 | RX2 (GPIO 16) | wie aufgedruckt |
+| Modem RI, über 1 kΩ | GPIO 9 | D27 | GPIO 6–11 hängen hier am Flash |
+| Modem DTR, über 1 kΩ | GPIO 10 | D32 | wie oben |
+| Modem PWR, über 1 kΩ | GPIO 11 | D33 | wie oben |
+
+1. Das Board zuerst **allein** an den Mac stecken, ohne ein Kabel vom Steckbrett.
+2. Auf dem Board kann noch die Firmware vom Prüfstand oder der Napfstation liegen, samt gespeicherter Besuche. Vor dem Flashen sichern (Port mit `ls /dev/cu.usbserial*` nachsehen):
+
+   ```bash
+   /opt/homebrew/opt/platformio/libexec/bin/python ~/.platformio/packages/tool-esptoolpy/esptool.py --chip esp32 --port /dev/cu.usbserial-XXXX --baud 460800 read_flash 0 0x400000 ideaspark-sicherung.bin
+   ```
+
+   Die Sicherung enthält ein gespeichertes WLAN-Passwort im Klartext: nicht ins Repo legen.
+3. `pio run -e ideaspark -t upload`, dann WLAN einrichten (unten, mit dem Port des ideaspark), `server https://<Name>` und neu koppeln. Der Server führt es als neue Falle.
+4. Erst dann den Leser: GND verbinden, seinen Strom einschalten, zwischen Diode und 10 kΩ gegen GND messen. Bei höchstens 3,3 V an D26 stecken.
+5. Strom für das Board nur über Micro-USB. An VIN nie mehr als 5 V und nie zugleich mit USB.
 
 ## Ersatzweg SMS: kein WLAN, dann das Modem
 
@@ -100,7 +128,7 @@ pio run -e vortest -t upload
 
 - Hochladen über den nativen USB-Port (303A:1001). Die Konsole läuft über den CH343: `pio device monitor -e vortest`, in diesem Ordner starten.
 - Die Firmware gibt getippte Zeichen nicht zurück, der Monitor zeigt sie selbst an (`monitor_echo`).
-- Für die Platine `-e platine`, dort läuft die Konsole über USB-CDC.
+- Für die Platine `-e platine`, dort läuft die Konsole über USB-CDC. Für das Ersatzboard `-e ideaspark`, Hochladen und Konsole über seinen einen USB-Port.
 - Ab 1.2.0 hat der Flash zwei Programmplätze (`default_8MB.csv`). WLAN-Daten und Kopplung liegen an derselben Stelle wie in 1.0 und 1.1 und sollten beim Flashen bleiben.
 - Tests ohne Hardware: `pio test -e native` (89 Tests: HTTP, Adressen und Textformat in `lib/verbindung`, Chipsichtungen in `lib/sichtungen`, Firmware-Pakete in `lib/firmwarepaket`, SMS und Internet des Modems gegen einen Nachbau in `lib/modemsms`, Umschalten und SMS-Texte in `lib/smsweg`). Der Parser des Lesemoduls kommt aus `../tischtest/lib/fdxb`.
 

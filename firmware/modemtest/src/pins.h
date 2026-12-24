@@ -37,6 +37,20 @@
 #define EXP_MODEM_DTR 3       // P03, R37 1 kOhm, J5 Pin 9
 #define PIN_LED_RGB -1
 
+#elif defined(PINS_IDEASPARK)
+
+// ideaspark ESP32 (ESP-WROOM-32), nur für den Verbindungstest als Ersatz für das Waveshare-Board
+// (24.12.2026). Andere Pins als dort: GPIO 6-11 hängen hier am Flash, der Aufdruck RX2/TX2 ist GPIO 16/17.
+#define PINS_NAME "ideaspark ESP32 (ohne Kamera)"
+#define PIN_MODEM_TX 17       // Aufdruck TX2, an P2 RX (Modem empfängt), über 1 kOhm
+#define PIN_MODEM_RX 16       // Aufdruck RX2, von P2 TX (Modem sendet), über 1 kOhm
+#define PIN_MODEM_RI 27       // von TP1 (RI), über 1 kOhm
+#define PIN_MODEM_RI_MODUS INPUT_PULLUP  // hält RI High, solange TP1 nicht angelötet ist
+#define PIN_MODEM_DTR 32      // an TP2 (DTR), über 1 kOhm
+#define PIN_MODEM_PWR 33      // an P2 PWR, über 1 kOhm. High = Taste gedrückt
+#define PIN_MODEM_EN -1       // 5 V kommen vom eigenen Netzteil des HATs
+#define PIN_LED_RGB -1
+
 #else
-#error "In platformio.ini PINS_VORTEST oder PINS_PLATINE setzen"
+#error "In platformio.ini PINS_VORTEST, PINS_PLATINE oder PINS_IDEASPARK setzen"
 #endif

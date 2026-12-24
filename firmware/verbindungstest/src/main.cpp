@@ -47,8 +47,8 @@
 #include "../../kameratest/src/pins.h"
 #include "../../modemtest/src/pins.h"
 
-#if defined(PINS_VORTEST)
-#define PIN_TASTER 0  // BOOT-Taster des Waveshare-Boards, gedrückt = Low
+#if defined(PINS_VORTEST) || defined(PINS_IDEASPARK)
+#define PIN_TASTER 0  // BOOT-Taster auf dem Board, gedrückt = Low
 #else
 #define PIN_TASTER -1
 #endif
@@ -1575,7 +1575,9 @@ void setup() {
   if (fernupdate::probelauf())
     zeile("Update: Probelauf. Antwortet der Server nicht in %lu min, startet wieder die alte Firmware.",
           (unsigned long)(fernupdate::PROBE_MS / 60000));
+#if PIN_XCLK >= 0
   if (!psramFound()) zeile("Kein PSRAM gefunden: Kamera und JPEG brauchen es. Env in platformio.ini prüfen.");
+#endif
   if (kamera::starten(false)) zeile("Kamera: %s, 320 × 240", kamera::sensor());
   else zeile("Kamera: %s. Ohne Kamera gehen Ping, Auslösen und Ereignisse trotzdem.", kamera::sensor());
 

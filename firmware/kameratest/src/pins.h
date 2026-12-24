@@ -51,8 +51,32 @@
 #define PIN_KAMERA_EIN 8  // High: Q10/Q9 schalten CAM_3V3, dazu die LDOs der FPC-Kamera
 #define PIN_LED_RGB -1
 
+#elif defined(PINS_IDEASPARK)
+
+// ideaspark ESP32 (ESP-WROOM-32) mit 0,96"-OLED, nur für den Verbindungstest als Ersatz für das
+// Waveshare-Board (24.12.2026). Es hat kein PSRAM, deshalb keine Kamera: überall -1.
+#define PINS_NAME "ideaspark ESP32 (ohne Kamera)"
+#define PIN_SIOD -1
+#define PIN_SIOC -1
+#define PIN_VSYNC -1
+#define PIN_HREF -1
+#define PIN_PCLK -1
+#define PIN_XCLK -1
+#define PIN_D7 -1
+#define PIN_D6 -1
+#define PIN_D5 -1
+#define PIN_D4 -1
+#define PIN_D3 -1
+#define PIN_D2 -1
+#define PIN_D1 -1
+#define PIN_D0 -1
+#define PIN_RESET -1
+#define PIN_PWDN -1
+#define PIN_KAMERA_EIN -1
+#define PIN_LED_RGB -1
+
 #else
-#error "In platformio.ini PINS_VORTEST oder PINS_PLATINE setzen"
+#error "In platformio.ini PINS_VORTEST, PINS_PLATINE oder PINS_IDEASPARK setzen"
 #endif
 
 // Startwert für XCLK. Der OV7670 verträgt 10–48 MHz. Lange Dupont-Kabel mögen es langsam,

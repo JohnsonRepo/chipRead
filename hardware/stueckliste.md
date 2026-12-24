@@ -1,6 +1,6 @@
 # Stückliste Eigenbau-Falle (Kastenfalle)
 
-Stand 05.11.2026, Eingangsspule und Gehäuseteile aktualisiert am 02.12.2026 (CAD Rev. 23), Napfspule am Futternapf am 04.12.2026 (CAD Rev. 28, Wickelrahmen Rev. 29, Spulennuten in Boden und Oberholmen Rev. 30, Wickelrahmen in zwei Lagen Rev. 32, Wickelkanal tiefer Rev. 33, Abdeckstreifen Rev. 34, Steckverbindungen Rev. 37, verschraubte Stöße am Wickelrahmen Rev. 38 am 16.12.2026, Schrauben M3 × 12 Rev. 39 am 16.12.2026, Birke-Multiplex 18 mm, Schrauben an allen vier Seiten des Wickelrahmens Rev. 42 am 18.12.2026, Epoxid über der Wicklung als Variante mit Rahmenstützen und Zuleitung LiYY 2 × 0,25 am 19.12.2026). Alle Teile für eine Falle, passend zum Schaltplan [`schaltplan.svg`](schaltplan.svg), zu [`docs/10`](../docs/10-schaltung.md) und zum CAD-Modell [`cad/Kastenfalle`](../cad/README.md#kastenfalle) (Rev. 12). Bezeichnungen wie Q4 oder R5 stehen so im Schaltplan. Holz, Polycarbonat und die Druckteile der Mechanik stehen in der Zuschnittliste von [`docs/07`](../docs/07-kastenfalle.md#zuschnittliste-standardparameter).
+Stand 05.11.2026, Eingangsspule und Gehäuseteile aktualisiert am 02.12.2026 (CAD Rev. 23), Napfspule am Futternapf am 04.12.2026 (CAD Rev. 28, Wickelrahmen Rev. 29, Spulennuten in Boden und Oberholmen Rev. 30, Wickelrahmen in zwei Lagen Rev. 32, Wickelkanal tiefer Rev. 33, Abdeckstreifen Rev. 34, Steckverbindungen Rev. 37, verschraubte Stöße am Wickelrahmen Rev. 38 am 16.12.2026, Schrauben M3 × 12 Rev. 39 am 16.12.2026, Birke-Multiplex 18 mm, Schrauben an allen vier Seiten des Wickelrahmens Rev. 42 am 18.12.2026, Epoxid über der Wicklung als Variante mit Rahmenstützen und Zuleitung LiYY 2 × 0,25 am 19.12.2026). Alle Teile für eine Falle, passend zum Schaltplan [`schaltplan.svg`](schaltplan.svg), zu [`docs/10`](../docs/10-schaltung.md) und zum CAD-Modell [`cad/Kastenfalle`](../cad/README.md#kastenfalle) (Rev. 12). Stromversorgung des Vortests mit Linearregler für den ESP32 am 24.12.2026. Bezeichnungen wie Q4 oder R5 stehen so im Schaltplan. Holz, Polycarbonat und die Druckteile der Mechanik stehen in der Zuschnittliste von [`docs/07`](../docs/07-kastenfalle.md#zuschnittliste-standardparameter).
 
 Status: **vorhanden**, **bestellt**, **kaufen**, **drucken** (Bambu A1, PETG oder ASA), **optional**. Kleinteile wie Transistoren, Widerstände und LEDs lieber in 5er- oder 10er-Packungen kaufen, als Reserve.
 
@@ -137,6 +137,22 @@ Gedruckt nach dem CAD-Modell [`cad/Kastenfalle`](../cad/README.md#kastenfalle) a
 | nach Bedarf | Halter für den Reedkontakt | **drucken**, Lage noch offen |
 | 1 | Aufkleber mit den vier Bedienschritten und der Nummer der Falle | drucken oder laminieren, auf den Deckel |
 
+### Stromversorgung im Vortest: Linearregler für den ESP32 (24.12.2026)
+
+Der ESP32 ging am Akku immer wieder aus, vermutlich schaltet der USB-Ausgang der Akkuplatte bei zu kleinem Strom ab ([15](../docs/15-steuerplatine.md#vortest-auf-dem-steckbrett-seit-10122026), „Ein Akku für alles“). Er bekommt seine 5 V deshalb aus dem 8-V-Ausgang über einen Linearregler, Schaltplan [`schaltplan_vortest.svg`](schaltplan_vortest.svg). **Kein Schaltregler (Step-down, Buck):** Damit war die Reichweite des Chiplesers viel kleiner. Das Modem bleibt an USB-A. **Vor dem Kaufen prüfen:** Ist der ESP32 ausgegangen, müssen am 8-V-Ausgang noch gut 8 V anliegen ([06](../docs/06-testplan.md), Schritt 39).
+
+| Menge | Teil | Status, Hinweis |
+|---|---|---|
+| 1 (+1 Reserve) | Linearregler LM2940T-5.0 (bis −40 °C) oder LM2940CT-5.0 (ab 0 °C), TO-220 | **kaufen**. 1 A, 0,11 V Spannungsabfall bei 100 mA (Datenblatt). Zum Ausprobieren geht ein L7805, er braucht aber ca. 7 V am Eingang |
+| 1 | Aufsteckkühlkörper für TO-220, höchstens ca. 20 K/W | **kaufen**. Fahne = GND, darf also GND berühren, sonst nichts |
+| 1 | Folienkondensator 0,47 µF, ab 16 V | **kaufen**, von IN nach GND direkt am Regler |
+| 1 | Elko 100 µF, ab 16 V, ESR 0,1–1 Ω | **kaufen**, von OUT nach GND direkt am Regler. Pflicht, sonst kann der Regler schwingen (mindestens 22 µF). Kein Keramikkondensator |
+| 1 (+1 Reserve) | Schottky-Diode 1N5822, bedrahtet (1N5819 oder SB540 gehen auch) | **kaufen**. Zwischen Regler und Pin 5V0, Ring zum ESP32. Ohne sie speist der Mac über das USB-Kabel rückwärts in Regler und Leser |
+| 1 (+2 Reserve) | Sicherung 1 A mit fliegendem Halter (Feinsicherung 5 × 20 mm, träge) | **kaufen**, in die Leitung 8 V + zum Regler. Der Chipleser behält seine eigene Sicherung 0,5 A |
+| 2 | Verbindungsklemme, 3-polig (z. B. Wago 221-413) | **kaufen**, teilt 8 V + und GND des einen DC-Steckers (5,5 × 2,1 mm) auf Leser und Regler auf |
+| je ca. 0,5 m | Litze 0,25–0,5 mm², rot und schwarz | vom Stecker zum Regler und weiter zum Steckbrett |
+| optional, 5 | Widerstand 220 Ω, 0,25 W | nur als Übergang, bis der Regler da ist: alle fünf parallel von 5V0 nach GND, ca. 100 mA zusätzlich, damit der USB-Ausgang vielleicht anbleibt. Werden warm. Vor dem Umbau entfernen |
+
 ### Testbox für den Vortest (Rev. 40)
 
 Bis die Steuerplatine da ist, steht an der Stelle des Elektronikgehäuses die Testbox ([07](../docs/07-kastenfalle.md#testbox-für-den-vortest-rev-40)). Vorhanden: Akkuplatte NP-F mit NP-F750, Waveshare ESP32-S3-DEV-KIT-N8R8, A7670E Cat-1/GNSS HAT, OV7670, ZC-134, Steckbrett. Die Gewindeeinsätze und Schrauben oben (Deckel, Kamerahaube, Füße) gelten mit den Mengen hier.
@@ -152,7 +168,8 @@ Bis die Steuerplatine da ist, steht an der Stelle des Elektronikgehäuses die Te
 | 3 + 1 | Kabelverschraubungen M12 / Druckausgleichselement M12 | **kaufen**. Napfspule und rechte Lichtschranken (rechte Stirnseite), linke Lichtschranken (Boden), Druckausgleich (Boden) |
 | 2 / 2 | Spax 4 × 40 (A2, seit Rev. 42) / 4 × 16 | **kaufen**, wie beim Gehäuse |
 | 1 / 1 | Neodym-Magnet 6 × 3 mm / Scharnierstift Edelstahl Ø 3 × 81 mm | **kaufen**, Klappe (wie beim Gehäuse, Stab ablängen und entgraten) |
-| je 1 | Kabel USB-C auf USB-C (ESP32), USB-A auf USB-C (HAT, mindestens 2 A), Stecker für den 8-V-Ausgang mit Litze und Sicherung 0,5 A (ZC-134) | **kaufen** bzw. vorhanden. Möglichst kurz, gewinkelt, wo der Platz knapp ist (8 V unten nur 12 mm) |
+| 1 | Stecker für den 8-V-Ausgang (5,5 × 2,1 mm) mit Litze, für Leser (Sicherung 0,5 A) und Linearregler (Sicherung 1 A) | **kaufen** bzw. vorhanden. Möglichst kurz, gewinkelt, wo der Platz knapp ist (unten nur 12 mm). Für den Regler mit Kühlkörper ist im Modell der Testbox noch kein Platz vorgesehen |
+| 1 | Kabel USB-A auf USB-C (HAT, mindestens 2 A) | **kaufen** bzw. vorhanden. Das USB-C-Kabel zum ESP32 entfällt mit dem Linearregler (oben) |
 | 1 / 1 | BAT85 und 10 kΩ | TXD des ZC-134 (5 V) an den GPIO des ESP32, wie an der Napfstation (Variante A) |
 
 ## Falle und Antennen
