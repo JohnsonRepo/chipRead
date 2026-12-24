@@ -320,26 +320,30 @@ Kamera und Modem lassen sich prüfen, bevor die Platinen da sind. Vorhanden (Ang
   | P2 PWR (später) | über 1 kΩ an GPIO 11, nie direkt (R28 ist 0 Ω), High heißt Taste gedrückt |
   | TP1 RI (später, Litze anlöten) | über 1 kΩ an GPIO 9 |
   | TP2 DTR (später, Litze anlöten) | über 1 kΩ an GPIO 10 |
-  | P2 5V, P2 VBAT | frei (Strom über USB-C) |
-  | USB-C | USB-A der Akkuplatte (siehe „Ein Akku für alles“) oder USB-Netzteil 5 V, mindestens 2 A, nie vom Board |
+  | P2 5V | 5-V-Wandler (seit 24.12.2026, siehe „Ein Akku für alles“), dann USB-C frei lassen |
+  | P2 VBAT | frei |
+  | USB-C | nur ohne Wandler: USB-Netzteil 5 V, mindestens 2 A, nie vom Board und nie zugleich mit P2 5V |
 
   Mit dem SIM7600E-HAT: Pins am Board gleich, am HAT die Leiste H1 statt P2, PWR an Pi-Leiste Pin 31 (D6) mit PWR-Jumper auf PWR–D6, UART-Jumper ab (siehe „Modem“).
 - **Chipleser: gekauftes Modul am Board** (seit 16.12.2026, Entscheidung des Entwicklers: Übergang, bis PCBWay die Platine liefert). Seit 23.12.2026 das **FK-134H** statt des ZC-134: Es funktioniert laut Entwickler mit der neuen Antenne viel besser. Pin 5 TXD, Pin 8 GND, Pin 9 VCC, Schwingkreis mit 2,2 nF und Trimmer von Pin 2 nach Pin 8 ([12](12-napfstation.md#kondensatoren-einlöten)), das ZC-134 bleibt Ersatz. TXD über eine BAT85 (Kathode an TXD) an **GPIO 12**, dazu 10 kΩ von GPIO 12 nach 3V3, also Variante A der Napfstation. Versorgung aus dem 8-V-Ausgang der NP-F-Platte (oder einem 9-V-Block, nie 12 V), Massen verbunden. GPIO 12 ist auch auf der Platine `LESER_RX`. Schaltplan: [`hardware/schaltplan_vortest.svg`](../hardware/schaltplan_vortest.svg), Anleitung in der [README des Verbindungstests](../firmware/verbindungstest/README.md#chipleser-fk-134h).
-- **Ein Akku für alles** (17.12.2026, Frage des Entwicklers): Ein NP-F-Akku mit Akkuplatte versorgt ESP32, Modem und Chipleser. Nie Plus verschiedener Ausgänge verbinden, gemeinsam ist nur GND. Ausgänge laut Aufdruck der Platte (Foto, nicht nachgemessen):
+- **Ein Akku für alles** (17.12.2026, Frage des Entwicklers; seit 24.12.2026 ist der Umbau auf den 8-V-Ausgang geplant, noch nicht gebaut): Ein NP-F-Akku mit Akkuplatte versorgt ESP32, Modem und Chipleser. Nie Plus verschiedener Ausgänge verbinden. Ausgänge laut Aufdruck der Platte (Foto, nicht nachgemessen):
 
   | Ausgang der Platte | laut Aufdruck | für |
   |---|---|---|
-  | USB-C (PD, auch Eingang zum Laden) | 5 V 3 A, 9 V 2 A, 12 V 2 A | ESP32-Board mit Kamera |
-  | USB-A (QC) | 5 V 2,6 A, 9 V 2 A | Modem-HAT, Kabel A auf C |
-  | DC 5521 (Stecker 5,5 × 2,1 mm) | 8 V 5 A (gemessen 8,3 V mit vollem Akku, 26.11.2026) | Chipleser, über Schalter und Sicherung 0,5 A |
+  | USB-C (PD, auch Eingang zum Laden) | 5 V 3 A, 9 V 2 A, 12 V 2 A | frei, nur zum Laden (bis 24.12.2026 ESP32-Board mit Kamera) |
+  | USB-A (QC) | 5 V 2,6 A, 9 V 2 A | frei (bis 24.12.2026 Modem-HAT) |
+  | DC 5521 (Stecker 5,5 × 2,1 mm) | 8 V 5 A (gemessen 8,3 V mit vollem Akku, 26.11.2026) | Chipleser über Schalter und Sicherung 0,5 A, **5-V-Wandler für ESP32 und Modem über Sicherung 3 A** |
   | DC 5525 (Stecker 5,5 × 2,5 mm) | 12 V 2 A | **frei lassen, abkleben** |
 
   - Ein Stecker mit 2,1 mm Innenloch passt normalerweise nicht auf die 12-V-Buchse, einer mit 2,5 mm passt auf beide. Vor dem Anschließen Spannung (höchstens 8,4 V) und Polung am Stecker messen.
-  - USB-A und USB-C geben mehr als 5 V nur aus, wenn ein Gerät es anfordert. Beim ersten Mal an P2 5V des HATs nachmessen, ein Ladekabel ohne Datenadern schließt es dort aus.
-  - Vor dem Verbinden messen, ob zwischen 8 V − und GND des ESP32 ca. 0 V liegen.
-  - Das ESP32-Board hat nur eine USB-Buchse: zum Flashen und für die Konsole an den Mac umstecken. Updates über den Server gehen auch am Akku.
+  - **Warum nicht mehr über USB (24.12.2026):** Der Entwickler meldet, dass der ESP32 am Akku immer wieder ausgeht. Vermutlich schaltet der USB-Ausgang der Platte ab, wenn zu wenig Strom fließt, wie bei einer Powerbank ([10](10-schaltung.md): oft unter 50–200 mA; das Board braucht geschätzt ca. 100 mA). Die Schutzschaltung im Akku trennt dagegen bei leerem Akku oder zu hohem Strom. Noch nicht nachgemessen (`docs/06` Schritt 39). Am USB-A-Ausgang droht dasselbe: Im WLAN ist das Modem aus und zieht fast nichts, der Ersatzweg bekäme dann keinen Strom.
+  - **5-V-Wandler:** Pololu D36V28F5 (Eingang 5,3–50 V, ca. 3 A, Eigenverbrauch 2–3 mA, Herstellerangaben), Zweig vor der Sicherung des Lesers mit eigener Sicherung 3 A. 5 V und GND gehen mit Litze 0,5 mm² direkt an P2 des HATs (dort 1000 µF low ESR), nicht über das Steckbrett, das Modem zieht Spitzen bis ca. 2 A. EN und PG bleiben frei.
+  - **ESP32 über eine Diode 1N5822 an Pin 5V0** (links 21). Laut Schaltplan von Waveshare liegt 5V0 hinter der Diode der USB-Buchse (D1, B5819WS) direkt am Eingang des 3,3-V-Reglers. Der Wandler kann also nicht in den Mac zurückspeisen, der Mac ohne die 1N5822 aber über 5V0 in Modem und Wandler. Mit ihr darf der Mac jederzeit zum Flashen und für die Konsole stecken, auch bei ausgeschaltetem Akku. **Nie 8 V an 5V0 oder P2.**
+  - Vor dem Anschließen den Wandler allein messen: 4,8–5,2 V. Reihenfolge des Umbaus auf dem [Schaltplan](../hardware/schaltplan_vortest.svg), Teile in der [Stückliste](../hardware/stueckliste.md#stromversorgung-im-vortest-5-v-wandler-am-8-v-ausgang-24122026).
+  - Übergang, bis der Wandler da ist: ESP32 weiter an USB-C der Platte, dazu fünf Widerstände 220 Ω (0,25 W) parallel von 5V0 nach GND, ca. 100 mA zusätzlich. Ob das reicht, hängt von der Platte ab. Vor dem Umbau entfernen.
+  - Der Wandler ist ein Schaltregler: nie in die Leitung des Lesers, mindestens 30 cm weg von der Antenne (Schätzwert), Reichweite mit und ohne Wandler vergleichen.
   - Der Entwickler nennt zwei 8-V-Anschlüsse, auf dem Aufdruck steht nur einer mit 8 V und eine Zeile „Battery Capacity: 8.4V“. Den zweiten vor der Benutzung messen.
-  - Offen: Reichweite mit den USB-Wandlern in der Platte gegen den Leser allein, Laufzeit (geschätzt 5–8 h mit einem NP-F750), ob der USB-A-Ausgang die Stromspitzen des Modems schafft (`docs/06` Schritt 30).
+  - Offen: Bleibt der 8-V-Ausgang an, wenn USB abschaltet (sonst hilft der Umbau nicht), Reichweite mit dem Wandler gegen den Leser allein, Laufzeit (geschätzt 5–8 h mit einem NP-F750), Stromspitzen des Modems (`docs/06` Schritte 30 und 39).
 - Kamera, Modem und Chipleser nutzen verschiedene Pins und können gleichzeitig angeschlossen sein. Das Lesemodul sendet, solange es Strom hat. Ob sein Feld Kamera oder Reichweite stört, ist zu messen (`docs/06` Schritt 30).
 - Messen und in `docs/06` eintragen (Kamera Schritt 26, Modem Schritt 27): Sensor erkannt, Leitungstest, Testbild, IR-Sperrfilter im Objektiv (Test mit der Fernbedienung), Bild mit dem 1,8-mm-Objektiv, höchster Pixeltakt ohne Fehler. Beim Modem Netz und Band (`AT+CPSI?`), Empfang (`AT+CSQ`), SMS senden und empfangen. Mit dem A7670E-HAT (oder SIM7600E-HAT): Strom am 5-V-Eingang in Bereitschaft (eingebucht, `AT+CSCLK=1`, DTR High; dafür 5 V über das Multimeter an P2 statt über USB-C), RI bei SMS und Anruf, Ein- und Ausschalten über PWR (am (B) misst man Pi und HAT nur zusammen).
 

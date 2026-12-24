@@ -2,7 +2,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 297 210" font-family="Helvetica, Arial, sans-serif">
 <rect width="297" height="210" fill="#ffffff"/>
 <text x="10.00" y="12.00" font-size="6" text-anchor="start" font-weight="bold" fill="#212121">Vortest am Steckbrett: Pinbelegung</text>
-<text x="287.00" y="12.00" font-size="2.4" text-anchor="end" fill="#757575">Stand 23.12.2026</text>
+<text x="287.00" y="12.00" font-size="2.4" text-anchor="end" fill="#757575">Stand 24.12.2026</text>
 <text x="10.00" y="18.00" font-size="2.8" text-anchor="start" fill="#757575">Waveshare ESP32-S3-DEV-KIT-N8R8 von oben (Antenne oben, USB-C unten) · Kamera OV7670 ohne FIFO · Modem A7670E Cat-1/GNSS HAT · Chipleser FK-134H</text>
 <rect x="58.00" y="25.00" width="46.00" height="165.00" rx="2.5" fill="#f7f7f2" stroke="#616161" stroke-width="0.35"/>
 <rect x="66.00" y="27.00" width="30.00" height="9.00" rx="1" fill="#e6e6e6" stroke="#9e9e9e" stroke-width="0.25"/>
@@ -115,12 +115,12 @@
 <rect x="59.90" y="166.60" width="3.20" height="3.20" rx="0" fill="#ffffff" stroke="#9e9e9e" stroke-width="0.35"/>
 <text x="64.10" y="168.90" font-size="1.9" text-anchor="start" fill="#9e9e9e">20</text>
 <text x="67.50" y="169.05" font-size="2.4" text-anchor="start" fill="#212121">GPIO14</text>
-<rect x="59.90" y="173.40" width="3.20" height="3.20" rx="0" fill="#f3f3f3" stroke="#9e9e9e" stroke-width="0.35"/>
+<rect x="59.90" y="173.40" width="3.20" height="3.20" rx="0" fill="#fff5d6" stroke="#9e7700" stroke-width="0.35"/>
 <text x="64.10" y="175.70" font-size="1.9" text-anchor="start" fill="#9e9e9e">21</text>
-<text x="67.50" y="175.85" font-size="2.4" text-anchor="start" fill="#757575">5V0</text>
-<line x1="56.00" y1="175.00" x2="59.90" y2="175.00" stroke="#9e9e9e" stroke-width="0.35"/>
-<rect x="14.00" y="172.50" width="42.00" height="5.00" rx="1.2" fill="#f3f3f3" stroke="#9e9e9e" stroke-width="0.3"/>
-<text x="54.50" y="175.85" font-size="2.4" text-anchor="end"><tspan fill="#757575">frei lassen (5 V)</tspan></text>
+<text x="67.50" y="175.85" font-size="2.4" text-anchor="start" font-weight="bold" fill="#212121">5V0</text>
+<line x1="56.00" y1="175.00" x2="59.90" y2="175.00" stroke="#9e7700" stroke-width="0.35" stroke-dasharray="1.2 0.8"/>
+<rect x="14.00" y="172.50" width="42.00" height="5.00" rx="1.2" fill="#fff5d6" stroke="#9e7700" stroke-width="0.3" stroke-dasharray="1.2 0.8"/>
+<text x="54.50" y="175.85" font-size="2.4" text-anchor="end"><tspan fill="#9e7700" font-weight="bold">5 V</tspan><tspan fill="#212121"> · vom Wandler, über Diode</tspan></text>
 <rect x="59.90" y="180.20" width="3.20" height="3.20" rx="0" fill="#e3e6e8" stroke="#263238" stroke-width="0.35"/>
 <text x="64.10" y="182.50" font-size="1.9" text-anchor="start" fill="#9e9e9e">22</text>
 <text x="67.50" y="182.65" font-size="2.4" text-anchor="start" font-weight="bold" fill="#212121">GND</text>
@@ -478,11 +478,11 @@
 <text x="193.20" y="148.16" font-size="2.3" text-anchor="start" font-weight="bold" fill="#e65100">links 16</text>
 <text x="214.20" y="148.16" font-size="2.3" text-anchor="start" fill="#212121">10</text>
 <text x="223.20" y="148.16" font-size="2.3" text-anchor="start" fill="#212121">über 1 kΩ</text>
-<rect x="152.00" y="149.30" width="1.30" height="3.80" rx="0" fill="#e65100" stroke="none" stroke-width="0.25"/>
-<text x="153.80" y="151.96" font-size="2.3" text-anchor="start" fill="#212121">USB-C am HAT</text>
-<text x="193.20" y="151.96" font-size="2.3" text-anchor="start" font-weight="bold" fill="#e65100">–</text>
+<rect x="152.00" y="149.30" width="1.30" height="3.80" rx="0" fill="#9e7700" stroke="none" stroke-width="0.25"/>
+<text x="153.80" y="151.96" font-size="2.3" text-anchor="start" fill="#212121">P2 5V</text>
+<text x="193.20" y="151.96" font-size="2.3" text-anchor="start" font-weight="bold" fill="#9e7700">–</text>
 <text x="214.20" y="151.96" font-size="2.3" text-anchor="start" fill="#212121">–</text>
-<text x="223.20" y="151.96" font-size="2.3" text-anchor="start" fill="#212121">USB-A der Akkuplatte, Kabel A auf C; P2 5V frei</text>
+<text x="223.20" y="151.96" font-size="2.3" text-anchor="start" fill="#212121">direkt vom 5-V-Wandler, USB-C am HAT dann frei</text>
 <line x1="152.00" y1="153.10" x2="287.00" y2="153.10" stroke="#bdbdbd" stroke-width="0.2"/>
 <rect x="243.00" y="155.20" width="44.00" height="30.00" rx="1.2" fill="#fafafa" stroke="#bdbdbd" stroke-width="0.25"/>
 <text x="245.00" y="159.10" font-size="2.2" text-anchor="start" font-weight="bold" fill="#212121">Pull-up, je einer an SIOD und SIOC</text>
@@ -503,26 +503,29 @@
 <text x="152.00" y="165.20" font-size="2.3" text-anchor="start" fill="#212121">  GPIO 2 genauso wie SIOD an GPIO 1.</text>
 <text x="152.00" y="169.30" font-size="2.3" text-anchor="start" fill="#212121">• Nicht benutzen: GPIO 35–37 (PSRAM), 43/44 (Konsole über den CH343), 19/20</text>
 <text x="152.00" y="172.60" font-size="2.3" text-anchor="start" fill="#212121">  (USB), 38 (RGB-LED), 0 (BOOT-Taste), 45/46 (Strapping-Pins).</text>
-<text x="152.00" y="176.70" font-size="2.3" text-anchor="start" fill="#212121">• Chipleser an GPIO 12 nur über Diode und Widerstand: schaltplan_vortest.svg.</text>
-<text x="152.00" y="180.80" font-size="2.3" text-anchor="start" fill="#212121">• Kabel kurz halten, vor allem XCLK und PCLK. Leitungstest:</text>
-<text x="152.00" y="184.10" font-size="2.3" text-anchor="start" fill="#212121">  firmware/kameratest.</text>
-<rect x="152.00" y="187.30" width="3.20" height="3.20" rx="0" fill="#fde3e1" stroke="#c62828" stroke-width="0.35"/>
-<text x="156.40" y="189.70" font-size="2.3" text-anchor="start" fill="#212121">3V3</text>
-<rect x="179.50" y="187.30" width="3.20" height="3.20" rx="0" fill="#e3e6e8" stroke="#263238" stroke-width="0.35"/>
-<text x="183.90" y="189.70" font-size="2.3" text-anchor="start" fill="#212121">GND</text>
-<rect x="207.00" y="187.30" width="3.20" height="3.20" rx="0" fill="#e1f0d8" stroke="#2e7d32" stroke-width="0.35"/>
-<text x="211.40" y="189.70" font-size="2.3" text-anchor="start" fill="#212121">SCCB (wie I²C)</text>
-<rect x="234.50" y="187.30" width="3.20" height="3.20" rx="0" fill="#efe0f5" stroke="#7b1fa2" stroke-width="0.35"/>
-<text x="238.90" y="189.70" font-size="2.3" text-anchor="start" fill="#212121">Takt: XCLK, PCLK</text>
-<rect x="262.00" y="187.30" width="3.20" height="3.20" rx="0" fill="#d9f1f3" stroke="#00838f" stroke-width="0.35"/>
-<text x="266.40" y="189.70" font-size="2.3" text-anchor="start" fill="#212121">VSYNC, HREF</text>
-<rect x="152.00" y="191.90" width="3.20" height="3.20" rx="0" fill="#dde9fb" stroke="#1565c0" stroke-width="0.35"/>
-<text x="156.40" y="194.30" font-size="2.3" text-anchor="start" fill="#212121">Daten D0–D7</text>
-<rect x="179.50" y="191.90" width="3.20" height="3.20" rx="0" fill="#ffe9d6" stroke="#e65100" stroke-width="0.35" stroke-dasharray="1.2 0.8"/>
-<text x="183.90" y="194.30" font-size="2.3" text-anchor="start" fill="#212121">Modem A7670-HAT</text>
-<rect x="207.00" y="191.90" width="3.20" height="3.20" rx="0" fill="#f3e9e4" stroke="#795548" stroke-width="0.35" stroke-dasharray="1.2 0.8"/>
-<text x="211.40" y="194.30" font-size="2.3" text-anchor="start" fill="#212121">Chipleser FK-134H</text>
-<rect x="234.50" y="191.90" width="3.20" height="3.20" rx="0" fill="#f3f3f3" stroke="#9e9e9e" stroke-width="0.35"/>
-<text x="238.90" y="194.30" font-size="2.3" text-anchor="start" fill="#212121">belegt, frei lassen</text>
+<text x="152.00" y="176.70" font-size="2.3" text-anchor="start" fill="#212121">• Chipleser an GPIO 12 nur über Diode und Widerstand, 5V0 nur vom 5-V-Wandler</text>
+<text x="152.00" y="180.00" font-size="2.3" text-anchor="start" fill="#212121">  über eine Diode, nie 8 V: schaltplan_vortest.svg.</text>
+<text x="152.00" y="184.10" font-size="2.3" text-anchor="start" fill="#212121">• Kabel kurz halten, vor allem XCLK und PCLK. Leitungstest:</text>
+<text x="152.00" y="187.40" font-size="2.3" text-anchor="start" fill="#212121">  firmware/kameratest.</text>
+<rect x="152.00" y="190.60" width="3.20" height="3.20" rx="0" fill="#fde3e1" stroke="#c62828" stroke-width="0.35"/>
+<text x="156.40" y="193.00" font-size="2.3" text-anchor="start" fill="#212121">3V3</text>
+<rect x="179.50" y="190.60" width="3.20" height="3.20" rx="0" fill="#e3e6e8" stroke="#263238" stroke-width="0.35"/>
+<text x="183.90" y="193.00" font-size="2.3" text-anchor="start" fill="#212121">GND</text>
+<rect x="207.00" y="190.60" width="3.20" height="3.20" rx="0" fill="#e1f0d8" stroke="#2e7d32" stroke-width="0.35"/>
+<text x="211.40" y="193.00" font-size="2.3" text-anchor="start" fill="#212121">SCCB (wie I²C)</text>
+<rect x="234.50" y="190.60" width="3.20" height="3.20" rx="0" fill="#efe0f5" stroke="#7b1fa2" stroke-width="0.35"/>
+<text x="238.90" y="193.00" font-size="2.3" text-anchor="start" fill="#212121">Takt: XCLK, PCLK</text>
+<rect x="262.00" y="190.60" width="3.20" height="3.20" rx="0" fill="#d9f1f3" stroke="#00838f" stroke-width="0.35"/>
+<text x="266.40" y="193.00" font-size="2.3" text-anchor="start" fill="#212121">VSYNC, HREF</text>
+<rect x="152.00" y="195.20" width="3.20" height="3.20" rx="0" fill="#dde9fb" stroke="#1565c0" stroke-width="0.35"/>
+<text x="156.40" y="197.60" font-size="2.3" text-anchor="start" fill="#212121">Daten D0–D7</text>
+<rect x="179.50" y="195.20" width="3.20" height="3.20" rx="0" fill="#ffe9d6" stroke="#e65100" stroke-width="0.35" stroke-dasharray="1.2 0.8"/>
+<text x="183.90" y="197.60" font-size="2.3" text-anchor="start" fill="#212121">Modem A7670-HAT</text>
+<rect x="207.00" y="195.20" width="3.20" height="3.20" rx="0" fill="#f3e9e4" stroke="#795548" stroke-width="0.35" stroke-dasharray="1.2 0.8"/>
+<text x="211.40" y="197.60" font-size="2.3" text-anchor="start" fill="#212121">Chipleser FK-134H</text>
+<rect x="234.50" y="195.20" width="3.20" height="3.20" rx="0" fill="#fff5d6" stroke="#9e7700" stroke-width="0.35" stroke-dasharray="1.2 0.8"/>
+<text x="238.90" y="197.60" font-size="2.3" text-anchor="start" fill="#212121">5 V vom Wandler</text>
+<rect x="262.00" y="195.20" width="3.20" height="3.20" rx="0" fill="#f3f3f3" stroke="#9e9e9e" stroke-width="0.35"/>
+<text x="266.40" y="197.60" font-size="2.3" text-anchor="start" fill="#212121">belegt, frei lassen</text>
 <text x="10.00" y="204.00" font-size="1.9" text-anchor="start" fill="#757575">Quellen: Kamerapins aus firmware/kameratest/src/pins.h (PINS_VORTEST), Stiftleisten aus dem Schaltplan von Waveshare (P1 links, P2 rechts, Nr. 1 an der Antenne), Modem aus docs/15. Erzeugt mit hardware/pinbelegung_vortest.py.</text>
 </svg>

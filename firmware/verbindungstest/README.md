@@ -19,7 +19,7 @@ Das gekaufte Lesemodul ist der Übergang, bis die Steuerplatine mit dem EM4095 d
 | Lesemodul | FK-134H | ZC-134 | nach | Hinweis |
 |---|---|---|---|---|
 | GND | Pin 8 | J1 Stift 1 | GND-Schiene, dazu Akku − | gemeinsame Masse, sonst kommt kein Signal an |
-| VCC (5–9 V) | Pin 9 | J1 Stift 2 | 8-V-Ausgang der NP-F-Platte (Stecker 5,5 × 2,1 mm) über Schalter und Sicherung 0,5 A, oder 9-V-Block | nie der 12-V-Ausgang, kein Wandler, nicht die 5 V des Boards. ESP32 und Modem können am selben Akku hängen ([docs/15](../../docs/15-steuerplatine.md#vortest-auf-dem-steckbrett-seit-10122026), „Ein Akku für alles“) |
+| VCC (5–9 V) | Pin 9 | J1 Stift 2 | 8-V-Ausgang der NP-F-Platte (Stecker 5,5 × 2,1 mm) über Schalter und Sicherung 0,5 A, oder 9-V-Block | nie der 12-V-Ausgang, kein Wandler, nicht die 5 V des Boards. ESP32 und Modem hängen am selben Ausgang, aber über einen eigenen 5-V-Wandler ([docs/15](../../docs/15-steuerplatine.md#vortest-auf-dem-steckbrett-seit-10122026), „Ein Akku für alles“) |
 | TXD | Pin 5 | J1 Stift 4 | BAT85: Ring (Kathode) an TXD, andere Seite an GPIO 12. Dazu 10 kΩ von GPIO 12 nach 3V3 | **nie direkt**: TXD liegt in Ruhe bei ca. 4,5–4,7 V, der ESP32 verträgt 3,6 V |
 
 Die Nummern der beiden Module nicht verwechseln: 8 V auf Pin 2 (Antenne) können das FK-134H zerstören. Am FK-134H gehören dazu die Antenne an Pin 1 und 2, 2,2 nF und der Trimmer bis 120 pF parallel von Pin 2 nach Pin 8, 10 Ω vor Pin 9 und 1000 µF an Pin 9/8 ([docs/12](../../docs/12-napfstation.md#kondensatoren-einlöten)).
