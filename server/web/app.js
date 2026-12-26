@@ -1,5 +1,6 @@
 // Web-App der Falle (server/README.md): einfache Ansichten für die Vereinsmitglieder.
-// Alles, was nur zum Einrichten und Testen da ist, steht in technik.js. Kein Framework, keine fremden Dateien.
+// Alles, was nur zum Einrichten und Testen da ist, steht im Bereich „Service“ mit eigenem Passwort (service.js,
+// technik.js). Kein Framework, keine fremden Dateien.
 // Zustand per langer Abfrage (/api/zustand), Bilder per langer Abfrage der gezeigten Falle (/api/bild),
 // Katzen und Verlauf (/api/buch) nur, wenn sich dort etwas geändert hat.
 
@@ -7,9 +8,10 @@ import {
   $, Abgemeldet, api, chipNummer, einstellung, el, fehlerZeigen, fragen, gross, jetzt, kopieren, melden, neuBauen, pause,
   setzen, tagText, uhrStellen, uhrText, vonBisText, vorText, wannText, zeichen,
 } from "./basis.js";
+import { serviceZeichnen } from "./service.js";
 import { technikZeichnen } from "./technik.js";
 
-const SEITEN = ["falle", "katzen", "verlauf", "hilfe", "technik"];
+const SEITEN = ["falle", "katzen", "verlauf", "hilfe", "service"];
 const LIVE_DAUER_S = 120;
 const ANTWORT_S = 30;              // so lange wartet die App auf eine Antwort der Falle
 
@@ -48,13 +50,27 @@ function appZeigen() {
 
 document.addEventListener("abgemeldet", loginZeigen);
 
+// Dasselbe Feld für beide Passwörter. Mit dem Service-Passwort ist man zugleich in der normalen App angemeldet.
+let loginService = false;
+function loginArt(service) {
+  loginService = service;
+  $("#login-konto").value = service ? "Service" : "Verein";
+  $("#passwort-titel").textContent = service ? "Service-Passwort" : "Passwort";
+  $("#login-text").hidden = service;
+  $("#login-service").textContent = service ? "Zurück zur normalen Anmeldung" : "Zum Service (Betreuung der Falle)";
+  $("#login-fehler").hidden = true;
+  $("#passwort").value = "";
+}
+$("#login-service").addEventListener("click", () => { loginArt(!loginService); $("#passwort").focus(); });
+
 $("#login-form").addEventListener("submit", async (ev) => {
   ev.preventDefault();
   const fehler = $("#login-fehler");
   fehler.hidden = true;
   try {
-    await api("/api/login", { passwort: $("#passwort").value });
-    $("#passwort").value = "";
+    await api(loginService ? "/api/service/login" : "/api/login", { passwort: $("#passwort").value });
+    if (loginService) location.hash = "#service";
+    loginArt(false);
     appZeigen();
   } catch (e) {
     fehler.textContent = e instanceof Abgemeldet
@@ -77,7 +93,7 @@ $("#abmelden").addEventListener("click", async () => {
 // ---- Seiten
 
 function seite() {
-  const s = location.hash.slice(1);
+  const s = location.hash.slice(1).replace("technik", "service");   // so hieß der Bereich bis Dezember 2026
   return SEITEN.includes(s) ? s : "falle";
 }
 
@@ -85,7 +101,7 @@ function seiteZeigen() {
   const s = seite();
   for (const x of SEITEN) $(`#seite-${x}`).hidden = x !== s;
   for (const a of document.querySelectorAll("nav a")) {
-    const hier = a.hash === `#${s}` || (s === "technik" && a.hash === "#hilfe");
+    const hier = a.hash === `#${s}` || (s === "service" && a.hash === "#hilfe");
     if (hier) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   }
   zeichnen();
@@ -162,7 +178,7 @@ function zeichnen() {
   }
   if (s === "katzen") katzenZeichnen();
   if (s === "verlauf") verlaufZeichnen();
-  if (s === "technik") { neueFalleZeichnen(); technikZeichnen(zustand); }
+  if (s === "service" && serviceZeichnen(zustand, zeichnen)) { neueFalleZeichnen(); technikZeichnen(zustand); }
 }
 
 function alarmZeichnen(s, f) {

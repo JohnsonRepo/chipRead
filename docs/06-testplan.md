@@ -144,6 +144,17 @@ Zwei Testplatten mit von unten eingefräster Antenne: Platte R mit der gekauften
     - `wlan an`: Zeit bis zurück im WLAN, Modem danach aus?
     - Einmal echt: Router vom Internet trennen, WLAN an lassen. Nach ca. 2 min muss die Falle über LTE da sein.
 
+### Servicebereich mit der Steuerplatine ([15](15-steuerplatine.md#servicebereich-26122026), ab 26.12.2026)
+
+39. **Stimmen die Werte im Servicebereich?** (mit der ersten Platine und einer Firmware, die Messwerte schickt; beides fehlt noch). Vorher mit dem Simulator auf iPhone und Android ansehen (`python3 server/simulator.py --unscharf --fehler verstimmt`):
+    - Resonanz mit dem Oszilloskop oder Frequenzzähler an RDY/CLK vergleichen. Induktivität mit dem LCR-Meter vergleichen, daraus die Streukapazität (angenommen 15 pF) bestimmen und in `server/messwerte.py` eintragen.
+    - Kondensator nach dem Vorschlag löten, neuen Wert bei „Platine“ eintragen: Liegt die Resonanz danach bei 134,2 kHz ± 1 kHz?
+    - Lesequote bei 0, 5 und 10 cm Abstand des Testchips. Störungen ohne Chip: Netzteil, Akku, mit und ohne Modem.
+    - Lichtschranken: Signal und Fremdlicht im Dunkeln, im Tageslicht und in der Sonne, dann mit etwas Staub. Ab welcher Reserve wird es unzuverlässig?
+    - Akku: Anzeige mit dem Multimeter vergleichen, voll und fast leer, mit Leser an und aus.
+    - Probeauslösung 10-mal: Spannungseinbruch und Zeit bis zum Türkontakt (Streuung), einmal ohne Magnet und einmal mit festgehaltener Tür. Bei scharfer Falle, mit verdeckter Türschranke und ohne Taster darf nichts auslösen.
+    - Danach `GRENZEN` in `server/messwerte.py` an die Messwerte anpassen und die Sollwerte speichern.
+
 ## Moduldaten (gemessen)
 
 Aus der Inbetriebnahme, siehe [09](09-testbox.md).

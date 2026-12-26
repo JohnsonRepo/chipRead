@@ -398,13 +398,47 @@ form .dialog-knoepfe { margin-top: 4px; }
   margin: 0;
 }
 
-/* ---- Technik: dichter, hier dürfen Zahlen stehen */
+/* ---- Service: dichter, hier dürfen Zahlen stehen */
+
+.service-kopf { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.service-kopf p { margin: 0; }
+.service-kopf button { flex: none; }
+
+.messung { margin: 4px 0 16px; padding-bottom: 14px; border-bottom: 1px solid var(--linie); }
+.messung button.gross { margin-bottom: 8px; }
+.messung .antwort { margin: 0 0 12px; }
+.messung > div > .knoepfe { margin-top: 14px; }
+.messung details { margin-top: 6px; }
+.messung details form { padding-top: 6px; }
+.messung label input { margin-top: 6px; font-weight: 400; }
+.messgruppen h3 { font-size: 1rem; margin: 18px 0 4px; }
+.messzeile { display: grid; grid-template-columns: 1.3rem 1fr; gap: 10px; padding: 9px 0; border-top: 1px solid var(--linie); }
+.messzeile > .zeichen { width: 1.3rem; height: 1.3rem; margin-top: 0.1rem; color: var(--leise); }
+.messzeile.st-ok > .zeichen { color: var(--gruen); }
+.messzeile.st-warnung > .zeichen { color: var(--gelb-linie); }
+.messzeile.st-fehler > .zeichen, .messzeile.st-fehler b { color: var(--rot); }
+.messkopf { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 14px; font-variant-numeric: tabular-nums; }
+.messzeile.haupt .messkopf b { font-size: 1.7rem; line-height: 1.2; }
+.messzeile.haupt .messkopf { align-items: baseline; }
+.messzeile .klein { margin: 2px 0 0; }
+.messzeile progress { appearance: none; display: block; width: 100%; height: 8px; margin: 7px 0 4px; border: 0; border-radius: 4px;
+  overflow: hidden; background: var(--linie); color: var(--leise); }
+.messzeile progress::-webkit-progress-bar { background: var(--linie); }
+.messzeile progress::-webkit-progress-value { background: currentColor; }
+.messzeile progress::-moz-progress-bar { background: currentColor; }
+.messzeile.st-ok progress { color: var(--gruen); }
+.messzeile.st-warnung progress { color: var(--gelb-linie); }
+.messzeile.st-fehler progress { color: var(--rot); }
+.bilanz { border-radius: 10px; padding: 10px 14px; margin: 0 0 12px; font-weight: 600; background: var(--gruen-hell); }
+.bilanz.warnung { background: var(--gelb-hell); }
+.bilanz.fehler { background: var(--rot-hell); }
 
 .technik .liste { list-style: none; margin: 0 0 10px; padding: 0; }
 .technik .liste li { padding: 6px 0; border-top: 1px solid var(--linie); font-size: 0.9rem; }
 .technik .liste li:first-child { border-top: 0; }
 .technik .liste time { color: var(--leise); font-variant-numeric: tabular-nums; margin-right: 6px; }
 .technik .liste li.alarm-zeile { color: var(--rot); font-weight: 600; }
+.technik .messung .liste time { display: block; margin: 0; }
 .technik .paket { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .technik .knoepfe { grid-template-columns: 1fr 1fr; margin-bottom: 12px; }
 .technik summary { font-size: 1rem; }

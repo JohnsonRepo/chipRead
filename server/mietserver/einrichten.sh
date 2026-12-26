@@ -67,7 +67,7 @@ id chipread >/dev/null 2>&1 || useradd --system --home-dir "$DATEN" --no-create-
 install -d -m 700 -o chipread -g chipread "$DATEN"
 rm -rf "$ZIEL.neu"
 install -d -m 755 "$ZIEL.neu/web"
-install -m 644 "$QUELLE/fallenserver.py" "$QUELLE/firmware_paket.py" "$ZIEL.neu/"
+install -m 644 "$QUELLE/fallenserver.py" "$QUELLE/firmware_paket.py" "$QUELLE/messwerte.py" "$ZIEL.neu/"
 install -m 644 "$QUELLE"/web/* "$ZIEL.neu/web/"
 python3 -B "$ZIEL.neu/fallenserver.py" --help >/dev/null   # läuft es mit diesem Python? Sonst bleibt der alte Stand
 rm -rf "$ZIEL.alt"

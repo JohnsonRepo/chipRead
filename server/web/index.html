@@ -34,14 +34,16 @@
     <svg class="zeichen login-zeichen" aria-hidden="true"><use href="#z-katze"/></svg>
     <h1>Katzenfalle</h1>
     <form id="login-form" class="karte">
-      <label for="passwort">Passwort</label>
+      <input id="login-konto" type="text" autocomplete="username" value="Verein" readonly hidden>
+      <label id="passwort-titel" for="passwort">Passwort</label>
       <input id="passwort" type="password" autocomplete="current-password" autocapitalize="none" required>
       <label class="haekchen"><input id="passwort-zeigen" type="checkbox"> Passwort anzeigen</label>
       <button type="submit" class="gross">Anmelden</button>
       <p id="login-fehler" class="fehler" role="alert" hidden></p>
     </form>
-    <p class="leise">Das Passwort bekommst du von der Person, die die Falle betreut. Danach bleibst du auf diesem
-      Handy 30 Tage angemeldet.</p>
+    <p id="login-text" class="leise">Das Passwort bekommst du von der Person, die die Falle betreut. Danach bleibst du
+      auf diesem Handy 30 Tage angemeldet.</p>
+    <button id="login-service" type="button" class="flach">Zum Service (Betreuung der Falle)</button>
   </main>
 
   <div id="app" hidden>
@@ -184,14 +186,30 @@
             hinzufügen“.</p>
         </details>
         <button id="abmelden" class="gross zweit">Dieses Handy abmelden</button>
-        <a href="#technik" class="technik-link">Technik (nur für die Betreuung der Falle)</a>
+        <a href="#service" class="technik-link">Service (nur für die Betreuung der Falle)</a>
       </section>
 
-      <!-- Technik: alles, was man nur zum Einrichten und Testen braucht (technik.js) -->
-      <section id="seite-technik" class="seite technik" hidden>
+      <!-- Service: Messwerte (service.js) und alles zum Einrichten und Testen (technik.js), mit eigenem Passwort -->
+      <section id="seite-service" class="seite technik" hidden>
         <a href="#hilfe" class="zurueck">‹ Zurück</a>
-        <h1>Technik</h1>
-        <p class="leise">Für die Person, die die Falle betreut. Zum Fangen braucht man hier nichts.</p>
+        <h1>Service</h1>
+        <div id="service-anmelden" class="karte" hidden>
+          <p>Für die Person, die die Falle baut und wartet. Zum Fangen braucht man hier nichts.</p>
+          <form id="service-login">
+            <input type="text" autocomplete="username" value="Service" readonly hidden>
+            <label for="service-passwort">Service-Passwort</label>
+            <input id="service-passwort" type="password" autocomplete="current-password" autocapitalize="none" required>
+            <button type="submit" class="gross">Anmelden</button>
+            <p id="service-fehler" class="fehler" role="alert" hidden></p>
+          </form>
+          <p id="service-ohne" class="achtung" hidden>Auf dem Server ist noch kein Service-Passwort festgelegt. Wie das
+            geht, steht in der Anleitung des Servers unter „Servicebereich“.</p>
+        </div>
+        <div id="service-inhalt" hidden>
+        <div class="service-kopf">
+          <p id="service-rest" class="klein"></p>
+          <button id="service-ende" class="zweit">Service beenden</button>
+        </div>
         <div id="technik-fallen"></div>
         <section id="technik-neu" class="karte">
           <h2>Weitere Falle</h2>
@@ -218,6 +236,7 @@
           <input id="paket-datei" type="file" accept=".chipfw" hidden>
           <button id="paket-hochladen" class="zweit">Paket hochladen</button>
         </section>
+        </div>
       </section>
     </main>
 

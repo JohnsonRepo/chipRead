@@ -78,7 +78,7 @@ Seit Firmware 1.4.0. Der Server muss dafür im Internet stehen ([`server/README.
 server https://falle.example.org
 ```
 
-Dann in der Web-App „Neue Falle hinzufügen“ (bei der ersten Falle auf der Startseite, danach unter Hilfe → Technik) und kurz darauf „Ja, hinzufügen“ tippen. Zurück zum Mac: `server auto`, dann neu koppeln.
+Dann in der Web-App „Neue Falle hinzufügen“ (bei der ersten Falle auf der Startseite, danach unter Hilfe → Service) und kurz darauf „Ja, hinzufügen“ tippen. Zurück zum Mac: `server auto`, dann neu koppeln.
 
 - **Weg:** Zuerst immer das WLAN. Fehlt es 60 s oder antwortet der Server darüber nicht (WLAN ohne Internet), startet das Modem, und die Web-App geht über LTE weiter: Livebild, Foto, Ping, Tür schließen, Chipnummern. Alle 5 min und nach jeder neuen WLAN-Verbindung probiert die Falle das WLAN wieder. Antwortet der Server, geht sie zurück und schaltet das Modem aus.
 - **SMS:** Ein Fang geht über LTE **zusätzlich** per SMS hinaus, weil die Web-App das gesperrte Handy nicht weckt. Chipnummern kommen nur dann per SMS, wenn auch über LTE länger als 2 min kein Server antwortet. Ohne gespeicherte Handynummer geht nur die Web-App.
@@ -133,8 +133,8 @@ Das Passwort nicht in die Konsole tippen, sonst steht es im Terminal. Besser das
 2. Firmware flashen, WLAN einrichten, Monitor starten. Die Falle verbindet sich mit dem WLAN und sucht den Server per Bonjour.
 3. In der Web-App (Adresse zeigt der Server beim Start) erscheint „Neue Falle gefunden“. „Ja, hinzufügen“ tippen (die Konsole nennt den Knopf noch „Zulassen“). Die Falle speichert ihren Schlüssel und bleibt gekoppelt, auch nach einem Neustart.
 4. Testen und in `docs/06` eintragen:
-   - **Ping:** Zeit vom Tippen bis zur Quittung (Hilfe → Technik → „Letzte Befehle“).
-   - **Livebild** 320 × 240 und 640 × 480: Bilder/s und kB/s unter dem Bild (vorher unter Hilfe → Technik einschalten, dort steht auch die Bildgröße), Zusammenfassung in der Konsole.
+   - **Ping:** Zeit vom Tippen bis zur Quittung (Hilfe → Service → „Letzte Befehle“).
+   - **Livebild** 320 × 240 und 640 × 480: Bilder/s und kB/s unter dem Bild (vorher unter Hilfe → Service einschalten, dort steht auch die Bildgröße), Zusammenfassung in der Konsole.
    - **Foto** in beiden Größen.
    - **Tür schließen:** erscheint nur während des Livebilds (ohne Bild: „Auslösen“ unter Technik). LED blinkt rot, die Web-App meldet „Test erfolgreich“.
    - **Taster BOOT:** „Die Falle ist zu!“ erscheint rot in der Web-App. Wie lange dauert es?
@@ -202,7 +202,7 @@ Nach jedem Livebild steht in der Konsole eine Zusammenfassung: Bilder/s, kB je B
 | „Noch kein Fallenserver gefunden“ | Läuft `server/fallenserver.py` im selben WLAN? Bonjour kann im Gäste-WLAN oder hinter manchen Repeatern gesperrt sein, dann `server <IP des Macs>`. |
 | „keine Verbindung zum Server (läuft er? macOS-Firewall?)“ | In den Systemeinstellungen unter Netzwerk und Firewall Python erlauben. Oder der Server ist beendet. |
 | „Kopplung in der Web-App abgelehnt“ | Mit `koppeln` neu anfragen |
-| „Der Server nimmt gerade keine neue Falle an“ | Mietserver: in der Web-App auf „Neue Falle hinzufügen“ tippen (Startseite oder Hilfe → Technik), das gilt 10 min |
+| „Der Server nimmt gerade keine neue Falle an“ | Mietserver: in der Web-App auf „Neue Falle hinzufügen“ tippen (Startseite oder Hilfe → Service), das gilt 10 min |
 | „Name des Servers nicht gefunden (WLAN ohne Internet?)“ | Adresse prüfen (`server`). Stimmt sie, hat das WLAN kein Internet, nach 60 s übernimmt das Modem |
 | „nicht der richtige Server“, „Verschlüsselung gescheitert“ | Adresse prüfen. Der Server braucht ein Zertifikat von Let's Encrypt für genau diesen Namen |
 | „Der Server kennt die Falle nicht (mehr)“ | Sie wurde in der Web-App entkoppelt, oder der Datenordner des Servers ist neu. Die Falle fragt von selbst neu an. |

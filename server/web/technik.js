@@ -1,14 +1,16 @@
-// Bereich „Technik“ der Web-App: Messwerte, Ping, Auslösen zum Test, Updates, Name und Kopplung der Fallen, Protokoll,
-// Firmware-Pakete. Für die Person, die die Falle betreut. Die einfachen Ansichten stehen in app.js.
+// Bereich „Service“ der Web-App, zweiter Teil: Verbindung, Ping, Updates, Name und Kopplung der Fallen, Protokoll,
+// Firmware-Pakete. Anmeldung und Messwerte stehen in service.js, die einfachen Ansichten in app.js.
 
 import {
   $, api, chipNummer, einstellung, el, fehlerZeigen, fragen, jetzt, melden, neuBauen, setzen, tagText, vonBisText,
 } from "./basis.js";
+import { messungAnlegen, messungZeichnen } from "./service.js";
 
 const ansichten = new Map();   // Falle-ID → Elemente
 let letzter = null;            // letzter Zustand, für die Knöpfe
 
-const BEFEHL_TEXT = { live: "Livebild", stopp: "Stopp", foto: "Foto", ping: "Ping", ausloesen: "Auslösen", update: "Update" };
+const BEFEHL_TEXT = { live: "Livebild", stopp: "Stopp", foto: "Foto", ping: "Ping", ausloesen: "Auslösen", update: "Update",
+                      messen: "Messung", probe: "Probeauslösung" };
 
 function zahl(x, stellen = 1) {
   return Number(x).toLocaleString("de-DE", { maximumFractionDigits: stellen });
@@ -50,7 +52,6 @@ function anlegen(id) {
   a.update = el("div", "updatefeld", a.updateTitel, a.updateText, a.updateBalken, a.updateStart, a.updateStopp);
 
   a.ping = el("button", "zweit", "Ping");
-  a.ausloesen = el("button", "gefahr", "Auslösen");
   a.name = el("button", "zweit", "Name ändern");
   a.entfernen = el("button", "zweit", "Falle entfernen");
 
@@ -62,18 +63,14 @@ function anlegen(id) {
   a.nameFeld.setAttribute("aria-label", "Name der Falle");
   a.nameForm = el("form", null, a.nameFeld, el("button", null, "Name speichern"));
   a.nameForm.hidden = true;
-  a.karte = el("section", "karte", a.titel, a.info, a.update,
-               el("div", "knoepfe", a.ping, a.ausloesen, a.name, a.entfernen), a.nameForm,
+  a.messung = messungAnlegen(a);
+  a.karte = el("section", "karte", a.titel, a.info, a.update, a.messung.feld,
+               el("div", "knoepfe", a.ping, a.name, a.entfernen), a.nameForm,
                el("details", null, el("summary", null, "Letzte Chiplesungen"), a.chips),
                el("details", null, el("summary", null, "Letzte Befehle"), a.befehle),
                el("details", null, el("summary", null, "Meldung der Falle"), a.werte));
 
   a.ping.addEventListener("click", () => befehl(a, "ping"));
-  a.ausloesen.addEventListener("click", async () => {
-    if (await fragen({ titel: `${a.f.name} auslösen?`, gefahr: true, ja: "Auslösen",
-                       text: "Ohne Blick ins Bild. Nur zum Testen, wenn niemand und kein Tier an der Tür ist.\n\n"
-                         + "Die Testfirmware meldet nur, dass sie ausgelöst hätte." })) befehl(a, "ausloesen");
-  });
   a.name.addEventListener("click", () => {
     a.nameForm.hidden = !a.nameForm.hidden;
     a.nameFeld.value = a.f.name;
@@ -154,7 +151,8 @@ function falleZeichnen(a) {
   setzen(a.info, teile.join(" · "));
 
   const update = updateZeichnen(a, vergangen);
-  a.ping.disabled = a.ausloesen.disabled = !f.online || update;
+  a.ping.disabled = !f.online || update;
+  messungZeichnen(a.messung, f);
 
   // Mit weniger als 30 s Pause zählen Lesungen desselben Chips als ein Besuch (lib/sichtungen der Firmware)
   neuBauen(a.chips, f.chips.map((c) => [c.nummer, c.name, c.zeit, c.lesungen, tagText(c.erste)]), () => f.chips.length ? f.chips.map((c) => el("li", null,

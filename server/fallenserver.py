@@ -4,12 +4,14 @@
 Die Falle (Firmware firmware/verbindungstest oder server/simulator.py) meldet sich hier an,
 wartet auf Befehle und schickt Bilder. Das Handy öffnet die Web-App im Browser: Zustand der Falle
 in einem Satz, Livebild, Foto, Tür schließen (im Test nur simuliert), Katzen mit Namen, Verlauf und Hilfe.
-Für die Betreuer gibt es darin den Bereich „Technik“: Ping, Messwerte, Protokoll, signierte Firmware
-hochladen und als Update für eine Falle freigeben (server/firmware_paket.py).
+Für die Betreuer gibt es darin den Bereich „Service“ mit eigenem Passwort: Messwerte der Steuerplatine
+(server/messwerte.py), Probeauslösung, Ping, Protokoll, signierte Firmware hochladen und als Update für eine
+Falle freigeben (server/firmware_paket.py).
 Beschreibung in server/README.md, Plan in docs/15 „Verbindung zur Falle“.
 
     python3 server/fallenserver.py              # Port 8090, Daten in ~/.chipread/fallenserver
     python3 server/fallenserver.py --passwort   # Passwort der Web-App ändern
+    python3 server/fallenserver.py --service-passwort   # Passwort für den Bereich „Service“ festlegen
     python3 server/fallenserver.py --internet   # auf dem Mietserver, siehe server/mietserver
 
 Nur Standardbibliothek. Bonjour (damit die Falle den Server findet) über dns-sd (macOS).
@@ -20,12 +22,13 @@ Web-App „Neue Falle hinzufügen“ getippt hat, sonst könnte das jeder im Int
 Protokoll der Falle (Text, eine Angabe je Zeile „name=wert“, HTTP/1.1 mit Keep-Alive):
     POST /falle/anmelden   id, name, anfrage, firmware      → zustand=wartet|abgelehnt|voll|geschlossen|gekoppelt
                                                               (+token)
-    POST /falle/warten     Status der Falle (netz, scharf, …) → befehl=keiner|live|foto|ping|ausloesen|update
-                                                              (+nr, dauer, groesse, version)
+    POST /falle/warten     Status der Falle (netz, scharf, …) → befehl=keiner|live|foto|ping|ausloesen|update|
+                                                              messen|probe (+nr, dauer, groesse, version, frist)
     POST /falle/bild?art=live|foto   JPEG (oder PNG)         → weiter=0|1, rest (+ nächster Befehl)
     POST /falle/quittung   nr, ergebnis, text               → ok=1
     POST /falle/ereignis   art, text, alter_ms              → ok=1
     POST /falle/chip       nummer, tier, test, lesungen, erste_ms, letzte_ms, start, sichtung, leser → ok=1
+    POST /falle/messwerte  anlass, Werte der Steuerplatine  → weiter=0|1, rest (+ nächster Befehl)
     POST /falle/firmware   version, ab, laenge              → dieser Teil des Pakets (nur nach Freigabe, sonst 409)
     POST /falle/update     version, ergebnis=ok|zurueck, text → ok=1 (nach dem Neustart)
 Alles außer /falle/anmelden mit „Authorization: Bearer <token>“. Lange Abfrage: /falle/warten
@@ -58,6 +61,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import messwerte as mw  # noqa: E402
 from firmware_paket import DATEI_MAX, PaketFehler, paket_lesen, version_tupel  # noqa: E402
 
 WEB = Path(__file__).resolve().parent / "web"
@@ -66,6 +70,10 @@ STANDARD_PORT = 8090
 STANDARD_DATEN = Path.home() / ".chipread" / "fallenserver"
 BILD_MAX = 1_000_000
 BEFEHLE = ("live", "stopp", "foto", "ping", "ausloesen")
+# Dafür braucht man die Anmeldung im Service, das normale Passwort reicht nicht
+NUR_SERVICE = ("/api/firmware", "/api/firmware-entfernen", "/api/update", "/api/update-abbrechen", "/api/entkoppeln",
+               "/api/falle-name", "/api/service", "/api/service/messen", "/api/service/probe", "/api/service/soll",
+               "/api/service/platine")
 GROESSEN = ("qvga", "vga")
 ID_MUSTER = re.compile(r"^[a-z0-9][a-z0-9-]{2,31}$")
 CHIP_MUSTER = re.compile(r"[0-9]{15}")   # 3 Ziffern Land oder Hersteller, 12 Ziffern Kennnummer
@@ -164,8 +172,8 @@ def symbol_png(g: int) -> bytes:
 
 
 # --------------------------------------------------------------------------------------------
-# Gespeicherte Daten: Passwort (gehasht), Sitzungen, gekoppelte Fallen (Token gehasht),
-# Chipsichtungen, Namen der Katzen (je Chipnummer) und Fänge
+# Gespeicherte Daten: Passwörter (gehasht), Sitzungen, gekoppelte Fallen (Token gehasht),
+# Chipsichtungen, Namen der Katzen (je Chipnummer), Fänge und je Falle die Messwerte der Steuerplatine
 
 
 def hash_text(text: str) -> str:
@@ -177,7 +185,8 @@ class Speicher:
         self.ordner = ordner
         self.datei = ordner / "fallenserver.json"
         self.sperre = threading.Lock()
-        self.daten = {"passwort": None, "sitzungen": {}, "fallen": {}, "katzen": {}, "chips": [], "faenge": []}
+        self.daten = {"passwort": None, "sitzungen": {}, "service_passwort": None, "service_sitzungen": {},
+                      "fallen": {}, "katzen": {}, "chips": [], "faenge": [], "service": {}}
         if self.datei.exists():
             self.daten.update(json.loads(self.datei.read_text()))
 
@@ -190,16 +199,23 @@ class Speicher:
             os.chmod(tmp, 0o600)
             tmp.replace(self.datei)
 
-    def passwort_setzen(self, passwort: str) -> None:
+    # Zwei Passwörter: „passwort“ für alle, „service_passwort“ für den Bereich „Service“
+
+    def passwort_setzen(self, passwort: str, art: str = "passwort") -> None:
+        anderes = "service_passwort" if art == "passwort" else "passwort"
+        if self.passwort_pruefen(passwort, anderes):
+            raise ValueError("Web-App und Service brauchen verschiedene Passwörter.")
         salz = secrets.token_hex(16)
         runden = 200_000
         h = hashlib.pbkdf2_hmac("sha256", passwort.encode(), bytes.fromhex(salz), runden).hex()
-        self.daten["passwort"] = {"salz": salz, "runden": runden, "hash": h}
-        self.daten["sitzungen"] = {}   # neues Passwort: alle abmelden
+        self.daten[art] = {"salz": salz, "runden": runden, "hash": h}
+        self.daten["service_sitzungen"] = {}
+        if art == "passwort":
+            self.daten["sitzungen"] = {}   # neues Passwort: alle abmelden
         self.sichern()
 
-    def passwort_pruefen(self, passwort: str) -> bool:
-        p = self.daten.get("passwort")
+    def passwort_pruefen(self, passwort: str, art: str = "passwort") -> bool:
+        p = self.daten.get(art)
         if not p:
             return False
         h = hashlib.pbkdf2_hmac("sha256", passwort.encode(), bytes.fromhex(p["salz"]), p["runden"]).hex()
@@ -265,6 +281,9 @@ class Einstellungen:
     fehl_sperre: int = 10           # so viele Fehlversuche je Adresse, dann gesperrt
     sperre_s: float = 300.0
     sitzung_s: float = 30 * 86400
+    service_s: float = 12 * 3600    # so lange gilt die Anmeldung im Service
+    messen_max_s: int = 600         # längste Messung auf einmal
+    probe_s: float = 60.0           # so lange wartet die Falle bei der Probeauslösung auf den Taster
     anfragen_max: int = 5           # offene Kopplungsanfragen zugleich
     zugestellt_s: float = 120.0     # so lange bekommt eine Falle ihr Token noch einmal (Antwort verloren)
     internet: bool = False          # hinter Caddy im Internet (--internet)
@@ -292,6 +311,9 @@ class Falle:
         self.bild_art = ""
         self.empfang: deque[tuple[float, int, str]] = deque(maxlen=60)
         self.update: dict | None = None        # zustand, version, paket, befehl, empfangen, text, zeit, versuche
+        self.messen_bis = 0.0                  # Messung für den Servicebereich
+        self.messen_gesehen = 0.0
+        self.gesehen: dict[str, set] = {}      # Stellungen der Schalter seit dem Beginn der Messung
 
 
 class Zentrale:
@@ -310,6 +332,7 @@ class Zentrale:
         self.login_sperre = threading.Lock()        # ein Passwort nach dem anderen prüfen, das kostet Rechenzeit
         self.kopplung_bis = 0.0
         self.buch_stand = int(time.time() * 1000)   # ändert sich mit Chips, Namen und Fängen, siehe buch()
+        self.service_stand = self.buch_stand        # ebenso für die Messwerte, siehe service()
         for fid, f in speicher.daten["fallen"].items():
             self.fallen[fid] = Falle(fid, f.get("name") or fid)
 
@@ -349,6 +372,10 @@ class Zentrale:
             werte["groesse"] = b["groesse"]
         if b["befehl"] == "update":
             werte["version"] = b["version"]
+        if b["befehl"] == "messen":
+            werte["dauer"] = max(1, math.ceil(f.messen_bis - time.time()))
+        if b["befehl"] == "probe":
+            werte["frist"] = round(self.e.probe_s)
         return werte
 
     def _kontakt(self, f: Falle) -> None:
@@ -362,10 +389,14 @@ class Zentrale:
         jetzt = time.time()
         while f.befehle:
             b = f.befehle.pop(0)
-            if b["befehl"] == "ausloesen" and jetzt - b["erstellt"] > self.e.quittung_s:
+            if b["befehl"] in ("ausloesen", "probe") and jetzt - b["erstellt"] > self.e.quittung_s:
                 # Die Falle war weg, als jemand die Tür schließen wollte. Inzwischen kann alles anders aussehen.
                 b.update(erledigt=jetzt, ergebnis="verfallen")
-                self._ereignis(f.id, "ausloesen", "Auslösen verfallen, die Falle war nicht erreichbar")
+                name = "Auslösen" if b["befehl"] == "ausloesen" else "Probeauslösung"
+                self._ereignis(f.id, b["befehl"], f"{name} verfallen, die Falle war nicht erreichbar")
+                continue
+            if b["befehl"] == "messen" and f.messen_bis <= jetzt:   # inzwischen beendet
+                b.update(erledigt=jetzt, ergebnis="beendet")
                 continue
             b["zugestellt"] = jetzt
             self._aendern()
@@ -558,12 +589,16 @@ class Zentrale:
                     b["ergebnis"], b["text"] = ergebnis, text
                     if b["befehl"] == "live" and ergebnis != "ok" and not any(x["befehl"] == "live" for x in f.befehle):
                         f.live_bis = 0   # Kamera geht nicht: Es kommt kein Bild, nicht bis zum Ende darauf warten
+                    if b["befehl"] == "messen" and ergebnis != "ok":
+                        f.messen_bis = 0
+                        self._service_aendern()
                     dauer = zeit_text(b["erledigt"] - b["erstellt"])
                     if b["befehl"] == "update":
                         self._update_quittung(f, b, dauer)
                         return
                     namen = {"live": "Livebild gestartet", "foto": "Foto aufgenommen", "ping": "Ping",
-                             "ausloesen": "Auslösen", "stopp": "Stopp"}
+                             "ausloesen": "Auslösen", "stopp": "Stopp", "messen": "Messung gestartet",
+                             "probe": "Probeauslösung"}
                     zusatz = f": {text}" if text else ""
                     self._ereignis(fid, b["befehl"], f"{namen.get(b['befehl'], b['befehl'])} nach {dauer} "
                                    f"({ergebnis}){zusatz}")
@@ -705,8 +740,8 @@ class Zentrale:
                 raise Fehler(409, "Dieses Update passt nicht (mehr) zur Falle")
             if f.status.get("updates") != "ja":
                 raise Fehler(409, "Die Firmware der Falle nimmt keine Updates an")
-            f.live_bis = 0   # Livebild beenden, die Falle fragt dann nach dem nächsten Befehl
-            f.befehle = [b for b in f.befehle if b["befehl"] not in ("live", "foto")]
+            f.live_bis = f.messen_bis = 0   # Livebild und Messung beenden, die Falle fragt dann nach dem nächsten Befehl
+            f.befehle = [b for b in f.befehle if b["befehl"] not in ("live", "foto", "messen", "probe")]
             self.nr += 1
             b = {"nr": self.nr, "befehl": "update", "version": version, "erstellt": time.time(),
                  "zugestellt": None, "erledigt": None, "ergebnis": "", "text": ""}
@@ -740,6 +775,150 @@ class Zentrale:
                 raise Fehler(404, "kein Paket für dieses Gerät")
             p = self.pakete.entfernen(geraet)
             self._ereignis("Server", "update", f"Firmware {p['version']} für {p['geraet']} entfernt")
+
+    # ---- Servicebereich: Messwerte der Steuerplatine (messwerte.py)
+    # Die Falle misst, solange jemand zusieht (Befehl „messen“), dazu einmal am Tag, nach jedem Start und nach jeder
+    # Auslösung. Je Falle bleiben der letzte Wert jeder Größe, die Sollwerte vom Einbau und der Verlauf. Das bleibt
+    # auch, wenn die Falle entfernt wird: Es gehört zur Platine, und dieselbe Falle hat später dieselbe Kennung.
+
+    def _service(self, fid: str) -> dict:
+        return self.speicher.daten["service"].setdefault(
+            fid, {"platine": "", "cres_pf": mw.CRES_PF, "werte": {}, "soll": {}, "soll_zeit": None, "verlauf": []})
+
+    def _service_aendern(self, sichern: bool = False) -> None:
+        if sichern:
+            self.speicher.sichern()
+        self.service_stand = max(self.service_stand + 1, int(time.time() * 1000))
+        self._aendern()
+
+    def _service_kann(self, f: Falle) -> bool:
+        return f.status.get("service") == "ja"
+
+    def messwerte(self, fid: str, kv: dict) -> dict:
+        with self.cv:
+            jetzt = time.time()
+            f = self.fallen[fid]
+            self._kontakt(f)
+            s, anlass, neu = self._service(fid), kv.get("anlass", ""), mw.werte_lesen(kv)
+            if anlass not in mw.ANLAESSE:
+                raise Fehler(400, "anlass ungültig")
+            for name, wert in neu.items():
+                s["werte"][name] = [wert, jetzt]
+            # Während der Messung kommt kein /falle/warten, der Zustand für die einfachen Ansichten steht hier
+            status = {"scharf": kv["scharf"]} if kv.get("scharf") in ("ja", "nein", "gleich") else {}
+            if "tuer_zu" in neu:
+                status["tuer"] = "zu" if neu["tuer_zu"] else "offen"
+            if "schalter_funk" in neu:
+                status["betrieb"] = "funk" if neu["schalter_funk"] else "auto"
+            if "laufzeit" in neu:
+                status["laufzeit"] = str(int(neu["laufzeit"]))
+            f.status = {**f.status, **{k: v for k, v in status.items() if k in f.status}}
+            live = anlass == "live"
+            weiter = f.messen_bis > jetzt and jetzt - f.messen_gesehen < self.e.angesehen_s
+            if live and weiter:
+                for name in mw.EINGAENGE:
+                    if name in neu:
+                        f.gesehen.setdefault(name, set()).add(neu[name])
+            ende = live and not weiter
+            if ende and f.messen_bis:
+                self._ereignis(fid, "messen", "Messung beendet: "
+                               + ("niemand schaut zu" if f.messen_bis > jetzt else "Zeit abgelaufen"))
+            if ende:
+                f.messen_bis = 0
+            if ende or not live:
+                eintrag = mw.verlauf_eintrag(neu, jetzt, anlass)
+                if eintrag:
+                    s["verlauf"].append(eintrag)
+                    del s["verlauf"][:-mw.VERLAUF_MAX]
+            self._service_aendern(sichern=ende or not live)
+            werte = {"weiter": live and weiter, "rest": max(0, math.ceil(f.messen_bis - jetzt)) if live and weiter else 0}
+            b = self._naechster(f) if live else None   # nach den anderen Meldungen fragt die Falle selbst nach
+            if b:
+                werte.update(self._befehl_text(b, f))
+            return werte
+
+    def service(self) -> dict:
+        """Alles für den Servicebereich. Wer das abholt, schaut zu: Sonst endet die Messung nach 30 s."""
+        with self.cv:
+            jetzt, fallen = time.time(), []
+            for f in self.fallen.values():
+                misst = f.messen_bis > jetzt
+                if misst:
+                    f.messen_gesehen = jetzt
+                s = self._service(f.id)
+                gruppen = mw.Bericht(s["werte"], s["soll"], s["cres_pf"], f.gesehen if misst else None).gruppen()
+                fallen.append({
+                    "id": f.id, "kann": self._service_kann(f), "misst": misst,
+                    "rest_s": max(0, round(f.messen_bis - jetzt)),
+                    "platine": s["platine"], "cres_pf": s["cres_pf"], "soll_zeit": s["soll_zeit"],
+                    "gruppen": gruppen, "bilanz": mw.bilanz(gruppen),
+                    "gemessen": max((z for _, z in s["werte"].values()), default=None),
+                    "verlauf": [mw.verlauf_zeile(x) for x in reversed(s["verlauf"][-30:])]})
+            return {"stand": self.service_stand, "fallen": fallen}
+
+    def messen(self, fid: str, an: bool) -> int | None:
+        with self.cv:
+            f, jetzt = self.fallen[fid], time.time()
+            if not an:
+                f.befehle = [b for b in f.befehle if b["befehl"] != "messen"]
+                if f.messen_bis:
+                    f.messen_bis = 0
+                    self._ereignis(fid, "messen", "Messung beendet")
+                self._service_aendern(sichern=True)
+                return None
+            self._service_pruefen(f, jetzt)
+            if f.live_bis > jetzt:
+                raise Fehler(409, "Gerade läuft das Livebild. Beende es zuerst, beides zugleich kann die Falle nicht")
+            laeuft = f.messen_bis > jetzt
+            f.messen_bis, f.messen_gesehen = jetzt + self.e.messen_max_s, jetzt
+            if laeuft:
+                self._service_aendern()
+                return None   # läuft schon, nur verlängert
+            f.gesehen = {}
+            nr = self._einreihen(f, "messen")
+            self._service_aendern()
+            return nr
+
+    def probe(self, fid: str) -> int:
+        """Probeauslösung: Die Falle wartet, bis vor Ort jemand den Taster drückt, und prüft selbst noch einmal.
+        Dabei läuft immer eine Messung. Endet sie, weil niemand mehr zusieht, bricht die Falle ab."""
+        with self.cv:
+            f, jetzt = self.fallen[fid], time.time()
+            self._service_pruefen(f, jetzt)
+            lage = self._lage(f, jetzt)
+            if lage == "fang":
+                raise Fehler(409, "Die Falle ist zu. Erst leeren und unter „Falle“ bestätigen")
+            if lage != "aus":
+                raise Fehler(409, "Nur wenn die Falle nicht scharf ist. Schalte sie zuerst aus")
+            self.messen(fid, True)
+            return self._einreihen(f, "probe")
+
+    def _service_pruefen(self, f: Falle, jetzt: float) -> None:
+        if not self._online(f, jetzt):
+            raise Fehler(409, "Die Falle hat gerade keine Verbindung")
+        if not self._service_kann(f):
+            raise Fehler(409, "Diese Firmware liefert keine Messwerte. Das kann erst die Steuerplatine")
+        if f.update and f.update["zustand"] in UPDATE_LAEUFT:
+            raise Fehler(409, "Es läuft ein Update")
+
+    def sollwerte(self, fid: str, speichern: bool) -> int:
+        with self.cv:
+            self.fallen[fid]   # unbekannt: KeyError
+            s, jetzt = self._service(fid), time.time()
+            soll = mw.soll_aus(s["werte"], jetzt) if speichern else {}
+            if speichern and not soll:
+                raise Fehler(409, "Es gibt keine frischen Messwerte. Starte zuerst eine Messung")
+            s.update(soll=soll, soll_zeit=jetzt if speichern else None)
+            self._ereignis(fid, "service", f"Sollwerte gespeichert ({len(soll)} Werte)" if speichern else "Sollwerte gelöscht")
+            self._service_aendern(sichern=True)
+            return len(soll)
+
+    def platine(self, fid: str, name: str, cres_pf: float) -> None:
+        """Beschriftung der Platine und die Kapazität von C25 bis C31, daraus rechnet der Bericht den Abgleich."""
+        with self.cv:
+            self.fallen[fid]
+            self._service(fid).update(platine=name, cres_pf=cres_pf)
+            self._service_aendern(sichern=True)
 
     # ---- Web-App
 
@@ -792,26 +971,31 @@ class Zentrale:
             if f.update and f.update["zustand"] in UPDATE_LAEUFT:
                 raise Fehler(409, "Es läuft ein Update")
             if art == "live":
+                f.messen_bis = 0   # das Bild geht vor, die Falle kann nur eines von beiden
                 f.live_bis = jetzt + max(10, min(int(dauer), self.e.live_max_s))
                 f.angesehen = jetzt
                 if self._live_laeuft(f, jetzt) and groesse == f.live_groesse:
                     self._aendern()
                     return None   # läuft schon, nur verlängert
                 f.live_groesse = groesse
-            for b in f.befehle:
-                if b["befehl"] == art:
-                    if art == "live":
-                        b["groesse"] = groesse
-                    if art == "ausloesen":
-                        b["erstellt"] = jetzt   # noch einmal bestätigt, die Frist beginnt neu
-                    return b["nr"]
-            self.nr += 1
-            b = {"nr": self.nr, "befehl": art, "groesse": groesse, "erstellt": jetzt,
-                 "zugestellt": None, "erledigt": None, "ergebnis": "", "text": ""}
-            f.befehle.append(b)
-            f.verlauf.append(b)
-            self._aendern()
-            return b["nr"]
+            return self._einreihen(f, art, groesse)
+
+    def _einreihen(self, f: Falle, art: str, groesse: str = "") -> int:
+        jetzt = time.time()
+        for b in f.befehle:
+            if b["befehl"] == art:
+                if art == "live":
+                    b["groesse"] = groesse
+                if art in ("ausloesen", "probe"):
+                    b["erstellt"] = jetzt   # noch einmal bestätigt, die Frist beginnt neu
+                return b["nr"]
+        self.nr += 1
+        b = {"nr": self.nr, "befehl": art, "groesse": groesse, "erstellt": jetzt,
+             "zugestellt": None, "erledigt": None, "ergebnis": "", "text": ""}
+        f.befehle.append(b)
+        f.verlauf.append(b)
+        self._aendern()
+        return b["nr"]
 
     def bild_holen(self, fid: str, nach: int, warten_s: float | None = None) -> tuple | None:
         with self.cv:
@@ -828,7 +1012,7 @@ class Zentrale:
                 return None
             return f.bild, f.bild_typ, f.bild_nr, time.time() - f.bild_zeit, f.bild_art
 
-    def zustand(self, version: int, warten_s: float | None = None) -> dict:
+    def zustand(self, version: int, warten_s: float | None = None, sitzung: str = "") -> dict:
         with self.cv:
             ende = time.time() + (self.e.warten_web_s if warten_s is None else warten_s)
             while self.version == version:
@@ -850,11 +1034,12 @@ class Zentrale:
                 for b in f.verlauf:
                     if b["erledigt"]:
                         zustand = "erledigt"
-                    elif jetzt - b["erstellt"] > (self.e.update_s if b["befehl"] == "update" else self.e.quittung_s):
+                    elif jetzt - b["erstellt"] > {"update": self.e.update_s, "probe": self.e.probe_s + self.e.quittung_s}.get(
+                            b["befehl"], self.e.quittung_s):
                         zustand = "keine Antwort"
                     else:
                         zustand = "zugestellt" if b["zugestellt"] else "wartet"
-                    befehle.append({"nr": b["nr"], "befehl": b["befehl"], "zustand": zustand,
+                    befehle.append({"nr": b["nr"], "befehl": b["befehl"], "zustand": zustand, "zeit": b["erstellt"],
                                     "dauer_s": round(b["erledigt"] - b["erstellt"], 3) if b["erledigt"] else None,
                                     "ergebnis": b["ergebnis"], "text": b["text"]})
                 u, p = f.update, self._update_fuer(f)
@@ -890,41 +1075,68 @@ class Zentrale:
             firmware = [{"geraet": p["geraet"], "programm": p["programm"], "version": p["version"],
                          "gebaut": p["gebaut"], "kb": round(p["groesse"] / 1000), "zeit": p["zeit"]}
                         for _, p in sorted(self.pakete.alle.items())]
-            return {"version": self.version, "start": self.start, "jetzt": jetzt, "fallen": fallen,
-                    "anfragen": anfragen, "firmware": firmware, "buch": self.buch_stand,
-                    "kopplung": {"noetig": self.e.internet, "rest_s": max(0, round(self.kopplung_bis - jetzt))},
-                    "ereignisse": list(reversed(self.ereignisse))[:50]}
+            rest = self.service_rest(sitzung)
+            antwort = {"version": self.version, "start": self.start, "jetzt": jetzt, "fallen": fallen,
+                       "anfragen": anfragen, "buch": self.buch_stand,
+                       "kopplung": {"noetig": self.e.internet, "rest_s": max(0, round(self.kopplung_bis - jetzt))},
+                       "service": {"an": rest > 0, "rest_s": round(rest),
+                                   "passwort": bool(self.speicher.daten.get("service_passwort"))}}
+            if rest > 0:   # Protokoll, Pakete und Messwerte gehen nur an den Service
+                antwort["service"]["stand"] = self.service_stand
+                antwort.update(firmware=firmware, ereignisse=list(reversed(self.ereignisse))[:50])
+            return antwort
 
     # ---- Anmeldung in der Web-App
 
-    def login(self, ip: str, passwort: str) -> str | None:
-        jetzt = time.time()
+    def login(self, ip: str, passwort: str, art: str = "passwort", sitzung: str = "") -> str | None:
+        """art „service_passwort“: Anmeldung im Service, mit der bestehenden Sitzung oder ohne. Die Sperre nach
+        falschen Passwörtern zählt für beide getrennt, sonst könnte man sie mit dem anderen Passwort zurücksetzen."""
+        jetzt, wer, wo = time.time(), (art, ip), "Service" if art == "service_passwort" else "Web-App"
         with self.login_sperre:   # sonst kämen viele Versuche zugleich an der Sperre vorbei
             with self.cv:
                 for k in [k for k, v in self.fehlversuche.items() if jetzt - v[1] >= self.e.sperre_s]:
                     del self.fehlversuche[k]
-                if self.fehlversuche.get(ip, [0])[0] >= self.e.fehl_sperre:
-                    raise Fehler(429, "Zu oft das falsche Passwort. Warte ein paar Minuten und versuche es dann noch einmal.")
-            richtig = self.speicher.passwort_pruefen(passwort)
+                if self.fehlversuche.get(wer, [0])[0] >= self.e.fehl_sperre:
+                    raise Fehler(429, "Zu oft das falsche Passwort. "
+                                      "Warte ein paar Minuten und versuche es dann noch einmal.")
+            richtig = self.speicher.passwort_pruefen(passwort, art)
             if not richtig:
                 with self.cv:
-                    fehl = self.fehlversuche.setdefault(ip, [0, 0.0])
+                    fehl = self.fehlversuche.setdefault(wer, [0, 0.0])
                     fehl[0] += 1
                     fehl[1] = jetzt
-                    protokoll(f"Web-App: falsches Passwort von {ip} ({fehl[0]}.)")
+                    protokoll(f"{wo}: falsches Passwort von {ip} ({fehl[0]}.)")
         if richtig:
             with self.cv:
-                self.fehlversuche.pop(ip, None)
-                token = secrets.token_urlsafe(32)
-                sitzungen = self.speicher.daten["sitzungen"]
-                for k in [k for k, ablauf in sitzungen.items() if ablauf < jetzt]:
-                    del sitzungen[k]
-                sitzungen[hash_text(token)] = jetzt + self.e.sitzung_s
+                self.fehlversuche.pop(wer, None)
+                daten = self.speicher.daten
+                for liste in (daten["sitzungen"], daten["service_sitzungen"]):
+                    for k in [k for k, ablauf in liste.items() if ablauf < jetzt]:
+                        del liste[k]
+                token = sitzung if sitzung and hash_text(sitzung) in daten["sitzungen"] else secrets.token_urlsafe(32)
+                daten["sitzungen"].setdefault(hash_text(token), jetzt + self.e.sitzung_s)
+                if art == "service_passwort":
+                    daten["service_sitzungen"][hash_text(token)] = jetzt + self.e.service_s
                 self.speicher.sichern()
-                protokoll(f"Web-App: angemeldet von {ip}")
+                protokoll(f"{wo}: angemeldet von {ip}")
+                self._aendern()   # die Web-App wartet auf den neuen Zustand
                 return token
         time.sleep(self.e.fehl_pause_s)
         return None
+
+    def service_rest(self, token: str) -> float:
+        """So viele Sekunden gilt die Anmeldung im Service noch. Nur zusammen mit einer gültigen Sitzung."""
+        with self.cv:
+            daten, h, jetzt = self.speicher.daten, hash_text(token), time.time()
+            if not token or daten["sitzungen"].get(h, 0) <= jetzt:
+                return 0
+            return max(0.0, daten["service_sitzungen"].get(h, 0) - jetzt)
+
+    def service_ende(self, token: str) -> None:
+        with self.cv:
+            if self.speicher.daten["service_sitzungen"].pop(hash_text(token), None):
+                self.speicher.sichern()
+                self._aendern()
 
     def sitzung_gueltig(self, token: str) -> bool:
         if not token:
@@ -935,6 +1147,7 @@ class Zentrale:
 
     def logout(self, token: str) -> None:
         with self.cv:
+            self.speicher.daten["service_sitzungen"].pop(hash_text(token), None)
             if self.speicher.daten["sitzungen"].pop(hash_text(token), None):
                 self.speicher.sichern()
 
@@ -948,6 +1161,7 @@ STATISCH = {
     "/index.html": ("index.html", "text/html; charset=utf-8"),
     "/app.js": ("app.js", "text/javascript; charset=utf-8"),
     "/basis.js": ("basis.js", "text/javascript; charset=utf-8"),
+    "/service.js": ("service.js", "text/javascript; charset=utf-8"),
     "/technik.js": ("technik.js", "text/javascript; charset=utf-8"),
     "/stil.css": ("stil.css", "text/css; charset=utf-8"),
     "/manifest.webmanifest": ("manifest.webmanifest", "application/manifest+json"),
@@ -1111,6 +1325,8 @@ class Anfrage(http.server.BaseHTTPRequestHandler):
                        erste_s, min(erste_s, max(0, int(kv.get("letzte_ms", "0"))) / 1000),
                        kv.get("tier", "1") == "1", kv.get("test") == "1", text_sauber(kv.get("leser", ""), 20))
                 antwort = {"ok": 1}
+            elif pfad == "/falle/messwerte":
+                antwort = z.messwerte(fid, kv_lesen(self._koerper(4096)))
             elif pfad == "/falle/firmware":
                 kv = kv_lesen(self._koerper(4096))
                 teil = z.firmware_teil(fid, kv.get("version", ""), int(kv.get("ab", "0")), int(kv.get("laenge", "0")))
@@ -1146,6 +1362,9 @@ class Anfrage(http.server.BaseHTTPRequestHandler):
             if self.headers.get("X-ChipRead") != "1" or not z.sitzung_gueltig(self._sitzung()):
                 self.close_connection = True
                 raise Fehler(401, "anmelden")
+            if not z.service_rest(self._sitzung()):
+                self.close_connection = True
+                raise Fehler(403, "Dafür musst du im Service angemeldet sein")
             try:
                 p = z.paket_ablegen(self._koerper(DATEI_MAX))
             except PaketFehler as e:
@@ -1171,12 +1390,22 @@ class Anfrage(http.server.BaseHTTPRequestHandler):
             self._json({"ok": True}, extra=self._cookie(token, z.e.sitzung_s))
             return
         sitzung = self._sitzung()
+        if pfad == "/api/service/login" and methode == "POST":
+            if not z.speicher.daten.get("service_passwort"):
+                raise Fehler(503, "Auf dem Server ist noch kein Service-Passwort festgelegt")
+            token = z.login(self._ip_sperre(), str(daten.get("passwort", "")), "service_passwort", sitzung)
+            if not token:
+                raise Fehler(403, "Das Service-Passwort stimmt nicht")   # 401 hieße: von der Web-App abgemeldet
+            self._json({"ok": True}, extra=self._cookie(token, z.e.sitzung_s))
+            return
         if not z.sitzung_gueltig(sitzung):
             raise Fehler(401, "anmelden")
+        if pfad in NUR_SERVICE and not z.service_rest(sitzung):
+            raise Fehler(403, "Dafür musst du im Service angemeldet sein")
 
         try:
             if pfad == "/api/zustand" and methode == "GET":
-                self._json(z.zustand(int(frage.get("version", "0") or 0)))
+                self._json(z.zustand(int(frage.get("version", "0") or 0), sitzung=sitzung))
             elif pfad == "/api/buch" and methode == "GET":
                 self._json(z.buch())
             elif pfad == "/api/bild" and methode == "GET":
@@ -1226,6 +1455,23 @@ class Anfrage(http.server.BaseHTTPRequestHandler):
                 self._json({"ok": True})
             elif pfad == "/api/entkoppeln" and methode == "POST":
                 z.entkoppeln(str(daten.get("id", "")))
+                self._json({"ok": True})
+            elif pfad == "/api/service" and methode == "GET":
+                self._json(z.service())
+            elif pfad == "/api/service/logout" and methode == "POST":
+                z.service_ende(sitzung)
+                self._json({"ok": True})
+            elif pfad == "/api/service/messen" and methode == "POST":
+                self._json({"ok": True, "nr": z.messen(str(daten.get("falle", "")), bool(daten.get("an")))})
+            elif pfad == "/api/service/probe" and methode == "POST":
+                self._json({"ok": True, "nr": z.probe(str(daten.get("falle", "")))})
+            elif pfad == "/api/service/soll" and methode == "POST":
+                self._json({"ok": True, "werte": z.sollwerte(str(daten.get("falle", "")), bool(daten.get("speichern")))})
+            elif pfad == "/api/service/platine" and methode == "POST":
+                cres = float(daten.get("cres_pf") or mw.CRES_PF)
+                if not 0 < cres <= mw.CRES_MAX_PF:
+                    raise Fehler(400, "Die Kapazität passt nicht. Trage die Summe von C25 bis C31 in pF ein")
+                z.platine(str(daten.get("falle", "")), text_sauber(str(daten.get("platine") or ""), 40), cres)
                 self._json({"ok": True})
             elif pfad == "/api/logout" and methode == "POST":
                 z.logout(sitzung)
@@ -1280,21 +1526,25 @@ def lan_adresse() -> str:
         s.close()
 
 
-def passwort_abfragen(speicher: Speicher, datei: Path | None, mindestens: int = 8) -> None:
+def passwort_abfragen(speicher: Speicher, datei: Path | None, mindestens: int = 8, art: str = "passwort") -> None:
+    name = "den Servicebereich" if art == "service_passwort" else "die Web-App"
     if datei:
         passwort = datei.read_text().splitlines()[0].strip() if datei.exists() else ""
     elif sys.stdin.isatty():
-        print(f"Passwort für die Web-App festlegen (mindestens {mindestens} Zeichen, wird nicht angezeigt).")
+        print(f"Passwort für {name} festlegen (mindestens {mindestens} Zeichen, wird nicht angezeigt).")
         if mindestens > 8:
             print("Im Internet darf es jeder versuchen. Gut sind vier zufällige Wörter hintereinander.")
         passwort = getpass.getpass("Passwort: ")
         if passwort != getpass.getpass("Noch einmal: "):
             sys.exit("Die beiden Eingaben sind verschieden.")
     else:
-        sys.exit("Noch kein Passwort für die Web-App. Einmal im Terminal starten oder --passwort-datei angeben.")
+        sys.exit(f"Noch kein Passwort für {name}. Einmal im Terminal starten oder --passwort-datei angeben.")
     if len(passwort) < mindestens:
         sys.exit(f"Das Passwort braucht mindestens {mindestens} Zeichen.")
-    speicher.passwort_setzen(passwort)
+    try:
+        speicher.passwort_setzen(passwort, art)
+    except ValueError as e:
+        sys.exit(str(e))
     print("Passwort gespeichert (nur als Hash).")
 
 
@@ -1304,6 +1554,8 @@ def main() -> None:
     ap.add_argument("--adresse", default="", help="nur an dieser Adresse lauschen, z. B. 127.0.0.1 (Standard: alle)")
     ap.add_argument("--daten", type=Path, default=STANDARD_DATEN, help="Ordner für Passwort-Hash und Kopplungen")
     ap.add_argument("--passwort", action="store_true", help="Passwort der Web-App neu festlegen")
+    ap.add_argument("--service-passwort", action="store_true",
+                    help="Passwort für den Bereich „Service“ festlegen und beenden")
     ap.add_argument("--passwort-datei", type=Path, help="Passwort aus der ersten Zeile dieser Datei (ohne Abfrage)")
     ap.add_argument("--ohne-bonjour", action="store_true")
     ap.add_argument("--internet", action="store_true",
@@ -1312,6 +1564,13 @@ def main() -> None:
     a = ap.parse_args()
 
     speicher = Speicher(a.daten)
+    if a.service_passwort:
+        with socket.socket() as s:   # ein laufender Server überschriebe das neue Passwort beim nächsten Speichern
+            s.settimeout(1)
+            if s.connect_ex(("127.0.0.1", a.port)) == 0:
+                sys.exit(f"Der Fallenserver läuft noch (Port {a.port}). Beende ihn zuerst mit Strg+C.")
+        passwort_abfragen(speicher, a.passwort_datei, 12 if a.internet else 8, "service_passwort")
+        return
     # Auf dem Mietserver startet er auch ohne Passwort. Anmelden kann sich dann niemand.
     if a.passwort or a.nur_passwort or (not a.internet and not speicher.daten.get("passwort")):
         passwort_abfragen(speicher, a.passwort_datei, 12 if a.internet else 8)
@@ -1341,6 +1600,9 @@ def main() -> None:
         print(f"  oder am Mac:                     http://localhost:{a.port}")
     else:
         print(f"  Web-App: http://{a.adresse}:{a.port} (nur an dieser Adresse)")
+    if speicher.daten.get("passwort") and not speicher.daten.get("service_passwort"):
+        print("  Noch kein Service-Passwort, der Bereich „Service“ ist zu. "
+              + ("Auf dem Server: chipread-passwort service" if a.internet else "Festlegen: --service-passwort"))
     if bonjour:
         print(f"  Die Falle findet den Server per Bonjour ({DIENST}).")
     print(f"  Daten: {a.daten}" + ("" if a.internet else "   Beenden: Strg+C"), flush=True)

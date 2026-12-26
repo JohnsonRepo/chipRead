@@ -5,13 +5,16 @@ Spricht dasselbe Protokoll wie die Firmware firmware/verbindungstest: koppeln, a
 warten, Testbilder schicken (PNG mit Bildnummer und Uhrzeit), quittieren, Ereignisse und
 Chiplesungen melden, ein Firmware-Update laden, prüfen und „neu starten“ (nur nachgestellt).
 Dazu meldet er wie die spätere Fallen-Firmware, ob die Falle scharf ist, ob die Tür offen steht und wie
-voll der Akku ist. So lässt sich die Web-App auf iPhone und Android ohne ESP32 ausprobieren.
+voll der Akku ist, und für den Servicebereich die Messwerte der Steuerplatine (erfunden, nicht gemessen).
+So lässt sich die Web-App auf iPhone und Android ohne ESP32 ausprobieren.
 
     python3 server/simulator.py                          # Server auf diesem Mac
     python3 server/simulator.py --server http://192.168.1.20:8090 --fang-nach 60
     python3 server/simulator.py --chip-nach 10           # Testchip 999 000000000001
     python3 server/simulator.py --fang-nach 30 --leeren-nach 60   # Fang, 60 s später ist die Falle wieder scharf
     python3 server/simulator.py --hinweis "Türschranke verdeckt"  # Falle ist nicht scharf, mit Grund
+    python3 server/simulator.py --unscharf               # für die Probeauslösung im Servicebereich
+    python3 server/simulator.py --fehler verstimmt --fehler magnet   # Platine mit Fehlern
     python3 server/simulator.py --steckbrett             # meldet nur, was firmware/verbindungstest meldet
     python3 server/simulator.py --version 1.0.0          # nimmt ein Paket für das Steckbrett (vortest) als Update
 
@@ -22,6 +25,8 @@ from __future__ import annotations
 
 import argparse
 import http.client
+import math
+import random
 import secrets
 import ssl
 import sys
@@ -32,6 +37,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from fallenserver import chip_gueltig, kv_lesen, kv_text, png_schreiben  # noqa: E402
+import messwerte as mw  # noqa: E402
 from firmware_paket import (KOPF_MAX, SCHLUESSEL_ORDNER, VERSION_MUSTER, PaketFehler, paket_lesen,  # noqa: E402
                             signatur_stimmt, version_tupel)
 
@@ -78,11 +84,83 @@ def testbild(breite: int, hoehe: int, nr: int) -> bytes:
     return png_schreiben(breite, hoehe, rgb)
 
 
+FEHLER = {
+    "spule": "Spule nicht angeschlossen, der Leser hat keinen Takt",
+    "verstimmt": "Spule mit zu viel Induktivität (600 statt 570 µH)",
+    "schranke": "Lichtschranke am Eingang verschmutzt",
+    "licht": "Sonne scheint in die hintere Lichtschranke",
+    "akku": "schwacher Akku",
+    "magnet": "Kabel zum Hubmagneten ab",
+    "tuer": "Tür klemmt und fällt nicht",
+    "taster": "Taster nicht angeschlossen",
+    "expander": "Port-Expander antwortet nicht",
+    "brownout": "startet nach Spannungseinbrüchen neu",
+}
+
+
+class Platine:
+    """Messwerte der Steuerplatine, frei erfunden, aber in der Größe, die der Schaltplan erwarten lässt."""
+
+    def __init__(self, fehler=()):
+        self.fehler = set(fehler)
+        self.start = time.time()
+        self.ausloesungen = 12
+        self.tief = 8400.0
+
+    def rauschen(self, breite: float) -> float:
+        return random.uniform(-breite, breite)
+
+    def werte(self, t: float, tuer_zu: bool, taster: bool = False) -> dict:
+        """t: Sekunden seit dem Beginn der Messung. Alle 20 s liegt für 10 s ein Testchip an der Antenne, und jemand
+        probiert vor Ort den Schalter aus."""
+        induktivitaet = 600e-6 if "verstimmt" in self.fehler else 570e-6
+        c = (mw.CRES_PF + mw.TEILER_PF + mw.STREU_PF) * 1e-12
+        frequenz = 0 if "spule" in self.fehler else 1 / (2 * math.pi * math.sqrt(induktivitaet * c)) + self.rauschen(12)
+        chip = frequenz and t % 20 >= 10
+        ruhe = (6500 if "akku" in self.fehler else 7850) + self.rauschen(6)
+        last = ruhe - (460 if "akku" in self.fehler else 45) + self.rauschen(4)
+        self.tief = min(self.tief, last)
+        funk = t % 16 >= 8
+        werte = {
+            "feld": 1, "frequenz": round(frequenz), "chip": TEST_CHIP if chip else "",
+            "telegramme": round(29 + self.rauschen(2), 1) if chip else 0,
+            "pruef_fehler": round(0.8 + self.rauschen(0.6), 1) if chip else 0,
+            "ls_tuer": round(1450 + self.rauschen(20)), "ls_tuer_licht": round(180 + self.rauschen(10)),
+            "ls_eingang": round((420 if "schranke" in self.fehler else 1280) + self.rauschen(20)),
+            "ls_eingang_licht": round(210 + self.rauschen(10)),
+            "ls_hinten": round((310 if "licht" in self.fehler else 1390) + self.rauschen(20)),
+            "ls_hinten_licht": round((2870 if "licht" in self.fehler else 150) + self.rauschen(10)),
+            "ls_tuer_schwelle": 350, "ls_eingang_schwelle": 350, "ls_hinten_schwelle": 350,
+            "akku": round(ruhe), "akku_last": round(last), "akku_tief": round(self.tief),
+            "ausl_zahl": self.ausloesungen,
+            "taster": taster and "taster" not in self.fehler, "funk_d0": funk and t % 16 < 9,
+            "expander": "expander" not in self.fehler,
+            "grund": "brownout" if "brownout" in self.fehler else "strom",
+            "starts": 41 if "brownout" in self.fehler else 7, "brownouts": 23 if "brownout" in self.fehler else 0,
+            "laufzeit": round(time.time() - self.start), "temp": round(41 + self.rauschen(1), 1), "frei_kb": 187,
+        }
+        if not chip:   # mit Chip im Feld sind die Flanken kein Rauschen
+            werte["stoer"] = round(120 + self.rauschen(25))
+        if "expander" not in self.fehler:
+            werte.update(schalter_funk=funk, tuer_zu=tuer_zu)
+        return werte
+
+    def ausloesen(self) -> dict:
+        """Hubmagnet an: So weit bricht die Spannung ein, und so lange fällt die Tür (-1: gar nicht)."""
+        self.ausloesungen += 1
+        einbruch = 4 if "magnet" in self.fehler else round(310 + self.rauschen(15))
+        self.tief = min(self.tief, (6500 if "akku" in self.fehler else 7850) - einbruch)
+        faellt = not self.fehler & {"magnet", "tuer"}
+        return {"ausl_einbruch": einbruch, "ausl_tuer_ms": round(268 + self.rauschen(12)) if faellt else -1,
+                "ausl_zahl": self.ausloesungen, "akku_tief": round(self.tief)}
+
+
 class Falle:
     def __init__(self, server: str, fid: str, name: str, token_datei: Path | None, fps: float = 2.0,
                  protokoll=print, geraet: str = "vortest", version: str = "1.2.0", schluessel: Path | None = None,
                  update_scheitert: bool = False, steckbrett: bool = False, akku: int = 82, funk: bool = False,
-                 hinweis: str = "", tuer_belegt: bool = False, kamera_defekt: bool = False):
+                 hinweis: str = "", tuer_belegt: bool = False, kamera_defekt: bool = False, unscharf: bool = False,
+                 fehler=()):
         ziel = urllib.parse.urlsplit(server)
         self.host = ziel.hostname or "localhost"
         self.tls = ssl.create_default_context() if ziel.scheme == "https" else None
@@ -110,6 +188,12 @@ class Falle:
         self.tuer_belegt = tuer_belegt              # etwas steht in der Türschranke
         self.kamera_defekt = kamera_defekt          # Kamera nicht gefunden, wie bei losem Kabel
         self.tuer_zu = False
+        self.unscharf = unscharf                    # niemand hat den Knopf gedrückt
+        self.platine = Platine(fehler)
+        self.messen_s = 1.0                         # Abstand der Messwerte
+        self.probe_taster_s = 5.0                   # so lange braucht der Mensch vor Ort bis zum Taster
+        self.probe_oeffnen_s = 10.0                 # und so lange, bis er die Tür wieder öffnet
+        self.oeffnen_um: float | None = None
         self.verbindung: http.client.HTTPConnection | None = None
 
     # ---- HTTP mit Keep-Alive, bei Fehlern einmal neu verbinden
@@ -184,11 +268,19 @@ class Falle:
                  "kamera": "keine" if self.kamera_defekt else "Testbild", "firmware": self.firmware, "geraet": self.geraet,
                  "version": self.version, "updates": "ja", "leser": "Simulator"}
         if not self.steckbrett:
-            werte.update(scharf="nein" if self.tuer_zu or self.hinweis else "ja",
-                         tuer="zu" if self.tuer_zu else "offen",
+            werte.update(scharf=self.scharf, tuer="zu" if self.tuer_zu else "offen",
                          betrieb="funk" if self.funk else "auto",
-                         akku=self.akku, hinweis=self.hinweis or None)
+                         akku=self.akku, hinweis=self.hinweis or None, service="ja")
         return kv_text(werte)
+
+    @property
+    def scharf(self) -> str:
+        return "nein" if self.tuer_zu or self.hinweis or self.unscharf else "ja"
+
+    def oeffnen_pruefen(self) -> None:
+        if self.oeffnen_um and time.time() > self.oeffnen_um:
+            self.oeffnen_um, self.tuer_zu = None, False
+            self.log("Tür nach der Probe wieder geöffnet (nachgestellt)")
 
     def laufen(self, fang_nach: float | None = None, chip_nach: float | None = None,
                chip: str = TEST_CHIP, leeren_nach: float | None = None) -> None:
@@ -205,6 +297,7 @@ class Falle:
                     leeren_um = None
                     self.tuer_zu = False
                     self.log("Falle geleert und wieder scharf (nachgestellt)")
+                self.oeffnen_pruefen()
                 status, kv = self.anfrage_senden("/falle/warten", self.status())
                 if status == 401:
                     self.log("Server kennt die Falle nicht mehr, neu koppeln.")
@@ -248,6 +341,10 @@ class Falle:
             self.ausloesen(nr)
         elif art == "update":
             self.update(nr, kv.get("version", ""))
+        elif art == "messen" and not self.steckbrett:
+            self.messen(nr, int(kv.get("dauer", "60") or 60))
+        elif art == "probe" and not self.steckbrett:
+            self.quittung(nr, "fehler", "es läuft keine Messung")   # sonst sähe niemand zu
         else:
             self.quittung(nr, "unbekannt", art)
 
@@ -261,6 +358,72 @@ class Falle:
         else:
             self.quittung(nr, "ok", "Tür zu")
             self.ereignis("fang", "Tür zu, aus der Ferne ausgelöst (simuliert)")
+
+    # ---- Servicebereich: Messwerte der Steuerplatine
+
+    def messwerte_senden(self, anlass: str, werte: dict) -> dict:
+        status, kv = self.anfrage_senden("/falle/messwerte", kv_text(
+            {"anlass": anlass, "scharf": self.scharf, **werte}))
+        if status != 200:
+            raise OSError(f"Messwerte abgelehnt ({status})")
+        return kv
+
+    def messen(self, nr: int, dauer: int) -> None:
+        """Messwerte schicken, bis der Server „weiter=0“ antwortet. Eine Probeauslösung gibt es nur dabei."""
+        t0 = time.time()
+        ende = t0 + min(dauer, 600) + 5   # eigene Grenze, falls der Server nicht mehr antwortet
+        erstes, probe = True, None        # probe: Nummer, Beginn, Frist
+        while not self.halt.is_set() and time.time() < ende:
+            self.oeffnen_pruefen()
+            jetzt = time.time()
+            gedrueckt = bool(probe and jetzt - probe["um"] >= self.probe_taster_s)
+            werte = self.platine.werte(jetzt - t0, self.tuer_zu, gedrueckt)
+            kv = self.messwerte_senden("live", werte)
+            if erstes:
+                self.quittung(nr, "ok", "")
+                erstes = False
+            weiter, befehl = kv.get("weiter") == "1", kv.get("befehl")
+            if probe and not weiter:
+                self.quittung(probe["nr"], "abgebrochen", "die Messung ist zu Ende")
+                probe = None
+            elif probe and werte["taster"]:
+                self.probe_ausloesen(probe["nr"])
+                probe = None
+            elif probe and jetzt - probe["um"] > probe["frist"]:
+                self.quittung(probe["nr"], "abgelaufen", "niemand hat den Taster gedrückt")
+                probe = None
+            if befehl == "probe":
+                probe = self.probe_beginnen(int(kv.get("nr", "0") or 0), int(kv.get("frist", "60") or 60))
+            elif befehl == "messen":      # verlängert
+                ende = time.time() + min(int(kv.get("dauer", "60") or 60), 600) + 5
+                self.quittung(int(kv.get("nr", "0") or 0), "ok", "")
+            elif befehl:
+                self.ausfuehren(kv)
+            if not weiter:
+                self.log("Messung beendet")
+                return
+            self.halt.wait(self.messen_s)
+
+    def probe_beginnen(self, nr: int, frist: int) -> dict | None:
+        """Die Falle prüft selbst, nicht nur der Server: nie auslösen, wenn sie scharf ist oder etwas in der Tür steht."""
+        grund = ("die Falle ist scharf" if self.scharf == "ja" else "die Tür ist zu, erst öffnen" if self.tuer_zu else "")
+        if grund:
+            self.quittung(nr, "fehler", grund)
+            return None
+        self.log(f"Probeauslösung: warte {frist} s auf den Taster")
+        return {"nr": nr, "um": time.time(), "frist": frist}
+
+    def probe_ausloesen(self, nr: int) -> None:
+        if self.tuer_belegt:
+            self.quittung(nr, "belegt", "Türschranke belegt, Tür bleibt offen")
+            return
+        werte = self.platine.ausloesen()
+        self.tuer_zu = werte["ausl_tuer_ms"] >= 0
+        if self.tuer_zu:
+            self.oeffnen_um = time.time() + self.probe_oeffnen_s
+        self.messwerte_senden("probe", werte)
+        self.quittung(nr, "ok" if self.tuer_zu else "fehler",
+                      f"Tür zu nach {werte['ausl_tuer_ms']} ms" if self.tuer_zu else "die Tür fiel nicht")
 
     # ---- Update, gleiche Schritte und Prüfungen wie src/fernupdate.cpp
 
@@ -379,8 +542,12 @@ def main() -> None:
     ap.add_argument("--hinweis", default="", help="Falle ist nicht scharf, aus diesem Grund")
     ap.add_argument("--tuer-belegt", action="store_true", help="etwas steht in der Tür, sie fällt nicht")
     ap.add_argument("--kamera-defekt", action="store_true", help="Kamera nicht gefunden, Livebild und Foto scheitern")
+    ap.add_argument("--unscharf", action="store_true", help="Falle ist nicht scharf, so geht die Probeauslösung")
+    ap.add_argument("--fehler", action="append", default=[], choices=sorted(FEHLER), metavar="ART",
+                    help="Fehler an der Platine nachstellen, auch mehrere: "
+                         + ", ".join(f"{k} ({v})" for k, v in FEHLER.items()))
     ap.add_argument("--steckbrett", action="store_true",
-                    help="nur melden, was die Testfirmware meldet (nichts über Tür, Schalter und Akku)")
+                    help="nur melden, was die Testfirmware meldet (nichts über Tür, Schalter, Akku und Messwerte)")
     ap.add_argument("--token-datei", type=Path)
     a = ap.parse_args()
     if not chip_gueltig(a.chip):
@@ -392,7 +559,8 @@ def main() -> None:
                   protokoll=lambda t: print(time.strftime("[%H:%M:%S] ") + t, flush=True), geraet=a.geraet,
                   version=a.version, schluessel=a.schluessel if a.schluessel.exists() else None,
                   update_scheitert=a.update_scheitert, steckbrett=a.steckbrett, akku=a.akku, funk=a.funk,
-                  hinweis=a.hinweis, tuer_belegt=a.tuer_belegt, kamera_defekt=a.kamera_defekt)
+                  hinweis=a.hinweis, tuer_belegt=a.tuer_belegt, kamera_defekt=a.kamera_defekt, unscharf=a.unscharf,
+                  fehler=a.fehler)
     print(f"Simulator {a.id} an {a.server}. Beenden: Strg+C")
     try:
         falle.laufen(a.fang_nach, a.chip_nach, a.chip, a.leeren_nach)

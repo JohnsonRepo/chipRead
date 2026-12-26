@@ -367,7 +367,7 @@ Aufbau in zwei Stufen. **Stufe 1 (gebaut 14.12.2026):** im eigenen WLAN, Server 
 Gebaut:
 
 - **Fallenserver** [`server/fallenserver.py`](../server/README.md), nur Python-Standardbibliothek, Port 8090, Bonjour `_chipread-falle._tcp`. Web-App (`server/web/`) auf Deutsch, für das Handy, hell und dunkel, ohne fremde Dateien. Passwort nur als Hash, Sitzung 30 Tage, Sperre nach 10 Fehlversuchen. Neue Fallen erscheinen in der Web-App und werden mit „Zulassen“ gekoppelt; ihr Schlüssel liegt beim Server nur als Hash. Das Livebild endet nach 60 s (verlängerbar) oder wenn 30 s niemand zuschaut. Bilder nur im Arbeitsspeicher (das letzte je Falle).
-- **Simulator** `server/simulator.py`: Falle ohne ESP32 mit Testbildern, damit sich die Web-App auf beiden Handys ausprobieren lässt. 75 Tests (`python3 -m unittest discover -s server`).
+- **Simulator** `server/simulator.py`: Falle ohne ESP32 mit Testbildern, damit sich die Web-App auf beiden Handys ausprobieren lässt. 114 Tests (`python3 -m unittest discover -s server`).
 - **Testfirmware** [`firmware/verbindungstest`](../firmware/verbindungstest/README.md) (Env `vortest`, `platine`, `native`): WLAN (Daten mit `wlan_einrichten.py` der Teststation), Server per Bonjour oder fest eingetragen, Kopplung, lange Abfrage, Livebild und Foto vom OV7670 als JPEG, Ping, Auslösen **nur simuliert** (LED blinkt rot), Fang-Ereignis mit dem Taster BOOT. HTTP und Textformat in `lib/verbindung`, Chipsichtungen in `lib/sichtungen`, Kopf der Firmware-Pakete in `lib/firmwarepaket`, zusammen 27 Tests am Mac. Kameracode aus `firmware/livetest`.
 - Protokoll der Falle: Text mit `name=wert` je Zeile über HTTP/1.1 (Tabelle in `server/README.md`), damit es auf dem ESP32 und später über `AT+CIPSEND` einfach bleibt.
 
@@ -380,7 +380,7 @@ Geprüft (14.12.2026): Server und Simulator mit den Tests und im eingebauten Bro
 - **Weg:** Lesemodul → `src/leser.cpp` (UART, Parser `fdxb` aus dem Tischtest) → `lib/sichtungen` → `POST /falle/chip` → Server → Web-App. Für den EM4095 ändert sich nur `leser.cpp`.
 - **Bündeln:** Lesungen mit weniger als 30 s Pause sind eine Sichtung. Die erste geht sofort hinaus, weitere höchstens alle 10 s als Nachtrag. Das WL-134 meldet einen Chip einmal je Annäherung, der EM4095 wird ihn bis zu 30-mal je Sekunde liefern, über LTE wäre das zu viel.
 - **Nichts doppelt, wenig verloren:** Jede Meldung trägt eine Startnummer und die Nummer der Sichtung, der Server erkennt Wiederholungen. Ohne Verbindung warten 16 Sichtungen im Arbeitsspeicher, die Falle schickt ihr Alter mit (sie hat keine Uhr). **Die Fallen-Firmware muss sie im Flash sichern**, sonst gehen sie bei einem Neustart verloren.
-- **Web-App:** letzte Nummer groß über dem Bild, Herkunft aus den ersten drei Ziffern, Name je Nummer für alle Fallen, die letzten 10 Sichtungen (seit 22.12.2026 unter „Zuletzt erkannt“, „Verlauf“ und „Hilfe → Technik“). „Zuletzt erkannt“ zeigt seit 24.12.2026 die Uhrzeit der letzten Lesung statt der ersten, vorher sah es beim Testen so aus, als kämen weitere Lesungen nicht an. Der Server speichert die letzten 500 Sichtungen und die Namen in `~/.chipread/fallenserver`, nicht im Repo, und fragt keine Register ab.
+- **Web-App:** letzte Nummer groß über dem Bild, Herkunft aus den ersten drei Ziffern, Name je Nummer für alle Fallen, die letzten 10 Sichtungen (seit 22.12.2026 unter „Zuletzt erkannt“, „Verlauf“ und „Hilfe → Service“). „Zuletzt erkannt“ zeigt seit 24.12.2026 die Uhrzeit der letzten Lesung statt der ersten, vorher sah es beim Testen so aus, als kämen weitere Lesungen nicht an. Der Server speichert die letzten 500 Sichtungen und die Namen in `~/.chipread/fallenserver`, nicht im Repo, und fragt keine Register ab.
 - **Geprüft:** Tests (Server 36, Firmware 22) und die Web-App im eingebauten Browser mit dem Simulator (Breite 390 und 320, hell und dunkel, auch während des Livebilds). **Am Steckbrett mit echtem Modul noch nicht** (`docs/06` Schritt 30).
 - **Noch offen für die Falle:** Leser und Kamera abwechselnd (GPIO 11 schaltet auf der Platine das Feld), eine Lesung löst hier nichts aus (Regeln in `docs/08`).
 
@@ -388,12 +388,37 @@ Geprüft (14.12.2026): Server und Simulator mit den Tests und im eingebauten Bro
 
 **Vorgabe des Entwicklers:** erst einmal bei der Web-App bleiben, aber die Oberfläche für die Falle neu machen. Die späteren Nutzer kennen sich mit der Technik nicht aus, alles muss einfach verständlich sein. Bis dahin war sie eine Messoberfläche (dBm, kB/s, Ping, Protokoll), und ob es der Falle gut geht, musste man sich zusammenreimen.
 
-- **Eine Aussage oben:** „Falle ist bereit“, „Die Falle ist zu!“, „Falle ist nicht bereit“ mit Grund oder „Keine Verbindung zur Falle“, jeweils mit dem, was zu tun ist. Vier Bereiche: Falle, Katzen, Verlauf, Hilfe. Alles Technische steht unter Hilfe → Technik. Beschreibung in [`server/README.md`](../server/README.md#am-handy).
+- **Eine Aussage oben:** „Falle ist bereit“, „Die Falle ist zu!“, „Falle ist nicht bereit“ mit Grund oder „Keine Verbindung zur Falle“, jeweils mit dem, was zu tun ist. Vier Bereiche: Falle, Katzen, Verlauf, Hilfe. Alles Technische steht unter Hilfe → Service (bis 26.12.2026 „Technik“). Beschreibung in [`server/README.md`](../server/README.md#am-handy).
 - **Ein Fang geht nicht verloren:** Der Server speichert ihn, bis jemand „Die Falle ist wieder leer“ tippt oder die Falle wieder scharf ist. Vorher stand er nur in der Ereignisliste im Arbeitsspeicher.
 - **Tür schließen nur mit Blick ins Livebild** und mit Nachfrage. Der Befehl verfällt nach 30 s, wenn die Falle ihn nicht abholt. Vorher hätte er beliebig lange gewartet und die Tür später ohne Aufsicht fallen lassen.
 - **Die Web-App behauptet nichts, was die Falle nicht meldet.** Die Testfirmware kennt weder Tür noch Schalter noch Akku, dort steht nur „Falle ist verbunden“ und „Testversion“. **Die Fallen-Firmware muss `scharf`, `tuer`, `betrieb`, `akku` und `hinweis` melden** (Tabelle in `server/README.md`), der Simulator macht es vor.
 - **Geprüft:** 65 Servertests und die Web-App in Chromium mit dem Simulator (Breite 390 und 320, hell und dunkel, große Schrift): Fang, Tür schließen und belegt, Name, mehrere Fallen, Neustart des Servers, Handy ohne Netz. **Auf echten Handys, mit der Testfirmware und mit Vereinsmitgliedern noch nicht** (`docs/06` Schritt 36).
-- **Offen:** Die Hilfe „Falle aufstellen“ folgt der geplanten Bedienung in `docs/10` (Akku, AUTO/FUNK, Knopf mit Leuchtring), an der fertigen Falle prüfen. Grenzen für Akku (25 und 10 %) und Empfang sind Startwerte. Bildgröße für LTE neu festlegen (640 × 480 schafft dort nur 0,58 Bilder/s). Alle Handys teilen sich ein Passwort, auch für den Bereich Technik.
+- **Offen:** Die Hilfe „Falle aufstellen“ folgt der geplanten Bedienung in `docs/10` (Akku, AUTO/FUNK, Knopf mit Leuchtring), an der fertigen Falle prüfen. Grenzen für Akku (25 und 10 %) und Empfang sind Startwerte. Bildgröße für LTE neu festlegen (640 × 480 schafft dort nur 0,58 Bilder/s). Alle Handys teilen sich ein Passwort, für den Bereich Service gibt es seit 26.12.2026 ein eigenes.
+
+### Servicebereich (26.12.2026)
+
+**Wunsch des Entwicklers:** ein eigener Bereich auf dem Server mit eigener Anmeldung, in dem er Werte für Zusammenbau und Wartung sieht, z. B. die Frequenz, die der ESP32 am Leser misst. Gedacht für die bestellte Steuerplatine, nicht für das Steckbrett. Gebaut sind Server, Web-App und Simulator ([Anleitung](../server/README.md#servicebereich)). **Die Firmware dafür gibt es noch nicht**, alle bisher gezeigten Werte sind erfunden.
+
+Woher die Platine (Rev 0.1) die Werte bekommt:
+
+| Wert (Name in der Meldung) | Quelle | Hinweis |
+|---|---|---|
+| Resonanz (`frequenz`, Hz) | GPIO 13, RDY/CLK des EM4095, mit PCNT 1 s zählen | nur mit Feld an (GPIO 11 High, `feld=1`). Der EM4095 schwingt auf der Resonanz des Schwingkreises, deshalb zeigt der Takt die Abstimmung. |
+| Lesequote (`telegramme`, `pruef_fehler`, je s), `chip` | GPIO 12, DEMOD_OUT, RMT | höchstens ca. 32,8 Telegramme je s (128 Bit zu 32 Perioden) |
+| Störungen (`stoer`, je s) | GPIO 12, Flanken ohne Chip im Feld | nur schicken, wenn gerade kein Chip gelesen wird |
+| Lichtschranken (`ls_tuer`, `ls_eingang`, `ls_hinten`, mV) | GPIO 1 bis 3 (ADC1), mit und ohne Puls an GPIO 5 | Signal = LED an minus LED aus, `…_licht` = LED aus, `…_schwelle` = Auslöseschwelle der Firmware |
+| Akku (`akku`, `akku_last`, `akku_tief`, mV) | GPIO 4, Teiler 1 MΩ / 330 kΩ | Ruhe mit Feld aus, Last mit Feld an. Hochohmig mit 100 nF: langsam, der Einbruch beim Magnetpuls wird kleiner gemessen, als er ist. |
+| Auslösung (`ausl_einbruch` mV, `ausl_tuer_ms`, `ausl_zahl`) | GPIO 4 während des Pulses an GPIO 6, Türkontakt am Port-Expander | in eigener Meldung direkt nach dem Auslösen |
+| Schalter (`schalter_funk`, `tuer_zu`, `taster`, `funk_d0`) | Port-Expander, GPIO 7, GPIO 46 | der 433-MHz-Empfänger hat nur in der Stellung FUNK Strom |
+| Port-Expander (`expander`) | antwortet der TCA9535 am I²C | |
+| Steuerung (`grund`, `starts`, `brownouts`, `laufzeit`, `temp`, `frei_kb`) | `esp_reset_reason()`, Zähler im NVS, Temperatursensor im ESP32-S3 | Temperatur im Chip, nicht in der Box |
+
+- **Induktivität** rechnet der Server aus der Frequenz: C25 bis C31 (ab Werk 2420 pF) + 27 pF (CDV1) + 15 pF Streukapazität. Die 15 pF sind geschätzt, deshalb „ca.“. Der Vorschlag für die Kondensatoren braucht die Induktivität nicht.
+- **Nicht messbar mit Rev 0.1:** Antennenstrom und Antennenspannung (wichtig wegen der Grenze von 250 mA Spitze, beim ersten Einschalten mit dem Oszilloskop messen), Gesamtstrom, Spannung der einzelnen Schienen. Für eine Rev 0.2 wäre ein Spitzenwertmesser an der Antenne an einem ADC-Pin die nützlichste Ergänzung.
+- **Grenzen vorläufig:** `GRENZEN` in `server/messwerte.py`, nach der Inbetriebnahme anpassen (`docs/06` Schritt 39).
+- **Probeauslösung** nur unscharf, ohne offenen Fang, mit freier Türschranke und erst mit dem Taster vor Ort. Die Fallen-Firmware muss das selbst prüfen, die Prüfung im Server reicht nicht. Protokoll in [`server/README.md`](../server/README.md#protokoll-der-falle).
+- **Nicht gebaut:** geführte Prüfung beim Zusammenbau, Werte von Modem und Kamera, Zähler für Laufzeit und Akkuwechsel.
+- **Geprüft:** 114 Servertests, Web-App in Chromium mit dem Simulator (375 und 1100 breit, hell und dunkel), eine Falle in Ordnung und eine mit Fehlern. Auf echten Handys noch nicht.
 
 ### Updates über den Server (17.12.2026)
 
